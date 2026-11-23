@@ -112,9 +112,10 @@ def prepare(package, *, repository_state=True):
             "DropinNetworkGuardTest.java",
         )
     ]
-    include_policy = (ROOT / "client/lib/wakfu-client.jar").is_file()
+    # The integrated launcher disables dungeon mission overrides. Keep the
+    # policy-free cache identity and invalidate older policy-bearing bundles.
     digest = hashlib.sha256(
-        b"".join(p.read_bytes() for p in agent_inputs) + str(include_policy).encode()
+        b"".join(p.read_bytes() for p in agent_inputs) + b"False"
     ).hexdigest()
     receipt = target / "agents/source.sha256"
     names = ("network-guard.jar", "desktop-fix.jar", "open-planting.jar")
@@ -126,9 +127,7 @@ def prepare(package, *, repository_state=True):
         builder = load_module("desktop_agent_builder", agent_inputs[0])
         with tempfile.TemporaryDirectory(prefix="wakemu-launcher-agents-") as tmp:
             archive = Path(tmp) / "agents.zip"
-            # The GUI must open before an external client folder is selected.
-            # Dungeon instrumentation is disabled by the integrated launcher.
-            builder.build(archive, include_dungeon_policy=include_policy)
+            builder.build(archive, include_dungeon_policy=False)
             receipt.parent.mkdir(parents=True, exist_ok=True)
             with zipfile.ZipFile(archive) as bundle:
                 for name in names:

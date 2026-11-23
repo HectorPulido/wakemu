@@ -3,8 +3,11 @@
 import importlib.util
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
+from unittest import mock
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location(
@@ -97,6 +100,46 @@ class DesktopLauncherStateTests(unittest.TestCase):
             server["install_root"], str((folder / "../my-client").resolve())
         )
         self.assertEqual(server["certificate"], str((folder / "server.pem").resolve()))
+
+
+class DesktopLauncherPrepareTests(unittest.TestCase):
+    def test_repository_client_jar_does_not_enable_dungeon_policy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture_root = Path(tmp) / "repository"
+            source = fixture_root / "client-tools/mini-launcher-desktop"
+            for folder in ("mini-launcher-desktop", "packaging", "java", "dropin"):
+                shutil.copytree(
+                    ROOT / "client-tools" / folder,
+                    fixture_root / "client-tools" / folder,
+                )
+            client_jar = fixture_root / "client/lib/wakfu-client.jar"
+            client_jar.parent.mkdir(parents=True)
+            client_jar.write_bytes(b"fixture client jar")
+            package = Path(tmp) / "launcher"
+
+            def build(archive, *, include_dungeon_policy):
+                with zipfile.ZipFile(archive, "w") as bundle:
+                    for name in (
+                        "network-guard.jar",
+                        "desktop-fix.jar",
+                        "open-planting.jar",
+                    ):
+                        bundle.writestr("mini-launcher/agents/" + name, b"fixture agent")
+
+            builder = mock.Mock()
+            builder.build.side_effect = build
+            with (
+                mock.patch.object(desktop, "ROOT", fixture_root),
+                mock.patch.object(desktop, "SOURCE", source),
+                mock.patch.object(desktop, "load_module", return_value=builder),
+                mock.patch.object(desktop.subprocess, "run"),
+            ):
+                desktop.prepare(package, repository_state=False)
+                desktop.prepare(package, repository_state=False)
+            builder.build.assert_called_once_with(
+                mock.ANY, include_dungeon_policy=False
+            )
+            self.assertEqual(client_jar.read_bytes(), b"fixture client jar")
 
 
 if __name__ == "__main__":
