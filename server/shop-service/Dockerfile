@@ -4,7 +4,7 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY protocol_codec.py ./
 COPY wakfu_server ./wakfu_server
-COPY tools/publish_compiled_combat_catalog.py ./tools/publish_compiled_combat_catalog.py
+COPY tools/publish_compiled_combat_catalog.py tools/reuse_compiled_variants.py ./tools/
 COPY migrations/320_native_compiled_catalogs.sql ./migrations/320_native_compiled_catalogs.sql
 COPY shop-service/service.py shop-service/readiness.py ./
 ENV PYTHONUNBUFFERED=1

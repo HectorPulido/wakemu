@@ -41,6 +41,7 @@ wakfu_server/__pycache__/
 !shop-service/
 !shop-service/Dockerfile
 !shop-service/service.py
+!shop-service/readiness.py
 !admin-service/
 !admin-service/Dockerfile
 !admin-service/service.py
