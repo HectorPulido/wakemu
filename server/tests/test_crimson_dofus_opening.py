@@ -42,8 +42,15 @@ class CrimsonDofusOpeningTest(TestCase):
             ],
             [(7232, 15437, 5712)],
         )
-        self.assertIn([7230, 15433, 7232], fisher["graph"])
+        # The native opening dialogue has a two-step path to the quest offer:
+        # ask about the hold, then ask about the survivor before the offer.
+        self.assertIn([7230, 15433, 7231], fisher["graph"])
+        self.assertIn([7231, 15435, 7232], fisher["graph"])
         self.assertIn([7232, 15437, 0], fisher["graph"])
+        # The adjacent native responses are valid too: leave the dialogue, or
+        # explain that the survivor is already below deck.
+        self.assertIn([7230, 15434, 0], fisher["graph"])
+        self.assertIn([7232, 15436, 7232], fisher["graph"])
         self.assertFalse(any(choice == 15438 for _, choice, _ in fisher["graph"]))
 
         empty = dict(
