@@ -2,9 +2,9 @@
   "artifacts": {
     "native-catalogs": {
       "compression": "none",
-      "path": "catalogs/manifest-encounter-morphs-3217-v1.json",
-      "sha256": "f798b7c98420eb2f3e2dc6d259c04950939567a8fd13ab62faa38946e6d64ab7",
-      "size": 11373399
+      "path": "catalogs/manifest-line9-bworkball-union-v1.json",
+      "sha256": "d26c6626f6700e749a4054ff5b6c0bf61b2612e02b356cf5021f04199e25fdb4",
+      "size": 15583660
     },
     "reviewed-dungeons": {
       "compression": "gzip",
@@ -37,15 +37,15 @@
     "sha256": "bced62c8a6b6cfc7aa64ee3d9279af181162bd0b26160c14747be13f8c14d7f9"
   },
   "catalogs": {
-    "active_revision": "7ad5d15b71062855f97455699d4d14b71af8482aa5b1df21a8faffa0fcd0f822",
+    "active_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
     "fishing_revision": "20f2731c921701c025af2d8416696e5b01c7346fc9393408b47533c092cab5fa",
     "manifest": "native-catalogs",
     "mining_revision": "14b63a5b28014e455fd9910c99fe037e6d957ac9b40508335bfe130c2ee54518",
     "releases": [
       {
         "document_count": 7491,
-        "revision": "7ad5d15b71062855f97455699d4d14b71af8482aa5b1df21a8faffa0fcd0f822",
-        "source_bytes": 2446992301
+        "revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+        "source_bytes": 2447230210
       },
       {
         "document_count": 7531,
