@@ -16,6 +16,11 @@ class RiftEntryAdapterTests(unittest.TestCase):
         )
         enforcement.start()
         self.addCleanup(enforcement.stop)
+        entered = patch(
+            "wakfu_server.achievements.rift_missions.entered", return_value=[]
+        )
+        self.entry_mission = entered.start()
+        self.addCleanup(entered.stop)
         self.portal = {
             "wave_id": 3,
             "map_id": 1314,
@@ -103,8 +108,10 @@ class RiftEntryAdapterTests(unittest.TestCase):
         return result, db, enter
 
     def test_atomic_transition_uses_only_server_minted_instance(self):
+        self.entry_mission.return_value = [(13832, b"entry-objective")]
         result, db, enter = self._entry()
         self.assertEqual(result["destination"]["instance_id"], 99)
+        self.assertEqual(result["mission_packets"], [(13832, b"entry-objective")])
         self.assertEqual(db.execute.call_args.args[1], (1314, 99, 0, 1, 0, 1))
         self.assertEqual(enter.call_args.kwargs["seed"], "stable")
 
@@ -146,6 +153,11 @@ class RiftEntryAdapterTests(unittest.TestCase):
             )
         self.assertEqual([1, 2], create.call_args.args[3])
         self.assertEqual(rows, list(result["members"]))
+        self.entry_mission.assert_called_once()
+        self.assertEqual(self.entry_mission.call_args.args[2], rows[0])
+        self.assertEqual(
+            self.entry_mission.call_args.args[4], self.portal["entrances"][0]
+        )
         updates = [
             call.args[1][-1]
             for call in db.execute.call_args_list
@@ -156,10 +168,12 @@ class RiftEntryAdapterTests(unittest.TestCase):
     def test_invalid_native_arrival_rejects_before_any_position_update(self):
         with self.assertRaisesRegex(ValueError, "arrival"):
             self._entry(destination={"map_id": 527, "x": 0, "y": 1, "z": 0})
+        self.entry_mission.assert_not_called()
 
     def test_denied_source_never_creates_run(self):
         with self.assertRaisesRegex(ValueError, "eligible"):
             self._entry(source_allowed=lambda *a: False)
+        self.entry_mission.assert_not_called()
 
     def test_six_member_admission_reports_exact_failed_member_without_bypass(self):
         rows = [

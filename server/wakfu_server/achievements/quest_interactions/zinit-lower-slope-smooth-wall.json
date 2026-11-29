@@ -1,0 +1,30 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1120,
+      "object_id": 27685,
+      "action_id": 0,
+      "parameter": 0,
+      "max_distance": 1,
+      "x": -150,
+      "y": -34,
+      "z": 1,
+      "object_type": "GenericActivableInteractiveElement",
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 3241,
+      "objective_id": 6942,
+      "approach_cells": [
+        -150,
+        -33,
+        1
+      ],
+      "native_effect_reference": 2825,
+      "native_criterion": "IsAchievementRunning(3241) and not IsAchievementObjectiveComplete(6943)",
+      "evidence": "Original Smooth Wall wire 0 and native type-1 effect 2825. The later owned Ullu audience remains separate."
+    }
+  ]
+}

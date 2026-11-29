@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "misty-isle-headquarters",
+  "evidence": [
+    "The installed headquarters marker at public map 1401 object 35008 leads through destination 4699 to public map 1423. A committed arrival there is the local introduction when the original scene completion is unavailable.",
+    "The local supplies briefing uses the existing Read emote inside headquarters. The journal retains 11030 before 11244 and 11244 before 11245."
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-headquarters-arrival",
+      "quest_id": 5332,
+      "objective_id": 11244,
+      "event": { "kind": "transport_entered", "reference": 4699 },
+      "maps": [1423],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-headquarters-briefing",
+      "quest_id": 5332,
+      "objective_id": 11245,
+      "event": { "kind": "emote_performed", "reference": 20006 },
+      "maps": [1423],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

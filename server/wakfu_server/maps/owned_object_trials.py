@@ -17,7 +17,9 @@ from wakfu_server.achievements import storage
 
 SCHEMA = "owned-object-trials-v1"
 KINDS = {
+    "barrel_push",
     "ordered_objects",
+    "ordered_checkpoints",
     "distinct_discoveries",
     "fragile_carry",
     "sliding_tiles",
@@ -27,12 +29,13 @@ KINDS = {
     "safe_course",
     "zone_checkpoint",
 }
+_RUNTIME_MAPS = frozenset()
 
 
 @lru_cache(maxsize=1)
 def trial_maps():
-    """Cheap routing only; a source manifest never authorizes an instance."""
-    result = set()
+    """Route by map, then let the pinned instance policy authorize the action."""
+    result = set(_RUNTIME_MAPS)
     for path in (
         Path(__file__).with_name("owned_object_trial_profiles").glob("*.instance.json")
     ):
@@ -51,6 +54,17 @@ def trial_maps():
     return frozenset(result)
 
 
+def register_runtime_maps(configurations):
+    """Index trial maps already validated by the runtime route loader."""
+    global _RUNTIME_MAPS
+    _RUNTIME_MAPS = frozenset(
+        topology["asset_map_id"]
+        for configuration in configurations
+        if (topology := configuration["topology"]).get("owned_object_trials")
+    )
+    trial_maps.cache_clear()
+
+
 def digest(value):
     return sha256(
         json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
@@ -63,6 +77,24 @@ def _point(value):
         and len(value) == 3
         and all(type(x) is int for x in value)
     )
+
+
+def optional_entry_phase(selected):
+    """Return the declared quest phase that opts into an otherwise public route."""
+    phase = selected.get("optional_private_entry")
+    if phase is None:
+        return None
+    if (
+        not isinstance(phase, dict)
+        or set(phase) != {"quest_id", "completed_objective_id"}
+        or any(
+            type(value) is not int or not 0 < value < 2**31
+            for value in phase.values()
+        )
+        or phase["quest_id"] != selected.get("story_quest_id")
+    ):
+        raise ValueError("Optional private trial entry requires its owner quest phase")
+    return phase["quest_id"], phase["completed_objective_id"]
 
 
 def policy(configuration):
@@ -81,8 +113,19 @@ def policy(configuration):
         or not isinstance(selected.get("sources"), list)
         or not isinstance(selected.get("trials"), list)
         or not selected["trials"]
+        or type(selected.get("enforce_native_entry_criterion", False)) is not bool
     ):
         raise ValueError("Invalid owned object trial policy")
+    optional_entry_phase(selected)
+    held_item = selected.get("held_entry_item")
+    if held_item is not None and (
+        not isinstance(held_item, dict)
+        or set(held_item) != {"reference", "quantity"}
+        or any(type(value) is not int or value <= 0 for value in held_item.values())
+        or held_item["quantity"] > 32767
+        or not selected["sources"]
+    ):
+        raise ValueError("Owned object trial requires its exact reusable tool")
     sources = {}
     for row in selected["sources"]:
         if (
@@ -126,7 +169,17 @@ def policy(configuration):
             )
         ):
             raise ValueError("Object trials need an ordered explicit effect graph")
-        if trial["kind"] == "zone_checkpoint":
+        if trial["kind"] == "ordered_checkpoints":
+            checkpoints = trial.get("checkpoints")
+            if (
+                not isinstance(checkpoints, list)
+                or len(checkpoints) < 2
+                or any(not _point(point) for point in checkpoints)
+                or len(set(map(tuple, checkpoints))) != len(checkpoints)
+                or not isinstance(trial.get("checkpoint_effects", []), list)
+            ):
+                raise ValueError("Ordered checkpoints need distinct floor positions")
+        elif trial["kind"] == "zone_checkpoint":
             if (
                 not trial.get("destination_zone_ids")
                 or not trial.get("destination_cells")
@@ -134,6 +187,7 @@ def policy(configuration):
             ):
                 raise ValueError("World checkpoint requires its original native zone")
         elif trial["kind"] in {
+            "barrel_push",
             "sliding_tiles",
             "resource_course",
             "light_course",
@@ -204,6 +258,18 @@ def policy(configuration):
         ):
             raise ValueError("Object trial source effects lack qualified identities")
         seen.add(trial["id"])
+    projection = selected.get("travel_projection")
+    if projection is not None and (
+        not isinstance(projection, dict)
+        or set(projection) != {"source_id", "alias_id"}
+        or any(type(value) is not int or value <= 0 for value in projection.values())
+        or projection["source_id"] == projection["alias_id"]
+        or projection["alias_id"] in sources
+        or not selected.get("travel_requirements", {}).get(str(projection["source_id"]))
+        or not set(selected["travel_requirements"][str(projection["source_id"])])
+        <= seen
+    ):
+        raise ValueError("Owned trial portal projection lacks its exact earned gate")
     return selected
 
 
@@ -261,6 +327,7 @@ def reduce(selected, state, event, *, completed_story_steps=()):
                 continue
             success = changed = True
         elif trial["kind"] in {
+            "barrel_push",
             "sliding_tiles",
             "resource_course",
             "light_course",
@@ -282,6 +349,31 @@ def reduce(selected, state, event, *, completed_story_steps=()):
             accepted = event["kind"] == "interact"
             effects.extend(result.get("effects", ()))
             effects.extend(owned_object_trial_world_programs.feedback(trial, current))
+        elif trial["kind"] == "ordered_checkpoints":
+            # Only the accepted destination is a selection. Intermediate
+            # automatic pathfinding steps must not play a checkpoint.
+            if event["kind"] != "movement":
+                continue
+            cells = event.get("cells")
+            if not isinstance(cells, list) or any(not _point(point) for point in cells):
+                raise ValueError("Ordered checkpoints need the accepted movement path")
+            if len(cells) < 2 or cells[0] == cells[-1]:
+                continue
+            target = list(cells[-1])
+            checkpoints = trial["checkpoints"]
+            if target not in checkpoints:
+                continue
+            failure = target != checkpoints[previous_index]
+            current["index"] = 0 if failure else previous_index + 1
+            success = current["index"] == len(checkpoints)
+            changed = True
+            if not failure:
+                effects.extend(
+                    _resolve(
+                        trial.get("checkpoint_effects", []),
+                        {"index": current["index"], "previous_index": previous_index},
+                    )
+                )
         elif trial["kind"] == "ordered_objects":
             if (
                 event["kind"] != "interact"
@@ -495,7 +587,12 @@ def _settle(db, store, character, selected, event, token, apply_effects):
         ),
     ):
         raise ValueError("Object trial event raced its mechanical effects")
-    return dict(changed=True, packets=packets, presentation_due_ms=presentation_due_ms)
+    return dict(
+        changed=True,
+        packets=packets,
+        presentation_due_ms=presentation_due_ms,
+        refresh_story_rooms=getattr(applied, "refresh_story_rooms", False),
+    )
 
 
 def presentation_pending(db, store, character, selected):
@@ -605,6 +702,11 @@ def interact(db, store, character, body, *, token, generation, apply_effects):
     if source is None:
         return dict(changed=False, packets=[])
     _native_source(selected, current, source, action, parameter)
+    held_item = selected.get("held_entry_item")
+    if held_item is not None:
+        from wakfu_server.dungeon_entry_payment import require
+
+        require(db, (current["id"],), held_item["reference"], held_item["quantity"])
     if source["duration_ms"]:
         if not isinstance(token, str) or not re.fullmatch(
             r"[A-Za-z0-9_-]{1,80}", token

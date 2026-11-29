@@ -1,0 +1,12 @@
+{
+  "schema": "native-achievement-completed-sets-v1",
+  "native_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "bindings": [
+    {
+      "achievement_id": 5503,
+      "objective_id": 11387,
+      "all_completed": [4750, 4771, 4772, 4773],
+      "evidence": "Reviewed native category 799 and objective 11387. Chapter mainline 4750 leads to 4771; its child completions 4772 and 4773 supply objectives 9896 and 9897 before the closing report. Native aHe remains display metadata as for Chapters 1 and 2."
+    }
+  ]
+}

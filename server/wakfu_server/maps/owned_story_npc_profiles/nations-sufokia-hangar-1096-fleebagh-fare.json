@@ -1,0 +1,83 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "nations-sufokia-hangar-1096-fleebagh-fare",
+  "controller_id": "nations-sufokia-hangar-1096",
+  "map_id": 1096,
+  "policy_version": 1,
+  "quest_id": 3010,
+  "requires": [
+    "hangar-arrived"
+  ],
+  "render_requires": [],
+  "requires_objectives": [
+    6315
+  ],
+  "until_objectives": [
+    6317
+  ],
+  "npcs": [
+    {
+      "template_id": 2,
+      "reference_id": 4180,
+      "action_ids": [
+        812
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3729,
+      "native_opening_roots": [
+        3729
+      ],
+      "choice_id": 9366,
+      "choice_type": 8,
+      "objective_id": 6317,
+      "controller_choice_reference": 9366,
+      "binding_node_id": 3708,
+      "graph": [
+        [
+          3729,
+          9395,
+          3708
+        ],
+        [
+          3708,
+          9366,
+          0
+        ],
+        [
+          3708,
+          9405,
+          0
+        ],
+        [
+          3729,
+          9456,
+          0
+        ]
+      ],
+      "x": -8,
+      "y": 26,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -8,
+        "y": 25,
+        "z": 0
+      },
+      "provenance": "Native actor action and existing dialogue choices on reviewed native hangar floor near the journal marker.",
+      "kama_payment": 500,
+      "native_guard_path": [
+        [
+          3729,
+          9395,
+          3708
+        ],
+        [
+          3708,
+          9366,
+          0
+        ]
+      ]
+    }
+  ]
+}

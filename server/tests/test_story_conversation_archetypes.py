@@ -22,6 +22,51 @@ MANIFEST = (
 
 
 class StoryConversationArchetypeTests(unittest.TestCase):
+    def test_eliocalypse_regional_spoken_sources_have_matching_settlement_routes(self):
+        document = json.loads(SOURCE.read_text())
+        profile_path = SOURCE.parents[1] / "achievements/mission_profiles"
+        profile = json.loads(
+            (profile_path / "eliocalypse-five-regional-audiences.json").read_text()
+        )
+        sources = {
+            (rule["quest_id"], rule["objective_id"], placement["row"]["map_id"])
+            for placement in document["placements"]
+            for rule in placement.get("spoken_objectives", [])
+            if rule["quest_id"] == 4995
+        }
+        self.assertEqual(sources, {(4995, 10297, 794), (4995, 10298, 1342)})
+        self.assertEqual(
+            sources,
+            {
+                (rule["quest_id"], rule["event"]["reference"], map_id)
+                for rule in profile["bindings"]
+                for map_id in rule["maps"]
+                if rule["event"]["kind"] == "npc_spoken"
+                and rule["event"]["reference"] == rule["objective_id"]
+                and rule["instances"] == [0]
+            },
+        )
+
+    def test_juspark_credits_the_pact_and_rift_briefing_after_its_pending_node(self):
+        document = json.loads(SOURCE.read_text())
+        _, bindings = conversation.validate_rules(document)
+        actor = next(
+            row for row in document["placements"] if row["row"]["reference_id"] == 5256
+        )
+        (binding,) = [row for row in bindings.values() if row.objective_id == 10288]
+        self.assertEqual(
+            (binding.quest_id, binding.node_id, binding.choice_id), (4994, 5448, 12741)
+        )
+        self.assertIn([5447, 12740, binding.node_id], actor["graph"])
+        self.assertIn([binding.node_id, binding.choice_id, 0], actor["graph"])
+        native = json.loads(
+            gzip.decompress(
+                (ROOT / "database/protocol/npc-dialogues.json.gz").read_bytes()
+            )
+        )
+        terminal = next(row for row in native["nodes"] if row["id"] == binding.node_id)
+        self.assertIn("not IsAchievementObjectiveComplete(10288)", terminal["criteria"])
+
     def test_native_story_manifest_is_idempotent_and_preserves_exact_payments(self):
         document = json.loads(SOURCE.read_text())
         native = json.loads(

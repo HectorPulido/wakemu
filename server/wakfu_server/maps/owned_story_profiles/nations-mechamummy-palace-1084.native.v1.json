@@ -1,0 +1,103 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1084,
+  "objects": [
+    {
+      "chunk": "0_-2",
+      "id": 26829,
+      "payload_hex": "02000000000b010000000d000001043c00000007ffffffe5ffea000101000100000000000000000000000101",
+      "x": 7.0,
+      "y": -27.0,
+      "map_id": 1084,
+      "z": -22.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-2",
+      "id": 26830,
+      "payload_hex": "02000000000b010000000d000001043c0000001dffffffdfffd4000101000100000000000000000000000101",
+      "x": 29.0,
+      "y": -33.0,
+      "map_id": 1084,
+      "z": -44.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-4",
+      "id": 26831,
+      "payload_hex": "02000000000b010000000d000001043c0000001dffffffc1ffbe000101000100000000000000000000000101",
+      "x": 29.0,
+      "y": -63.0,
+      "map_id": 1084,
+      "z": -66.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "0_0",
+      "id": 26827,
+      "payload_hex": "02000000000b010000000d000001043c00000000000000010000000101010100000001000000000000000100000004323235390000003baf0001",
+      "x": 0.0,
+      "y": 1.0,
+      "map_id": 1084,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    },
+    {
+      "chunk": "1_-6",
+      "id": 26828,
+      "payload_hex": "02000000000b010000000d000001043c00000016ffffff9bffd800010000010000000100000016ffffff9bffd80004323235390000003baf0001",
+      "x": 22.0,
+      "y": -101.0,
+      "map_id": 1084,
+      "z": -40.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "scenario_events": [],
+  "loot_tables": {},
+  "native_scripts": {},
+  "programs": {},
+  "teleporters": {
+    "26828": {
+      "map_id": 1084,
+      "id": 26828,
+      "x": 22.0,
+      "y": -101.0,
+      "z": -40.0,
+      "native_parameters": "2259",
+      "definition_id": 2259,
+      "destinations": [
+        {
+          "destination_id": 2496,
+          "map_id": 1083,
+          "x": 7,
+          "y": -32,
+          "z": 0,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line24-pandalucia-tower-visit",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/pandalucia-library-mekas.v1.json",
+      "sha256": "f1200ae552a207d453a49b210a7de49ebf92b93b01a941e9757c13505f9d1825"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-tower-and-library.json",
+      "sha256": "c36011e001bbf3c03bae99b81248535e3c20d62a139ac29691de88ff7cc3c245"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-forest-visit.json",
+      "sha256": "0f44941644943fca6cd62579b3d79e4fe21a86e829a52e593a3cf634b20887f9"
+    }
+  ]
+}

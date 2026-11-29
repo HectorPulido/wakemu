@@ -112,7 +112,14 @@ class WorldPublication:
                 character["map_id"], character["instance_id"], position=character
             ):
                 self.runtime.send(connection, "world", *packet)
-        from wakfu_server import npc_world, npc_placements
+        from wakfu_server import npc_world, npc_placements, summit_wool_harvest
+
+        if character["map_id"] == summit_wool_harvest.MAP:
+            with self.runtime.STORE.connection() as db:
+                wool_packets = summit_wool_harvest.spawn_packets(
+                    db, self.runtime.STORE, character
+                )
+            self.runtime.send_batch(connection, "world", wool_packets)
 
         if character.get("map_id") == 1361:
             from wakfu_server.achievements import incarnam_encounters
@@ -125,7 +132,11 @@ class WorldPublication:
 
         with self.runtime.STORE.connection() as db:
             dialogue_npcs = npc_world.load_scene(
-                db, character["map_id"], character["instance_id"]
+                db,
+                character["map_id"],
+                character["instance_id"],
+                character=character,
+                store=self.runtime.STORE,
             )
             if character["map_id"] == 1387:
                 from wakfu_server.achievements import rii_guardian_battle
@@ -218,10 +229,7 @@ class WorldPublication:
                         groups = visible_groups(db, groups, character["id"])
                 from wakfu_server.achievements import source_quest_encounters
 
-                if any(
-                    source_quest_encounters.candidate_monsters(group["members"])
-                    for group in groups
-                ):
+                if source_quest_encounters.publication_candidates(groups):
                     with self.runtime.STORE.connection() as db:
                         groups = source_quest_encounters.visible_groups(
                             db, groups, character["id"]
@@ -275,10 +283,11 @@ class WorldPublication:
                 owner = group_owners(db, [{"key": key, "members": members}]).get(key)
         from wakfu_server.achievements import source_quest_encounters
 
-        if owner is None and source_quest_encounters.candidate_monsters(members):
+        groups = [{"key": key, "members": members}]
+        if owner is None and source_quest_encounters.publication_candidates(groups):
             with self.runtime.STORE.connection() as db:
-                owner = source_quest_encounters.group_owners(
-                    db, [{"key": key, "members": members}]
+                owner = source_quest_encounters.publication_group_owners(
+                    db, groups
                 ).get(key)
         self.runtime.WORLD.emit_location(
             key[0],
@@ -926,9 +935,31 @@ class WorldPublication:
             )
         ):
             raise ValueError("Combat group has a foreign map or instance")
+        from wakfu_server.achievements.ruel_story import (
+            trace_candidate,
+            trace_group_owners,
+        )
+
+        if trace_candidate(group["key"], group["members"]):
+            with self.runtime.STORE.connection() as db:
+                owner = trace_group_owners(db, [group]).get(group["key"])
+            if owner is not None:
+                if owner != character["id"]:
+                    raise ValueError("This encounter belongs to another player")
+                return dict(group, world_scene_owner=owner)
         return group
 
     def harvest_target(self, character, target):
+        from wakfu_server import summit_wool_harvest
+
+        if summit_wool_harvest.owns_namespace(target):
+            with self.runtime.STORE.connection() as db:
+                member = summit_wool_harvest.resolve(
+                    db, self.runtime.STORE, character, target
+                )
+            if member is None:
+                raise ValueError("Pink Gobball harvest target unavailable")
+            return member
         try:
             group = self.runtime.combat_group_for_target(
                 self.runtime.COMBAT_GROUPS, character, target

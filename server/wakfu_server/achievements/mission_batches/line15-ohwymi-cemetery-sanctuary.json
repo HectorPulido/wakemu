@@ -1,0 +1,68 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line15-ohwymi-cemetery-sanctuary",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/ohwymi-cemetery-801.configuration.json",
+      "sha256": "d8361abad8513044b381529477f2f795eeeca9547cebdb50668b6f377989b2b8"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/saharach-spore-room-803.configuration.json",
+      "sha256": "bc5df9383749bdfbec5382134d49e4ceca629053c9fec0df50242fb5212838e5"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/ohwymi-sanctuary-807.configuration.v2.json",
+      "sha256": "0fd6f745948eaece6da8c3449cf30802ad34cc31de786852fb34367272090f94"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_object_trial_profiles/ohwymi-passage-802.configuration.json",
+      "sha256": "8b856e9161102f8bbb51ad1a4ca1cecdabc9f5c50bbcd1913d0cd364a6f49dae"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_object_trial_profiles/saharach-spore-spring-west-804.configuration.json",
+      "sha256": "8a4cdcceab16b0306bac821275b72b097809d1aeec4a9932ac4ff6e95f613138"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_object_trial_profiles/saharach-spore-spring-middle-804.configuration.json",
+      "sha256": "68b98c0935aad794d7247b797987f58bc817090ce67ac10269d45349d8b96f7b"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_object_trial_profiles/saharach-spore-spring-east-804.configuration.json",
+      "sha256": "37f6cfb69b18a50996cfab18c805e960c0ae1f54ef465a0a3bdfe8968f79dc67"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_object_trial_profiles/saharach-sanctuary-approach-805.configuration.json",
+      "sha256": "cd8db7f0c0b01e3a446e8181700f90f294b07bda28afa65d97f07fa326f66a73"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/ohwymi-cemetery-passage.json",
+      "sha256": "91fb30fb223d86b4fe4e484b211c790d32779524c18abd60890eaab243d0fc73"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/saharach-spore-continuation.json",
+      "sha256": "6b7cee13c6669981b9844297b0fd62af17e4dad003ead9e4e8bceb92c0b033c3"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/ohwymi-sanctuary-continuation.json",
+      "sha256": "00504b36dd9f897e246387d4cd25e1d4e023c5a4657b30d14b39491931074624"
+    }
+  ]
+}

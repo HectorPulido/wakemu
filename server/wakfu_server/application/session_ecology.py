@@ -110,7 +110,7 @@ class EcologySessionMixin:
                 character_id=self.state.character["id"],
             )
             route = pending["route"]
-            saved = exploration_artifact_actions.transition(
+            saved, mission_packets = exploration_artifact_actions.transition(
                 self.runtime.STORE,
                 self.state.account_id,
                 self.state.generation,
@@ -124,6 +124,7 @@ class EcologySessionMixin:
                 ),
                 position_allowed=self.artifact_position_allowed,
                 blocked=self.environment_blocked(),
+                include_mission_packets=True,
             )
         except PositionOwnerBusy:
             return
@@ -139,6 +140,8 @@ class EcologySessionMixin:
             return
         self.state.pending_artifact_action = None
         self.publish_public_transport(route, saved, generic_route=True)
+        if mission_packets:
+            self.publish_settled_quest_packets(mission_packets)
 
     def cancel_environment(self, *, publish=True):
         self.cancel_artifact_action("Environment action cancelled")

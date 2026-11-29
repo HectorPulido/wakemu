@@ -1,0 +1,67 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 999,
+  "objects": [
+    {
+      "x": -53.0,
+      "y": -96.0,
+      "z": -76.0,
+      "id": 26425,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "-3_-6",
+      "map_id": 999,
+      "payload_hex": "02000000000b010000000d00000103e7ffffffcbffffffa0ffb400010101010001000000043130323400000000000101",
+      "native_parameters": "1024",
+      "descriptor_id": 1024
+    }
+  ],
+  "programs": {
+    "26425": {
+      "native_class": "aLl",
+      "descriptor_id": 1024,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1265,
+          "clx": 233,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 3000,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1296,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2532,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(2827)&& !IsAchievementObjectiveComplete(5708) and !IsHero()",
+                  "parameters": []
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2533,
+                  "effect_type": 10,
+                  "criterion": "IsAchievementRunning(2827)&& !IsAchievementObjectiveComplete(5708) and !IsHero()",
+                  "parameters": [
+                    "2105"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native_scripts": {},
+  "scenes": {},
+  "provenance": "Local solo mercenary battle. The original object, owner criterion, timer and encounter reference 2105 are retained. The nearby private formation uses an unmodified existing species from this map's ordinary local population."
+}

@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "id": "wabbit-royal-reserves-and-hive",
+  "evidence": [
+    "Native 5181 objective10838 uses the installed fortress approach portal 1384/34668 and public destination4576 in map1393. Native 5182 objective10853 uses the authenticated final win of dungeon67 on map1398, whose installed final roster includes Gwand Viziew Wabbit2570.",
+    "Native 5184 objective10764 counts ten Sandy Cawwot Bombyxolites through native variable772. Original defeated family1119 members must belong to public map1384 region93801. The next objective uses the authenticated private dungeon192 arrival from installed endpoint1384/34670/4580 into map1395. Its actual final encounter including Endopterygotic Bombyxolite5478 supplies the distinct victory.",
+    "The installed levels remain 126 for 5181 and 5182 and 141 for 5183 and 5184. Progression uses the earned preceding chapter. Returning characters may resume at the same gate after a prior completion."
+  ],
+  "bindings": [
+    {
+      "id": "wabbit-kween-fortress-entry",
+      "quest_id": 5181,
+      "objective_id": 10838,
+      "event": {"kind": "transport_entered", "reference": 4576},
+      "maps": [1393],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "wabbit-viziew-dungeon-victory",
+      "quest_id": 5182,
+      "objective_id": 10853,
+      "event": {"kind": "dungeon_completed", "reference": 67},
+      "maps": [1398],
+      "count": "operation"
+    },
+    {
+      "id": "wabbit-sandy-cawwot-bombyxolites",
+      "quest_id": 5184,
+      "objective_id": 10764,
+      "variable_id": 772,
+      "event": {"kind": "scoped_monster_defeat", "reference": 5184},
+      "maps": [1384],
+      "instances": [0],
+      "count": "quantity"
+    },
+    {
+      "id": "wabbit-mother-hive-dungeon-entry",
+      "quest_id": 5184,
+      "objective_id": 10765,
+      "event": {"kind": "dungeon_entered", "reference": 192},
+      "maps": [1395],
+      "count": "operation"
+    },
+    {
+      "id": "wabbit-mother-hive-dungeon-victory",
+      "quest_id": 5184,
+      "objective_id": 10766,
+      "event": {"kind": "dungeon_completed", "reference": 192},
+      "maps": [1395],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "wabbit-royal-courier-after-handoff",
+      "quest_id": 5181,
+      "event": {"kind": "quest_completed", "reference": 5180},
+      "requires_completed": [5180]
+    },
+    {
+      "id": "wabbit-royal-courier-on-ready",
+      "quest_id": 5181,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 126,
+      "requires_completed": [5180],
+      "admission_evidence": "Resume after the actually completed 5180 handoff at the installed level gate."
+    },
+    {
+      "id": "wabbit-royal-reserves-after-courier",
+      "quest_id": 5182,
+      "event": {"kind": "quest_completed", "reference": 5181},
+      "requires_completed": [5181]
+    },
+    {
+      "id": "wabbit-royal-reserves-on-ready",
+      "quest_id": 5182,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 126,
+      "requires_completed": [5181],
+      "admission_evidence": "Resume after the actually completed 5181 courier chapter at the installed level gate."
+    },
+    {
+      "id": "wabbit-royal-pendant-after-reserves",
+      "quest_id": 5183,
+      "event": {"kind": "quest_completed", "reference": 5182},
+      "requires_completed": [5182]
+    },
+    {
+      "id": "wabbit-royal-pendant-on-ready",
+      "quest_id": 5183,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 141,
+      "requires_completed": [5182],
+      "admission_evidence": "Resume after the actually completed 5182 reserves chapter at the installed level gate."
+    },
+    {
+      "id": "wabbit-mother-hive-after-pendant",
+      "quest_id": 5184,
+      "event": {"kind": "quest_completed", "reference": 5183},
+      "requires_completed": [5183]
+    },
+    {
+      "id": "wabbit-mother-hive-on-ready",
+      "quest_id": 5184,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 141,
+      "requires_completed": [5183],
+      "admission_evidence": "Resume after the actually completed 5183 pendant chapter at the installed level gate."
+    }
+  ]
+}

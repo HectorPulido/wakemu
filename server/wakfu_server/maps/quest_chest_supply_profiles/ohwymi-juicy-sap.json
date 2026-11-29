@@ -1,0 +1,1346 @@
+{
+  "schema": "quest-chest-supply-batch-v1",
+  "id": "ohwymi-juicy-sap",
+  "rules": [
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21894",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21894,
+      "position": [
+        -7,
+        -3,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032efffffff9fffffffd00000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          -8,
+          -3,
+          0
+        ],
+        [
+          -7,
+          -4,
+          0
+        ],
+        [
+          -7,
+          -2,
+          0
+        ],
+        [
+          -6,
+          -3,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21895",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21895,
+      "position": [
+        -11,
+        -7,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032efffffff5fffffff900000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          -12,
+          -7,
+          0
+        ],
+        [
+          -11,
+          -8,
+          0
+        ],
+        [
+          -11,
+          -6,
+          0
+        ],
+        [
+          -10,
+          -7,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21896",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21896,
+      "position": [
+        -2,
+        -7,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032efffffffefffffff900000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          -3,
+          -7,
+          0
+        ],
+        [
+          -2,
+          -8,
+          0
+        ],
+        [
+          -2,
+          -6,
+          0
+        ],
+        [
+          -1,
+          -7,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21897",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21897,
+      "position": [
+        9,
+        -5,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032e00000009fffffffb00000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          8,
+          -5,
+          0
+        ],
+        [
+          9,
+          -6,
+          0
+        ],
+        [
+          9,
+          -4,
+          0
+        ],
+        [
+          10,
+          -5,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21898",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21898,
+      "position": [
+        5,
+        -14,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032e00000005fffffff200000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          4,
+          -14,
+          0
+        ],
+        [
+          5,
+          -15,
+          0
+        ],
+        [
+          5,
+          -13,
+          0
+        ],
+        [
+          6,
+          -14,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21899",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21899,
+      "position": [
+        17,
+        -15,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032e00000011fffffff100000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          16,
+          -15,
+          0
+        ],
+        [
+          17,
+          -16,
+          0
+        ],
+        [
+          17,
+          -14,
+          0
+        ],
+        [
+          18,
+          -15,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21900",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21900,
+      "position": [
+        -4,
+        -16,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032efffffffcfffffff000000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          -5,
+          -16,
+          0
+        ],
+        [
+          -4,
+          -17,
+          0
+        ],
+        [
+          -4,
+          -15,
+          0
+        ],
+        [
+          -3,
+          -16,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21901",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21901,
+      "position": [
+        19,
+        -22,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032e00000013ffffffea00000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          18,
+          -22,
+          0
+        ],
+        [
+          19,
+          -23,
+          0
+        ],
+        [
+          19,
+          -21,
+          0
+        ],
+        [
+          20,
+          -22,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21902",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21902,
+      "position": [
+        9,
+        -21,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032e00000009ffffffeb00000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          8,
+          -21,
+          0
+        ],
+        [
+          9,
+          -22,
+          0
+        ],
+        [
+          9,
+          -20,
+          0
+        ],
+        [
+          10,
+          -21,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21903",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21903,
+      "position": [
+        11,
+        -24,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032e0000000bffffffe800000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          10,
+          -24,
+          0
+        ],
+        [
+          11,
+          -25,
+          0
+        ],
+        [
+          11,
+          -23,
+          0
+        ],
+        [
+          12,
+          -24,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21904",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21904,
+      "position": [
+        13,
+        -36,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032e0000000dffffffdc00000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          12,
+          -36,
+          0
+        ],
+        [
+          13,
+          -37,
+          0
+        ],
+        [
+          13,
+          -35,
+          0
+        ],
+        [
+          14,
+          -36,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21905",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21905,
+      "position": [
+        7,
+        -32,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032e00000007ffffffe000000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          6,
+          -32,
+          0
+        ],
+        [
+          7,
+          -33,
+          0
+        ],
+        [
+          7,
+          -31,
+          0
+        ],
+        [
+          8,
+          -32,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21906",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21906,
+      "position": [
+        7,
+        -41,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032e00000007ffffffd700000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          6,
+          -41,
+          0
+        ],
+        [
+          7,
+          -42,
+          0
+        ],
+        [
+          7,
+          -40,
+          0
+        ],
+        [
+          8,
+          -41,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21907",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21907,
+      "position": [
+        1,
+        -39,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032e00000001ffffffd900000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          0,
+          -39,
+          0
+        ],
+        [
+          1,
+          -40,
+          0
+        ],
+        [
+          1,
+          -38,
+          0
+        ],
+        [
+          2,
+          -39,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21908",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21908,
+      "position": [
+        2,
+        -28,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032e00000002ffffffe400000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          1,
+          -28,
+          0
+        ],
+        [
+          2,
+          -29,
+          0
+        ],
+        [
+          2,
+          -27,
+          0
+        ],
+        [
+          3,
+          -28,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21909",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21909,
+      "position": [
+        -6,
+        -32,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032efffffffaffffffe000000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          -7,
+          -32,
+          0
+        ],
+        [
+          -6,
+          -33,
+          0
+        ],
+        [
+          -6,
+          -31,
+          0
+        ],
+        [
+          -5,
+          -32,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21910",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21910,
+      "position": [
+        -4,
+        -24,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032efffffffcffffffe800000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          -5,
+          -24,
+          0
+        ],
+        [
+          -4,
+          -25,
+          0
+        ],
+        [
+          -4,
+          -23,
+          0
+        ],
+        [
+          -3,
+          -24,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21911",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21911,
+      "position": [
+        -11,
+        -23,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032efffffff5ffffffe900000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          -12,
+          -23,
+          0
+        ],
+        [
+          -11,
+          -24,
+          0
+        ],
+        [
+          -11,
+          -22,
+          0
+        ],
+        [
+          -10,
+          -23,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21912",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21912,
+      "position": [
+        -17,
+        -23,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032effffffefffffffe900000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          -18,
+          -23,
+          0
+        ],
+        [
+          -17,
+          -24,
+          0
+        ],
+        [
+          -17,
+          -22,
+          0
+        ],
+        [
+          -16,
+          -23,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    },
+    {
+      "schema": "quest-chest-supply-rule-v1",
+      "id": "ohwymi-juicy-sap-21913",
+      "version": 1,
+      "authority": "Reviewed local association of the installed Juicy Cactus prototype 318 and native objective 3801/counter 385. Actual source occupations yield the existing quest item 18247 once per owner and cactus. Each source preserves the installed running 1750 criterion, held Protective Gloves 18304 and original physical approaches. The quantity and server occupation duration are local rules.",
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "map_id": 814,
+      "object_id": 21913,
+      "position": [
+        -18,
+        -18,
+        0
+      ],
+      "payload_hex": "02000000000b010000000d000001032effffffeeffffffee00000001010101000f0000000333313800000000000101",
+      "native_state_payload_hex": "01020000000602000101010001010000000000",
+      "geometry_sha256": "fbc7af550f2b305373a89ed31ed3a8311b191435968f776cf7fba775724da944",
+      "physical_sha256": "815f42869deaaf0d3dab67226ab9343090d79691418ef1ceae5902df3bf9c751",
+      "native_definition": 318,
+      "native_prototype": {
+        "p": 318,
+        "egY": 86,
+        "efm": 15,
+        "ema": 0,
+        "emb": 18304,
+        "emc": 1,
+        "ejK": false,
+        "emd": 1,
+        "eme": false,
+        "ejL": 1,
+        "ehu": "IsAchievementRunning(1750)"
+      },
+      "source_stage": "IsAchievementRunning(1750)",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "threshold": 10,
+      "output_reference": 18247,
+      "output_quantity": 1,
+      "held_tool_reference": 18304,
+      "held_tool_quantity": 1,
+      "occupation_type": 13,
+      "duration_ms": 1000,
+      "approaches": [
+        [
+          -19,
+          -18,
+          0
+        ],
+        [
+          -18,
+          -19,
+          0
+        ],
+        [
+          -18,
+          -17,
+          0
+        ],
+        [
+          -17,
+          -18,
+          0
+        ]
+      ],
+      "output_authority": "reviewed_native_quest_guide_join",
+      "scene_scope": "public"
+    }
+  ]
+}

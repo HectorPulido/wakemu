@@ -664,18 +664,130 @@ class CombatAdmissionMixin:
             self.state.TEST_MONSTERS = tuple(self.state.selected_group["members"])
             from wakfu_server.achievements import source_quest_encounters
 
+            personal_library_group = False
             if source_quest_encounters.candidate_monsters(self.state.TEST_MONSTERS):
                 with self.runtime.STORE.connection() as source_db:
-                    source_quest_encounters.admit(
+                    personal_source = source_quest_encounters.admit(
                         source_db,
                         self.state.character,
                         self.state.TEST_MONSTERS,
                         self.state.TEST_GROUP_KEY,
                     )
+                    if personal_source and source_quest_encounters.solo_source_group(
+                        source_db,
+                        self.state.character,
+                        self.state.TEST_MONSTERS,
+                        self.state.TEST_GROUP_KEY,
+                    ):
+                        self.state.selected_group = dict(
+                            self.state.selected_group,
+                            world_scene_owner=self.state.character["id"],
+                        )
+                    if personal_source and self.state.TEST_GROUP_KEY[0] == 527:
+                        from wakfu_server.achievements import eliocalypse_pact
+
+                        if eliocalypse_pact.owns_group(
+                            source_db,
+                            self.state.character,
+                            self.state.TEST_MONSTERS,
+                            self.state.TEST_GROUP_KEY,
+                        ):
+                            self.state.selected_group = dict(
+                                self.state.selected_group,
+                                world_scene_owner=self.state.character["id"],
+                            )
+                    if personal_source and self.state.TEST_GROUP_KEY[0] == 1134:
+                        from wakfu_server.achievements import amakna_sample_encounter
+
+                        if amakna_sample_encounter.owns_group(
+                            source_db,
+                            self.state.character,
+                            self.state.TEST_MONSTERS,
+                            self.state.TEST_GROUP_KEY,
+                        ):
+                            self.state.selected_group = dict(
+                                self.state.selected_group,
+                                world_scene_owner=self.state.character["id"],
+                            )
+                    if personal_source and self.state.TEST_GROUP_KEY[0] == 1137:
+                        from wakfu_server.achievements import resonance_defense
+
+                        if resonance_defense.owns_group(
+                            source_db,
+                            self.state.character,
+                            self.state.TEST_MONSTERS,
+                            self.state.TEST_GROUP_KEY,
+                        ):
+                            self.state.selected_group = dict(
+                                self.state.selected_group,
+                                world_scene_owner=self.state.character["id"],
+                            )
+                    if personal_source and self.state.TEST_GROUP_KEY[0] == 1252:
+                        from wakfu_server.achievements import (
+                            pandalucia_ghost_ambush,
+                            pandalucia_plantala_encounter,
+                        )
+
+                        if pandalucia_plantala_encounter.owns_group(
+                            source_db,
+                            self.state.character,
+                            self.state.TEST_MONSTERS,
+                            self.state.TEST_GROUP_KEY,
+                        ) or pandalucia_ghost_ambush.owns_group(
+                            source_db,
+                            self.state.character,
+                            self.state.TEST_MONSTERS,
+                            self.state.TEST_GROUP_KEY,
+                        ):
+                            self.state.selected_group = dict(
+                                self.state.selected_group,
+                                world_scene_owner=self.state.character["id"],
+                            )
+                    if personal_source and self.state.TEST_GROUP_KEY[0] == 1264:
+                        from wakfu_server.achievements import sadida_sylargh_encounter
+
+                        if sadida_sylargh_encounter.owns_group(
+                            source_db,
+                            self.state.character,
+                            self.state.TEST_MONSTERS,
+                            self.state.TEST_GROUP_KEY,
+                        ):
+                            self.state.selected_group = dict(
+                                self.state.selected_group,
+                                world_scene_owner=self.state.character["id"],
+                            )
+                    if personal_source and self.state.TEST_GROUP_KEY[0] == 848:
+                        from wakfu_server.achievements import srambad_eminence_encounter
+
+                        if srambad_eminence_encounter.owns_group(
+                            source_db,
+                            self.state.character,
+                            self.state.TEST_MONSTERS,
+                            self.state.TEST_GROUP_KEY,
+                        ):
+                            self.state.selected_group = dict(
+                                self.state.selected_group,
+                                world_scene_owner=self.state.character["id"],
+                            )
+                    if personal_source and self.state.TEST_GROUP_KEY[0] == 516:
+                        from wakfu_server.achievements import pandalucia_meka_encounter
+
+                        personal_library_group = pandalucia_meka_encounter.owner_group(
+                            source_db,
+                            self.state.character,
+                            self.state.generation,
+                            self.state.TEST_MONSTERS,
+                            self.state.TEST_GROUP_KEY,
+                        )
+                        if personal_library_group:
+                            self.state.selected_group = dict(
+                                self.state.selected_group,
+                                world_scene_owner=self.state.character["id"],
+                            )
             rii_orientation_owned = False
             rii_lesson_objective = None
             rii_guardian_owned = None
-            world_scene_owner = None
+            world_scene_owner = self.state.selected_group.get("world_scene_owner")
             if self.state.character["map_id"] == 1388:
                 from wakfu_server.achievements import (
                     rii_orientation,
@@ -867,6 +979,7 @@ class CombatAdmissionMixin:
                 arena_room_obstacles = ()
                 if (
                     self.state.rift_start_run is None
+                    and not personal_library_group
                     and self.runtime.DUNGEON_ROOM_RUNTIME_AVAILABLE
                     and self.runtime.is_dungeon_run(
                         self.state.character.get("instance_id", 0)
@@ -1099,6 +1212,7 @@ class CombatAdmissionMixin:
             self.state.dungeon_binding = None
             if (
                 self.state.rift_start_run is None
+                and not personal_library_group
                 and self.runtime.DUNGEON_ROOM_RUNTIME_AVAILABLE
                 and self.runtime.is_dungeon_run(
                     self.state.character.get("instance_id", 0)
@@ -1151,6 +1265,7 @@ class CombatAdmissionMixin:
                         identity,
                         self.state.TEST_MONSTERS,
                         self.state.TEST_GROUP_KEY,
+                        generation=self.state.generation,
                     )
 
                 if self.state.dungeon_binding is not None:
@@ -1405,6 +1520,20 @@ class CombatAdmissionMixin:
             bind_scene(
                 self.state.candidate, self.state.arena, self.state.TEST_MONSTERS_BY_ID
             )
+            peak_guardian = None
+            if self.state.character["map_id"] == 1303:
+                from wakfu_server.combat_aguabrial_scene import (
+                    finish_peak_duel_initialization,
+                    prepare_peak_duel,
+                )
+
+                with self.runtime.STORE.connection() as peak_db:
+                    peak_guardian = prepare_peak_duel(
+                        peak_db,
+                        self.state.candidate,
+                        self.state.character,
+                        self.state.TEST_MONSTERS_BY_ID,
+                    )
             initialization_warnings = []
             initialize_fight_snapshots(
                 self.state.candidate,
@@ -1430,6 +1559,10 @@ class CombatAdmissionMixin:
                     self.state.candidate, self.state.TEST_MONSTERS_BY_ID
                 ),
             )
+            if peak_guardian is not None:
+                finish_peak_duel_initialization(
+                    self.state.candidate.actors[peak_guardian]
+                )
             if self.state.entry_boundary.get("optional_ballot_challenge") is not None:
                 self.state.candidate.native_optional_ballot_challenge = (
                     self.state.entry_boundary["optional_ballot_challenge"]
@@ -1556,6 +1689,9 @@ class CombatAdmissionMixin:
                             [m["id"] for m in self.state.members]
                         ),
                         exclude_generation=self.state.generation,
+                        only_character_id=self.state.selected_group.get(
+                            "world_scene_owner"
+                        ),
                     )
             else:
                 self.state.group_lease = None
@@ -1688,6 +1824,7 @@ class CombatAdmissionMixin:
                         **self.state.hero_admission["characters"],
                     }
                     actor_payloads = {}
+                    now_milliseconds = time.time_ns() // 1_000_000
                     for placement_actor in self.state.candidate.actors.values():
                         wp_current, wp_maximum = self.runtime.live_wp(
                             self.state.candidate, placement_actor.id
@@ -1789,7 +1926,9 @@ class CombatAdmissionMixin:
                                 )
 
                                 effects = initial_npc_actor_effects(
-                                    self.state.candidate, placement_actor.id
+                                    self.state.candidate,
+                                    placement_actor.id,
+                                    now_milliseconds=now_milliseconds,
                                 )
                             actor_payloads[placement_actor.id] = (
                                 stats,
@@ -2152,6 +2291,17 @@ class CombatAdmissionMixin:
                     self.runtime.wire.chat(
                         dict(self.state.character, name="Consola local"),
                         warning_text(warning),
+                    ),
+                )
+            if peak_guardian is not None:
+                from wakfu_server.ecology_feedback import information
+
+                self.runtime.send(
+                    self.state.connection,
+                    self.state.service,
+                    *information(
+                        "Aguabrial prepares a lethal attack in round three. "
+                        "Defeat him before it lands.",
                     ),
                 )
             from wakfu_server.combat_party_prompt import (

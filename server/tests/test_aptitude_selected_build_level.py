@@ -7,6 +7,23 @@ from wakfu_server.wire import proto_field
 
 
 class AptitudeSelectedBuildLevelTests(unittest.TestCase):
+    def test_level_up_reads_existing_dynamic_sheet_with_its_original_budget(self):
+        dynamic = proto_field(24, (1 << 64) - 1)
+        blob = proto_field(24, 143) + proto_field(
+            34, proto_field(8, 1) + proto_field(16, 10)
+        )
+        character = {"level": 144, "builds": {0: {"sheet": dynamic.hex()}}}
+
+        result = aptitudes.validate_owned_sheet(character, blob)
+        self.assertEqual(result["allocations"], {1: 10})
+        self.assertEqual(result["available"], aptitudes.budgets(143))
+
+        with self.assertRaisesRegex(ValueError, "Invalid aptitude sheet level"):
+            aptitudes.validate(character, blob)
+        character["builds"][0]["sheet"] = proto_field(24, 144).hex()
+        with self.assertRaisesRegex(ValueError, "Invalid aptitude sheet level"):
+            aptitudes.validate_owned_sheet(character, blob)
+
     def test_explicit_capped_sheet_level_is_accepted(self):
         character = {
             "level": 200,

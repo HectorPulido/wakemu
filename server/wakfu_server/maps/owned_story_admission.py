@@ -135,7 +135,9 @@ def _prepare(store, character, members, *, kind):
                 selected, current["current_room"]
             )
             selected, completed = controller._scope(db, store, character)
-            if automatic is not None and not set(automatic["requires"]) <= completed:
+            if automatic is not None and not owned_story_auto_start.room_ready(
+                selected, automatic, completed
+            ):
                 raise ValueError(
                     "Owned ambush is waiting for its authentic story prerequisites"
                 )

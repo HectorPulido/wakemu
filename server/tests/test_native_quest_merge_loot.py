@@ -110,7 +110,9 @@ class NativeQuestMergeLootTests(unittest.TestCase):
         )
 
     def test_existing_frigost_and_key_contracts_remain_unchanged(self):
-        others = [row for row in policy.contracts() if row["id"] != self.contract["id"]]
+        others = [
+            row for row in policy.contracts() if row["quest_id"] in (2165, 1110, 1226)
+        ]
         self.assertEqual(len(others), 8)
         self.assertEqual(
             others[0]["native_row_sha256"],

@@ -1,0 +1,112 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "harebourg-guard-697",
+  "version": 1,
+  "map_id": 697,
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "chunk": "0_-6",
+      "id": 20088,
+      "payload_hex": "02000000000b010000000d000001025a00000006ffffffa50000000101000100080000000331383500000000000101",
+      "x": 6.0,
+      "y": -91.0,
+      "map_id": 602,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "native_parameters": "185",
+      "descriptor_id": 185
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 185,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 206,
+          "clx": 242,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 206,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 399,
+                  "effect_type": 1,
+                  "criterion": "!HasState(1986)",
+                  "parameters": [
+                    "false"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 400,
+                  "effect_type": 3,
+                  "criterion": "HasState(1986)",
+                  "parameters": [
+                    "{0,0,0}",
+                    "697",
+                    "7"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 0,
+    "effect_reference": 400,
+    "approaches": [
+      [
+        6,
+        -90,
+        0
+      ]
+    ],
+    "private_source": {
+      "controller_id": "harebourg-excavation-602",
+      "handoff_step": "wobot-escape",
+      "phase_quests": [
+        1424,
+        1494,
+        1423
+      ]
+    },
+    "evidence": "The actual private Wobot escape source preserves its literal native 697 landing."
+  },
+  "native_entry_criterion": "HasState(1986)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 20090,
+      "destination_id": 1269
+    }
+  ],
+  "owned_transfers": [
+    {
+      "schema": "owned-quest-transfer-v1",
+      "source_id": 20090,
+      "destination_id": 1269,
+      "target_route_key": "quest-map-603-20090-1269"
+    }
+  ],
+  "object_trials": "harebourg-guard-697-releases",
+  "controller_file": "harebourg-guard-697.json",
+  "encounters_file": "harebourg-guard-697.encounters.json",
+  "exploration_file": "harebourg-guard-697.exploration.json",
+  "provenance": "Original Wakemu private vault approach on installed map 697. Three distinct floor releases open the lock and make the one original native guard 2647 available. Native stats and spells remain unchanged. Original exit 20090/1269 leads to the separate owned treasure room after the actual guard death."
+}

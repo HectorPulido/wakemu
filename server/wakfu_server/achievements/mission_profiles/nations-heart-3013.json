@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "nations-heart-3013",
+  "evidence": [
+    "The genuine native 3012 completion admits 3013 only when level 45 or above. The independently owned aftermath controls 3014."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "nations-heart-after-repair",
+      "quest_id": 3013,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3012
+      },
+      "requires_completed": [
+        3012
+      ]
+    },
+    {
+      "id": "nations-heart-after-reconnect",
+      "quest_id": 3013,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3012
+      ],
+      "minimum_level": 45,
+      "admission_evidence": "The installed level 45 threshold and actual completed repair remain required on normal character readiness."
+    }
+  ]
+}

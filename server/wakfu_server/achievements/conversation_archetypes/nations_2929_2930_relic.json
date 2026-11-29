@@ -1,0 +1,73 @@
+{
+  "schema": "native-story-conversations-v1",
+  "evidence": "The existing Jenry actor authenticates the Brakmar relic after 2928. Milo's Sufokia objective uses its installed native greeting and accepted reply after the separately earned level-45 victory.",
+  "speakers": [
+    {
+      "actor_id": -2251799934992048,
+      "action_id": 436,
+      "quest_ids": [2929],
+      "graph": [
+        [2315, 9016, 3577],
+        [3577, 9017, 3578],
+        [3578, 9018, 3579],
+        [3579, 9019, 0]
+      ],
+      "objectives": [
+        {
+          "quest_id": 2929,
+          "objective_id": 6088,
+          "node_id": 3579,
+          "choice_id": 9019,
+          "archetype": "talk",
+          "native_guard_path": [
+            [2315, 9016, 3577],
+            [3577, 9017, 3578],
+            [3578, 9018, 3579],
+            [3579, 9019, 0]
+          ],
+          "single_objective": true
+        }
+      ]
+    },
+    {
+      "actor_id": -2251799934992930,
+      "action_id": 807,
+      "quest_ids": [2930],
+      "native_marker": {"quest_id": 2930, "objective_id": 6090},
+      "placement": {
+        "row": {
+          "actor_id": -2251799934992930,
+          "reference_id": 4151,
+          "map_id": 1135,
+          "instance_id": 0,
+          "x": -43,
+          "y": 84,
+          "z": -60,
+          "direction": 3,
+          "dialogue_root": 3706,
+          "action_ids": [807],
+          "interaction_range": 1,
+          "enabled": true,
+          "provenance": "wakemu.qualified-quest-conversation.v1: reviewed placement of the existing Milo reference at the native 6090 journal marker."
+        },
+        "quest_id": 2930,
+        "activation_policy": "already_running",
+        "interaction_anchor": {"x": -42, "y": 84, "z": -60},
+        "interaction_anchor_evidence": "The installed Sufokia Sm6 map connects this same-altitude tile to the native journal marker and the adjacent dig-site entrance approach at (-41,84,-60).",
+        "graph": []
+      },
+      "native_opening_roots": [3706],
+      "graph": [[3706, 9364, 0]],
+      "objectives": [
+        {
+          "quest_id": 2930,
+          "objective_id": 6090,
+          "node_id": 3706,
+          "choice_id": 9364,
+          "archetype": "talk",
+          "native_node_qualified": true
+        }
+      ]
+    }
+  ]
+}

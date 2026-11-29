@@ -1,0 +1,84 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "frigost-freezz-536",
+  "map_id": 536,
+  "maximum_members": 1,
+  "admission": {
+    "quest_id": 1236,
+    "objective_id": null,
+    "continuation_quest_id": 1237
+  },
+  "provenance": "Connect the installed map 536, native entrance 18286/1143 and exit 18632/1154, Doby 2421 and encounter Freezz 2427. Original Wakemu solo survival variant. Real settled combat defeat advances the story. Existing native monster stats, books and actions are used as installed.",
+  "native_sources": {
+    "path": "frigost-freezz-536.native.v1.json",
+    "sha256": "40b40c37cd760dfdb0486cee790bf584f11955898f538b14638b922fa47ff38e"
+  },
+  "initial_elements": [],
+  "terminal_returns": {
+    "schema": "owned-story-terminal-return-v1",
+    "room_order": 1,
+    "victory": {
+      "kind": "recorded_entry"
+    },
+    "defeat": {
+      "kind": "recorded_entry"
+    },
+    "evidence": "Normal terminal cleanup while the qualified defeat alone can advance the quest."
+  },
+  "steps": [
+    {
+      "id": "manuscript-read",
+      "kind": "world_ready",
+      "reference": 536,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1236,
+          "objective_id": 2225
+        }
+      ],
+      "evidence": "Committed owned landing from the actual library manuscript."
+    },
+    {
+      "id": "doby-confirmed-ready",
+      "kind": "npc_spoken",
+      "reference": 4774,
+      "requires": [
+        "manuscript-read"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1237,
+          "objective_id": 2210
+        }
+      ],
+      "evidence": "Actually accepted final original Doby readiness choice 2061/4774."
+    },
+    {
+      "id": "freezz-outlasted",
+      "kind": "room_defeat",
+      "reference": 1,
+      "requires": [
+        "doby-confirmed-ready"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1237,
+          "objective_id": 2226
+        }
+      ],
+      "evidence": "Real character HP death and settled defeat of the private original 2427 roster; surrender, synthetic loss, ordinary world kills and victory cannot progress this step."
+    }
+  ],
+  "automatic_room_start": {
+    "schema": "owned-room-auto-start-v1",
+    "room_order": 1,
+    "requires": [
+      "doby-confirmed-ready"
+    ],
+    "evidence": "Exact private Doby confirmation makes the existing room available."
+  }
+}

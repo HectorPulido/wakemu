@@ -1,0 +1,53 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line25-mercenary-prerequisites",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "fd53e2ec8ee00941bca4623b3ff1719ae5ba7faf5c26230339f90ed7fc7c43e4"
+    },
+    {
+      "kind": "mercenary_board",
+      "path": "wakfu_server/maps/native_mercenary_board_contracts.json",
+      "sha256": "3cb92772b55d516378be18e4247741fc641411772f49ecfe6834966377e1a54d"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/amakna-weeding-samples.json",
+      "sha256": "cf44b83b4b878de7628be2d5cc9e2e2970aef43fbc3a45d8756fc0dc480d7c78"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/amakna-weeding-receipts.json",
+      "sha256": "b4d34ad54d2e1f5cff85a3f813e1bae898940f7bfc00872e5d92edf5534a53de"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/amakna-mutant-sample.v1.json",
+      "sha256": "3f73b5818a31481b08675481d7b69e49b75aa1d64b88951b4098c1f0a27abe8f"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/kindly-dragon.json",
+      "sha256": "eb3b44781a28d9ab4fc8e37d7b42e3e19d6c6959e24aa0bd3c05197358eb8d32"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/brakmar-sidimote-mercenary.json",
+      "sha256": "60e99e3df728d1f7d8b5f7612954cde402bc755e2eb2b4814f48260d4a7bb96f"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/brakmar-sidimote-inspections.v1.json",
+      "sha256": "7c311f143eeca154b5094eb8a333a1bd9fc255cf7b4ecd530ff6a3fd46329529"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/brakmar-mine-environment.json",
+      "sha256": "e5dd85f18da1e166983c4d5a5d6deb4449ac3038835cddff286d7c3a9277aaae"
+    }
+  ]
+}

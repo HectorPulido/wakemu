@@ -180,7 +180,11 @@ def resolve(store, character, opcode, body):
             return None
 
         rows = npc_world.load_scene(
-            db, character["map_id"], character.get("instance_id", 0)
+            db,
+            character["map_id"],
+            character.get("instance_id", 0),
+            character=character,
+            store=store,
         )
         row = next((row for row in rows if _matches(row, actor, action, request)), None)
         if row is None:

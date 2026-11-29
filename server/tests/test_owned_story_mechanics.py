@@ -18,6 +18,18 @@ ROOT = Path(__file__).parents[1] / "wakfu_server/maps/owned_story_profiles"
 
 
 class OwnedStoryMechanicsTests(unittest.TestCase):
+    def test_temple_boss_outro_skips_only_the_hud_hiding_scene(self):
+        effects = [
+            dict(kind="scenario_event", scenario=1722, event=event)
+            for event in (14269, 14289)
+        ]
+        with patch.object(mechanics, "sources", return_value=self.native):
+            result = mechanics.executor(self.profile)(
+                None, self.store, self.character, effects
+            )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result.skipped_scenes, {14289})
+
     def setUp(self):
         self.profile = json.loads((ROOT / "astrub-temple-887.json").read_text())
         self.native = json.loads(
@@ -58,6 +70,33 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "no unique native descriptor"):
                 mechanics.authorize_action(
                     None, self.store, self.character, selected, 20672, 1
+                )
+
+    def test_wabbit_vial_chest_accepts_only_the_unambiguous_full_weight_action(self):
+        selected = json.loads((ROOT / "wabbit-royal-burrow-592.json").read_text())
+        native = json.loads((ROOT / selected["native_sources"]["path"]).read_text())
+        action = native["programs"]["20042"]["groups"][0]["actions"][0]
+        self.assertEqual(action["raw_cob"], 100.0)
+        with (
+            patch.object(mechanics, "sources", return_value=native),
+            patch.object(mechanics, "allowed", return_value=True),
+        ):
+            self.assertEqual(
+                mechanics.authorize_action(
+                    None, self.store, self.character, selected, 20042, 0
+                ),
+                action,
+            )
+            contested = deepcopy(native)
+            contested["programs"]["20042"]["groups"][0]["actions"].append(
+                dict(action, wire_action=1)
+            )
+            with (
+                patch.object(mechanics, "sources", return_value=contested),
+                self.assertRaisesRegex(ValueError, "no unique native descriptor"),
+            ):
+                mechanics.authorize_action(
+                    None, self.store, self.character, selected, 20042, 0
                 )
 
     def test_temple_statue_uses_original_visual_script_attestation(self):
@@ -113,6 +152,35 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
                 [],
             )
         item.assert_not_called()
+
+    def test_royal_temple_bow_requires_its_exact_free_native_item_effect(self):
+        from wakfu_server.achievements import rewards
+
+        selected = json.loads((ROOT / "wabbit-royal-temple-622.json").read_text())
+        pin = selected["native_sources"]
+        native = json.loads((ROOT / pin["path"]).read_text())
+        reward = selected["steps"][1]["effects"][0]
+        execute = mechanics.executor(selected)
+        with (
+            patch.object(mechanics, "sources", return_value=native),
+            patch.object(
+                mechanics, "allowed", side_effect=[True, True, True, False, True]
+            ),
+            patch.object(rewards, "_item", return_value=[(13879, b"bow")]) as item,
+        ):
+            self.assertEqual(
+                execute("db", self.store, self.character, [reward]),
+                [(13879, b"bow")],
+            )
+            self.assertEqual(execute("db", self.store, self.character, [reward]), [])
+            item.assert_called_once_with("db", self.store, self.character, 17496, 1)
+            with self.assertRaisesRegex(ValueError, "original native item effect"):
+                execute(
+                    "db",
+                    self.store,
+                    self.character,
+                    [dict(reward, effect_reference=393)],
+                )
 
     def test_story_artifact_loot_exception_only_covers_missing_required_transfer_item(
         self,
@@ -485,6 +553,41 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
             )
         claim.assert_called_once_with("db", self.character, group, 2015, 15992)
 
+    def test_vessel_scenes_follow_their_late_quests_in_a_pinned_visit(self):
+        from wakfu_server.achievements import storage, tutorial_presentation_once
+
+        selected = json.loads((ROOT / "zinit-vessel-1121.v2.json").read_text())
+        native = mechanics.sources(selected)
+        completed = [3244, 3604]
+        for event, quest in ((18734, 3607), (18754, 3608), (18757, 3609)):
+            with self.subTest(event=event):
+                effect = dict(kind="scenario_event", scenario=2280, event=event)
+                state = dict(running=[3610], completed=completed)
+                with (
+                    patch.object(storage, "load_locked", return_value=state),
+                    patch.object(
+                        tutorial_presentation_once, "claim", side_effect=(True, False)
+                    ) as claim,
+                ):
+                    self.assertFalse(
+                        mechanics._presentation_claim(
+                            "db", self.character, selected, native, effect
+                        )
+                    )
+                    claim.assert_not_called()
+                    state["running"] = [quest]
+                    self.assertTrue(
+                        mechanics._presentation_claim(
+                            "db", self.character, selected, native, effect
+                        )
+                    )
+                    self.assertFalse(
+                        mechanics._presentation_claim(
+                            "db", self.character, selected, native, effect
+                        )
+                    )
+                    self.assertEqual(claim.call_count, 2)
+
     def test_actual_native_artifact_transfer_requires_but_does_not_consume_18722(self):
         from wakfu_server import (
             native_generic_rewards,
@@ -595,6 +698,12 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
             initial = {
                 struct.unpack_from(">q", body)[0]: body[10:] for _, body in initial
             }
+            self.assertEqual(
+                struct.unpack_from(">h6Bi", initial[23403], 7)[:6], (1, 1, 0, 0, 1, 1)
+            )
+            self.assertEqual(
+                struct.unpack_from(">h6Bi", by_id[23403], 7)[:6], (2, 1, 0, 0, 0, 0)
+            )
             self.assertEqual(struct.unpack_from(">h", initial[23460], 7)[0], 0)
             self.assertEqual(initial[23460][9], 1)
             columns = SimpleNamespace(source_sha256="a" * 64)
@@ -609,6 +718,7 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
                     self.profile, set(), columns=columns
                 )
         self.assertIn((-18, -29, 0), projection["blocked"])
+        self.assertIn((-5, -25, 0), projection["blocked"])
         self.assertNotIn((-8, -26, 0), projection["blocked"])
 
     def test_native_route_reaches_artifact_around_closed_door_without_opening_boss_gate(
@@ -625,10 +735,10 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
         with patch.object(world_static, "objects", return_value=self.native["objects"]):
             collision = controller.collision_projection(self.profile, completed)
 
-        start, goal = (-12, -25, 0), (-16, -25, 0)
-        direct = [start, (-13, -25, 0), (-14, -25, 0), (-15, -25, 0), goal]
-        self.assertIn(direct[1], collision["blocked"])
+        start, goal = (14, -25, 0), (-16, -25, 0)
+        self.assertIn((-13, -25, 0), collision["blocked"])
         self.assertIn((0, -38, 0), collision["blocked"])
+        self.assertNotIn((-5, -25, 0), collision["blocked"])
         adjacency = {}
         for source, destination in edges:
             adjacency.setdefault(source, []).append(destination)
@@ -650,6 +760,189 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
         route.reverse()
         self.assertNotIn((-13, -25, 0), route)
         self.assertIn((-13, -26, 0), route)
+        lever_route = [(-17, y, 0) for y in range(-21, -26, -1)] + [goal]
+        self.assertLessEqual(set(zip(lever_route, lever_route[1:])), edges)
+        self.assertTrue(collision["blocked"].isdisjoint(lever_route))
+
+    def test_temple_passage_visibility_follows_settlement_and_reconnect(self):
+        from wakfu_server import world_static
+
+        def flags(packets):
+            return {
+                struct.unpack_from(">q", body)[0]: tuple(body[19:21])
+                for opcode, body in packets
+                if opcode == 12344
+            }
+
+        before = {
+            "room1-victory",
+            "room1-key",
+            "room1-gate",
+            "room2-victory",
+            "artifact-chest",
+        }
+        with (
+            patch.object(world_static, "objects", return_value=self.native["objects"]),
+            patch.object(controller.storage, "record_event", return_value=True),
+        ):
+            initial = flags(controller.element_packets(self.profile, before))
+            self.assertEqual(initial[24494], (0, 0))
+            self.assertEqual(initial[23402], (0, 0))
+            self.assertEqual(initial[23593], (0, 0))
+            self.assertEqual(initial[23405], (0, 0))
+            self.assertEqual(initial[23456], (1, 0))
+            self.assertEqual(initial[23422], (1, 0))
+            self.assertEqual(initial[23406], (1, 0))
+            artifact_gate = controller._settle(
+                None,
+                self.store,
+                self.character,
+                self.profile,
+                before - {"room2-victory", "artifact-chest"},
+                kind="room_victory",
+                reference=2,
+                evidence={},
+                apply_effects=Mock(return_value=[]),
+            )
+            self.assertEqual(flags(artifact_gate["packets"]), {23403: (1, 0)})
+            result = controller._settle(
+                None,
+                self.store,
+                self.character,
+                self.profile,
+                before,
+                kind="scenario_complete",
+                reference=2,
+                evidence={},
+                apply_effects=Mock(return_value=[]),
+            )
+            enabled = flags(result["packets"])
+            self.assertEqual(
+                enabled, dict.fromkeys((23404, 23590, 23596, 24494), (1, 1))
+            )
+            restored = flags(
+                controller.element_packets(self.profile, before | {result["step"]})
+            )
+            self.assertEqual({source: restored[source] for source in enabled}, enabled)
+            self.assertEqual(restored[23402], (0, 0))
+            self.assertEqual(restored[23593], (0, 0))
+            self.assertEqual(restored[23422], (1, 0))
+            self.assertEqual(restored[23406], (1, 0))
+
+    def test_wild_temple_chests_show_open_after_their_key_receipts(self):
+        selected = json.loads((ROOT / "wild-temple-718.json").read_text())
+        before = {"air-entry-victory", "gem-guardian-defeated"}
+        after = before | {"air-prison-key-chest", "boss-key-collected"}
+        for completed, expected_state, usable in ((before, 1, True), (after, 3, False)):
+            elements = {
+                effect["object_id"]: effect
+                for effect in controller.presentation_state(selected, completed)
+            }
+            for object_id in (20672, 20675):
+                self.assertEqual(elements[object_id]["state"], expected_state)
+                self.assertIs(elements[object_id]["usable"], usable)
+
+    def test_temple_resumes_after_first_lever_with_a_real_room_transfer(self):
+        from wakfu_server import world_static
+
+        completed = {
+            "room1-victory",
+            "room1-key",
+            "room1-gate",
+            "room2-victory",
+            "artifact-chest",
+            "artifact-scene-done",
+            "puzzle-first-lever",
+        }
+        relocation = (13530, b"actual room position")
+        with (
+            patch.object(controller, "_scope", return_value=(self.profile, completed)),
+            patch.object(
+                controller.storage, "record_event", return_value=True
+            ) as record,
+            patch.object(world_static, "objects", return_value=self.native["objects"]),
+            patch.object(mechanics, "executor", return_value=Mock(return_value=[])),
+            patch.object(mechanics, "move", return_value=relocation) as move,
+            patch.object(mechanics, "pending_reset", return_value=None),
+        ):
+            outcome = controller.on_world_ready(None, self.store, self.character)
+        move.assert_called_once_with(None, self.character, (12, -25, 0), direction=1)
+        self.assertIn(relocation, outcome["packets"])
+        self.assertEqual(outcome["step"], "puzzle-second-lever")
+        self.assertEqual(
+            record.call_args.args[3]["evidence"]["producer"],
+            "automatic_chamber_transfer",
+        )
+
+    def test_temple_victories_move_every_owner_through_all_three_passages(self):
+        from wakfu_server import world_static
+
+        completed = set()
+        for victory, steps, target in controller._TEMPLE_TRANSFERS:
+            with self.subTest(victory=victory):
+                completed.add(victory)
+                apply = Mock(return_value=[])
+                with (
+                    patch.object(
+                        world_static, "objects", return_value=self.native["objects"]
+                    ),
+                    patch.object(controller.storage, "record_event", return_value=True),
+                    patch.object(mechanics, "executor", return_value=apply),
+                    patch.object(
+                        mechanics, "move", return_value=(13530, b"relocation")
+                    ) as move,
+                    patch.object(mechanics, "pending_reset", return_value=None),
+                ):
+                    owner = dict(self.character, id=732)
+                    outcome = controller._advance_temple(
+                        None, self.store, owner, self.profile, completed
+                    )
+                    move.assert_called_once_with(None, owner, target, direction=1)
+                    self.assertEqual(outcome["step"], steps[-1])
+                    self.assertEqual(outcome["packets"][-1][0], 13530)
+                    applied = [
+                        effect["kind"]
+                        for call in apply.call_args_list
+                        for effect in call.args[3]
+                    ]
+                    self.assertEqual(
+                        applied.count("native_loot"), int(victory == "room2-victory")
+                    )
+                    self.assertNotIn("scenario_event", applied)
+                    completed.update(steps)
+                    self.assertIsNone(
+                        controller._advance_temple(
+                            None, self.store, owner, self.profile, completed
+                        )
+                    )
+
+    def test_other_story_passages_restore_the_native_state_after_reconnect(self):
+        from wakfu_server import world_static
+
+        cases = (
+            ("whisper-crisper-1302", {"crisper-sergeant-victory"}, 32856, (1, 1, 1)),
+            ("whisper-crisper-1302", {"crisper-read-orders"}, 32856, (3, 1, 0)),
+            ("ereboria-cire-1366", {"cire-door-open"}, 33379, (1, 0, 0)),
+            ("whisper-prison-1299", {"prison-door-open"}, 16328, (0, 0, 0)),
+            ("zinit-cult-cave-987", set(), 25374, (1, 1, 1)),
+            ("huppermage-occullege-1029", {"occullege-entered"}, 26278, (1, 1, 0)),
+            ("huppermage-occullege-1029", {"occullege-room-1-won"}, 26278, (1, 1, 1)),
+        )
+        for profile, completed, object_id, expected in cases:
+            selected = json.loads((ROOT / f"{profile}.json").read_text())
+            native = mechanics.sources(selected)
+            with (
+                self.subTest(profile=profile, completed=completed),
+                patch.object(world_static, "objects", return_value=native["objects"]),
+            ):
+                packets = controller.element_packets(selected, completed)
+                body = next(
+                    body
+                    for _, body in packets
+                    if struct.unpack_from(">q", body)[0] == object_id
+                )
+                self.assertEqual(struct.unpack_from(">hBB", body, 17), expected)
+                self.assertEqual(tuple(body[22:24]), (0, 0))
 
     def test_native_scene_packet_signature_preserves_required_zero_player_slots(self):
         with patch.object(mechanics, "sources", return_value=self.native):
@@ -660,6 +953,35 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
                 mechanics.scenario_packet(self.profile, 14265, (7,))
         self.assertEqual(struct.unpack_from(">BiiB", packet[1]), (0, 14265, 1722, 8))
         self.assertEqual(len(packet[1]), 10 + 8 * 8)
+
+    def test_frozen_wild_beach_scenario_uses_its_pinned_lua_program(self):
+        selected = json.loads((ROOT / "zinit-wild-beach-1118.json").read_text())
+        raw = json.loads((ROOT / "zinit-wild-beach-1118.native.v1.json").read_text())
+        self.assertNotIn("scenario_id", raw)
+        with patch("wakfu_server.world_static.objects", return_value=raw["objects"]):
+            packet = mechanics.scenario_packet(selected, 18319)
+            with self.assertRaisesRegex(ValueError, "absent from installed Lua"):
+                mechanics.scenario_packet(selected, 18331)
+        self.assertEqual(packet, (13411, struct.pack(">BiiB", 0, 18319, 2235, 0)))
+
+    def test_frozen_wild_shell_source_accepts_only_its_exact_descriptor_action(self):
+        selected = json.loads((ROOT / "zinit-wild-shell-cave-1138.json").read_text())
+        raw = json.loads(
+            (ROOT / "zinit-wild-shell-cave-1138.native.v1.json").read_text()
+        )
+        self.assertFalse(raw.get("programs"))
+        with (
+            patch("wakfu_server.world_static.objects", return_value=raw["objects"]),
+            patch.object(mechanics, "allowed", return_value=True),
+        ):
+            action = mechanics.authorize_action(None, None, {}, selected, 27548, 0)
+            self.assertEqual(
+                mechanics.object_visuals(None, None, {}, selected, 27548, 0), []
+            )
+            with self.assertRaisesRegex(ValueError, "no unique native descriptor"):
+                mechanics.authorize_action(None, None, {}, selected, 27548, 1)
+        self.assertEqual(action["native_id"], 1431)
+        self.assertEqual(action["effects"][0]["action_reference"], 2793)
 
     def test_zinit_integer_and_object_event_signatures_encode_and_reject_bad_arguments(
         self,

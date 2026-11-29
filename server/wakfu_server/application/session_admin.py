@@ -324,6 +324,44 @@ class AdminSessionMixin:
                         *self.state.information(answer),
                     )
                     return {"message": answer}
+                if (
+                    command == "!winfight"
+                    and self.state.fight is not None
+                    and self.state.character["map_id"]
+                    in (516, 527, 848, 1134, 1137, 1252, 1264, 1309, 1350, 1351)
+                ):
+                    from wakfu_server.achievements import (
+                        amakna_sample_encounter,
+                        eliocalypse_pact,
+                        pandalucia_ghost_ambush,
+                        pandalucia_meka_encounter,
+                        resonance_defense,
+                        sadida_sylargh_encounter,
+                        srambad_eminence_encounter,
+                        source_quest_encounters,
+                    )
+
+                    encounters = {
+                        516: pandalucia_meka_encounter,
+                        eliocalypse_pact.MAP: eliocalypse_pact,
+                        1134: amakna_sample_encounter,
+                        1137: resonance_defense,
+                        1252: pandalucia_ghost_ambush,
+                        1264: sadida_sylargh_encounter,
+                        848: srambad_eminence_encounter,
+                        1309: source_quest_encounters,
+                        1350: source_quest_encounters,
+                        1351: source_quest_encounters,
+                    }
+                    encounter = encounters[self.state.character["map_id"]]
+
+                    with self.runtime.STORE.connection() as db:
+                        if encounter.requires_normal_victory(
+                            db, self.state.character["id"], self.state.fight.id
+                        ):
+                            raise ValueError(
+                                "This encounter requires a normal victory."
+                            )
                 from wakfu_server.custom_tasks import external as objectives_mode
 
                 if objectives_mode.enabled() and self.state.fight is not None:
@@ -413,7 +451,9 @@ class AdminSessionMixin:
                 answer = (
                     "El combate ya está cerrado."
                     if outcome_won is None
-                    else "Combate ganado." if outcome_won else "Combate perdido."
+                    else "Combate ganado."
+                    if outcome_won
+                    else "Combate perdido."
                 )
                 self.runtime.send(
                     self.state.connection,

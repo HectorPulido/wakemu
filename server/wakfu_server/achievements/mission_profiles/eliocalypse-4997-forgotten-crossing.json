@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "eliocalypse-4997-forgotten-crossing",
+  "evidence": [
+    "The installed ordered journal requires another-world travel for 10524 after 10523. No installed objective-specific scene callback was recovered.",
+    "Use the original Forgotten Dimension passage from public map 1149, source 28483 with destination 2871, to the exact original public 1147 arrival. The existing committed transport producer independently validates that native object, endpoint and owner before emitting the event."
+  ],
+  "bindings": [
+    {
+      "id": "eliocalypse-4997-forgotten-crossing-2871",
+      "quest_id": 4997,
+      "objective_id": 10524,
+      "event": {"kind": "transport_entered", "reference": 2871},
+      "count": "operation",
+      "maps": [1147],
+      "instances": [0]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

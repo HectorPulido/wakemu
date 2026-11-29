@@ -70,6 +70,9 @@ def identity(row):
     elif domain == "plants" and kind == "resource_growth":
         expected = payload["expected"]
         decision = base + [expected["resource_uid"], expected["stage"]]
+        # A harvested resource can re-enter this stage under the same UID.
+        if "creation_time" in expected:
+            decision.append(expected["creation_time"])
     elif domain == "plants" and kind in ("planting_begin", "planting_rejected"):
         # A rejected and an accepted plan are alternatives for the same intent.
         decision = [row["world_epoch"], domain, "planting_intent", payload["intent_id"]]

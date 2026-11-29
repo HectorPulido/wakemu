@@ -301,8 +301,17 @@ def _recorded_exterior(db, account_id, run):
     rows = db.execute(
         "SELECT o.source_map_id AS map_id,o.source_x AS x,o.source_y AS y,o.source_z AS z "
         "FROM dungeon_transition_outbox o JOIN characters c ON c.id=o.character_id "
-        "WHERE o.instance_id=%s AND c.account_id=%s AND o.source_instance_id=0 "
-        "AND o.source_map_id=%s ORDER BY o.event_id",
+        "WHERE o.instance_id=%s AND c.account_id=%s AND o.source_map_id=%s "
+        "AND (o.source_instance_id=0 OR (o.transition_kind='enter' "
+        "AND EXISTS (SELECT 1 FROM dungeon_transition_outbox e "
+        "WHERE e.instance_id=o.source_instance_id AND e.character_id=o.character_id "
+        "AND e.session_generation=o.session_generation AND e.event_id<o.event_id "
+        "AND e.transition_kind='exit' AND e.status='superseded' "
+        "AND e.source_instance_id=e.instance_id AND e.destination_instance_id=0 "
+        "AND (e.source_map_id,e.source_x,e.source_y,e.source_z)="
+        "(o.source_map_id,o.source_x,o.source_y,o.source_z) "
+        "AND (e.destination_map_id,e.destination_x,e.destination_y,e.destination_z)="
+        "(o.source_map_id,o.source_x,o.source_y,o.source_z)))) ORDER BY o.event_id",
         (run["instance_id"], account_id, run["entry_map_id"]),
     ).fetchall()
     for destination in rows:

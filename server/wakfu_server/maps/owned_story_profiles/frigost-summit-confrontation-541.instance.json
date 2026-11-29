@@ -1,0 +1,89 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "frigost-summit-confrontation-541",
+  "version": 1,
+  "map_id": 541,
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "chunk": "0_0",
+      "id": 18388,
+      "payload_hex": "02000000000b010000000d000001021d0000000500000007002a000101010300010000000331333200000000000101",
+      "x": 5.0,
+      "y": 7.0,
+      "map_id": 541,
+      "z": 42.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "native_parameters": "132",
+      "descriptor_id": 132
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 132,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 144,
+          "clx": 203,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 143,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 301,
+                  "effect_type": 1,
+                  "criterion": "",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 0,
+    "effect_reference": 301,
+    "approaches": [
+      [
+        5,
+        8,
+        41
+      ]
+    ],
+    "scripted_trial": {
+      "schema": "owned-native-script-entry-v1",
+      "map_id": 541,
+      "arrival": [
+        11,
+        10,
+        39
+      ],
+      "direction": 3,
+      "evidence": "The same installed Frigost summit supports an original solo confrontation after the actual summit inspection. Its local chamber, entry join and boss placement are new server authoring. The native Count 2383 keeps its actual level, statistics, spells and AI. The original story source identifies a qualifying defeat, but does not recover the original room roster or entry script."
+    },
+    "evidence": "The same installed Frigost summit supports an original solo confrontation after the actual summit inspection. Its local chamber, entry join and boss placement are new server authoring. The native Count 2383 keeps its actual level, statistics, spells and AI. The original story source identifies a qualifying defeat, but does not recover the original room roster or entry script."
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    18760
+  ],
+  "controller_file": "frigost-summit-confrontation-541.json",
+  "encounters_file": "frigost-summit-confrontation-541.encounters.json",
+  "exploration_file": "frigost-summit-confrontation-541.exploration.json",
+  "provenance": "The same installed Frigost summit supports an original solo confrontation after the actual summit inspection. Its local chamber, entry join and boss placement are new server authoring. The native Count 2383 keeps its actual level, statistics, spells and AI. The original story source identifies a qualifying defeat, but does not recover the original room roster or entry script."
+}

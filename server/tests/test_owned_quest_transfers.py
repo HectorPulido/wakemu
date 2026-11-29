@@ -8,10 +8,56 @@ from pathlib import Path
 from types import SimpleNamespace
 import struct
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 from wakfu_server import owned_quest_transfers as transfers
 from wakfu_server.quest_instance_configuration import reviewed_entry_gate
+
+
+class QuestTransferDispatchTests(unittest.TestCase):
+    def test_transfer_queues_earned_packets_before_delivering_the_transition(self):
+        from wakfu_server import generic_transports
+        from wakfu_server.application import (
+            owned_object_trial_dispatch,
+            owned_story_dispatch,
+        )
+
+        body = struct.pack(">qiBi", 26228, 2369, 0, 2)
+        source = {"destinations": [{"destination_id": 2369, "map_id": 1034}]}
+        entry = {"instance_id": 74, "entry_mission_packets": [(13832, b"progress")]}
+        state = SimpleNamespace(
+            account_id=3,
+            generation="lease",
+            character={"id": 7, "map_id": 1033},
+            body=body,
+            connection=SimpleNamespace(),
+        )
+        for dispatch in (owned_story_dispatch, owned_object_trial_dispatch):
+            with (
+                self.subTest(dispatch=dispatch.__name__),
+                patch.object(transfers, "selection", return_value={}),
+                patch.object(transfers, "transfer", return_value=entry),
+                patch.object(generic_transports, "source", return_value=source),
+                patch.object(
+                    owned_object_trial_dispatch.trials, "policy", return_value={}
+                ),
+            ):
+                session = Mock(state=state, runtime=Mock())
+                self.assertTrue(
+                    dispatch.handle_travel(
+                        session,
+                        {"topology": {}},
+                        source_allowed=Mock(),
+                        in_fight=Mock(),
+                    )
+                )
+                self.assertEqual(
+                    session.method_calls,
+                    [
+                        call.queue_dungeon_entry_missions(entry),
+                        call.deliver_dungeon_transitions(before_action=True),
+                    ],
+                )
 
 
 class QuestTransferDeclarationTests(unittest.TestCase):

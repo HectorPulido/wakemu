@@ -3,7 +3,12 @@
 from copy import deepcopy
 import unittest
 
-from wakfu_server.combat_mission_allies import admit, validate, MissionAlliesAdmission
+from wakfu_server.combat_mission_allies import (
+    FRIGOST_FREEZZ_POLICY,
+    MissionAlliesAdmission,
+    admit,
+    validate,
+)
 
 
 def character():
@@ -18,6 +23,20 @@ def room_members():
 
 
 class CombatMissionAlliesTests(unittest.TestCase):
+    def test_frigost_only_admits_doby_for_native_quest_freezz(self):
+        owner = dict(character(), map_id=536)
+        original = [dict(room_members()[0], ref=2427)]
+        admission = admit(owner, original, room=1, policy=FRIGOST_FREEZZ_POLICY)
+        contract = validate(admission, owner, original)
+        self.assertEqual(contract["helpers"], (("doby", 2421, 100, "player", "self"),))
+        with self.assertRaises(ValueError):
+            admit(
+                owner,
+                [dict(original[0], ref=2348)],
+                room=1,
+                policy=FRIGOST_FREEZZ_POLICY,
+            )
+
     def test_admission_freezes_owner_private_instance_and_exact_room(self):
         owner, members = character(), room_members()
         admission = admit(owner, members, room=1)

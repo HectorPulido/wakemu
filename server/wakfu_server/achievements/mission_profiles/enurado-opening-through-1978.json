@@ -1,0 +1,421 @@
+{
+  "version": 1,
+  "id": "enurado-opening-through-1978",
+  "evidence": [
+    "Installed aJM quest prerequisites and native bEk/aNE Astrub transports.",
+    "The house arrival starts 1948. The native activation predicate is rechecked at 1948 completion, so the introduction stays open until the accepted conversation settles 1948.",
+    "No binding credits Trophy Room arrival before the corridor gate or settles either combat.",
+    "The installed Temple of Scriptures entrance 436:22422 to 839 is gated by running or completed 1954.",
+    "Native generic 839:22367 action 0, descriptor 390 effect 1026 commits the dimensional crossing as objective 3988.",
+    "Native 843:22386 destination 1695 is the actual Srambad alley entrance."
+  ],
+  "bindings": [
+    {
+      "id": "pandora-accepted-conversation-complete-1946",
+      "quest_id": 1946,
+      "objective_id": 3959,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1948
+      },
+      "count": "operation",
+      "maps": [
+        838
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "pandora-accepted-conversation-complete-1947",
+      "quest_id": 1947,
+      "objective_id": 3960,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1948
+      },
+      "count": "operation",
+      "maps": [
+        838
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "srambad-1967-dimensional-portal",
+      "quest_id": 1967,
+      "objective_id": 3988,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 1026
+      },
+      "count": "operation",
+      "maps": [
+        839
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "enurado-1974-3997-confirmed-arrival",
+      "quest_id": 1974,
+      "objective_id": 3997,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 1695
+      },
+      "count": "operation",
+      "maps": [
+        844
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "pandora-1947-native-level-admission",
+      "quest_id": 1947,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed quest 1947 real-level minimum 140 and exclusion of 1946."
+    },
+    {
+      "id": "pandora-house-1715-admit-1948",
+      "quest_id": 1948,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 1715
+      },
+      "maps": [
+        838
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "pandora-house-1716-admit-1948",
+      "quest_id": 1948,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 1716
+      },
+      "maps": [
+        838
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "pandora-1949-after-1948",
+      "quest_id": 1949,
+      "requires_completed": [
+        1948
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1948
+      }
+    },
+    {
+      "id": "pandora-1949-resume-after-1948",
+      "quest_id": 1949,
+      "requires_completed": [
+        1948
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed Pandora successor requires preceding quest and real level 140."
+    },
+    {
+      "id": "pandora-1950-after-1949",
+      "quest_id": 1950,
+      "requires_completed": [
+        1949
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1949
+      }
+    },
+    {
+      "id": "pandora-1950-resume-after-1949",
+      "quest_id": 1950,
+      "requires_completed": [
+        1949
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed Pandora successor requires preceding quest and real level 140."
+    },
+    {
+      "id": "pandora-1951-after-1950",
+      "quest_id": 1951,
+      "requires_completed": [
+        1950
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1950
+      }
+    },
+    {
+      "id": "pandora-1951-resume-after-1950",
+      "quest_id": 1951,
+      "requires_completed": [
+        1950
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed Pandora successor requires preceding quest and real level 140."
+    },
+    {
+      "id": "pandora-1952-after-1951",
+      "quest_id": 1952,
+      "requires_completed": [
+        1951
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1951
+      }
+    },
+    {
+      "id": "pandora-1952-resume-after-1951",
+      "quest_id": 1952,
+      "requires_completed": [
+        1951
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed Pandora successor requires preceding quest and real level 140."
+    },
+    {
+      "id": "pandora-1954-after-1952",
+      "quest_id": 1954,
+      "requires_completed": [
+        1952
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1952
+      }
+    },
+    {
+      "id": "pandora-1954-resume-after-1952",
+      "quest_id": 1954,
+      "requires_completed": [
+        1952
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed Pandora successor requires preceding quest and real level 140."
+    },
+    {
+      "id": "srambad-1967-actual-temple-arrival",
+      "quest_id": 1967,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 1717
+      },
+      "maps": [
+        839
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "quest_id": 1972,
+      "requires_completed": [
+        1967
+      ],
+      "id": "enurado-1972-after-1967",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1967
+      }
+    },
+    {
+      "quest_id": 1972,
+      "requires_completed": [
+        1967
+      ],
+      "id": "enurado-1972-resume-after-1967",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed Enurado route, real level 140"
+    },
+    {
+      "quest_id": 1973,
+      "requires_completed": [
+        1972
+      ],
+      "id": "enurado-1973-after-1972",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1972
+      }
+    },
+    {
+      "quest_id": 1973,
+      "requires_completed": [
+        1972
+      ],
+      "id": "enurado-1973-resume-after-1972",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed Enurado route, real level 140"
+    },
+    {
+      "quest_id": 1974,
+      "requires_completed": [
+        1973
+      ],
+      "id": "enurado-1974-after-1973",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1973
+      }
+    },
+    {
+      "quest_id": 1974,
+      "requires_completed": [
+        1973
+      ],
+      "id": "enurado-1974-resume-after-1973",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed Enurado route, real level 140"
+    },
+    {
+      "quest_id": 1975,
+      "requires_completed": [
+        1974
+      ],
+      "id": "enurado-1975-after-1974",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1974
+      }
+    },
+    {
+      "quest_id": 1975,
+      "requires_completed": [
+        1974
+      ],
+      "id": "enurado-1975-resume-after-1974",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed Enurado route, real level 140"
+    },
+    {
+      "quest_id": 1976,
+      "requires_completed": [
+        1975
+      ],
+      "id": "enurado-1976-after-1975",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1975
+      }
+    },
+    {
+      "quest_id": 1976,
+      "requires_completed": [
+        1975
+      ],
+      "id": "enurado-1976-resume-after-1975",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed Enurado route, real level 140"
+    },
+    {
+      "quest_id": 1977,
+      "requires_completed": [
+        1976
+      ],
+      "id": "enurado-1977-after-1976",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1976
+      }
+    },
+    {
+      "quest_id": 1977,
+      "requires_completed": [
+        1976
+      ],
+      "id": "enurado-1977-resume-after-1976",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed Enurado route, real level 140"
+    },
+    {
+      "quest_id": 1978,
+      "requires_completed": [
+        1977
+      ],
+      "id": "enurado-1978-after-1977",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1977
+      }
+    },
+    {
+      "quest_id": 1978,
+      "requires_completed": [
+        1977
+      ],
+      "id": "enurado-1978-resume-after-1977",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed Enurado route, real level 140"
+    }
+  ]
+}

@@ -107,7 +107,15 @@ class BilbyzaDjSetupTests(unittest.TestCase):
         )
 
     def test_setup_waits_for_native_order_after_1941_and_survives_json_checkpoint(self):
-        def state(uid, reference, level, caster=202):
+        self.check_setup_order(native_spell_continues=False)
+
+    def test_actual_dj_setup_accepts_order_states_from_its_remaining_spell_roots(self):
+        self.check_setup_order(native_spell_continues=True)
+
+    def check_setup_order(self, *, native_spell_continues):
+        caster_id = -202 if native_spell_continues else 202
+
+        def state(uid, reference, level, caster=caster_id):
             return RunningState(
                 uid, reference, level, caster, 101, 0, "none", False, (), 0, False, None
             )
@@ -120,9 +128,9 @@ class BilbyzaDjSetupTests(unittest.TestCase):
             team=0,
             state_ledger=SimpleNamespace(entries=[challenge]),
         )
-        caster = SimpleNamespace(id=202, team=1)
+        caster = SimpleNamespace(id=caster_id, team=1)
         fight = SimpleNamespace(
-            actors={101: owner, 202: caster}, native_active_spell_id=3700
+            actors={101: owner, caster_id: caster}, native_active_spell_id=3700
         )
         handler = SimpleNamespace(
             fight=fight, packets=[], action_id=1, allocate_uid=lambda: 30
@@ -130,14 +138,14 @@ class BilbyzaDjSetupTests(unittest.TestCase):
         options = dict(
             actor_reference=lambda actor: 2502 if actor is caster else None,
             actor_real_level=lambda actor: 85 if actor is owner else 100,
-            active_roots=(95219,),
+            active_roots=dj.SETUP_SPELL_ROOTS if native_spell_continues else (95219,),
         )
         with patch.object(dj, "install_control_book", return_value=()) as grant:
             self.assertIsNone(
                 dj.observe_native_state(
                     handler,
                     {"effect_class": 304},
-                    EffectInvocation(95845, 1, 202, 101, (0, 0, 0)),
+                    EffectInvocation(95845, 1, caster_id, 101, (0, 0, 0)),
                     challenge,
                     **options
                 )
@@ -146,14 +154,16 @@ class BilbyzaDjSetupTests(unittest.TestCase):
             fight.native_dj_setup_pending = json.loads(
                 json.dumps(fight.native_dj_setup_pending)
             )
-            fight.native_active_spell_id = None
+            if not native_spell_continues:
+                fight.native_active_spell_id = None
+            state_caster = caster_id if native_spell_continues else 101
             for index, reference in enumerate([1932, 1943, 1934, 1945]):
-                entry = state(31 + index, reference, 1 + index, caster=101)
+                entry = state(31 + index, reference, 1 + index, caster=state_caster)
                 owner.state_ledger.entries.append(entry)
                 result = dj.observe_native_state(
                     handler,
                     {"effect_class": 304},
-                    EffectInvocation(93252, 1, 101, 101, (0, 0, 0)),
+                    EffectInvocation(93252, 1, state_caster, 101, (0, 0, 0)),
                     entry,
                     **options
                 )

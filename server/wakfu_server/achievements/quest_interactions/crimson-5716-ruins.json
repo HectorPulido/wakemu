@@ -1,0 +1,26 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1123,
+      "object_id": 36111,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -59,
+      "y": -5,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [-58, -5, 0],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 3610,
+      "quest_id": 5716,
+      "objective_id": 11705,
+      "native_criterion": "IsAchievementRunning(5716)\r\nand IsAchievementObjectiveComplete(11704)\r\nand not IsAchievementObjectiveComplete(11705)",
+      "native_effect_reference": 3610,
+      "evidence": "Installed ruins object36111 uses descriptor1606, group2049, wire0/native2102 and effect3610. That effect explicitly requires running5716 after11704, before11705. The journal's exact approach (-58,-5,0) is on the verified native Sm6 floor and reaches the cave entrance in 20 directed steps."
+    }
+  ]
+}

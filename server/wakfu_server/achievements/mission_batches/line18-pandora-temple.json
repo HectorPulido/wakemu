@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line18-pandora-temple",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "e0b96a4944e05ac301e17702c1ad7d0b415a889d1237b2f90b2dcde7bcc115db"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/pandora-temple.json",
+      "sha256": "28700f7ae2a172679cb0beecc221757c553ca22efcbe00664d8fe3176197c9e0"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandora-temple-continuation.json",
+      "sha256": "df5060ef91cb2bd75895654fedcf40ca65cb17ba10ddb94108ab26a367164c7d"
+    }
+  ]
+}

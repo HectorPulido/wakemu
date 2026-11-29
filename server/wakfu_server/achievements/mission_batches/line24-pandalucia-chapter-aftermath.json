@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line24-pandalucia-chapter-aftermath",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/pandalucia-harebourg-image.v1.json",
+      "sha256": "bad130f74168bd7e1ed028135ed32f5c38537a9322d1a8b834495ce3b1b28be5"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-chapter-aftermath.json",
+      "sha256": "97bc72f411f992e78deffd8dba9959dd3343cd0771790e7cb3f87c0a66c23f9b"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "6a53e33191bd18cf3c267c11dd854721aaad8f80bbe27a155106481bb7ddb757"
+    }
+  ]
+}

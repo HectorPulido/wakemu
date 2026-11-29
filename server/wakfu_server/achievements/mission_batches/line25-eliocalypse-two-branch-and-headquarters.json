@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line25-eliocalypse-two-branch-and-headquarters",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/eliocalypse-chapter-two-branch-intake.json",
+      "sha256": "a1ef39200849f366a7eb806c94f7ad70d2d0b1ce1c332914e5f1efc17208d41c"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/eliocalypse-chapter-two-headquarters-arrival.json",
+      "sha256": "f55f618b9b6b30ea63b8e2b86a5e132ff5bf4b5c4db1a6e00f6147d3def2d0ea"
+    }
+  ]
+}

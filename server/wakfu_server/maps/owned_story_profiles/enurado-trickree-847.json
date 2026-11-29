@@ -1,0 +1,84 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "enurado-trickree-847",
+  "map_id": 847,
+  "maximum_members": 1,
+  "enforce_native_entry_criterion": true,
+  "admission": {
+    "quest_id": 1984,
+    "objective_id": null,
+    "continuation_quest_id": 1983
+  },
+  "optional_private_entry": {
+    "quest_id": 1984,
+    "completed_objective_id": 4008
+  },
+  "npc_target_groups": [
+    {
+      "id": 1,
+      "targets": [
+        1,
+        2
+      ],
+      "evidence": "Two original action-bearing Srambadians placed locally on source-qualified floor. An actual owner click on each distinct NPC qualifies one complete purse."
+    }
+  ],
+  "provenance": "Two original action-bearing Srambadians placed locally on source-qualified floor. An actual owner click on each distinct NPC qualifies one complete purse.",
+  "initial_elements": [],
+  "steps": [
+    {
+      "id": "arrival",
+      "kind": "world_ready",
+      "reference": 847,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1984,
+          "objective_id": 4017
+        }
+      ],
+      "evidence": "Exact live native Trickree Street visit 22393/1699."
+    },
+    {
+      "id": "pocket-1",
+      "kind": "npc_target",
+      "reference": 1,
+      "requires": [
+        "arrival"
+      ],
+      "effects": [],
+      "evidence": "Two original action-bearing Srambadians placed locally on source-qualified floor. An actual owner click on each distinct NPC qualifies one complete purse."
+    },
+    {
+      "id": "pocket-2",
+      "kind": "npc_target",
+      "reference": 2,
+      "requires": [
+        "arrival"
+      ],
+      "effects": [],
+      "evidence": "Two original action-bearing Srambadians placed locally on source-qualified floor. An actual owner click on each distinct NPC qualifies one complete purse."
+    },
+    {
+      "id": "complete-purse",
+      "kind": "npc_targets_completed",
+      "reference": 1,
+      "requires": [
+        "pocket-1",
+        "pocket-2"
+      ],
+      "effects": [
+        {
+          "kind": "reviewed_item_grant",
+          "source_id": "enurado-complete-purse"
+        }
+      ],
+      "evidence": "Both accepted real actions, independent of order, give one durable personal purse entitlement."
+    }
+  ],
+  "native_sources": {
+    "path": "enurado-trickree-847.native.v1.json",
+    "sha256": "4fe198e45b46b8164f95001f69c0817f4963787aaf2b0f762d36150e193bbc5a"
+  }
+}

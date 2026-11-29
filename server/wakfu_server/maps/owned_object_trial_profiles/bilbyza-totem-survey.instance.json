@@ -1,0 +1,23 @@
+{
+  "schema": "owned-story-instance-v1",
+  "content_policy": "owned-object-trials-v1",
+  "id": "bilbyza-totem-survey",
+  "version": 1,
+  "map_id": 833,
+  "entry": {
+    "map_id": 458,
+    "object_id": 22139,
+    "destination_id": 1632
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    22110
+  ],
+  "controller_file": "bilbyza-totem-survey.json",
+  "exploration_file": "bilbyza-totem-survey.exploration.json",
+  "provenance": "Original Wakemu beacon survey. Existing map geometry and the free exterior return are used for a new private route. Physical checkpoint order and feedback are locally authored."
+}

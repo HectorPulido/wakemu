@@ -1,0 +1,109 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1279,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1541,
+            "clx": 343,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1577,
+                "criterion": "",
+                "raw_cob": 50.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2966,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(3695) and IsAchievementObjectiveComplete(7660) and not IsAchievementObjectiveComplete(7661)",
+                    "parameters": [
+                      "22799",
+                      "1"
+                    ]
+                  }
+                ]
+              },
+              {
+                "native_class": "aLn",
+                "wire_action": 1,
+                "native_id": 1604,
+                "criterion": "",
+                "raw_cob": 50.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2993,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3695) and IsAchievementObjectiveComplete(7660) and not IsAchievementObjectiveComplete(7661)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "-2_-6",
+        "id": 28532,
+        "payload_hex": "02000000000b010000000d0000010464ffffffebffffff97003c0001010101000f000000043132373900000000000000",
+        "x": -21.0,
+        "y": -105.0,
+        "map_id": 1124,
+        "z": 60.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1279",
+        "descriptor_id": 1279
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "d48c7f68917fcfb2be9d5b8351a8d02ff81b2a356839419dab779363b6dafc08",
+      "approaches": [
+        [
+          -22,
+          -105,
+          60
+        ],
+        [
+          -21,
+          -106,
+          60
+        ],
+        [
+          -21,
+          -104,
+          60
+        ],
+        [
+          -20,
+          -105,
+          60
+        ]
+      ],
+      "state": {
+        "id": 28532,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1124,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Exact Summit snowdrift28532 descriptor1279. Two original 50-point outcomes authorize a server-side 50/50 draw. Only original effect2966 awards one 22799.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    }
+  ]
+}

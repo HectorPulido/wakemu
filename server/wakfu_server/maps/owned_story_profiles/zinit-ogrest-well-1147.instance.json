@@ -1,0 +1,92 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "zinit-ogrest-well-1147",
+  "version": 2,
+  "map_id": 1147,
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "x": 0.0,
+      "y": -53.0,
+      "z": 0.0,
+      "id": 28614,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "0_-3",
+      "map_id": 1147,
+      "payload_hex": "02000000000b010000000d000001047b00000000ffffffcb000000010101010008000000043133303600000000000101",
+      "native_parameters": "1306",
+      "descriptor_id": 1306
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 1306,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1568,
+          "clx": 280,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 6000,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1605,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2994,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(3797) and IsAchievementObjectiveComplete(7834) and not IsAchievementObjectiveComplete(7835)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 0,
+    "effect_reference": 2994,
+    "approaches": [
+      [
+        0,
+        -52,
+        0
+      ]
+    ],
+    "scripted_trial": {
+      "schema": "owned-native-script-entry-v1",
+      "map_id": 1147,
+      "arrival": [
+        0,
+        -51,
+        0
+      ],
+      "direction": 1,
+      "evidence": "The original Well object, timed action and installed scene references admit a local owner-only challenge on verified native floor. The preliminary three-Gobball roster and encounter bounds are original local authoring. The original Aguabrial reference 1723 uses its normal installed combat."
+    },
+    "evidence": "The original Well object, timed action and installed scene references admit a local owner-only challenge on verified native floor. The preliminary three-Gobball roster and encounter bounds are original local authoring. The original Aguabrial reference 1723 uses its normal installed combat."
+  },
+  "native_entry_criterion": "IsAchievementRunning(3797) and IsAchievementObjectiveComplete(7834) and not IsAchievementObjectiveComplete(7835)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 28484,
+      "destination_id": 2872
+    }
+  ],
+  "controller_file": "zinit-ogrest-well-1147.controller.json",
+  "encounters_file": "zinit-ogrest-well-1147.encounters.json",
+  "exploration_file": "zinit-ogrest-well-1147.exploration.json",
+  "provenance": "The original Well object, timed action and installed scene references admit a local owner-only challenge on verified native floor. The preliminary three-Gobball roster and encounter bounds are original local authoring. The original Aguabrial reference 1723 uses its normal installed combat."
+}

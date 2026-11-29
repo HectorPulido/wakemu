@@ -1,0 +1,73 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "wabbit-pyramid-approach-1402",
+  "map_id": 1402,
+  "provenance": "Original Wakemu survey and two-opponent encounter on the installed pyramid approach. Portal 34767/4649, its gate, entry surface and exterior return are exact installed endpoints.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "pyramid-surveyed"
+      ],
+      "bounds": [
+        112,
+        129,
+        124,
+        139
+      ],
+      "z": -22,
+      "arena_seed": [
+        118,
+        134,
+        -22
+      ],
+      "monsters": [
+        {
+          "reference": 5584,
+          "count": 2,
+          "role": "monster"
+        }
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "wabbit-pyramid-approach-guards",
+        "authority": "Original Wakemu survey and two-opponent encounter on the installed pyramid approach. Portal 34767/4649, its gate, entry surface and exterior return are exact installed endpoints.",
+        "source_uri": "installed-wabbit-pyramid-1402-floor",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 5584,
+            "occurrence": 0,
+            "cell": [
+              121,
+              133,
+              -22
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-wabbit-pyramid-1402-floor",
+              "sha256": "dadc66d47f5b4b63e7569f54e38710400c67ade177d2e75b20786962395aa2bf"
+            }
+          },
+          {
+            "reference": 5584,
+            "occurrence": 1,
+            "cell": [
+              120,
+              136,
+              -22
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-wabbit-pyramid-1402-floor",
+              "sha256": "dadc66d47f5b4b63e7569f54e38710400c67ade177d2e75b20786962395aa2bf"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

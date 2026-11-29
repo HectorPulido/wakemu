@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "id": "nations-university-codices",
+  "evidence": [
+    "Only the five prerequisite missions through 2799 are admitted. The exact public library travel ticket records 5553. Owned amphitheater and burning-library checkpoints own their respective remaining producers."
+  ],
+  "bindings": [
+    {
+      "id": "university-encyclopedia-enter-library",
+      "quest_id": 2754,
+      "objective_id": 5553,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 2309
+      },
+      "maps": [
+        1030
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "university-2754-earned",
+      "quest_id": 2754,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2753
+      },
+      "requires_completed": [
+        2753
+      ]
+    },
+    {
+      "id": "university-2754-resume",
+      "quest_id": 2754,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        2753
+      ],
+      "minimum_level": 21,
+      "admission_evidence": "The genuine completed prerequisite and the installed minimum character level also admit the next mission when returning to play."
+    },
+    {
+      "id": "university-2755-earned",
+      "quest_id": 2755,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2754
+      },
+      "requires_completed": [
+        2754
+      ]
+    },
+    {
+      "id": "university-2755-resume",
+      "quest_id": 2755,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        2754
+      ],
+      "minimum_level": 21,
+      "admission_evidence": "The genuine completed prerequisite and the installed minimum character level also admit the next mission when returning to play."
+    },
+    {
+      "id": "university-2756-earned",
+      "quest_id": 2756,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2755
+      },
+      "requires_completed": [
+        2755
+      ]
+    },
+    {
+      "id": "university-2756-resume",
+      "quest_id": 2756,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        2755
+      ],
+      "minimum_level": 21,
+      "admission_evidence": "The genuine completed prerequisite and the installed minimum character level also admit the next mission when returning to play."
+    },
+    {
+      "id": "university-2757-earned",
+      "quest_id": 2757,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2756
+      },
+      "requires_completed": [
+        2756
+      ]
+    },
+    {
+      "id": "university-2757-resume",
+      "quest_id": 2757,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        2756
+      ],
+      "minimum_level": 21,
+      "admission_evidence": "The genuine completed prerequisite and the installed minimum character level also admit the next mission when returning to play."
+    },
+    {
+      "id": "university-2799-earned",
+      "quest_id": 2799,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2757
+      },
+      "requires_completed": [
+        2757
+      ]
+    },
+    {
+      "id": "university-2799-resume",
+      "quest_id": 2799,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        2757
+      ],
+      "minimum_level": 21,
+      "admission_evidence": "The genuine completed prerequisite and the installed minimum character level also admit the next mission when returning to play."
+    }
+  ]
+}

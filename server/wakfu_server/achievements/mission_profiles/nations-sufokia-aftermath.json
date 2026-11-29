@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "nations-sufokia-aftermath",
+  "evidence": [
+    "Installed quest 3014 requires completed 3013 and real level 45. Its two owned temple conversations precede the existing Jenry hand-in."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "nations-sufokia-aftermath-after-artifact",
+      "quest_id": 3014,
+      "event": {"kind": "quest_completed", "reference": 3013},
+      "requires_completed": [3013]
+    },
+    {
+      "id": "nations-sufokia-aftermath-on-ready",
+      "quest_id": 3014,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 45,
+      "requires_completed": [3013],
+      "admission_evidence": "Only an actually earned artifact quest admits the returning character to the aftermath."
+    }
+  ]
+}

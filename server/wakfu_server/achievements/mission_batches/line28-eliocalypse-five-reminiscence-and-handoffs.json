@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line28-eliocalypse-five-reminiscence-and-handoffs",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "74915087009fb53e924aacd7e92b5ed0e11d832e365c244c42b73a909f6d1ef9"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/eliocalypse-five-pact.v1.json",
+      "sha256": "9993b8bc319c9318eccb4f2157a1858b4e9955fbee351c44aeb619d176b72d6e"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/reminiscence-rift.json",
+      "sha256": "d5ee20a9cfef246ece022a50a8de5c427787e0411e525f07b552414c6de50c2f"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/eliocalypse-five-regional-audiences.json",
+      "sha256": "8d61283da467d3a3f88e57ff6877a67619a49409ad3ff9be64c39e132715f8ec"
+    }
+  ]
+}

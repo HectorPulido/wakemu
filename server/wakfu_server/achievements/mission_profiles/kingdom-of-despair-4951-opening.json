@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "id": "kingdom-of-despair-4951-opening",
+  "evidence": [
+    "The native Phytomorph counter 740 requires ten qualifying original public defeats in region 91201 of the Kingdom of Despair.",
+    "Native portal 33235/4481 registers 10195 only via the committed public transfer into the crypt. The native journal requires 10194 first.",
+    "Part II can open after the actual Part I settlement at real level 216. No Part II objective is produced by this profile."
+  ],
+  "bindings": [
+    {
+      "id": "kingdom-of-despair-10193",
+      "quest_id": 4951,
+      "objective_id": 10193,
+      "event": {
+        "kind": "scoped_monster_defeat",
+        "reference": 4951
+      },
+      "count": "quantity",
+      "maps": [
+        1305
+      ],
+      "instances": [
+        0
+      ],
+      "variable_id": 740
+    },
+    {
+      "id": "kingdom-of-despair-10195",
+      "quest_id": 4951,
+      "objective_id": 10195,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 4481
+      },
+      "count": "operation",
+      "maps": [
+        1350
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "kingdom-of-despair-after-4951",
+      "quest_id": 4952,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4951
+      },
+      "requires_completed": [
+        4951
+      ]
+    },
+    {
+      "id": "kingdom-of-despair-reselect-4952",
+      "quest_id": 4952,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 216,
+      "requires_completed": [
+        4951
+      ],
+      "admission_evidence": "Part II opens in the crypt after the exact Part I route. Reconcile only after earned 4951, subject to the installed real level predicate."
+    }
+  ]
+}

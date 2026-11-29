@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line24-pandalucia-canyon-bombs",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/pandalucia-canyon-bombs.json",
+      "sha256": "236e1cbb5544e0bd038e5d5f73aa075fbf8f5091149bcfb38eb48e49e2b377fd"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-canyon-bombs.json",
+      "sha256": "9265ae1b94e8a4b4e28f07ba717f9f222cf49e7703c7e4c1750b9eb1c5637929"
+    }
+  ]
+}

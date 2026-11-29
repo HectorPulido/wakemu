@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "misty-isle-canyon-wakfu-5344",
+  "evidence": [
+    "The sequel is offered at the existing Canyon desk after native 5332 and 5343 are earned. Original node 6803 requires payment of two units of 31767 and fifty units of 24029 together. Both payments and objectives settle in one transaction.",
+    "The existing misty-isle-side-receipts profile owns D198 final victory 11310. Native objective 11311 has a circular start predicate. Exact digest-scoped eligibility requires 11310, plus an explicit local examination at signed final-room floor (6,-58,0) with a pinned owned D198 final participant and victory receipt.",
+    "The physical examination is followed by an explicit camp report. Objective 11312 and the exact Canyon quest item 32421 are earned in the same transaction. Generator 1427 object 35069 consumes that quest item on 11204."
+  ],
+  "activations": [
+    {
+      "id": "misty-isle-5344-camp-offer",
+      "quest_id": 5344,
+      "event": {"kind": "generic_action_completed", "reference": 5344},
+      "maps": [1401],
+      "instances": [0],
+      "requires_completed": [5332, 5343]
+    }
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-5344-tail-payment",
+      "quest_id": 5344,
+      "objective_id": 11308,
+      "event": {"kind": "generic_action_completed", "reference": 11308},
+      "maps": [1401],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-5344-tear-payment",
+      "quest_id": 5344,
+      "objective_id": 11309,
+      "event": {"kind": "generic_action_completed", "reference": 11309},
+      "maps": [1401],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-5344-source-examination",
+      "quest_id": 5344,
+      "objective_id": 11311,
+      "event": {"kind": "generic_action_completed", "reference": 11311},
+      "maps": [1415],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-5344-camp-report",
+      "quest_id": 5344,
+      "objective_id": 11312,
+      "event": {"kind": "generic_action_completed", "reference": 11312},
+      "maps": [1401],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": []
+}

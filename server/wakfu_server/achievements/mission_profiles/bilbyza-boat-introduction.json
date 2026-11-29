@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "bilbyza-boat-introduction",
+  "evidence": [
+    "Local story admission selects the existing level-85 quest 1512. Existing active or completed 1510 remains authoritative history.",
+    "Only an authenticated Boat trip to the existing Bilbyza port 19715 earns 2830. The committed travel event applies its criteria at the departure position and preserves the existing 2654 reward."
+  ],
+  "bindings": [
+    {
+      "id": "bilbyza-board-actual-boat",
+      "quest_id": 1512,
+      "objective_id": 2830,
+      "event": {
+        "kind": "boat_departure",
+        "reference": 19715
+      },
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "bilbyza-current-introduction",
+      "quest_id": 1512,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "instances": [0],
+      "minimum_level": 85,
+      "admission_evidence": "Existing 1512 level and map constraints determine local eligibility before travel."
+    },
+    {
+      "id": "bilbyza-introduction-on-departure",
+      "quest_id": 1512,
+      "event": {
+        "kind": "map_departure",
+        "reference": 458
+      },
+      "instances": [0]
+    }
+  ]
+}

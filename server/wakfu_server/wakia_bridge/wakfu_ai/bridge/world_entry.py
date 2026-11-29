@@ -81,6 +81,7 @@ def run_npc_turn(
                     ],
                 )
         from .world_host import execute
+        from ..native.native_commit_capability import _WORLD_NATIVE_RUNNER
 
         from functools import partial
 
@@ -88,6 +89,7 @@ def run_npc_turn(
             runtime,
             world_context,
             partial(run_npc_turn, _selection_error=_selection_error),
+            native_runner_authority=_WORLD_NATIVE_RUNNER,
         )
         return
     if session is not None:

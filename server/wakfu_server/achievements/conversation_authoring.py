@@ -80,6 +80,29 @@ def objective_predicates(
                         )
                     )
                     return
+                # The Present Sage's original offer tests Active for both
+                # retained introductions. The reviewed selector additionally
+                # binds the exactly matching pair of Running branches.
+                if (
+                    isinstance(node.op, ast.Or)
+                    and running_branch == quest_id
+                    and all(
+                        _call(value, "IsAchievementActive") for value in node.values
+                    )
+                    and {value.args[0].value for value in node.values} == {2425, 2526}
+                    and any(
+                        isinstance(selector, ast.BoolOp)
+                        and isinstance(selector.op, ast.Or)
+                        and all(
+                            _call(value, "IsAchievementRunning")
+                            for value in selector.values
+                        )
+                        and {value.args[0].value for value in selector.values}
+                        == {2425, 2526}
+                        for selector in ast.walk(body)
+                    )
+                ):
+                    return
                 raise ValueError("Ambiguous dialogue objective predicate")
             for value in node.values:
                 flatten(value)
@@ -138,7 +161,38 @@ def objective_predicates(
                 )
             )
         )
-        if reviewed_remaining:
+        # In these installed Summit branches the native predicate identifies a
+        # distinct payment, or the permission after the King's audience. Other
+        # objectives remain available independently or follow this choice.
+        summit_partial = {
+            (3686, 7634): (
+                "IsAchievementActive(3686) and IsAchievementObjectiveComplete(7633)",
+                {7633},
+            ),
+            (3687, 7638): (
+                "IsAchievementRunning(3687) and GetItemQuantity(22791) >= 10",
+                {7637},
+            ),
+            (3689, 7645): (
+                "IsAchievementRunning(3689) and GetItemQuantity(22793) >= 3",
+                set(),
+            ),
+            (3689, 7646): (
+                "IsAchievementRunning(3689) and GetItemQuantity(22792) >= 1",
+                set(),
+            ),
+            (3689, 7647): (
+                "IsAchievementRunning(3689) and GetItemQuantity(22794) >= 1",
+                set(),
+            ),
+        }.get((quest_id, remaining_objective))
+        reviewed_summit_partial = (
+            summit_partial is not None
+            and not unfinished
+            and required == summit_partial[1]
+            and ast.dump(tree) == ast.dump(parse_local_criterion(summit_partial[0]))
+        )
+        if reviewed_remaining or reviewed_summit_partial:
             unfinished = [remaining_objective]
         elif (
             not single_objective

@@ -1,0 +1,121 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "wabbit-pyramid-spice-1402",
+  "map_id": 1402,
+  "maximum_members": 1,
+  "story_quest_id": 5254,
+  "optional_private_entry": {
+    "quest_id": 5254,
+    "completed_objective_id": 10844
+  },
+  "provenance": "Original Wakemu checkpoint route from the installed rear gallery passage to a successful, source-qualified use of the installed spice container.",
+  "native_sources": {
+    "path": "wabbit-pyramid-spice-1402.native.v1.json",
+    "sha256": "867415f04114dbed300408858a04962aa5527a9bdc279b95ac95358277e6f271"
+  },
+  "sources": [
+    {
+      "id": 34818,
+      "position": [
+        11,
+        12,
+        0
+      ],
+      "descriptor_id": 1531,
+      "action": 0,
+      "duration_ms": 0,
+      "payload_sha256": "2fccce83e8d9f33cabcd3fdf87e304ec36a934323d944102d5b02798f881b243",
+      "approaches": [
+        [
+          12,
+          12,
+          0
+        ],
+        [
+          11,
+          11,
+          0
+        ],
+        [
+          11,
+          13,
+          0
+        ]
+      ]
+    }
+  ],
+  "allowed_item_transfers": [],
+  "entry_effects": [
+    {
+      "kind": "information",
+      "text": "Cross the inner gallery. Stop at (25, 11), (21, 12), then (16, 9)."
+    }
+  ],
+  "trials": [
+    {
+      "id": "cross-inner-gallery",
+      "kind": "ordered_checkpoints",
+      "requires": [],
+      "sources": [],
+      "checkpoints": [
+        [
+          25,
+          11,
+          0
+        ],
+        [
+          21,
+          12,
+          -1
+        ],
+        [
+          16,
+          9,
+          -1
+        ]
+      ],
+      "checkpoint_effects": [],
+      "effects": {
+        "begin": [],
+        "success": [
+          {
+            "kind": "quest_objective",
+            "quest_id": 5254,
+            "objective_id": 10845
+          },
+          {
+            "kind": "information",
+            "text": "The spice container is ready. Use it, then take the gallery exit."
+          }
+        ],
+        "failure": [
+          {
+            "kind": "information",
+            "text": "Restart the gallery route at (25, 11)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "collect-spice",
+      "kind": "ordered_objects",
+      "requires": [
+        "cross-inner-gallery"
+      ],
+      "sources": [
+        34818
+      ],
+      "effects": {
+        "begin": [],
+        "success": [
+          {
+            "kind": "quest_objective",
+            "quest_id": 5254,
+            "objective_id": 10846
+          }
+        ],
+        "failure": []
+      }
+    }
+  ]
+}

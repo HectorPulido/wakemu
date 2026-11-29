@@ -1,0 +1,34 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "osamosa-entrance-guardian-1289",
+  "map_id": 1289,
+  "provenance": "An original local guardian on the existing entrance floor. Installed scenario 2422 identifies a distinct guardian visual and victory and closing callbacks 20945 and 20947. The chapter Royal Gobball uses that exact visual 100201520 and retains its unchanged native combat data. Only a real owner victory followed by committed return settles objective 9866.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "guardian-arrived"
+      ],
+      "bounds": [
+        -4,
+        -8,
+        5,
+        0
+      ],
+      "z": 0,
+      "arena_seed": [
+        0,
+        -5,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 5213,
+          "count": 1,
+          "role": "boss"
+        }
+      ]
+    }
+  ]
+}

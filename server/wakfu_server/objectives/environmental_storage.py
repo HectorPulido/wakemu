@@ -760,7 +760,20 @@ def refresh(db, *, account_id, character_id, location, now_ms, groups=None):
 
     # Native regions own independent schedules. Durable membership preserves
     # progress on return; it never pins another region's HUD while travelling.
-    scheduled = environmental_schedule.scheduled_scope(db, location)
+    owned_territory = (
+        location["region_id"] is not None
+        and location["instance_id"] != 0
+        and db.execute(
+            "SELECT 1 FROM dungeon_instances WHERE instance_id=%s",
+            (location["instance_id"],),
+        ).fetchone()
+        is not None
+    )
+    # A private run may reuse public map/region coordinates. Those coordinates
+    # do not authorize territorial enrollment or population inside the run.
+    scheduled = not owned_territory and environmental_schedule.scheduled_scope(
+        db, location
+    )
     selected = (
         environmental_schedule.select_event(db, location=location, now_ms=now_ms)
         if scheduled
@@ -774,15 +787,16 @@ def refresh(db, *, account_id, character_id, location, now_ms, groups=None):
     ).fetchone()
     if level is None:
         raise ValueError("Missing environmental participant owner")
-    profiles = (
-        ([] if selected is None else [_event_profile(db, selected)])
-        if scheduled
-        else db.execute(
+    if owned_territory:
+        profiles = []
+    elif scheduled:
+        profiles = [] if selected is None else [_event_profile(db, selected)]
+    else:
+        profiles = db.execute(
             "SELECT * FROM environmental_runtime_profiles WHERE enabled AND sealed AND map_id=%s "
             "AND region_id=%s ORDER BY profile_key,version",
             (location["map_id"], location["region_id"]),
         ).fetchall()
-    )
     for profile in profiles:
         _objectives(db, profile)
         if not profile["level_min"] <= level["level"] <= profile["level_max"]:

@@ -1,0 +1,13 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "id": "line17-enurado-banker-confirmation",
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "7fb6bd359b2e01cf26ce848b24f66dfa3522952f18672c700d3c796ef40752c8"
+    }
+  ]
+}

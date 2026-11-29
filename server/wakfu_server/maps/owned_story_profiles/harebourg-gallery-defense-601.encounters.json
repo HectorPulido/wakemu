@@ -1,0 +1,88 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "harebourg-gallery-defense-601",
+  "map_id": 601,
+  "provenance": "Original Wakemu defense on the installed Old Gallery. The authored lift arrival and three defender placements reuse validated native floor. The original level-102 actors retain normal spells and combat behavior.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "gallery-lift-arrival"
+      ],
+      "bounds": [
+        -16,
+        -1,
+        -10,
+        6
+      ],
+      "z": 0,
+      "arena_seed": [
+        -14,
+        1,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 2592,
+          "count": 3,
+          "role": "monster"
+        }
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "harebourg-gallery-native-wabbit-2592",
+        "authority": "New private defense positions on the installed Gallery floor. Native 2592 combat is unchanged.",
+        "source_uri": "installed-old-gallery-601-with-existing-native-2592",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 2592,
+            "occurrence": 0,
+            "cell": [
+              -12,
+              3,
+              0
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-old-gallery-601-with-existing-native-2592",
+              "sha256": "9808b2e304b2104b408da3d6dd913f0286da6e309dc36a8424dfa7fe216ae17f"
+            }
+          },
+          {
+            "reference": 2592,
+            "occurrence": 1,
+            "cell": [
+              -15,
+              4,
+              0
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-old-gallery-601-with-existing-native-2592",
+              "sha256": "9808b2e304b2104b408da3d6dd913f0286da6e309dc36a8424dfa7fe216ae17f"
+            }
+          },
+          {
+            "reference": 2592,
+            "occurrence": 2,
+            "cell": [
+              -12,
+              -1,
+              0
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-old-gallery-601-with-existing-native-2592",
+              "sha256": "9808b2e304b2104b408da3d6dd913f0286da6e309dc36a8424dfa7fe216ae17f"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

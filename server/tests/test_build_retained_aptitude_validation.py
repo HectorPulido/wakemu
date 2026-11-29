@@ -53,6 +53,26 @@ class BuildRetainedAptitudeValidationTests(unittest.TestCase):
             merged["aptitudes"], bytes.fromhex(character["builds"][0]["aptitudes"])
         )
 
+    def test_partial_update_keeps_prior_dynamic_budget_without_trusting_replacement(
+        self,
+    ):
+        character = self.character()
+        dynamic = metadata((1 << 64) - 1)
+        previous = proto_field(24, 199) + proto_field(
+            34, proto_field(8, 1) + proto_field(16, 10)
+        )
+        character["builds"][0].update(sheet=dynamic.hex(), aptitudes=previous.hex())
+        replacement = dict(sheet=dynamic, equipment=b"", deck=b"", aptitudes=b"")
+
+        self.assertEqual(
+            builds.validated_saved_blobs(character, 0, replacement)["aptitudes"],
+            previous,
+        )
+        with self.assertRaisesRegex(ValueError, "Invalid aptitude sheet level"):
+            builds.validated_saved_blobs(
+                character, 0, dict(replacement, aptitudes=previous)
+            )
+
     def test_lowered_cap_accepts_explicit_reset_in_same_update(self):
         character = self.character()
         merged = builds.validated_saved_blobs(

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "zinit-wild-shell-and-schnek",
+  "evidence": [
+    "Native quest 3228 requires standing level 65 and earned completion of 3227."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "start-zinit-schnek-survey-after-shell",
+      "quest_id": 3228,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3227
+      },
+      "requires_completed": [
+        3227
+      ]
+    },
+    {
+      "id": "resume-zinit-schnek-survey-after-shell",
+      "quest_id": 3228,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3227
+      ],
+      "minimum_level": 65,
+      "admission_evidence": "Honor the native level and previous quest after entering the world."
+    }
+  ]
+}

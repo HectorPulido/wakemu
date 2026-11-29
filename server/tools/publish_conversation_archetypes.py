@@ -23,6 +23,32 @@ from wakfu_server import quest_npc
 from wakfu_server.postgres import Database
 
 
+# Exact revision containing contextual reply corrections, with placements,
+# quest bindings, payments, and reward definitions reviewed against its base.
+_REVIEWED_REPLY_REVISIONS = {
+    (
+        "1f4662402bf0368c8a4e49fd39266e95ca0812f12bbb075a2bb3e44c0d7b0749",
+        "ff99176891eee87f86745d50ef86b1aab4b9156373891d925552c6db06f3b076",
+    ),
+    (
+        "ff99176891eee87f86745d50ef86b1aab4b9156373891d925552c6db06f3b076",
+        "750342919243d9f6c8b7f3dbf51ada1b2926993a11c3883137bbf41bd65c5dde",
+    ),
+    (
+        "750342919243d9f6c8b7f3dbf51ada1b2926993a11c3883137bbf41bd65c5dde",
+        "22fbfb0c1c7938730a15c02f0a49e12e6d338b7be3f9155137553edfbf3d4bbf",
+    ),
+    (
+        "22fbfb0c1c7938730a15c02f0a49e12e6d338b7be3f9155137553edfbf3d4bbf",
+        "b34b45f666e19d9ea3cc7631ce28e66b3a75ad7e6a7c837254b9939bf6a38440",
+    ),
+    (
+        "b34b45f666e19d9ea3cc7631ce28e66b3a75ad7e6a7c837254b9939bf6a38440",
+        "388c1ab7d8d3c0d836bf36ab6aca41fa9116c6ff05c2edb99bdaa5d173c0da26",
+    ),
+}
+
+
 def preserves(previous, current):
     """Permit additive definitions/edges/stages while pinning actor identity."""
     if type(previous) is not dict or type(current) is not dict:
@@ -54,8 +80,142 @@ def preserves(previous, current):
     return True
 
 
+def _preserves_dojo_anchor_correction(previous, current):
+    """Admit the exact live Dojo approach correction without moving its actor."""
+    if (
+        conversation._digest(previous)
+        != "c1d7541b1b9cc43ec8aa74496f4cf62e0c91cde1ba4629253d518382de96fe1d"
+    ):
+        return False
+    actor_id = -2251799957105536
+    corrected = next(
+        (row for row in current["placements"] if row["row"]["actor_id"] == actor_id),
+        None,
+    )
+    if corrected is None or corrected.get("interaction_anchor") != {
+        "x": -54,
+        "y": -50,
+        "z": 6,
+    }:
+        return False
+    adjusted = dict(
+        previous,
+        placements=[
+            (
+                dict(
+                    row,
+                    interaction_anchor=corrected["interaction_anchor"],
+                    interaction_anchor_evidence=corrected[
+                        "interaction_anchor_evidence"
+                    ],
+                )
+                if row["row"]["actor_id"] == actor_id
+                else row
+            )
+            for row in previous["placements"]
+        ],
+    )
+    return preserves(adjusted, current)
+
+
+def _preserves_xelorium_sage_offer(previous, current):
+    """Keep the Enurado owner offer and admit the exact qualified Past branch."""
+    actor_id = -2251799934991999
+
+    def placement(document):
+        selected = [
+            row for row in document["placements"] if row["row"]["actor_id"] == actor_id
+        ]
+        return selected[0] if len(selected) == 1 else None
+
+    old, new = placement(previous), placement(current)
+    if old is None or new is None or old["row"] != new["row"]:
+        return False
+    actor = old["row"]
+    if (actor["map_id"], actor["reference_id"], actor["action_ids"]) != (
+        853,
+        3116,
+        [551],
+    ):
+        return False
+    old_offer, new_offer = old.get("personal_offer"), new.get("personal_offer")
+    if (
+        old_offer is None
+        or new_offer is None
+        or old_offer.get("criterion")
+        != ("IsAchievementRunning(1999) or IsAchievementRunning(2000)")
+    ):
+        return False
+    expected_offer = dict(
+        old_offer,
+        criterion=f"({old_offer['criterion']}) or "
+        "(IsAchievementComplete(2000) and IsAchievementRunning(2444))",
+        refresh_on=list(dict.fromkeys([*old_offer["refresh_on"], 2444, 4847])),
+    )
+    if new_offer != expected_offer:
+        return False
+    if (
+        new.get("running_roots", {}).get("2444") != 2640
+        or 2640 not in new["native_opening_roots"]
+        or [2640, 7591, 0] not in new["graph"]
+        or not any(
+            tuple(
+                row[k]
+                for k in (
+                    "quest_id",
+                    "objective_id",
+                    "reference_id",
+                    "action_id",
+                    "node_id",
+                    "choice_id",
+                )
+            )
+            == (2444, 4847, 3116, 551, 2640, 7591)
+            for row in current["bindings"]
+        )
+    ):
+        return False
+    adjusted = dict(
+        previous,
+        placements=[
+            dict(row, personal_offer=expected_offer)
+            if row["row"]["actor_id"] == actor_id
+            else row
+            for row in previous["placements"]
+        ],
+    )
+    return preserves(adjusted, current)
+
+
+def _preserves_juspark_terminal_reply(previous, current):
+    """Move the opening credit past the last node that requires it pending."""
+    if conversation._digest(previous) != (
+        "1f680449af662ca7ac426c93ad51232f2891390d1d072a27135b0569d712950c"
+    ):
+        return False
+    bindings = [
+        dict(row, node_id=5448, choice_id=12741)
+        if (
+            row["quest_id"],
+            row["objective_id"],
+            row["reference_id"],
+            row["action_id"],
+            row["node_id"],
+            row["choice_id"],
+        )
+        == (4994, 10288, 5256, 1152, 5045, 12742)
+        else row
+        for row in previous["bindings"]
+    ]
+    return (
+        preserves(dict(previous, bindings=bindings), current)
+        and next(row for row in previous["bindings"] if row["objective_id"] == 10288)
+        not in current["bindings"]
+    )
+
+
 def publish(db, document):
-    """Upgrade only an additive predecessor of the shipped reviewed source."""
+    """Upgrade an additive predecessor or a narrowly attested correction."""
     from psycopg.pq import TransactionStatus
 
     if db.info.transaction_status != TransactionStatus.INTRANS:
@@ -65,7 +225,14 @@ def publish(db, document):
     previous = db.execute(
         "SELECT value FROM settings WHERE name=%s FOR UPDATE", (quest_npc.SETTING,)
     ).fetchone()
-    if previous is not None and not preserves(previous["value"], document):
+    if previous is not None and not (
+        preserves(previous["value"], document)
+        or _preserves_dojo_anchor_correction(previous["value"], document)
+        or _preserves_xelorium_sage_offer(previous["value"], document)
+        or _preserves_juspark_terminal_reply(previous["value"], document)
+        or (conversation._digest(previous["value"]), conversation._digest(document))
+        in _REVIEWED_REPLY_REVISIONS
+    ):
         raise ValueError("Conversation publication is not an additive predecessor")
     if previous is not None and previous["value"] != document:
         db.execute(

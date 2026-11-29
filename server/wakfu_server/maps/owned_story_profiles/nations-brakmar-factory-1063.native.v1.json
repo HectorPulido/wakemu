@@ -1,0 +1,483 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1063,
+  "objects": [
+    {
+      "x": -63.0,
+      "y": 1.0,
+      "z": 0.0,
+      "id": 26780,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "-4_0",
+      "map_id": 1063,
+      "payload_hex": "02000000000b010000000d0000010427ffffffc100000001000000010101010001000000043130363700000000000101",
+      "native_parameters": "1067",
+      "descriptor_id": 1067
+    },
+    {
+      "x": -168.0,
+      "y": -87.0,
+      "z": 0.0,
+      "id": 26781,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "-10_-5",
+      "map_id": 1063,
+      "payload_hex": "02000000000b010000000d0000010427ffffff58ffffffa9000000010101010001000000043130363800000000000101",
+      "native_parameters": "1068",
+      "descriptor_id": 1068
+    },
+    {
+      "x": -166.0,
+      "y": -14.0,
+      "z": 0.0,
+      "id": 26783,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "-10_-1",
+      "map_id": 1063,
+      "payload_hex": "02000000000b010000000d0000010427ffffff5afffffff2000000010101010001000000043130363900000000000101",
+      "native_parameters": "1069",
+      "descriptor_id": 1069
+    },
+    {
+      "x": -167.0,
+      "y": 57.0,
+      "z": 0.0,
+      "id": 26784,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "-10_3",
+      "map_id": 1063,
+      "payload_hex": "02000000000b010000000d0000010427ffffff5900000039000000010101010001000000043130373000000000000101",
+      "native_parameters": "1070",
+      "descriptor_id": 1070
+    }
+  ],
+  "programs": {
+    "26780": {
+      "native_class": "aLl",
+      "descriptor_id": 1067,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1320,
+          "clx": 318,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1353,
+              "criterion": "(IsAchievementObjectiveComplete(6037) and IsAchievementComplete(2771)) or (IsAchievementRunning(4702) and IsAchievementObjectiveComplete(9764))",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2637,
+                  "effect_type": 3,
+                  "criterion": "(IsAchievementObjectiveComplete(6037) and IsAchievementComplete(2771)) or (IsAchievementRunning(4702) and IsAchievementObjectiveComplete(9764))",
+                  "parameters": [
+                    "{0,0,0}",
+                    "1081",
+                    "1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1313,
+          "clx": 316,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 1,
+              "native_id": 1346,
+              "criterion": "IsAchievementObjectiveComplete(6037) && ((!IsAchievementObjectiveComplete(6045) and !IsAchievementComplete(2771)) or IsAchievementRunning(2962))",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2618,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementObjectiveComplete(6037) && ((!IsAchievementObjectiveComplete(6045) and !IsAchievementComplete(2771)) or IsAchievementRunning(2962))",
+                  "parameters": [
+                    "{-155,-87,0}",
+                    "1063",
+                    "5"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1319,
+          "clx": 317,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 2,
+              "native_id": 1352,
+              "criterion": "IsAchievementObjectiveComplete(6037) && IsAchievementObjectiveComplete(6045) and !IsAchievementComplete(2771)",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2633,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementObjectiveComplete(6037) && IsAchievementObjectiveComplete(6045) and !IsAchievementComplete(2771)",
+                  "parameters": [
+                    "{0,0,0}",
+                    "1080",
+                    "5"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "26781": {
+      "native_class": "aLl",
+      "descriptor_id": 1068,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1314,
+          "clx": 194,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1347,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2622,
+                  "effect_type": 3,
+                  "criterion": "",
+                  "parameters": [
+                    "{-153,-14,0}",
+                    "1063",
+                    "5"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "26783": {
+      "native_class": "aLl",
+      "descriptor_id": 1069,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1315,
+          "clx": 194,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1348,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2623,
+                  "effect_type": 3,
+                  "criterion": "",
+                  "parameters": [
+                    "{-154,57,0}",
+                    "1063",
+                    "5"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "26784": {
+      "native_class": "aLl",
+      "descriptor_id": 1070,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1316,
+          "clx": 194,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1349,
+              "criterion": "IsAchievementRunning(2771) && IsAchievementObjectiveComplete(6037) && IsAchievementObjectiveComplete(6043) && IsAchievementObjectiveComplete(6044) && !IsAchievementObjectiveComplete(6045)",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2624,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementRunning(2771) && IsAchievementObjectiveComplete(6037) && IsAchievementObjectiveComplete(6043) && IsAchievementObjectiveComplete(6044) && !IsAchievementObjectiveComplete(6045)",
+                  "parameters": [
+                    "{0,0,0}",
+                    "1080",
+                    "5"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1322,
+          "clx": 321,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 1,
+              "native_id": 1355,
+              "criterion": "IsAchievementRunning(2962)",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2645,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementRunning(2962)",
+                  "parameters": [
+                    "{-62,1,0}",
+                    "1063",
+                    "1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1321,
+          "clx": 318,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 2,
+              "native_id": 1354,
+              "criterion": "IsAchievementComplete(2771)",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2644,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementComplete(2771)",
+                  "parameters": [
+                    "{0,0,0}",
+                    "1081",
+                    "1"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenario_events": [],
+  "scenes": {},
+  "interaction_approaches": {
+    "26780": [
+      [
+        -62,
+        1,
+        0
+      ]
+    ],
+    "26781": [
+      [
+        -167,
+        -87,
+        0
+      ]
+    ],
+    "26783": [
+      [
+        -165,
+        -14,
+        0
+      ]
+    ],
+    "26784": [
+      [
+        -166,
+        57,
+        0
+      ]
+    ]
+  },
+  "teleporters": {
+    "26861": {
+      "x": -153.0,
+      "y": 57.0,
+      "z": 0.0,
+      "id": 26861,
+      "map_id": 1063,
+      "destinations": [
+        {
+          "x": -165,
+          "y": -14,
+          "z": 0,
+          "cof": true,
+          "cvd": true,
+          "cyW": 0,
+          "cyX": 0,
+          "cyY": true,
+          "cyZ": -1,
+          "map_id": 1063,
+          "criterion": "",
+          "direction": 1,
+          "destination_id": 2515,
+          "item_reference": 0,
+          "arrival_heights": [
+            0
+          ],
+          "display_reference": 0,
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "definition_id": 2278,
+      "native_parameters": "2278",
+      "approach_positions": [],
+      "approach_orientation": 1,
+      "approach_blocks_center": false
+    },
+    "26862": {
+      "x": -152.0,
+      "y": -14.0,
+      "z": 0.0,
+      "id": 26862,
+      "map_id": 1063,
+      "destinations": [
+        {
+          "x": -167,
+          "y": -87,
+          "z": 0,
+          "cof": true,
+          "cvd": true,
+          "cyW": 0,
+          "cyX": 0,
+          "cyY": true,
+          "cyZ": -1,
+          "map_id": 1063,
+          "criterion": "",
+          "direction": 1,
+          "destination_id": 2514,
+          "item_reference": 0,
+          "arrival_heights": [
+            0
+          ],
+          "display_reference": 0,
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "definition_id": 2277,
+      "native_parameters": "2277",
+      "approach_positions": [],
+      "approach_orientation": 1,
+      "approach_blocks_center": false
+    },
+    "26863": {
+      "x": -154.0,
+      "y": -87.0,
+      "z": 0.0,
+      "id": 26863,
+      "map_id": 1063,
+      "destinations": [
+        {
+          "x": -62,
+          "y": 1,
+          "z": 0,
+          "cof": true,
+          "cvd": true,
+          "cyW": 0,
+          "cyX": 0,
+          "cyY": true,
+          "cyZ": -1,
+          "map_id": 1063,
+          "criterion": "",
+          "direction": 1,
+          "destination_id": 2513,
+          "item_reference": 0,
+          "arrival_heights": [
+            0
+          ],
+          "display_reference": 0,
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "definition_id": 2276,
+      "native_parameters": "2276",
+      "approach_positions": [],
+      "approach_orientation": 1,
+      "approach_blocks_center": false
+    }
+  },
+  "provenance": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+}

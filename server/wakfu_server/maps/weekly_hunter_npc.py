@@ -27,7 +27,7 @@ def enabled(db):
     )
 
 
-def select_offers(rows, level):
+def select_offers(rows, level, *, required_weekly=None):
     """Highest original bracket is an explicit local presentation policy."""
     if type(level) is not int or level <= 0:
         raise ValueError("Invalid hunter level")
@@ -43,18 +43,28 @@ def select_offers(rows, level):
             eligible.append(row)
     if not eligible:
         raise ValueError("No eligible hunter offer")
-    root = max(eligible, key=lambda x: x["minimum_level"])["node_id"]
+    required = next(
+        (row for row in eligible if row["definition_id"] == required_weekly), None
+    )
+    root = (required or max(eligible, key=lambda row: row["minimum_level"]))["node_id"]
     return [row for row in eligible if row["node_id"] == root]
 
 
-def _offers(db, level):
+def _offers(db, level, *, character_id=None):
     rows = db.execute(
         "SELECT o.* FROM recurring_hunter_native_offers o "
         "JOIN recurring_hunter_contracts c USING(definition_id,version) "
         "WHERE c.period_ms=604800000 AND o.version=(SELECT max(o2.version) "
         "FROM recurring_hunter_native_offers o2 WHERE o2.definition_id=o.definition_id)"
     ).fetchall()
-    return select_offers(rows, level)
+    required = None
+    if character_id is not None and level >= 186:
+        from wakfu_server.objectives import moon_weekly_prerequisite
+
+        state = storage.load_locked(db, character_id)
+        if moon_weekly_prerequisite.pending(state):
+            required = moon_weekly_prerequisite.WEEKLY
+    return select_offers(rows, level, required_weekly=required)
 
 
 def _actor(db):
@@ -125,7 +135,7 @@ def begin(
         if not _nearby(actual, row):
             raise ValueError("Hunter NPC fuera de alcance")
         packets = recurring.synchronize(db, store, actual)
-        offers = _offers(db, actual["level"])
+        offers = _offers(db, actual["level"], character_id=actual["id"])
     native = npc_dialogue.catalog()["node_index"]
     root = offers[0]["node_id"]
     choices = {o["choice_id"]: o for o in offers}
@@ -187,7 +197,7 @@ def choose(store, account_id, generation, character, session, body):
             offer = session.weekly_hunter_offers.get(request["choice_id"])
             packets = []
             if offer is not None:
-                fresh = _offers(db, current["level"])
+                fresh = _offers(db, current["level"], character_id=current["id"])
                 if offer not in fresh or request["node_id"] != offer["node_id"]:
                     raise ValueError("Hunter offer no longer available")
                 packets.extend(recurring.synchronize(db, store, current))

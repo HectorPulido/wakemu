@@ -949,6 +949,11 @@ class CombatSessionMixin:
                     shop_consumable_factor=combat_drops.native_shop_drop_factor(actor),
                     can_loot=True,
                     fight_context=drop_context,
+                    quest_fight=(
+                        self.state.fight
+                        if "quest_complex_loot" in drop_context
+                        else None
+                    ),
                     companion_rolls=loot_profiles(
                         self.state.fight, member["character_id"]
                     ),
@@ -3158,6 +3163,7 @@ class CombatSessionMixin:
                     if error is None
                     else type(error).__name__
                 ),
+                detail=None if error is None else self.runtime.redact(str(error)),
             )
             current_owner = shared.participants.get(self.state.account_id)
             can_abandon = (

@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line25-brakmar-office-and-srambad-reunion",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "57498c436d1eaf652fd59ae94c2d3531b60a03019cc87581ca6339a8eabc798b"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/eliocalypse-chapter-two-srambad-reunion.json",
+      "sha256": "77b224949267856045780c8e30d3c54cb5c8dba50d98277d70adc9ca7d267a13"
+    }
+  ]
+}

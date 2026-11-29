@@ -1,0 +1,38 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "bilbyza-stage-554-amulet-attendant",
+  "controller_id": "bilbyza-stage-554",
+  "policy_version": 4,
+  "map_id": 554,
+  "quest_id": 3229,
+  "running_only": true,
+  "requires": [
+    "stage-entered"
+  ],
+  "until": [
+    "amulet-attendant-escorted"
+  ],
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 2502,
+      "controller_reference": 2502,
+      "action_ids": [
+        343
+      ],
+      "action_type": 4,
+      "action_criterion": "",
+      "x": -7,
+      "y": 2,
+      "z": 1,
+      "direction": 4,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -7,
+        "y": 1,
+        "z": 1
+      },
+      "provenance": "Local owner-only stage attendant reuses the installed Bilbyza speaker model and native action. The separate interaction visits the storeroom."
+    }
+  ]
+}

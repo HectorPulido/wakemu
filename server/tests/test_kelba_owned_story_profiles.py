@@ -55,6 +55,129 @@ class _Store:
 
 
 class KelbaOwnedStoryProfileTests(unittest.TestCase):
+    def test_kabrok_information_and_farewell_preserve_quest_authority(self):
+        from wakfu_server.ecology_feedback import information
+
+        native = owned_story_npcs.npc_dialogue.catalog()
+        profiles = {profile["id"]: profile for profile in owned_story_npcs.profiles()}
+        cases = (
+            ("kelba-cave-952-2547", 3149, 7833, 5065),
+            ("kelba-cave-952-2548", 3149, 7833, 5064),
+            ("kelba-shop-945-late", 3080, 7670, 5037),
+        )
+        terminal_packet = (12218, b"\x00" * 4)
+        for profile_id, root, question, objective in cases:
+            with self.subTest(profile=profile_id):
+                profile = profiles[profile_id]
+                instance = (1 << 57) + 77
+                template = profile["npcs"][0]
+                identity = owned_story_npcs.actor_id(instance, template["template_id"])
+                character = dict(
+                    template["interaction_anchor"],
+                    id=8,
+                    account_id=7,
+                    level=65,
+                    map_id=profile["map_id"],
+                    instance_id=instance,
+                )
+                row = dict(
+                    template,
+                    actor_id=identity,
+                    map_id=profile["map_id"],
+                    instance_id=instance,
+                    enabled=True,
+                )
+                quest = profile["quest_id"]
+                completed = [2537, 2543] if root == 3080 else []
+                state = dict(
+                    running=[quest],
+                    completed=completed,
+                    active=[quest, *completed],
+                    objectives=[],
+                )
+                store = _Store(None, character)
+                with (
+                    patch.object(
+                        store, "character", create=True, return_value=character
+                    ),
+                    patch.object(
+                        owned_story_npcs,
+                        "_locked",
+                        return_value=(character, profile, row, state),
+                    ),
+                    patch.object(
+                        owned_story_npcs.mission_toolkit, "settle", return_value=[]
+                    ) as settle,
+                ):
+                    session, _ = owned_story_npcs.begin(
+                        store, 7, 1, character, identity, 673
+                    )
+                    self.assertEqual(session.node_id, root)
+                    outcome = owned_story_npcs.choose(
+                        store,
+                        7,
+                        1,
+                        character,
+                        session,
+                        struct.pack(">ii", root, question),
+                    )
+                    self.assertEqual(
+                        outcome["packets"],
+                        [
+                            terminal_packet,
+                            information(template["choice_feedback"][str(question)]),
+                        ],
+                    )
+                    self.assertFalse(outcome["story_confirmed"])
+                    self.assertIsNone(session.node_id)
+                    settle.assert_not_called()
+                    if root == 3149:
+                        session, _ = owned_story_npcs.begin(
+                            store, 7, 1, character, identity, 673
+                        )
+                        with self.assertRaisesRegex(ValueError, "not offered"):
+                            owned_story_npcs.choose(
+                                store,
+                                7,
+                                1,
+                                character,
+                                session,
+                                struct.pack(">ii", 3149, 7834),
+                            )
+                        farewell = owned_story_npcs.choose(
+                            store,
+                            7,
+                            1,
+                            character,
+                            session,
+                            struct.pack(">ii", 3149, 7835),
+                        )
+                        self.assertEqual(farewell["packets"], [terminal_packet])
+                        settle.assert_not_called()
+                        session, _ = owned_story_npcs.begin(
+                            store, 7, 1, character, identity, 673
+                        )
+                        owned_story_npcs.choose(
+                            store,
+                            7,
+                            1,
+                            character,
+                            session,
+                            struct.pack(">ii", 3149, 7804),
+                        )
+                        self.assertEqual(
+                            settle.call_args.args[-2:], ("npc_spoken", objective)
+                        )
+
+                graph, *_ = owned_story_npcs._dialogue_contract(profile, row, native)
+                invalid = dict(
+                    row, choice_feedback={str(row["choice_id"]): "Untrusted reply"}
+                )
+                with self.assertRaisesRegex(ValueError, "distinct native choice"):
+                    owned_story_npcs._add_choice_feedback(
+                        invalid, native["node_index"], graph
+                    )
+
     def test_port946_zero_room_native_action_and_deadline_graph(self):
         manifest = load("kelba-port-946.instance.json")
         selected = load("kelba-port-946.json")

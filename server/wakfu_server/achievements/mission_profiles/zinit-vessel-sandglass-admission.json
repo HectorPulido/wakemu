@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "id": "zinit-vessel-sandglass-admission",
+  "evidence": [
+    "Native 3605 admits real level 145 characters after completed 3604. Its actual Ullu conversation separately requires the earned native Sandglass quest 2457.",
+    "Native 3606 admits real level 160 characters after completed 3605. Journal admission does not grant artifact possession or traversal credit.",
+    "The contiguous native Vessel successor chain uses real level 160 and exact completed predecessors. This profile provides only admission, never a fabricated objective or Sandglass."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-sandglass-after-cryo",
+      "quest_id": 3605,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3604
+      },
+      "requires_completed": [
+        3604
+      ]
+    },
+    {
+      "id": "zinit-sandglass-on-ready",
+      "quest_id": 3605,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 145,
+      "requires_completed": [
+        3604
+      ],
+      "admission_evidence": "A genuine prior Cryo Room completion admits the native artifact objective on ordinary selection."
+    },
+    {
+      "id": "zinit-time-travel-after-debrief",
+      "quest_id": 3606,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3605
+      },
+      "requires_completed": [
+        3605
+      ]
+    },
+    {
+      "id": "zinit-time-travel-on-ready",
+      "quest_id": 3606,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "requires_completed": [
+        3605
+      ],
+      "admission_evidence": "A genuine prior Ullu debrief admits the native level-160 traversal objective on ordinary selection."
+    },
+    {
+      "id": "zinit-vessel-3607-after-3606",
+      "quest_id": 3607,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3606
+      },
+      "requires_completed": [
+        3606
+      ]
+    },
+    {
+      "id": "zinit-vessel-3607-on-ready",
+      "quest_id": 3607,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "requires_completed": [
+        3606
+      ],
+      "admission_evidence": "Normal selection resumes native 3607 only after the exact earned predecessor 3606 and real level 160."
+    },
+    {
+      "id": "zinit-vessel-3608-after-3607",
+      "quest_id": 3608,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3607
+      },
+      "requires_completed": [
+        3607
+      ]
+    },
+    {
+      "id": "zinit-vessel-3608-on-ready",
+      "quest_id": 3608,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "requires_completed": [
+        3607
+      ],
+      "admission_evidence": "Normal selection resumes native 3608 only after the exact earned predecessor 3607 and real level 160."
+    },
+    {
+      "id": "zinit-vessel-3609-after-3608",
+      "quest_id": 3609,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3608
+      },
+      "requires_completed": [
+        3608
+      ]
+    },
+    {
+      "id": "zinit-vessel-3609-on-ready",
+      "quest_id": 3609,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "requires_completed": [
+        3608
+      ],
+      "admission_evidence": "Normal selection resumes native 3609 only after the exact earned predecessor 3608 and real level 160."
+    },
+    {
+      "id": "zinit-vessel-3610-after-3609",
+      "quest_id": 3610,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3609
+      },
+      "requires_completed": [
+        3609
+      ]
+    },
+    {
+      "id": "zinit-vessel-3610-on-ready",
+      "quest_id": 3610,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "requires_completed": [
+        3609
+      ],
+      "admission_evidence": "Normal selection resumes native 3610 only after the exact earned predecessor 3609 and real level 160."
+    }
+  ]
+}

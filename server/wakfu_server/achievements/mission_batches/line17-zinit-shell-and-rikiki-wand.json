@@ -1,0 +1,43 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-zinit-shell-and-rikiki-wand",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-wild-shell-and-schnek.json",
+      "sha256": "5de38570fac6daca39308c90df7e1e8a3df04cc87632fd1584f04f1ff19360f7"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/zinit-wild-shell-and-schnek.json",
+      "sha256": "766c8e4a9356dd038b3268f17ac86162cb8aa2df68545c3e573fd505a9385749"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/zinit-wild-shell-cave-1138.configuration.json",
+      "sha256": "fe158c0a6ea4868358f631bc93cc9a6814a7993b8c3c2c7af803efa37e9a8fbc"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-schnek-artifact-passage.json",
+      "sha256": "a4d748b51f70f8190e22d197d35950ff6c80419e0a7daa035602941b5d1cf58f"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/zinit-rikiki-wand.json",
+      "sha256": "94dc890ed50d27975e13e63ff03aac1b9e2b34cda774e0d1c9413d8dcbaabcb6"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/native-dungeon-48-wand-detour-v6.configuration.json",
+      "sha256": "f3da0f9d32093cc732e36bd6db44e26b285e5516ab93500ad7b3bc53365a79ed"
+    }
+  ]
+}

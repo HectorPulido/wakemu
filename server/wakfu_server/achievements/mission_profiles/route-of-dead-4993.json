@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "route-of-dead-4993",
+  "evidence": [
+    "Native4993/10285 requires K'Abah'Al in the Destroyer Dungeon. The ordinary durable completed final-room 180 receipt is emitted only by the supported actual dungeon settlement. Active native template175 enters asset map1341 and the final original roster includes boss5301.",
+    "Start on earned same-owner 4992 at the original real level216 threshold. The original exterior Val'Ture conclusion follows genuine dungeon success."
+  ],
+  "bindings": [
+    {
+      "id": "route-of-dead-10285",
+      "quest_id": 4993,
+      "objective_id": 10285,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 180
+      },
+      "count": "operation",
+      "maps": [
+        1341
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "route-of-dead-after-4992",
+      "quest_id": 4993,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4992
+      },
+      "requires_completed": [
+        4992
+      ]
+    },
+    {
+      "id": "route-of-dead-reselect-4993",
+      "quest_id": 4993,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 216,
+      "requires_completed": [
+        4992
+      ],
+      "admission_evidence": "Reconcile earned 4992 at the native threshold when 4993 has not yet started."
+    }
+  ]
+}

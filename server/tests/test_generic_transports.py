@@ -30,7 +30,7 @@ class GenericTransportTests(unittest.TestCase):
                     },
                 )
                 count += 1
-        self.assertEqual(count, 2987)
+        self.assertEqual(count, 2988)
 
     def test_authoritative_source_callback_and_unknown_reject(self):
         source = next(
@@ -51,6 +51,38 @@ class GenericTransportTests(unittest.TestCase):
             g.resolve(
                 {"map_id": -1, "instance_id": 0}, body, source_allowed=lambda c, s: True
             )
+
+    def test_misty_temple_portal_requires_its_exact_public_south_approach(self):
+        from wakfu_server.movement import Movement
+        from wakfu_server.teleporter_approach import callback
+
+        source = g.source(1416, 34960)
+        approach = {"x": -10, "y": -19, "z": -8}
+        self.assertEqual(source["approach_positions"], [approach])
+        self.assertTrue(source["approach_blocks_center"])
+
+        owner = dict(approach, map_id=1416, instance_id=0)
+        allowed = callback(Movement(approach), map_id=1416)
+        body = struct.pack(">qiBi", 34960, 4679, 0, 2)
+        route = g.resolve(owner, body, source_allowed=allowed)
+        self.assertEqual(route["destination_id"], 4679)
+        self.assertEqual(
+            route["destination"], dict(map_id=1417, instance_id=0, x=0, y=0, z=0)
+        )
+
+        private = dict(owner, instance_id=1)
+        self.assertFalse(allowed(private, source))
+        with self.assertRaisesRegex(ValueError, "mode or instance"):
+            g.resolve(private, body, source_allowed=allowed)
+
+        for position in (dict(approach, y=-20), dict(approach, z=-7)):
+            with self.subTest(position=position):
+                with self.assertRaisesRegex(ValueError, "interaction not allowed"):
+                    g.resolve(
+                        dict(owner, **position),
+                        body,
+                        source_allowed=callback(Movement(position), map_id=1416),
+                    )
 
     def test_native_condition_is_never_silently_waived(self):
         source, dest = next(

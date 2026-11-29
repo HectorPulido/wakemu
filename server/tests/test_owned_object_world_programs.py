@@ -3,8 +3,10 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+import struct
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, Mock, patch
 
 from wakfu_server import (
     owned_object_trial_effects,
@@ -29,6 +31,88 @@ TILE_CONFIGURATION = json.loads(
 
 
 class OwnedObjectWorldProgramsTests(unittest.TestCase):
+    def test_trial_passages_follow_durable_progress_on_action_and_reconnect(self):
+        from wakfu_server import world_scene_sync
+        from wakfu_server.application import (
+            owned_object_trial_dispatch as dispatch,
+            owned_world_stealth_actor_dispatch,
+        )
+
+        for name, trial_id, object_id, chunk, cases in (
+            (
+                "huppermage-flooded-1026",
+                "flooded-outward-chest-return",
+                26172,
+                (0, -3),
+                (
+                    ({}, (1, 0, 0, 1, 1)),
+                    ({"program": {"stage": "chest"}}, (1, 1, 0, 1, 1)),
+                    ({"program": {"stage": "return"}}, (1, 0, 0, 1, 1)),
+                ),
+            ),
+            (
+                "huppermage-infiltration-1028",
+                "hoodlum-infiltration",
+                26209,
+                (0, -1),
+                (({}, (0, 0, 0, 0, 0)), ({"complete": True}, (1, 1, 0, 0, 0))),
+            ),
+        ):
+            config = json.loads(
+                (
+                    ROOT / f"maps/owned_object_trial_profiles/{name}.configuration.json"
+                ).read_text()
+            )
+            selected = owned_object_trials.policy(config)
+            character = {"map_id": selected["map_id"], "instance_id": 55}
+            for progress, expected in cases:
+                with self.subTest(profile=name, progress=progress):
+                    durable = owned_object_trials.initial_state(selected)
+                    if progress:
+                        durable["trials"][trial_id] = progress
+                    runtime = SimpleNamespace(STORE=MagicMock(), send_batch=Mock())
+                    state = SimpleNamespace(
+                        loaded=True,
+                        character=character,
+                        connection=SimpleNamespace(),
+                        service=1,
+                    )
+                    session = SimpleNamespace(runtime=runtime, state=state)
+                    with (
+                        patch.object(dispatch, "_configuration", return_value=config),
+                        patch.object(
+                            owned_object_trials, "_load_state", return_value=durable
+                        ),
+                        patch.object(
+                            owned_object_trials,
+                            "snapshot",
+                            return_value={"policy": selected, "state": durable},
+                        ),
+                        patch.object(world_scene_sync, "chunk", return_value=chunk),
+                        patch.object(
+                            world_scene_sync, "neighborhood", return_value={chunk}
+                        ),
+                        patch.object(
+                            owned_world_stealth_actor_dispatch,
+                            "render",
+                            return_value=[],
+                        ),
+                    ):
+                        packets = dispatch.projection(
+                            None, runtime.STORE, character, selected
+                        )
+                        [(opcode, body)] = packets
+                        self.assertEqual(opcode, 12344)
+                        self.assertEqual(struct.unpack_from(">q", body)[0], object_id)
+                        self.assertEqual(tuple(body[19:24]), expected)
+                        self.assertTrue(dispatch.hydrate(session, chunks={chunk}))
+                        runtime.send_batch.assert_called_once_with(
+                            state.connection, 1, packets
+                        )
+                        runtime.send_batch.reset_mock()
+                        self.assertTrue(dispatch.hydrate(session, chunks={(9, 9)}))
+                        runtime.send_batch.assert_not_called()
+
     def test_physical_trial_skips_only_unavailable_objective_prerequisites(self):
         from wakfu_server.achievements.mission_progress import (
             ObjectivePrerequisiteUnavailable,

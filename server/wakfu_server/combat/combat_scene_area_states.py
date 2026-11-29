@@ -98,6 +98,10 @@ def rebind_scene_recipient(dispatcher, effect, invocation, ancestors):
     from dataclasses import replace
     from .combat_encounter_effect_recipient import rebind_original_boss_recipient
 
+    if invocation.reference == 217094:
+        from .combat_sanctuary_hatch import bind_hatch_phase
+
+        invocation = bind_hatch_phase(dispatcher, effect, invocation, ancestors)
     invocation = rebind_original_boss_recipient(
         dispatcher, effect, invocation, ancestors
     )

@@ -1,0 +1,28 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "saharach-spore-room-803",
+  "version": 1,
+  "map_id": 803,
+  "entry": {
+    "map_id": 796,
+    "object_id": 21729,
+    "destination_id": 1526
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 21728,
+      "destination_id": 1527
+    }
+  ],
+  "provenance": "An original Wakemu care trail on the installed spore chamber floor, a separate owned hand-in, and an ordinary private defense against two native strains. The exit returns to the original surface entrance.",
+  "controller_file": "saharach-spore-room-803.json",
+  "encounters_file": "saharach-spore-room-803.encounters.json",
+  "exploration_file": "saharach-spore-room-803.exploration.json",
+  "object_trials": "saharach-spore-room-803-care-trail",
+  "trials_file": "saharach-spore-room-803.trials.json"
+}

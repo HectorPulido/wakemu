@@ -1003,6 +1003,19 @@ class NativeEventReplay:
                 )
                 if npc_caster is not None:
                     caster = npc_caster
+                if original.reference == 240522:
+                    from .combat_samarilion_link_start import samarilion_start_caster
+
+                    summon_caster = samarilion_start_caster(
+                        self.retention.fight,
+                        source,
+                        entry=entry,
+                        original=original,
+                        definition=definition,
+                        effect=self.dispatcher.effects[str(original.reference)],
+                    )
+                    if summon_caster is not None:
+                        caster = summon_caster
                 from .combat_external_turn_recipient import (
                     external_turn_recipient,
                     external_turn_caster,
@@ -1074,9 +1087,9 @@ class NativeEventReplay:
                     from .combat_state_runner import NativeRunnerStateLevel
 
                     if isinstance(source.runner_modifier, NativeRunnerStateLevel):
-                        source_context["native_apply_state_reference"] = (
-                            source.runner_modifier.reference
-                        )
+                        source_context[
+                            "native_apply_state_reference"
+                        ] = source.runner_modifier.reference
                         source_context["native_source_is_eWu"] = True
                     elif source.runner_modifier is not None:
                         source_context["native_source_is_eWu"] = False
@@ -1106,7 +1119,28 @@ class NativeEventReplay:
                         else None
                     ),
                 )
-                key = self.history.enter(entry.generic_effect, caster, target)
+                if invocation.reference in (217198, 188141) and isinstance(
+                    source, NativeExternalEvent
+                ):
+                    from .combat_sanctuary_exposure import bind_exposure_start
+
+                    invocation = bind_exposure_start(
+                        self.retention.fight, invocation, source, definition
+                    )
+                if invocation.reference == 238484 and isinstance(
+                    source, NativeExternalEvent
+                ):
+                    from .combat_ogrest_phase_controller import (
+                        bind_ochre_turn_recipient,
+                    )
+
+                    invocation = bind_ochre_turn_recipient(
+                        self.retention.fight, invocation, source, definition
+                    )
+                    target = invocation.target_id
+                key = self.history.enter(
+                    entry.generic_effect, invocation.caster_id, target
+                )
                 if key is None:
                     continue
                 try:

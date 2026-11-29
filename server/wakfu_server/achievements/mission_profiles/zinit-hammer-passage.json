@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "id": "zinit-hammer-passage",
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-hammer-3615-completed",
+      "quest_id": 3615,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3572
+      },
+      "requires_completed": [
+        3572
+      ]
+    },
+    {
+      "id": "zinit-hammer-3615-ready",
+      "quest_id": 3615,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3572
+      ],
+      "minimum_level": 171,
+      "admission_evidence": "Actual native completion of 3572 at real level 171 admits 3615."
+    },
+    {
+      "id": "zinit-hammer-3616-completed",
+      "quest_id": 3616,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3615
+      },
+      "requires_completed": [
+        3615
+      ]
+    },
+    {
+      "id": "zinit-hammer-3616-ready",
+      "quest_id": 3616,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3615
+      ],
+      "minimum_level": 171,
+      "admission_evidence": "Actual native completion of 3615 at real level 171 admits 3616."
+    },
+    {
+      "id": "zinit-hammer-3617-completed",
+      "quest_id": 3617,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3616
+      },
+      "requires_completed": [
+        3616
+      ]
+    },
+    {
+      "id": "zinit-hammer-3617-ready",
+      "quest_id": 3617,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3616
+      ],
+      "minimum_level": 171,
+      "admission_evidence": "Actual native completion of 3616 at real level 171 admits 3617."
+    }
+  ],
+  "evidence": [
+    "The exact three native level171 admissions use their preceding earned journal results."
+  ]
+}

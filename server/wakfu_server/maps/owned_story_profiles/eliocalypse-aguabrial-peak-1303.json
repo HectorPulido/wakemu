@@ -1,0 +1,110 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "eliocalypse-aguabrial-peak-1303",
+  "map_id": 1303,
+  "maximum_members": 1,
+  "provenance": "The installed Peak has the native abyss trigger and public Summit exit. The local owned entry connects the exact eligible Otomai choice to that terrain. Original Aguabrial1723, real victory and installed 2453 melody are retained.",
+  "admission": {
+    "quest_id": 4829,
+    "objective_id": null,
+    "continuation_quest_id": 4829
+  },
+  "enforce_native_entry_criterion": true,
+  "native_sources": {
+    "path": "eliocalypse-aguabrial-peak-1303.native.json",
+    "sha256": "52eb470248ef19730dca40c2162f50f9d458bf3991c994e0b9ddd757fa3b6809"
+  },
+  "steps": [
+    {
+      "id": "dragon-found",
+      "kind": "room_available",
+      "reference": 1,
+      "requires": [],
+      "criterion": "IsAchievementRunning(4829)\r\nand IsAchievementObjectiveComplete(9985)",
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 4829,
+          "objective_id": 9986
+        }
+      ],
+      "evidence": "The private Peak has actually spawned the exact dragon formation."
+    },
+    {
+      "id": "dragon-confronted",
+      "kind": "room_admission",
+      "reference": 1,
+      "requires": [
+        "dragon-found"
+      ],
+      "effects": [
+        {
+          "kind": "scenario_event",
+          "scenario": 2453,
+          "event": 21390
+        }
+      ],
+      "evidence": "Invoke the original fight start only at owned room admission."
+    },
+    {
+      "id": "dragon-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "dragon-confronted"
+      ],
+      "deadline_only": true,
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 4829,
+          "objective_id": 9987
+        },
+        {
+          "kind": "scenario_event",
+          "scenario": 2453,
+          "event": 21267
+        }
+      ],
+      "evidence": "A genuine victory opens the installed melody scene."
+    },
+    {
+      "id": "melody-finished",
+      "kind": "scenario_complete",
+      "reference": 21269,
+      "requires": [
+        "dragon-defeated"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 4829,
+          "objective_id": 9988
+        }
+      ],
+      "evidence": "Only the elapsed melody from the earned native victory may close this step."
+    }
+  ],
+  "victory_qualification": [
+    {
+      "kind": "native_death",
+      "room_order": 1,
+      "original_monster_reference": 1723,
+      "evidence": "Use the actual original dragon death in the living owner's encounter."
+    }
+  ],
+  "terminal_returns": {
+    "schema": "owned-story-step-return-v1",
+    "after_steps": [
+      "melody-finished"
+    ],
+    "source_map_id": 1303,
+    "source_id": 32886,
+    "destination_id": 4438,
+    "source_sha256": "73dd61c584c3742d92f91d7f2c543ff2b9c586bf4df3b36a88233fe6effeca0e",
+    "defeat_room_orders": [
+      1
+    ],
+    "evidence": "Use the native Summit return after the melody and the recorded public entrance after defeat."
+  }
+}

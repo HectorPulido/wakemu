@@ -2,13 +2,66 @@
 
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 from wakfu_server.application.session_world import WorldSessionMixin
 from wakfu_server.application import owned_story_dispatch
 
 
 class OwnedStorySessionHookTests(unittest.TestCase):
+    def test_temple_reconnect_restores_only_the_current_hint_once(self):
+        from wakfu_server import owned_story_traps
+
+        runtime = SimpleNamespace(STORE=MagicMock(), send_batch=Mock())
+        connection = SimpleNamespace()
+        state = SimpleNamespace(
+            character=dict(id=7, map_id=887, instance_id=99),
+            account_id=5,
+            loaded=True,
+            service=1,
+            connection=connection,
+        )
+        session = SimpleNamespace(state=state, runtime=runtime)
+        selected = dict(
+            id="astrub-temple-887",
+            steps=[{"id": "room2-victory"}, {"id": "artifact-chest"}],
+        )
+        completed = {"room2-victory"}
+        with (
+            patch.object(owned_story_dispatch, "_configuration", return_value={}),
+            patch.object(owned_story_dispatch, "stage_ready", return_value=False),
+            patch.object(owned_story_dispatch, "_visible_ids", return_value=set()),
+            patch.object(
+                owned_story_dispatch.controller,
+                "_scope",
+                return_value=(selected, completed),
+            ),
+            patch.object(
+                owned_story_dispatch.controller, "element_packets", return_value=()
+            ),
+            patch.object(owned_story_dispatch.mechanics, "sources", return_value={}),
+            patch.object(
+                owned_story_traps, "projection", return_value={"active": False}
+            ),
+            patch("wakfu_server.application.owned_object_trial_dispatch.hydrate"),
+        ):
+            owned_story_dispatch.hydrate(session)
+            runtime.send_batch.assert_called_once_with(
+                connection,
+                1,
+                [
+                    owned_story_dispatch.controller.progression_hint(
+                        selected, "room2-victory"
+                    )
+                ],
+            )
+            owned_story_dispatch.hydrate(session)
+            runtime.send_batch.assert_called_with(connection, 1, [])
+            completed.add("artifact-chest")
+            state.connection = SimpleNamespace()
+            owned_story_dispatch.hydrate(session)
+            runtime.send_batch.assert_called_with(state.connection, 1, [])
+
     def test_actual_public_static_bootstrap_never_needs_a_movement_path(self):
         character = dict(id=7, map_id=527, instance_id=0, x=5, y=6, z=0)
         state = SimpleNamespace(

@@ -1,0 +1,13 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line31-d149-passage-entry",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 398,
+  "entries": [
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/native-dungeon-149-passage-v5.configuration.json",
+      "sha256": "26731a008c8a8b2f50475e78bef1a1fb17f2fc58afcdfd2b0b980e82910b48d9"
+    }
+  ]
+}

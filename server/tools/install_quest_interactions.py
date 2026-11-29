@@ -75,6 +75,32 @@ def _native_activation_positions(row):
     ]
 
 
+def _validate_generic_approaches(row):
+    """Resolve deeper floors only against the exact installed generic object."""
+    from wakfu_server import owned_story_generic_entry, world_static
+
+    source = next(
+        (
+            source
+            for source in world_static.objects(row["map_id"])
+            if source["id"] == row["object_id"]
+        ),
+        None,
+    )
+    if (
+        source is None
+        or source["type"] != row["object_type"]
+        or any(source[key] != row[key] for key in ("x", "y", "z"))
+    ):
+        raise ValueError(
+            "Quest interaction does not match its installed generic object"
+        )
+    cells = row["approach_cells"]
+    owned_story_generic_entry.validate_approaches(
+        source, [cells[index : index + 3] for index in range(0, len(cells), 3)]
+    )
+
+
 def validate_manifest(document, revision):
     if (
         type(document) is not dict
@@ -136,10 +162,17 @@ def validate_manifest(document, revision):
         if native_positions is None and any(
             abs(approaches[i] - item["x"]) + abs(approaches[i + 1] - item["y"])
             > item["max_distance"]
-            or abs(approaches[i + 2] - item["z"]) > 4
             for i in range(0, len(approaches), 3)
         ):
             raise ValueError("Native interaction approach exceeds configured bounds")
+        if native_positions is None and any(
+            abs(approaches[i] - item["z"]) > 4 for i in range(2, len(approaches), 3)
+        ):
+            if item["object_type"] != "GenericActivableInteractiveElement":
+                raise ValueError(
+                    "Native interaction approach exceeds configured bounds"
+                )
+            _validate_generic_approaches(item)
         if any(
             type(item[k]) is not int or item[k] < 0
             for k in ("required_item", "required_quantity")

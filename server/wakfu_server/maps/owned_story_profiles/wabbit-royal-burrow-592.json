@@ -1,0 +1,115 @@
+{
+  "admission": {
+    "continuation_quest_id": 5169,
+    "objective_id": null,
+    "quest_id": 5168
+  },
+  "id": "wabbit-royal-burrow-592",
+  "initial_elements": [
+    {
+      "blocks_movement": false,
+      "kind": "element_state",
+      "object_id": 20042,
+      "state": 1,
+      "usable": false,
+      "visible": true
+    }
+  ],
+  "interaction_approach_policy": "pinned_native_qv",
+  "map_id": 592,
+  "maximum_members": 1,
+  "native_links": [
+    {
+      "destination_id": 1372,
+      "requires": [
+        "cave-arrived"
+      ],
+      "source_id": 19896
+    }
+  ],
+  "native_sources": {
+    "path": "wabbit-royal-burrow-592.native.v1.json",
+    "sha256": "82fa60ee86cdfda2530cfb97d5cbc2ce4e42e014287d9e6c48de197a160376d7"
+  },
+  "provenance": "Original Wakemu solo formation and sampling using the installed burrow, native rebel combat, the existing Wa dialogue and ten physical fungal samples. The private roster and sampling positions are authored local gameplay.",
+  "schema": "owned-story-controller-v1",
+  "steps": [
+    {
+      "effects": [],
+      "evidence": "Original Wakemu solo formation and sampling using the installed burrow, native rebel combat, the existing Wa dialogue and ten physical fungal samples. The private roster and sampling positions are authored local gameplay.",
+      "id": "cave-arrived",
+      "kind": "world_ready",
+      "reference": 592,
+      "requires": []
+    },
+    {
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "objective_id": 10642,
+          "quest_id": 5168
+        }
+      ],
+      "evidence": "Original Wakemu solo formation and sampling using the installed burrow, native rebel combat, the existing Wa dialogue and ten physical fungal samples. The private roster and sampling positions are authored local gameplay.",
+      "id": "rebels-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "cave-arrived"
+      ]
+    },
+    {
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "objective_id": 10823,
+          "quest_id": 5168
+        },
+        {
+          "blocks_movement": false,
+          "kind": "element_state",
+          "object_id": 20042,
+          "state": 1,
+          "usable": true,
+          "visible": true
+        }
+      ],
+      "evidence": "Original Wakemu solo formation and sampling using the installed burrow, native rebel combat, the existing Wa dialogue and ten physical fungal samples. The private roster and sampling positions are authored local gameplay.",
+      "id": "wa-audience",
+      "kind": "npc_spoken",
+      "reference": 13457,
+      "requires": [
+        "rebels-defeated"
+      ]
+    },
+    {
+      "effects": [
+        {
+          "kind": "reviewed_item_grant",
+          "source_id": "burrow-empty-vials"
+        },
+        {
+          "kind": "quest_objective",
+          "objective_id": 10643,
+          "quest_id": 5168
+        },
+        {
+          "blocks_movement": false,
+          "kind": "element_state",
+          "object_id": 20042,
+          "state": 2,
+          "usable": false,
+          "visible": true
+        }
+      ],
+      "evidence": "Original Wakemu solo formation and sampling using the installed burrow, native rebel combat, the existing Wa dialogue and ten physical fungal samples. The private roster and sampling positions are authored local gameplay.",
+      "id": "vial-chest-opened",
+      "kind": "interactive",
+      "reference": 20042,
+      "requires": [
+        "wa-audience",
+        "rebels-defeated"
+      ]
+    }
+  ]
+}

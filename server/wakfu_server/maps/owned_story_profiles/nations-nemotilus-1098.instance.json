@@ -1,0 +1,21 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "nations-nemotilus-1098",
+  "version": 1,
+  "map_id": 1098,
+  "entry": {
+    "map_id": 1135,
+    "object_id": 27301,
+    "destination_id": 2577
+  },
+  "native_entry_criterion": "IsAchievementComplete(3010) and !IsAchievementComplete(3011)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [],
+  "controller_file": "nations-nemotilus-1098.json",
+  "exploration_file": "nations-nemotilus-1098.exploration.json",
+  "provenance": "Original Wakemu shipboard defense and seabed challenge on the existing connected Nemotilus terrain. The installed source flags, travel coordinates, native actors, journal prerequisites and rewards retain their original behavior.",
+  "encounters_file": "nations-nemotilus-1098.encounters.json"
+}

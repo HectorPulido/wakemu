@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "grampar-panic-4832-4834",
+  "evidence": [
+    "Native terminal uses the original committed dungeon165 final on map1301.",
+    "The ten Scramshell counter consumes genuine owned public fight receipts."
+  ],
+  "bindings": [
+    {
+      "id": "grampar-4832-public-scramshells",
+      "quest_id": 4832,
+      "objective_id": 9989,
+      "event": {
+        "kind": "scoped_monster_defeat",
+        "reference": 4832
+      },
+      "maps": [
+        1298
+      ],
+      "instances": [
+        0
+      ],
+      "count": "quantity",
+      "variable_id": 725
+    },
+    {
+      "id": "grampar-4834-scramshell-dungeon",
+      "quest_id": 4834,
+      "objective_id": 10001,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 165
+      },
+      "maps": [
+        1301
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "grampar-4833-after-4832",
+      "quest_id": 4833,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4832
+      },
+      "requires_completed": [
+        4832
+      ]
+    },
+    {
+      "id": "grampar-4834-after-4833",
+      "quest_id": 4834,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4833
+      },
+      "requires_completed": [
+        4833
+      ]
+    }
+  ]
+}

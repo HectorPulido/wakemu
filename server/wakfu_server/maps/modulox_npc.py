@@ -13,6 +13,19 @@ ACTOR = -2251799934994399
 REFERENCE = 4399
 ACTION = 884
 ROOT = 3972
+INFORMATION_GRAPH = {
+    (ROOT, 10098): 4009,
+    (4009, 10099): 4010,
+    (4009, 10100): 4011,
+    (4009, 10110): 4012,
+    (4009, 10101): 0,
+    (4010, 10104): 4009,
+    (4010, 10105): 0,
+    (4011, 10106): 4009,
+    (4011, 10107): 0,
+    (4012, 10108): 4009,
+    (4012, 10109): 0,
+}
 SETTING = "reconstructed_modulox_provider_v1"
 CHOICES = {
     10124: (684, 51),
@@ -140,15 +153,15 @@ def begin(
             ):
                 choices[cid] = offer
     native = npc_dialogue.catalog()["node_index"]
-    graph = {(ROOT, cid): 0 for cid in choices}
-    graph[ROOT, 10023] = 0
+    graph = {(ROOT, cid): 0 for cid in (*choices, 10023)} | INFORMATION_GRAPH
+    allowed_nodes = {node for node, _ in graph}
     owner = character["id"], account_id
 
     def speaker(speaker_id, node_id):
         current = character_provider()
         return (
             speaker_id == ACTOR
-            and node_id == ROOT
+            and node_id in allowed_nodes
             and (current["id"], current["account_id"]) == owner
             and _nearby(bag_session, current)
         )
@@ -156,9 +169,9 @@ def begin(
     session = npc_dialogue.DialogueSession(
         native,
         graph,
-        authorize_node=lambda node: node["id"] == ROOT and not node.get("criteria"),
-        authorize_choice=lambda choice: choice["id"] in choices
-        or choice["id"] == 10023,
+        authorize_node=lambda node: node["id"] in allowed_nodes
+        and not node.get("criteria"),
+        authorize_choice=lambda choice: (session.node_id, choice["id"]) in graph,
     )
     packet = session.open(ROOT, ACTOR, speaker)
     session.modulox_npc = True

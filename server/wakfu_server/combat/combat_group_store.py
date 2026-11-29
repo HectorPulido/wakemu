@@ -240,6 +240,19 @@ class PersistentGroups:
                 for row in owned_quest_pools.available(db, map_id, instance_id)
                 if row["key"] not in keys
             )
+            if map_id == 516 and instance_id > 0:
+                from wakfu_server.achievements import pandalucia_meka_encounter
+
+                keys = {row["key"] for row in result}
+                result.extend(
+                    dict(
+                        key=(row["map_id"], row["instance_id"], row["group_id"]),
+                        members=deepcopy(self._members(row)),
+                    )
+                    for row in pandalucia_meka_encounter.available(db, instance_id)
+                    if (row["map_id"], row["instance_id"], row["group_id"]) not in keys
+                    and self._members(row)
+                )
             return result
 
     def claim(self, key, generation, fight_id):

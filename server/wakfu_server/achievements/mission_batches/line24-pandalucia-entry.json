@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line24-pandalucia-entry",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-boat-opening.json",
+      "sha256": "04aaa0f10b13d6d67b64cdffd1263cbbc35f0ba97e89f324dd7595f0920858c9"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-reserve-entrance.json",
+      "sha256": "30326bf3f822cbb2ea36d40b275e848629e79d1846c596adfcee335c8f150311"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-chapter-subquests.json",
+      "sha256": "5ad65577ead62a2d9cc988579c3a9934c7f5a13d486b6d95e9e60f7575bc7aa3"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-field-successors.json",
+      "sha256": "28381b8d95d72d2a2b76c8774b76640cca3d7d38f5cd92170350f5434b839bab"
+    }
+  ]
+}

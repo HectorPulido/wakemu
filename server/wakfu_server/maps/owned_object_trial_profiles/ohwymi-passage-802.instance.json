@@ -1,0 +1,111 @@
+{
+  "schema": "owned-story-instance-v1",
+  "content_policy": "owned-object-trials-v1",
+  "id": "ohwymi-passage-802",
+  "version": 1,
+  "map_id": 802,
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "x": 26.0,
+      "y": 25.0,
+      "z": -32.0,
+      "id": 21781,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "1_1",
+      "map_id": 801,
+      "payload_hex": "02000000000b010000000d00000103210000001a00000019ffe0000101010100010000000332353400000000000101",
+      "native_parameters": "254",
+      "descriptor_id": 254
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 254,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 281,
+          "clx": 203,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 289,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 536,
+                  "effect_type": 1,
+                  "criterion": "!IsAchievementObjectiveComplete(3825)",
+                  "parameters": []
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 537,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementObjectiveComplete(3825)&&!IsAchievementComplete(1760)",
+                  "parameters": [
+                    "{-3,0,-5}",
+                    "802",
+                    "1"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 538,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementComplete(1760)",
+                  "parameters": [
+                    "{0,0,0}",
+                    "796",
+                    "1"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 0,
+    "effect_reference": 537,
+    "approaches": [
+      [
+        27,
+        25,
+        -32
+      ]
+    ],
+    "evidence": "The native cemetery opening leads to the actual private passage. Three locally authored survey stops use the ordinary authenticated walk; the original free return remains available.",
+    "native_branch": "native-script-and-two-coordinates-v1",
+    "private_source": {
+      "controller_id": "ohwymi-cemetery-801",
+      "handoff_step": "ancestral-passage-unsealed",
+      "phase_quests": [
+        1760
+      ]
+    }
+  },
+  "native_entry_criterion": "IsAchievementObjectiveComplete(3825)&&!IsAchievementComplete(1760)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 22025,
+      "destination_id": 1523
+    }
+  ],
+  "controller_file": "ohwymi-passage-802.json",
+  "exploration_file": "ohwymi-passage-802.exploration.json",
+  "provenance": "The native cemetery opening leads to the actual private passage. Three locally authored survey stops use the ordinary authenticated walk; the original free return remains available."
+}

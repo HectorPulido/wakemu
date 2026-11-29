@@ -1,0 +1,58 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "ohwymi-sanctuary-807",
+  "map_id": 807,
+  "provenance": "Wakemu's own private sanctuary route uses connected floor, the installed boots chest and a new solo encounter placement with the unchanged native Amybia actor.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "sanctuary-boots-opened"
+      ],
+      "bounds": [
+        -7,
+        -5,
+        7,
+        9
+      ],
+      "z": 0,
+      "arena_seed": [
+        0,
+        0,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 3022,
+          "count": 1,
+          "role": "monster"
+        }
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "ohwymi-sanctuary-native-amybia",
+        "authority": "Wakemu's own private sanctuary route uses connected floor, the installed boots chest and a new solo encounter placement with the unchanged native Amybia actor.",
+        "source_uri": "installed-ohwymi-sanctuary-807",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 3022,
+            "occurrence": 0,
+            "cell": [
+              5,
+              6,
+              0
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-ohwymi-sanctuary-807",
+              "sha256": "6e2b7a9e0bfa17a15e18b1047cf339fbf8f2f6ee75f0c1e25c9c467241ac9f65"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

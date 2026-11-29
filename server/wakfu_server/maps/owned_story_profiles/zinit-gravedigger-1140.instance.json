@@ -1,0 +1,26 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "zinit-gravedigger-1140",
+  "version": 1,
+  "map_id": 1140,
+  "entry": {
+    "map_id": 508,
+    "object_id": 27673,
+    "destination_id": 2608
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 27677,
+      "destination_id": 2609
+    }
+  ],
+  "controller_file": "zinit-gravedigger-1140.json",
+  "encounters_file": "zinit-gravedigger-1140.encounters.json",
+  "exploration_file": "zinit-gravedigger-1140.exploration.json",
+  "provenance": "The native 3095 objective marker is the installed doorway (508,27673,2608) with the existing 1140 room and physical return. The exact native breed's attack choice 849 requires all three earned memorials. Local solo ground layout is reviewed and uses ordinary combat without importing fight scripts."
+}

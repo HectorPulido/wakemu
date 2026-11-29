@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "zinit-mishell-scepter",
+  "evidence": [
+    "Native 3220 requires 3092 and real level 45. Mishell's accepted introduction opens the two original species objectives. True defeated breeds 4238 and 4237 count on the Wild Beach or inside its native Mollusky Dungeon.",
+    "Objective 6731 records the actual inventory delivery of Mollusky Egg 21600 from the reviewed native Kralaboss 4240 loot row. A claim from temporary fight loot remains valid after exiting the dungeon. Mishell's native terminal requests debit the egg and recognize completed 1684, respectively."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-mishell-snailmet",
+      "quest_id": 3220,
+      "objective_id": 6729,
+      "event": {"kind": "monster_defeat", "reference": 4238},
+      "maps": [1118, 466],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-mishell-darth-mussel",
+      "quest_id": 3220,
+      "objective_id": 6730,
+      "event": {"kind": "monster_defeat", "reference": 4237},
+      "maps": [1118, 466],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-mishell-mollusky-egg",
+      "quest_id": 3220,
+      "objective_id": 6731,
+      "event": {"kind": "combat_loot", "reference": 21600},
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-mishell-after-wild-beach",
+      "quest_id": 3220,
+      "event": {"kind": "quest_completed", "reference": 3092},
+      "requires_completed": [3092]
+    },
+    {
+      "id": "zinit-mishell-resume-wild-beach",
+      "quest_id": 3220,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [3092],
+      "minimum_level": 45,
+      "admission_evidence": "Installed 3220 activation requires real level 45 and completed Wild Beach 3092."
+    },
+    {
+      "id": "zinit-scepter-after-mishell-egg",
+      "quest_id": 3223,
+      "event": {"kind": "quest_completed", "reference": 3220},
+      "requires_completed": [3220]
+    },
+    {
+      "id": "zinit-scepter-resume-mishell",
+      "quest_id": 3223,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [3220],
+      "minimum_level": 45,
+      "admission_evidence": "Installed 3223 activation requires real level 45 and completed Mishell 3220; the conversation requires completed Temple quest 1684."
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "schema": "owned-story-instance-v1",
+  "content_policy": "owned-story-narrative-v1",
+  "id": "ohwymi-castuc-camp-800",
+  "version": 1,
+  "map_id": 800,
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "chunk": "-3_-2",
+      "id": 21934,
+      "payload_hex": "02000000000b010000000d0000010318ffffffcbffffffe6ffb1000101010100040000000332353900000000000101",
+      "x": -53.0,
+      "y": -26.0,
+      "map_id": 792,
+      "z": -79.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "native_parameters": "259",
+      "descriptor_id": 259
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 259,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 286,
+          "clx": 66,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 294,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 550,
+                  "effect_type": 1,
+                  "criterion": "!IsAchievementComplete(1751)",
+                  "parameters": [
+                    "false"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 551,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementComplete(1751)",
+                  "parameters": [
+                    "{-23,-2,1}",
+                    "800",
+                    "3"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 0,
+    "effect_reference": 551,
+    "approaches": [
+      [
+        -53,
+        -27,
+        -79
+      ]
+    ],
+    "phase_quests": [
+      1752,
+      1753,
+      1754,
+      1755,
+      1759,
+      1859
+    ],
+    "evidence": "Installed action 21934 uses literal native effect 551 after completed 1751. The alternate effect is the original authored denial."
+  },
+  "native_entry_criterion": "IsAchievementComplete(1751)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 21711,
+      "destination_id": 1515
+    }
+  ],
+  "controller_file": "ohwymi-castuc-camp-800.json",
+  "exploration_file": "ohwymi-castuc-camp-800.exploration.json",
+  "provenance": "An original Wakemu relay challenge uses the existing camp, native spokes and local species. Only the campaign owner can visit the authored scene."
+}

@@ -46,8 +46,12 @@ def _native_binding_target(source, binding, map_id):
     if len(targets) != 1:
         raise ValueError("Owned story exit has no unique native destination")
     target = targets[0]
+    same_map_public_return = binding.get("same_map_public_return", False)
     if (
-        target["map_id"] == map_id
+        type(same_map_public_return) is not bool
+        or (target["map_id"] == map_id) != same_map_public_return
+        or same_map_public_return
+        and all(target[axis] == source[axis] for axis in "xyz")
         or target["criterion"] != binding.get("criterion")
         or {k: target[k] for k in ("map_id", "x", "y", "z")}
         != binding.get("destination")

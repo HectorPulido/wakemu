@@ -1,0 +1,72 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 840,
+  "objects": [
+    {
+      "chunk": "-1_-1",
+      "id": 22388,
+      "payload_hex": "02000000000b010000000d0000010348fffffffffffffffd0000000101010100000001fffffffffffffffd00000004313533380000003baf0001",
+      "x": -1.0,
+      "y": -3.0,
+      "map_id": 840,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    },
+    {
+      "chunk": "-1_0",
+      "id": 22321,
+      "payload_hex": "02000000000b010000000d0000010348fffffffc0000000000000001010103ffff0001fffffffc000000000000000000000000000000",
+      "x": -4.0,
+      "y": 0.0,
+      "map_id": 840,
+      "z": 0.0,
+      "auto": false,
+      "type": "ZoneTrigger"
+    }
+  ],
+  "programs": {},
+  "scenario_id": 1683,
+  "scenario_events": [],
+  "scenes": {},
+  "native_scripts": {},
+  "teleporters": {
+    "22388": {
+      "map_id": 840,
+      "id": 22388,
+      "x": -1.0,
+      "y": -3.0,
+      "z": 0.0,
+      "native_parameters": "1538",
+      "definition_id": 1538,
+      "destinations": [
+        {
+          "destination_id": 1684,
+          "map_id": 841,
+          "x": 0,
+          "y": -1,
+          "z": 0,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  },
+  "provenance": "Local Pandora opening uses its existing native 838 Generic source and literal 840 arrival. The known 840 passage enters 841 after actual quest 1949 settlement. The corridor's own combat must gate its onward 842 passage."
+}

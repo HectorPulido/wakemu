@@ -1,0 +1,37 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "nations-heart-1102-mimi",
+  "controller_id": "nations-heart-1102",
+  "policy_version": 1,
+  "map_id": 1102,
+  "quest_id": 3013,
+  "requires": [
+    "avatar-defeated"
+  ],
+  "until": [
+    "ocarina-received"
+  ],
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 4141,
+      "action_ids": [
+        801
+      ],
+      "action_criterion": "!IsInFight()",
+      "action_type": 4,
+      "controller_reference": 4141,
+      "x": -18,
+      "y": -60,
+      "z": 24,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -17,
+        "y": -60,
+        "z": 24
+      },
+      "provenance": "Installed Mimi template and original action. The existing native post-victory event 18035 places Mimi at (-18,-60,24)."
+    }
+  ]
+}

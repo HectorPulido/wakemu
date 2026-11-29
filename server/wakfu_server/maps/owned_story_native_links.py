@@ -18,12 +18,40 @@ def declarations(selected):
     if not isinstance(links, list):
         raise ValueError("Owned story native links must be explicit")
     for link in links:
+        required = {"source_id", "destination_id", "requires"}
+        held = link.get("held_item") if isinstance(link, dict) else None
         if (
             not isinstance(link, dict)
-            or set(link) != {"source_id", "destination_id", "requires"}
+            or not required
+            <= link.keys()
+            <= required
+            | {"requires_completed_quest", "held_item", "criterion", "resume_criterion"}
+            or any(
+                key in link
+                and (not isinstance(link[key], str) or not link[key].strip())
+                for key in ("criterion", "resume_criterion")
+            )
+            or (
+                "held_item" in link
+                and (
+                    type(held) is not dict
+                    or held.keys() != {"reference", "quantity"}
+                    or type(held["reference"]) is not int
+                    or not 0 < held["reference"] < 2**31
+                    or type(held["quantity"]) is not int
+                    or not 0 < held["quantity"] <= 32767
+                )
+            )
             or any(
                 type(link.get(key)) is not int or link[key] <= 0
                 for key in ("source_id", "destination_id")
+            )
+            or (
+                "requires_completed_quest" in link
+                and (
+                    type(link["requires_completed_quest"]) is not int
+                    or not 0 < link["requires_completed_quest"] < 2**31
+                )
             )
             or not isinstance(link["requires"], list)
             or len(set(link["requires"])) != len(link["requires"])
@@ -50,10 +78,21 @@ def validate_sources(selected, native):
             len(choices) != 1
             or choices[0]["cyZ"] >= 0
             or choices[0]["cyX"] != 0
-            or choices[0]["cyW"] != 0
             or choices[0]["native_altitude_walkable"] is not True
         ):
-            raise ValueError("Owned native portal lost its exact free native endpoint")
+            raise ValueError("Owned native portal lost its exact native endpoint")
+        target = choices[0]
+        held = link.get("held_item")
+        if held is None:
+            if target["cyW"] != 0:
+                raise ValueError("Owned native portal has an undeclared price")
+        elif (
+            target["map_id"] != selected["map_id"]
+            or target["cof"] is not False
+            or target["cyW"] != held["quantity"]
+            or target["item_reference"] != held["reference"]
+        ):
+            raise ValueError("Owned native portal lost its exact reusable held item")
 
 
 def selected_link(selected, body):
@@ -96,16 +135,42 @@ def travel(
         for row in source["destinations"]
         if row["destination_id"] == link["destination_id"]
     )
-    if not set(link["requires"]) <= completed:
-        raise ValueError("Clear the blocking encounter before using this portal")
     if source_allowed(character, dict(source)) is not True:
         raise ValueError("Owned native portal is outside its exact original approach")
+    if not set(link["requires"]) <= completed:
+        resume = link.get("resume_criterion")
+        if resume is None or not mechanics.allowed(db, store, character, resume):
+            raise ValueError("Clear the blocking encounter before using this portal")
+    required_quest = link.get("requires_completed_quest")
+    if required_quest is not None:
+        from wakfu_server.achievements import storage
+
+        if required_quest not in storage.load_locked(db, character["id"])["completed"]:
+            raise ValueError("Complete the required quest before using this portal")
+    criterion = link.get("criterion")
+    if criterion is not None and not mechanics.allowed(db, store, character, criterion):
+        raise ValueError("The requirements for this story portal are not met")
+    queries = {"HasState": lambda state: has_state(character, state)}
+    held = link.get("held_item")
+    if held is not None:
+        from wakfu_server.achievements import storage
+        from wakfu_server.combat_inventory_date_conditions import (
+            complete_owned_item_quantity,
+        )
+        from wakfu_server.dungeon_achievement_authority import queries_from_state
+
+        if (
+            complete_owned_item_quantity(character, (held["reference"],))
+            < held["quantity"]
+        ):
+            raise ValueError("Owned native portal requires its actual held item")
+        queries.update(queries_from_state(storage.load_locked(db, character["id"])))
     if not dungeon_criteria.evaluate(
         store,
         target["criterion"],
         character=character,
-        queries={"HasState": lambda state: has_state(character, state)},
-        bypass_mission_prerequisites=True,
+        queries=queries,
+        bypass_mission_prerequisites=held is None,
     ):
         raise ValueError("Owned native portal item or world condition is not fulfilled")
     # Reviewed steps may identify the placed portal or its destination. Both
@@ -137,12 +202,17 @@ def travel(
         apply_effects=mechanics.executor(selected),
     )
     if target["map_id"] == character["map_id"]:
+        direction = target["direction"]
+        if type(direction) is int and direction == -1:
+            # Native portals may preserve the source facing. The session has
+            # already flushed and reloaded this character under its barrier.
+            direction = character.get("direction")
         outcome["packets"].append(
             mechanics.move(
                 db,
                 character,
                 [target[key] for key in ("x", "y", "z")],
-                direction=target["direction"],
+                direction=direction,
             )
         )
         outcome["applied"] = True

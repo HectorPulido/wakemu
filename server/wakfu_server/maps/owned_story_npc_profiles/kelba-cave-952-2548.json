@@ -23,6 +23,10 @@
       "choice_id": 7804,
       "choice_type": 8,
       "objective_id": 5064,
+      "choice_feedback": {
+        "7833": "The Raskaws are the birdfolk of Kelba. One of them lives apart from the others and keeps an eye on what happens here.",
+        "7835": null
+      },
       "x": -2,
       "y": 0,
       "z": 0,

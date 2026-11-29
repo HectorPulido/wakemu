@@ -76,9 +76,29 @@ def _selected_area(preview, identity):
 
 
 def challenger_condition_context(preview, effect, invocation, authority_for):
+    if not isinstance(effect, dict):
+        return None
     if (
-        not isinstance(effect, dict)
-        or not isinstance(effect.get("criteria"), str)
+        getattr(invocation, "reference", None) in (238484, 238493)
+        and effect.get("criteria") == 'IsChallenger("triggeringCaster")'
+    ):
+        from .combat_ogrest_phase_controller import ochre_turn_challenger
+
+        actor = ochre_turn_challenger(preview, invocation)
+        if actor is not None:
+            authority = authority_for(actor)
+            return ConditionContext(
+                {
+                    "triggeringcaster": ConditionActor(
+                        actor_id=actor.id,
+                        is_challenger=authority.is_challenger,
+                        is_native_ehg=authority.targeting.get("is_eGj"),
+                    )
+                },
+                triggering_effect_present=False,
+            )
+    if (
+        not isinstance(effect.get("criteria"), str)
         or not challenger_table_only(effect["criteria"])
         or getattr(invocation, "native_target_cell_argument", False)
         or getattr(invocation, "native_trigger_context", None) is not None

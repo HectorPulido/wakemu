@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "id": "harebourg-vault-continuation",
+  "evidence": [
+    "Only actual predecessor completion admits each of the final story chapters. The private release route, authentic guard death and exact chest interaction are distinct native producers."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "harebourg-earned-1422-1424",
+      "quest_id": 1424,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1422
+      },
+      "requires_completed": [
+        1422
+      ]
+    },
+    {
+      "id": "harebourg-retained-1422-1424",
+      "quest_id": 1424,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1422
+      ],
+      "minimum_level": 102,
+      "admission_evidence": "The character already earned the original Wobot exit."
+    },
+    {
+      "id": "harebourg-earned-1424-1494",
+      "quest_id": 1494,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1424
+      },
+      "requires_completed": [
+        1424
+      ]
+    },
+    {
+      "id": "harebourg-retained-1424-1494",
+      "quest_id": 1494,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1424
+      ],
+      "minimum_level": 102,
+      "admission_evidence": "The character already earned the three vault releases."
+    },
+    {
+      "id": "harebourg-earned-1494-1423",
+      "quest_id": 1423,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1494
+      },
+      "requires_completed": [
+        1494
+      ]
+    },
+    {
+      "id": "harebourg-retained-1494-1423",
+      "quest_id": 1423,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1494
+      ],
+      "minimum_level": 102,
+      "admission_evidence": "The character already earned the genuine Wobot Guard defeat."
+    }
+  ]
+}

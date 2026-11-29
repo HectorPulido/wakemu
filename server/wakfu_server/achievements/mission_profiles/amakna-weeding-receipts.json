@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "id": "amakna-weeding-receipts",
+  "evidence": [
+    "The original journal names 4269 and 4270 as the two child completions of 4268. They alone qualify 8834 and 8835.",
+    "The actual installed Sureberry Fields entrance 1134/14571/2069 starts Dungeon25 on map910. The frozen main room victory credits 8836, regardless of the original boss label having changed.",
+    "Actual acquired products from the exact physical objects 30701, 30862, 30864 and 30863 provide the four sample receipts."
+  ],
+  "bindings": [
+    {
+      "id": "amakna-weeding-8836-dungeon25",
+      "quest_id": 4268,
+      "objective_id": 8836,
+      "maps": [910],
+      "event": {"kind": "dungeon_completed", "reference": 25},
+      "count": "operation"
+    },
+    {
+      "id": "amakna-weeding-8841-substance",
+      "quest_id": 4269,
+      "objective_id": 8841,
+      "maps": [1134],
+      "instances": [0],
+      "event": {"kind": "generic_item_acquired", "reference": 30701},
+      "count": "operation"
+    },
+    {
+      "id": "amakna-weeding-8845-storeroom",
+      "quest_id": 4270,
+      "objective_id": 8845,
+      "maps": [1134],
+      "instances": [0],
+      "event": {"kind": "generic_item_acquired", "reference": 30862},
+      "count": "operation"
+    },
+    {
+      "id": "amakna-weeding-8846-kitchen",
+      "quest_id": 4270,
+      "objective_id": 8846,
+      "maps": [1134],
+      "instances": [0],
+      "event": {"kind": "generic_item_acquired", "reference": 30864},
+      "count": "operation"
+    },
+    {
+      "id": "amakna-weeding-8847-xav",
+      "quest_id": 4270,
+      "objective_id": 8847,
+      "maps": [1134],
+      "instances": [0],
+      "event": {"kind": "generic_item_acquired", "reference": 30863},
+      "count": "operation"
+    },
+    {
+      "id": "amakna-weeding-8840-ground",
+      "quest_id": 4269,
+      "objective_id": 8840,
+      "maps": [1134],
+      "instances": [0],
+      "event": {"kind": "generic_action_completed", "reference": 30700},
+      "count": "operation"
+    }
+  ],
+  "links": [
+    {"parent_quest_id": 4268, "objective_id": 8834, "child_quest_id": 4269},
+    {"parent_quest_id": 4268, "objective_id": 8835, "child_quest_id": 4270}
+  ],
+  "activations": []
+}

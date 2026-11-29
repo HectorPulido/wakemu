@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line15-ohwymi-village-knocks",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/saharach-village-knocks.json",
+      "sha256": "9a76dd41a7b16fe17650065d90d9396d3651f999a17eabd12f43d6c345b06d92"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/saharach-village-tavern.json",
+      "sha256": "5d77f3cae9f932c9c4c923ff4d2c98885a985675490bf7146099dda171359dc5"
+    }
+  ]
+}

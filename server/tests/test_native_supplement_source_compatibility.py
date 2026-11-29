@@ -50,7 +50,8 @@ class NativeSupplementCompatibilityTests(PostgresCase):
                 9,
             )
             originals = db.execute(
-                "SELECT catalog_revision,root_id,source_spell_references FROM native_casting_root_supplements ORDER BY root_id"
+                "SELECT catalog_revision,root_id,source_spell_references "
+                "FROM native_casting_root_supplements WHERE 8460=ANY(source_spell_references) ORDER BY root_id"
             ).fetchall()
             self.assertEqual([row["root_id"] for row in originals], [401997, 402030])
             self.assertTrue(

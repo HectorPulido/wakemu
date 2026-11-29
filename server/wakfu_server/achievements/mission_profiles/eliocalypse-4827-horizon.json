@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "eliocalypse-4827-horizon",
+  "evidence": [
+    "Untimed original 4827 admits at real level 200 after completed 4771.",
+    "Exact terminal support quests 4837 and 4840 are earned children. Conversation and owned loss use their own native-qualified producers."
+  ],
+  "bindings": [],
+  "links": [
+    {
+      "parent_quest_id": 4827,
+      "objective_id": 9975,
+      "child_quest_id": 4837
+    },
+    {
+      "parent_quest_id": 4827,
+      "objective_id": 9977,
+      "child_quest_id": 4840
+    }
+  ],
+  "activations": [
+    {
+      "id": "horizon-character_ready",
+      "quest_id": 4827,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        4771
+      ],
+      "minimum_level": 200,
+      "admission_evidence": "Literal original 4827 admission criterion."
+    }
+  ]
+}

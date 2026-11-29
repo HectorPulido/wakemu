@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "misty-isle-egg-cavern-admission",
+  "evidence": [
+    "Native quest 5339 requires earned completion of 5332 and real level 230. The headquarters handoff publishes the committed completion, and character selection reconciles owners who already earned it.",
+    "Native Egg Cavern door 1401/35098 requires active quest 5339. Admitting the quest grants no objective or reward. The separate side receipt profile settles 11296 only after exact native destination 4726 is committed to map 1436."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "misty-isle-5339-after-hq-handoff",
+      "quest_id": 5339,
+      "event": {"kind": "quest_completed", "reference": 5332},
+      "maps": [1423],
+      "instances": [0],
+      "requires_completed": [5332]
+    },
+    {
+      "id": "misty-isle-5339-after-earned-handoff-on-ready",
+      "quest_id": 5339,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 230,
+      "instances": [0],
+      "requires_completed": [5332],
+      "admission_evidence": "Reconcile an already earned 5332 at the native real level threshold."
+    }
+  ]
+}

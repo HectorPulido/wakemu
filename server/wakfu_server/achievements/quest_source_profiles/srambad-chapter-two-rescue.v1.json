@@ -1,0 +1,311 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "provenance": "Separate native branch identities share the installed physical headquarters and ordinary owner encounter mechanics.",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "aHe": "IsAchievementActive(4704)",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 1417,
+      "cjG": 792,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 186\r\nand IsAchievementComplete(4703)\r\nand IsAchievementComplete(2430)\r\nand IsAchievementComplete(2457)",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 9773,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9773)",
+          "ckd": [
+            {
+              "ckg": 43,
+              "ckh": 45,
+              "cki": -39,
+              "ckj": 923,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9774,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9774)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 9776,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9776)",
+          "ckd": [
+            {
+              "ckg": 177,
+              "ckh": 28,
+              "cki": -53,
+              "ckj": 843,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9777,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9777)",
+          "ckd": [
+            {
+              "ckg": 177,
+              "ckh": 28,
+              "cki": -53,
+              "ckj": 843,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9778,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            252116523
+          ],
+          "d": 8829,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": true,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 186,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 4,
+      "cka": "",
+      "d": 4704,
+      "getDuration": 0,
+      "isVisible": true,
+      "native_class": "aJM"
+    },
+    {
+      "aHe": "IsAchievementActive(4705)\r\nand not IsAchievementComplete(2430)",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 1417,
+      "cjG": 792,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 186\r\nand IsAchievementComplete(4703)\r\nand IsAchievementComplete(2429)\r\nand IsAchievementComplete(2457)\r\nand not IsAchievementComplete(2430)",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 9779,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9779)",
+          "ckd": [
+            {
+              "ckg": 43,
+              "ckh": 45,
+              "cki": -39,
+              "ckj": 923,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9780,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9780)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 9782,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9782)",
+          "ckd": [
+            {
+              "ckg": 177,
+              "ckh": 28,
+              "cki": -53,
+              "ckj": 843,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9783,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9783)",
+          "ckd": [
+            {
+              "ckg": 177,
+              "ckh": 28,
+              "cki": -53,
+              "ckj": 843,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9784,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            252116523
+          ],
+          "d": 8830,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": true,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 186,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 5,
+      "cka": "",
+      "d": 4705,
+      "getDuration": 0,
+      "isVisible": true,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "srambad-chapter-two-rescue-4704",
+      "quest_id": 4704,
+      "objective_id": 9778,
+      "mode": "encounter",
+      "native_occupation_ms": 0,
+      "scenario": null,
+      "approaches": [],
+      "native_definition_sha256": "0c44c2a8cb57fc903ba182cc663d1eb78063321c4cd0fc563f3d3ba46992cbee",
+      "source": {
+        "type": "NpcDialogueChoice",
+        "id": 20753,
+        "map_id": 848,
+        "auto": false,
+        "actor_id": -2251799934991988,
+        "reference_id": 3116,
+        "action_id": 551,
+        "choices": [
+          [
+            2645,
+            11775
+          ],
+          [
+            2628,
+            11759
+          ]
+        ]
+      },
+      "action": {
+        "criterion": "IsAchievementRunning(4704) and IsAchievementObjectiveComplete(9777) and not IsAchievementObjectiveComplete(9778)",
+        "effects": []
+      },
+      "roster": [
+        {
+          "reference": 5158,
+          "count": 1
+        }
+      ],
+      "evidence": "The selected owner's installed \u00c9minence offer names this branch. The ordinary 5158 fight settles only its original owner's native rescue objective."
+    },
+    {
+      "id": "srambad-chapter-two-rescue-4705",
+      "quest_id": 4705,
+      "objective_id": 9784,
+      "mode": "encounter",
+      "native_occupation_ms": 0,
+      "scenario": null,
+      "approaches": [],
+      "native_definition_sha256": "da09b28890a97dbbc397124561dcaecb7fee0f9ec40a150542b1158536788efa",
+      "source": {
+        "type": "NpcDialogueChoice",
+        "id": 20754,
+        "map_id": 848,
+        "auto": false,
+        "actor_id": -2251799934991988,
+        "reference_id": 3116,
+        "action_id": 551,
+        "choices": [
+          [
+            2645,
+            11775
+          ],
+          [
+            2628,
+            11759
+          ]
+        ]
+      },
+      "action": {
+        "criterion": "IsAchievementRunning(4705) and IsAchievementObjectiveComplete(9783) and not IsAchievementObjectiveComplete(9784)",
+        "effects": []
+      },
+      "roster": [
+        {
+          "reference": 5158,
+          "count": 1
+        }
+      ],
+      "evidence": "The selected owner's installed \u00c9minence offer names this branch. The ordinary 5158 fight settles only its original owner's native rescue objective."
+    }
+  ]
+}

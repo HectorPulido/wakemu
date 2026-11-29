@@ -212,6 +212,7 @@ def refresh(
                 now_ms=now_ms,
             )
         from .environmental_result_delivery import plan_result_delivery
+        from . import mine_environmental_mission
 
         for delivery in result["deliveries"]:
             if delivery["kind"] != "completed":
@@ -224,6 +225,16 @@ def refresh(
                 "SELECT * FROM environmental_participants WHERE instance_id=%s AND character_id=%s",
                 (delivery["instance_id"], delivery["character_id"]),
             ).fetchone()
+            if mine_environmental_mission.matches(event, location):
+                if delivery["character_id"] == character_id:
+                    delivery["packets"].extend(
+                        mine_environmental_mission.settle(
+                            db, store, event, participant, delivery, location=location
+                        )
+                    )
+                else:
+                    # A loaded hero keeps its own mission and result delivery.
+                    delivery["deferred_selected_result"] = True
             view = environmental_storage._view(
                 db,
                 event,

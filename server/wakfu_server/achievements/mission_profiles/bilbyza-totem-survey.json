@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "bilbyza-totem-survey",
+  "evidence": [
+    "An actual owner-only admission to the original Wakemu beacon survey starts the project's selected 1471 branch.",
+    "Only the completed survey awards objective 2717 through the existing owned-object trial settlement."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "bilbyza-totem-survey-branch",
+      "quest_id": 1471,
+      "event": {"kind": "owned_trial_entered", "reference": 833},
+      "maps": [833],
+      "requires_completed": [1267]
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1164,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1419,
+            "clx": 19,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 2000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1452,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2820,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(3095) and not IsAchievementObjectiveComplete(6933)",
+                    "parameters": [
+                      "21602",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "1_0",
+        "id": 27670,
+        "payload_hex": "02000000000b010000000d00000101fb000000120000000900000001010101000f000000043131363400000000000101",
+        "x": 18.0,
+        "y": 9.0,
+        "map_id": 507,
+        "z": 0.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1164",
+        "descriptor_id": 1164
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "652fb00a5b38cfc2a90a4ca969f9b8c4086bfcdc2e3d5934f385402bd4335552",
+      "geometry_sha256": "65c27c8c90ab2eb1059e42bd3d26138eb5ced3147a20629b94167f94730c8a0a",
+      "approaches": [
+        [
+          18,
+          10,
+          0
+        ],
+        [
+          18,
+          8,
+          2
+        ],
+        [
+          17,
+          9,
+          1
+        ],
+        [
+          19,
+          9,
+          0
+        ]
+      ],
+      "state": {
+        "id": 27670,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 507,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Native memorial 27670 requests the installed 2000 ms occupation and effect 2820. Its actual single grant of item 21602 must occur for the owner after committed public Snowbound Village arrival 6932. Its receipt alone matches objective 6933.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1165,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1420,
+            "clx": 19,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 2000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1453,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2821,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(3095) and not IsAchievementObjectiveComplete(6934)",
+                    "parameters": [
+                      "21602",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "-1_-6",
+        "id": 27671,
+        "payload_hex": "02000000000b010000000d00000101fbfffffff0ffffff9f00010001010101000f000000043131363500000000000101",
+        "x": -16.0,
+        "y": -97.0,
+        "map_id": 507,
+        "z": 1.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1165",
+        "descriptor_id": 1165
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "652fb00a5b38cfc2a90a4ca969f9b8c4086bfcdc2e3d5934f385402bd4335552",
+      "geometry_sha256": "65c27c8c90ab2eb1059e42bd3d26138eb5ced3147a20629b94167f94730c8a0a",
+      "approaches": [
+        [
+          -16,
+          -96,
+          1
+        ],
+        [
+          -16,
+          -98,
+          0
+        ],
+        [
+          -17,
+          -97,
+          3
+        ],
+        [
+          -15,
+          -97,
+          0
+        ]
+      ],
+      "state": {
+        "id": 27671,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 507,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Native memorial 27671 requests the installed 2000 ms occupation and effect 2821. Its actual single grant of item 21602 must occur for the owner after committed public Snowbound Village arrival 6932. Its receipt alone matches objective 6934.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1166,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1421,
+            "clx": 19,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 2000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1454,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2822,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(3095) and not IsAchievementObjectiveComplete(6935)",
+                    "parameters": [
+                      "21602",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "1_-7",
+        "id": 27672,
+        "payload_hex": "02000000000b010000000d00000101fb0000001dffffff8500000001010101000f000000043131363600000000000101",
+        "x": 29.0,
+        "y": -123.0,
+        "map_id": 507,
+        "z": 0.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1166",
+        "descriptor_id": 1166
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "652fb00a5b38cfc2a90a4ca969f9b8c4086bfcdc2e3d5934f385402bd4335552",
+      "geometry_sha256": "65c27c8c90ab2eb1059e42bd3d26138eb5ced3147a20629b94167f94730c8a0a",
+      "approaches": [
+        [
+          29,
+          -122,
+          0
+        ],
+        [
+          29,
+          -124,
+          0
+        ],
+        [
+          28,
+          -123,
+          0
+        ],
+        [
+          30,
+          -123,
+          0
+        ]
+      ],
+      "state": {
+        "id": 27672,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 507,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Native memorial 27672 requests the installed 2000 ms occupation and effect 2822. Its actual single grant of item 21602 must occur for the owner after committed public Snowbound Village arrival 6932. Its receipt alone matches objective 6935.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    }
+  ]
+}

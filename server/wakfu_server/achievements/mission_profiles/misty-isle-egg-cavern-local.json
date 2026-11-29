@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "misty-isle-egg-cavern-local",
+  "evidence": [
+    "Installed scenario 2595 identifies 11307 as an explicit cavern audience and 11358 as a separate report only after the three material requests. The local reception uses an explicit command at the reachable cavern work area.",
+    "Installed Grambo root 6757 options 14690, 14691 and 14692 identify the exact three materials, quantities and prior observation. The local receiver applies each original cost and journal milestone once."
+  ],
+  "bindings": [
+    {
+      "id": "egg-cavern-5339-contact",
+      "quest_id": 5339,
+      "objective_id": 11307,
+      "event": {"kind": "generic_action_completed", "reference": 11307},
+      "count": "operation",
+      "maps": [1436],
+      "instances": [0]
+    },
+    {
+      "id": "egg-cavern-5339-sea-boss",
+      "quest_id": 5339,
+      "objective_id": 11297,
+      "event": {"kind": "generic_action_completed", "reference": 11297},
+      "count": "operation",
+      "maps": [1436],
+      "instances": [0]
+    },
+    {
+      "id": "egg-cavern-5339-essence",
+      "quest_id": 5339,
+      "objective_id": 11301,
+      "event": {"kind": "generic_action_completed", "reference": 11301},
+      "count": "operation",
+      "maps": [1436],
+      "instances": [0]
+    },
+    {
+      "id": "egg-cavern-5339-scales",
+      "quest_id": 5339,
+      "objective_id": 11302,
+      "event": {"kind": "generic_action_completed", "reference": 11302},
+      "count": "operation",
+      "maps": [1436],
+      "instances": [0]
+    },
+    {
+      "id": "egg-cavern-5339-report",
+      "quest_id": 5339,
+      "objective_id": 11358,
+      "event": {"kind": "generic_action_completed", "reference": 11358},
+      "count": "operation",
+      "maps": [1436],
+      "instances": [0]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

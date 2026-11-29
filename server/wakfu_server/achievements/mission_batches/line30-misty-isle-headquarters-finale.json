@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-headquarters-finale",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-hq-finale.json",
+      "sha256": "3881abd71a1d5f0e2679ce56d15b7009a25b68845e81412a8462741aa95df1ac"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-egg-cavern-admission.json",
+      "sha256": "aaff62d007c053dfbba9dac5991852ac739aeb180743285d34a63fd6c56307f3"
+    }
+  ]
+}

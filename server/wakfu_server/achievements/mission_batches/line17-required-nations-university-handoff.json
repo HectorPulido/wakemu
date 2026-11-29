@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-required-nations-university-handoff",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "combat",
+      "path": "wakfu_server/achievements/combat_mission_profiles/nations-university-level-victory.json",
+      "sha256": "2b438c8c741e6a14964bbb2586396cbb934dcf7f6d35681b6af315c3969cc509"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/nations-university-handoff.json",
+      "sha256": "54795c74526af42175abcb35f1f4fb102112dfd9a6d70439e86a29b1a3183172"
+    }
+  ]
+}

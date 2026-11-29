@@ -1,0 +1,26 @@
+{
+  "schema": "owned-story-instance-v1",
+  "content_policy": "owned-object-trials-v1",
+  "id": "harebourg-vault-603",
+  "version": 1,
+  "map_id": 603,
+  "entry": {
+    "map_id": 697,
+    "object_id": 20090,
+    "destination_id": 1269
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 19457,
+      "destination_id": 1264
+    }
+  ],
+  "controller_file": "harebourg-vault-603.json",
+  "exploration_file": "harebourg-vault-603.exploration.json",
+  "provenance": "The installed map 603 object 19651 with descriptor 159, action 0 and effect 351 anchors the final private interaction. Its existing native QV approaches come from the same physical columns. The journal and native rewards settle once after the real action. State 2027 is not an item reward."
+}

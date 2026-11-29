@@ -47,6 +47,24 @@ class _Session:
 
 
 class RunningRootsBeginTests(unittest.TestCase):
+    def test_named_breed_criterion_selects_the_native_fisher_reply(self):
+        enutrof = 'IsBreed("ENUTROF")'
+        for breed, expected in ((3, True), (19, False)):
+            with self.subTest(breed=breed):
+                character = {"breed": breed}
+                self.assertEqual(
+                    quest_npc._criterion(None, character, enutrof, {}), expected
+                )
+                self.assertEqual(
+                    quest_npc._criterion(None, character, "not " + enutrof, {}),
+                    not expected,
+                )
+        self.assertTrue(
+            quest_npc._criterion(None, {"breed": 2}, 'IsBreed("OSAMODAS")', {})
+        )
+        with self.assertRaisesRegex(ValueError, "Missing native dialogue breed"):
+            quest_npc._criterion(None, {"breed": 3}, 'not IsBreed("UNKNOWN_CLASS")', {})
+
     def test_parallel_running_stages_must_resolve_to_one_shared_root(self):
         state = {
             "running": [2784, 2786],

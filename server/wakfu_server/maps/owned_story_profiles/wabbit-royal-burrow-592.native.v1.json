@@ -1,0 +1,310 @@
+{
+  "event_signatures": {},
+  "interaction_approaches": {
+    "20042": [
+      [
+        -11,
+        2,
+        0
+      ]
+    ]
+  },
+  "map_id": 592,
+  "objects": [
+    {
+      "auto": false,
+      "chunk": "-1_0",
+      "id": 20042,
+      "map_id": 592,
+      "payload_hex": "02000000000b010000000d0000010250fffffff5000000010000000101010300010000000331383000000000000101",
+      "type": "GenericActivableInteractiveElement",
+      "x": -11.0,
+      "y": 1.0,
+      "z": 0.0
+    }
+  ],
+  "programs": {
+    "20042": {
+      "descriptor_id": 180,
+      "groups": [
+        {
+          "actions": [
+            {
+              "criterion": "",
+              "effects": [
+                {
+                  "action_reference": 386,
+                  "criterion": "not IsAchievementActive(5168) or (IsAchievementRunning(5168) and not IsAchievementObjectiveComplete(10823))",
+                  "effect_type": 1,
+                  "native_class": "aLm",
+                  "parameters": [
+                    "false"
+                  ]
+                },
+                {
+                  "action_reference": 387,
+                  "criterion": "IsAchievementRunning(5168)\r\nand IsAchievementObjectiveComplete(10823)\r\nand not IsAchievementObjectiveComplete(10643)",
+                  "effect_type": 12,
+                  "native_class": "aLm",
+                  "parameters": [
+                    "17537",
+                    "10"
+                  ]
+                },
+                {
+                  "action_reference": 388,
+                  "criterion": "IsAchievementActive(5168)\r\nand IsAchievementObjectiveComplete(10643)",
+                  "effect_type": 1,
+                  "native_class": "aLm",
+                  "parameters": [
+                    "false"
+                  ]
+                }
+              ],
+              "native_class": "aLn",
+              "native_id": 201,
+              "raw_cob": 100.0,
+              "wire_action": 0
+            }
+          ],
+          "clx": 87,
+          "cnd": 0,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cog": 0,
+          "id": 201,
+          "native_class": "aLo"
+        }
+      ],
+      "native_class": "aLl"
+    }
+  },
+  "provenance": "Original Wakemu solo formation and sampling using the installed burrow, native rebel combat, the existing Wa dialogue and ten physical fungal samples. The private roster and sampling positions are authored local gameplay.",
+  "resource_slots": {
+    "geometry_sha256": "d45ee986f7b1c3ee8e1821d8f4233699bc52d0b1cc5fb0afb519f764d46db171",
+    "id": "wabbit-royal-burrow-samples",
+    "map_id": 592,
+    "objective_id": 10644,
+    "placements": [
+      {
+        "approach": [
+          -14,
+          4,
+          0
+        ],
+        "position": [
+          -15,
+          4,
+          0
+        ],
+        "resource_reference": 567,
+        "resource_uid": 1
+      },
+      {
+        "approach": [
+          -14,
+          3,
+          0
+        ],
+        "position": [
+          -14,
+          2,
+          0
+        ],
+        "resource_reference": 567,
+        "resource_uid": 2
+      },
+      {
+        "approach": [
+          -12,
+          5,
+          0
+        ],
+        "position": [
+          -13,
+          5,
+          0
+        ],
+        "resource_reference": 567,
+        "resource_uid": 3
+      },
+      {
+        "approach": [
+          -12,
+          6,
+          0
+        ],
+        "position": [
+          -12,
+          7,
+          0
+        ],
+        "resource_reference": 567,
+        "resource_uid": 4
+      },
+      {
+        "approach": [
+          -10,
+          3,
+          0
+        ],
+        "position": [
+          -11,
+          3,
+          0
+        ],
+        "resource_reference": 567,
+        "resource_uid": 5
+      },
+      {
+        "approach": [
+          -11,
+          6,
+          0
+        ],
+        "position": [
+          -11,
+          7,
+          0
+        ],
+        "resource_reference": 567,
+        "resource_uid": 6
+      },
+      {
+        "approach": [
+          -10,
+          9,
+          0
+        ],
+        "position": [
+          -10,
+          8,
+          0
+        ],
+        "resource_reference": 567,
+        "resource_uid": 7
+      },
+      {
+        "approach": [
+          -9,
+          4,
+          0
+        ],
+        "position": [
+          -9,
+          5,
+          0
+        ],
+        "resource_reference": 567,
+        "resource_uid": 8
+      },
+      {
+        "approach": [
+          -9,
+          9,
+          0
+        ],
+        "position": [
+          -8,
+          9,
+          0
+        ],
+        "resource_reference": 567,
+        "resource_uid": 9
+      },
+      {
+        "approach": [
+          -8,
+          6,
+          0
+        ],
+        "position": [
+          -7,
+          6,
+          0
+        ],
+        "resource_reference": 567,
+        "resource_uid": 10
+      }
+    ],
+    "provenance": "Original Wakemu solo formation and sampling using the installed burrow, native rebel combat, the existing Wa dialogue and ten physical fungal samples. The private roster and sampling positions are authored local gameplay.",
+    "quest_id": 5168,
+    "replenishment": "owned_single_collection_per_position",
+    "resource_actions": [
+      {
+        "action_id": 1406,
+        "action_sha256": "106b109ad61fccac7d9cb18eee5fa2030a76e12f64dc9a0ab368fb8d58d95f9b",
+        "resource_reference": 567,
+        "resource_sha256": "0089fb852a0e65a1dfc24a4f54b0ac5e89014498a13956d301ecde8c5ba20ac0",
+        "stage": 2
+      }
+    ],
+    "sample_exchange": {
+      "cost_reference": 17537,
+      "evidence": "Original Wakemu solo formation and sampling using the installed burrow, native rebel combat, the existing Wa dialogue and ten physical fungal samples. The private roster and sampling positions are authored local gameplay.",
+      "product_reference": 17536
+    },
+    "schema": "quest-resource-slots-v1"
+  },
+  "reviewed_item_grants": {
+    "burrow-empty-vials": {
+      "evidence": "Installed chest 20042, descriptor 180 effect 387 grants ten vials 17537 only after the witnessed Wa audience. The private controller binds that same physical source and producer to objective 10643.",
+      "native_item": {
+        "name": "Vial",
+        "reference": 17537
+      },
+      "producer_step": "vial-chest-opened",
+      "quantity": 10,
+      "quest_id": 5168,
+      "reference": 17537
+    }
+  },
+  "scenario_events": [],
+  "scenes": {},
+  "schema": "owned-story-native-sources-v1",
+  "teleporters": {
+    "19896": {
+      "approach_blocks_center": false,
+      "approach_mask": 8,
+      "approach_orientation": 1,
+      "approach_positions": [
+        {
+          "x": -8,
+          "y": 0,
+          "z": 0
+        }
+      ],
+      "definition_id": 1251,
+      "destinations": [
+        {
+          "arrival_heights": [
+            8
+          ],
+          "cof": false,
+          "criterion": "",
+          "cvd": true,
+          "cyW": 0,
+          "cyX": 0,
+          "cyY": true,
+          "cyZ": -1,
+          "destination_id": 1372,
+          "direction": 1,
+          "display_reference": 121,
+          "item_reference": 0,
+          "map_id": 1384,
+          "native_altitude_walkable": true,
+          "x": -311,
+          "y": -189,
+          "z": 8
+        }
+      ],
+      "id": 19896,
+      "map_id": 592,
+      "native_parameters": "1251",
+      "x": -8.0,
+      "y": -1.0,
+      "z": 0.0
+    }
+  }
+}

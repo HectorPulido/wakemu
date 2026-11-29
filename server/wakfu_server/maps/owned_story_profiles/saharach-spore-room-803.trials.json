@@ -1,0 +1,78 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "saharach-spore-room-803-care-trail",
+  "map_id": 803,
+  "maximum_members": 1,
+  "story_quest_id": 1762,
+  "provenance": "An original Wakemu care trail on the installed spore chamber floor, a separate owned hand-in, and an ordinary private defense against two native strains. The exit returns to the original surface entrance.",
+  "native_sources": {
+    "path": "saharach-spore-room-803.native.v1.json",
+    "sha256": "eb9b714ac2863a4640059c5b53e1a5aa40dbf9516700758e479cf8e67b0567fc"
+  },
+  "sources": [],
+  "entry_effects": [
+    {
+      "kind": "information",
+      "text": "Follow the care trail. Stop at (-4, 4), then (-8, 12), then (-4, 24)."
+    }
+  ],
+  "allowed_item_transfers": [],
+  "trials": [
+    {
+      "id": "care-trail",
+      "kind": "ordered_checkpoints",
+      "requires": [],
+      "requires_story_steps": [
+        "spore-room-entered"
+      ],
+      "sources": [],
+      "checkpoints": [
+        [
+          -4,
+          4,
+          -1
+        ],
+        [
+          -8,
+          12,
+          0
+        ],
+        [
+          -4,
+          24,
+          -1
+        ]
+      ],
+      "checkpoint_effects": [
+        {
+          "kind": "information",
+          "text": [
+            "Progress: ",
+            {
+              "fact": "index"
+            }
+          ]
+        }
+      ],
+      "effects": {
+        "begin": [],
+        "success": [
+          {
+            "kind": "story_event",
+            "reference": 1
+          },
+          {
+            "kind": "information",
+            "text": "The sample is ready. Speak to the Fungi Master near (-4, 24)."
+          }
+        ],
+        "failure": [
+          {
+            "kind": "information",
+            "text": "Start the care trail again at (-4, 4)."
+          }
+        ]
+      }
+    }
+  ]
+}

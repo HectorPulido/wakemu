@@ -20,8 +20,14 @@
       "kind": "world_ready",
       "reference": 557,
       "requires": [],
-      "effects": [],
-      "evidence": "Actual paid native1289 arrival; toolkit earns original1263 arrival and exposes1264 only when this complete block is published."
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1263,
+          "objective_id": 2392
+        }
+      ],
+      "evidence": "The persisted paid raft entry through native destination 1289 qualifies arrival objective 2392 on WorldReady."
     },
     {
       "id": "dj-requested",

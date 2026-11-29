@@ -1,0 +1,82 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "bilbyza-stage-554-encounters",
+  "map_id": 554,
+  "provenance": "Wakemu original stage: a four-note floor challenge and two independently authored formations on the existing stage terrain. The ordinary room and quest settlement systems verify each result. The original show script is not used.",
+  "sequential_arenas": true,
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "melody-cleared"
+      ],
+      "bounds": [
+        -12,
+        -4,
+        2,
+        9
+      ],
+      "z": 0,
+      "altitudes": [
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3
+      ],
+      "arena_seed": [
+        0,
+        0,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 2519,
+          "count": 1
+        },
+        {
+          "reference": 2521,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "physical_room": 1,
+      "requires": [
+        "challengers-defeated"
+      ],
+      "bounds": [
+        -12,
+        -4,
+        2,
+        9
+      ],
+      "z": 0,
+      "altitudes": [
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3
+      ],
+      "arena_seed": [
+        0,
+        0,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 2535,
+          "count": 1,
+          "role": "boss"
+        }
+      ]
+    }
+  ]
+}

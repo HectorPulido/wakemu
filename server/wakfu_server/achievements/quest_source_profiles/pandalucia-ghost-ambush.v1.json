@@ -1,0 +1,195 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "provenance": "Reviewed local ordinary owner encounter following the installed Ghost fight reply. The shipped quest and enemy use native definitions.",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "aHe": "IsAchievementActive(4673)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 4624,
+      "cjG": 791,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 186 and IsAchievementObjectiveComplete(9662)",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 70,
+              "ckh": -265,
+              "cki": -68,
+              "ckj": 1252,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9663,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9663)",
+          "ckd": [
+            {
+              "ckg": 62,
+              "ckh": -232,
+              "cki": -72,
+              "ckj": 1252,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9664,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9664)",
+          "ckd": [
+            {
+              "ckg": 70,
+              "ckh": -265,
+              "cki": -68,
+              "ckj": 1252,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9665,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9665)",
+          "ckd": [
+            {
+              "ckg": 30,
+              "ckh": -186,
+              "cki": -60,
+              "ckj": 1252,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9666,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9666)",
+          "ckd": [
+            {
+              "ckg": 30,
+              "ckh": -186,
+              "cki": -60,
+              "ckj": 1252,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9667,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9667)",
+          "ckd": [
+            {
+              "ckg": 30,
+              "ckh": -186,
+              "cki": -60,
+              "ckj": 1252,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9680,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21010,
+            16
+          ],
+          "d": 8772,
+          "native_class": "aJP"
+        },
+        {
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            167001276
+          ],
+          "d": 8773,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 186,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 1,
+      "cka": "",
+      "d": 4673,
+      "getDuration": 0,
+      "isVisible": true,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-4673-ghost-ambush",
+      "quest_id": 4673,
+      "objective_id": 9667,
+      "mode": "encounter",
+      "native_occupation_ms": 0,
+      "scenario": null,
+      "approaches": [],
+      "native_definition_sha256": "6061e656aeddc311acb200f157972a7092c882874d86e381bf4478ff01e37611",
+      "source": {
+        "type": "NpcDialogueChoice",
+        "id": 11545,
+        "map_id": 1252,
+        "auto": false,
+        "actor_id": -2251799935305092,
+        "reference_id": 5092,
+        "action_id": 1108,
+        "node_id": 4686,
+        "choice_id": 11545
+      },
+      "action": {
+        "criterion": "IsAchievementRunning(4673) and IsAchievementObjectiveComplete(9665) and IsAchievementObjectiveComplete(9666) and not IsAchievementObjectiveComplete(9667)",
+        "effects": []
+      },
+      "roster": [
+        {
+          "reference": 5093,
+          "count": 1
+        }
+      ],
+      "evidence": "The native 4686/11545 fight reply after the actual possession ritual is the selected source. The installed level 188\u2013192 Yokai Ghost 5093 is an authored ordinary one-enemy formation. Only the authenticated owner\u2019s genuine defeat of the retained group settles 9667."
+    }
+  ]
+}

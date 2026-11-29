@@ -1,0 +1,44 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1140,
+  "objects": [],
+  "teleporters": {
+    "27677": {
+      "map_id": 1140,
+      "id": 27677,
+      "x": 0.0,
+      "y": 5.0,
+      "z": 0.0,
+      "native_parameters": "2362",
+      "definition_id": 2362,
+      "destinations": [
+        {
+          "destination_id": 2609,
+          "map_id": 508,
+          "x": 26,
+          "y": -30,
+          "z": 4,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            4
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  },
+  "provenance": "The native 3095 objective marker is the installed doorway (508,27673,2608) with the existing 1140 room and physical return. The exact native breed's attack choice 849 requires all three earned memorials. Local solo ground layout is reviewed and uses ordinary combat without importing fight scripts."
+}

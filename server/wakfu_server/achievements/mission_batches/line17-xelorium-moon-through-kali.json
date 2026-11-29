@@ -1,0 +1,193 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-xelorium-moon-through-kali",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/enurado-voyager-chest-855.xelorium.v2.configuration.json",
+      "sha256": "6df986253e9e85ec970cf6344867f7469798885bca5a25a1f0e8592b9ca33cac"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/xelorium-ambush-920.configuration.json",
+      "sha256": "36fdf4e3f08be72f79d938f3b77137cf104490332dcf793e41557b0131cab2ed"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/xelorium-explorancient-house-919.configuration.json",
+      "sha256": "c156fc28572dde0fabddcad479f3db4f6d7d25c197bce6bab1f11afbe3589cfa"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/xelorium-present-rescue-935.configuration.json",
+      "sha256": "6cbf4ce0f24404b9d8e1ba66d8df826321a5872f5824fe7979610823052dea08"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/xelorium-past-opening.json",
+      "sha256": "3b772a87d59c163ecde44a99f2c943157ea413294f7dabf237fdc432ed479765"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/xelorium-past-rift.json",
+      "sha256": "54d7285e93b408ea7b6c2f39396271de2e7116caf239fd7b0d92ccbc1c3e4d19"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/xelorium-present-opening.json",
+      "sha256": "32947a5600934b21e33bde97b082a324662767d6d99457dbfa648d6abbb82f50"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/xelorium-present-terminal.json",
+      "sha256": "a7afe889f9b858d4120cb0b40c9fc28b7de1253d8e39cf11b0f37012ba1b7828"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/xelorium-present-beacons-and-temple.json",
+      "sha256": "6c40aa912fef1613f7df7798f4c749f9784bbc2f2f434f2b637cf717cdd24b0f"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interaction_profiles/xelorium-present-temple.json",
+      "sha256": "65d8d595ee7efa2b81a2b475eff51b9deb8896aac7ada1bda2694863aefc1d05"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/xel-present-box-security.v1.json",
+      "sha256": "3771c0d7fb5e2088f219e71b556b8d27188a9f91f66fb969a2896316dd09c985"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-vessel-sandglass-admission.json",
+      "sha256": "fa8d47d15bbb40be600f22a162d12336a5588e6c16c49b3603117f76586d1c01"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-upper-slope-encounters.json",
+      "sha256": "907cf1775633ec0c6c21545f957fe88fd0d9ec8958e1df80719b85c3d62c5c92"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/zinit-upper-slope-silo.json",
+      "sha256": "0b91129955c000ffb29a2e2896d116141462e9cd62fc5f357e331bbbd8b9c71f"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/zinit-vessel-1121.configuration.v2.json",
+      "sha256": "d65b9f5a5920010f09d2876ecf298836320d0fd35596720ca143607c6fc4b4a8"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-kali-upper-slope.json",
+      "sha256": "36add1ea0d0d476d0dd3dab9c66fa7ac816d8298bbc25a694c91a9a532e314f3"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/achievements/quest_interactions/zinit-upper-slope-silos.json",
+      "sha256": "59049e4d5ee0a146e36f430d5deb3fa476cf40cd364b93d7abe4a5cce8eee1ae"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-3572-moon-boat-and-weekly.json",
+      "sha256": "67d536b9debd421eff79c5a95f7b61cd81353af739fda1a06d9f952638f6b2ed"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/moon-mercenary-inspections.v1.json",
+      "sha256": "50de3dc77de451bb6f447b9f8b2a555b582a8729dee5e1585898d11e62024b2c"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/moon-zinit-archmonsters.v1.json",
+      "sha256": "375650a6175c5aa5d17a0ef511a0fca0bd9bebd46baa4064dff6e98bbeacc2c7"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/moon-mercenary-2825-26410.configuration.json",
+      "sha256": "71fa6edf66c65d2483b24b2c4fc9ff09a4b8580d3fc8770b49c1e26889f92a7a"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/moon-mercenary-2827-26424.configuration.json",
+      "sha256": "e314788022f0994a048c7aff32be81cc480125a1471987f61a5328954c4bbc00"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/moon-mercenary-2827-26425.configuration.json",
+      "sha256": "861beaf6216495408ca25de7b7e50441e6d7e8b10759a1a1fa42e2b3ce1f17bc"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/moon-mercenary-2827-26426.configuration.json",
+      "sha256": "a9b0e4557ace38875c201ff74aa0277045c140d1bf0b223351fa4fa0ecee16f2"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/moon-mercenary-2832-26505.configuration.json",
+      "sha256": "b8a106a0713596d7734472812606c5d488980544874fc93d66a3cb3dc1a50848"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/moon-mercenary-2833-26502.configuration.json",
+      "sha256": "f69f64a561afda3d5c01c2e8ed0d57dd1e032e87664d8811e57e7185383f4784"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/moon-mercenary-2833-26503.configuration.json",
+      "sha256": "a4678508d860a4400867a2b8bc37c1e522acd7b46dd4831a901cce857365886b"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/moon-mercenary-2833-26504.configuration.json",
+      "sha256": "8600b88d487cf3af8588da59756109a28fa22d2bd55a73f6e9aa6729b39b0fd4"
+    },
+    {
+      "kind": "mercenary_board",
+      "path": "wakfu_server/maps/native_mercenary_board_contracts.json",
+      "sha256": "4cb22bb76822e2a09c99957daf867f9d488c9bfef600c158b11605645ae32916"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "fd110b8f26602f3caf32971051fdf8943e1c77c75410180820dd70c164ea08cf"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/zinit-hammer-passage-1144.configuration.json",
+      "sha256": "2bca7d4961acbbe771a18af93380079be79bbd593f36012e6b962c56a520561e"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-hammer-passage.json",
+      "sha256": "4f2027da40ea440470d6cf7439b93bcd0525832ee5899d9150e37da6702745a4"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-upper-slope-badger-hunt.json",
+      "sha256": "538f1863488450011b7919ef3ccf6a8e2d69ab7cb1195859b9bb55dc6cc7cc8a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-cooling-kit.json",
+      "sha256": "f8f03b6eec5e6d59ba5758811488df70ead3207833458ce055bfec3a4703e648"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-cave-sacred-basalt.json",
+      "sha256": "e5d0ee5124e636ba74597901247210c9a7c984a8da1e080a78ca646071d58ec3"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/zinit-post-moon-timed-and-capsules.json",
+      "sha256": "364653dda69af5665d30c488d9a882ebe89807d034ec79ebee79e3341a440c96"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interaction_profiles/zinit-cooling-kit.json",
+      "sha256": "44b276e9fda99c0f0eb2e1963687df3e66f703bc5b58c454dbc2319cb596df83"
+    }
+  ]
+}

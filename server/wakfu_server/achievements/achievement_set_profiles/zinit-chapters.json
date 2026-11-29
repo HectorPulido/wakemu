@@ -1,0 +1,38 @@
+{
+  "schema": "native-achievement-completed-sets-v1",
+  "native_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "bindings": [
+    {
+      "achievement_id": 5497,
+      "objective_id": 11381,
+      "all_completed": [
+        3243
+      ],
+      "evidence": "Reviewed local terminal inference from native chapter summary, category and prerequisite order. Chapter 1 ends at category449 pos23 with 3243, before category450 pos0 3244. 3278–3375 is an independent relic branch."
+    },
+    {
+      "achievement_id": 5498,
+      "objective_id": 11382,
+      "all_completed": [
+        3619
+      ],
+      "evidence": "Reviewed local terminal inference from native chapter summary, category and prerequisite order. Chapter 2 ends at category450 pos16 with 3619, before category451 pos0 3620."
+    },
+    {
+      "achievement_id": 5499,
+      "objective_id": 11383,
+      "all_completed": [
+        3696
+      ],
+      "evidence": "Reviewed local terminal inference from native chapter summary, category and prerequisite order. Chapter 3 ends at category451 pos14 with 3696, which admits the separate category667 final confrontation 3873."
+    },
+    {
+      "achievement_id": 5500,
+      "objective_id": 11384,
+      "all_completed": [
+        3873
+      ],
+      "evidence": "Reviewed local terminal inference from native chapter summary, category and prerequisite order. 3873 at category667 pos3 completes the main confrontation. The 3797–3799 epilogue enters independently through achievement3788."
+    }
+  ]
+}

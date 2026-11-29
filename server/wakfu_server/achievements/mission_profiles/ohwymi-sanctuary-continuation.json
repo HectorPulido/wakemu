@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "ohwymi-sanctuary-continuation",
+  "evidence": [
+    "The actual sanctuary arrival earns 1772 before starting 1848. Defeating the native Amybia under the private route predicate admits 1859. The accepted return to the Chief starts 1860 for the accepted expedition dialogue."
+  ],
+  "bindings": [
+    {
+      "id": "ohwymi-chief-terminal-actual-conversation",
+      "quest_id": 1859,
+      "objective_id": 3863,
+      "event": {"kind": "npc_spoken", "reference": 3863},
+      "maps": [800],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "ohwymi-amybia-after-actual-sanctuary-arrival",
+      "quest_id": 1848,
+      "event": {"kind": "quest_completed", "reference": 1772},
+      "requires_completed": [1772]
+    },
+    {
+      "id": "ohwymi-amybia-resume-earned-arrival",
+      "quest_id": 1848,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [1772],
+      "minimum_level": 115,
+      "admission_evidence": "A retained actual sanctuary entry resumes the next quest through the unchanged native admission criterion."
+    },
+    {
+      "id": "ohwymi-chief-after-actual-amybia-victory",
+      "quest_id": 1859,
+      "event": {"kind": "quest_completed", "reference": 1848},
+      "requires_completed": [1848]
+    },
+    {
+      "id": "ohwymi-chief-resume-earned-victory",
+      "quest_id": 1859,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [1848],
+      "minimum_level": 115,
+      "admission_evidence": "A retained genuine Amybia victory allows its next native dialogue."
+    },
+    {
+      "id": "ohwymi-expedition-after-actual-chief-dialogue",
+      "quest_id": 1860,
+      "event": {"kind": "quest_completed", "reference": 1859},
+      "requires_completed": [1859]
+    },
+    {
+      "id": "ohwymi-expedition-resume-earned-chief-dialogue",
+      "quest_id": 1860,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [1859],
+      "minimum_level": 115,
+      "admission_evidence": "A retained accepted Chief acknowledgement allows its next native expedition dialogue."
+    }
+  ]
+}

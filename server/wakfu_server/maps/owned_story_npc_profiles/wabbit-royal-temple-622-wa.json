@@ -1,0 +1,43 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "wabbit-royal-temple-622-wa",
+  "policy_version": 1,
+  "controller_id": "wabbit-royal-temple-622",
+  "map_id": 622,
+  "quest_id": 5169,
+  "physical_visit": true,
+  "requires": [
+    "temple-entered"
+  ],
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 2685,
+      "action_ids": [
+        412
+      ],
+      "action_criterion": "",
+      "dialogue_root": 2265,
+      "choice_id": 5448,
+      "choice_type": 5,
+      "exit_choice_id": 5446,
+      "exit_criterion": "",
+      "objective_id": 10650,
+      "x": -12,
+      "y": -27,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -12,
+        "y": -28,
+        "z": 0
+      },
+      "provenance": "Original native choice 2265/5448 requires actual objective 10649. Choice 5446 closes the dialogue and the normal portal leads outside.",
+      "choice_feedback": {
+        "5439": "Wa Wabbit: Mind your manners. I haven't forgotten your help, but the kingdom still needs my attention."
+      },
+      "settlement_feedback": "Wa Wabbit: Keep the Bow as we agreed. I have a kingdom to put back in order. Use the return portal when you are ready to leave."
+    }
+  ]
+}

@@ -910,7 +910,9 @@ class InventorySessionMixin:
                     7
                     if "reachable" in self.state.message
                     or "current map" in self.state.message
-                    else 10 if "ingredient" in self.state.message else 1
+                    else 10
+                    if "ingredient" in self.state.message
+                    else 1
                 )
             )
             try:
@@ -1364,6 +1366,8 @@ class InventorySessionMixin:
                             self.state.character
                         ),
                     )
+                    if book_result["packets"]:
+                        self.publish_settled_quest_packets(book_result["packets"])
                     self.runtime.record(
                         event="book_item_read",
                         actor_id=book_result["character"]["id"],
@@ -3087,10 +3091,10 @@ class InventorySessionMixin:
                 # are the only sources for this side-effect-free
                 # factory preflight. The active Ready path repeats
                 # it against the actual companion Actor and pin.
-                handler_options["native_admission"] = (
-                    lambda companion, owner, entries, level: self.state.preflight_custody(
-                        owner, companion, entries, level
-                    )
+                handler_options[
+                    "native_admission"
+                ] = lambda companion, owner, entries, level: self.state.preflight_custody(
+                    owner, companion, entries, level
                 )
             self.state.result = handler(
                 self.runtime.STORE,
@@ -3209,7 +3213,9 @@ class InventorySessionMixin:
                 else (
                     11
                     if "full" in self.state.text
-                    else 13 if "Dead" in self.state.text else 15
+                    else 13
+                    if "Dead" in self.state.text
+                    else 15
                 )
             )
             self.runtime.send(
@@ -3279,7 +3285,9 @@ class InventorySessionMixin:
                 else (
                     11
                     if "full" in self.state.text
-                    else 13 if "Dead" in self.state.text else 15
+                    else 13
+                    if "Dead" in self.state.text
+                    else 15
                 )
             )
             self.runtime.send(

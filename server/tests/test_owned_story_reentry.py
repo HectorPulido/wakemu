@@ -128,14 +128,18 @@ class PaidStoryResumeTests(unittest.TestCase):
             return SimpleNamespace(rowcount=1)
         if sql.startswith("SELECT party_id"):
             row = self.current_party
-        elif sql.startswith("SELECT i.*"):
+        elif sql.startswith(("SELECT i.*", "SELECT i.instance_id")):
             row = self.run
         elif sql.startswith("SELECT character_id,status"):
             return SimpleNamespace(fetchall=lambda: self.members)
         elif sql.startswith("SELECT character_id FROM player_party_members"):
             return SimpleNamespace(fetchall=lambda: self.party_members)
         elif sql.startswith("SELECT payload"):
-            row = self.visit if args[1].endswith(":arrived") else self.entry
+            row = (
+                self.visit
+                if args[1].endswith((":arrived", ":raft-loaded"))
+                else self.entry
+            )
         elif sql.startswith("SELECT 1 FROM dungeon_transition_outbox"):
             row = self.witness
         elif sql.startswith("SELECT 1 FROM combat_fights"):
@@ -263,6 +267,139 @@ class PaidStoryResumeTests(unittest.TestCase):
         self.witness = None
         self.assertIsNone(self.prepare())
         self.assertEqual(self.writes, [])
+
+    def test_paid_raft_carries_forward_only_exact_unfinished_solo_admission(self):
+        self._prepare_narrative_fixture(objective_id=None)
+        self.route = EntryRoute(
+            key="quest-map-557-18981-1289",
+            template_id=1000557,
+            definition_id=1000557,
+            entry_map_id=458,
+            entry_object_id=18981,
+            destination_id=1289,
+            start_map_id=557,
+            criterion="",
+            native_template_id=-1,
+        )
+        self.resolved = dict(
+            route=self.route,
+            native_destination=dict(cyW=1, item_reference=16833),
+            destination=dict(map_id=557, x=0, y=0, z=16),
+        )
+        self.run.update(
+            context_policy_version=2,
+            entry_map_id=458,
+            entry_object_id=18981,
+            entry_destination_id=1289,
+        )
+        policy = self.old["policy"]
+        policy.update(
+            id="bilbyza-raft-557",
+            map_id=557,
+            admission=dict(quest_id=1263, objective_id=None),
+        )
+        policy["steps"][0].update(id="raft-loaded", reference=557)
+        self.visit["payload"].update(
+            step="raft-loaded",
+            profile_sha256=resume.owned_story_controller._digest(policy),
+            evidence=dict(
+                map_id=557,
+                instance_id=99,
+                route_key=self.route.key,
+                policy_version=2,
+                entry_map_id=458,
+                source_id=18981,
+                destination_id=1289,
+            ),
+        )
+        resume.storage.load_locked.return_value = dict(
+            completed=[1262, 1263], running=[1264]
+        )
+
+        def admits(members):
+            return resume.paid_raft_continuation(
+                self.db, {"members": members}, self.resolved
+            )
+
+        self.assertTrue(admits([7]))
+        sql, args = next(
+            (q, a) for q, a in self.reads if q.startswith("SELECT i.instance_id")
+        )
+        self.assertIn("i.created_by_character_id=m.character_id", sql)
+        self.assertIn("e.status='acknowledged' AND e.transition_kind='enter'", sql)
+        self.assertIn("other.character_id<>m.character_id", sql)
+        self.assertEqual(args, (7, self.route.key, 1000557, 1000557, 0, 0, 16))
+        self.assertFalse(admits([7, 8]))
+        self.resolved["native_destination"]["item_reference"] = 1
+        self.assertFalse(admits([7]))
+        self.resolved["native_destination"]["item_reference"] = 16833
+        self.visit["payload"]["evidence"]["source_id"] = 18982
+        self.assertFalse(admits([7]))
+        self.visit["payload"]["evidence"]["source_id"] = 18981
+        witness = self.run
+        self.run = None
+        self.assertFalse(admits([7]))
+        self.run = witness
+        resume.storage.load_locked.return_value = dict(
+            completed=[1262, 1263, 1264], running=[]
+        )
+        self.assertFalse(admits([7]))
+        self.assertEqual(self.writes, [])
+
+    def test_sanctuary_retry_requires_own_paid_private_arrival_and_unfinished_story(
+        self,
+    ):
+        route = EntryRoute(
+            key="quest-map-807-21981-1572",
+            template_id=1000807,
+            definition_id=1000807,
+            entry_map_id=805,
+            entry_object_id=21981,
+            destination_id=1572,
+            start_map_id=807,
+            criterion="",
+            native_template_id=-1,
+        )
+        resolved = dict(
+            route=route,
+            native_destination=dict(cyW=1, item_reference=18301),
+            destination=dict(map_id=807, x=0, y=52, z=-12),
+        )
+        resume.storage.load_locked.return_value = dict(
+            completed=[1766, 1772], running=[1848]
+        )
+        self.old["policy"].update(
+            id="ohwymi-sanctuary-807", admission=dict(quest_id=1772)
+        )
+
+        def retry(members):
+            return resume.paid_sanctuary_continuation(
+                self.db, {"members": members}, resolved
+            )
+
+        with patch.object(resume, "_ready_receipts", return_value=True) as readiness:
+            self.assertTrue(retry([7]))
+            self.assertEqual(readiness.call_args.args[:3], (self.db, 7, route.key))
+            self.assertTrue(readiness.call_args.kwargs["exact_entrance"])
+            sql, args = self.reads[-1]
+            self.assertIn("origin.instance_id=e.source_instance_id", sql)
+            self.assertIn("origin.created_by_character_id=m.character_id", sql)
+            self.assertIn("origin_member.character_id=m.character_id", sql)
+            self.assertIn("e.status='acknowledged'", sql)
+            self.assertEqual(args, (7, route.key, 1000807, 1000807))
+            self.assertFalse(retry([7, 8]))
+            resolved["destination"]["z"] = 0
+            self.assertFalse(retry([7]))
+            resolved["destination"]["z"] = -12
+            readiness.return_value = False
+            self.assertFalse(retry([7]))
+            readiness.return_value = True
+            self.run = None
+            self.assertFalse(retry([7]))
+            resume.storage.load_locked.return_value = dict(
+                completed=[1766, 1772, 1848], running=[]
+            )
+            self.assertFalse(retry([7]))
 
     def test_missing_paid_witness_foreign_group_live_fight_or_changed_mechanics_never_mutate(
         self,

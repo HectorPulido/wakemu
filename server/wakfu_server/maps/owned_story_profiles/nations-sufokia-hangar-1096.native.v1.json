@@ -1,0 +1,73 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1096,
+  "objects": [
+    {
+      "chunk": "-2_-1",
+      "id": 27261,
+      "payload_hex": "02000000000b010000000d0000010448ffffffe9fffffffd000200010101030001000000043130373500000000000101",
+      "x": -23.0,
+      "y": -3.0,
+      "map_id": 1096,
+      "z": 2.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "native_parameters": "1075",
+      "descriptor_id": 1075
+    }
+  ],
+  "scenario_events": [],
+  "scenes": {},
+  "programs": {
+    "27261": {
+      "native_class": "aLl",
+      "descriptor_id": 1075,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1326,
+          "clx": 194,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1359,
+              "criterion": "IsAchievementObjectiveComplete(6324)",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2653,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementObjectiveComplete(6324)",
+                  "parameters": [
+                    "{0,0,0}",
+                    "1098",
+                    "3"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "loot_tables": {},
+  "native_scripts": {},
+  "interaction_approaches": {
+    "27261": [
+      [
+        -23,
+        -2,
+        2
+      ]
+    ]
+  },
+  "provenance": "Original Wakemu hangar route on the installed floor with native 27301/2573 arrival, NPC branches, native payment, an original Riktus dock encounter using unchanged existing level-45 species, and the installed Nemotilus boarding action. The authored encounter is not a reconstruction of the original encounter formation, cinematic or ship layout."
+}

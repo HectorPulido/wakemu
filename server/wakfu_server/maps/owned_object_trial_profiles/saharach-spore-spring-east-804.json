@@ -1,0 +1,74 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "saharach-spore-spring-east-804",
+  "map_id": 804,
+  "maximum_members": 1,
+  "story_quest_id": 1765,
+  "provenance": "An owner-scoped interaction at the native spring object and reachable ramp. The one existing Inhibitor reward serves as the reusable carried tool across all three springs.",
+  "native_sources": {
+    "path": "saharach-spore-spring-east-804.native.v1.json",
+    "sha256": "d98eeebe1223fa3a16250f7dbebb3e1e3b9513ff85770b98061e4a2fd3cbb5ad"
+  },
+  "entry_effects": [
+    {
+      "kind": "information",
+      "text": "Follow the ramp down to the contaminated spring and apply the Inhibitor."
+    }
+  ],
+  "held_entry_item": {
+    "reference": 18190,
+    "quantity": 1
+  },
+  "allowed_item_transfers": [],
+  "sources": [
+    {
+      "id": 21944,
+      "position": [
+        243,
+        -9,
+        0
+      ],
+      "descriptor_id": 260,
+      "action": 0,
+      "duration_ms": 0,
+      "payload_sha256": "28116c8560d04c610f5a5b557f9528fd97d40da7389413a670b3d13706bdb26d",
+      "approaches": [
+        [
+          243,
+          -8,
+          0
+        ],
+        [
+          244,
+          -9,
+          0
+        ]
+      ]
+    }
+  ],
+  "trials": [
+    {
+      "id": "treat-this-spring",
+      "kind": "ordered_objects",
+      "requires": [],
+      "sources": [
+        21944
+      ],
+      "effects": {
+        "begin": [],
+        "failure": [],
+        "success": [
+          {
+            "kind": "quest_objective",
+            "quest_id": 1765,
+            "objective_id": 3833
+          },
+          {
+            "kind": "information",
+            "text": "This spring has been treated. Return to the surface."
+          }
+        ]
+      }
+    }
+  ]
+}

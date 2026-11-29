@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pandalucia-ghost-capture",
+  "evidence": [
+    "Settle 9664 only with the actual authored essence from the completed exact timed capture at native object32118."
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-ghost-essence-capture",
+      "quest_id": 4673,
+      "objective_id": 9664,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 32118
+      },
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

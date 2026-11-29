@@ -1,0 +1,56 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "nations-sufokia-hangar-1096-milo",
+  "controller_id": "nations-sufokia-hangar-1096",
+  "map_id": 1096,
+  "policy_version": 1,
+  "quest_id": 3010,
+  "requires": [
+    "hangar-arrived"
+  ],
+  "render_requires": [],
+  "requires_objectives": [
+    6314
+  ],
+  "until_objectives": [
+    6315
+  ],
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 4151,
+      "action_ids": [
+        807
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3707,
+      "native_opening_roots": [
+        3707
+      ],
+      "choice_id": 9365,
+      "choice_type": 5,
+      "objective_id": 6315,
+      "controller_choice_reference": 9365,
+      "binding_node_id": 3707,
+      "graph": [
+        [
+          3707,
+          9365,
+          0
+        ]
+      ],
+      "x": -6,
+      "y": 2,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -6,
+        "y": 3,
+        "z": 0
+      },
+      "provenance": "Native actor action and existing dialogue choices on reviewed native hangar floor near the journal marker.",
+      "native_map_guard": true
+    }
+  ]
+}

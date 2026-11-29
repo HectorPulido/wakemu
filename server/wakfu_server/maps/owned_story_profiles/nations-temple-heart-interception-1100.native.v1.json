@@ -1,0 +1,107 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1100,
+  "objects": [
+    {
+      "chunk": "-1_0",
+      "id": 27333,
+      "payload_hex": "02000000000b010000000d000001044cfffffffa00000007fffc000101010100000001fffffffa00000007fffc0004323334330000003baf0000",
+      "x": -6.0,
+      "y": 7.0,
+      "map_id": 1100,
+      "z": -4.0,
+      "auto": false,
+      "type": "Teleporter"
+    },
+    {
+      "chunk": "-1_1",
+      "id": 27334,
+      "payload_hex": "02000000000b010000000d000001044cfffffffa00000013fffc000101010100000001fffffffa00000013fffc0004323334340000003baf0000",
+      "x": -6.0,
+      "y": 19.0,
+      "map_id": 1100,
+      "z": -4.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "teleporters": {
+    "27333": {
+      "map_id": 1100,
+      "id": 27333,
+      "x": -6.0,
+      "y": 7.0,
+      "z": -4.0,
+      "native_parameters": "2343",
+      "definition_id": 2343,
+      "destinations": [
+        {
+          "destination_id": 2587,
+          "map_id": 1101,
+          "x": -5,
+          "y": -50,
+          "z": 0,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": false,
+          "cyY": false,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "27334": {
+      "map_id": 1100,
+      "id": 27334,
+      "x": -6.0,
+      "y": 19.0,
+      "z": -4.0,
+      "native_parameters": "2344",
+      "definition_id": 2344,
+      "destinations": [
+        {
+          "destination_id": 2588,
+          "map_id": 1101,
+          "x": -4,
+          "y": 75,
+          "z": 0,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": false,
+          "cyY": false,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  },
+  "scenario_events": [],
+  "scenes": {},
+  "programs": {},
+  "native_scripts": {},
+  "provenance": "Original Wakemu interception on the installed 1100 temple approach. The native 2207 declarations establish the encounter and two physical pool entrances. This local encounter uses ordinary combat on the existing terrain."
+}

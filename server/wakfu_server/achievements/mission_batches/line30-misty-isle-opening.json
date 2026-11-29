@@ -1,0 +1,13 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-opening",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-arrival.json",
+      "sha256": "8fe8e019bad895f4e3059c356e02b1b2cc9bd092e76f5c1cc0e59b0cf456e4c7"
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "version": 1,
+  "id": "wabbit-village-fields",
+  "evidence": [
+    "Native 5176 admits level 126 owners after 5169 or the independently earned native alternative 1409. Subsequent public village and field chapters require the preceding earned chapter.",
+    "Lenald Palace entry is the committed owner admission for native dungeon 73 from public object 34748 to map 1397. Lenald Palace and Great Zomkin's Compost credit their exact native dungeon completion receipts.",
+    "The field objective counts original Muvegitant family defeats in region 93501 on public map 1384. Other members of the same family elsewhere on the island cannot qualify.",
+    "The Lenald inspection report uses the authenticated nearby native Lenald opening after objective 10744. The surviving guarded choices refer to an already completed report, so they cannot be used to earn it.",
+    "The original greenhouse discovery marker is three tiles from Tom's original quest marker. Opening his native action 1262 in the greenhouse after objective 10749 credits discovery. His separate accepted briefing credits objective 10751.",
+    "Six personal original village residents deliver separately authenticated, deduplicated conversations for native age-group counters 767\u2013770. The sanctuary offering changes which pair can count."
+  ],
+  "bindings": [
+    {
+      "id": "lenald-palace-entry",
+      "quest_id": 5178,
+      "objective_id": 10811,
+      "event": {
+        "kind": "dungeon_entered",
+        "reference": 73
+      },
+      "maps": [
+        1397
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "lenald-palace-victory",
+      "quest_id": 5178,
+      "objective_id": 10812,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 73
+      },
+      "count": "operation"
+    },
+    {
+      "id": "devastated-fields-muvegitants",
+      "quest_id": 5179,
+      "objective_id": 10749,
+      "event": {
+        "kind": "scoped_monster_defeat",
+        "reference": 5179
+      },
+      "maps": [
+        1384
+      ],
+      "instances": [
+        0
+      ],
+      "variable_id": 765,
+      "count": "quantity"
+    },
+    {
+      "id": "great-zomkin-compost-victory",
+      "quest_id": 5180,
+      "objective_id": 10755,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 193
+      },
+      "count": "operation"
+    },
+    {
+      "id": "lenald-inspection-report",
+      "quest_id": 5177,
+      "objective_id": 10745,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 10745
+      },
+      "maps": [
+        1384
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "greenhouse-tom-discovery",
+      "quest_id": 5179,
+      "objective_id": 10750,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 10750
+      },
+      "maps": [
+        1384
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "wabbit-residents-young-before",
+      "quest_id": 5176,
+      "objective_id": 10738,
+      "variable_id": 767,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 10738
+      },
+      "maps": [
+        1384
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "wabbit-residents-older-before",
+      "quest_id": 5176,
+      "objective_id": 10820,
+      "variable_id": 769,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 10820
+      },
+      "maps": [
+        1384
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "wabbit-residents-young-after",
+      "quest_id": 5176,
+      "objective_id": 10742,
+      "variable_id": 768,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 10742
+      },
+      "maps": [
+        1384
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "wabbit-residents-older-after",
+      "quest_id": 5176,
+      "objective_id": 10821,
+      "variable_id": 770,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 10821
+      },
+      "maps": [
+        1384
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "wabbit-5176-after-5169-earned",
+      "quest_id": 5176,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5169
+      },
+      "requires_completed": [
+        5169
+      ]
+    },
+    {
+      "id": "wabbit-5176-after-5169-recovery",
+      "quest_id": 5176,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        5169
+      ],
+      "minimum_level": 126,
+      "admission_evidence": "Recover quest 5176 after recorded completion of 5169 at the original level 126."
+    },
+    {
+      "id": "wabbit-5176-after-1409-earned",
+      "quest_id": 5176,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1409
+      },
+      "requires_completed": [
+        1409
+      ]
+    },
+    {
+      "id": "wabbit-5176-after-1409-recovery",
+      "quest_id": 5176,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1409
+      ],
+      "minimum_level": 126,
+      "admission_evidence": "Recover quest 5176 after recorded completion of 1409 at the original level 126."
+    },
+    {
+      "id": "wabbit-5177-after-5176-earned",
+      "quest_id": 5177,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5176
+      },
+      "requires_completed": [
+        5176
+      ]
+    },
+    {
+      "id": "wabbit-5177-after-5176-recovery",
+      "quest_id": 5177,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        5176
+      ],
+      "minimum_level": 126,
+      "admission_evidence": "Recover quest 5177 after recorded completion of 5176 at the original level 126."
+    },
+    {
+      "id": "wabbit-5178-after-5177-earned",
+      "quest_id": 5178,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5177
+      },
+      "requires_completed": [
+        5177
+      ]
+    },
+    {
+      "id": "wabbit-5178-after-5177-recovery",
+      "quest_id": 5178,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        5177
+      ],
+      "minimum_level": 126,
+      "admission_evidence": "Recover quest 5178 after recorded completion of 5177 at the original level 126."
+    },
+    {
+      "id": "wabbit-5179-after-5178-earned",
+      "quest_id": 5179,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5178
+      },
+      "requires_completed": [
+        5178
+      ]
+    },
+    {
+      "id": "wabbit-5179-after-5178-recovery",
+      "quest_id": 5179,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        5178
+      ],
+      "minimum_level": 126,
+      "admission_evidence": "Recover quest 5179 after recorded completion of 5178 at the original level 126."
+    },
+    {
+      "id": "wabbit-5180-after-5179-earned",
+      "quest_id": 5180,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5179
+      },
+      "requires_completed": [
+        5179
+      ]
+    },
+    {
+      "id": "wabbit-5180-after-5179-recovery",
+      "quest_id": 5180,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        5179
+      ],
+      "minimum_level": 126,
+      "admission_evidence": "Recover quest 5180 after recorded completion of 5179 at the original level 126."
+    }
+  ]
+}

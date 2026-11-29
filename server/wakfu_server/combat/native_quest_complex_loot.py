@@ -2,7 +2,7 @@
 
 The client exposes only ``hasComplexCriteria``; original server expressions
 are absent. Contracts therefore declare reconstruction explicitly. Each grant
-requires its actual owner-only encounter, native roster and native consumer.
+requires an authenticated encounter, its native roster and its native consumer.
 Native chances, quantities and the ordinary drop/delivery engine stay intact.
 """
 
@@ -11,8 +11,25 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
+from wakfu_server import native_scoped_quest_loot
+
+
 SCHEMA = "reviewed-owned-quest-complex-loot-v1"
 SOURCE = Path(__file__).with_name("native_quest_complex_loot.json")
+NYL_ASSEMBLY = "nyl_journal_assembly"
+NYL_ACTIONS = {20435: 8066, 20436: 8067, 20437: 8068, 20438: 8069, 20439: 8070}
+NYL_FINAL = {
+    "route_key": "native_dungeon_110",
+    "definition_id": 110,
+    "template_id": 113,
+    "required_objectives": [],
+    "loot_objective_id": 5912,
+}
+NYL_ARCH = {
+    "required_objectives": [],
+    "loot_objective_id": 5912,
+    "source_scope": {"kind": "archmonster_habitat", "region_id": 82201},
+}
 
 
 def digest(value):
@@ -29,7 +46,7 @@ def contracts():
     seen = set()
     for row in value["contracts"]:
         if (
-            set(row)
+            set(row) - {"dungeon_final", "public_group"}
             != {
                 "id",
                 "quest_id",
@@ -52,8 +69,105 @@ def contracts():
             or not row["evidence"]
         ):
             raise ValueError("Invalid reviewed native quest loot contract")
+        nyl_assembly = row["consumer"].get("kind") == NYL_ASSEMBLY
+        if nyl_assembly and not _valid_nyl_scope(row):
+            raise ValueError("Invalid native Nyl journal loot scope")
+        if "dungeon_final" in row:
+            gate = row["dungeon_final"]
+            levels = gate.get("effective_levels") if isinstance(gate, dict) else None
+            if (
+                isinstance(gate, dict)
+                and "effective_levels" in gate
+                and (
+                    not isinstance(levels, list)
+                    or len(levels) != 2
+                    or any(type(level) is not int for level in levels)
+                    or not 0 < levels[0] <= levels[1] <= 245
+                )
+                or not isinstance(gate, dict)
+                or set(gate) - {"effective_levels", "owned_story"}
+                != {
+                    "route_key",
+                    "definition_id",
+                    "template_id",
+                    "required_objectives",
+                    "loot_objective_id",
+                }
+                or "owned_story" in gate
+                and (
+                    type(gate["owned_story"]) is not str
+                    or not gate["owned_story"]
+                    or "reviewed_public_payment" not in row["consumer"]
+                )
+                or not isinstance(gate["route_key"], str)
+                or not gate["route_key"]
+                or any(
+                    type(gate[k]) is not int or gate[k] <= 0
+                    for k in ("definition_id", "template_id", "loot_objective_id")
+                )
+                or not isinstance(gate["required_objectives"], list)
+                or not gate["required_objectives"]
+                and not nyl_assembly
+                or any(
+                    type(objective) is not int
+                    or objective <= 0
+                    or objective == gate["loot_objective_id"]
+                    for objective in gate["required_objectives"]
+                )
+                or len(set(gate["required_objectives"]))
+                != len(gate["required_objectives"])
+                or row["consumer"].get("kind") != "native_dialogue_payment"
+                and not nyl_assembly
+            ):
+                raise ValueError("Invalid reviewed final dungeon loot scope")
+        if row["consumer"].get("kind") == native_scoped_quest_loot.KIND:
+            if not native_scoped_quest_loot.validates(row):
+                raise ValueError("Invalid scoped public group loot")
+        elif "public_group" in row and not nyl_assembly:
+            gate = row["public_group"]
+            if (
+                "dungeon_final" in row
+                or not isinstance(gate, dict)
+                or set(gate) != {"required_objectives", "loot_objective_id"}
+                or type(gate["loot_objective_id"]) is not int
+                or gate["loot_objective_id"] <= 0
+                or not isinstance(gate["required_objectives"], list)
+                or not gate["required_objectives"]
+                or any(
+                    type(objective) is not int
+                    or objective <= 0
+                    or objective == gate["loot_objective_id"]
+                    for objective in gate["required_objectives"]
+                )
+                or len(set(gate["required_objectives"]))
+                != len(gate["required_objectives"])
+                or row["consumer"].get("kind") != "native_dialogue_payment"
+                or "reviewed_public_payment" not in row["consumer"]
+            ):
+                raise ValueError("Invalid reviewed public group loot scope")
         seen.add(row["id"])
     return value["contracts"]
+
+
+def _valid_nyl_scope(row):
+    item = row["item_reference"]
+    if (
+        row["quest_id"] != 2907
+        or item not in NYL_ACTIONS
+        or row["consumer"] != {"kind": NYL_ASSEMBLY, "action_id": NYL_ACTIONS[item]}
+    ):
+        return False
+    return (
+        row["monster_reference"] == 3971
+        and row["map_id"] == 1054
+        and row.get("dungeon_final") == NYL_FINAL
+        and "public_group" not in row
+    ) or (
+        row["monster_reference"] == 3972
+        and row["map_id"] == 999
+        and row.get("public_group") == NYL_ARCH
+        and "dungeon_final" not in row
+    )
 
 
 @lru_cache(maxsize=1)
@@ -62,7 +176,7 @@ def monster_references():
     return frozenset(row["monster_reference"] for row in contracts())
 
 
-def validate_native(row, native_rows):
+def validate_native(row, native_rows, *, db=None):
     from wakfu_server import generic_transports
 
     selected = [
@@ -77,8 +191,14 @@ def validate_native(row, native_rows):
     ):
         raise ValueError("Reviewed quest loot differs from its exact native row")
     consumer = row["consumer"]
+    if consumer.get("kind") == NYL_ASSEMBLY:
+        _validate_nyl_assembly(db, row)
+        return
+    if consumer.get("kind") == native_scoped_quest_loot.KIND:
+        native_scoped_quest_loot.validate_active_consumer(db, row)
+        return
     if consumer.get("kind") == "native_dialogue_payment":
-        validate_dialogue_consumer(row)
+        validate_dialogue_consumer(row, db=db)
         return
     if consumer.get("kind") == "native_item_merge":
         validate_merge_consumer(row)
@@ -103,6 +223,45 @@ def validate_native(row, native_rows):
         or targets[0].get("cyW") != consumer["quantity"]
     ):
         raise ValueError("Reviewed quest key lost its actual native payment consumer")
+
+
+def _validate_nyl_assembly(db, row):
+    from wakfu_server import journal_part_item_actions
+
+    if not _valid_nyl_scope(row):
+        raise ValueError("Invalid native Nyl journal loot scope")
+    item = row["item_reference"]
+    action = row["consumer"]["action_id"]
+    group = next(
+        group
+        for group in journal_part_item_actions.descriptors()["groups"]
+        if group["group_id"] == "journal_part_3"
+    )
+    if (
+        group["mission_binding"] != {"definition_id": 2907, "objective_id": 5912}
+        or group["products"] != {"20445": 1}
+        or item not in group["input_references"]
+        or not any(
+            candidate["item_ref"] == item and candidate["action_id"] == action
+            for candidate in group["items"]
+        )
+    ):
+        raise ValueError("Nyl page lost its exact installed item assembly")
+    if (
+        db is not None
+        and db.execute(
+            "SELECT 1 FROM native_journal_part_item_actions WHERE item_ref=%s AND action_id=%s "
+            "AND policy=%s AND source_sha256=%s",
+            (
+                item,
+                action,
+                journal_part_item_actions.POLICY,
+                journal_part_item_actions.SOURCE_SHA256,
+            ),
+        ).fetchone()
+        is None
+    ):
+        raise ValueError("Nyl page has no active native assembly action")
 
 
 def validate_merge_consumer(row, contexts=None):
@@ -196,7 +355,7 @@ def dialogue_consumer_source(consumer, native):
     return dict(reference_id=speakers[0]["ref"], action=actions[0], node=nodes[0])
 
 
-def validate_dialogue_consumer(row, native=None):
+def validate_dialogue_consumer(row, native=None, *, db=None):
     """Qualify an explicit native running-quest and real item-payment branch.
 
     This establishes a physical loot consumer, not a reconstructed conversation
@@ -208,7 +367,7 @@ def validate_dialogue_consumer(row, native=None):
 
     consumer = row["consumer"]
     if (
-        set(consumer)
+        set(consumer) - {"reviewed_owner_profile", "reviewed_public_payment"}
         != {
             "kind",
             "reference_id",
@@ -244,20 +403,292 @@ def validate_dialogue_consumer(row, native=None):
         8,
     ):
         raise ValueError("Native dialogue quest loot consumer source changed")
+    if "reviewed_public_payment" in consumer:
+        if "reviewed_owner_profile" in consumer:
+            raise ValueError("Reviewed loot payment has conflicting authorities")
+        validate_reviewed_public_payment(
+            db, row, npc_dialogue.catalog() if native is None else native
+        )
+        return
+    reviewed_profile = consumer.get("reviewed_owner_profile")
+    if "reviewed_owner_profile" in consumer:
+        validate_reviewed_owner_consumer(row, reviewed_profile, native)
+        return
     expression = " && ".join(
         f"({value})"
         for value in (node.get("criteria", ""), choice.get("criteria", ""))
         if value.strip()
     )
+    delivery_objective = consumer["objective_id"]
+    required = ()
+    if "dungeon_final" in row:
+        gate = row["dungeon_final"]
+        required = [*gate["required_objectives"], gate["loot_objective_id"]]
     _, payment = objective_predicates(
         expression,
         row["quest_id"],
-        {consumer["objective_id"]},
+        {delivery_objective, *required},
         payment=True,
-        single_objective=True,
+        single_objective=not required,
+        remaining_objective=delivery_objective if required else None,
+        required_objectives=required,
     )
     if payment != (row["item_reference"], consumer["quantity"]):
         raise ValueError("Native dialogue quest loot consumer payment changed")
+
+
+def validate_reviewed_owner_consumer(row, identity, native):
+    """Check a pinned native dialogue whose server-only inventory debit is missing."""
+    from wakfu_server import npc_dialogue, owned_story_npcs
+
+    consumer = row["consumer"]
+    gate = row.get("dungeon_final")
+    if (
+        type(identity) is not str
+        or not identity
+        or not isinstance(gate, dict)
+        or "effective_levels" not in gate
+    ):
+        raise ValueError(
+            "Reviewed dungeon delivery needs an owned payment and level band"
+        )
+    profile = next(
+        (item for item in owned_story_npcs.profiles() if item["id"] == identity), None
+    )
+    if (
+        profile is None
+        or profile["quest_id"] != row["quest_id"]
+        or gate["loot_objective_id"] not in profile.get("requires_objectives", ())
+        or consumer["objective_id"] not in profile.get("until_objectives", ())
+    ):
+        raise ValueError("Reviewed dungeon loot lost its owned recipient stage")
+    template = next(
+        (
+            item
+            for item in profile["npcs"]
+            if (
+                item["reference_id"] == consumer["reference_id"]
+                and item["action_ids"] == [consumer["action_id"]]
+                and item.get("binding_node_id", item["dialogue_root"])
+                == consumer["node_id"]
+                and item["choice_id"] == consumer["choice_id"]
+                and item["objective_id"] == consumer["objective_id"]
+            )
+        ),
+        None,
+    )
+    if template is None or {
+        "reference": row["item_reference"],
+        "quantity": consumer["quantity"],
+        "consume": True,
+    } not in owned_story_npcs._reviewed_item_payment(template):
+        raise ValueError("Owned dialogue no longer consumes its native quest loot")
+    owned_story_npcs._dialogue_contract(
+        profile, template, npc_dialogue.catalog() if native is None else native
+    )
+
+
+def _reviewed_public_payment_scope(row):
+    gate = row.get("dungeon_final", {})
+    if row["id"] == "zinit-gravedigger-fourth-tear-v1":
+        return gate.get("owned_story") is not None
+    if row["id"] == "zinit-badgwitch-left-eye-v1":
+        return (
+            row["quest_id"] == 3617
+            and row["map_id"] == 1130
+            and row["monster_reference"] == 4318
+            and row["item_reference"] == 22492
+            and gate
+            == {
+                "route_key": "native_dungeon_126",
+                "definition_id": 126,
+                "template_id": 129,
+                "required_objectives": [7423, 7424, 7425],
+                "loot_objective_id": 7426,
+            }
+        )
+    if row["id"] == "zinit-sorhon-sacred-basalt-v1":
+        return (
+            row["quest_id"] == 3619
+            and row["map_id"] == 1131
+            and row["monster_reference"] == 4327
+            and row["item_reference"] == 22132
+            and gate
+            == {
+                "route_key": "native_dungeon_127",
+                "definition_id": 127,
+                "template_id": 130,
+                "required_objectives": [7439],
+                "loot_objective_id": 7442,
+            }
+        )
+    vapor = {
+        "zinit-3694-silver-vapor-v1": (1124, 4259, 22797, [7655], 7656),
+        "zinit-3694-chrome-vapor-v1": (1124, 4258, 23754, [7655], 7657),
+        "zinit-3694-golden-vapor-v1": (1133, 4260, 22798, [7656, 7657], 7658),
+    }.get(row["id"])
+    if vapor is not None:
+        map_id, monster, item, prerequisites, loot_objective = vapor
+        expected = dict(
+            required_objectives=prerequisites, loot_objective_id=loot_objective
+        )
+        if loot_objective == 7658:
+            expected.update(
+                route_key="native_dungeon_128", definition_id=128, template_id=131
+            )
+            scoped = gate == expected
+        else:
+            scoped = row.get("public_group") == expected
+        return (
+            scoped
+            and row["quest_id"] == 3694
+            and row["map_id"] == map_id
+            and row["monster_reference"] == monster
+            and row["item_reference"] == item
+            and row["consumer"]["objective_id"] == 7659
+            and row["consumer"]["quantity"] == 1
+            and row["consumer"]["reviewed_public_payment"].get("basket")
+            == [22797, 23754, 22798]
+        )
+    if row["id"] != "zinit-lower-slope-four-tears-v1":
+        return False
+    return (
+        row["quest_id"] == 3235
+        and row["map_id"] == 1127
+        and row["monster_reference"] == 4231
+        and row["item_reference"] == 21602
+        and gate
+        == {
+            "route_key": "native_dungeon_123",
+            "definition_id": 123,
+            "template_id": 126,
+            "required_objectives": [6763, 6764, 6765],
+            "loot_objective_id": 6766,
+        }
+    )
+
+
+def validate_reviewed_public_payment(db, row, native):
+    """Qualify the exact reviewed public boss-quest payment route and debit."""
+    from wakfu_server import quest_npc
+    from wakfu_server.achievements import conversation
+
+    consumer = row["consumer"]
+    review = consumer["reviewed_public_payment"]
+    if (
+        db is None
+        or not isinstance(review, dict)
+        or set(review)
+        != {
+            "actor_id",
+            "map_id",
+            "opening_node_id",
+            "opening_choice_id",
+            "opening_source_sha256",
+            "guard_sha256",
+            *({"basket"} if row["quest_id"] == 3694 else ()),
+        }
+        or type(review["actor_id"]) is not int
+        or review["actor_id"] >= 0
+        or type(review["map_id"]) is not int
+        or review["map_id"] <= 0
+        or not _reviewed_public_payment_scope(row)
+    ):
+        raise ValueError("Reviewed public loot payment has no exact owned route")
+    published = quest_npc.publication(db)
+    if published is None:
+        raise ValueError("Reviewed public loot payment has no published dialogue")
+    document, _, bindings = published
+    key = tuple(
+        consumer[k] for k in ("reference_id", "action_id", "node_id", "choice_id")
+    )
+    debit = dict(zip(("reference_id", "action_id", "node_id", "choice_id"), key))
+    if "basket" in review:
+        debit["items"] = [
+            dict(item_reference=reference, quantity=1) for reference in review["basket"]
+        ]
+    else:
+        debit.update(
+            item_reference=row["item_reference"], quantity=consumer["quantity"]
+        )
+    binding = bindings.get(key)
+    placements = [
+        placement
+        for placement in document["placements"]
+        if placement["row"]["actor_id"] == review["actor_id"]
+        and placement["row"]["map_id"] == review["map_id"]
+        and placement["row"]["instance_id"] == 0
+        and placement["row"]["reference_id"] == consumer["reference_id"]
+        and consumer["action_id"] in placement["row"]["action_ids"]
+    ]
+    if (
+        document.get("turnins", ()).count(debit) != 1
+        or binding is None
+        or binding.quest_id != row["quest_id"]
+        or binding.objective_id != consumer["objective_id"]
+        or len(placements) != 1
+    ):
+        raise ValueError(
+            f"Reviewed public loot payment for item {row['item_reference']} lost its exact dialogue debit"
+        )
+    placement = placements[0]
+    path = [
+        [review["opening_node_id"], review["opening_choice_id"], consumer["node_id"]],
+        [consumer["node_id"], consumer["choice_id"], 0],
+    ]
+    guards = [
+        record["criterion"]
+        for record in placement.get("choice_criteria", ())
+        if (record["node_id"], record["choice_id"]) == key[2:]
+    ]
+    opening = dialogue_consumer_source(
+        dict(
+            consumer,
+            node_id=review["opening_node_id"],
+            choice_id=review["opening_choice_id"],
+        ),
+        native,
+    )
+    if (
+        binding.placement_sha256 != conversation.placement_signature(placement["row"])
+        or any(edge not in placement["graph"] for edge in path)
+        or placement.get("running_roots", {}).get(str(row["quest_id"]))
+        != review["opening_node_id"]
+        or len(guards) != 1
+        or digest(guards[0]) != review["guard_sha256"]
+        or digest(opening) != review["opening_source_sha256"]
+    ):
+        raise ValueError(
+            "Reviewed public loot payment differs from its original source and guard"
+        )
+
+
+def reviewed_story_final(configuration, room, row):
+    """Allow a pinned original story enemy to use the same native final gate."""
+    from wakfu_server import owned_story_controller, owned_story_victory_qualification
+
+    story = owned_story_controller.policy(configuration)
+    gate = row["dungeon_final"]
+    if (
+        story is None
+        or story["id"] != gate["owned_story"]
+        or story["map_id"] != row["map_id"]
+        or story["admission"]["quest_id"] != row["quest_id"]
+        or owned_story_controller.optional_entry_phase(story)
+        != (row["quest_id"], tuple(gate["required_objectives"]))
+        or len(room["monsters"]) != 1
+        or room["monsters"][0]["ref_id"] != row["monster_reference"]
+        or room["monsters"][0]["count"] != 1
+    ):
+        return None
+    for qualified in owned_story_victory_qualification.policy(story):
+        if (
+            qualified.get("kind") == "native_death"
+            and qualified["room_order"] == room["order"]
+            and qualified["original_monster_reference"] == row["monster_reference"]
+        ):
+            return story
+    return None
 
 
 def encounter_policy(configuration):
@@ -302,14 +733,31 @@ def permission(db, fight_id, character_id, *, fight=None, original_monsters=None
 
     encounter = db.execute(
         "SELECT e.*,i.context_route_key,i.context_policy_version,i.start_map_id,"
+        "i.definition_id,i.template_id,i.party_id,"
         "p.account_id,p.team FROM dungeon_room_encounters e JOIN dungeon_instances i USING(instance_id) "
         "JOIN combat_fight_participants p ON p.fight_id=e.fight_id AND p.character_id=%s "
         "WHERE e.fight_id=%s",
         (character_id, fight_id),
     ).fetchone()
     if encounter is None:
-        return pool_permission(
+        pool = pool_permission(
             db, fight_id, character_id, fight=fight, original_monsters=original_monsters
+        )
+        if pool is not None:
+            return pool
+        return public_group_permission(
+            db, fight_id, character_id, fight=fight, original_monsters=original_monsters
+        )
+    final_candidates = [
+        row
+        for row in contracts()
+        if "dungeon_final" in row
+        and row["dungeon_final"]["route_key"] == encounter["context_route_key"]
+        and row["map_id"] == encounter["start_map_id"]
+    ]
+    if final_candidates:
+        return dungeon_final_permission(
+            db, encounter, character_id, final_candidates, fight, original_monsters
         )
     if (
         encounter["encounter_scope"] != "main"
@@ -326,7 +774,8 @@ def permission(db, fight_id, character_id, *, fight=None, original_monsters=None
     candidates = [
         r
         for r in contracts()
-        if r["quest_id"] == selected["quest_id"]
+        if "dungeon_final" not in r
+        and r["quest_id"] == selected["quest_id"]
         and r["map_id"] == encounter["start_map_id"]
     ]
     if not candidates:
@@ -418,6 +867,175 @@ def permission(db, fight_id, character_id, *, fight=None, original_monsters=None
     )
 
 
+def dungeon_final_permission(
+    db, encounter, character_id, candidates, fight, original_monsters
+):
+    """Qualify the final required boss for each actually eligible dungeon member."""
+    from wakfu_server import combat_drops, dungeon_runtime_config
+    from wakfu_server.dungeon_achievement_authority import queries_from_snapshot
+    from wakfu_server.dungeon_optional_rooms import main_room_orders
+    from wakfu_server.achievements import owned_quest_encounters
+
+    if (
+        encounter["encounter_scope"] != "main"
+        or encounter["team"] != encounter["player_team"]
+    ):
+        return None
+    configuration = dungeon_runtime_config.pinned_configuration(
+        db, encounter["context_route_key"], encounter["context_policy_version"]
+    )
+    room_order = encounter["room_order"]
+    if room_order != main_room_orders(configuration["topology"])[-1]:
+        return None
+    room = next(
+        room
+        for room in configuration["compiled_plan"]["rooms"]
+        if room["order"] == room_order
+    )
+    bosses = {
+        monster["ref_id"] for monster in room["monsters"] if monster["role"] == "boss"
+    }
+    member = db.execute(
+        "SELECT a.snapshot FROM dungeon_instance_members m "
+        "JOIN character_achievement_authority a USING(character_id) "
+        "WHERE m.instance_id=%s AND m.party_id=%s AND m.character_id=%s "
+        "AND m.status='active'",
+        (encounter["instance_id"], encounter["party_id"], character_id),
+    ).fetchone()
+    if member is None:
+        return None
+    authority = queries_from_snapshot(member["snapshot"])
+    complete = authority["IsAchievementObjectiveComplete"]
+    stories = {
+        row["id"]: reviewed_story_final(configuration, room, row)
+        for row in candidates
+        if "owned_story" in row["dungeon_final"]
+    }
+    eligible = [
+        row
+        for row in candidates
+        if (
+            stories[row["id"]] is not None
+            if row["id"] in stories
+            else row["monster_reference"] in bosses
+        )
+        and row["dungeon_final"]["definition_id"] == encounter["definition_id"]
+        and row["dungeon_final"]["template_id"] == encounter["template_id"]
+        and (row["consumer"].get("kind") != NYL_ASSEMBLY or fight is not None)
+        and authority["IsAchievementRunning"](row["quest_id"])
+        and not complete(row["dungeon_final"]["loot_objective_id"])
+        and all(
+            complete(objective)
+            for objective in row["dungeon_final"]["required_objectives"]
+        )
+    ]
+    if not eligible:
+        return None
+    group = db.execute(
+        "SELECT g.members FROM dungeon_room_spawn_receipts r JOIN combat_groups g "
+        "ON g.map_id=r.asset_map_id AND g.instance_id=r.instance_id AND g.group_id=r.group_id "
+        "WHERE r.instance_id=%s AND r.room_order=%s AND r.asset_map_id=%s",
+        (encounter["instance_id"], room_order, encounter["start_map_id"]),
+    ).fetchone()
+    if group is None:
+        return None
+    originals = group["members"]
+    fight_id = encounter["fight_id"]
+    if fight is not None:
+        selected = {
+            "roster": [
+                dict(reference=monster["ref_id"], count=monster["count"])
+                for monster in room["monsters"]
+            ]
+        }
+        deaths = {
+            event.get("actor_id")
+            for event in fight.events
+            if event.get("kind") == "death"
+        }
+        if (
+            fight.id != fight_id
+            or fight.phase != "finished"
+            or fight.winner != encounter["player_team"]
+            or any(
+                event.get("kind") == "administrative_outcome" for event in fight.events
+            )
+            or not owned_quest_encounters.qualified_roster(fight, originals, selected)
+            or not {monster["id"] for monster in originals} <= deaths
+            or original_monsters is None
+            or {(monster["id"], monster["ref"]) for monster in original_monsters}
+            != {(monster["id"], monster["ref"]) for monster in originals}
+        ):
+            return None
+    else:
+        earned = db.execute(
+            "SELECT snapshot FROM fight_reward_policy_receipts WHERE fight_id=%s AND character_id=%s",
+            (fight_id, character_id),
+        ).fetchone()
+        if (
+            earned is None
+            or earned["snapshot"].get("context", {}).get("winner_team")
+            != encounter["player_team"]
+        ):
+            return None
+    level = None
+    if any("effective_levels" in row["dungeon_final"] for row in eligible):
+        if fight is not None:
+            level = getattr(fight.actors.get(character_id), "effective_level", None)
+        else:
+            levels = [
+                actor.get("level")
+                for actor in earned["snapshot"]["context"].get("winners", ())
+                if actor.get("player") is True
+                and actor.get("character_id") == character_id
+            ]
+            level = levels[0] if len(levels) == 1 else None
+    from wakfu_server import owned_story_victory_qualification
+
+    rows = []
+    for row in eligible:
+        if (
+            row["id"] in stories
+            and fight is not None
+            and not owned_story_victory_qualification.qualified(
+                stories[row["id"]], fight, character_id, originals, room_order
+            )
+        ):
+            continue
+        band = row["dungeon_final"].get("effective_levels")
+        if band is not None and (
+            type(level) is not int or not band[0] <= level <= band[1]
+        ):
+            continue
+        if not any(monster["ref"] == row["monster_reference"] for monster in originals):
+            continue
+        validate_native(
+            row,
+            combat_drops.native_drop_catalog()["monsters"][row["monster_reference"]],
+            db=db,
+        )
+        rows.append(
+            dict(
+                contract=row["id"],
+                contract_sha256=digest(row),
+                monster_reference=row["monster_reference"],
+                item_reference=row["item_reference"],
+                native_row_sha256=row["native_row_sha256"],
+            )
+        )
+    if not rows:
+        return None
+    return dict(
+        schema=SCHEMA,
+        fight_id=fight_id,
+        character_id=character_id,
+        instance_id=encounter["instance_id"],
+        route_key=encounter["context_route_key"],
+        policy_version=encounter["context_policy_version"],
+        rows=rows,
+    )
+
+
 def pool_permission(db, fight_id, character_id, *, fight=None, original_monsters=None):
     """Independent owned groups retain their own actual source/winner receipts."""
     from wakfu_server import owned_quest_pools, combat_drops
@@ -457,7 +1075,8 @@ def pool_permission(db, fight_id, character_id, *, fight=None, original_monsters
         rows = [
             candidate
             for candidate in contracts()
-            if candidate["quest_id"] == row["quest_id"]
+            if "dungeon_final" not in candidate
+            and candidate["quest_id"] == row["quest_id"]
             and candidate["map_id"] == row["map_id"]
             and candidate["item_reference"] == row["item_reference"]
             and candidate["consumer"] == consumer
@@ -496,6 +1115,165 @@ def pool_permission(db, fight_id, character_id, *, fight=None, original_monsters
     )
 
 
+def public_group_permission(db, fight_id, character_id, *, fight, original_monsters):
+    """Qualify exact native rows while the public group's fight lease is held."""
+    from collections import Counter
+
+    from wakfu_server import combat_drops
+    from wakfu_server.dungeon_achievement_authority import queries_from_snapshot
+
+    candidates = [row for row in contracts() if "public_group" in row]
+    if (
+        not candidates
+        or fight is not None
+        and not any(
+            row["monster_reference"] == monster["ref"]
+            for row in candidates
+            for monster in original_monsters or ()
+        )
+    ):
+        return None
+    group = db.execute(
+        """SELECT g.map_id,g.group_id,g.members,g.revision,p.team,p.account_id,a.snapshot
+        FROM combat_groups g JOIN combat_fights f ON f.id=g.fight_id
+        JOIN combat_fight_participants p ON p.fight_id=f.id AND p.character_id=%s
+        JOIN character_achievement_authority a USING(character_id)
+        WHERE g.fight_id=%s AND g.status='fighting' AND g.instance_id=0
+         AND g.map_id=ANY(%s) AND f.status='finished' AND f.fight_kind='pve'
+         AND NOT EXISTS(SELECT 1 FROM combat_pve_withdrawals w
+                        WHERE w.fight_id=f.id AND w.character_id=p.character_id)""",
+        (character_id, fight_id, sorted({row["map_id"] for row in candidates})),
+    ).fetchone()
+    if group is None:
+        return None
+    roster = {monster["id"]: monster["ref"] for monster in group["members"]}
+    if not roster or len(roster) != len(group["members"]):
+        return None
+    if fight is not None:
+        actor = fight.actors.get(character_id)
+        deaths = {e.get("actor_id") for e in fight.events if e.get("kind") == "death"}
+        if (
+            fight.id != fight_id
+            or fight.phase != "finished"
+            or fight.winner != group["team"]
+            or actor is None
+            or not actor.controlled
+            or actor.owner_id != group["account_id"]
+            or actor.team != fight.winner
+            or getattr(actor, "pve_withdrawn", False)
+            or roster
+            != {monster["id"]: monster["ref"] for monster in original_monsters or ()}
+            or not set(roster) <= deaths
+            or set(roster) & set(getattr(fight, "native_summon_registrations", {}))
+            or any(
+                target is None
+                or target.controlled
+                or target.team == fight.winner
+                or target.hp > 0
+                for target in (fight.actors.get(identity) for identity in roster)
+            )
+        ):
+            return None
+    else:
+        earned = db.execute(
+            "SELECT snapshot FROM fight_reward_policy_receipts WHERE fight_id=%s AND character_id=%s",
+            (fight_id, character_id),
+        ).fetchone()
+        context = {} if earned is None else earned["snapshot"].get("context", {})
+        if (
+            context.get("winner_team") != group["team"]
+            or not any(
+                winner.get("player") is True
+                and winner.get("character_id") == character_id
+                for winner in context.get("winners", ())
+            )
+            or Counter(roster.values())
+            != Counter(
+                row["monster_reference"]
+                for row in context.get("losers", ())
+                if row.get("monster_reference") is not None
+            )
+        ):
+            return None
+    authority = queries_from_snapshot(group["snapshot"])
+    complete = authority["IsAchievementObjectiveComplete"]
+    rows = []
+    for row in candidates:
+        gate = row["public_group"]
+        if (
+            row["map_id"] != group["map_id"]
+            or row["monster_reference"] not in roster.values()
+            or not authority["IsAchievementRunning"](row["quest_id"])
+            or complete(gate["loot_objective_id"])
+            or not all(complete(objective) for objective in gate["required_objectives"])
+        ):
+            continue
+        if "source_scope" in gate:
+            qualified = (
+                _nyl_arch_origin(db, row, group, roster, fight)
+                if row["consumer"].get("kind") == NYL_ASSEMBLY
+                else native_scoped_quest_loot.qualifies(
+                    db, row, group, roster, fight=fight
+                )
+            )
+            if not qualified:
+                continue
+        validate_native(
+            row,
+            combat_drops.native_drop_catalog()["monsters"][row["monster_reference"]],
+            db=db,
+        )
+        rows.append(
+            dict(
+                contract=row["id"],
+                contract_sha256=digest(row),
+                monster_reference=row["monster_reference"],
+                item_reference=row["item_reference"],
+                native_row_sha256=row["native_row_sha256"],
+            )
+        )
+    if not rows:
+        return None
+    return dict(
+        schema=SCHEMA,
+        fight_id=fight_id,
+        character_id=character_id,
+        instance_id=0,
+        route_key=f"public-group-{group['map_id']}",
+        policy_version=group["revision"],
+        rows=rows,
+    )
+
+
+def _nyl_arch_origin(db, row, group, roster, fight):
+    if (
+        fight is None
+        or len(roster) != 1
+        or any(event.get("kind") == "administrative_outcome" for event in fight.events)
+    ):
+        return False
+    identity, reference = next(iter(roster.items()))
+    if reference != row["monster_reference"]:
+        return False
+    return (
+        db.execute(
+            "SELECT 1 FROM archmonster_spawn_births b "
+            "JOIN archmonster_spawn_publications p USING(spawn_id) "
+            "WHERE b.map_id=%s AND b.world_instance_id=0 AND b.group_id=%s "
+            "AND b.region_id=%s AND b.monster_id=%s AND b.monster_reference=%s "
+            "AND p.published_at_ms IS NOT NULL",
+            (
+                group["map_id"],
+                group["group_id"],
+                NYL_ARCH["source_scope"]["region_id"],
+                identity,
+                reference,
+            ),
+        ).fetchone()
+        is not None
+    )
+
+
 def validate_context(value):
     if (
         not isinstance(value, dict)
@@ -515,8 +1293,10 @@ def validate_context(value):
     if (
         any(
             type(value[k]) is not int or value[k] <= 0
-            for k in ("fight_id", "character_id", "instance_id", "policy_version")
+            for k in ("fight_id", "character_id", "policy_version")
         )
+        or type(value["instance_id"]) is not int
+        or value["instance_id"] < 0
         or not isinstance(value["route_key"], str)
         or not value["route_key"]
         or not isinstance(value["rows"], list)
@@ -538,6 +1318,11 @@ def validate_context(value):
         if (
             declaration is None
             or row["contract"] in seen
+            or ("public_group" in declaration) != (value["instance_id"] == 0)
+            or (
+                "public_group" in declaration
+                and value["route_key"] != f"public-group-{declaration['map_id']}"
+            )
             or row["contract_sha256"] != digest(declaration)
             or any(
                 row[k] != declaration[k]
@@ -559,11 +1344,23 @@ def row_allowed(row, monster_reference, value):
     )
 
 
-def validate_durable(db, fight_id, character_id, value):
+def validate_durable(
+    db, fight_id, character_id, value, *, fight=None, original_monsters=None
+):
     validate_context(value)
+    row_ids = {row["contract"] for row in value["rows"]}
+    scoped = any(
+        row["id"] in row_ids
+        and (
+            "source_scope" in row.get("public_group", {})
+            or row["consumer"].get("kind") == NYL_ASSEMBLY
+        )
+        for row in contracts()
+    )
+    witness = dict(fight=fight, original_monsters=original_monsters) if scoped else {}
     if (
         value["fight_id"] != fight_id
         or value["character_id"] != character_id
-        or permission(db, fight_id, character_id) != value
+        or permission(db, fight_id, character_id, **witness) != value
     ):
         raise ValueError("Quest loot permission differs from the actual owned fight")

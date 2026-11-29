@@ -146,6 +146,11 @@ def available(db, character_id, reference, quantity):
     return True
 
 
+def require(db, member_ids, reference, quantity):
+    """Lock the native carried item without consuming a reusable entrance tool."""
+    _plan(db, member_ids, reference, quantity, lock=True)
+
+
 def consume(db, member_ids, reference, quantity):
     """Debit a pre-authorized roster inside the caller's transition transaction."""
     planned = _plan(db, member_ids, reference, quantity, lock=True)

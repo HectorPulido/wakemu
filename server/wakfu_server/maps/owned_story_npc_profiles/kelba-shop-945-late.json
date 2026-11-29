@@ -26,6 +26,9 @@
       "choice_type": 8,
       "binding_node_id": 3111,
       "objective_id": 5037,
+      "choice_feedback": {
+        "7670": "I took up trading after years on the road. The shop still bears my name, and Miranda and I run it together."
+      },
       "x": 156,
       "y": 3,
       "z": 0,

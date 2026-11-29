@@ -1,0 +1,58 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "zinit-wild-beach-1118",
+  "map_id": 1118,
+  "provenance": "Original local Silo defense on the installed Wild Beach floor. Exact native crevasse route, owned presentation, ordinary encounter and native exit.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "wild-beach-meeting-seen"
+      ],
+      "bounds": [
+        -17,
+        1,
+        -3,
+        12
+      ],
+      "z": 0,
+      "arena_seed": [
+        -9,
+        8,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 4239,
+          "count": 1,
+          "role": "monster"
+        }
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "zinit-wild-beach-silo-defense",
+        "authority": "Original local defense position on native floor using the existing Wild Beach species 4239.",
+        "source_uri": "installed-zinit-wild-beach-1118-floor",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 4239,
+            "occurrence": 0,
+            "cell": [
+              -7,
+              5,
+              0
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-zinit-wild-beach-1118-floor",
+              "sha256": "03c522bfcb8e3aa74a34433ee082d0946b65cdcf6f5cc72b457e4b385cdce990"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1102,
+  "objects": [
+    {
+      "x": -21.0,
+      "y": 0.0,
+      "z": 0.0,
+      "id": 27377,
+      "auto": false,
+      "type": "Door",
+      "chunk": "-2_0",
+      "map_id": 1102,
+      "payload_hex": "02000000000b010000000d000001044effffffeb000000000000000101000100000000000000000000000101"
+    },
+    {
+      "x": -21.0,
+      "y": -1.0,
+      "z": 0.0,
+      "id": 27378,
+      "auto": false,
+      "type": "Door",
+      "chunk": "-2_-1",
+      "map_id": 1102,
+      "payload_hex": "02000000000b010000000d000001044effffffebffffffff0000000101000100000000000000000000000101"
+    },
+    {
+      "x": -32.0,
+      "y": -23.0,
+      "z": 24.0,
+      "id": 27379,
+      "auto": false,
+      "type": "Door",
+      "chunk": "-2_-2",
+      "map_id": 1102,
+      "payload_hex": "02000000000b010000000d000001044effffffe0ffffffe90018000101000100000000000000000000000101"
+    },
+    {
+      "x": -39.0,
+      "y": -16.0,
+      "z": 24.0,
+      "id": 27427,
+      "auto": false,
+      "type": "StoppingPositionTrigger",
+      "chunk": "-3_-1",
+      "map_id": 1102,
+      "payload_hex": "02000000000b010000000d000001044effffffd9fffffff00018000101010100000003ffffffd8fffffff00018ffffffd9fffffff00018ffffffdafffffff00018000000000000000000"
+    },
+    {
+      "x": -18.0,
+      "y": -43.0,
+      "z": 24.0,
+      "id": 27428,
+      "auto": false,
+      "type": "StoppingPositionTrigger",
+      "chunk": "-1_-3",
+      "map_id": 1102,
+      "payload_hex": "02000000000b010000000d000001044effffffeeffffffd50018000101010100000003ffffffedffffffd50018ffffffeeffffffd50018ffffffefffffffd50018000000000000000000"
+    }
+  ],
+  "programs": {},
+  "scenario_id": 2203,
+  "scenario_events": [],
+  "scenes": {},
+  "native_scripts": {},
+  "teleporters": {
+    "27381": {
+      "x": 1.0,
+      "y": 0.0,
+      "z": 0.0,
+      "id": 27381,
+      "map_id": 1102,
+      "destinations": [
+        {
+          "x": -22,
+          "y": 12,
+          "z": -4,
+          "cof": false,
+          "cvd": false,
+          "cyW": 0,
+          "cyX": 0,
+          "cyY": false,
+          "cyZ": -1,
+          "map_id": 1117,
+          "criterion": "",
+          "direction": 1,
+          "destination_id": 2590,
+          "item_reference": 0,
+          "arrival_heights": [
+            -4
+          ],
+          "display_reference": 0,
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "definition_id": 2346,
+      "native_parameters": "2346",
+      "approach_positions": [],
+      "approach_orientation": 1,
+      "approach_blocks_center": false
+    },
+    "27402": {
+      "x": -8.0,
+      "y": -52.0,
+      "z": 28.0,
+      "id": 27402,
+      "map_id": 1102,
+      "destinations": [
+        {
+          "x": -21,
+          "y": 12,
+          "z": -4,
+          "cof": true,
+          "cvd": true,
+          "cyW": 0,
+          "cyX": 0,
+          "cyY": true,
+          "cyZ": -1,
+          "map_id": 1117,
+          "criterion": "",
+          "direction": 1,
+          "destination_id": 2591,
+          "item_reference": 0,
+          "arrival_heights": [
+            -4
+          ],
+          "display_reference": 0,
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "definition_id": 2347,
+      "native_parameters": "2347",
+      "approach_positions": [],
+      "approach_orientation": 1,
+      "approach_blocks_center": false
+    }
+  },
+  "provenance": "Wakemu private Heart journey on the installed 1102 terrain. The authentic doors and two installed stopping regions separate the staged battles. Installed native creature prototypes keep their abilities unchanged. Local placements and the short direct Ocarina handoff are authored for this visit. The native back door is always available; the native late portal sends the owner into the separately installed 1117 aftermath only after the handoff."
+}

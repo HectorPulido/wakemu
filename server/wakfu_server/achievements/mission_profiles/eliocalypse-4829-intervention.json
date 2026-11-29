@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "eliocalypse-4829-entry",
+  "evidence": [
+    "The installed definition requires real level 200 and earned 4771. Actual chapter completion and authenticated public selection re-evaluate those exact gates.",
+    "Original paid descriptor1432/wire1/effect3243 selects a real key and native encounter proof. Only the original added Aguabrial in a committed eligible Zinit final can supply the mission receipt."
+  ],
+  "bindings": [
+    {
+      "id": "4829-actual-paid-zinit-final",
+      "quest_id": 4829,
+      "objective_id": 9985,
+      "event": {
+        "kind": "aguabrial_intervention_final",
+        "reference": 9985
+      },
+      "maps": [
+        1130,
+        1131,
+        1132,
+        1133
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "eliocalypse-4829-after-4771",
+      "quest_id": 4829,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4771
+      },
+      "requires_completed": [
+        4771
+      ]
+    },
+    {
+      "id": "eliocalypse-4829-on-reselection",
+      "quest_id": 4829,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        4771
+      ],
+      "minimum_level": 200,
+      "instances": [
+        0
+      ],
+      "admission_evidence": "Native real level and chapter completion are rechecked on public character selection."
+    }
+  ]
+}

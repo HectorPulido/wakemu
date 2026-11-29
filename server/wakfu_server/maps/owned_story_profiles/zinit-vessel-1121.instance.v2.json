@@ -1,0 +1,26 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "zinit-vessel-1121",
+  "version": 2,
+  "map_id": 1121,
+  "entry": {
+    "map_id": 1120,
+    "object_id": 28055,
+    "destination_id": 2652
+  },
+  "native_entry_criterion": "IsAchievementComplete(2000) and IsAchievementActive(3244)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 28015,
+      "destination_id": 2634
+    }
+  ],
+  "controller_file": "zinit-vessel-1121.v2.json",
+  "encounters_file": "zinit-vessel-1121.encounters.v2.json",
+  "exploration_file": "zinit-vessel-1121.exploration.json",
+  "provenance": "Reviewed local vessel story using the installed artifact entrance, Screen Room trigger, Ullu actor and guarded conversation, Cryo Room portals, capsule and door. The two solo encounter formations are authored for Wakemu using ordinary existing species, levels, abilities and native terrain. No original cinematic or undocumented server-side formation is reproduced."
+}

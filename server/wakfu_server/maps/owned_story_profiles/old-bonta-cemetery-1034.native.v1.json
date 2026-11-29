@@ -1,0 +1,188 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1034,
+  "objects": [
+    {
+      "chunk": "1_-2",
+      "id": 26238,
+      "payload_hex": "02000000000b010000000d000001040a0000001affffffedffec000101010100200000000339383800000000000101",
+      "x": 26.0,
+      "y": -19.0,
+      "map_id": 1034,
+      "z": -20.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "1_-3",
+      "id": 26319,
+      "payload_hex": "02000000000b010000000d000001040a0000001bffffffd9fffc0001010103ffff00500000001affffffdbfff60000001bffffffdbfff60000001cffffffdbfff60000001dffffffdbfff50000001dffffffdafffa0000001dffffffd9fffe00000019ffffffdbfff500000019ffffffdafff900000019ffffffd9fffe0000001cffffffd9fffc0000001bffffffdafffa0000001cffffffdafffa0000001bffffffd9fffc0000001affffffdafffa0000001affffffd9fffc00000014ffffffd5fffc0000001effffffd7fffc0000001affffffd4fffc0000001affffffd8fffc0000001affffffd6fffc00000013ffffffd4fffc0000001effffffd5fffc0000001bffffffd5fffc00000013ffffffd6fffc00000014ffffffd8fffc00000014ffffffd7fffc0000001dffffffd6fffc00000013ffffffd8fffc0000001bffffffd7fffc0000001dffffffd8fffc00000014ffffffd6fffc0000001cffffffd5fffc00000017ffffffd5fffc0000001cffffffd7fffc00000016ffffffd5fffc0000001cffffffd8fffc0000001dffffffd5fffc00000017ffffffd7fffc0000001cffffffd4fffc00000014ffffffd4fffc00000016ffffffd7fffc0000001cffffffd6fffc00000018ffffffd8fffc00000015ffffffd6fffc0000001affffffd7fffc0000001effffffd8fffc0000001effffffd4fffc00000018ffffffd7fffc0000001fffffffd6fffc0000001fffffffd7fffc0000001fffffffd8fffc00000018ffffffd6fffc0000001affffffd5fffc0000001effffffd6fffc00000015ffffffd7fffc00000015ffffffd8fffc00000016ffffffd900010000001bffffffd6fffc00000018ffffffd4fffc0000001fffffffd4fffc00000015ffffffd4fffc00000013ffffffd5fffc00000018ffffffd5fffc0000001dffffffd7fffc0000001fffffffd5fffc00000015ffffffd5fffc0000001bffffffd4fffc0000001bffffffd8fffc00000013ffffffd7fffc00000016ffffffd4fffc00000019ffffffd6fffc00000019ffffffd7fffc00000017ffffffd4fffc00000016ffffffd6fffc00000019ffffffd8fffc00000019ffffffd5fffc00000016ffffffd8fffc00000017ffffffd8fffc00000017ffffffd6fffc00000019ffffffd4fffc000000000000000000",
+      "x": 27.0,
+      "y": -39.0,
+      "map_id": 1034,
+      "z": -4.0,
+      "auto": false,
+      "type": "ZoneTrigger"
+    },
+    {
+      "chunk": "0_-2",
+      "id": 26315,
+      "payload_hex": "02000000000b010000000d000001040a00000003ffffffe4fff80001010003000000000000000000063b0101",
+      "x": 3.0,
+      "y": -28.0,
+      "map_id": 1034,
+      "z": -8.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "0_-2",
+      "id": 26316,
+      "payload_hex": "02000000000b010000000d000001040a00000003ffffffe0fff80001010003000000000000000000063b0101",
+      "x": 3.0,
+      "y": -32.0,
+      "map_id": 1034,
+      "z": -8.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "0_-2",
+      "id": 26317,
+      "payload_hex": "02000000000b010000000d000001040a00000003ffffffe1fff8000101000300000000000000000000000101",
+      "x": 3.0,
+      "y": -31.0,
+      "map_id": 1034,
+      "z": -8.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "0_-2",
+      "id": 26320,
+      "payload_hex": "02000000000b010000000d000001040a00000003ffffffe5fff80001010003000000000000000000063b0101",
+      "x": 3.0,
+      "y": -27.0,
+      "map_id": 1034,
+      "z": -8.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "0_0",
+      "id": 26229,
+      "payload_hex": "02000000000b010000000d000001040a0000000100000001fffc0001010101000000010000000100000001fffc0004323134310000003baf0001",
+      "x": 1.0,
+      "y": 1.0,
+      "map_id": 1034,
+      "z": -4.0,
+      "auto": false,
+      "type": "Teleporter"
+    },
+    {
+      "chunk": "1_-3",
+      "id": 26312,
+      "payload_hex": "02000000000b010000000d000001040a00000012ffffffd7fffc00010101010100000000043231353500000000000000",
+      "x": 18.0,
+      "y": -41.0,
+      "map_id": 1034,
+      "z": -4.0,
+      "auto": false,
+      "type": "Teleporter"
+    },
+    {
+      "chunk": "1_-3",
+      "id": 26233,
+      "payload_hex": "02000000000b010000000d000001040a0000001bffffffd1fffc00010101010008000000043231343500000000000000",
+      "x": 27.0,
+      "y": -47.0,
+      "map_id": 1034,
+      "z": -4.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "scenario_events": [],
+  "loot_tables": {},
+  "native_scripts": {},
+  "programs": {
+    "26238": {
+      "native_class": "aLl",
+      "descriptor_id": 988,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1227,
+          "clx": 305,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 2000,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1258,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2488,
+                  "effect_type": 1,
+                  "criterion": "(IsAchievementRunning(2763) && IsAchievementObjectiveComplete(5569) && !IsAchievementObjectiveComplete(5570) ) or IsAchievementComplete(2763)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "teleporters": {
+    "26233": {
+      "map_id": 1034,
+      "id": 26233,
+      "x": 27.0,
+      "y": -47.0,
+      "z": -4.0,
+      "native_parameters": "2145",
+      "definition_id": 2145,
+      "destinations": [
+        {
+          "destination_id": 2374,
+          "map_id": 1035,
+          "x": 0,
+          "y": 1,
+          "z": 0,
+          "direction": 7,
+          "criterion": "IsAchievementRunning(2768) or IsAchievementComplete(2768)",
+          "display_reference": 324,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": false,
+          "cyY": false,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 8,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": [
+        {
+          "x": 27,
+          "y": -46,
+          "z": -4
+        }
+      ]
+    }
+  }
+}

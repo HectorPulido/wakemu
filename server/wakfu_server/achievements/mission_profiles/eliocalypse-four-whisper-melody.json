@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "eliocalypse-four-whisper-melody",
+  "evidence": [
+    "4826 retains native level 201 and earned 4771 admission. The installed Pandora action separately keeps the completed 4825 requirement.",
+    "The final real Grampar side quest and the collected original seven-note achievement each settle only their respective 4826 prerequisite."
+  ],
+  "bindings": [],
+  "links": [
+    {
+      "parent_quest_id": 4826,
+      "objective_id": 9970,
+      "child_quest_id": 4834
+    },
+    {
+      "parent_quest_id": 4826,
+      "objective_id": 9971,
+      "child_quest_id": 694
+    }
+  ],
+  "activations": [
+    {
+      "id": "whisper-melody-after-osamosa",
+      "quest_id": 4826,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4771
+      }
+    },
+    {
+      "id": "whisper-melody-reselect",
+      "quest_id": 4826,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        4771
+      ],
+      "minimum_level": 201,
+      "admission_evidence": "Reconcile the existing earned Osamosa ending at the original real level."
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "eliocalypse-4825-awakening",
+  "evidence": [
+    "The untimed original quest checks completed 4771 and real level 200. Its advertised chapter level is 201.",
+    "Use only native house entrance 1276/32712/4358 at the 9962 marker. The exact committed visit to its own 1292 interior completes the rest step. This locally connects the installed house visit without reconstructing a rest cinematic.",
+    "A fresh owned public victory in native region 90001 qualifies only exact originally spawned Prefoxterous 5187."
+  ],
+  "bindings": [
+    {
+      "id": "eliocalypse-4825-voyager-house-visit",
+      "quest_id": 4825,
+      "objective_id": 9962,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 4358
+      },
+      "maps": [
+        1292
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "eliocalypse-4825-prefoxterous-win",
+      "quest_id": 4825,
+      "objective_id": 9963,
+      "event": {
+        "kind": "scoped_monster_defeat",
+        "reference": 9963
+      },
+      "maps": [
+        1276
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "eliocalypse-4825-after-4771",
+      "quest_id": 4825,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4771
+      },
+      "requires_completed": [
+        4771
+      ]
+    },
+    {
+      "id": "eliocalypse-4825-on-public-reselection",
+      "quest_id": 4825,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        4771
+      ],
+      "minimum_level": 200,
+      "instances": [
+        0
+      ],
+      "admission_evidence": "Recheck the original real-level and earned 4771 guard on authenticated public selection."
+    }
+  ]
+}

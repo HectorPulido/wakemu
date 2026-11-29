@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "id": "pingwin-ice-floe",
+  "evidence": [
+    "Native objective10071 requires ten native Pingwins in public Ice Floe region90801.",
+    "Distinct guarded native five-second steles are 32867 and 32868.",
+    "Native D167 template170 on map1300 is reached from 1297 object32775 destination4427. Only the normal durable final dungeon result grants 10082."
+  ],
+  "bindings": [
+    {
+      "id": "pingwin-10071",
+      "quest_id": 4838,
+      "objective_id": 10071,
+      "event": {
+        "kind": "scoped_monster_defeat",
+        "reference": 4838
+      },
+      "count": "quantity",
+      "maps": [
+        1297
+      ],
+      "instances": [
+        0
+      ],
+      "variable_id": 728
+    },
+    {
+      "id": "pingwin-10073",
+      "quest_id": 4838,
+      "objective_id": 10073,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32867
+      },
+      "count": "operation",
+      "maps": [
+        1297
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "pingwin-10074",
+      "quest_id": 4838,
+      "objective_id": 10074,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32868
+      },
+      "count": "operation",
+      "maps": [
+        1297
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "pingwin-10082",
+      "quest_id": 4840,
+      "objective_id": 10082,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 167
+      },
+      "count": "operation",
+      "maps": [
+        1300
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "pingwin-after-4838",
+      "quest_id": 4839,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4838
+      },
+      "requires_completed": [
+        4838
+      ]
+    },
+    {
+      "id": "pingwin-ready-4839",
+      "quest_id": 4839,
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        4838
+      ],
+      "minimum_level": 201,
+      "admission_evidence": "Part 4839 follows same-owner completed 4838 and the original real level 201 gate."
+    },
+    {
+      "id": "pingwin-after-4839",
+      "quest_id": 4840,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4839
+      },
+      "requires_completed": [
+        4839
+      ]
+    },
+    {
+      "id": "pingwin-ready-4840",
+      "quest_id": 4840,
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        4839
+      ],
+      "minimum_level": 201,
+      "admission_evidence": "Part 4840 follows same-owner completed 4839 and the original real level 201 gate."
+    }
+  ]
+}

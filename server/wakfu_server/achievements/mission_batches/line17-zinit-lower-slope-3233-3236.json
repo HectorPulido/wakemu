@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-zinit-lower-slope-3233-3236",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-lower-slope-3233-3236.json",
+      "sha256": "8978e1ad4f120c868684743fbcfd41a3a65a0f822842a25b3fa6dec6ff360cdd"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/zinit-lower-slope-breeds-and-stone.json",
+      "sha256": "01679a79044cdce8e8e7ff5349eb6b62d19e6f3694eb3d3f2d63f5fa1662a1d0"
+    }
+  ]
+}

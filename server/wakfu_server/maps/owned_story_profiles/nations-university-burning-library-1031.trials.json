@@ -1,0 +1,79 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "nations-university-burning-library-1031-investigation",
+  "map_id": 1031,
+  "maximum_members": 1,
+  "story_quest_id": 2756,
+  "provenance": "An original Wakemu investigation and defense on the installed burning-library floor. The entrance is the native locked library door. Inspecting three sections exposes the theft and unlocks the private Cult defense. The two species use their installed levels, stats and spells; placement and challenge progression are local.",
+  "native_sources": {
+    "path": "nations-university-burning-library-1031.native.v1.json",
+    "sha256": "bbbada72387735f61847d5ab5d042226611d07b158f27b95dbf15eb0d449f9b4"
+  },
+  "sources": [],
+  "entry_effects": [
+    {
+      "kind": "information",
+      "text": "Look for the missing Codex. Inspect the entrance aisle (-7, 0), west desk (-11, 4) and rear aisle (-16, 0) in that order. Stop on each cell."
+    }
+  ],
+  "allowed_item_transfers": [],
+  "trials": [
+    {
+      "id": "track-codex",
+      "kind": "ordered_checkpoints",
+      "requires": [],
+      "requires_story_steps": [
+        "library-entered"
+      ],
+      "sources": [],
+      "checkpoints": [
+        [
+          -7,
+          0,
+          0
+        ],
+        [
+          -11,
+          4,
+          0
+        ],
+        [
+          -16,
+          0,
+          0
+        ]
+      ],
+      "checkpoint_effects": [
+        {
+          "kind": "information",
+          "text": [
+            "Progress: ",
+            {
+              "fact": "index"
+            },
+            "/3."
+          ]
+        }
+      ],
+      "effects": {
+        "begin": [],
+        "success": [
+          {
+            "kind": "story_event",
+            "reference": 1
+          },
+          {
+            "kind": "information",
+            "text": "The Codex has been taken. Defeat the two raiders in the rear aisle, then report back to Jenry in the hall."
+          }
+        ],
+        "failure": [
+          {
+            "kind": "information",
+            "text": "Start again at the entrance aisle (-7, 0)."
+          }
+        ]
+      }
+    }
+  ]
+}

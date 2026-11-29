@@ -1,0 +1,133 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "nations-university-amphitheater-1032",
+  "map_id": 1032,
+  "maximum_members": 1,
+  "story_quest_id": 2755,
+  "provenance": "An original Wakemu archive-ordering exercise at an installed University desk. Opening the real desk starts the practice; the three correct, individually selected reading stations earn the Compendium. The return uses the existing hall door and changes no neighboring university routes.",
+  "native_sources": {
+    "path": "nations-university-amphitheater-1032.native.v1.json",
+    "sha256": "516b83185343895cf4400e389adb40ba520416c9de02c5790fe561207fadbece"
+  },
+  "sources": [
+    {
+      "id": 25681,
+      "position": [
+        13,
+        11,
+        -11
+      ],
+      "descriptor_id": 977,
+      "action": 0,
+      "duration_ms": 1000,
+      "payload_sha256": "4a0c15ad3a615b3cd65ea6b82b381701a4d050e961bb6c30de7205efa46ee360",
+      "approaches": [
+        [
+          12,
+          11,
+          -15
+        ],
+        [
+          13,
+          12,
+          -14
+        ],
+        [
+          14,
+          11,
+          -14
+        ]
+      ]
+    }
+  ],
+  "entry_effects": [
+    {
+      "kind": "quest_objective",
+      "quest_id": 2755,
+      "objective_id": 5556
+    },
+    {
+      "kind": "information",
+      "text": "Consult the professor’s desk near (13, 11) to start the practice."
+    }
+  ],
+  "allowed_item_transfers": [],
+  "trials": [
+    {
+      "id": "open-desk",
+      "kind": "ordered_objects",
+      "requires": [],
+      "sources": [
+        25681
+      ],
+      "effects": {
+        "begin": [],
+        "failure": [],
+        "success": [
+          {
+            "kind": "information",
+            "text": "The reading stations are Catalog (12, 15), Reference (12, 8), and Shelf (11, 14). Start at Reference. Catalog must follow Shelf. Click the floor to stop at each station in the proper order."
+          }
+        ]
+      }
+    },
+    {
+      "id": "solve-archive-order",
+      "kind": "ordered_checkpoints",
+      "requires": [
+        "open-desk"
+      ],
+      "requires_story_steps": [],
+      "sources": [],
+      "checkpoints": [
+        [
+          12,
+          8,
+          -15
+        ],
+        [
+          11,
+          14,
+          -16
+        ],
+        [
+          12,
+          15,
+          -16
+        ]
+      ],
+      "checkpoint_effects": [
+        {
+          "kind": "information",
+          "text": [
+            "Progress: ",
+            {
+              "fact": "index"
+            },
+            "/3."
+          ]
+        }
+      ],
+      "effects": {
+        "begin": [],
+        "success": [
+          {
+            "kind": "quest_objective",
+            "quest_id": 2755,
+            "objective_id": 5557
+          },
+          {
+            "kind": "information",
+            "text": "You have the Compendium. Return through the entrance and speak to Jenry."
+          }
+        ],
+        "failure": [
+          {
+            "kind": "information",
+            "text": "That order is incorrect. Restart at Reference (12, 8); Catalog must follow Shelf."
+          }
+        ]
+      }
+    }
+  ]
+}

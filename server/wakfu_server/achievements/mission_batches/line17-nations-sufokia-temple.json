@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-nations-sufokia-temple",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/nations-sufokia-temple-arrival.json",
+      "sha256": "e068770b8c0eb582b5650b11d0fc7bd74e42c701a6265681575a9d65399351f2"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-sufokia-temple-1095.configuration.json",
+      "sha256": "660dfac8bb0ef56989436326b33119e1df50812a3beaf1c91d21f17c200a5e08"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/nations-sufokia-hangar-3010-activation.json",
+      "sha256": "8f445b42af72ed1c5e2168b5f2bad34a58863c51b0b94c419728e636fd59c2b2"
+    }
+  ]
+}

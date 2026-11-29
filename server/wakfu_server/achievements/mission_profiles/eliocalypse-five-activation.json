@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "id": "eliocalypse-five-activation",
+  "evidence": [
+    "Native category 846 admits quests 4994 and 4995 independently at real level 215 after 4830.",
+    "Native quests 4996 and 4997 independently require real level 216 and completed 4994 or 4995 respectively."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "eliocalypse-five-4994-after-4830",
+      "quest_id": 4994,
+      "requires_completed": [4830],
+      "event": {"kind": "quest_completed", "reference": 4830}
+    },
+    {
+      "id": "eliocalypse-five-4994-on-selection",
+      "quest_id": 4994,
+      "requires_completed": [4830],
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 215,
+      "instances": [0],
+      "admission_evidence": "Public selection rechecks real level 215 and completed 4830."
+    },
+    {
+      "id": "eliocalypse-five-4995-after-4830",
+      "quest_id": 4995,
+      "requires_completed": [4830],
+      "event": {"kind": "quest_completed", "reference": 4830}
+    },
+    {
+      "id": "eliocalypse-five-4995-on-selection",
+      "quest_id": 4995,
+      "requires_completed": [4830],
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 215,
+      "instances": [0],
+      "admission_evidence": "Public selection rechecks real level 215 and completed 4830."
+    },
+    {
+      "id": "eliocalypse-five-4996-after-4994",
+      "quest_id": 4996,
+      "requires_completed": [4994],
+      "event": {"kind": "quest_completed", "reference": 4994}
+    },
+    {
+      "id": "eliocalypse-five-4996-on-selection",
+      "quest_id": 4996,
+      "requires_completed": [4994],
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 216,
+      "instances": [0],
+      "admission_evidence": "Public selection rechecks real level 216 and completed 4994."
+    },
+    {
+      "id": "eliocalypse-five-4997-after-4995",
+      "quest_id": 4997,
+      "requires_completed": [4995],
+      "event": {"kind": "quest_completed", "reference": 4995}
+    },
+    {
+      "id": "eliocalypse-five-4997-on-selection",
+      "quest_id": 4997,
+      "requires_completed": [4995],
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 216,
+      "instances": [0],
+      "admission_evidence": "Public selection rechecks real level 216 and completed 4995."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "map_id": 1120,
+      "x": -8,
+      "y": 26,
+      "z": -1,
+      "status": "reviewed",
+      "object_id": 27674,
+      "action_id": 0,
+      "parameter": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -7,
+        26,
+        0
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 3231,
+      "objective_id": 6760,
+      "native_effect_reference": 2823,
+      "native_criterion": "IsAchievementRunning(3231) and not IsAchievementObjectiveComplete(6761)",
+      "evidence": "Installed Lower Slope stone inspection action 0 and effect 2823. Accept the exact adjacent stance and keep the following Ullu audience separate."
+    }
+  ]
+}

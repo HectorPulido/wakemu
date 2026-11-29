@@ -1,0 +1,63 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "saharach-tavern-799-greeting",
+  "map_id": 799,
+  "maximum_members": 1,
+  "story_quest_id": 1746,
+  "native_sources": {
+    "path": "saharach-tavern-799.native.v1.json",
+    "sha256": "d0ec82de187d587150e4498612ce34723b72cbbe6e8e27fd0b1ffd9395edf759"
+  },
+  "provenance": "An original Wakemu first conversation and private defense use the installed tavern, survivor prototype and legal terrain. The native tavern portal and exterior return retain the installed source geometry.",
+  "entry_effects": [
+    {
+      "kind": "information",
+      "text": "Walk into the common room at (0, -2), then stop by Little-Feet at (-1, -4)."
+    }
+  ],
+  "allowed_item_transfers": [],
+  "sources": [],
+  "trials": [
+    {
+      "id": "little-feet-first-greeting",
+      "kind": "ordered_checkpoints",
+      "requires": [],
+      "requires_story_steps": [
+        "tavern-entered"
+      ],
+      "sources": [],
+      "checkpoints": [
+        [
+          0,
+          -2,
+          0
+        ],
+        [
+          -1,
+          -4,
+          1
+        ]
+      ],
+      "checkpoint_effects": [],
+      "effects": {
+        "begin": [],
+        "failure": [
+          {
+            "kind": "information",
+            "text": "Approach through the common room at (0, -2) first."
+          }
+        ],
+        "success": [
+          {
+            "kind": "story_event",
+            "reference": 1
+          },
+          {
+            "kind": "information",
+            "text": "Little-Feet: I heard scratching at the shutters. Stay near the table until we know what is outside."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,474 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "aHe": "",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 4915,
+      "cjG": 848,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 216",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -46,
+              "ckh": 77,
+              "cki": -60,
+              "ckj": 1135,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 10217,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(10217)",
+          "ckd": [
+            {
+              "ckg": -33,
+              "ckh": -12,
+              "cki": 0,
+              "ckj": 1309,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 10218,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(10218)",
+          "ckd": [
+            {
+              "ckg": -68,
+              "ckh": -1,
+              "cki": 0,
+              "ckj": 1309,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 10219,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(10219)",
+          "ckd": [
+            {
+              "ckg": 67,
+              "ckh": 4,
+              "cki": 0,
+              "ckj": 1309,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 10220,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            29023,
+            8
+          ],
+          "d": 9293,
+          "native_class": "aJP"
+        },
+        {
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            160060606
+          ],
+          "d": 9294,
+          "native_class": "aJP"
+        },
+        {
+          "aeV": 2,
+          "ckk": false,
+          "ckl": [
+            672
+          ],
+          "d": 9355,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 216,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 2,
+      "cka": "",
+      "d": 4963,
+      "getDuration": 0,
+      "isVisible": true,
+      "native_class": "aJM"
+    }
+  ],
+  "provenance": "Native Void Spiral wire-0 protection actions and two original local one-enemy defenses.",
+  "bindings": [
+    {
+      "id": "void-spiral-4963-arlemia",
+      "quest_id": 4963,
+      "objective_id": 10219,
+      "native_definition_sha256": "e466210daf25a28053992a3f9f58eddc0feda29585fb3f761571c41bcc893181",
+      "mode": "encounter",
+      "source": {
+        "x": -67.0,
+        "y": 2.0,
+        "z": 2.0,
+        "id": 33180,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-4_0",
+        "map_id": 1309,
+        "payload_hex": "02000000000b010000000d000001051dffffffbd00000002000200010101010009000000043134363600000000000101",
+        "descriptor_id": 1466
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1466,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1806,
+            "clx": 319,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1857,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3320,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(4963)\r\nand IsAchievementObjectiveComplete(10218)\r\nand not IsAchievementObjectiveComplete(10219)\r\nand not IsHero()",
+                    "parameters": [
+                      "2481"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "native_class": "aLo",
+            "id": 1810,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 1,
+                "native_id": 1861,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3325,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4962)\r\nand IsAchievementObjectiveComplete(10213)\r\nand not IsAchievementObjectiveComplete(10215)",
+                    "parameters": [
+                      "false"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3326,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4962)\r\nand IsAchievementObjectiveComplete(10213)\r\nand not IsAchievementObjectiveComplete(10215)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1806,
+        "clx": 319,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 0,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1857,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3320,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(4963)\r\nand IsAchievementObjectiveComplete(10218)\r\nand not IsAchievementObjectiveComplete(10219)\r\nand not IsHero()",
+                "parameters": [
+                  "2481"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1857,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3320,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(4963)\r\nand IsAchievementObjectiveComplete(10218)\r\nand not IsAchievementObjectiveComplete(10219)\r\nand not IsHero()",
+            "parameters": [
+              "2481"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -66,
+          2,
+          0
+        ],
+        [
+          -67,
+          3,
+          0
+        ]
+      ],
+      "native_occupation_ms": 0,
+      "scenario": null,
+      "roster": [
+        {
+          "reference": 5282,
+          "count": 1
+        }
+      ],
+      "evidence": "Original public pillar 33180 and wire-0 type-10 effect. Native scenario 2481 supplies one original enemy argument, no original species record. Original local association of one unchanged Voidivion 5282. The encounter does not replay the installed cinematic.",
+      "pillar_authority": {
+        "scenario": 2481,
+        "opening_event": 21553,
+        "begin_event": 21554,
+        "end_event": 21557,
+        "script_sha256": "479f203c7040e17682781fbd65fe9ac2eca66fea90b50fa5a19ec138e7ba7e5b"
+      }
+    },
+    {
+      "id": "void-spiral-4963-milo",
+      "quest_id": 4963,
+      "objective_id": 10220,
+      "native_definition_sha256": "e466210daf25a28053992a3f9f58eddc0feda29585fb3f761571c41bcc893181",
+      "mode": "encounter",
+      "source": {
+        "x": 68.0,
+        "y": 3.0,
+        "z": 2.0,
+        "id": 33181,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "3_0",
+        "map_id": 1309,
+        "payload_hex": "02000000000b010000000d000001051d0000004400000003000200010101010009000000043134363700000000000101",
+        "descriptor_id": 1467
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1467,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1807,
+            "clx": 319,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1858,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3321,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(4963)\r\nand IsAchievementObjectiveComplete(10219)\r\nand not IsAchievementObjectiveComplete(10220)\r\nand not IsHero()",
+                    "parameters": [
+                      "2483"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "native_class": "aLo",
+            "id": 1809,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 1,
+                "native_id": 1860,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3323,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4962)\r\nand IsAchievementObjectiveComplete(10213)\r\nand not IsAchievementObjectiveComplete(10216)",
+                    "parameters": [
+                      "false"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3324,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4962)\r\nand IsAchievementObjectiveComplete(10213)\r\nand not IsAchievementObjectiveComplete(10216)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1807,
+        "clx": 319,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 0,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1858,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3321,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(4963)\r\nand IsAchievementObjectiveComplete(10219)\r\nand not IsAchievementObjectiveComplete(10220)\r\nand not IsHero()",
+                "parameters": [
+                  "2483"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1858,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3321,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(4963)\r\nand IsAchievementObjectiveComplete(10219)\r\nand not IsAchievementObjectiveComplete(10220)\r\nand not IsHero()",
+            "parameters": [
+              "2483"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          68,
+          4,
+          0
+        ],
+        [
+          69,
+          3,
+          0
+        ]
+      ],
+      "native_occupation_ms": 0,
+      "scenario": null,
+      "roster": [
+        {
+          "reference": 5280,
+          "count": 1
+        }
+      ],
+      "evidence": "Original public pillar 33181 and wire-0 type-10 effect. Native scenario 2483 supplies one original enemy argument, no original species record. Original local association of one unchanged Voidivion 5280. The encounter does not replay the installed cinematic.",
+      "pillar_authority": {
+        "scenario": 2483,
+        "opening_event": 21566,
+        "begin_event": 21567,
+        "end_event": 21568,
+        "script_sha256": "21b9b779ba9339d08a7387875c958b8b8f30a04ffe874d3d2af4a4ecd7d716a4"
+      }
+    }
+  ]
+}

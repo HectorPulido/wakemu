@@ -1,0 +1,220 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "nations-sufokia-hangar-1096",
+  "map_id": 1096,
+  "maximum_members": 1,
+  "enforce_native_entry_criterion": true,
+  "provenance": "Original Wakemu hangar route on the installed floor with native 27301/2573 arrival, NPC branches, native payment, an original Riktus dock encounter using unchanged existing level-45 species, and the installed Nemotilus boarding action. The authored encounter is not a reconstruction of the original encounter formation, cinematic or ship layout.",
+  "admission": {
+    "quest_id": 3010,
+    "objective_id": 6314,
+    "continuation_quest_id": 3011
+  },
+  "native_sources": {
+    "path": "nations-sufokia-hangar-1096.native.v1.json",
+    "sha256": "30effd2090c2799f19d42d491f97f27f5d2e90a21d19f52918b023011ad4097b"
+  },
+  "interaction_approach_policy": "pinned_native_qv",
+  "initial_elements": [],
+  "steps": [
+    {
+      "id": "hangar-arrived",
+      "kind": "world_ready",
+      "reference": 1096,
+      "requires": [],
+      "effects": [],
+      "evidence": "Normal owned arrival and authenticated session loading."
+    },
+    {
+      "id": "milo-consulted",
+      "kind": "npc_spoken",
+      "reference": 9365,
+      "requires": [
+        "hangar-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3010,
+          "objective_id": 6315
+        }
+      ],
+      "evidence": "Accepted native Milo dialogue after the actual hangar landing."
+    },
+    {
+      "id": "fleebagh-paid",
+      "kind": "npc_spoken",
+      "reference": 9366,
+      "requires": [
+        "hangar-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3010,
+          "objective_id": 6317
+        }
+      ],
+      "evidence": "Exact 500-kama choice while its native 3010 stage remains unfinished."
+    },
+    {
+      "id": "fleebagh-boarded",
+      "kind": "npc_spoken",
+      "reference": 9393,
+      "requires": [
+        "hangar-arrived"
+      ],
+      "effects": [],
+      "evidence": "Natively marked Riktus task at the captain after payment; the actual paid objective gates repeat entry and no second debit."
+    },
+    {
+      "id": "dock-riktus-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "fleebagh-boarded"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3010,
+          "objective_id": 6318
+        },
+        {
+          "kind": "quest_objective",
+          "quest_id": 3010,
+          "objective_id": 6316
+        }
+      ],
+      "evidence": "Ordinary victory over every original member of the locally authored dock group."
+    },
+    {
+      "id": "bwork-paid",
+      "kind": "npc_spoken",
+      "reference": 9367,
+      "requires": [
+        "hangar-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3010,
+          "objective_id": 6320
+        }
+      ],
+      "evidence": "Exact 700-kama choice while its native stage remains unfinished."
+    },
+    {
+      "id": "ladder-exam-started",
+      "kind": "npc_spoken",
+      "reference": 9420,
+      "requires": [
+        "hangar-arrived"
+      ],
+      "effects": [],
+      "evidence": "A valid post-payment Bwork repeat confirmation starts the locally authored dry inspection."
+    },
+    {
+      "id": "ladder-exam-passed",
+      "kind": "trial_success",
+      "reference": 1,
+      "requires": [
+        "ladder-exam-started"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3010,
+          "objective_id": 6321
+        }
+      ],
+      "evidence": "Five individually accepted waypoints near the actual ladder, in order."
+    },
+    {
+      "id": "bwork-debrief",
+      "kind": "npc_spoken",
+      "reference": 9368,
+      "requires": [
+        "hangar-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3010,
+          "objective_id": 6322
+        },
+        {
+          "kind": "quest_objective",
+          "quest_id": 3010,
+          "objective_id": 6319
+        }
+      ],
+      "evidence": "Captain acknowledgment after actual separately settled exam 6321."
+    },
+    {
+      "id": "nautilor-consulted",
+      "kind": "npc_spoken",
+      "reference": 9381,
+      "requires": [
+        "hangar-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3010,
+          "objective_id": 6354
+        }
+      ],
+      "evidence": "Accepted native request to retrieve the milk after the Bwork debrief."
+    },
+    {
+      "id": "nautilor-fare-paid",
+      "kind": "npc_spoken",
+      "reference": 9386,
+      "requires": [
+        "hangar-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3010,
+          "objective_id": 6324
+        }
+      ],
+      "evidence": "Quest fare dialogue after authentic Royal Pasturizer reward and actual required payment."
+    },
+    {
+      "id": "nemotilus-boarded",
+      "kind": "interactive",
+      "reference": 27261,
+      "requires": [
+        "hangar-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3010,
+          "objective_id": 6325
+        },
+        {
+          "kind": "quest_objective",
+          "quest_id": 3010,
+          "objective_id": 6323
+        }
+      ],
+      "evidence": "Physical native boarding action 27261/2653 in the same transaction as ordinary owned Nemotilus arrival."
+    }
+  ],
+  "generic_transfers": [
+    {
+      "schema": "owned-generic-transfer-v1",
+      "source_id": 27261,
+      "effect_reference": 2653,
+      "target_route_key": "quest-generic-1098-27261-2653",
+      "requires": [
+        "hangar-arrived"
+      ],
+      "evidence": "The installed action transfers the owner to map 1098 and settles the native final objectives once."
+    }
+  ]
+}

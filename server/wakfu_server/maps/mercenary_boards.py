@@ -164,7 +164,7 @@ def _eligible(store, current, state, definition):
 
 
 def open_board(store, account_id, generation, character, body):
-    """Return None for other objects; recognized boards require exact cpF0."""
+    """Return None for other objects and require the reviewed native lane."""
     if type(body) is not bytes or len(body) != 12:
         raise ValueError("Invalid native board interactive request")
     identity, action, parameter = struct.unpack(">qHH", body)
@@ -184,7 +184,7 @@ def open_board(store, account_id, generation, character, body):
         _leased_owner(store, db, account_id, generation, character)
         _guard(db, character["id"])
         current = store.character(account_id, character["id"], db)
-        if action != 0 or parameter != 0:
+        if action != board["native_action"]["wire_action"] or parameter != 0:
             raise ValueError("Not a native mercenary board ACTIVATE action")
         _position(current, board)
         state = storage.load_locked(db, current["id"])

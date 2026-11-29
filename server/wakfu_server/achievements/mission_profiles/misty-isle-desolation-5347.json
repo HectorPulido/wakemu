@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "id": "misty-isle-desolation-5347",
+  "evidence": [
+    "Explicit owner-confirmed local expedition actions at measured native station tiles. Native quest admission and objective dependencies remain in the existing planner.",
+    "Installed quest predicate requires 30 Fragmonnite. The deposit consumes the actual complete amount. Native train, excavation and pit travel have separate exact carriers.",
+    "Authentic 35131/4727 and 35073/4704 travel owns arrival and exit objectives. The latter is not produced by a visit, local command or menu selection."
+  ],
+  "bindings": [
+    {
+      "id": "desolation-station-11281",
+      "quest_id": 5347,
+      "objective_id": 11281,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11281
+      },
+      "maps": [
+        1401
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "desolation-station-11314",
+      "quest_id": 5347,
+      "objective_id": 11314,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11314
+      },
+      "maps": [
+        1401
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "desolation-station-11283",
+      "quest_id": 5347,
+      "objective_id": 11283,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11283
+      },
+      "maps": [
+        1401
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "desolation-station-11284",
+      "quest_id": 5347,
+      "objective_id": 11284,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11284
+      },
+      "maps": [
+        1401
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "desolation-station-11287",
+      "quest_id": 5347,
+      "objective_id": 11287,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11287
+      },
+      "maps": [
+        1401
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "desolation-station-11289",
+      "quest_id": 5348,
+      "objective_id": 11289,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11289
+      },
+      "maps": [
+        1427
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "desolation-station-11291",
+      "quest_id": 5348,
+      "objective_id": 11291,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11291
+      },
+      "maps": [
+        1401
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "desolation-station-11294",
+      "quest_id": 5348,
+      "objective_id": 11294,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11294
+      },
+      "maps": [
+        1401
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "desolation-pit-transport-4727",
+      "quest_id": 5347,
+      "objective_id": 11288,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 4727
+      },
+      "maps": [
+        1427
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "desolation-pit-transport-4704",
+      "quest_id": 5348,
+      "objective_id": 11290,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 4704
+      },
+      "maps": [
+        1401
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "desolation-initial-station",
+      "quest_id": 5347,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 5347
+      },
+      "maps": [
+        1401
+      ],
+      "instances": [
+        0
+      ],
+      "requires_completed": [
+        5332
+      ]
+    },
+    {
+      "id": "desolation-after-excavation",
+      "quest_id": 5348,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5347
+      },
+      "requires_completed": [
+        5347
+      ]
+    },
+    {
+      "id": "desolation-existing-owner",
+      "quest_id": 5348,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "instances": [
+        0
+      ],
+      "minimum_level": 230,
+      "requires_completed": [
+        5347
+      ],
+      "admission_evidence": "Reconcile the same installed 5347 completion on character selection."
+    }
+  ]
+}

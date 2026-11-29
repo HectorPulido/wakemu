@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "misty-isle-laboratory-5462-admission",
+  "evidence": [
+    "Transport 1407/35167/4438/4730 uses the original laboratory destination at (124,-104,0). Its exact native gate requires active 5334 and earned 11211. The existing same-owner fenced transport entry supplies the reviewed local 5462 admission and preserves the native minimum real level 230."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "misty-isle-5462-on-native-laboratory-entry",
+      "quest_id": 5462,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 4730
+      },
+      "maps": [
+        1407
+      ],
+      "instances": [
+        0
+      ],
+      "requires_objectives": [
+        11211
+      ]
+    }
+  ]
+}

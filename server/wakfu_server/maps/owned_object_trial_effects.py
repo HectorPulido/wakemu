@@ -10,6 +10,7 @@ class Packets(list):
     def __init__(self):
         super().__init__()
         self.presentation_due_ms = 0
+        self.refresh_story_rooms = False
 
 
 def executor(selected):
@@ -146,6 +147,41 @@ def executor(selected):
                     packets.extend(rows)
                 else:
                     raise ValueError("Invalid trial inventory transfer direction")
+            elif kind == "quest_item_entitlement":
+                from wakfu_server.achievements import service
+                from wakfu_server.items.quest_inventory import MAXIMUMS
+
+                quest = selected.get("story_quest_id")
+                reference, quantity = effect["reference"], effect["quantity"]
+                if (
+                    set(effect) != {"kind", "reference", "quantity"}
+                    or type(quest) is not int
+                    or type(reference) is not int
+                    or type(quantity) is not int
+                    or MAXIMUMS.get(reference) != quantity
+                    or not any(
+                        effect in trial["effects"]["success"]
+                        for trial in selected["trials"]
+                    )
+                ):
+                    raise ValueError(
+                        "Trial entitlement requires its exact personal quest item"
+                    )
+                state = storage.load_locked(db, character["id"])
+                if quest in state["running"] and quest not in state["completed"]:
+                    storage.enqueue_reward(
+                        db,
+                        character["id"],
+                        quest,
+                        f'owned-trial-item:{selected["id"]}:{reference}',
+                        "item",
+                        {
+                            "aeV": 5,
+                            "ckl": [reference, quantity],
+                            "trial_policy": selected["id"],
+                        },
+                    )
+                    packets.extend(service.drain_rewards(db, store, character))
             elif kind == "relocate":
                 # The reducer resolves failure_cell only from the server's
                 # authenticated accepted path; normal native-floor CAS applies.
@@ -196,6 +232,7 @@ def executor(selected):
                     apply_effects=owned_story_mechanics.executor(story),
                 )
                 packets.extend(outcome["packets"])
+                packets.refresh_story_rooms |= outcome["applied"]
             else:
                 raise ValueError("Unsupported declared object trial effect")
         return packets

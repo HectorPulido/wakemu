@@ -68,6 +68,11 @@ def retain(db, fight, members):
     selected = defeated_members(fight, members)
     if db.info.transaction_status != TransactionStatus.INTRANS:
         raise ValueError("Corpse retention requires settlement transaction")
+    from wakfu_server.combat_encounter_scene_helpers import RUEL_POLICY
+
+    helpers = getattr(fight, "native_scene_helper_manifest", None)
+    if helpers is not None and helpers["source"]["policy"] == RUEL_POLICY:
+        return 0  # The quest actor has no public-world corpse.
     duration = lifetime_seconds(db)
     db.execute("SELECT pg_advisory_xact_lock(%s,%s)", (40, fight.id))
     for member in selected:

@@ -1,0 +1,154 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "zinit-ogrest-well-1147",
+  "map_id": 1147,
+  "maximum_members": 1,
+  "admission": {
+    "quest_id": 3797,
+    "objective_id": null,
+    "continuation_quest_id": 3797
+  },
+  "enforce_native_entry_criterion": true,
+  "provenance": "The original Well object, timed action and installed scene references admit a local owner-only challenge on verified native floor. The preliminary three-Gobball roster and encounter bounds are original local authoring. The original Aguabrial reference 1723 uses its normal installed combat.",
+  "native_sources": {
+    "path": "zinit-ogrest-well-1147.native.v1.json",
+    "sha256": "f8078c4eae5e6fd2913bc684939fd02ae7a4999481c4e0cb364c9ebdc9f2b74d"
+  },
+  "initial_elements": [],
+  "steps": [
+    {
+      "id": "well-opened",
+      "kind": "world_ready",
+      "reference": 1147,
+      "requires": [],
+      "evidence": "Owner entry invokes the installed opening once.",
+      "effects": [
+        {
+          "kind": "scenario_event",
+          "scenario": 2307,
+          "event": 19115
+        }
+      ]
+    },
+    {
+      "id": "preliminary-admitted",
+      "kind": "scenario_complete",
+      "reference": 19117,
+      "requires": [
+        "well-opened"
+      ],
+      "evidence": "The issued 14-second opening or its normal skip admits the first room.",
+      "effects": []
+    },
+    {
+      "id": "preliminary-victory",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "preliminary-admitted"
+      ],
+      "evidence": "Normal settled original Gobball deaths open the next owned room.",
+      "effects": []
+    },
+    {
+      "id": "dragon-introduction",
+      "kind": "room_available",
+      "reference": 2,
+      "requires": [
+        "preliminary-victory"
+      ],
+      "evidence": "Only the actual spawned room-two actor is passed to Aguabrial's installed scene.",
+      "effects": [
+        {
+          "kind": "scenario_event",
+          "scenario": 2307,
+          "event": 19112,
+          "arguments": [
+            "room_actor:2:0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dragon-admitted",
+      "kind": "scenario_complete",
+      "reference": 19114,
+      "requires": [
+        "dragon-introduction"
+      ],
+      "evidence": "The issued 18-second scene or normal skip opens the Aguabrial duel.",
+      "effects": []
+    },
+    {
+      "id": "dragon-native-defeat",
+      "kind": "room_defeat",
+      "reference": 2,
+      "requires": [
+        "dragon-admitted"
+      ],
+      "evidence": "Actual original effect 240347 and its death receipt authorize the owner-only outcome.",
+      "effects": [
+        {
+          "kind": "scenario_event",
+          "scenario": 2307,
+          "event": 19116
+        }
+      ]
+    },
+    {
+      "id": "well-return-ready",
+      "kind": "scenario_complete",
+      "reference": 19123,
+      "requires": [
+        "dragon-native-defeat"
+      ],
+      "evidence": "The issued conclusion settles the original final objective and returns the player to the recorded public approach.",
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3797,
+          "objective_id": 7835
+        }
+      ]
+    }
+  ],
+  "automatic_room_start": {
+    "schema": "owned-room-auto-start-v2",
+    "rooms": [
+      {
+        "room_order": 1,
+        "requires": [
+          "preliminary-admitted"
+        ],
+        "evidence": "Use the standard automatic start after the original opening."
+      },
+      {
+        "room_order": 2,
+        "requires": [
+          "dragon-admitted"
+        ],
+        "evidence": "Use normal attack admission only after the actual second encounter has been introduced."
+      }
+    ]
+  },
+  "terminal_returns": {
+    "schema": "owned-story-step-return-v1",
+    "after_steps": [
+      "well-return-ready"
+    ],
+    "destination": {
+      "kind": "recorded_entry"
+    },
+    "evidence": "Use the original occupied public Well approach after the qualified scene. A physical native exit remains available for a retry."
+  },
+  "defeat_qualification": [
+    {
+      "room_order": 2,
+      "original_monster_reference": 1723,
+      "native_effect_reference": 240347,
+      "minimum_actor_turn": 1,
+      "cause_kind": "aguabrial_native_story",
+      "evidence": "Reuse the existing frozen boss admission and causally delivered native player KO receipt."
+    }
+  ]
+}

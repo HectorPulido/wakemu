@@ -1,0 +1,40 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "nations-heart-1102",
+  "version": 1,
+  "map_id": 1102,
+  "entry": {
+    "map_id": 1117,
+    "object_id": 27382,
+    "destination_id": 2589
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 27381,
+      "destination_id": 2590
+    },
+    {
+      "source_id": 27402,
+      "destination_id": 2591
+    }
+  ],
+  "owned_transfers": [
+    {
+      "schema": "owned-quest-transfer-v1",
+      "source_id": 27402,
+      "destination_id": 2591,
+      "target_route_key": "quest-map-1117-27402-2591"
+    }
+  ],
+  "provenance": "Wakemu private Heart journey on the installed 1102 terrain. The authentic doors and two installed stopping regions separate the staged battles. Installed native creature prototypes keep their abilities unchanged. Local placements and the short direct Ocarina handoff are authored for this visit. The native back door is always available; the native late portal sends the owner into the separately installed 1117 aftermath only after the handoff.",
+  "controller_file": "nations-heart-1102.json",
+  "encounters_file": "nations-heart-1102.encounters.json",
+  "exploration_file": "nations-heart-1102.exploration.json",
+  "object_trials": "nations-heart-1102-thresholds",
+  "trials_file": "nations-heart-1102.trials.json"
+}

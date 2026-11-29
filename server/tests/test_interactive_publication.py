@@ -195,6 +195,53 @@ class InteractivePublicationTests(unittest.TestCase):
     def publish(self, data, **scope):
         return self.publisher.transform(data, dict(self.scope, **scope))
 
+    def test_dungeon_refresh_keeps_authoritative_gate_and_chest_states(self):
+        from wakfu_server.dungeon_object_states import state_payload
+
+        self.scope["instance_id"] = (1 << 57) + 1
+        self.rows[0]["type"] = "Door"
+        self.rows[1]["type"] = "GenericActivableInteractiveElement"
+        closed = state_payload(visible=True, usable=False, state_id=1)
+        opened = state_payload(visible=True, usable=False, state_id=2)
+        chest_open = state_payload(visible=True, usable=False, state_id=3)
+        self.publisher = InteractivePublication(
+            lambda _: self.rows, baseline_state=lambda _map, _id: closed
+        )
+
+        def update(object_id, payload):
+            return frame(12344, struct.pack(">qH", object_id, len(payload)) + payload)
+
+        baseline = snapshot((1, closed), (2, closed))
+        authority = update(1, opened) + update(2, chest_open)
+        self.publish(self.loader)
+        self.assertEqual(decode(self.publish(baseline))[0][0], 13984)
+        self.assertEqual(self.publish(authority), authority)
+        for _ in range(2):
+            self.assertEqual(self.publish(baseline), b"")
+            self.assertEqual(self.publish(authority), b"")
+
+        # Real revert/close (even when equal to the baseline) still goes out.
+        explicit_close = update(1, closed)
+        self.assertEqual(self.publish(explicit_close), explicit_close)
+        scenario = frame(13411, b"native scene")
+        self.assertEqual(self.publish(scenario), scenario)
+        self.assertEqual(self.publish(explicit_close), explicit_close)
+        partial = update(2, b"unqualified field")
+        self.assertEqual(self.publish(partial), partial)
+        self.assertEqual(self.publish(baseline), b"")
+        self.assertEqual(self.publish(update(2, chest_open)), update(2, chest_open))
+
+        # Returning to an unloaded partition, or receiving a new map context,
+        # starts a new client-side lifetime and must restore both objects.
+        away = frame(12318, struct.pack(">ii", 90, 0))
+        for reset in (away, frame(13974, b"context")):
+            self.publish(reset)
+            self.publish(self.loader)
+            self.assertEqual(
+                [opcode for opcode, _ in decode(self.publish(baseline))], [13984, 12344]
+            )
+            self.assertEqual(self.publish(authority), authority)
+
     def test_first_attachment_then_changed_state_updates_in_place(self):
         self.assertEqual(self.publish(snapshot((1, b"a"))), snapshot((1, b"a")))
         result = decode(self.publish(snapshot((1, b"changed"))))

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "id": "pandalucia-forest-handoffs",
+  "evidence": [
+    "Qualified original Scott action 1106 is scoped to the public forest house. Separate running missions own 9643 and 9647.",
+    "Canyon entry is the durable actual native Dungeon156 admission from 1252/31867/4035 to private map1257. Native 9650 requires earned 9649.",
+    "The native next-quest predicate requires attained objective 9649. Public reselection observes that actual payment before admitting 4671."
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-forest-spoken-9643",
+      "quest_id": 4669,
+      "objective_id": 9643,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 9643
+      },
+      "count": "operation",
+      "maps": [
+        1253
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "pandalucia-forest-spoken-9647",
+      "quest_id": 4670,
+      "objective_id": 9647,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 9647
+      },
+      "count": "operation",
+      "maps": [
+        1253
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "pandalucia-forest-canyon-entered-156",
+      "quest_id": 4670,
+      "objective_id": 9650,
+      "event": {
+        "kind": "dungeon_entered",
+        "reference": 156
+      },
+      "count": "operation",
+      "maps": [
+        1257
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "pandalucia-4671-resume-after-forge",
+      "quest_id": 4671,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 186,
+      "instances": [
+        0
+      ],
+      "admission_evidence": "Native availability still requires the owner's recorded paid objective 9649."
+    }
+  ]
+}

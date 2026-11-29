@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "id": "zinit-cave-slope-admission",
+  "evidence": [
+    "Native 3094, 3095, 3231 and 3233 are offered only after the preceding earned quest at their exact real levels. The distinct Schnek Cave profile owns native 3229 admission.",
+    "The exit from Schnek Cave is the installed 1119/27583 destination 2606, arriving in public 1120 at (5,-19,0). The saved native route event credits 6930 only after the native prerequisite 6929.",
+    "A selected owner who has reached the Lower Slope speaks within native range to Otomai 4273 via action 851 and his existing 3849 greeting. Opening it after 6930 is the reviewed 6931 acknowledgement when no terminal choice is installed.",
+    "After the exact stone examination, the selected owner can speak to the personal Ullu audience in the same clearing. An actual nearby opening credits 6761 once."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-schnek-cave-actual-slope-exit",
+      "quest_id": 3094,
+      "objective_id": 6930,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 2606
+      },
+      "maps": [
+        1120
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-lower-slope-meet-otomai",
+      "quest_id": 3094,
+      "objective_id": 6931,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 6931
+      },
+      "maps": [
+        1120
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-lower-slope-accept-ullu-audience",
+      "quest_id": 3231,
+      "objective_id": 6761,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 6761
+      },
+      "maps": [
+        1120
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-3094-after-3229",
+      "quest_id": 3094,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3229
+      },
+      "requires_completed": [
+        3229
+      ]
+    },
+    {
+      "id": "zinit-3094-on-character-ready",
+      "quest_id": 3094,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 81,
+      "requires_completed": [
+        3229
+      ],
+      "admission_evidence": "The literal level-81 native gate still requires earned 3229."
+    },
+    {
+      "id": "zinit-3095-after-3094",
+      "quest_id": 3095,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3094
+      },
+      "requires_completed": [
+        3094
+      ]
+    },
+    {
+      "id": "zinit-3095-on-character-ready",
+      "quest_id": 3095,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 81,
+      "requires_completed": [
+        3094
+      ],
+      "admission_evidence": "The literal level-81 native gate still requires earned 3094."
+    },
+    {
+      "id": "zinit-3231-after-3095",
+      "quest_id": 3231,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3095
+      },
+      "requires_completed": [
+        3095
+      ]
+    },
+    {
+      "id": "zinit-3231-on-character-ready",
+      "quest_id": 3231,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 115,
+      "requires_completed": [
+        3095
+      ],
+      "admission_evidence": "The literal level-115 native gate still requires earned 3095."
+    },
+    {
+      "id": "zinit-3233-after-3231",
+      "quest_id": 3233,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3231
+      },
+      "requires_completed": [
+        3231
+      ]
+    },
+    {
+      "id": "zinit-3233-on-character-ready",
+      "quest_id": 3233,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 81,
+      "requires_completed": [
+        3231
+      ],
+      "admission_evidence": "The literal level-81 native gate still requires earned 3231."
+    }
+  ]
+}

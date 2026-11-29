@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "id": "misty-isle-temple-5474",
+  "evidence": [
+    "Native 5474 requires real level 230 and is visible in temple 1417. Its exact installed incoming portal is 1416/34960/4679. This candidate requires the independently authenticated arrival producer.",
+    "These owner interactions replace missing audience continuations with a local report and relic stabilization. They use existing temple positions and retain the required native observations and battle objective."
+  ],
+  "activations": [
+    {
+      "id": "misty-isle-5474-actual-temple-entry",
+      "quest_id": 5474,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 4679
+      },
+      "maps": [
+        1417
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "bindings": [
+    {
+      "id": "misty-isle-5474-report",
+      "quest_id": 5474,
+      "objective_id": 11347,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11347
+      },
+      "maps": [
+        1417
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-5474-contact",
+      "quest_id": 5474,
+      "objective_id": 11353,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11353
+      },
+      "maps": [
+        1417
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-5474-question",
+      "quest_id": 5474,
+      "objective_id": 11349,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11349
+      },
+      "maps": [
+        1417
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-5474-banish",
+      "quest_id": 5474,
+      "objective_id": 11350,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11350
+      },
+      "maps": [
+        1417
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-5474-seal",
+      "quest_id": 5474,
+      "objective_id": 11352,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11352
+      },
+      "maps": [
+        1417
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ]
+}

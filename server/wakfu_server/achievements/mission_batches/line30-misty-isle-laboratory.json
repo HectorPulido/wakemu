@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-laboratory",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-laboratory-5462-admission.json",
+      "sha256": "e0fe81105e97a2090d00388ad8369b73ff1b52fc90aff91f02760994122b0e59"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/misty-isle-laboratory-5462.json",
+      "sha256": "f5216ef52294871822ba37ce7ea39556f975daf2da8fd5a921a766ffd13f028e"
+    }
+  ]
+}

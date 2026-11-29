@@ -34,11 +34,21 @@ def on_open(store, account_id, generation, character, row, action_id, session, d
         if published is None or conversation._digest(published[0]) != digest:
             raise ValueError("NPC spoken publication changed after opening")
         current, item = quest_npc._row(db, row["actor_id"], published)
+        scene_row = current
+        if "dungeon_scope" in item:
+            from wakfu_server import quest_dungeon_scope
+
+            instance = quest_dungeon_scope.qualified_instance(
+                db, store, actual, item, lock=True
+            )
+            if instance is None or instance != session.quest_dungeon_instance:
+                raise ValueError("Unavailable owned dungeon quest NPC")
+            scene_row = dict(current, instance_id=instance)
         if (
             conversation.placement_signature(current)
             != conversation.placement_signature(row)
             or action_id not in current["action_ids"]
-            or not quest_npc._nearby_placement(actual, current, item)
+            or not quest_npc._nearby_placement(actual, scene_row, item)
         ):
             raise ValueError("NPC spoken source is no longer in the owned scene")
         state = storage.load_locked(db, actual["id"])
@@ -58,14 +68,34 @@ def on_open(store, account_id, generation, character, row, action_id, session, d
                 continue
             if not running:
                 continue
+            criterion = binding.get("criterion")
+            if criterion and not quest_npc._criterion(
+                store, actual, criterion, authority
+            ):
+                continue
+            token = (
+                f"native-npc-spoken-actor:{current['actor_id']}"
+                if binding.get("distinct_actor")
+                else "native-npc-spoken:" + uuid4().hex
+            )
             packets.extend(
                 mission_toolkit.settle(
                     db,
                     store,
                     actual,
-                    token="native-npc-spoken:" + uuid4().hex,
+                    token=token,
                     kind="npc_spoken",
                     reference=binding["objective_id"],
                 )
             )
+            text = binding.get("text")
+            if text and (
+                item.get("spoken_only")
+                or binding["objective_id"]
+                in storage.load_locked(db, actual["id"])["objectives"]
+            ):
+                from wakfu_server.ecology_feedback import information
+
+                label = item.get("personal_offer", {}).get("label")
+                packets.append(information(f"{label}: {text}" if label else text))
         return packets

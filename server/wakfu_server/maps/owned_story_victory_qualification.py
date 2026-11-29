@@ -1,8 +1,8 @@
-"""Optional source-qualified native area cures on an original story roster.
+"""Optional source-qualified native victories on an original story roster.
 
 The ordinary victory reducer owns membership, roster and result validation.
-These rules additionally require a native lethal effect from an actual declared
-area constructor, preserving its identity even after normal area retirement.
+Profiles may require actual native deaths or a lethal effect from a declared
+area constructor whose identity survives normal area retirement.
 """
 
 
@@ -12,24 +12,19 @@ def policy(selected):
         raise ValueError("Story victory qualification must be a finite list")
     seen = set()
     for rule in rules:
+        common = {"room_order", "original_monster_reference", "evidence"}
+        native_death = isinstance(rule, dict) and rule.get("kind") == "native_death"
+        exact = (
+            common | {"kind"}
+            if native_death
+            else common | {"native_effect_reference", "native_area_reference"}
+        )
         if (
             not isinstance(rule, dict)
-            or set(rule)
-            != {
-                "room_order",
-                "original_monster_reference",
-                "native_effect_reference",
-                "native_area_reference",
-                "evidence",
-            }
+            or set(rule) != exact
             or any(
                 type(rule[key]) is not int or rule[key] <= 0
-                for key in (
-                    "room_order",
-                    "original_monster_reference",
-                    "native_effect_reference",
-                    "native_area_reference",
-                )
+                for key in exact - {"evidence", "kind"}
             )
             or rule["room_order"] in seen
             or not isinstance(rule["evidence"], str)
@@ -40,7 +35,7 @@ def policy(selected):
                 for step in selected["steps"]
             )
         ):
-            raise ValueError("Malformed native area victory qualification")
+            raise ValueError("Malformed native story victory qualification")
         seen.add(rule["room_order"])
     return rules
 
@@ -65,13 +60,25 @@ def qualified(selected, fight, character_id, original_monsters, room_order):
         or fight.winner != owner.team
     ):
         return False
+    events = tuple(fight.events)
+    if rule.get("kind") == "native_death":
+        if any(event.get("kind") == "administrative_outcome" for event in events):
+            return False
+        deaths = {
+            event.get("actor_id") for event in events if event.get("kind") == "death"
+        }
+        return targets <= deaths and all(
+            (actor := fight.actors.get(identity)) is not None
+            and actor.hp <= 0
+            and actor.team != owner.team
+            for identity in targets
+        )
     sources = {
         row["uid"]
         for row in getattr(fight, "native_environment_glyph_constructors", ())
         if row.get("reference") == rule["native_area_reference"]
         and row.get("neutral_faw_constructor") is not None
     }
-    events = tuple(fight.events)
     for target_id in targets:
         target = fight.actors.get(target_id)
         if target is None or target.hp > 0 or target.team == owner.team:

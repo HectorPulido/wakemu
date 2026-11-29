@@ -1,0 +1,26 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "frigost-freezz-536",
+  "version": 1,
+  "map_id": 536,
+  "entry": {
+    "map_id": 535,
+    "object_id": 18286,
+    "destination_id": 1143
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 18632,
+      "destination_id": 1154
+    }
+  ],
+  "controller_file": "frigost-freezz-536.controller.json",
+  "encounters_file": "frigost-freezz-536.encounters.json",
+  "exploration_file": "frigost-freezz-536.exploration.json",
+  "provenance": "Connect the installed map 536, native entrance 18286/1143 and exit 18632/1154, Doby 2421 and encounter Freezz 2427. Original Wakemu solo survival variant. Real settled combat defeat advances the story. Existing native monster stats, books and actions are used as installed."
+}

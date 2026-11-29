@@ -1,7 +1,9 @@
 """Detached individual PvE withdrawal candidates preserve shared combat."""
+
 import struct
 import unittest
 from copy import deepcopy
+from threading import RLock
 from unittest.mock import patch
 
 from wakfu_server.combat_pve_withdraw import plan
@@ -75,6 +77,45 @@ class WithdrawalPlanTests(unittest.TestCase):
         self.fight.ready(1)
         self.fight.ready(2)
         self.runtime = RuntimeMessages(self.fight)
+
+    def test_withdrawal_clones_locked_service_but_isolates_runtime_state(self):
+        from wakfu_server.combat_native_action_ids import NativeDelivery
+
+        class SessionAuthority:
+            def __init__(self):
+                self.lock = RLock()
+
+            def turn_end(self, candidate, *, actor_id, action_id):
+                with self.lock:
+                    return candidate, actor_id, action_id
+
+        authority = SessionAuthority()
+        callback = authority.turn_end
+        self.runtime.turn_end_provider = callback
+        self.runtime.pending = NativeDelivery(
+            [(13420, b"")], fight_id=self.fight.id, actions=()
+        )
+        self.runtime.mutable_probe = {"events": []}
+
+        result = plan(self.session, self.fight, self.runtime)
+
+        for candidate in (result.runtime, result.private_runtime):
+            self.assertIs(candidate.turn_end_provider, callback)
+            self.assertIs(candidate.turn_end_provider.__self__, authority)
+            self.assertEqual(
+                candidate.turn_end_provider(candidate.fight, actor_id=10, action_id=2),
+                (candidate.fight, 10, 2),
+            )
+        self.assertIs(result.runtime.fight, result.fight)
+        self.assertIsNot(result.private_runtime.fight, result.fight)
+        self.assertIs(type(result.runtime.pending), list)
+        self.assertEqual(result.runtime.pending, list(self.runtime.pending))
+        result.runtime.pending.clear()
+        result.runtime.mutable_probe["events"].append("candidate-only")
+        self.assertEqual(tuple(self.runtime.pending), ((13420, b""),))
+        self.assertEqual(self.runtime.mutable_probe["events"], [])
+        self.assertEqual(result.private_runtime.mutable_probe["events"], [])
+        self.assertEqual(self.fight.actors[10].hp, 45)
 
     def test_earned_scene_book_is_cleaned_before_private_actor_retirement(self):
         self.fight.native_abomination_quest_grant = dict(

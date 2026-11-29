@@ -1,0 +1,68 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "osamosa-throne-challenge-1287",
+  "map_id": 1287,
+  "maximum_members": 1,
+  "provenance": "An original local solo throne challenge uses the existing Osamosa route, walkable native data and the installed chapter rock creature. Source scene callbacks identify the combat boundary but do not award combat progress. The original monster combat data remains intact.",
+  "admission": {
+    "quest_id": 4771,
+    "objective_id": null,
+    "continuation_quest_id": 4771
+  },
+  "optional_private_entry": {
+    "quest_id": 4771,
+    "completed_objective_id": 9898
+  },
+  "enforce_native_entry_criterion": true,
+  "native_sources": {
+    "path": "osamosa-throne-challenge-1287.native.json",
+    "sha256": "7741f5b8da25118560c0d3638723bbb628bc1c0c575105ff448949a3157b3cab"
+  },
+  "steps": [
+    {
+      "id": "throne-arrived",
+      "kind": "world_ready",
+      "reference": 1287,
+      "requires": [],
+      "criterion": "IsAchievementRunning(4771) and IsAchievementObjectiveComplete(9898) and not IsAchievementObjectiveComplete(9899)",
+      "effects": [],
+      "evidence": "Arrival activates the private challenge after the briefing."
+    },
+    {
+      "id": "throne-challenge-won",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "throne-arrived"
+      ],
+      "criterion": "IsAchievementRunning(4771) and IsAchievementObjectiveComplete(9898) and not IsAchievementObjectiveComplete(9899)",
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 4771,
+          "objective_id": 9899
+        }
+      ],
+      "evidence": "The actual owner wins the exact qualified throne encounter."
+    }
+  ],
+  "victory_qualification": [
+    {
+      "kind": "native_death",
+      "room_order": 1,
+      "original_monster_reference": 5214,
+      "evidence": "The living owner must defeat the original opponent in actual combat."
+    }
+  ],
+  "terminal_returns": {
+    "schema": "owned-story-terminal-return-v1",
+    "room_order": 1,
+    "victory": {
+      "kind": "recorded_entry"
+    },
+    "defeat": {
+      "kind": "recorded_entry"
+    },
+    "evidence": "Both combat outcomes return to the original qualified public entry approach."
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "dementya-4990",
+  "evidence": [
+    "Native 4990 objective10274 names defeating Dementya in the Streye Dungeon. Existing normal final victory of Dungeon179, template174, asset map1336 supplies the same-owner durable completed dungeon event. The active final roster includes original boss5295.",
+    "Activate 4990 only after the same owner earned 4989 and meets the installed real level216 criterion. Gúltar final-report objective10275 uses the original ordered talk phase."
+  ],
+  "bindings": [
+    {
+      "id": "dementya-10274",
+      "quest_id": 4990,
+      "objective_id": 10274,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 179
+      },
+      "count": "operation",
+      "maps": [
+        1336
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "dementya-after-4989",
+      "quest_id": 4990,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4989
+      },
+      "requires_completed": [
+        4989
+      ]
+    },
+    {
+      "id": "dementya-reselect-4990",
+      "quest_id": 4990,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 216,
+      "requires_completed": [
+        4989
+      ],
+      "admission_evidence": "Reconcile only the earned 4989 predecessor and native real level216."
+    }
+  ]
+}

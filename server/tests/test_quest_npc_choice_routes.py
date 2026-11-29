@@ -6,7 +6,7 @@ import struct
 import unittest
 from contextlib import contextmanager
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from wakfu_server import quest_npc
 from wakfu_server.achievements import conversation
@@ -75,6 +75,31 @@ class _Session:
 
 
 class QuestNpcChoiceRouteTests(unittest.TestCase):
+    def test_personal_offer_supports_independent_stages_on_the_same_speaker(self):
+        db = Mock()
+        store = Mock()
+        offer = {
+            "criterion": "IsAchievementRunning(3685)",
+            "additional_criteria": [
+                "IsAchievementRunning(4703)",
+                "IsAchievementRunning(4721)",
+            ],
+        }
+        for running, expected in (
+            ([], False),
+            ([3685], True),
+            ([4703], True),
+            ([4721], True),
+        ):
+            with self.subTest(running=running):
+                db.execute.return_value.fetchone.return_value = {
+                    "snapshot": dict(running=running, completed=[], objectives=[])
+                }
+                self.assertIs(
+                    quest_npc.personal_offer_visible(db, store, {"id": 9}, offer),
+                    expected,
+                )
+
     def setUp(self):
         with gzip.open(
             ROOT / "database/protocol/npc-dialogues.json.gz", "rt"
@@ -134,6 +159,28 @@ class QuestNpcChoiceRouteTests(unittest.TestCase):
                 choice_entry=callback,
             )
 
+    def test_contextual_reply_is_private_after_the_offered_choice(self):
+        from wakfu_server.ecology_feedback import information
+
+        self.item.pop("choice_routes")
+        reply = {"node_id": 3206, "choice_id": 7954, "text": "Check the dock."}
+        self.item["choice_feedback"] = [reply]
+        session = _Session(self.node, self.row["actor_id"])
+        session.quest_publication_sha256 = conversation._digest(self.document)
+        result = self.run_choice(session)
+        self.assertEqual(
+            result["packets"], [b"native-choice", information(reply["text"])]
+        )
+        with self.assertRaises(ValueError):
+            self.run_choice(session)
+
+        reply["requires_settlement"] = True
+        self.assertIsNone(quest_npc._choice_feedback(self.item, reply, settled=False))
+        self.assertEqual(
+            quest_npc._choice_feedback(self.item, reply, settled=True),
+            information(reply["text"]),
+        )
+
     def test_route_callback_runs_once_only_after_accepted_native_choice(self):
         session = _Session(self.node, self.row["actor_id"])
         session.quest_publication_sha256 = self.digest
@@ -182,6 +229,7 @@ class QuestNpcChoiceRouteTests(unittest.TestCase):
         session = _Session(self.node, self.row["actor_id"])
         session.quest_publication_sha256 = self.digest
         previous_authorizer = session.authorize_speaker
+        session.previous_choice_id = 7953
         with self.assertRaisesRegex(RuntimeError, "entry failed"):
             self.run_choice(
                 session,
@@ -192,6 +240,7 @@ class QuestNpcChoiceRouteTests(unittest.TestCase):
         self.assertEqual(session.node_id, 3206)
         self.assertEqual(session.speaker_id, self.row["actor_id"])
         self.assertIs(session.authorize_speaker, previous_authorizer)
+        self.assertEqual(session.previous_choice_id, 7953)
 
     def test_laura_site_arrival_uses_exact_native_exterior_approach_without_credit(
         self,

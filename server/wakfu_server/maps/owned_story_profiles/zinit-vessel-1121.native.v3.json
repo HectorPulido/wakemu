@@ -1,0 +1,1149 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1121,
+  "objects": [
+    {
+      "chunk": "-2_-4",
+      "id": 28014,
+      "payload_hex": "02000000000b010000000d0000010461ffffffddffffffc3000000010101010000000dffffffe1ffffffc10000ffffffe1ffffffc20000ffffffe1ffffffc30000ffffffe1ffffffc50000ffffffe1ffffffc40000ffffffd5ffffffc80000ffffffd5ffffffc90000ffffffd5ffffffc70000ffffffd7ffffffc80000ffffffd7ffffffc90000ffffffd6ffffffc90000ffffffd7ffffffc70000ffffffd6ffffffc70000000000000000000000",
+      "x": -35.0,
+      "y": -61.0,
+      "map_id": 1121,
+      "z": 0.0,
+      "auto": false,
+      "type": "PositionTrigger"
+    },
+    {
+      "chunk": "-1_-11",
+      "id": 28043,
+      "payload_hex": "02000000000b010000000d0000010461fffffff2ffffff4a000000010101010000000fffffffedffffff480000ffffffefffffff470000ffffffedffffff470000ffffffeeffffff490000ffffffefffffff490000ffffffefffffff480000ffffffedffffff490000ffffffeeffffff470000ffffffebffffff490000ffffffebffffff4a0000ffffffebffffff4b0000ffffffebffffff4c0000ffffffebffffff4d0000ffffffebffffff4e0000ffffffebffffff4f0000000000000000000000",
+      "x": -14.0,
+      "y": -182.0,
+      "map_id": 1121,
+      "z": 0.0,
+      "auto": false,
+      "type": "PositionTrigger"
+    },
+    {
+      "chunk": "-1_-10",
+      "id": 28030,
+      "payload_hex": "02000000000b010000000d0000010461fffffff2ffffff4ffffc00010101010004000000043132343000000000000101",
+      "x": -14.0,
+      "y": -177.0,
+      "map_id": 1121,
+      "z": -4.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "-1_-11",
+      "id": 28031,
+      "payload_hex": "02000000000b010000000d0000010461fffffff2ffffff42000000010101010008000000043132343100000000000101",
+      "x": -14.0,
+      "y": -190.0,
+      "map_id": 1121,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "14_-11",
+      "id": 28048,
+      "payload_hex": "02000000000b010000000d000001046100000100ffffff42000000020101010008000000043132343200000000000101",
+      "x": 256.0,
+      "y": -190.0,
+      "map_id": 1121,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "17_-4",
+      "id": 28097,
+      "payload_hex": "02000000000b010000000d000001046100000137ffffffc0000000010101010000000700000133ffffffbf000000000133ffffffc0000000000133ffffffc1000000000134ffffffbe000000000134ffffffbf000000000134ffffffc0000000000134ffffffc10000000000000000000000",
+      "x": 311.0,
+      "y": -64.0,
+      "map_id": 1121,
+      "z": 0.0,
+      "auto": false,
+      "type": "PositionTrigger"
+    },
+    {
+      "chunk": "17_-4",
+      "id": 28098,
+      "payload_hex": "02000000000b010000000d000001046100000139ffffffc6000000010101010001000000043132363000000000000101",
+      "x": 313.0,
+      "y": -58.0,
+      "map_id": 1121,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "14_-4",
+      "id": 28099,
+      "payload_hex": "02000000000b010000000d000001046100000108ffffffba000000010101030001000000043132363100000000000101",
+      "x": 264.0,
+      "y": -70.0,
+      "map_id": 1121,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "17_-6",
+      "id": 28100,
+      "payload_hex": "02000000000b010000000d000001046100000140ffffff95000000010101010001000000043132363200000000000101",
+      "x": 320.0,
+      "y": -107.0,
+      "map_id": 1121,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "15_-10",
+      "id": 28101,
+      "payload_hex": "02000000000b010000000d00000104610000010effffff52000000010101010001000000043132363300000000000101",
+      "x": 270.0,
+      "y": -174.0,
+      "map_id": 1121,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "-1_-11",
+      "id": 28102,
+      "payload_hex": "02000000000b010000000d0000010461fffffff2ffffff3c0000000101010100000003fffffff3ffffff3d0000fffffff2ffffff3d0000fffffff1ffffff3d0000000000000000000000",
+      "x": -14.0,
+      "y": -196.0,
+      "map_id": 1121,
+      "z": 0.0,
+      "auto": false,
+      "type": "PositionTrigger"
+    }
+  ],
+  "scenario_events": [
+    18734,
+    18754,
+    18757
+  ],
+  "presentation_quests": {
+    "18734": 3607,
+    "18754": 3608,
+    "18757": 3609
+  },
+  "scenes": {
+    "18734": {
+      "argument_count": 0,
+      "duration_ms": 10000,
+      "callback": 18735
+    },
+    "18754": {
+      "argument_count": 0,
+      "duration_ms": 16000,
+      "callback": 18754
+    },
+    "18757": {
+      "argument_count": 1,
+      "duration_ms": 70000,
+      "callback": 18757
+    }
+  },
+  "loot_tables": {},
+  "native_scripts": {},
+  "programs": {
+    "28030": {
+      "native_class": "aLl",
+      "descriptor_id": 1240,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1498,
+          "clx": 203,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1531,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2906,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(3604) and IsAchievementObjectiveComplete(7381) and not IsAchievementObjectiveComplete(7382)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "28031": {
+      "native_class": "aLl",
+      "descriptor_id": 1241,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1499,
+          "clx": 203,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1532,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2907,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(3604) and IsAchievementObjectiveComplete(7383) and not IsAchievementObjectiveComplete(7384)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "28048": {
+      "native_class": "aLl",
+      "descriptor_id": 1242,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1500,
+          "clx": 203,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1533,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2908,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(3607) and not IsAchievementObjectiveComplete(7388)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1522,
+          "clx": 203,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 1,
+              "native_id": 1555,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2930,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(3608) and IsAchievementObjectiveComplete(7395) and IsAchievementObjectiveComplete(7396) and IsAchievementObjectiveComplete(7397) and IsAchievementObjectiveComplete(7398) and not IsAchievementObjectiveComplete(7520)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "28098": {
+      "native_class": "aLl",
+      "descriptor_id": 1260,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1518,
+          "clx": 319,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1551,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2926,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(3608) and IsAchievementObjectiveComplete(7394) and not IsAchievementObjectiveComplete(7395)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "28099": {
+      "native_class": "aLl",
+      "descriptor_id": 1261,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1519,
+          "clx": 319,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1552,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2927,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(3608) and IsAchievementObjectiveComplete(7394) and not IsAchievementObjectiveComplete(7396)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "28100": {
+      "native_class": "aLl",
+      "descriptor_id": 1262,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1520,
+          "clx": 319,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1553,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2928,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(3608) and IsAchievementObjectiveComplete(7394) and not IsAchievementObjectiveComplete(7397)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "28101": {
+      "native_class": "aLl",
+      "descriptor_id": 1263,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1521,
+          "clx": 319,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1554,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2929,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(3608) and IsAchievementObjectiveComplete(7394) and not IsAchievementObjectiveComplete(7398)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "interaction_approaches": {
+    "28030": [
+      [
+        -14,
+        -178,
+        0
+      ]
+    ],
+    "28031": [
+      [
+        -14,
+        -189,
+        0
+      ]
+    ],
+    "28048": [
+      [
+        256,
+        -189,
+        0
+      ]
+    ],
+    "28098": [
+      [
+        314,
+        -58,
+        0
+      ]
+    ],
+    "28099": [
+      [
+        264,
+        -69,
+        0
+      ]
+    ],
+    "28100": [
+      [
+        321,
+        -107,
+        0
+      ]
+    ],
+    "28101": [
+      [
+        271,
+        -174,
+        0
+      ]
+    ]
+  },
+  "teleporters": {
+    "28015": {
+      "map_id": 1121,
+      "id": 28015,
+      "x": -2.0,
+      "y": 1.0,
+      "z": 1.0,
+      "native_parameters": "2387",
+      "definition_id": 2387,
+      "destinations": [
+        {
+          "destination_id": 2634,
+          "map_id": 1120,
+          "x": -150,
+          "y": -32,
+          "z": 0,
+          "direction": 3,
+          "criterion": "IsAchievementComplete(2000)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "28016": {
+      "map_id": 1121,
+      "id": 28016,
+      "x": 2.0,
+      "y": -21.0,
+      "z": 1.0,
+      "native_parameters": "2388",
+      "definition_id": 2388,
+      "destinations": [
+        {
+          "destination_id": 2635,
+          "map_id": 1121,
+          "x": 44,
+          "y": -184,
+          "z": 0,
+          "direction": -1,
+          "criterion": "IsAchievementComplete(2000)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "28026": {
+      "map_id": 1121,
+      "id": 28026,
+      "x": 49.0,
+      "y": -166.0,
+      "z": 1.0,
+      "native_parameters": "2395",
+      "definition_id": 2395,
+      "destinations": [
+        {
+          "destination_id": 2642,
+          "map_id": 1121,
+          "x": -17,
+          "y": -184,
+          "z": 0,
+          "direction": -1,
+          "criterion": "IsAchievementComplete(2000)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "28027": {
+      "map_id": 1121,
+      "id": 28027,
+      "x": -18.0,
+      "y": -184.0,
+      "z": 1.0,
+      "native_parameters": "2396",
+      "definition_id": 2396,
+      "destinations": [
+        {
+          "destination_id": 2650,
+          "map_id": 1121,
+          "x": 49,
+          "y": -167,
+          "z": 0,
+          "direction": -1,
+          "criterion": "IsAchievementComplete(2000)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "28017": {
+      "map_id": 1121,
+      "id": 28017,
+      "x": 43.0,
+      "y": -184.0,
+      "z": 1.0,
+      "native_parameters": "2393",
+      "definition_id": 2393,
+      "destinations": [
+        {
+          "destination_id": 2640,
+          "map_id": 1121,
+          "x": 2,
+          "y": -20,
+          "z": 0,
+          "direction": -1,
+          "criterion": "IsAchievementComplete(2000)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "28032": {
+      "map_id": 1121,
+      "id": 28032,
+      "x": -36.0,
+      "y": -181.0,
+      "z": -4.0,
+      "native_parameters": "2399",
+      "definition_id": 2399,
+      "destinations": [
+        {
+          "destination_id": 2646,
+          "map_id": 1121,
+          "x": 234,
+          "y": -180,
+          "z": -4,
+          "direction": 3,
+          "criterion": "IsAchievementComplete(2457) and IsAchievementActive(3606)",
+          "display_reference": 66,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            -4
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 8,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": [
+        {
+          "x": -36,
+          "y": -180,
+          "z": -4
+        }
+      ]
+    },
+    "28034": {
+      "map_id": 1121,
+      "id": 28034,
+      "x": 234.0,
+      "y": -181.0,
+      "z": -4.0,
+      "native_parameters": "2400",
+      "definition_id": 2400,
+      "destinations": [
+        {
+          "destination_id": 2647,
+          "map_id": 1121,
+          "x": -36,
+          "y": -180,
+          "z": -4,
+          "direction": 3,
+          "criterion": "IsAchievementComplete(2457) and IsAchievementActive(3606)",
+          "display_reference": 66,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            -4
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 8,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": [
+        {
+          "x": 234,
+          "y": -180,
+          "z": -4
+        }
+      ]
+    },
+    "28074": {
+      "map_id": 1121,
+      "id": 28074,
+      "x": 273.0,
+      "y": -72.0,
+      "z": 1.0,
+      "native_parameters": "2405",
+      "definition_id": 2405,
+      "destinations": [
+        {
+          "destination_id": 2654,
+          "map_id": 1121,
+          "x": 270,
+          "y": -130,
+          "z": 0,
+          "direction": -1,
+          "criterion": "IsAchievementComplete(2000)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "28077": {
+      "map_id": 1121,
+      "id": 28077,
+      "x": 235.0,
+      "y": -127.0,
+      "z": 1.0,
+      "native_parameters": "2408",
+      "definition_id": 2408,
+      "destinations": [
+        {
+          "destination_id": 2657,
+          "map_id": 1121,
+          "x": 269,
+          "y": -119,
+          "z": 0,
+          "direction": -1,
+          "criterion": "IsAchievementComplete(2000)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "28078": {
+      "map_id": 1121,
+      "id": 28078,
+      "x": 226.0,
+      "y": -124.0,
+      "z": 1.0,
+      "native_parameters": "2409",
+      "definition_id": 2409,
+      "destinations": [
+        {
+          "destination_id": 2658,
+          "map_id": 1121,
+          "x": 229,
+          "y": -57,
+          "z": 0,
+          "direction": -1,
+          "criterion": "IsAchievementComplete(2000)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "28079": {
+      "map_id": 1121,
+      "id": 28079,
+      "x": 339.0,
+      "y": -98.0,
+      "z": 1.0,
+      "native_parameters": "2410",
+      "definition_id": 2410,
+      "destinations": [
+        {
+          "destination_id": 2659,
+          "map_id": 1121,
+          "x": 274,
+          "y": -119,
+          "z": 0,
+          "direction": -1,
+          "criterion": "IsAchievementComplete(2000)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "28080": {
+      "map_id": 1121,
+      "id": 28080,
+      "x": 270.0,
+      "y": -131.0,
+      "z": 1.0,
+      "native_parameters": "2411",
+      "definition_id": 2411,
+      "destinations": [
+        {
+          "destination_id": 2660,
+          "map_id": 1121,
+          "x": 273,
+          "y": -71,
+          "z": 0,
+          "direction": -1,
+          "criterion": "IsAchievementComplete(2000)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "28081": {
+      "map_id": 1121,
+      "id": 28081,
+      "x": 268.0,
+      "y": -119.0,
+      "z": 1.0,
+      "native_parameters": "2412",
+      "definition_id": 2412,
+      "destinations": [
+        {
+          "destination_id": 2661,
+          "map_id": 1121,
+          "x": 235,
+          "y": -128,
+          "z": 0,
+          "direction": -1,
+          "criterion": "IsAchievementComplete(2000)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "28082": {
+      "map_id": 1121,
+      "id": 28082,
+      "x": 275.0,
+      "y": -119.0,
+      "z": 1.0,
+      "native_parameters": "2413",
+      "definition_id": 2413,
+      "destinations": [
+        {
+          "destination_id": 2662,
+          "map_id": 1121,
+          "x": 338,
+          "y": -98,
+          "z": 0,
+          "direction": -1,
+          "criterion": "IsAchievementComplete(2000)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "28083": {
+      "map_id": 1121,
+      "id": 28083,
+      "x": 252.0,
+      "y": -184.0,
+      "z": 1.0,
+      "native_parameters": "2416",
+      "definition_id": 2416,
+      "destinations": [
+        {
+          "destination_id": 2665,
+          "map_id": 1121,
+          "x": 229,
+          "y": -67,
+          "z": 0,
+          "direction": -1,
+          "criterion": "IsAchievementComplete(2000)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "28084": {
+      "map_id": 1121,
+      "id": 28084,
+      "x": 228.0,
+      "y": -57.0,
+      "z": 1.0,
+      "native_parameters": "2414",
+      "definition_id": 2414,
+      "destinations": [
+        {
+          "destination_id": 2663,
+          "map_id": 1121,
+          "x": 227,
+          "y": -124,
+          "z": 0,
+          "direction": -1,
+          "criterion": "IsAchievementComplete(2000)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "28085": {
+      "map_id": 1121,
+      "id": 28085,
+      "x": 228.0,
+      "y": -67.0,
+      "z": 1.0,
+      "native_parameters": "2415",
+      "definition_id": 2415,
+      "destinations": [
+        {
+          "destination_id": 2664,
+          "map_id": 1121,
+          "x": 253,
+          "y": -184,
+          "z": 0,
+          "direction": -1,
+          "criterion": "IsAchievementComplete(2000)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "28029": {
+      "map_id": 1121,
+      "id": 28029,
+      "x": -43.0,
+      "y": -218.0,
+      "z": 1.0,
+      "native_parameters": "2398",
+      "definition_id": 2398,
+      "destinations": [
+        {
+          "destination_id": 2645,
+          "map_id": 1122,
+          "x": -28,
+          "y": -29,
+          "z": 0,
+          "direction": 3,
+          "criterion": "IsAchievementComplete(2000) and IsAchievementActive(3609) and IsAchievementObjectiveComplete(7403)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  },
+  "provenance": "Reviewed local vessel story using the installed artifact entrance, Screen Room trigger, Ullu actor and guarded conversation, Cryo Room portals, capsule and door. The two solo encounter formations are authored for Wakemu using ordinary existing species, levels, abilities and native terrain. No original cinematic or undocumented server-side formation is reproduced.",
+  "scenario_id": 2280,
+  "native_source_sha256": {
+    "scenario/2280.lua": "cdb71a9280f8781f229772fee05fd0c59dfd98afe2e49aeb26665859b98819e3"
+  },
+  "argument_sources": {
+    "18757": {
+      "story_npcs": {
+        "story_npc:4274": 4274
+      }
+    }
+  }
+}

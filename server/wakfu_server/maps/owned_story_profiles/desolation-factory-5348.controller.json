@@ -1,0 +1,72 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "desolation-factory-5348",
+  "map_id": 1418,
+  "maximum_members": 1,
+  "provenance": "Local owned factory trial on verified map 1418 floor, selected through an explicit attendant beside the installed D201 entrance. The installed 5650 actor and immutable combat data supply the encounter. Installed 2582/23240 identifies objective 11292 with the actor's appearance. The ordinary D201 route and roster are independent.",
+  "admission": {
+    "quest_id": 5348,
+    "objective_id": null,
+    "continuation_quest_id": 5348
+  },
+  "enforce_native_entry_criterion": true,
+  "native_sources": {
+    "path": "desolation-factory-5348.native.json",
+    "sha256": "336f3de2602f9eee231dd4cc0906d0a4ba965d0652be7c016c28350570b3a0d0"
+  },
+  "steps": [
+    {
+      "id": "factory-defender-present",
+      "kind": "room_available",
+      "reference": 1,
+      "requires": [],
+      "criterion": "IsAchievementRunning(5348) and IsAchievementObjectiveComplete(11291) and not IsAchievementObjectiveComplete(11293)",
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 5348,
+          "objective_id": 11292
+        }
+      ],
+      "evidence": "The actual private factory room has spawned its one original-reference defender."
+    },
+    {
+      "id": "factory-defender-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "factory-defender-present"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 5348,
+          "objective_id": 11293
+        }
+      ],
+      "evidence": "The owner's exact frozen encounter ended in a real victory over original reference 5650."
+    }
+  ],
+  "victory_qualification": [
+    {
+      "kind": "native_death",
+      "room_order": 1,
+      "original_monster_reference": 5650,
+      "evidence": "The same original 5650 actor must die in the ordinary terminal win."
+    }
+  ],
+  "terminal_returns": {
+    "schema": "owned-story-step-return-v1",
+    "after_steps": [
+      "factory-defender-defeated"
+    ],
+    "source_map_id": 1418,
+    "source_id": 35007,
+    "destination_id": 4696,
+    "source_sha256": "b02c0d1c437804d14dda42b7733b8db06ce041981dd8f0071b7d6e7ce6706700",
+    "defeat_room_orders": [
+      1
+    ],
+    "evidence": "Reuse the literal factory return and the recorded entry on defeat."
+  }
+}

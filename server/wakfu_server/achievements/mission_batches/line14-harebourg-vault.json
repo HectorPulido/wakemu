@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line14-harebourg-vault",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/harebourg-guard-697.configuration.json",
+      "sha256": "f82712c8a212761c542aa9f529e9af79ac9258eb7fd938605dc5e1a209ebb9a0"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_object_trial_profiles/harebourg-vault-603.configuration.json",
+      "sha256": "d6673a84e0ed38982bd30d02f1f50719b46d7a640a3e41995a397bf080b26fbe"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/harebourg-vault-continuation.json",
+      "sha256": "9469386c49155c75dd5e09e2621ec75a92e3fc0885a6b18484c65c7872717a53"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/harebourg-wobot-admission.json",
+      "sha256": "578363a27ac7092a12dc76183c4cc10bcd579f94aa8447eaa15085388057ac05"
+    }
+  ]
+}

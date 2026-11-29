@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "crimson-5716-cave-ingress",
+  "evidence": [
+    "The exact native public teleporter 1123/36003, definition4473, offers destination4799 only to qualified characters at the first stage on map1488. This binding requires active5716 and its native ordered predecessor11705. The second-zone destination4821 and both return routes have no binding in this profile."
+  ],
+  "bindings": [
+    {
+      "id": "crimson-5716-first-cave-arrival",
+      "quest_id": 5716,
+      "objective_id": 11706,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 4799
+      },
+      "count": "operation",
+      "maps": [
+        1488
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "crimson-5717-after-5716",
+      "quest_id": 5717,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5716
+      },
+      "requires_completed": [
+        5716
+      ]
+    }
+  ]
+}

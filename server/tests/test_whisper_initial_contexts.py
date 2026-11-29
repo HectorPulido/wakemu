@@ -181,6 +181,32 @@ class WhisperInitialContextTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unique native actor"):
             emotes.validate_sources(selected, bad, SimpleNamespace(cells=cells))
 
+    def test_fort_bootstrap_publishes_the_original_level_zero_owned_crossbow(self):
+        from wakfu_server import npc_placements, owned_story_admission
+        from test_npc_placements import decode_spawn
+
+        selected = read("whisper-fort-453")
+        character = dict(id=7, account_id=2, instance_id=(1 << 57) + 12, map_id=453)
+        rows = owned_story_admission._project_scene_actor_rows(
+            character, selected, {"fort-arrival"}
+        )
+        self.assertEqual(
+            [(row["reference_id"], row["level"]) for row in rows],
+            [(2074, 104), (2101, 0)],
+        )
+        packets = owned_story_admission.project_scene_actor_packets(
+            character, selected, {"fort-arrival"}
+        )
+        crossbow = next(
+            row for row in map(decode_spawn, packets) if row["reference_id"] == 2101
+        )
+        self.assertEqual(
+            (crossbow["map_id"], crossbow["x"], crossbow["y"], crossbow["z"]),
+            (453, 4, -27, 0),
+        )
+        with self.assertRaisesRegex(ValueError, "NPC position contract"):
+            npc_placements.spawn(dict(rows[-1], instance_id=0))
+
     def test_genuine_loss_invokes_owned_native_feedback_after_roster_proof(self):
         fixture = terminal_fixtures.OwnedStoryTerminalReturnTests()
         values = fixture.fixture(victory=False)

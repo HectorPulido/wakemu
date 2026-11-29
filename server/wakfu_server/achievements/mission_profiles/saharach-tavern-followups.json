@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "saharach-tavern-followups",
+  "evidence": [
+    "The installed missions require the earned predecessor for each tavern stage and the public expedition handoff. The private controller and the two actual speakers independently settle their exact objectives."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "saharach-earned-tavern-defense",
+      "quest_id": 1747,
+      "event": {"kind": "quest_completed", "reference": 1746},
+      "requires_completed": [1746]
+    },
+    {
+      "id": "saharach-resume-tavern-defense",
+      "quest_id": 1747,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [1746],
+      "minimum_level": 115,
+      "admission_evidence": "Resume the owned tavern defense after the previously earned greeting."
+    },
+    {
+      "id": "saharach-earned-tavern-debrief",
+      "quest_id": 1748,
+      "event": {"kind": "quest_completed", "reference": 1747},
+      "requires_completed": [1747]
+    },
+    {
+      "id": "saharach-resume-tavern-debrief",
+      "quest_id": 1748,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [1747],
+      "minimum_level": 115,
+      "admission_evidence": "Resume the native debrief after the previously earned tavern victory."
+    },
+    {
+      "id": "saharach-earned-expedition-introduction",
+      "quest_id": 1749,
+      "event": {"kind": "quest_completed", "reference": 1748},
+      "requires_completed": [1748]
+    },
+    {
+      "id": "saharach-resume-expedition-introduction",
+      "quest_id": 1749,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [1748],
+      "minimum_level": 115,
+      "admission_evidence": "Resume the expedition introduction after the previously earned tavern debrief."
+    }
+  ]
+}

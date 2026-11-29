@@ -63,7 +63,7 @@ def settle(
     *,
     actor_id,
     action_id,
-    executor
+    executor,
 ):
     from wakfu_server import owned_story_controller as controller, owned_story_npcs
 
@@ -91,6 +91,10 @@ def settle(
         return outcome["packets"]
     completed = set(completed) | {outcome["step"]}
     packets = list(outcome["packets"])
+    if reply := row.get("action_feedback"):
+        from wakfu_server.ecology_feedback import information
+
+        packets.append(information(reply))
     for group in groups:
         if identity not in group["targets"]:
             continue

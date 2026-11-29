@@ -1,0 +1,59 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1138,
+  "objects": [
+    {
+      "chunk": "-1_-1",
+      "id": 27577,
+      "payload_hex": "02000000000b010000000d0000010472fffffffefffffff1fff5000101010100000010fffffffefffffff1fff5fffffffdfffffff1fff5fffffffcfffffff1fff5fffffffbfffffff1fff5fffffffafffffff1fff5fffffff9fffffff1fff5fffffff8fffffff1fff5fffffff7fffffff1fff5fffffffffffffff1fff500000000fffffff1fff500000001fffffff1fff500000002fffffff1fff500000003fffffff1fff500000004fffffff1fff500000005fffffff1fff500000006fffffff1fff5000000000000000000",
+      "x": -2.0,
+      "y": -15.0,
+      "map_id": 1138,
+      "z": -11.0,
+      "auto": false,
+      "type": "PositionTrigger"
+    }
+  ],
+  "programs": {},
+  "interaction_approaches": {},
+  "event_signatures": {},
+  "provenance": "Installed scenario 2239 identifies Mishell's Gobgob fight. Original world action 847 explicitly links breed 4303 to running 3224 and unfinished 6745. The solo private floor and one-body formation use the exact source terrain and the original level 60 breed with its existing combat data.",
+  "teleporters": {
+    "27545": {
+      "map_id": 1138,
+      "id": 27545,
+      "x": 0.0,
+      "y": 1.0,
+      "z": 0.0,
+      "native_parameters": "2354",
+      "definition_id": 2354,
+      "destinations": [
+        {
+          "destination_id": 2601,
+          "map_id": 1118,
+          "x": -6,
+          "y": -105,
+          "z": 10,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            10
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  }
+}

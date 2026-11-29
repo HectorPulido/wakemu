@@ -1,12 +1,13 @@
-"""Trusted temporary competitive profiles using an explicit local balance policy.
+"""Competitive build projection from an owned matching sheet or local fallback.
 
 Owned build metadata, equipment and selection remain durable and unmodified.
-The formula is configurable server policy, not official automatic-build parity.
+The automatic formula is configurable server policy.
 """
 
 from wakfu_server.character_levels import MAX_CHARACTER_LEVEL
 
 NATIVE_BANDS = (20, 35, 50, 65, 80, 95, 110, 125, 140, 155, 170, 185, 200, 215, 230)
+COMPETITIVE_CAPS = (*NATIVE_BANDS, MAX_CHARACTER_LEVEL)
 
 
 def load_context(db, character):
@@ -39,7 +40,7 @@ def load_context(db, character):
     if type(revision) is not int or revision < 0:
         raise ValueError("Invalid dungeon modulation selection revision")
     if row["competitive"]:
-        if type(cap) is not int or cap not in NATIVE_BANDS:
+        if type(cap) is not int or cap not in COMPETITIVE_CAPS:
             raise ValueError("Invalid native competitive level band")
     elif cap != 0 or type(cap) is not int:
         raise ValueError("Ordinary dungeon cannot impose a competitive level band")
@@ -58,7 +59,7 @@ def capped_level(owned_level, context):
     if context is None or not context["competitive"]:
         return owned_level
     cap = context["maximum_level"]
-    if type(cap) is not int or cap not in NATIVE_BANDS:
+    if type(cap) is not int or cap not in COMPETITIVE_CAPS:
         raise ValueError("Invalid native competitive level band")
     return min(owned_level, cap)
 
@@ -174,24 +175,66 @@ def projected_deck(character, source, level):
     return result
 
 
+def _valid_owned_build(character, index, source):
+    from wakfu_server.builds import KEYS, validate
+
+    try:
+        blobs = {key: bytes.fromhex(source.get(key, "")) for key in KEYS}
+        # A saved deck and aptitude sheet must have their own native level
+        # authority. Empty equipment is a legal unequipped owned build.
+        if not blobs["deck"] or not blobs["aptitudes"]:
+            return False
+        validate(character, index, blobs, retained_aptitude_sheet=source.get("sheet"))
+    except (ValueError, TypeError):
+        return False
+    return True
+
+
 def project(character, context, policy):
-    """Copy an owned snapshot and attach a temporary native automatic sheet."""
+    """Copy the selected matching build or attach the temporary automatic one."""
     if context is None or not context["competitive"]:
         return character
     if "dungeon_modulation" in character:
-        raise ValueError("Automatic modulation cannot be projected twice")
+        raise ValueError("Dungeon modulation cannot be projected twice")
     from wakfu_server.builds import effective_sheet_level, catalog_indices
     from wakfu_server.wire import proto_field
 
     policy = validate_policy(policy)
     owned_index = character.get("active_build_index", 0)
-    owned_level = effective_sheet_level(character, owned_index)
-    # Automatic mode is derived from the actual owned character, independent
-    # of a lower manually selected sheet. The original choice is restored later.
+    owned_builds = character.get("builds", {})
+    source = owned_builds.get(owned_index, {})
+    try:
+        owned_level = effective_sheet_level(character, owned_index)
+    except ValueError:
+        owned_level = character["level"]
+        source = {}
+    # Competitive level derives from the real character, independent of a
+    # lower selected sheet. Current-level sheets resolve to the real level.
     level = capped_level(character["level"], context)
-    source = character.get("builds", {}).get(owned_index, {})
+    result = dict(character, builds=dict(owned_builds), effective_level=level)
+    modulation = dict(
+        context,
+        policy_version=policy["version"],
+        build_index=owned_index,
+        owned_active_build_index=owned_index,
+        owned_effective_level=owned_level,
+        effective_level=level,
+        stats={},
+    )
+    result["dungeon_modulation"] = modulation
+    matching_level = owned_level == level
+    if matching_level and _valid_owned_build(character, owned_index, source):
+        return result
+
     original = dict(character, effective_level=owned_level)
-    deck = projected_deck(original, bytes.fromhex(source.get("deck", "")), level)
+    try:
+        deck = projected_deck(original, bytes.fromhex(source.get("deck", "")), level)
+    except (ValueError, TypeError):
+        if not matching_level:
+            raise
+        # An invalid matching source may still have usable level metadata.
+        # Its invalid deck cannot be carried into the automatic projection.
+        deck = projected_deck(original, b"", level)
     occupied = set(catalog_indices(character))
     index = next(
         (candidate for candidate in range(127, 0, -1) if candidate not in occupied),
@@ -209,8 +252,6 @@ def project(character, context, policy):
             (64, 1),
         )
     )
-    result = dict(character)
-    result["builds"] = dict(character.get("builds", {}))
     result["builds"][index] = dict(
         sheet=sheet.hex(),
         equipment=proto_field(424, level).hex(),
@@ -218,16 +259,7 @@ def project(character, context, policy):
         aptitudes=proto_field(24, level).hex(),
     )
     result["active_build_index"] = index
-    result["effective_level"] = level
-    result["dungeon_modulation"] = dict(
-        context,
-        policy_version=policy["version"],
-        build_index=index,
-        owned_active_build_index=owned_index,
-        owned_effective_level=owned_level,
-        effective_level=level,
-        stats=profile_stats(level, policy),
-    )
+    modulation.update(build_index=index, stats=profile_stats(level, policy))
     return result
 
 

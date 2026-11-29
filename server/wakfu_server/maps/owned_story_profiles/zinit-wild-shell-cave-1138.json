@@ -1,0 +1,77 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "zinit-wild-shell-cave-1138",
+  "map_id": 1138,
+  "maximum_members": 1,
+  "provenance": "Original local solo shell encounter using an existing normal crab breed and the installed native eastern cave. Installed shell interaction and exact entrance/return supply the physical route. Only a genuine owned victory awards the shell.",
+  "admission": {
+    "quest_id": 3227,
+    "objective_id": null,
+    "continuation_quest_id": 3228
+  },
+  "optional_private_entry": {
+    "quest_id": 3227,
+    "completed_objective_id": 6747
+  },
+  "native_sources": {
+    "path": "zinit-wild-shell-cave-1138.native.v1.json",
+    "sha256": "ebc5da11e57f75e3e9be114c3e63165eb30e17d00ff6bc009ecf350156f5716f"
+  },
+  "interaction_approach_policy": "pinned_native_qv",
+  "initial_elements": [
+    {
+      "kind": "element_state",
+      "object_id": 27548,
+      "state": 0,
+      "visible": true,
+      "usable": true,
+      "blocks_movement": false
+    }
+  ],
+  "native_links": [
+    {
+      "source_id": 27547,
+      "destination_id": 2603,
+      "requires": []
+    }
+  ],
+  "steps": [
+    {
+      "id": "examine-abandoned-shell",
+      "kind": "interactive",
+      "reference": 27548,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 27548,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "Use the actual shell from its adjacent installed cave floor before any enemies appear."
+    },
+    {
+      "id": "shell-guardian-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "examine-abandoned-shell"
+      ],
+      "effects": [
+        {
+          "kind": "reviewed_item_grant",
+          "source_id": "wild-cave-abandoned-shell"
+        },
+        {
+          "kind": "quest_objective",
+          "quest_id": 3227,
+          "objective_id": 6748
+        }
+      ],
+      "evidence": "The settled one-crab local encounter awards the original shell and 6748 once. Walking in or inspecting the shell cannot award either."
+    }
+  ]
+}

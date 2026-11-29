@@ -1,0 +1,33 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line16-wabbit-royal-burrow-and-temple",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/wabbit-royal-burrow-589.configuration.json",
+      "sha256": "82c01152174c17bc2343bbbc7fe354ee58b4bc7eaa9ebf02e8d805481208b845"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/wabbit-royal-burrow-592.configuration.json",
+      "sha256": "161155531c2c4660bd371d4df1d7a1b2fb0d776ca2f360095e5ac1e05d36822b"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/wabbit-royal-temple-622.configuration.json",
+      "sha256": "376a559c30a194a4d0e74aa2fd25f24770f21b37ec3e317596ca855fc592dda7"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/wabbit-royal-burrow-progress.json",
+      "sha256": "5f76fb967c8df729acdbb5a334dc7be9c291eb4a537d13ba8fc8eaff850d4271"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/wabbit-royal-temple-hand-in.json",
+      "sha256": "71ce0f2e74f8e5b7544812819001670f725d93f3edc731f0254ecd7e6b14ee3a"
+    }
+  ]
+}

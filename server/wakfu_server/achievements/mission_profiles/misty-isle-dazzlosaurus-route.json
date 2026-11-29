@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "misty-isle-dazzlosaurus-route",
+  "evidence": [
+    "Installed scenario 2588 event 23153 associates 11298 with walking past the dungeon. Public position trigger 35086 supplies the exact footprint. The local authority requires an authenticated walk into those cells and a committed endpoint.",
+    "The native quest requires 11299 before the final Egg Cavern report 11300. The local cavern receiver records an explicit owner report at the reachable work area after the separately qualified dungeon victory."
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-dazzlosaurus-approach",
+      "quest_id": 5340,
+      "objective_id": 11298,
+      "event": {"kind": "world_walk_checkpoint", "reference": 35086},
+      "maps": [1401],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-dazzlosaurus-report",
+      "quest_id": 5340,
+      "objective_id": 11300,
+      "event": {"kind": "generic_action_completed", "reference": 11300},
+      "maps": [1436],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

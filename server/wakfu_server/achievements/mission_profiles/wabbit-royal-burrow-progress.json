@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "wabbit-royal-burrow-progress",
+  "evidence": [
+    "The owned cave's finite fungal samples use the native timed action 1406.",
+    "Each completed occupation exchanges one empty vial for one spore from a distinct position and advances native counter 771 before the Wa's turn-in."
+  ],
+  "bindings": [
+    {
+      "id": "wabbit-royal-burrow-sample",
+      "quest_id": 5168,
+      "objective_id": 10644,
+      "variable_id": 771,
+      "event": {"kind": "owned_sample_collected", "reference": 17536},
+      "maps": [592],
+      "count": "quantity"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

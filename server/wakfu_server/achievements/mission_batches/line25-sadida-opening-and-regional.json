@@ -1,0 +1,38 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line25-sadida-opening-and-regional",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/sadida-chapter-opening.json",
+      "sha256": "54ef6a9cb7d762fbc738f020c7bb104869e89af3ac674603df5b4da37a91f913"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/resonance-bonta-brakmar-boats.json",
+      "sha256": "43007675b7ddd05b7a080dbb142b2728e8c6a533f90e22aa85ea80dffc33243e"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/resonance-sadida-boat.json",
+      "sha256": "cd26d5fefa23451436a36c7662681841c01eeecae33aec1596699eecb66f16ee"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/sadida-regional-4721-4722.json",
+      "sha256": "83c1391a58f621c8847d305d93fc5b78d465e4f3be7f9fa2dec76353069b9aaa"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/sadida-skeleton.json",
+      "sha256": "f04d9d3d25dbe2fbc642a79285db7728ab6ebfaebaeebf7df5229e576d19c367"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "7f8ec1cc89cd27ba103c622c752ab7e30e5a08655cbeea0d14dd209c05f9e6de"
+    }
+  ]
+}

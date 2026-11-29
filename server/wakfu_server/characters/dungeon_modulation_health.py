@@ -28,9 +28,12 @@ def reconcile(store, db, character_ids):
     result = []
     for row in rows:
         character = store.character(row["account_id"], row["id"], db)
-        if character.get("dungeon_modulation") is not None and character.get(
-            "mount_state", {}
-        ).get("mounted", False):
+        modulation = character.get("dungeon_modulation")
+        if (
+            modulation is not None
+            and modulation["build_index"] != modulation["owned_active_build_index"]
+            and character.get("mount_state", {}).get("mounted", False)
+        ):
             # An automatic sheet has no equipped mount. End riding while
             # preserving the owned mount unit, XP, health and saved gear.
             db.execute(

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "brakmar-mine-environment",
+  "evidence": [
+    "Installed native objective 9741 in mission 4697 requires a completed environmental quest in the Brakmar Mine Galleries. Installed content.66.84001 identifies Galleries, and map 1210 carries the native sealed environmental profiles for that region. The producer requires a durable personal success after Surface Chafers 4696."
+  ],
+  "bindings": [
+    {
+      "id": "brakmar-mine-galleries-environmental-success",
+      "quest_id": 4697,
+      "objective_id": 9741,
+      "event": {
+        "kind": "environmental_completed",
+        "reference": 84001
+      },
+      "count": "operation",
+      "maps": [1210],
+      "instances": [0]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

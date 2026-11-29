@@ -257,7 +257,10 @@ class Session(
                                 int(trace_account) if trace_account else None
                             ),
                             trace_limit=512 if trace_ids else 0,
-                            attachment_projector=attachment,
+                            attachment_projector=lambda row, scope: attachment(
+                                row, scope, store=self.runtime.STORE
+                            ),
+                            baseline_state=self.runtime.world_static.dynamic_state,
                         )
                     )
                     self.state.connection.interactive_scope = lambda: (

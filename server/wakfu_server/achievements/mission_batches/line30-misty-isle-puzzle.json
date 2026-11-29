@@ -1,0 +1,13 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-puzzle",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-puzzle.json",
+      "sha256": "3b545cb6af1201318e1735412168531827a6fbd7e284a2cabc3a7218b83c8fa1"
+    }
+  ]
+}

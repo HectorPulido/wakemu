@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-savanna",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 396,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-savanna-5341.json",
+      "sha256": "5002eede928ea63e02bfdf8138a59d7d2f7a2e75291cbc39359e52020dbab4d1"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-savanna-5342.json",
+      "sha256": "8adfcfd11546a4a4ea9840e211cb4d139d0033626c5c7d72375629796a2cc9cd"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "zinit-summit-opening",
+  "evidence": [
+    "The installed public map 1123 source 28012 exposes endpoint 2633 under IsAchievementActive(3620). Only an authenticated transition to public map 1124 credits objective 7446.",
+    "The original admission predicates require real level 186 and the earned preceding chapter."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-cross-into-summit",
+      "quest_id": 3620,
+      "objective_id": 7446,
+      "event": {"kind": "transport_entered", "reference": 2633},
+      "maps": [1124],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-summit-crossing-after-ascent",
+      "quest_id": 3620,
+      "event": {"kind": "quest_completed", "reference": 3619},
+      "requires_completed": [3619]
+    },
+    {
+      "id": "zinit-summit-crossing-on-ready",
+      "quest_id": 3620,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 186,
+      "requires_completed": [3619],
+      "admission_evidence": "Resume the crossing at the original level after the earned ascent."
+    },
+    {
+      "id": "zinit-summit-survey-after-crossing",
+      "quest_id": 3682,
+      "event": {"kind": "quest_completed", "reference": 3620},
+      "requires_completed": [3620]
+    },
+    {
+      "id": "zinit-summit-survey-on-ready",
+      "quest_id": 3682,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 186,
+      "requires_completed": [3620],
+      "admission_evidence": "Resume the summit survey at the original level after the earned crossing."
+    }
+  ]
+}

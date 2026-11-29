@@ -22,6 +22,22 @@ def binding_exists(store, map_id, body):
         )
 
 
+def running_binding(db, character, body):
+    """Give an earlier configured interaction priority over its later entrance."""
+    object_id, action, parameter = struct.unpack(">qHH", body)
+    return (
+        db.execute(
+            "SELECT 1 FROM quest_interactive_bindings b "
+            "JOIN character_achievement_progress p ON p.character_id=%s "
+            "WHERE b.map_id=%s AND b.object_id=%s AND b.action_id=%s AND b.parameter=%s "
+            "AND p.state->'running' @> jsonb_build_array(b.quest_id) "
+            "AND NOT (p.state->'completed' @> jsonb_build_array(b.quest_id))",
+            (character["id"], character["map_id"], object_id, action, parameter),
+        ).fetchone()
+        is not None
+    )
+
+
 def _visual(character_id, object_id, script_id):
     """Execute the reviewed generic IE script only in the requesting client."""
     if type(script_id) is not int or not 0 <= script_id < 2**31:

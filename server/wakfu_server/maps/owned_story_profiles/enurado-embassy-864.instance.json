@@ -1,0 +1,23 @@
+{
+  "schema": "owned-story-instance-v1",
+  "content_policy": "owned-story-narrative-v1",
+  "id": "enurado-embassy-864",
+  "version": 1,
+  "map_id": 864,
+  "entry": {
+    "map_id": 843,
+    "object_id": 22391,
+    "destination_id": 1701
+  },
+  "native_entry_criterion": "IsAchievementRunning(1987)and !IsAchievementObjectiveComplete(4022)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    22402
+  ],
+  "controller_file": "enurado-embassy-864.json",
+  "exploration_file": "enurado-embassy-864.exploration.json",
+  "provenance": "Literal native entrances and walkable floor. Original local owner-specific gameplay is explicitly declared and uses real persisted receipts."
+}

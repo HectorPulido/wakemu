@@ -1,0 +1,178 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Original Wakemu quest-only cautious pledge and private ordinary encounter. The installed Astrub statue is reused as the interaction; the installed quest provides no exact source marker for objective 10293.",
+  "definitions": [
+    {
+      "aHe": "IsAchievementActive(4994)",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 4932,
+      "cjG": 846,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 215 and IsAchievementComplete(4830)",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -5,
+              "ckh": -21,
+              "cki": 0,
+              "ckj": 1297,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 10288,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(10288)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 10293,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(10293)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 10294,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(10288)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 10295,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(10295)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 10296,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            1063596790
+          ],
+          "d": 9351,
+          "native_class": "aJP"
+        },
+        {
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            29422,
+            1
+          ],
+          "d": 9352,
+          "native_class": "aJP"
+        },
+        {
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            29423,
+            1
+          ],
+          "d": 9353,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 215,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 0,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 0,
+      "cka": "",
+      "d": 4994,
+      "getDuration": 0,
+      "isVisible": true,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "eliocalypse-five-cautious-pledge",
+      "quest_id": 4994,
+      "objective_id": 10294,
+      "native_definition_sha256": "67d431e2132931640db27c40ebb191876c14c9d482a09f9c3a67ee50ed9834b8",
+      "evidence": "Installed PvpChangeState statue 33054 accepts ACTIVATE. Its four adjacent Astrub terrain cells admit an ordinary source formation. Original Wakemu challenge uses one existing Ice Floe enemy.",
+      "source": {
+        "id": 33054,
+        "map_id": 527,
+        "type": "PvpChangeState",
+        "auto": false,
+        "x": -31,
+        "y": -45,
+        "z": 2,
+        "payload_hex": "02000000000b010000000d000001020fffffffe1ffffffd30002000101010300950000000000000000000101"
+      },
+      "mode": "encounter",
+      "native_occupation_ms": 0,
+      "approaches": [
+        [
+          -32,
+          -45,
+          2
+        ],
+        [
+          -31,
+          -46,
+          2
+        ],
+        [
+          -31,
+          -44,
+          0
+        ],
+        [
+          -30,
+          -45,
+          0
+        ]
+      ],
+      "action": {
+        "wire_action": 0,
+        "parameter": 0,
+        "criterion": "IsAchievementRunning(4994) and IsAchievementObjectiveComplete(10288) and not IsHero()",
+        "effects": []
+      },
+      "scenario": null,
+      "roster": [
+        {
+          "reference": 5246,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

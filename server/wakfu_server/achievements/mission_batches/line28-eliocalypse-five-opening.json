@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line28-eliocalypse-five-opening",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "74915087009fb53e924aacd7e92b5ed0e11d832e365c244c42b73a909f6d1ef9"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/eliocalypse-five-activation.json",
+      "sha256": "e0b8e474c45d70eb560f2697ea919862609ca72128a34df74dcde6f4fdd1598e"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/eliocalypse-five-regional-mirrors.json",
+      "sha256": "094bb581f4093388384bc5a4ab938f8c429555bc101620dc97e4bfe063bb5f97"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/eliocalypse-five-rushu-achievement.json",
+      "sha256": "8fb36aade275acd19678e5185cc79045308f57a57e30126b9150c2167907c42e"
+    }
+  ]
+}

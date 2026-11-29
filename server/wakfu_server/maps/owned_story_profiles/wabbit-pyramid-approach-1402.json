@@ -1,0 +1,65 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "wabbit-pyramid-approach-1402",
+  "map_id": 1402,
+  "maximum_members": 1,
+  "admission": {
+    "quest_id": 5254,
+    "objective_id": null,
+    "continuation_quest_id": 5186
+  },
+  "enforce_native_entry_criterion": true,
+  "provenance": "Original Wakemu survey and two-opponent encounter on the installed pyramid approach. Portal 34767/4649, its gate, entry surface and exterior return are exact installed endpoints.",
+  "native_sources": {
+    "path": "wabbit-pyramid-approach-1402.native.v1.json",
+    "sha256": "a5b6344a8005bfe9a5c3490e549dbee3fb18837ddad812bbfe2a389249f65d4a"
+  },
+  "steps": [
+    {
+      "id": "pyramid-entered",
+      "kind": "world_ready",
+      "reference": 1402,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 5254,
+          "objective_id": 10842
+        }
+      ],
+      "evidence": "Original Wakemu survey and two-opponent encounter on the installed pyramid approach. Portal 34767/4649, its gate, entry surface and exterior return are exact installed endpoints."
+    },
+    {
+      "id": "pyramid-surveyed",
+      "kind": "trial_success",
+      "reference": 1,
+      "requires": [
+        "pyramid-entered"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 5254,
+          "objective_id": 10843
+        }
+      ],
+      "evidence": "Original Wakemu survey and two-opponent encounter on the installed pyramid approach. Portal 34767/4649, its gate, entry surface and exterior return are exact installed endpoints."
+    },
+    {
+      "id": "pyramid-guards-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "pyramid-surveyed"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 5254,
+          "objective_id": 10844
+        }
+      ],
+      "evidence": "Original Wakemu survey and two-opponent encounter on the installed pyramid approach. Portal 34767/4649, its gate, entry surface and exterior return are exact installed endpoints."
+    }
+  ]
+}

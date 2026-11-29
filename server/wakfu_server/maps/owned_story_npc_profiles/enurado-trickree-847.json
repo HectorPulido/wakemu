@@ -1,0 +1,65 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "enurado-trickree-847",
+  "controller_id": "enurado-trickree-847",
+  "map_id": 847,
+  "policy_version": 1,
+  "quest_id": 1984,
+  "running_only": true,
+  "requires": [
+    "arrival"
+  ],
+  "until": [
+    "complete-purse"
+  ],
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 3112,
+      "controller_reference": 3112,
+      "controller_target_id": 1,
+      "action_ids": [
+        547
+      ],
+      "action_type": 1,
+      "action_criterion": "",
+      "direction": 3,
+      "interaction_range": 1,
+      "x": 2,
+      "y": -5,
+      "z": 0,
+      "interaction_anchor": {
+        "x": 1,
+        "y": -5,
+        "z": 0
+      },
+      "provenance": "Two original action-bearing Srambadians placed locally on source-qualified floor. An actual owner click on each distinct NPC qualifies one complete purse."
+    },
+    {
+      "template_id": 2,
+      "reference_id": 3123,
+      "controller_reference": 3123,
+      "controller_target_id": 2,
+      "action_ids": [
+        558
+      ],
+      "action_type": 1,
+      "action_criterion": "",
+      "direction": 3,
+      "interaction_range": 1,
+      "x": -5,
+      "y": -11,
+      "z": 0,
+      "interaction_anchor": {
+        "x": -4,
+        "y": -11,
+        "z": 0
+      },
+      "provenance": "Two original action-bearing Srambadians placed locally on source-qualified floor. An actual owner click on each distinct NPC qualifies one complete purse."
+    }
+  ],
+  "native_action_source": {
+    "path": "enurado-trickree-847.native-actions.json",
+    "sha256": "ccb97af61ebdb52ee16aeffb2b1650ef68df24b76257e64cdb2349d7b0c9e259"
+  }
+}

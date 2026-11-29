@@ -395,19 +395,34 @@ def retire_states(store, db, character_id, *, uids=(), state_ids=(), now_ms=None
 
 def enter_combat(store, db, character_id, fight_id, *, generation=None, now_ms=None):
     """Keep native deadlines running while suppressing combat-time retirement."""
+    from wakfu_server.owned_story_gameplay_states import is_marker_carrier
+
     now_ms = _context(store, db, character_id, now_ms)
     if type(fight_id) is not int or fight_id <= 0:
         raise ValueError("Invalid consumable combat identity")
     states = active_states(
         store, db, character_id, generation=generation, now_ms=now_ms
     )
-    if any(row["combat_id"] not in (None, fight_id) for row in states):
+    markers = [row["uid"] for row in states if is_marker_carrier(row, character_id)]
+    if any(
+        row["combat_id"] not in (None, fight_id) and row["uid"] not in markers
+        for row in states
+    ):
         raise ValueError("Consumable state belongs to another combat")
+    # An old placement can leave a combat link on a world marker. The marker
+    # remains owned by its story instance and is never projected into combat.
     db.execute(
-        "UPDATE character_consumable_buffs SET combat_id=%s WHERE character_id=%s",
-        (fight_id, character_id),
+        "UPDATE character_consumable_buffs SET combat_id=CASE WHEN uid=ANY(%s) THEN NULL ELSE %s END "
+        "WHERE character_id=%s",
+        (markers, fight_id, character_id),
     )
-    return active_states(store, db, character_id, generation=generation, now_ms=now_ms)
+    return tuple(
+        row
+        for row in active_states(
+            store, db, character_id, generation=generation, now_ms=now_ms
+        )
+        if row["combat_id"] == fight_id
+    )
 
 
 def return_from_combat(

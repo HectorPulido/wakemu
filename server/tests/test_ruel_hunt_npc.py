@@ -66,7 +66,10 @@ class RuelNpcTest(unittest.TestCase):
             4141: {
                 "id": 4141,
                 "criteria": "",
-                "choices": [{"id": 10341, "criteria": ""}],
+                "choices": [
+                    {"id": 10341, "criteria": ""},
+                    {"id": 13932, "criteria": ""},
+                ],
             },
             4142: {
                 "id": 4142,
@@ -89,6 +92,17 @@ class RuelNpcTest(unittest.TestCase):
                 "choices": [{"id": 10351, "criteria": ""}],
             },
         }
+        nodes.update(
+            (node, {"id": node, "choices": [{"id": choice}]})
+            for node, choice in (
+                (6210, 13933),
+                (6211, 13934),
+                (6212, 13935),
+                (6213, 13936),
+                (6214, 13937),
+                (6215, 13930),
+            )
+        )
         for target, kwargs in [
             (patch.object(npc, "_enabled", return_value=True), {}),
             (patch.object(npc, "_owner"), {}),
@@ -102,6 +116,42 @@ class RuelNpcTest(unittest.TestCase):
         ]:
             target.start()
             self.addCleanup(target.stop)
+
+    def test_bounty_hunter_information_can_be_read_without_quest_changes(self):
+        self.state["completed"] = []
+        self.character["level"] = 14
+        session, _ = npc.begin(
+            self.store,
+            8,
+            1,
+            self.character,
+            npc.ACTOR,
+            npc.ACTION,
+            character_provider=lambda: self.character,
+        )
+        with patch.object(npc.storage, "record_event") as event, patch.object(
+            npc.storage, "store"
+        ) as save:
+            for node, choice, reply in (
+                (4141, 13932, 6210),
+                (6210, 13933, 6211),
+                (6211, 13934, 6212),
+                (6212, 13935, 6213),
+                (6213, 13936, 6214),
+                (6214, 13937, 6215),
+                (6215, 13930, 0),
+            ):
+                result = npc.choose(
+                    self.store,
+                    8,
+                    1,
+                    self.character,
+                    session,
+                    struct.pack(">ii", node, choice),
+                )
+                self.assertEqual(result["packets"], [(12218, struct.pack(">i", reply))])
+            event.assert_not_called()
+            save.assert_not_called()
 
     def test_offer_and_assignment_respects_session_and_records(self):
         session, packets = npc.begin(

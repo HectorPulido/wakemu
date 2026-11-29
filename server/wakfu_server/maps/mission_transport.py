@@ -52,6 +52,26 @@ def public_transition_locked(db, store, account_id, generation, source, destinat
     return store.character(account_id, saved["id"], db), packets
 
 
+def _summit_quest_passage(db, store, account_id, generation, source, route):
+    from wakfu_server.achievements import storage
+
+    identity = (
+        source["map_id"],
+        route.get("interactive_element_id"),
+        route.get("destination_id"),
+    )
+    if identity == (1149, 28483, 2871):
+        quest, required = 3686, 7634
+    elif identity in ((1124, 28488, 2874), (1146, 28490, 2875)):
+        quest, required = 3692, 7652
+    else:
+        return
+    store.lock_character(db, account_id, generation, source["id"], selected=True)
+    state = storage.load_locked(db, source["id"])
+    if quest in state["running"] and required not in state["objectives"]:
+        raise ValueError("Finish the current quest step before taking this passage")
+
+
 def transition(
     store, account_id, generation, source, route, *, native_zaap, incarnam_exit=False
 ):
@@ -85,6 +105,19 @@ def transition(
                 or route["destination"].get("map_id") != 1385
             ):
                 raise ValueError("Incarnam final scene is not eligible for departure")
+        _summit_quest_passage(db, store, account_id, generation, source, route)
+        if source["map_id"] == 1242 and route.get("interactive_element_id") == 31066:
+            from wakfu_server.achievements import resonance_defense
+
+            route = resonance_defense.hq_continuation(
+                db, store, account_id, generation, source, route
+            )
+        if source["map_id"] == 848 and route.get("interactive_element_id") == 22403:
+            from wakfu_server.achievements import srambad_reunion
+
+            route = srambad_reunion.hq_continuation(
+                db, store, account_id, generation, source, route
+            )
         departing = departure_packets(db, store, source, route["destination"])
         saved = store.transition_map_in_transaction(
             db, account_id, generation, source["id"], source, route["destination"]

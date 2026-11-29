@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "zinit-vessel-first-pass",
+  "evidence": [
+    "Native 3244 requires real level 145 and completed 3243. Actual private admission binds exact native artifact source 1120/28055/2652 to 7498. The walked Screen Room, genuine private ordinary encounter and accepted Ullu dialogue remain independent.",
+    "Native 3604 requires real level 145 and completed 3244. Entrants already qualified by the preceding quest may recover this journal stage on character selection."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-vessel-after-ids-introduction",
+      "quest_id": 3244,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3243
+      },
+      "requires_completed": [
+        3243
+      ]
+    },
+    {
+      "id": "zinit-vessel-on-ready",
+      "quest_id": 3244,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 145,
+      "requires_completed": [
+        3243
+      ],
+      "admission_evidence": "The native 3243 completion and real level 145 authorize recovery after character selection."
+    },
+    {
+      "id": "zinit-cryo-after-vessel",
+      "quest_id": 3604,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3244
+      },
+      "requires_completed": [
+        3244
+      ]
+    },
+    {
+      "id": "zinit-cryo-on-ready",
+      "quest_id": 3604,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 145,
+      "requires_completed": [
+        3244
+      ],
+      "admission_evidence": "The actual native Ullu debrief completes 3244. Returning at real level 145 retains the resulting 3604 eligibility."
+    }
+  ]
+}

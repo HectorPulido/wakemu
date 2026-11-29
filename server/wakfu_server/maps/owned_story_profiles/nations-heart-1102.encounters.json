@@ -1,0 +1,309 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "nations-heart-1102",
+  "map_id": 1102,
+  "provenance": "Wakemu private Heart journey on the installed 1102 terrain. The authentic doors and two installed stopping regions separate the staged battles. Installed native creature prototypes keep their abilities unchanged. Local placements and the short direct Ocarina handoff are authored for this visit. The native back door is always available; the native late portal sends the owner into the separately installed 1117 aftermath only after the handoff.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "heart-entered"
+      ],
+      "bounds": [
+        -20,
+        -5,
+        -9,
+        5
+      ],
+      "z": 0,
+      "arena_seed": [
+        -15,
+        0,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 4186,
+          "count": 1,
+          "role": "monster"
+        },
+        {
+          "reference": 4187,
+          "count": 1,
+          "role": "monster"
+        }
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "nations-heart-1102-room-1",
+        "authority": "Wakemu private Heart journey on the installed 1102 terrain. The authentic doors and two installed stopping regions separate the staged battles. Installed native creature prototypes keep their abilities unchanged. Local placements and the short direct Ocarina handoff are authored for this visit. The native back door is always available; the native late portal sends the owner into the separately installed 1117 aftermath only after the handoff.",
+        "source_uri": "installed-1102-scenario-2203-poses",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 4186,
+            "occurrence": 0,
+            "cell": [
+              -17,
+              1,
+              0
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-1102-scenario-2203-poses",
+              "sha256": "72b236065f5d7a44d11595752f9912d9b06532e3d965064a8129715958924ac6"
+            }
+          },
+          {
+            "reference": 4187,
+            "occurrence": 0,
+            "cell": [
+              -18,
+              -1,
+              0
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-1102-scenario-2203-poses",
+              "sha256": "72b236065f5d7a44d11595752f9912d9b06532e3d965064a8129715958924ac6"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "order": 2,
+      "physical_room": 2,
+      "requires": [
+        "missile-chamber-entered"
+      ],
+      "bounds": [
+        -45,
+        -29,
+        -34,
+        -18
+      ],
+      "z": 26,
+      "arena_seed": [
+        -39,
+        -22,
+        26
+      ],
+      "monsters": [
+        {
+          "reference": 4137,
+          "count": 1,
+          "role": "monster"
+        },
+        {
+          "reference": 4138,
+          "count": 1,
+          "role": "monster"
+        },
+        {
+          "reference": 4139,
+          "count": 1,
+          "role": "monster"
+        },
+        {
+          "reference": 4184,
+          "count": 1,
+          "role": "monster"
+        },
+        {
+          "reference": 4185,
+          "count": 1,
+          "role": "monster"
+        }
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "nations-heart-1102-room-2",
+        "authority": "Wakemu private Heart journey on the installed 1102 terrain. The authentic doors and two installed stopping regions separate the staged battles. Installed native creature prototypes keep their abilities unchanged. Local placements and the short direct Ocarina handoff are authored for this visit. The native back door is always available; the native late portal sends the owner into the separately installed 1117 aftermath only after the handoff.",
+        "source_uri": "installed-1102-scenario-2203-poses",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 4137,
+            "occurrence": 0,
+            "cell": [
+              -39,
+              -24,
+              26
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-1102-scenario-2203-poses",
+              "sha256": "72b236065f5d7a44d11595752f9912d9b06532e3d965064a8129715958924ac6"
+            }
+          },
+          {
+            "reference": 4138,
+            "occurrence": 0,
+            "cell": [
+              -41,
+              -23,
+              26
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-1102-scenario-2203-poses",
+              "sha256": "72b236065f5d7a44d11595752f9912d9b06532e3d965064a8129715958924ac6"
+            }
+          },
+          {
+            "reference": 4139,
+            "occurrence": 0,
+            "cell": [
+              -37,
+              -23,
+              26
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-1102-scenario-2203-poses",
+              "sha256": "72b236065f5d7a44d11595752f9912d9b06532e3d965064a8129715958924ac6"
+            }
+          },
+          {
+            "reference": 4184,
+            "occurrence": 0,
+            "cell": [
+              -40,
+              -25,
+              26
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-1102-scenario-2203-poses",
+              "sha256": "72b236065f5d7a44d11595752f9912d9b06532e3d965064a8129715958924ac6"
+            }
+          },
+          {
+            "reference": 4185,
+            "occurrence": 0,
+            "cell": [
+              -38,
+              -25,
+              26
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-1102-scenario-2203-poses",
+              "sha256": "72b236065f5d7a44d11595752f9912d9b06532e3d965064a8129715958924ac6"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "order": 3,
+      "physical_room": 3,
+      "requires": [
+        "gankr-caught"
+      ],
+      "bounds": [
+        -22,
+        -60,
+        -14,
+        -47
+      ],
+      "z": 24,
+      "arena_seed": [
+        -18,
+        -52,
+        24
+      ],
+      "monsters": [
+        {
+          "reference": 4140,
+          "count": 1,
+          "role": "monster"
+        }
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "nations-heart-1102-room-3",
+        "authority": "Wakemu private Heart journey on the installed 1102 terrain. The authentic doors and two installed stopping regions separate the staged battles. Installed native creature prototypes keep their abilities unchanged. Local placements and the short direct Ocarina handoff are authored for this visit. The native back door is always available; the native late portal sends the owner into the separately installed 1117 aftermath only after the handoff.",
+        "source_uri": "installed-1102-scenario-2203-poses",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 4140,
+            "occurrence": 0,
+            "cell": [
+              -18,
+              -56,
+              24
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-1102-scenario-2203-poses",
+              "sha256": "72b236065f5d7a44d11595752f9912d9b06532e3d965064a8129715958924ac6"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "order": 4,
+      "physical_room": 4,
+      "requires": [
+        "gankr-defeated"
+      ],
+      "bounds": [
+        -22,
+        -60,
+        -14,
+        -47
+      ],
+      "z": 24,
+      "arena_seed": [
+        -18,
+        -53,
+        24
+      ],
+      "monsters": [
+        {
+          "reference": 4171,
+          "count": 1,
+          "role": "monster"
+        }
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "nations-heart-1102-room-4",
+        "authority": "Wakemu private Heart journey on the installed 1102 terrain. The authentic doors and two installed stopping regions separate the staged battles. Installed native creature prototypes keep their abilities unchanged. Local placements and the short direct Ocarina handoff are authored for this visit. The native back door is always available; the native late portal sends the owner into the separately installed 1117 aftermath only after the handoff.",
+        "source_uri": "installed-1102-scenario-2203-poses",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 4171,
+            "occurrence": 0,
+            "cell": [
+              -18,
+              -58,
+              24
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-1102-scenario-2203-poses",
+              "sha256": "72b236065f5d7a44d11595752f9912d9b06532e3d965064a8129715958924ac6"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "sequential_arenas": true
+}

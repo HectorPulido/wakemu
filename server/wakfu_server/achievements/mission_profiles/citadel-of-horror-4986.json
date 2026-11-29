@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "citadel-of-horror-4986",
+  "evidence": [
+    "Installed 4986 objective 10258 names Horridemon Dungeon. Active Dungeon 178 uses template 173 and asset 1328. The existing ordinary completed final-room receipt yields dungeon_completed 178 for that owner.",
+    "Start after earned 4985 at the installed real level 216 threshold; close through the actual exterior Kali audience after 10258."
+  ],
+  "bindings": [
+    {
+      "id": "citadel-of-horror-10258",
+      "quest_id": 4986,
+      "objective_id": 10258,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 178
+      },
+      "count": "operation",
+      "maps": [
+        1328
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "citadel-of-horror-after-4985",
+      "quest_id": 4986,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4985
+      },
+      "requires_completed": [
+        4985
+      ]
+    },
+    {
+      "id": "citadel-of-horror-reselect-4986",
+      "quest_id": 4986,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 216,
+      "requires_completed": [
+        4985
+      ],
+      "admission_evidence": "Reconcile the missing 4986 activation only for the original eligible level 216 owner with earned 4985.",
+      "instances": [
+        0
+      ]
+    }
+  ]
+}

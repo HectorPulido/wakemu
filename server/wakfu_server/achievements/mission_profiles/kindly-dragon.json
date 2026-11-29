@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "resonance-bonta-kindly-dragon",
+  "evidence": [
+    "Installed objective describes Dark Treechnids in the Thicket of Yurbut. The native objective predicate is nbAbraknydesSombresKilled >= 10 (variable 709). Native grid 84301 contains Root, the dungeon entrance and the original public 4888 spawn. Only named 4888, frozen original monsters, authenticated public admissions and owned victory receipts count.",
+    "The active original route 148 enters map 202 through 1136 object 16936, destination 964 and ends with original 4874. Only owned main-run completion applies."
+  ],
+  "bindings": [
+    {
+      "id": "bonta-4283-first-mercenary-talk",
+      "quest_id": 4283,
+      "objective_id": 8940,
+      "maps": [
+        1136
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 8940
+      },
+      "count": "operation"
+    },
+    {
+      "id": "bonta-4283-dark-treechnids",
+      "quest_id": 4283,
+      "objective_id": 9293,
+      "maps": [
+        1136
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "scoped_monster_defeat",
+        "reference": 9293
+      },
+      "count": "quantity",
+      "variable_id": 709
+    },
+    {
+      "id": "bonta-4283-soft-oak",
+      "quest_id": 4283,
+      "objective_id": 9295,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 148
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

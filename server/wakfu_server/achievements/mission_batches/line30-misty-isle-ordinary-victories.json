@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-ordinary-victories",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 396,
+  "entries": [
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/misty-isle-swamp-guard-trial-1401.v3.configuration.json",
+      "sha256": "c24609b57d66fb1010641390f39a5db39df9822d01a738dd9e058c0ed21e6994"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/misty-isle-swamp-defense-1431.v2.configuration.json",
+      "sha256": "f9438bf6baaf1242695e43514d7e41c0248803a2a26408afa55b668e9c2174c9"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/desolation-factory-5348.v2.configuration.json",
+      "sha256": "3beb42c1cedb5b05bf68a0ffb3985c512803f6532d66d27d9ce75c7cf59cde24"
+    }
+  ]
+}

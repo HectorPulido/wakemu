@@ -25,6 +25,20 @@ class OwnedPhysicalOffersTests(unittest.TestCase):
         )
         cls.source = generic_transports.source(527, 19411)
 
+    def test_factory_offer_matches_the_current_frozen_configuration(self):
+        configuration = json.loads(
+            (_PROFILE / "desolation-factory-5348.v2.configuration.json").read_text()
+        )
+        source = generic_transports.source(1401, 34980)
+        declaration = offers._declaration(configuration, source)
+        self.assertIsNotNone(declaration)
+        self.assertEqual(declaration["policy_version"], configuration["version"])
+
+        previous = json.loads(
+            (_PROFILE / "desolation-factory-5348.configuration.json").read_text()
+        )
+        self.assertIsNone(offers._declaration(previous, source))
+
     def test_published_actor_uses_native_speaker_action_and_explicit_label(self):
         row = offers._row(self.configuration)
         self.assertEqual(row["reference_id"], 3275)

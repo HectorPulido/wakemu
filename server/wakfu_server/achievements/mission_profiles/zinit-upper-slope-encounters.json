@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "id": "zinit-upper-slope-encounters",
+  "evidence": [
+    "After genuine completion of 3609, the installed real-level-160 definition admits 3610. Crate 28103 and pursuit polygon 28104 are independent physical sources.",
+    "Native 3611 recognizes regular Tankheart 4215 and Hemogluru 4216 in public 1122. Both references also exist in the active mandatory room of native dungeon 121 via Upper Slope gate 27955/2627. This supported fallback remains playable when public groups have been depleted.",
+    "The existing ordinary defeat producer settles only original qualified enemy results. The accepted native Kali debrief is separate and requires both objectives."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-upper-slope-hemogluru-defeat",
+      "quest_id": 3611,
+      "objective_id": 7408,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4216
+      },
+      "maps": [
+        1122
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-upper-slope-tankheart-defeat",
+      "quest_id": 3611,
+      "objective_id": 7409,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4215
+      },
+      "maps": [
+        1122
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-upper-slope-hemogluru-defeat-native-dungeon-121",
+      "quest_id": 3611,
+      "objective_id": 7408,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4216
+      },
+      "maps": [
+        1129
+      ],
+      "count": "operation",
+      "owned_route": "native_dungeon_121"
+    },
+    {
+      "id": "zinit-upper-slope-tankheart-defeat-native-dungeon-121",
+      "quest_id": 3611,
+      "objective_id": 7409,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4215
+      },
+      "maps": [
+        1129
+      ],
+      "count": "operation",
+      "owned_route": "native_dungeon_121"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-upper-slope-after-kali",
+      "quest_id": 3611,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3610
+      },
+      "requires_completed": [
+        3610
+      ]
+    },
+    {
+      "id": "zinit-upper-slope-on-ready",
+      "quest_id": 3611,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "requires_completed": [
+        3610
+      ],
+      "admission_evidence": "A previously accepted Kali dialogue admits the native Upper Slope battle objectives on ordinary selection."
+    }
+  ]
+}

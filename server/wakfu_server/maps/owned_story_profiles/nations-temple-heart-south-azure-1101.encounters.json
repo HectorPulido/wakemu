@@ -1,0 +1,32 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "nations-temple-heart-south-azure-1101",
+  "map_id": 1101,
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "bounds": [
+        -5,
+        70,
+        7,
+        84
+      ],
+      "z": 0,
+      "arena_seed": [
+        -4,
+        75,
+        0
+      ],
+      "requires": [],
+      "monsters": [
+        {
+          "reference": 5855,
+          "count": 1,
+          "role": "monster"
+        }
+      ]
+    }
+  ],
+  "provenance": "Original Wakemu single-guard trial on a separate native 1101 pool floor. Native scenario declarations 2199 identify two distinct victory receipts and separate returns. The north/south journal association and recorded portal return are explicit local bindings."
+}

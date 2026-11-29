@@ -1,0 +1,33 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1488,
+      "object_id": 36147,
+      "action_id": 1,
+      "parameter": 0,
+      "x": -26,
+      "y": -137,
+      "z": -3,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -26,
+        -136,
+        0,
+        -27,
+        -137,
+        0
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 5718,
+      "objective_id": 11717,
+      "native_criterion": "IsAchievementRunning(5718)\r\nand IsAchievementObjectiveComplete(11716)\r\nand not IsAchievementObjectiveComplete(11717)",
+      "native_effect_reference": 3614,
+      "evidence": "Installed descriptor1608/group2052/wire action1/native action2105/effect3614 and scenario2775 event24523 identify 5718 objective11717. The two approach cells are reachable from the post-delivery landing on the installed walkable surface. The exact owner interaction settles the objective through the standard quest producer."
+    }
+  ]
+}

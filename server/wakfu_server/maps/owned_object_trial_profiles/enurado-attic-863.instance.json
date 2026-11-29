@@ -1,0 +1,23 @@
+{
+  "schema": "owned-story-instance-v1",
+  "content_policy": "owned-object-trials-v1",
+  "id": "enurado-attic-863",
+  "version": 1,
+  "map_id": 863,
+  "entry": {
+    "map_id": 843,
+    "object_id": 22394,
+    "destination_id": 1700
+  },
+  "native_entry_criterion": "IsAchievementRunning(1985)or (IsAchievementRunning(1990)and !IsAchievementObjectiveComplete(4028))",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    22401
+  ],
+  "controller_file": "enurado-attic-863.json",
+  "exploration_file": "enurado-attic-863.exploration.json",
+  "provenance": "Literal native entrances and walkable floor. Original local owner-specific gameplay is explicitly declared and uses real persisted receipts."
+}

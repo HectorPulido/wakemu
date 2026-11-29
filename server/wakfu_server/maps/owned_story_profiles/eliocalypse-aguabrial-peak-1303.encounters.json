@@ -1,0 +1,32 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "eliocalypse-aguabrial-peak-1303",
+  "map_id": 1303,
+  "provenance": "The installed Peak has the native abyss trigger and public Summit exit. The local owned entry connects the exact eligible Otomai choice to that terrain. Original Aguabrial1723, real victory and installed 2453 melody are retained.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [],
+      "bounds": [
+        -13,
+        -5,
+        1,
+        7
+      ],
+      "z": 0,
+      "arena_seed": [
+        -8,
+        0,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 1723,
+          "count": 1,
+          "role": "boss"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "id": "eliocalypse-five-initial-palace-arrival",
+  "evidence": [
+    "Original public 1342/33257/4207 transport selects exact destination 4732 to 1391 (-46,6,-4). Native route requires running 4996, earned 10289, and no 10348. The transport_entered producer qualifies the actual owned committed endpoint. Palace exit, ordinary dungeon181 destination4489 and later audience4734 remain separate."
+  ],
+  "bindings": [
+    {
+      "id": "eliocalypse-five-palace-transport-4732",
+      "quest_id": 4996,
+      "objective_id": 10347,
+      "event": {"kind": "transport_entered", "reference": 4732},
+      "count": "operation",
+      "maps": [1391],
+      "instances": [0]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

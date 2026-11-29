@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "nations-brakmar-relic-handoff",
+  "evidence": [
+    "Installed level-35 admissions advance only after completed 2927, 2928 and 2929. A returning eligible character recovers the same native continuation. Quest 2930's first objective still requires a distinct native level-45 victory."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "brakmar-2928-after-office-judgment",
+      "quest_id": 2928,
+      "event": {"kind": "quest_completed", "reference": 2927},
+      "requires_completed": [2927]
+    },
+    {
+      "id": "brakmar-2928-ready",
+      "quest_id": 2928,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 35,
+      "requires_completed": [2927],
+      "admission_evidence": "Native 2928 requires real level 35 and the completed preceding quest."
+    },
+    {
+      "id": "brakmar-2929-after-mechamummy",
+      "quest_id": 2929,
+      "event": {"kind": "quest_completed", "reference": 2928},
+      "requires_completed": [2928]
+    },
+    {
+      "id": "brakmar-2929-ready",
+      "quest_id": 2929,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 35,
+      "requires_completed": [2928],
+      "admission_evidence": "Native 2929 requires real level 35 and completed 2928."
+    },
+    {
+      "id": "sufokia-2930-after-relic-authentication",
+      "quest_id": 2930,
+      "event": {"kind": "quest_completed", "reference": 2929},
+      "requires_completed": [2929]
+    },
+    {
+      "id": "sufokia-2930-ready",
+      "quest_id": 2930,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 35,
+      "requires_completed": [2929],
+      "admission_evidence": "Native 2930 is assigned from level 35 while objective 6089 separately demands a fresh level-45 victory."
+    }
+  ]
+}

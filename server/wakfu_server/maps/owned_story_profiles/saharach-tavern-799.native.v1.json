@@ -1,0 +1,60 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 799,
+  "objects": [
+    {
+      "chunk": "0_0",
+      "id": 21705,
+      "payload_hex": "02000000000b010000000d000001031f0000000000000001ffff0001010101000000010000000000000001ffff0004313336370000003baf0001",
+      "x": 0.0,
+      "y": 1.0,
+      "map_id": 799,
+      "z": -1.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "programs": {},
+  "scenario_events": [],
+  "scenes": {},
+  "event_signatures": {},
+  "teleporters": {
+    "21705": {
+      "map_id": 799,
+      "id": 21705,
+      "x": 0.0,
+      "y": 1.0,
+      "z": -1.0,
+      "native_parameters": "1367",
+      "definition_id": 1367,
+      "destinations": [
+        {
+          "destination_id": 1513,
+          "map_id": 792,
+          "x": -38,
+          "y": -87,
+          "z": -80,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            -80
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  },
+  "provenance": "An original Wakemu first conversation and private defense use the installed tavern, survivor prototype and legal terrain. The native tavern portal and exterior return retain the installed source geometry."
+}

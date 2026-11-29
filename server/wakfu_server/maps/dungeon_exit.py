@@ -8,6 +8,85 @@ import struct
 from wakfu_server import generic_transports, player_parties
 
 
+def exit_alias_ids(topology):
+    from wakfu_server import dungeon_physical_doors
+
+    if not dungeon_physical_doors.enabled(topology):
+        return set()
+    return {
+        row["source_id"] for row in topology.get("equivalent_native_exit_aliases", ())
+    } - {row["source_id"] for row in topology.get("physical_exit_objects", ())}
+
+
+def _matches_exit_witness(source, binding):
+    if source is None or source["id"] != binding["source_id"]:
+        return False
+    destinations = [
+        row
+        for row in source["destinations"]
+        if row["destination_id"] == binding["destination_id"]
+    ]
+    if len(destinations) != 1:
+        return False
+    destination = destinations[0]
+    axes = ("x", "y", "z")
+    approaches = {
+        tuple(row[key] for key in axes) for row in source["approach_positions"]
+    }
+    if source.get("approach_blocks_center") is False:
+        approaches.add(tuple(int(source[key]) for key in axes))
+    cells = binding.get("native_approach_cells")
+    return (
+        binding["destination"] == {key: destination[key] for key in ("map_id", *axes)}
+        and not destination["criterion"].strip()
+        and destination["cyZ"] < 0
+        and destination["cyX"] == 0
+        and not (destination["cyW"] > 0 and destination["item_reference"] > 0)
+        and destination["native_altitude_walkable"] is True
+        and isinstance(cells, list)
+        and bool(cells)
+        and all(isinstance(cell, list) and tuple(cell) in approaches for cell in cells)
+    )
+
+
+def physical_exit_binding(topology, source, destination_id=None, *, native_source=None):
+    """Return the canonical gate for an exit or its reviewed literal alias."""
+    if source is None:
+        return None
+    source_id = source["id"]
+    canonical = topology.get("physical_exit_objects", ())
+    binding = next((row for row in canonical if row["source_id"] == source_id), None)
+    if binding is not None:
+        return binding
+
+    asset_map = topology.get("asset_map_id")
+    if asset_map != source["map_id"] or source_id not in exit_alias_ids(topology):
+        return None
+    aliases = topology.get("equivalent_native_exit_aliases", ())
+    selected = [row for row in aliases if row["source_id"] == source_id]
+    if len(selected) != 1:
+        return None
+    alias = selected[0]
+    if (
+        destination_id is not None and alias["destination_id"] != destination_id
+    ) or not _matches_exit_witness(source, alias):
+        return None
+    equivalent = [
+        row
+        for row in canonical
+        if row["room_order"] == alias["room_order"]
+        and row.get("destination") == alias["destination"]
+        and row in aliases
+    ]
+    if len(equivalent) != 1:
+        return None
+    binding = equivalent[0]
+    lookup = generic_transports.source if native_source is None else native_source
+    if not _matches_exit_witness(lookup(asset_map, binding["source_id"]), binding):
+        return None
+    return binding
+
+
 def validate_foreign_exterior(topology):
     """Validate each explicitly pinned foreign exit against complete native data."""
     policy = topology.get("native_foreign_exterior_policy")
@@ -157,6 +236,25 @@ def leave(
                 db, run["instance_id"]
             )
             topology = configuration["topology"]
+        if len(body) == 17:
+            identity, target, _, _ = struct.unpack(">qiBi", body)
+            source = generic_transports.source(character["map_id"], identity)
+        else:
+            identity = target = source = None
+        if topology is not None and identity in exit_alias_ids(topology):
+            from wakfu_server.dungeon_native_flow import exit_available
+
+            binding = physical_exit_binding(topology, source, target)
+            progress = db.execute(
+                "SELECT status FROM dungeon_room_runs WHERE instance_id=%s",
+                (run["instance_id"],),
+            ).fetchone()
+            if progress is None or not exit_available(
+                topology,
+                binding,
+                completed=progress["status"] == "completed",
+            ):
+                raise ValueError("Native dungeon exit is locked")
         if (
             topology is not None
             and topology.get("policy") == "native_shared_arena_sequential_policy"
@@ -169,45 +267,39 @@ def leave(
                 raise ValueError(
                     "Shared arena exit is locked until the final encounter"
                 )
-            identity = struct.unpack(">q", body[:8])[0] if len(body) == 17 else None
             if not any(
                 row["source_id"] == identity
                 for row in topology.get("physical_exit_objects", ())
             ):
                 raise ValueError("Shared arena exit is not a reviewed native binding")
-        if len(body) == 17:
-            identity, target, _, _ = struct.unpack(">qiBi", body)
-            source = generic_transports.source(character["map_id"], identity)
-            if source is not None and any(
-                row["destination_id"] == target and row["map_id"] != run["entry_map_id"]
-                for row in source["destinations"]
-            ):
-                _, configuration = dungeon_runtime.configuration_for_instance(
-                    db, run["instance_id"]
-                )
-                topology = configuration["topology"]
-                binding = next(
-                    (
-                        row
-                        for row in topology.get("physical_exit_objects", ())
-                        if row["source_id"] == identity
-                    ),
-                    None,
-                )
-                progress = db.execute(
-                    "SELECT status FROM dungeon_room_runs WHERE instance_id=%s",
-                    (run["instance_id"],),
-                ).fetchone()
-                from wakfu_server.dungeon_native_flow import exit_available
+        if source is not None and any(
+            row["destination_id"] == target and row["map_id"] != run["entry_map_id"]
+            for row in source["destinations"]
+        ):
+            _, configuration = dungeon_runtime.configuration_for_instance(
+                db, run["instance_id"]
+            )
+            topology = configuration["topology"]
+            binding = next(
+                (
+                    row
+                    for row in topology.get("physical_exit_objects", ())
+                    if row["source_id"] == identity
+                ),
+                None,
+            )
+            progress = db.execute(
+                "SELECT status FROM dungeon_room_runs WHERE instance_id=%s",
+                (run["instance_id"],),
+            ).fetchone()
+            from wakfu_server.dungeon_native_flow import exit_available
 
-                if not exit_available(
-                    topology,
-                    binding,
-                    completed=(
-                        progress is not None and progress["status"] == "completed"
-                    ),
-                ):
-                    raise ValueError("Foreign native dungeon exit is locked")
+            if not exit_available(
+                topology,
+                binding,
+                completed=(progress is not None and progress["status"] == "completed"),
+            ):
+                raise ValueError("Foreign native dungeon exit is locked")
         return resolve(
             character,
             body,

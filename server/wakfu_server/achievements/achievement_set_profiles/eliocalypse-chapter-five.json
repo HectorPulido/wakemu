@@ -1,0 +1,12 @@
+{
+  "schema": "native-achievement-completed-sets-v1",
+  "native_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "bindings": [
+    {
+      "achievement_id": 5505,
+      "objective_id": 11389,
+      "all_completed": [4994, 4995, 4996, 4997],
+      "evidence": "Reviewed category 846 mainline summary. Native objective 11389 completes the chapter's main quest, with two category 846 chains and distinct endings 4996 and 4997. Earn from all four same-owner completions. The original aHe display criterion remains separate, and categories 847 through 851 are independent regional content."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "wabbit-royal-burrow-592",
+  "map_id": 592,
+  "provenance": "Original Wakemu solo formation and sampling using the installed burrow, native rebel combat, the existing Wa dialogue and ten physical fungal samples. The private roster and sampling positions are authored local gameplay.",
+  "rooms": [
+    {
+      "arena_seed": [
+        -10,
+        7,
+        0
+      ],
+      "bounds": [
+        -12,
+        4,
+        -5,
+        9
+      ],
+      "encounter_scene": {
+        "authority": "Original Wakemu solo formation and sampling using the installed burrow, native rebel combat, the existing Wa dialogue and ten physical fungal samples. The private roster and sampling positions are authored local gameplay.",
+        "fixed_actor_placements": [
+          {
+            "cell": [
+              -9,
+              7,
+              0
+            ],
+            "direction": 3,
+            "occurrence": 0,
+            "reference": 4476,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "sha256": "cf0dc19374c4510d64d5d56643d7eddc903c9b6eadea7e21d3a3edfd91ae0f69",
+              "uri": "installed-royal-burrow-map592"
+            }
+          },
+          {
+            "cell": [
+              -8,
+              8,
+              0
+            ],
+            "direction": 3,
+            "occurrence": 0,
+            "reference": 4477,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "sha256": "cf0dc19374c4510d64d5d56643d7eddc903c9b6eadea7e21d3a3edfd91ae0f69",
+              "uri": "installed-royal-burrow-map592"
+            }
+          }
+        ],
+        "full_room_scope": true,
+        "policy_id": "wabbit-royal-burrow-private-rebels",
+        "schema_version": 1,
+        "source_uri": "installed-royal-burrow-map592"
+      },
+      "monsters": [
+        {
+          "count": 1,
+          "reference": 4476,
+          "role": "monster"
+        },
+        {
+          "count": 1,
+          "reference": 4477,
+          "role": "monster"
+        }
+      ],
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "cave-arrived"
+      ],
+      "z": 0
+    }
+  ],
+  "schema": "owned-story-encounters-v1"
+}

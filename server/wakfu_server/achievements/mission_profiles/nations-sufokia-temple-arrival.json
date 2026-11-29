@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "nations-sufokia-temple-arrival",
+  "evidence": [
+    "Sufokia teleporter 1135/25523 offers destination 2568 only during the native 2930 phase after objective 6105 and before objective 6310.",
+    "The committed public arrival on map 1003 is the sole source of this objective. The same entrance's earlier and later destinations do not qualify."
+  ],
+  "bindings": [
+    {
+      "id": "sufokia-temple-phase-arrival",
+      "quest_id": 2930,
+      "objective_id": 6310,
+      "event": {"kind": "transport_entered", "reference": 2568},
+      "maps": [1003],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

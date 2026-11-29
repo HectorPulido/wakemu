@@ -89,12 +89,26 @@ def use(
             store, db, account_id, character, rule["criterion"], native_map_id
         ):
             raise ValueError("The native book conditions are not satisfied")
+        packets = []
+        if (item["reference"], action_id, rule["background_id"]) == (32700, 14764, 438):
+            from uuid import uuid4
+
+            from wakfu_server.achievements import mission_toolkit
+
+            packets = mission_toolkit.settle(
+                db,
+                store,
+                character,
+                f"misty-isle-poetic-letter:{uuid4().hex}",
+                "item_action_completed",
+                action_id,
+            )
         # All 160 installed bHU actions have native aLQ.cqa/foH.gie=false.
         # Their local UI is already open. No inventory delta or fabricated
         # effect/ack packet is necessary for this nonmutating read.
         return dict(
             character=character,
-            packets=[],
+            packets=packets,
             applied=False,
             validated=True,
             native_class="bHU",

@@ -1,0 +1,177 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1466,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1810,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 1,
+                "native_id": 1861,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3325,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4962)\r\nand IsAchievementObjectiveComplete(10213)\r\nand not IsAchievementObjectiveComplete(10215)",
+                    "parameters": [
+                      "false"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3326,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4962)\r\nand IsAchievementObjectiveComplete(10213)\r\nand not IsAchievementObjectiveComplete(10215)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "-4_0",
+        "id": 33180,
+        "payload_hex": "02000000000b010000000d000001051dffffffbd00000002000200010101010009000000043134363600000000000101",
+        "x": -67.0,
+        "y": 2.0,
+        "map_id": 1309,
+        "z": 2.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "descriptor_id": 1466
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "d59f2008e3a822150295080f4173053351aa8f726febbc63b3276fd2d3ed039e",
+      "approaches": [
+        [
+          -66,
+          2,
+          0
+        ],
+        [
+          -67,
+          3,
+          0
+        ]
+      ],
+      "state": {
+        "id": 33180,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1309,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "NATIVE_INVENTORY_GUARD",
+      "authority": "Original Void Spiral pillar 33180 wire 1, using both installed Lua effects after five seconds.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3325": "37409798e4211109922b525a8793a70e85ef0b2881153e5da4d96a41d2ddd693",
+        "3326": "cedde814c4f7ea4cfe04031394115f3029eaaed80cb35311e2f785e3002d573c"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1467,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1809,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 1,
+                "native_id": 1860,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3323,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4962)\r\nand IsAchievementObjectiveComplete(10213)\r\nand not IsAchievementObjectiveComplete(10216)",
+                    "parameters": [
+                      "false"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3324,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4962)\r\nand IsAchievementObjectiveComplete(10213)\r\nand not IsAchievementObjectiveComplete(10216)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "3_0",
+        "id": 33181,
+        "payload_hex": "02000000000b010000000d000001051d0000004400000003000200010101010009000000043134363700000000000101",
+        "x": 68.0,
+        "y": 3.0,
+        "map_id": 1309,
+        "z": 2.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "descriptor_id": 1467
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "d59f2008e3a822150295080f4173053351aa8f726febbc63b3276fd2d3ed039e",
+      "approaches": [
+        [
+          68,
+          4,
+          0
+        ],
+        [
+          69,
+          3,
+          0
+        ]
+      ],
+      "state": {
+        "id": 33181,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1309,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "NATIVE_INVENTORY_GUARD",
+      "authority": "Original Void Spiral pillar 33181 wire 1, using both installed Lua effects after five seconds.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3323": "5de8def2786a4ff4ef098840a4552e1821fe52cec69a454b24bce72dea6a1981",
+        "3324": "ce1d9edf9ac3751435202334332c4bba5cf841d61c0a11e2fcc5f33fa8b1c1e0"
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1053,
+  "objects": [
+    {
+      "x": 31.0,
+      "y": -5.0,
+      "z": 0.0,
+      "id": 26505,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "1_-1",
+      "map_id": 1053,
+      "payload_hex": "02000000000b010000000d000001041d0000001ffffffffb000000010101010009000000043130333600000000000101",
+      "native_parameters": "1036",
+      "descriptor_id": 1036
+    }
+  ],
+  "programs": {
+    "26505": {
+      "native_class": "aLl",
+      "descriptor_id": 1036,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1277,
+          "clx": 46,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 6000,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1308,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2547,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(2832) and !IsHero()",
+                  "parameters": []
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2548,
+                  "effect_type": 10,
+                  "criterion": "IsAchievementRunning(2832) and !IsHero()",
+                  "parameters": [
+                    "2108"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native_scripts": {},
+  "scenes": {},
+  "provenance": "Local solo mercenary battle. The original object, owner criterion, timer and encounter reference 2108 are retained. The nearby private formation uses an unmodified existing species from this map's ordinary local population."
+}

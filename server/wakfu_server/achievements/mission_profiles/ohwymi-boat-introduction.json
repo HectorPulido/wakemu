@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "ohwymi-boat-introduction",
+  "evidence": [
+    "The authenticated public Boat crossing to endpoint 22034 commits arrival on Ohwymi map 792 before emitting its mission event. The current 1845 offer is exclusive of the retained 1743 offer. A previously accepted 1743 still settles through the same native crossing."
+  ],
+  "bindings": [
+    {
+      "id": "ohwymi-current-boat-crossing",
+      "quest_id": 1845,
+      "objective_id": 3843,
+      "event": {"kind": "boat_departure", "reference": 22034},
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "ohwymi-retained-boat-crossing",
+      "quest_id": 1743,
+      "objective_id": 3429,
+      "event": {"kind": "boat_departure", "reference": 22034},
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "ohwymi-current-voyage-on-ready",
+      "quest_id": 1845,
+      "event": {"kind": "character_ready", "reference": 0},
+      "instances": [0],
+      "minimum_level": 115,
+      "admission_evidence": "The native offer excludes characters already on Ohwymi's interior route and preserves the eligible player's actual level and quest history."
+    },
+    {
+      "id": "ohwymi-village-after-current-voyage",
+      "quest_id": 1744,
+      "event": {"kind": "quest_completed", "reference": 1845},
+      "requires_completed": [1845]
+    },
+    {
+      "id": "ohwymi-village-after-retained-voyage",
+      "quest_id": 1744,
+      "event": {"kind": "quest_completed", "reference": 1743},
+      "requires_completed": [1743]
+    },
+    {
+      "id": "ohwymi-village-reselect-current-voyage",
+      "quest_id": 1744,
+      "event": {"kind": "character_ready", "reference": 0},
+      "maps": [792],
+      "instances": [0],
+      "requires_completed": [1845],
+      "minimum_level": 115,
+      "admission_evidence": "The retained current voyage journal resumes the opening village stage on the eligible island shore."
+    },
+    {
+      "id": "ohwymi-village-reselect-retained-voyage",
+      "quest_id": 1744,
+      "event": {"kind": "character_ready", "reference": 0},
+      "maps": [792],
+      "instances": [0],
+      "requires_completed": [1743],
+      "minimum_level": 115,
+      "admission_evidence": "The retained legacy voyage journal resumes the same opening village stage on the eligible island shore."
+    }
+  ]
+}

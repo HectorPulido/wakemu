@@ -95,7 +95,7 @@ def _capacity(db, document, character):
 
 
 def _settle(db, store, character, document, receipt_id, context):
-    from wakfu_server.achievements import storage, wire, rewards
+    from wakfu_server.achievements import mission_toolkit, storage, wire, rewards
 
     receipt = db.execute(
         "SELECT * FROM scenario_assembly_receipts WHERE id=%s FOR UPDATE", (receipt_id,)
@@ -160,6 +160,7 @@ def _settle(db, store, character, document, receipt_id, context):
         )
     )
     storage.mark_reward_delivered(db, character["id"], identity, "once", reward["d"])
+    packets.extend(mission_toolkit.settle_completions(db, store, character, [identity]))
     return dict(
         packets=packets,
         xp_changed=True,

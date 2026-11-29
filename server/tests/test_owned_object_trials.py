@@ -135,6 +135,85 @@ class MemoryDB:
 
 
 class OwnedObjectTrialsTests(unittest.TestCase):
+    def test_held_tool_is_rechecked_before_an_owned_object_can_settle(self):
+        from wakfu_server import dungeon_entry_payment, inventory_items
+
+        selected = synthetic_profile()
+        selected["held_entry_item"] = {"reference": 18190, "quantity": 1}
+        character = dict(id=17, account_id=9)
+        body = struct.pack(">qHH", 101, 0, 0)
+        db, store, effects = object(), object(), Mock()
+        with (
+            patch.object(inventory_items, "_lease"),
+            patch.object(trials, "_scope", return_value=(selected, character)),
+            patch.object(trials, "presentation_pending", return_value=False),
+            patch.object(trials, "_native_source"),
+            patch.object(dungeon_entry_payment, "_plan") as locked_inventory,
+            patch.object(trials, "_settle") as settle,
+        ):
+            locked_inventory.side_effect = (
+                dungeon_entry_payment.InsufficientEntranceItems("Missing carried tool")
+            )
+            with self.assertRaisesRegex(ValueError, "Missing carried tool"):
+                trials.interact(
+                    db,
+                    store,
+                    character,
+                    body,
+                    token="first",
+                    generation=1,
+                    apply_effects=effects,
+                )
+            settle.assert_not_called()
+            locked_inventory.side_effect = None
+            trials.interact(
+                db,
+                store,
+                character,
+                body,
+                token="second",
+                generation=1,
+                apply_effects=effects,
+            )
+            locked_inventory.assert_called_with(db, (17,), 18190, 1, lock=True)
+            settle.assert_called_once()
+
+    def test_owned_passage_only_enables_its_native_teleporter_after_success(self):
+        from wakfu_server import generic_transports, owned_story_controller
+        from wakfu_server.application.owned_object_trial_dispatch import (
+            _passage_packets,
+        )
+
+        selected = {
+            "map_id": 805,
+            "travel_projection": {"source_id": 21981, "alias_id": 22301},
+            "travel_requirements": {"21981": ["follow-the-tracks"]},
+        }
+        with (
+            patch.object(
+                generic_transports, "source", return_value={"x": -34, "y": -28}
+            ),
+            patch.object(
+                owned_story_controller, "_element_packets", return_value=[]
+            ) as send,
+        ):
+            for complete in (False, True):
+                _passage_packets(
+                    None,
+                    None,
+                    None,
+                    selected,
+                    {"trials": {"follow-the-tracks": {"complete": complete}}},
+                )
+                _, effects = send.call_args.args
+                self.assertEqual(
+                    [
+                        (row["object_id"], row["visible"], row["usable"])
+                        for row in effects
+                    ],
+                    [(21981, True, complete), (22301, False, False)],
+                )
+
     def test_exact_raw_native_payload_authenticates_without_authoring_descriptor_metadata(
         self,
     ):

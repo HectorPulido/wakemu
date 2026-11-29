@@ -1,0 +1,48 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line15-ohwymi-tavern-expedition",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/saharach-tavern-799.configuration.json",
+      "sha256": "b766cc1a2c2451febbce28d9374a6e9d0c0ce4bd1913709356f6b26934c5612d"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/ohwymi-fountain-813.configuration.json",
+      "sha256": "71005b4c9714763c6549cc14221c5f349482d47fd464abe3e263ed978717d041"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/ohwymi-castuc-camp-800.configuration.v2.json",
+      "sha256": "85c0245c8fc0b2b4c4c3a2ec4ce4de2c7dcfc4624c6aa24c8dbd32c1107e7207"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/saharach-tavern-followups.json",
+      "sha256": "1171b0eb1d9ee3638e28f91db17e1900c93c11461fbe7f4dc770cf2d9e0cbe6f"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/ohwymi-fountain-grove.json",
+      "sha256": "bbbd79842258e9009949f545f6a64c3135c9f7ddbad761f6bf121ab1398ec497"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/ohwymi-castuc-camp.json",
+      "sha256": "2a618b6777d8668210eb889d95f84717612e2d3f245beaf920ba4360f565a421"
+    },
+    {
+      "kind": "quest_chest_supply",
+      "path": "wakfu_server/maps/quest_chest_supply_profiles/ohwymi-juicy-sap.json",
+      "sha256": "e696694a5cbc4cd86a24885443218dd00dff5c907cc9292d136368e712aabf49"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "zinit-krosmic-gobball-1147",
+  "provenance": "Original Wolfram4418/action892 native opening3988/10054 and acknowledgement3989/10056, actual Forgotten Dimension1147 combat marker7634's successor objective7643 and installed script2299/18969. The actual enemy and reward rows are installed; native-floor arena formation is a reviewed local owner association. The native 1147/28484/2872 escape remains available.",
+  "map_id": 1147,
+  "maximum_members": 1,
+  "admission": {
+    "quest_id": 3688,
+    "objective_id": null,
+    "continuation_quest_id": 3689
+  },
+  "native_sources": {
+    "path": "zinit-krosmic-gobball-1147.native-sources.json",
+    "sha256": "47a3313621bf221c08d7934ab3b219ec1df2c782be79a537bc0b1432cf8c63c8"
+  },
+  "enforce_native_entry_criterion": true,
+  "steps": [
+    {
+      "id": "krosmic-gobball-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "reviewed_item_grant",
+          "source_id": "krosmic-unidentified-powder"
+        },
+        {
+          "kind": "quest_objective",
+          "quest_id": 3688,
+          "objective_id": 7643
+        }
+      ],
+      "evidence": "Only the actual solo native breed4419 defeat inside this owned arena grants the original item and earns7643."
+    }
+  ]
+}

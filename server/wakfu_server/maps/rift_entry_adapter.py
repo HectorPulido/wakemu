@@ -278,10 +278,14 @@ def enter(
             )
         if recovery is not None:
             recovery.before_commit(db)
+        from wakfu_server.achievements import rift_missions
+
+        mission_packets = rift_missions.entered(db, store, owner, run, source)
         return {
             "run": run,
             "destination": {**destination, "instance_id": run["instance_id"]},
             "members": tuple(rows),
+            **({"mission_packets": mission_packets} if mission_packets else {}),
         }
 
 

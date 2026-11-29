@@ -1,0 +1,38 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-required-nations-brakmar-factory",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "combat",
+      "path": "wakfu_server/achievements/combat_mission_profiles/nations-archaeology-level-victories.json",
+      "sha256": "a1fe82aa107f7720457dfb79b24c35a0736997aed9dee847f7c70963bc36d891"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/nations-brakmar-factory-handoff.json",
+      "sha256": "46a1ae7545baed7c515cfc8fdd2373c910e44ee2689ceb48bf4e28aa30272b3e"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-brakmar-factory-1063.configuration.json",
+      "sha256": "987d10f5c0d67a295e97cf0b80b399b940f0fa2f72a3086425ccca76aa4455e7"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-brakmar-factory-floor-1080.configuration.json",
+      "sha256": "617564e132cd92448988188d50bb06974f49a0d5ba373b394c79add98bc03dfa"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-brakmar-factory-return-1080.configuration.json",
+      "sha256": "4d998d58304faf3fe2449865790df8b9279fe47aa263ea2276dba065c065ce7f"
+    }
+  ]
+}

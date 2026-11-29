@@ -250,13 +250,17 @@ fn semantic_identity(row: &Value) -> Result<(String, String, Option<String>)> {
                 pairs
             ]))
         }
-        ("plants", "resource_growth") => Some(json!([
-            epoch,
-            domain,
-            name,
-            required(&p["expected"], "resource_uid")?,
-            required(&p["expected"], "stage")?
-        ])),
+        ("plants", "resource_growth") => {
+            let expected = required(p, "expected")?;
+            let uid = required(expected, "resource_uid")?;
+            let stage = required(expected, "stage")?;
+            // Harvesting can retain the UID and restart this same stage.
+            let key = match expected.get("creation_time") {
+                Some(creation_time) => json!([epoch, domain, name, uid, stage, creation_time]),
+                None => json!([epoch, domain, name, uid, stage]),
+            };
+            Some(key)
+        }
         ("plants", "planting_begin" | "planting_rejected") => Some(json!([
             epoch,
             domain,
@@ -488,4 +492,46 @@ pub fn merge_bulk_payload(original: &Value, fresh: &Value) -> Result<Value> {
     }
     merged[field] = json!(entries);
     Ok(merged)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resource_growth_distinguishes_regrowth_from_retry() -> Result<()> {
+        let epoch = "b5ed96dcb5994883ab6d622f1eff131c";
+        let payload = |creation_time: Option<i64>, draw: f64| {
+            let mut expected = json!({
+                "resource_uid": 900544094584388966_i64,
+                "stage": 2,
+                "resource_reference": 570,
+            });
+            if let Some(value) = creation_time {
+                expected["creation_time"] = json!(value);
+            }
+            json!({"kind":"resource_growth","expected":expected,"draw":draw})
+        };
+        let identity = |creation_time, draw| {
+            proposal_identity(&proposal("plants", payload(creation_time, draw), epoch)?)
+        };
+
+        let legacy = identity(None, 0.1)?;
+        let first = identity(Some(1795630302023_i64), 0.1)?;
+        let retry = identity(Some(1795630302023_i64), 0.9)?;
+        let regrowth = identity(Some(1795630351250_i64), 0.1)?;
+
+        assert_eq!(
+            legacy.2.as_deref(),
+            Some("a6a9d44567123738e0c0d029dbe626d88742ee63b399c832646ac9ae3df076f6")
+        );
+        assert_eq!(first, retry);
+        assert_ne!(first.0, regrowth.0);
+        assert_ne!(first.2, regrowth.2);
+        assert_eq!(
+            regrowth.2.as_deref(),
+            Some("be9ee40da114f2f3df70160338b43cfc0f4676b6ee55561f900ca7013540101a")
+        );
+        Ok(())
+    }
 }

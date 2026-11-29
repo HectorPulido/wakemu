@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line25-eliocalypse-two-companions-and-observatory",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "5f0d9b4dc0ead929d0aab1f557fe4050d0d5192302858487ae1d0acfb8e78357"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/srambad-chapter-two-rescue.v1.json",
+      "sha256": "4abaca7c7a3d254bba1221cbf363cac80f372dc95235b68bbd4b16eeb3fd315c"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/eliocalypse-two-harebourg-1274.configuration.json",
+      "sha256": "3fd51b786989c618ff3961f70e881e5151f1d43d1dbe97a97303748a19c8e6a9"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/eliocalypse-two-harebourg-929.configuration.json",
+      "sha256": "70d3e06f8d0baf18a7eaaf0677d4ffbfc28681ecf5b250196fa26f90acc7d1f1"
+    }
+  ]
+}

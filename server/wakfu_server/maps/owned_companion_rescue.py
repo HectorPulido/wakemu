@@ -221,7 +221,54 @@ def admit(db, store, character, selected):
     return list(result["packets"])
 
 
-def interact(db, store, character, selected, source_id, action_id):
+def _at_cage(character, declared):
+    x, y, z = declared["position"]
+    return (
+        abs(character["z"] - z) <= 1
+        and abs(character["x"] - x) + abs(character["y"] - y) <= 1
+    )
+
+
+def on_temple_cage_approach(db, store, character, selected, completed):
+    """Use the actual cage's rescue when an eligible owner walks up to it."""
+    if selected["id"] != "astrub-temple-887" or "boss-exit-scene-done" not in completed:
+        return []
+    declared = policy(selected)
+    if declared is None or not _at_cage(character, declared):
+        return []
+    packets = interact(
+        db,
+        store,
+        character,
+        selected,
+        declared["source_id"],
+        declared["action_id"],
+        producer="cage_approach",
+    )
+    if packets:
+        from wakfu_server.ecology_feedback import information
+
+        outcome = controller._settle(
+            db,
+            store,
+            character,
+            selected,
+            completed,
+            kind="interactive",
+            reference=declared["source_id"],
+            evidence={"producer": "cage_approach"},
+            apply_effects=mechanics.executor(selected),
+        )
+        packets.extend(outcome["packets"])
+        packets.append(
+            information("You freed the Astrub Knight. The exit is across the bridge.")
+        )
+    return packets
+
+
+def interact(
+    db, store, character, selected, source_id, action_id, *, producer="native_action"
+):
     """Settle a physically opened cage after victory, even on a later visit."""
     declared = policy(selected)
     if declared is None or source_id != declared["source_id"]:
@@ -230,11 +277,7 @@ def interact(db, store, character, selected, source_id, action_id):
         raise ValueError("Invalid native companion rescue action")
     if not _context(db, store, character, selected, declared):
         return []
-    x, y, z = declared["position"]
-    if (
-        abs(character["z"] - z) > 1
-        or abs(character["x"] - x) + abs(character["y"] - y) > 1
-    ):
+    if not _at_cage(character, declared):
         raise ValueError("Companion rescue cage is outside interaction range")
     mechanics.authorize_action(db, store, character, selected, source_id, action_id)
     before = storage.load_locked(db, character["id"])
@@ -255,5 +298,6 @@ def interact(db, store, character, selected, source_id, action_id):
             source_id=source_id,
             instance_id=character["instance_id"],
             descriptor_id=declared["descriptor_id"],
+            producer=producer,
         ),
     )

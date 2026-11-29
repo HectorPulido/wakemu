@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line27-eliocalypse-four-opening",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ef9359d1cebe5ef23ce2e385e70f1d0d0f33903e0b81fa9d752c9442873807cc"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/eliocalypse-4825-awakening.json",
+      "sha256": "16cd0f9c5a7d1ec7ad5b0bc948ef931431cd5fc1fcb1bbbe2918ec660738a151"
+    }
+  ]
+}

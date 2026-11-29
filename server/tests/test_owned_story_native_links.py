@@ -87,6 +87,44 @@ class OwnedStoryNativeLinkTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pinned source"):
             links.validate_sources(self.selected, tampered)
 
+    def test_required_completed_quest_uses_durable_owner_state(self):
+        selected = json.loads(json.dumps(self.selected))
+        link = next(
+            row for row in selected["native_links"] if row["source_id"] == 25404
+        )
+        link["requires_completed_quest"] = 3244
+        source = generic_transports.source(980, 25404)
+        character = self.character(source)
+        db = object()
+        with (
+            patch.object(
+                controller, "_scope", return_value=(selected, set(link["requires"]))
+            ),
+            patch.object(mechanics, "sources", return_value=self.native),
+            patch.object(controller, "_settle") as settle,
+            patch(
+                "wakfu_server.achievements.storage.load_locked",
+                side_effect=[{"completed": []}, {"completed": [3244]}],
+            ) as load,
+        ):
+            for reason in ("required quest", "item or world condition"):
+                with self.assertRaisesRegex(ValueError, reason):
+                    links.travel(
+                        db,
+                        None,
+                        3,
+                        "lease",
+                        character,
+                        self.body(25404, 2241),
+                        source_allowed=lambda *_: True,
+                        in_fight=lambda _: False,
+                    )
+            self.assertEqual(load.call_args_list, [((db, 7), {}), ((db, 7), {})])
+            settle.assert_not_called()
+        link["requires_completed_quest"] = True
+        with self.assertRaisesRegex(ValueError, "Invalid or ambiguous"):
+            links.declarations(selected)
+
     def test_internal_compass_requires_real_item_approach_and_finished_room_then_moves(
         self,
     ):

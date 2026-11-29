@@ -1,0 +1,87 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "nations-nemotilus-1098-boarding",
+  "version": 1,
+  "map_id": 1098,
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "chunk": "-2_-1",
+      "id": 27261,
+      "payload_hex": "02000000000b010000000d0000010448ffffffe9fffffffd000200010101030001000000043130373500000000000101",
+      "x": -23.0,
+      "y": -3.0,
+      "map_id": 1096,
+      "z": 2.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "native_parameters": "1075",
+      "descriptor_id": 1075
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 1075,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1326,
+          "clx": 194,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1359,
+              "criterion": "IsAchievementObjectiveComplete(6324)",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2653,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementObjectiveComplete(6324)",
+                  "parameters": [
+                    "{0,0,0}",
+                    "1098",
+                    "3"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 0,
+    "effect_reference": 2653,
+    "approaches": [
+      [
+        -23,
+        -2,
+        2
+      ]
+    ],
+    "private_source": {
+      "controller_id": "nations-sufokia-hangar-1096",
+      "handoff_step": "nemotilus-boarded",
+      "phase_quests": [
+        3011
+      ]
+    },
+    "evidence": "Installed 1096/27261 descriptor1075 performs its only native source effect2653 after fare6324; this source is on proven adjacent hangar floor."
+  },
+  "native_entry_criterion": "IsAchievementObjectiveComplete(6324)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [],
+  "controller_file": "nations-nemotilus-1098.json",
+  "exploration_file": "nations-nemotilus-1098.exploration.json",
+  "provenance": "Original Wakemu shipboard defense and seabed challenge on the existing connected Nemotilus terrain. The installed source flags, travel coordinates, native actors, journal prerequisites and rewards retain their original behavior.",
+  "encounters_file": "nations-nemotilus-1098.encounters.json"
+}

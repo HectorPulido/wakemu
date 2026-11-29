@@ -1,0 +1,32 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "nations-khan-stadium-1035",
+  "map_id": 1035,
+  "provenance": "Original Wakemu solo rescue duel and cup recovery on the installed 1035 stadium terrain. Native story 2083 identifies the Cup, Khan and the sequence of the encounter. In this local route, native level-25 Chafer 3894 guards the Cup. Khan 3893 and his ball-sport spellbook are not admitted.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 4,
+      "requires": [],
+      "bounds": [
+        -25,
+        -154,
+        -14,
+        -147
+      ],
+      "z": -30,
+      "arena_seed": [
+        -20,
+        -153,
+        -30
+      ],
+      "monsters": [
+        {
+          "reference": 3894,
+          "count": 1,
+          "role": "monster"
+        }
+      ]
+    }
+  ]
+}

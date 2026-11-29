@@ -1,0 +1,59 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "citadel-chapel-1349-kali-ready",
+  "controller_id": "citadel-chapel-1349",
+  "map_id": 1349,
+  "quest_id": 4985,
+  "policy_version": 1,
+  "requires": [
+    "chapel-open"
+  ],
+  "until": [
+    "chapel-ready"
+  ],
+  "running_only": true,
+  "requires_objectives": [],
+  "until_objectives": [
+    10253
+  ],
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 5318,
+      "action_ids": [
+        1178
+      ],
+      "action_criterion": "GetInstanceId() == 1349\r\nand IsAchievementRunning(4985)\r\nand not IsAchievementObjectiveComplete(10253)",
+      "dialogue_root": 5332,
+      "binding_node_id": 5332,
+      "choice_type": 5,
+      "choice_id": 12589,
+      "controller_choice_reference": 12589,
+      "objective_id": 10253,
+      "native_chapel_choice": true,
+      "x": -4,
+      "y": -2,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -3,
+        "y": -2,
+        "z": 0
+      },
+      "graph": [
+        [
+          5332,
+          12589,
+          0
+        ],
+        [
+          5332,
+          12590,
+          0
+        ]
+      ],
+      "provenance": "Original local placement for the native restricted chapel audience."
+    }
+  ]
+}

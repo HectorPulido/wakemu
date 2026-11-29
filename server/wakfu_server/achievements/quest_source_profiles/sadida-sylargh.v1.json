@@ -1,0 +1,147 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "provenance": "The native royal audience and Sylargh conversation precede a reviewed ordinary encounter for its owner.",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "aHe": "IsAchievementActive(4703)",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 1417,
+      "cjG": 792,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 131 and IsAchievementComplete(4702)",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 9767,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9767)",
+          "ckd": [
+            {
+              "ckg": -70,
+              "ckh": -108,
+              "cki": 0,
+              "ckj": 1264,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9768,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9768)",
+          "ckd": [
+            {
+              "ckg": -5,
+              "ckh": 122,
+              "cki": 0,
+              "ckj": 1264,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9770,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9770)",
+          "ckd": [
+            {
+              "ckg": -70,
+              "ckh": -108,
+              "cki": 0,
+              "ckj": 1264,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9772,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            395158842
+          ],
+          "d": 8828,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": true,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 171,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": 1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 3,
+      "cka": "",
+      "d": 4703,
+      "getDuration": 0,
+      "isVisible": true,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "sadida-4703-sylargh",
+      "quest_id": 4703,
+      "objective_id": 9770,
+      "mode": "encounter",
+      "native_occupation_ms": 0,
+      "scenario": null,
+      "approaches": [],
+      "native_definition_sha256": "d8316d94951057511c6e78f39cd6731236a03f7089f3cf4851095ceac092ccaa",
+      "source": {
+        "type": "NpcDialogueChoice",
+        "id": 11718,
+        "map_id": 1264,
+        "auto": false,
+        "actor_id": -2251799934995143,
+        "reference_id": 5143,
+        "action_id": 1117,
+        "node_id": 4782,
+        "choice_id": 11718
+      },
+      "action": {
+        "criterion": "IsAchievementRunning(4703) and IsAchievementObjectiveComplete(9768) and not IsAchievementObjectiveComplete(9770)",
+        "effects": []
+      },
+      "roster": [
+        {
+          "reference": 2354,
+          "count": 1
+        },
+        {
+          "reference": 2351,
+          "count": 1
+        }
+      ],
+      "evidence": "Reviewed personal ordinary formation with installed Sylargh 2354 and Mekarbok 2351 after dialogue choice 11718."
+    }
+  ]
+}

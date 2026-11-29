@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "misty-isle-dazzlosaurus-admission",
+  "evidence": [
+    "Native quest 5340 requires completion of 5339. The committed Egg Cavern material report in public map 1436 emits the earned completion event.",
+    "Character selection recovers players who completed 5339 before this profile was activated. The native 5340 prerequisite has no independent level restriction.",
+    "Admission grants no objective. The walk past the Dazzlosaurus dungeon, the final dungeon victory and the return to the Egg Cavern are separate milestones."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "misty-isle-5340-after-cavern-report",
+      "quest_id": 5340,
+      "event": {"kind": "quest_completed", "reference": 5339},
+      "maps": [1436],
+      "instances": [0],
+      "requires_completed": [5339]
+    },
+    {
+      "id": "misty-isle-5340-after-earned-cavern-report-on-ready",
+      "quest_id": 5340,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 1,
+      "instances": [0],
+      "requires_completed": [5339],
+      "admission_evidence": "The native prerequisite is earned 5339 completion. Selection adds no independent real-level gate."
+    }
+  ]
+}

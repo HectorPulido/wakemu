@@ -1,0 +1,65 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "nations-brakmar-factory-1063-savhanna",
+  "controller_id": "nations-brakmar-factory-1063",
+  "map_id": 1063,
+  "policy_version": 1,
+  "quest_id": 2771,
+  "requires": [
+    "lebbocq-factory-attempt"
+  ],
+  "until": [
+    "savhanna-guidance"
+  ],
+  "npcs": [
+    {
+      "template_id": 2,
+      "reference_id": 4043,
+      "action_ids": [
+        766
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3521,
+      "choice_id": 8970,
+      "choice_type": 8,
+      "objective_id": 6038,
+      "binding_node_id": 3562,
+      "controller_choice_reference": 8970,
+      "graph": [
+        [
+          3521,
+          8827,
+          3562
+        ],
+        [
+          3562,
+          8970,
+          0
+        ]
+      ],
+      "native_guard_path": [
+        [
+          3521,
+          8827,
+          3562
+        ],
+        [
+          3562,
+          8970,
+          0
+        ]
+      ],
+      "x": -24,
+      "y": 14,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -24,
+        "y": 13,
+        "z": 0
+      },
+      "provenance": "Reviewed local adjacent floor placement for the installed Savhanna actor. The original journal marker is elevated; the authored actor and its legal approach use the connected floor."
+    }
+  ]
+}

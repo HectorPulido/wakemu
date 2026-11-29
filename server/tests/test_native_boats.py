@@ -1,4 +1,5 @@
 import struct
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from test_native_boat_catalog import seeded_indexes
@@ -7,6 +8,34 @@ from wakfu_server import native_boats
 
 
 class NativeBoatTests(unittest.TestCase):
+    def test_boarding_accepts_the_unique_original_floor_below_a_dock(self):
+        dock = dict(map_id=1305, x=19, y=-21, source_position=dict(x=19, y=-20, z=-18))
+        actor = dict(map_id=1305, instance_id=0, x=19, y=-21, z=-20)
+        with patch(
+            "wakfu_server.combat_geometry.published_geometry",
+            return_value=SimpleNamespace(
+                cells={(19, -21, -20), (18, -21, -20)},
+                outgoing={(19, -21, -20): [(18, -21, -20)]},
+                incoming={},
+            ),
+        ) as geometry:
+            native_boats._boarding_position(actor, dock)
+            for invalid in (
+                dict(actor, x=18),
+                dict(actor, map_id=1309),
+                dict(actor, instance_id=9),
+                dict(actor, z=-24),
+            ):
+                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                    native_boats._boarding_position(invalid, dock)
+            geometry.return_value.cells.add((19, -21, -22))
+            with self.assertRaises(ValueError):
+                native_boats._boarding_position(actor, dock)
+            geometry.return_value.cells.remove((19, -21, -22))
+            geometry.return_value.outgoing.clear()
+            with self.assertRaises(ValueError):
+                native_boats._boarding_position(actor, dock)
+
     def setUp(self):
         catalog = patch.object(native_boats, "_indexes", return_value=seeded_indexes())
         catalog.start()

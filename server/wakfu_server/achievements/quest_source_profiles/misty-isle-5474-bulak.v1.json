@@ -1,0 +1,362 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Reviewed local explicit challenge with original fight species, installed sword source, and native quest requirements.",
+  "definitions": [
+    {
+      "d": 5474,
+      "aHe": "IsAchievementActive(5474) and GetInstanceId() == 1417",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 5332,
+      "cjG": 895,
+      "cjH": false,
+      "cjI": "GetRealLevel() >= 230",
+      "cjJ": [
+        {
+          "d": 11334,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11335,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11336,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11337,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11347,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11337)",
+          "ckd": [
+            {
+              "ckg": -72,
+              "ckh": -206,
+              "cki": 0,
+              "ckj": 1401,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": -2,
+              "ckh": -7,
+              "cki": 0,
+              "ckj": 1417,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11353,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11347)",
+          "ckd": [
+            {
+              "ckg": -72,
+              "ckh": -206,
+              "cki": 0,
+              "ckj": 1401,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": -2,
+              "ckh": -25,
+              "cki": 0,
+              "ckj": 1417,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11348,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11353)",
+          "ckd": [
+            {
+              "ckg": -72,
+              "ckh": -206,
+              "cki": 0,
+              "ckj": 1401,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": -1,
+              "ckh": -19,
+              "cki": 0,
+              "ckj": 1417,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11349,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11348)",
+          "ckd": [
+            {
+              "ckg": -72,
+              "ckh": -206,
+              "cki": 0,
+              "ckj": 1401,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": 0,
+              "ckh": -25,
+              "cki": 0,
+              "ckj": 1417,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11350,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11349)",
+          "ckd": [
+            {
+              "ckg": -72,
+              "ckh": -206,
+              "cki": 0,
+              "ckj": 1401,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": 0,
+              "ckh": -25,
+              "cki": 0,
+              "ckj": 1417,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11351,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11350)",
+          "ckd": [
+            {
+              "ckg": -72,
+              "ckh": -206,
+              "cki": 0,
+              "ckj": 1401,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": -7,
+              "ckh": -24,
+              "cki": 0,
+              "ckj": 1417,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11352,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11351)",
+          "ckd": [
+            {
+              "ckg": -72,
+              "ckh": -206,
+              "cki": 0,
+              "ckj": 1401,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": 0,
+              "ckh": -32,
+              "cki": 8,
+              "ckj": 1417,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 231,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 9,
+      "cka": "ach.895",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-5474-bulak",
+      "source": {
+        "id": 35135,
+        "map_id": 1417,
+        "type": "GenericActivableInteractiveElement",
+        "auto": false,
+        "x": -2,
+        "y": -18,
+        "z": 0,
+        "payload_hex": "02000000000b010000000d0000010589fffffffeffffffee000000010101010008000000043135353500000000000101",
+        "native_parameters": "1555",
+        "descriptor_id": 1555
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1968,
+        "clx": 203,
+        "cod": 0,
+        "coe": 0,
+        "cof": true,
+        "cnd": 0,
+        "cog": 0,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 2021,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3511,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(5474)\r\nand not IsAchievementObjectiveComplete(11335)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1555,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1968,
+            "clx": 203,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 2021,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3511,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(5474)\r\nand not IsAchievementObjectiveComplete(11335)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 2021,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3511,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(5474)\r\nand not IsAchievementObjectiveComplete(11335)",
+            "parameters": []
+          }
+        ]
+      },
+      "mode": "encounter",
+      "quest_id": 5474,
+      "objective_id": 11348,
+      "native_definition_sha256": "871f05ac84567ef770de188963329e9827271374fb8d2854f14f75d3d97d8576",
+      "native_occupation_ms": 0,
+      "approaches": [
+        [
+          -2,
+          -17,
+          0
+        ]
+      ],
+      "scenario": null,
+      "roster": [
+        {
+          "reference": 5732,
+          "count": 1
+        }
+      ],
+      "ordinary_interaction_encounter": {
+        "criterion": "IsAchievementRunning(5474) and IsAchievementObjectiveComplete(11353) and not IsAchievementObjectiveComplete(11348) and not IsHero()",
+        "evidence": "The explicit local challenge uses the existing sword approach and the installed ordinary combat template. Native effect 3511 stays attached to the separate sword inspection."
+      },
+      "evidence": "Native 6749/14681 and scenario 2600/23292 authorize actual Bulak combat. A normal, owner-bound defeat of the real installed breed 5732 awards 11348."
+    }
+  ]
+}

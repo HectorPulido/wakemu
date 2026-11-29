@@ -1,0 +1,33 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1488,
+      "object_id": 36147,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -26,
+      "y": -137,
+      "z": -3,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -26,
+        -136,
+        0,
+        -27,
+        -137,
+        0
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 5717,
+      "objective_id": 11711,
+      "native_criterion": "IsAchievementRunning(5717)\r\nand IsAchievementObjectiveComplete(11710)\r\nand not IsAchievementObjectiveComplete(11711)",
+      "native_effect_reference": 3613,
+      "evidence": "Installed descriptor1608/group2051/wire0/action2104/effect3613 requires pending11711 after11710. Action1/effect3614 is a separate 5718 producer on the same Dofus asset."
+    }
+  ]
+}

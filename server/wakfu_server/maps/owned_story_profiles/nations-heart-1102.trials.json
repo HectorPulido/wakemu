@@ -1,0 +1,108 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "nations-heart-1102-thresholds",
+  "map_id": 1102,
+  "maximum_members": 1,
+  "story_quest_id": 3013,
+  "native_sources": {
+    "path": "nations-heart-1102.native.v1.json",
+    "sha256": "1fc8707248d7f3eedbf8dc10b30849b05f1cb65a4761acfb6ea92b88c2cd6d5e"
+  },
+  "provenance": "Wakemu private Heart journey on the installed 1102 terrain. The authentic doors and two installed stopping regions separate the staged battles. Installed native creature prototypes keep their abilities unchanged. Local placements and the short direct Ocarina handoff are authored for this visit. The native back door is always available; the native late portal sends the owner into the separately installed 1117 aftermath only after the handoff.",
+  "sources": [],
+  "allowed_item_transfers": [],
+  "entry_effects": [
+    {
+      "kind": "information",
+      "text": "Defeat the guards and follow the passage into the Heart. If you need to leave, the entrance returns to the outer chamber."
+    }
+  ],
+  "trials": [
+    {
+      "id": "missile-threshold",
+      "kind": "zone_checkpoint",
+      "requires": [],
+      "requires_story_steps": [
+        "heart-guards-won"
+      ],
+      "sources": [],
+      "destination_zone_ids": [
+        27427
+      ],
+      "destination_cells": [
+        [
+          -40,
+          -16,
+          24
+        ],
+        [
+          -39,
+          -16,
+          24
+        ],
+        [
+          -38,
+          -16,
+          24
+        ]
+      ],
+      "effects": {
+        "begin": [],
+        "failure": [],
+        "success": [
+          {
+            "kind": "story_event",
+            "reference": 1
+          },
+          {
+            "kind": "information",
+            "text": "Face Team Missile in the chamber ahead."
+          }
+        ]
+      }
+    },
+    {
+      "id": "gankr-threshold",
+      "kind": "zone_checkpoint",
+      "requires": [],
+      "requires_story_steps": [
+        "missile-defeated"
+      ],
+      "sources": [],
+      "destination_zone_ids": [
+        27428
+      ],
+      "destination_cells": [
+        [
+          -19,
+          -43,
+          24
+        ],
+        [
+          -18,
+          -43,
+          24
+        ],
+        [
+          -17,
+          -43,
+          24
+        ]
+      ],
+      "effects": {
+        "begin": [],
+        "failure": [],
+        "success": [
+          {
+            "kind": "story_event",
+            "reference": 2
+          },
+          {
+            "kind": "information",
+            "text": "You have caught Gankr. Defeat him in the Heart chamber."
+          }
+        ]
+      }
+    }
+  ]
+}

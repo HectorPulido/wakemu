@@ -54,6 +54,18 @@ def interact(store, account_id, generation, location, body, *, loaded, blocked):
             is not None
         ):
             raise ValueError("The owned story cinematic is still pending")
+        if selected["id"] == "astrub-temple-887" and object_id in (
+            23399,
+            23400,
+            23405,
+            23456,
+            23422,
+            23401,
+            23406,
+        ):
+            raise ValueError(
+                "The passage opens automatically after the group is defeated"
+            )
         from wakfu_server import owned_story_dynamic_pickups
 
         pickup = owned_story_dynamic_pickups.interact(db, store, character, body)
@@ -65,22 +77,35 @@ def interact(store, account_id, generation, location, body, *, loaded, blocked):
             if row["source_id"] == object_id
         ]
         if transfers:
-            if action or parameter or not set(transfers[0]["requires"]) <= completed:
+            transfer = transfers[0]
+            wire_action = transfer.get("wire_action", 0)
+            if (
+                action != wire_action
+                or parameter
+                or not set(transfer["requires"]) <= completed
+            ):
                 raise ValueError("Owned artifact travel is not unlocked")
+            sources = mechanics.sources(selected)
             native = next(
-                (
-                    row
-                    for row in mechanics.sources(selected)["objects"]
-                    if row["id"] == object_id
-                ),
+                (row for row in sources["objects"] if row["id"] == object_id),
                 None,
             )
-            if (
-                native is None
-                or abs(character["z"] - native["z"]) > 1
-                or abs(character["x"] - native["x"]) + abs(character["y"] - native["y"])
-                > 1
-            ):
+            position = tuple(character[axis] for axis in "xyz")
+            if "wire_action" in transfer:
+                from wakfu_server.owned_story_generic_entry import validate_approaches
+
+                nearby = native is not None and position in validate_approaches(
+                    native, sources["interaction_approaches"][str(object_id)]
+                )
+            else:
+                nearby = (
+                    native is not None
+                    and abs(character["z"] - native["z"]) <= 1
+                    and abs(character["x"] - native["x"])
+                    + abs(character["y"] - native["y"])
+                    <= 1
+                )
+            if not nearby:
                 raise ValueError("Owned artifact travel is outside its native approach")
             packets = mechanics.native_transfer(
                 db,
@@ -88,8 +113,28 @@ def interact(store, account_id, generation, location, body, *, loaded, blocked):
                 character,
                 selected,
                 object_id,
-                transfers[0]["effect_reference"],
+                transfer["effect_reference"],
+                wire_action=wire_action,
             )
+            if "wire_action" in transfer:
+                outcome = controller._settle(
+                    db,
+                    store,
+                    character,
+                    selected,
+                    completed,
+                    kind="interactive",
+                    reference=object_id,
+                    evidence=dict(
+                        object_id=object_id,
+                        action=action,
+                        parameter=parameter,
+                        source_position=list(position),
+                        destination=[character[axis] for axis in "xyz"],
+                    ),
+                    apply_effects=mechanics.executor(selected),
+                )
+                packets.extend(outcome["packets"])
             return _result(
                 db, store, character, dict(applied=True, packets=packets, step=None)
             )
@@ -135,6 +180,7 @@ def interact(store, account_id, generation, location, body, *, loaded, blocked):
         if (
             not outcome["applied"]
             and not visuals
+            and not outcome["packets"]
             and not any(
                 step["kind"] == "interactive"
                 and step["reference"] == object_id
@@ -169,7 +215,7 @@ def callback(store, account_id, generation, location, body, *, pending_step, blo
         return _result(db, store, current, outcome)
 
 
-def publish(session, result):
+def publish(session, result, *, npc_reference=None):
     state, runtime = session.state, session.runtime
     previous = state.character
     state.character = result["character"]
@@ -198,7 +244,7 @@ def publish(session, result):
         state.connection.pending_owned_story_scene = None
     state.connection.owned_story_poll_due = 0
     session.publish_settled_quest_packets(result["packets"])
-    refresh_group(session)
+    refresh_group(session, npc_reference=npc_reference)
 
 
 def _handle_interaction(session):
@@ -209,6 +255,14 @@ def _handle_interaction(session):
         configuration = _configuration(db, state.character)
         if configuration is None:
             return False
+        if (
+            len(state.body) == 12
+            and state.character["map_id"] == 554
+            and struct.unpack_from(">q", state.body)[0] == 27669
+            and configuration["topology"].get("owned_story_controller", {}).get("id")
+            == "bilbyza-stage-554"
+        ):
+            return False  # Preserve the original stage-bound reward transaction.
         from wakfu_server import owned_story_generic_transfer
         from wakfu_server import owned_story_generic_return
 
@@ -287,7 +341,7 @@ def hydrate(session, *, chunks=None):
     """Restore only registered native objects, without replaying story scenes."""
     from . import owned_object_trial_dispatch
 
-    owned_object_trial_dispatch.hydrate(session)
+    owned_object_trial_dispatch.hydrate(session, chunks=chunks)
     state, runtime = session.state, session.runtime
     if stage_ready(session):
         state.connection.owned_story_active = False
@@ -351,6 +405,24 @@ def hydrate(session, *, chunks=None):
                 for packet in controller.element_packets(projection, {"trap"})
                 if struct.unpack_from(">q", packet[1])[0] in visible
             )
+    instance = state.character["instance_id"]
+    if (
+        chunks is None
+        and selected["id"] == "astrub-temple-887"
+        and getattr(state.connection, "temple_hint_instance", None) != instance
+    ):
+        latest = next(
+            (
+                step["id"]
+                for step in reversed(selected["steps"])
+                if step["id"] in completed
+            ),
+            None,
+        )
+        hint = controller.progression_hint(selected, latest)
+        if hint is not None:
+            packets.append(hint)
+        state.connection.temple_hint_instance = instance
     runtime.send_batch(state.connection, state.service, packets)
     state.connection.owned_story_terminal_returns = (
         selected.get("terminal_returns") is not None
@@ -440,6 +512,8 @@ def poll(session):
                 current = runtime.STORE.character(state.account_id, current["id"], db)
             ready = controller.on_world_ready(db, runtime.STORE, current)
             packets.extend(ready["packets"])
+            if any(opcode == 13530 for opcode, _ in ready["packets"]):
+                current = runtime.STORE.character(state.account_id, current["id"], db)
             from wakfu_server import owned_story_resource_slots
 
             packets.extend(
@@ -452,6 +526,13 @@ def poll(session):
             if outcome["applied"]:
                 current = runtime.STORE.character(state.account_id, current["id"], db)
             selected, completed = controller._scope(db, runtime.STORE, current)
+            from wakfu_server import owned_companion_rescue
+
+            packets.extend(
+                owned_companion_rescue.on_temple_cage_approach(
+                    db, runtime.STORE, current, selected, completed
+                )
+            )
             if arrival is not None:
                 state.connection.owned_story_arrival = None
                 if arrival["instance_id"] == current["instance_id"] and arrival[
@@ -463,7 +544,7 @@ def poll(session):
                         (
                             row
                             for row in mechanics.sources(selected)["objects"]
-                            if row["type"] == "ZoneTrigger"
+                            if controller.is_zone_source(selected, row)
                             and arrival["position"]
                             in set(
                                 map(tuple, native_interactive_activation.decode(row))
@@ -563,7 +644,7 @@ def poll(session):
         )
 
 
-def refresh_group(session):
+def refresh_group(session, *, npc_reference=None):
     """Publish a newly unlocked actual native formation after its owning step."""
     state, runtime = session.state, session.runtime
     if not state.character.get("instance_id") or state.fight is not None:
@@ -622,7 +703,9 @@ def refresh_group(session):
     if group is not None:
         from wakfu_server import owned_story_auto_start
 
-        owned_story_auto_start.queue(session, group, configuration=configuration)
+        owned_story_auto_start.queue(
+            session, group, configuration=configuration, npc_reference=npc_reference
+        )
 
 
 def handle_travel(session, configuration, *, source_allowed, in_fight):
@@ -657,7 +740,7 @@ def handle_travel(session, configuration, *, source_allowed, in_fight):
             for row in source["destinations"]
             if row["destination_id"] == destination_id
         )
-        owned_quest_transfers.transfer(
+        entry = owned_quest_transfers.transfer(
             runtime.STORE,
             state.account_id,
             state.generation,
@@ -681,6 +764,7 @@ def handle_travel(session, configuration, *, source_allowed, in_fight):
             resolve_destination=dungeon_runtime.entry_destination,
             positions=runtime.POSITIONS,
         )
+        session.queue_dungeon_entry_missions(entry)
         session.deliver_dungeon_transitions(before_action=True)
         return True
     selected = controller.policy(configuration)

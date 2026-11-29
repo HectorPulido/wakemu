@@ -1,0 +1,38 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "ohwymi-cemetery-chief-801",
+  "controller_id": "ohwymi-cemetery-801",
+  "map_id": 801,
+  "policy_version": 1,
+  "quest_id": 1758,
+  "physical_visit": false,
+  "requires": [
+    "mycelium-assayed"
+  ],
+  "until": [],
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 3037,
+      "action_ids": [
+        532
+      ],
+      "action_criterion": "!IsAchievementComplete(1758)",
+      "dialogue_root": 2582,
+      "choice_id": 6206,
+      "choice_type": 0,
+      "objective_id": 3824,
+      "x": 34,
+      "y": 16,
+      "z": -32,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": 34,
+        "y": 17,
+        "z": -32
+      },
+      "provenance": "Reviewed local placement on the existing low cemetery floor. The installed 3037 action and acknowledgment are usable after the actual private survey."
+    }
+  ]
+}

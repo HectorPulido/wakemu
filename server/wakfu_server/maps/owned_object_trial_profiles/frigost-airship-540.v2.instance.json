@@ -1,0 +1,31 @@
+{
+  "schema": "owned-story-instance-v1",
+  "content_policy": "owned-object-trials-v1",
+  "id": "frigost-airship-540",
+  "version": 2,
+  "map_id": 540,
+  "entry": {
+    "map_id": 539,
+    "object_id": 18343,
+    "destination_id": 1148
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    18344
+  ],
+  "owned_transfers": [
+    {
+      "schema": "owned-quest-transfer-v1",
+      "source_id": 18345,
+      "destination_id": 1150,
+      "target_route_key": "quest-map-542-18345-1150"
+    }
+  ],
+  "controller_file": "frigost-airship-540.json",
+  "exploration_file": "frigost-airship-540.exploration.json",
+  "provenance": "Original Wakemu airship calibration using its existing deck geometry, literal entry and both exits. Pressure check and bridge navigation order are locally authored."
+}

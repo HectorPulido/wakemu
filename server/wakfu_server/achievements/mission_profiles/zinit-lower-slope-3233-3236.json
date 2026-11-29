@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "id": "zinit-lower-slope-3233-3236",
+  "evidence": [
+    "Native 3235 and 3236 start only after the exact preceding earned quest.",
+    "The original breeds count from actual Lower Slope or the same route's owned dungeon victories.",
+    "The qualified final produces its real Tears, and the public Otomai hand-in spends four.",
+    "Inspecting the stone and opening Ullu's personal dialogue are separate objectives."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-lower-slope-breed-4228",
+      "quest_id": 3235,
+      "objective_id": 6764,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4228
+      },
+      "count": "operation",
+      "maps": [
+        1120
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-lower-slope-breed-4229",
+      "quest_id": 3235,
+      "objective_id": 6765,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4229
+      },
+      "count": "operation",
+      "maps": [
+        1120
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-lower-slope-dungeon-breed-4228",
+      "quest_id": 3235,
+      "objective_id": 6764,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4228
+      },
+      "count": "operation",
+      "maps": [
+        1127
+      ],
+      "owned_route": "native_dungeon_123"
+    },
+    {
+      "id": "zinit-lower-slope-dungeon-breed-4229",
+      "quest_id": 3235,
+      "objective_id": 6765,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4229
+      },
+      "count": "operation",
+      "maps": [
+        1127
+      ],
+      "owned_route": "native_dungeon_123"
+    },
+    {
+      "id": "zinit-lower-slope-native-tears-delivered",
+      "quest_id": 3235,
+      "objective_id": 6766,
+      "event": {
+        "kind": "combat_loot",
+        "reference": 21602
+      },
+      "count": "operation"
+    },
+    {
+      "id": "zinit-lower-slope-drink-second-antidote",
+      "quest_id": 3235,
+      "objective_id": 6768,
+      "event": {
+        "kind": "scenario_completed",
+        "reference": 18397
+      },
+      "count": "operation",
+      "maps": [
+        1120
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-lower-slope-second-ullu-audience",
+      "quest_id": 3236,
+      "objective_id": 6771,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 6771
+      },
+      "count": "operation",
+      "maps": [
+        1120
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-3235-quest-completed",
+      "quest_id": 3235,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3233
+      },
+      "requires_completed": [
+        3233
+      ]
+    },
+    {
+      "id": "zinit-3235-character-ready",
+      "quest_id": 3235,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3233
+      ],
+      "minimum_level": 115,
+      "admission_evidence": "Exact installed level 115 plus prior earned quest."
+    },
+    {
+      "id": "zinit-3236-quest-completed",
+      "quest_id": 3236,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3235
+      },
+      "requires_completed": [
+        3235
+      ]
+    },
+    {
+      "id": "zinit-3236-character-ready",
+      "quest_id": 3236,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3235
+      ],
+      "minimum_level": 115,
+      "admission_evidence": "Exact installed level 115 plus prior earned quest."
+    }
+  ]
+}

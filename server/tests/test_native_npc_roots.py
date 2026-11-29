@@ -35,6 +35,49 @@ def state(completed=False):
 
 
 class NativeNpcRootTests(unittest.TestCase):
+    def test_earned_stage_root_resolves_before_overlapping_native_greeting(self):
+        item = {
+            "row": {"dialogue_root": 5871},
+            "native_opening_roots": [5911, 5871],
+            "running_roots": {"5183": 5871},
+            "running_root_branches": {
+                "5183": [
+                    {
+                        "root": 5911,
+                        "criterion": "IsAchievementObjectiveComplete(10758)",
+                    },
+                    {
+                        "root": 5871,
+                        "criterion": "not IsAchievementObjectiveComplete(10758)",
+                    },
+                ]
+            },
+        }
+        active = dict(state(), running=[5183], active=[5183], objectives=[10758])
+        nodes = {
+            5911: {"criteria": "IsAchievementActive(5183)"},
+            5871: {"criteria": "True"},
+        }
+        with patch.object(
+            quest_npc.npc_dialogue, "catalog", return_value={"node_index": nodes}
+        ):
+            self.assertEqual(
+                quest_npc._native_opening_root(None, {}, item, active), 5911
+            )
+            self.assertEqual(
+                quest_npc._native_opening_root(
+                    None, {}, item, dict(active, objectives=[])
+                ),
+                5871,
+            )
+            ended = dict(active, completed=[5183], running=[])
+            self.assertEqual(
+                quest_npc._native_opening_root(None, {}, item, ended), 5871
+            )
+            self.assertEqual(
+                quest_npc._native_opening_root(None, {}, item, state()), 5871
+            )
+
     def test_guard_manifest_compiles_idempotently_without_payment_or_npc_admission(
         self,
     ):

@@ -1,7 +1,9 @@
 import struct
 import unittest
+from copy import deepcopy
+from unittest.mock import patch
 
-from wakfu_server import dungeon_transport
+from wakfu_server import dungeon_instances, dungeon_transport, generic_transports
 
 
 class DungeonTransportResolutionTests(unittest.TestCase):
@@ -65,6 +67,62 @@ class DungeonTransportResolutionTests(unittest.TestCase):
             dungeon_transport.resolve_request(
                 527, struct.pack(">qiBi", 26842, 2504, 0, 11)
             )
+
+
+class DungeonSameContextEntranceTests(unittest.TestCase):
+    def setUp(self):
+        self.canonical = dungeon_instances.EntryRoute(
+            "native_dungeon_149", 152, 149, 235, 17373, 1000, 456, ""
+        )
+        self.routes = {self.canonical.key: self.canonical}
+        self.config = {
+            "route": vars(self.canonical),
+            "topology": {
+                "asset_map_id": 456,
+                "native_same_context_entries": [
+                    {"map_id": 1211, "source_id": 17364, "destination_id": 1000}
+                ],
+            },
+        }
+        self.sources = [
+            generic_transports.source(235, 17373),
+            generic_transports.source(1211, 17364),
+        ]
+
+    def prepare(self, sources=None):
+        return dungeon_instances._derive_entry_aliases(
+            self.routes, [self.config], native_rows=sources or self.sources
+        )
+
+    def test_same_destination_alias_resolves_with_its_own_native_approach(self):
+        with patch.object(dungeon_instances, "_ROUTES", self.prepare()):
+            original = dungeon_transport.resolve_route(235, 17373, 1000, flag=1, mode=5)
+            mine = dungeon_transport.resolve_route(1211, 17364, 1000, flag=1, mode=5)
+            self.assertIs(original["route"], self.canonical)
+            self.assertEqual(
+                dungeon_instances.canonical_context_key(mine["route"]),
+                self.canonical.key,
+            )
+            self.assertEqual(mine["destination"], original["destination"])
+            self.assertEqual(
+                mine["difficulty_selection"], original["difficulty_selection"]
+            )
+            self.assertIn(
+                dict(x=8368, y=8352, z=0), mine["source"]["approach_positions"]
+            )
+            self.assertIsNone(dungeon_transport.resolve_route(1211, 17364, 1001))
+
+    def test_alias_cannot_change_the_native_definition_destination_or_cost(self):
+        for field, altered in (("criterion", "False"), ("x", 1), ("cyW", 1)):
+            with self.subTest(field=field):
+                sources = deepcopy(self.sources)
+                sources[1]["destinations"][0][field] = altered
+                with self.assertRaisesRegex(RuntimeError, "changes its destination"):
+                    self.prepare(sources)
+        sources = deepcopy(self.sources)
+        sources[1]["definition_id"] += 1
+        with self.assertRaisesRegex(RuntimeError, "changes its destination"):
+            self.prepare(sources)
 
 
 if __name__ == "__main__":

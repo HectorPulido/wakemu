@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "misty-isle-5334-native-arrival",
+  "evidence": [
+    "Native entrance 1401/35166/4436/4728 requires genuine 5333 completion. The authenticated, committed public arrival at 1407(4,9,0) admits 5334 and credits arrival objective 11209. The separate group requires a real battle."
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-5334-enter-laboratory",
+      "quest_id": 5334,
+      "objective_id": 11209,
+      "event": {"kind": "transport_entered", "reference": 4728},
+      "count": "operation",
+      "maps": [1407],
+      "instances": [0]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "misty-isle-5334-on-laboratory-entry",
+      "quest_id": 5334,
+      "event": {"kind": "transport_entered", "reference": 4728},
+      "requires_completed": [5333],
+      "maps": [1407],
+      "instances": [0]
+    }
+  ]
+}

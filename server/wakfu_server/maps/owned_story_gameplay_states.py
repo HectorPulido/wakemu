@@ -7,6 +7,27 @@ No inventory item, timed stat modifier, or synthetic HasState fact is created.
 from psycopg.types.json import Jsonb
 
 
+def is_marker_carrier(state, character_id):
+    """Recognize only the matching owner and source on a story marker row."""
+    origin = state.get("native_origin")
+    metadata = state.get("metadata")
+    return (
+        isinstance(origin, dict)
+        and isinstance(metadata, dict)
+        and origin.get("kind") == "owned-story-native-marker"
+        and origin.get("state_id") == state.get("state_id")
+        and origin.get("character_id") == character_id
+        and state.get("clock") == "event"
+        and state.get("effect_ids") == []
+        and metadata.get("native_marker_generic") == 400
+        and type(metadata.get("native_marker_effect_id")) is int
+        and metadata["native_marker_effect_id"] > 0
+        and isinstance(metadata.get("source_sha256"), str)
+        and len(metadata["source_sha256"]) == 64
+        and origin.get("source_sha256") == metadata["source_sha256"]
+    )
+
+
 def validate_descriptor(row, state_id):
     if (
         not isinstance(row, dict)
@@ -20,7 +41,7 @@ def validate_descriptor(row, state_id):
         or type(row.get("marker_effect_id")) is not int
         or row["marker_effect_id"] <= 0
         or row.get("marker_generic") != 400
-        or row.get("marker_parameters") != [0, 0]
+        or row.get("marker_parameters") not in ([], [0, 0])
         or not isinstance(row.get("source_sha256"), str)
         or len(row["source_sha256"]) != 64
     ):

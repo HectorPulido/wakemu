@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "pandalucia-reserve-entrance",
+  "evidence": [
+    "Original teleporter 32005 at the precise 9575 marker on public Pandalucia 1252 leads to destination 4098 (map 1261). The native entrance guard requires running 4660 and absence of objective 9576. Objective 9575 retains native prerequisite 9574.",
+    "Credit requires the authenticated committed reserve entrance. The later Sokoban victory, party and belongings have independent objectives."
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-4660-reserve-arrival",
+      "quest_id": 4660,
+      "objective_id": 9575,
+      "event": {"kind": "transport_entered", "reference": 4098},
+      "maps": [1261],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

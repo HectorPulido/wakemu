@@ -1,0 +1,33 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-resonance-laboratory",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 396,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-resonance-report-5333.json",
+      "sha256": "f87f381c195b49e99c1d9183f2058f28564e0a504506b8aa998d115af9a9b1f1"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-5334-arrival.json",
+      "sha256": "430d86fada2ff25f13741207474866d593ea5bd90e0f4800baebedd6411077b6"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/misty-isle-5334-henchmen.v1.json",
+      "sha256": "83b6c9060cb72bc8d9373278a02aeba1d87c40494e2892ab6192df14edd9a2c1"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "17f6cf7b6a6860e2aa3c056aeb69f6de2989a5f0b7b9ebae3013c7957d25b0cf"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-5334-laboratory-link.json",
+      "sha256": "a0e53a4959eb985b7a3295200a53453f0e359a33550a087a45bda4b72c01d4c8"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "wabbit-royal-temple-hand-in",
+  "evidence": [
+    "The private Wa actor validates the installed node 2265 and accepts native choice 5448 only after objective 10649 in map 622."
+  ],
+  "bindings": [
+    {
+      "id": "wabbit-royal-temple-native-wa-acknowledgement",
+      "quest_id": 5169,
+      "objective_id": 10650,
+      "event": {"kind": "npc_spoken", "reference": 10650},
+      "maps": [622],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

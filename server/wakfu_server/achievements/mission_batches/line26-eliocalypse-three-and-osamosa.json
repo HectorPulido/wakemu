@@ -1,0 +1,53 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line26-eliocalypse-three-and-osamosa",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "e6ecb9d0e1c74771233e4d21d754996e753fe48effcf4d49d45bdc8578649027"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/eliocalypse-4750-entry.json",
+      "sha256": "cc70b2e12cf5dd2eda2928cde1e7cfda13078a981b191bd8ffee93b8974d5761"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/eliocalypse-4750-astrub-gobball.json",
+      "sha256": "14aaeb5d7d3230348633e124efa81583c350a32adc995198cb2f21f86b83e1a9"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/osamosa-entrance-guardian-1289.configuration.json",
+      "sha256": "7046ca23008ab55dd601c551f2af6f8b2b7de30a402ccb86ba574c4cdf433c44"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/osamosa-pandora-and-mine.json",
+      "sha256": "406ed43a5963aecbd65d9e65338d2c1f1ec5949e0d934d418bdcc41deca1823d"
+    },
+    {
+      "kind": "quest_resource",
+      "path": "wakfu_server/maps/quest_resource_profiles/osamosa-mine-ore.json",
+      "sha256": "d6af846993e599d645d6d516729199a7cd65209049bc687968cd5fe3da2a030b"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/osamosa-mine-dolls.v1.json",
+      "sha256": "d0618693726e502a203f34522c620b87b2fea4493840208f2adfd44d34c2cda4"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/osamosa-four-dungeons.json",
+      "sha256": "efae66e7288055c1d1a95c734e43bc23763674bc94e6cd77621e5ee7babe1bc7"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/osamosa-throne-challenge-1287.configuration.json",
+      "sha256": "c5bb21033d6a81a7cbfcb21a858fcd3a73478f602899c715d2162237f04d33a0"
+    }
+  ]
+}

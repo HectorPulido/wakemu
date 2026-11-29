@@ -60,6 +60,47 @@ class ReconnectWorldActorTests(unittest.TestCase):
         )
         self.assertEqual((vars(self.fight), vars(self.shared)), before)
 
+    def test_claimed_npc_accepts_only_frozen_scoped_team_remapping(self):
+        from encounter_role_fixture import role_database_fixture
+        from wakfu_server.combat_encounter_roles import role_assignment
+
+        self.enterContext(role_database_fixture())
+        self.shared.map_id = 1435
+        self.shared.instance_id = 123
+        self.shared.join_context["group_key"] = (1435, 123, 555)
+        self.actor.team = 0
+        self.player.team = 1
+        source = owned_instance(
+            5664, 230, -200, map_id=1435, instance_id=123, x=-10, y=-2, z=-1
+        )
+        self.shared.join_context["monsters"][-200] = source
+        self.fight.native_encounter_roles = role_assignment(1435, (5664,)).record()
+        before = deepcopy(vars(self.fight)), deepcopy(vars(self.shared))
+
+        with patch(
+            "wakfu_server.combat_monster_world.spawn_group",
+            return_value=b"spawn-group",
+        ) as spawn:
+            self.assertEqual(
+                ordinary_npc_appearances(self.fight, self.shared),
+                ((12608, b"spawn-group"),),
+            )
+        members = spawn.call_args.args[0]
+        self.assertEqual(
+            [(m["id"], m["ref"], m["team"], m["instance_id"]) for m in members],
+            [(-200, 5664, 0, 123)],
+        )
+        self.assertEqual((vars(self.fight), vars(self.shared)), before)
+
+        self.shared.join_context["monsters"][-200] = dict(source, ref=4378)
+        with self.assertRaisesRegex(ValueError, "another initial roster"):
+            ordinary_npc_appearances(self.fight, self.shared)
+
+        self.shared.join_context["monsters"][-200] = source
+        del self.fight.native_encounter_roles
+        with self.assertRaisesRegex(ValueError, "identity"):
+            ordinary_npc_appearances(self.fight, self.shared)
+
     def test_owned_reconnect_orders_appearance_before_placement_and_active_bootstrap(
         self,
     ):

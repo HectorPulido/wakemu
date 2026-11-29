@@ -1,0 +1,182 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "enurado-embassy-864",
+  "map_id": 864,
+  "maximum_members": 1,
+  "enforce_native_entry_criterion": true,
+  "admission": {
+    "quest_id": 1987,
+    "objective_id": null,
+    "continuation_quest_id": 1988
+  },
+  "optional_private_entry": {
+    "quest_id": 1987,
+    "completed_objective_id": 4020
+  },
+  "npc_target_groups": [
+    {
+      "id": 1,
+      "targets": [
+        1,
+        2
+      ],
+      "evidence": "Original local short reception challenge. Existing house access, physical internal doors, native event markers and actual Ambassador action remain distinct. Local role placements and preparation order are authored on actual connected floor."
+    }
+  ],
+  "provenance": "Original local short reception challenge. Existing house access, physical internal doors, native event markers and actual Ambassador action remain distinct. Local role placements and preparation order are authored on actual connected floor.",
+  "initial_elements": [],
+  "steps": [
+    {
+      "id": "arrival",
+      "kind": "world_ready",
+      "reference": 864,
+      "requires": [],
+      "effects": [],
+      "evidence": "Original local short reception challenge. Existing house access, physical internal doors, native event markers and actual Ambassador action remain distinct. Local role placements and preparation order are authored on actual connected floor."
+    },
+    {
+      "id": "reception-access",
+      "kind": "interactive",
+      "reference": 22453,
+      "requires": [
+        "arrival"
+      ],
+      "effects": [
+        {
+          "kind": "native_state",
+          "state_id": 2939,
+          "active": true
+        }
+      ],
+      "evidence": "Original local short reception challenge. Existing house access, physical internal doors, native event markers and actual Ambassador action remain distinct. Local role placements and preparation order are authored on actual connected floor."
+    },
+    {
+      "id": "entered-banquet",
+      "kind": "interactive",
+      "reference": 22454,
+      "requires": [
+        "reception-access"
+      ],
+      "effects": [],
+      "evidence": "Original local short reception challenge. Existing house access, physical internal doors, native event markers and actual Ambassador action remain distinct. Local role placements and preparation order are authored on actual connected floor."
+    },
+    {
+      "id": "reserve-permission",
+      "kind": "npc_target",
+      "reference": 1,
+      "requires": [
+        "entered-banquet"
+      ],
+      "effects": [
+        {
+          "kind": "native_state",
+          "state_id": 2941,
+          "active": true
+        }
+      ],
+      "evidence": "Original local short reception challenge. Existing house access, physical internal doors, native event markers and actual Ambassador action remain distinct. Local role placements and preparation order are authored on actual connected floor."
+    },
+    {
+      "id": "entered-reserve",
+      "kind": "interactive",
+      "reference": 22455,
+      "requires": [
+        "reserve-permission"
+      ],
+      "effects": [],
+      "evidence": "Original local short reception challenge. Existing house access, physical internal doors, native event markers and actual Ambassador action remain distinct. Local role placements and preparation order are authored on actual connected floor."
+    },
+    {
+      "id": "reserve-preparation",
+      "kind": "interactive",
+      "reference": 22457,
+      "requires": [
+        "entered-reserve"
+      ],
+      "effects": [
+        {
+          "kind": "native_state",
+          "state_id": 2946,
+          "active": true
+        }
+      ],
+      "evidence": "Original local short reception challenge. Existing house access, physical internal doors, native event markers and actual Ambassador action remain distinct. Local role placements and preparation order are authored on actual connected floor."
+    },
+    {
+      "id": "bottle-confirmed",
+      "kind": "interactive",
+      "reference": 22458,
+      "requires": [
+        "reserve-preparation"
+      ],
+      "effects": [],
+      "evidence": "Original local short reception challenge. Existing house access, physical internal doors, native event markers and actual Ambassador action remain distinct. Local role placements and preparation order are authored on actual connected floor."
+    },
+    {
+      "id": "ambassador-outcome",
+      "kind": "npc_target",
+      "reference": 2,
+      "requires": [
+        "bottle-confirmed"
+      ],
+      "effects": [],
+      "evidence": "Original local short reception challenge. Existing house access, physical internal doors, native event markers and actual Ambassador action remain distinct. Local role placements and preparation order are authored on actual connected floor."
+    },
+    {
+      "id": "completed-assignment",
+      "kind": "npc_targets_completed",
+      "reference": 1,
+      "requires": [
+        "reserve-permission",
+        "ambassador-outcome"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1987,
+          "objective_id": 4022
+        }
+      ],
+      "evidence": "Original local short reception challenge. Existing house access, physical internal doors, native event markers and actual Ambassador action remain distinct. Local role placements and preparation order are authored on actual connected floor."
+    }
+  ],
+  "interaction_approach_policy": "pinned_native_qv",
+  "native_transfers": [
+    {
+      "source_id": 22454,
+      "effect_reference": 1057,
+      "requires": [
+        "reception-access"
+      ],
+      "wire_action": 0
+    },
+    {
+      "source_id": 22455,
+      "effect_reference": 1059,
+      "requires": [
+        "reserve-permission"
+      ],
+      "wire_action": 0
+    }
+  ],
+  "native_links": [
+    {
+      "source_id": 22476,
+      "destination_id": 1733,
+      "requires": [
+        "entered-reserve"
+      ]
+    },
+    {
+      "source_id": 22474,
+      "destination_id": 1731,
+      "requires": [
+        "entered-banquet"
+      ]
+    }
+  ],
+  "native_sources": {
+    "path": "enurado-embassy-864.native.v1.json",
+    "sha256": "0d3d99eeeac182b34e57bc028344e62eaf1ce1aa77f10de73b785f382f63e3c9"
+  }
+}

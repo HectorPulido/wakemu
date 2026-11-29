@@ -100,6 +100,7 @@ def evaluate(
         "GetItemQuantity",
         "HasState",
         "IsHero",
+        "IsInFight",
         "IsAfter",
         "IsBefore",
         "GetDate",
@@ -213,7 +214,7 @@ def evaluate(
             return False if False in results else waived if waived in results else True
         if isinstance(node, ast.Call):
             name, args = node.func.id, tuple(visit(arg) for arg in node.args)
-            if name == "IsHero" and not args and not node.keywords:
+            if name in ("IsHero", "IsInFight") and not args and not node.keywords:
                 query = queries.get(name)
                 if not callable(query):
                     raise ValueError("Missing dungeon predicate authority: " + name)

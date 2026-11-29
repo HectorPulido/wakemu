@@ -1,0 +1,321 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1417,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1719,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1769,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3218,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4671)\r\nand IsAchievementObjectiveComplete(9651)\r\nand not IsAchievementObjectiveComplete(9656)",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -51.0,
+        "y": -3.0,
+        "z": 1.0,
+        "id": 32112,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-3_-1",
+        "map_id": 1257,
+        "payload_hex": "02000000000b010000000d00000104e9ffffffcdfffffffd00010001010101000f000000043134313700000000000000",
+        "native_parameters": "1417",
+        "descriptor_id": 1417
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "48bb4eebab14a55c8a7e9b1a5058585865da8b47592c0c3410d646eeb8d524b8",
+      "approaches": [
+        [
+          -51,
+          -4,
+          1
+        ],
+        [
+          -52,
+          -3,
+          1
+        ]
+      ],
+      "state": {
+        "id": 32112,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1257,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed five-second Canyon control uses its exact source, native visual and guarded predecessor. Only a member of the same completed original Canyon run can settle the corresponding unfinished objective.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3218": "05f68f416437795da93e32315bc85c942289ec296d3833d5846902e8e2176a03"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1418,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1720,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1770,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3219,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4671)\r\nand IsAchievementObjectiveComplete(9656)\r\nand not IsAchievementObjectiveComplete(9653)",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -40.0,
+        "y": -8.0,
+        "z": 11.0,
+        "id": 32113,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-3_-1",
+        "map_id": 1257,
+        "payload_hex": "02000000000b010000000d00000104e9ffffffd8fffffff8000b0001010101000b000000043134313800000000000000",
+        "native_parameters": "1418",
+        "descriptor_id": 1418
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "48bb4eebab14a55c8a7e9b1a5058585865da8b47592c0c3410d646eeb8d524b8",
+      "approaches": [
+        [
+          -40,
+          -7,
+          11
+        ]
+      ],
+      "state": {
+        "id": 32113,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1257,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed five-second Canyon control uses its exact source, native visual and guarded predecessor. Only a member of the same completed original Canyon run can settle the corresponding unfinished objective.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3219": "5e7c27722a187e3228468c2fbd04438dd9c6a92e34cf37bf7407c8a1fbd67efe"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1419,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1721,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1771,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3220,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4671)\r\nand IsAchievementObjectiveComplete(9653)\r\nand not IsAchievementObjectiveComplete(9654)",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -33.0,
+        "y": -8.0,
+        "z": 11.0,
+        "id": 32114,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-2_-1",
+        "map_id": 1257,
+        "payload_hex": "02000000000b010000000d00000104e9ffffffdffffffff8000b0001010101000f000000043134313900000000000000",
+        "native_parameters": "1419",
+        "descriptor_id": 1419
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "48bb4eebab14a55c8a7e9b1a5058585865da8b47592c0c3410d646eeb8d524b8",
+      "approaches": [
+        [
+          -33,
+          -7,
+          11
+        ],
+        [
+          -34,
+          -8,
+          11
+        ]
+      ],
+      "state": {
+        "id": 32114,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1257,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed five-second Canyon control uses its exact source, native visual and guarded predecessor. Only a member of the same completed original Canyon run can settle the corresponding unfinished objective.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3220": "fbc98a0d2e50cfda4b8855ac5af2d5d4892cb004efcd86c5c98713f63f4fe0e0"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1420,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1722,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1772,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3221,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4671)\r\nand IsAchievementObjectiveComplete(9654)\r\nand not IsAchievementObjectiveComplete(9655)",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -26.0,
+        "y": -1.0,
+        "z": -2.0,
+        "id": 32115,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-2_-1",
+        "map_id": 1257,
+        "payload_hex": "02000000000b010000000d00000104e9ffffffe6fffffffffffe00010101010058000000043134323000000000000000",
+        "native_parameters": "1420",
+        "descriptor_id": 1420
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "48bb4eebab14a55c8a7e9b1a5058585865da8b47592c0c3410d646eeb8d524b8",
+      "approaches": [
+        [
+          -27,
+          0,
+          -1
+        ],
+        [
+          -25,
+          0,
+          0
+        ],
+        [
+          -26,
+          0,
+          -2
+        ]
+      ],
+      "state": {
+        "id": 32115,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1257,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed five-second Canyon control uses its exact source, native visual and guarded predecessor. Only a member of the same completed original Canyon run can settle the corresponding unfinished objective.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3221": "3c70928edf9d7a2282d53a1d7610653012ec327f6123c24415463346315fb7d1"
+      }
+    }
+  ]
+}

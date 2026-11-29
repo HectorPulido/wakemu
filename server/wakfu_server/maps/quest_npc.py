@@ -15,21 +15,32 @@ from functools import lru_cache
 
 from wakfu_server.achievements import (
     conversation,
+    nyl_hidden_accolade,
     storage,
     wire,
     native_effective_eligibility,
 )
 from wakfu_server.achievements.service import _owner
-from wakfu_server import dungeon_criteria, npc_dialogue
-from wakfu_server.dungeon_achievement_authority import queries_from_state, queries
+from wakfu_server import dungeon_criteria, npc_dialogue, quest_dungeon_scope
+from wakfu_server.dungeon_achievement_authority import (
+    queries,
+    queries_from_snapshot,
+    queries_from_state,
+)
 
 PREFIX = "wakemu.qualified-quest-conversation.v1:"
 SETTING = "native_quest_conversation_contracts"
-SOURCE_SHA256 = "75ba1098589649bfcbdf2c4f4930dbfb42bf7f5a5d3736dca087aada11af8f70"
+_MISHELL_EARNED_ARTIFACT_CHOICES = {
+    (-2251799934993220, 834, 3802, 9683): 21598,
+    (-2251799934993220, 834, 3825, 9684): 21598,
+    (-2251799934994305, 848, 3845, 9723): 21599,
+    (-2251799934994305, 848, 3846, 9724): 21599,
+}
+SOURCE_SHA256 = "5babac7ba52d7bae14ffb030991feb1f1a0fb84ecc12f0c7f7d61964567df0fc"
 
 
 @lru_cache(maxsize=1)
-def source_contract_digest():
+def _reviewed_source():
     raw = (
         Path(__file__)
         .with_name("native_quest_conversation_contracts.json")
@@ -37,7 +48,12 @@ def source_contract_digest():
     )
     if hashlib.sha256(raw).hexdigest() != SOURCE_SHA256:
         raise ValueError("Quest conversation source attestation changed")
-    return conversation._digest(json.loads(raw))
+    return json.loads(raw)
+
+
+@lru_cache(maxsize=1)
+def source_contract_digest():
+    return conversation._digest(_reviewed_source())
 
 
 class ConditionalBindings(dict):
@@ -71,7 +87,52 @@ def all_bindings(bindings):
         yield from alternatives
 
 
+def _validate_choice_feedback(item, edges, bindings):
+    replies = item.get("choice_feedback", [])
+    if not isinstance(replies, list):
+        raise ValueError("Invalid contextual NPC replies")
+    row = item["row"]
+    seen = set()
+    for reply in replies:
+        if (
+            not isinstance(reply, dict)
+            or not {"node_id", "choice_id", "text"} <= reply.keys()
+            or reply.keys() - {"node_id", "choice_id", "text", "requires_settlement"}
+            or type(reply["node_id"]) is not int
+            or type(reply["choice_id"]) is not int
+            or not isinstance(reply["text"], str)
+            or not 0 < len(reply["text"].strip().encode()) <= 512
+            or type(reply.get("requires_settlement", False)) is not bool
+        ):
+            raise ValueError("Invalid contextual NPC reply")
+        edge = reply["node_id"], reply["choice_id"]
+        if edge not in edges or edge in seen:
+            raise ValueError("Contextual NPC reply requires one published choice")
+        if reply.get("requires_settlement") and not any(
+            (binding := bindings.get((row["reference_id"], action, *edge))) is not None
+            and binding.placement_sha256 == conversation.placement_signature(row)
+            for action in row["action_ids"]
+        ):
+            raise ValueError("Contextual NPC confirmation requires a quest binding")
+        seen.add(edge)
+
+
+def _choice_feedback(item, request, *, settled):
+    for reply in item.get("choice_feedback", ()):
+        if (
+            reply["node_id"] == request["node_id"]
+            and reply["choice_id"] == request["choice_id"]
+            and (settled or not reply.get("requires_settlement"))
+        ):
+            from wakfu_server.ecology_feedback import information
+
+            return information(reply["text"])
+    return None
+
+
 def publication(db):
+    from wakfu_server.combat_local_criteria import parse_local_criterion
+
     row = db.execute("SELECT value FROM settings WHERE name=%s", (SETTING,)).fetchone()
     if row is None:
         return None
@@ -223,9 +284,23 @@ def publication(db):
             > row["interaction_range"]
         ):
             raise ValueError("Invalid quest NPC interaction anchor")
-        actions = {a["id"] for a in speakers[row["reference_id"]]["actions"]}
-        if not set(row["action_ids"]) <= actions:
+        actions = {a["id"]: a for a in speakers[row["reference_id"]]["actions"]}
+        if not set(row["action_ids"]) <= actions.keys():
             raise ValueError("Quest NPC publication contains a nonnative action")
+        territory = item.get("native_action_territory")
+        territorial_actions = [
+            actions[identity]["criteria"]
+            for identity in row["action_ids"]
+            if "GetTerritoryId(" in actions[identity].get("criteria", "")
+        ]
+        if territorial_actions or territory is not None:
+            if (
+                type(territory) is not int
+                or territory <= 0
+                or len(row["action_ids"]) != 1
+                or territorial_actions != [f"GetTerritoryId() == {territory}"]
+            ):
+                raise ValueError("Quest NPC action differs from its native territory")
         edges = {}
         for node, choice, target in item["graph"]:
             if (
@@ -237,6 +312,7 @@ def publication(db):
             ):
                 raise ValueError("Invalid reconstructed native conversation edge")
             edges[node, choice] = target
+        _validate_choice_feedback(item, edges, bindings)
         if "native_opening_roots" in item:
             from wakfu_server.native_npc_roots import validate as validate_roots
 
@@ -246,6 +322,51 @@ def publication(db):
                 or row["dialogue_root"] not in item["native_opening_roots"]
             ):
                 raise ValueError("Invalid qualified native opening roots")
+        if "personal_offer" in item:
+            offer = item["personal_offer"]
+            if (
+                not isinstance(offer, dict)
+                or not {"label", "criterion", "refresh_on", "evidence"} <= set(offer)
+                or set(offer)
+                - {
+                    "label",
+                    "criterion",
+                    "refresh_on",
+                    "evidence",
+                    "additional_criteria",
+                }
+                or item["activation_policy"] != "already_running"
+                or row["instance_id"] != 0
+                or offer["label"] is not None
+                and (
+                    not isinstance(offer["label"], str)
+                    or not 0 < len(offer["label"].encode()) <= 80
+                )
+                or not isinstance(offer["criterion"], str)
+                or not offer["criterion"].strip()
+                or not isinstance(offer["refresh_on"], list)
+                or not offer["refresh_on"]
+                or any(
+                    type(identity) is not int or not 0 < identity < 2**31
+                    for identity in offer["refresh_on"]
+                )
+                or not isinstance(offer["evidence"], str)
+                or not offer["evidence"].strip()
+            ):
+                raise ValueError("Invalid personal quest conversation offer")
+            parse_local_criterion(offer["criterion"])
+            additional = offer.get("additional_criteria", [])
+            if not isinstance(additional, list) or any(
+                not isinstance(criterion, str) or not criterion.strip()
+                for criterion in additional
+            ):
+                raise ValueError("Invalid additional personal quest offer criteria")
+            for criterion in additional:
+                parse_local_criterion(criterion)
+        if "dungeon_scope" in item:
+            quest_dungeon_scope.validate(item, parse_local_criterion)
+        if "hidden_accolade_choice" in item:
+            nyl_hidden_accolade.validate(item, definitions, nodes, edges, bindings)
         if "existing_native_actor" in item and "existing_dialogue_actor" in item:
             raise ValueError("Quest overlay has ambiguous physical providers")
         for provider_field in ("existing_native_actor", "existing_dialogue_actor"):
@@ -356,10 +477,26 @@ def publication(db):
                 raise ValueError("Conflicting paired or native NPC destination")
             route_keys.add((destination["node_id"], destination["choice_id"]))
         spoken_keys = set()
+        spoken_only = item.get("spoken_only", False)
+        if type(spoken_only) is not bool or (
+            spoken_only
+            and (
+                not (
+                    item.get("personal_offer")
+                    or item.get("dungeon_scope", {}).get("requires_completed_run")
+                    is True
+                )
+                or not item.get("spoken_objectives")
+                or edges
+            )
+        ):
+            raise ValueError("Spoken-only NPC requires a scoped offer without choices")
         for spoken in item.get("spoken_objectives", []):
+            required = {"quest_id", "objective_id", "action_ids", "evidence"}
+            allowed = required | {"distinct_actor", "criterion", "text"}
             if (
                 not isinstance(spoken, dict)
-                or set(spoken) != {"quest_id", "objective_id", "action_ids", "evidence"}
+                or not required <= set(spoken) <= allowed
                 or type(spoken["quest_id"]) is not int
                 or spoken["quest_id"] not in definitions
                 or type(spoken["objective_id"]) is not int
@@ -372,9 +509,23 @@ def publication(db):
                 or not set(spoken["action_ids"]) <= set(row["action_ids"])
                 or not isinstance(spoken["evidence"], str)
                 or not spoken["evidence"].strip()
+                or type(spoken.get("distinct_actor", False)) is not bool
+                or "criterion" in spoken
+                and (
+                    not isinstance(spoken["criterion"], str)
+                    or not spoken["criterion"].strip()
+                )
+                or (spoken_only or "text" in spoken)
+                and (
+                    not isinstance(spoken.get("text"), str)
+                    or not spoken["text"].strip()
+                    or not 0 < len(spoken["text"].encode()) <= 512
+                )
                 or (spoken["quest_id"], spoken["objective_id"]) in spoken_keys
             ):
                 raise ValueError("Invalid qualified NPC spoken objective")
+            if "criterion" in spoken:
+                parse_local_criterion(spoken["criterion"])
             spoken_keys.add((spoken["quest_id"], spoken["objective_id"]))
         running_roots = item.get("running_roots", {})
         if type(running_roots) is not dict or any(
@@ -470,12 +621,70 @@ def publication(db):
 
                 parse_local_criterion(case["criterion"])
                 branch_roots.add(case["root"])
-        reached = (
+        shared_menus = item.get("shared_running_menus", [])
+        if not isinstance(shared_menus, list):
+            raise ValueError("Invalid shared quest conversation menus")
+        for menu in shared_menus:
+            if (
+                not isinstance(menu, dict)
+                or set(menu) != {"root", "choices", "criterion", "evidence"}
+                or type(menu["root"]) is not int
+                or menu["root"] not in nodes
+                or not isinstance(menu["choices"], dict)
+                or len(menu["choices"]) < 2
+                or not menu["choices"].keys() <= running_roots.keys()
+                or any(type(choice) is not int for choice in menu["choices"].values())
+                or len(set(menu["choices"].values())) != len(menu["choices"])
+                or not isinstance(menu["criterion"], str)
+                or not menu["criterion"].strip()
+                or not isinstance(menu["evidence"], str)
+                or not menu["evidence"].strip()
+            ):
+                raise ValueError("Invalid shared quest conversation menu")
+            parse_local_criterion(menu["criterion"])
+            native_choices = {
+                choice["id"]: "".join(choice["criteria"].split())
+                for choice in nodes[menu["root"]]["choices"]
+            }
+            for identity, choice in menu["choices"].items():
+                if (menu["root"], choice) not in edges or not any(
+                    f"{predicate}({identity})" in native_choices.get(choice, "")
+                    for predicate in ("IsAchievementRunning", "IsAchievementActive")
+                ):
+                    raise ValueError(
+                        "Shared quest menu lacks an independently gated native choice"
+                    )
+            branch_roots.add(menu["root"])
+        opening_roots = (
             {row["dialogue_root"]}
             | set(running_roots.values())
-            | branch_roots
             | set(item.get("native_opening_roots", []))
+            | {menu["root"] for menu in shared_menus}
         )
+        reached = opening_roots | branch_roots
+        reply_criteria = item.get("node_criteria", [])
+        if not isinstance(reply_criteria, list):
+            raise ValueError("Invalid reviewed quest reply predicates")
+        # A staged branch can also be an ordinary reply. An override is
+        # limited to the reply context, preserving its native opening gate.
+        qualified_replies = set(edges.values()) - opening_roots - {0}
+        checked_replies = set()
+        for reply in reply_criteria:
+            if (
+                type(reply) is not dict
+                or set(reply) != {"node_id", "criterion", "evidence"}
+                or type(reply["node_id"]) is not int
+                or reply["node_id"] not in qualified_replies
+                or reply["node_id"] in checked_replies
+                or not nodes[reply["node_id"]]["criteria"]
+                or not isinstance(reply["criterion"], str)
+                or not reply["criterion"].strip()
+                or not isinstance(reply["evidence"], str)
+                or not reply["evidence"].strip()
+            ):
+                raise ValueError("Invalid reviewed quest reply predicate")
+            parse_local_criterion(reply["criterion"])
+            checked_replies.add(reply["node_id"])
         while True:
             following = {t for (n, _), t in edges.items() if n in reached and t}
             if following <= reached:
@@ -496,11 +705,34 @@ def publication(db):
         # These declarations were independently validated above. An actual
         # opening can produce a reviewed spoken fact, and an accepted choice
         # can enter its reviewed route without inventing an objective edge.
+        choice_encounter = item.get("choice_encounter")
+        if choice_encounter is not None:
+            from wakfu_server.achievements import (
+                sadida_sylargh_encounter,
+                srambad_eminence_encounter,
+            )
+
+            if choice_encounter == srambad_eminence_encounter.OFFER:
+                srambad_eminence_encounter.validate_placement(item)
+            else:
+                sadida_sylargh_encounter.validate_placement(item)
         if not (
             bound_objective
             or spoken_objective
+            or choice_encounter is not None
             or item.get("choice_routes")
             or item.get("choice_paired_arrivals")
+            or any(
+                start["quest_id"] == item["quest_id"]
+                and edges[start["node_id"], start["choice_id"]] == 0
+                and any(
+                    choice["id"] == start["choice_id"]
+                    and choice["type"] == 8
+                    and choice["criteria"] == start["criterion"]
+                    for choice in nodes[start["node_id"]]["choices"]
+                )
+                for start in choice_starts
+            )
         ):
             raise ValueError(
                 "Quest NPC has no qualified native objective or route source"
@@ -575,6 +807,17 @@ def publication(db):
     return value, definitions, bindings
 
 
+def _placement_matches(row, item):
+    template = item["row"]
+    if row["actor_id"] != template["actor_id"]:
+        return False
+    if "dungeon_scope" in item:
+        row = dict(row, instance_id=0)
+    return conversation.placement_signature(row) == conversation.placement_signature(
+        template
+    )
+
+
 def qualified_placement(row, *, db=None, published=None):
     if row.get("enabled") is not True or not row.get("provenance", "").startswith(
         PREFIX
@@ -586,12 +829,59 @@ def qualified_placement(row, *, db=None, published=None):
         published = publication(db)
     if published is None:
         return False
-    signature = conversation.placement_signature(row)
-    return any(
-        item["row"]["actor_id"] == row["actor_id"]
-        and conversation.placement_signature(item["row"]) == signature
-        for item in published[0]["placements"]
+    return any(_placement_matches(row, item) for item in published[0]["placements"])
+
+
+def personal_offer(row):
+    publication = row.get("_quest_publication")
+    if publication is None:
+        return None
+    return next(
+        (
+            item["personal_offer"]
+            for item in publication[0]["placements"]
+            if "personal_offer" in item and item["row"]["actor_id"] == row["actor_id"]
+        ),
+        None,
     )
+
+
+def personal_offer_visible(db, store, character, offer):
+    if character is None or store is None:
+        return False
+    owned = db.execute(
+        "SELECT snapshot FROM character_achievement_authority WHERE character_id=%s",
+        (character["id"],),
+    ).fetchone()
+    if owned is None:
+        return False
+    try:
+        queries = queries_from_snapshot(owned["snapshot"])
+        return any(
+            _criterion(store, character, criterion, queries)
+            for criterion in (offer["criterion"], *offer.get("additional_criteria", ()))
+        )
+    except (ValueError, NotImplementedError):
+        return False
+
+
+def changed_personal_offers(character, packets):
+    changed = {
+        struct.unpack_from(">i", payload, 8)[0]
+        for opcode, payload in packets
+        if opcode in (13312, 13422, 13832)
+        and len(payload) >= 12
+        and struct.unpack_from(">q", payload)[0] == character["id"]
+    }
+    if not changed or character["instance_id"] != 0:
+        return set()
+    return {
+        item["row"]["actor_id"]
+        for item in _reviewed_source()["placements"]
+        if "personal_offer" in item
+        and item["row"]["map_id"] == character["map_id"]
+        and changed.intersection(item["personal_offer"]["refresh_on"])
+    }
 
 
 def _row(db, actor_id, published):
@@ -614,7 +904,13 @@ def _row(db, actor_id, published):
         "SELECT * FROM world_dialogue_npcs WHERE actor_id=%s AND enabled FOR SHARE",
         (actor_id,),
     ).fetchone()
-    if row is None or not qualified_placement(row, published=published):
+    if (
+        row is None
+        or item is None
+        or "dungeon_scope" in item
+        and row["instance_id"] != 0
+        or not qualified_placement(row, published=published)
+    ):
         raise ValueError("Unavailable qualified quest NPC")
     return row, item
 
@@ -756,9 +1052,27 @@ def _criterion(store, character, criterion, authority, *, reset_allowed=None):
     """Bind original exploration-only queries before the shared safe evaluator."""
     from wakfu_server.combat_local_criteria import parse_local_criterion
 
+    profession_levels = {}
+
     class ExplorationQueries(ast.NodeTransformer):
         def visit_Call(self, node):
             node = self.generic_visit(node)
+            if isinstance(node.func, ast.Name) and node.func.id == "IsBreed":
+                from wakfu_server.combat_conditions import _NATIVE_BREED_NAMES
+
+                if (
+                    len(node.args) != 1
+                    or node.keywords
+                    or not isinstance(node.args[0], ast.Constant)
+                    or type(node.args[0].value) is not str
+                    or node.args[0].value.upper() not in _NATIVE_BREED_NAMES
+                    or type(character.get("breed")) is not int
+                ):
+                    raise ValueError("Missing native dialogue breed authority")
+                expected_breed = _NATIVE_BREED_NAMES[node.args[0].value.upper()]
+                return ast.copy_location(
+                    ast.Constant(character["breed"] == expected_breed), node
+                )
             if (
                 isinstance(node.func, ast.Name)
                 and node.func.id == "CanResetAchievement"
@@ -774,6 +1088,63 @@ def _criterion(store, character, criterion, authority, *, reset_allowed=None):
                 return ast.copy_location(
                     ast.Constant(bool(reset_allowed(node.args[0].value))), node
                 )
+            if isinstance(node.func, ast.Name) and node.func.id in (
+                "HasCraft",
+                "GetCraftLevel",
+            ):
+                if (
+                    len(node.args) != 1
+                    or node.keywords
+                    or not isinstance(node.args[0], ast.Constant)
+                    or type(node.args[0].value) is not int
+                    or not -(1 << 31) <= node.args[0].value < (1 << 31)
+                    or type(character.get("account_id")) is not int
+                    or character["account_id"] <= 0
+                ):
+                    raise ValueError("Missing native dialogue profession authority")
+                identity = node.args[0].value
+                if identity > 0 and identity not in profession_levels:
+                    from wakfu_server.profession_store import stored_level
+
+                    with store.connection() as db:
+                        profession_levels[identity] = stored_level(
+                            db, character["account_id"], identity
+                        )
+                level = profession_levels.get(identity)
+                value = (
+                    identity == 0 or level is not None
+                    if node.func.id == "HasCraft"
+                    else level or 0
+                )
+                return ast.copy_location(ast.Constant(value), node)
+            if isinstance(node.func, ast.Name) and node.func.id == "HasEquipmentId":
+                if (
+                    len(node.args) != 1
+                    or node.keywords
+                    or not isinstance(node.args[0], ast.Constant)
+                    or type(node.args[0].value) is not int
+                    or not 0 < node.args[0].value < 2**31
+                    or type(character.get("active_build_index")) is not int
+                    or not isinstance(character.get("builds"), dict)
+                    or not isinstance(character.get("inventory_items"), (list, tuple))
+                ):
+                    raise ValueError("Missing native dialogue equipment authority")
+                from wakfu_server.craft_planner import _equipped_uids
+
+                selected = character["builds"].get(character["active_build_index"])
+                equipped = (
+                    _equipped_uids((selected,)) if selected is not None else set()
+                )
+                references = {
+                    item["uid"]: item["reference"]
+                    for item in character["inventory_items"]
+                }
+                if not equipped <= references.keys():
+                    raise ValueError(
+                        "Selected equipment is missing its owned inventory unit"
+                    )
+                present = any(references[uid] == node.args[0].value for uid in equipped)
+                return ast.copy_location(ast.Constant(present), node)
             if isinstance(node.func, ast.Name) and node.func.id == "GetInstanceId":
                 if (
                     node.args
@@ -846,7 +1217,19 @@ def _nearby_placement(character, row, item):
     from wakfu_server.npc_world import nearby
 
     anchor = item.get("interaction_anchor")
-    return nearby(character, dict(row, **anchor) if anchor is not None else row)
+    if not nearby(character, dict(row, **anchor) if anchor is not None else row):
+        return False
+    territory = item.get("native_action_territory")
+    if territory is None:
+        return True
+    from wakfu_server.territory_cells import region_at
+
+    try:
+        return (
+            region_at(character["map_id"], character["x"], character["y"]) == territory
+        )
+    except ValueError:
+        return False
 
 
 def _followups(db, store, character, row, published, *, completed=None):
@@ -887,8 +1270,30 @@ def _running_root(store, character, item, state):
     if roots is None:
         roots = {str(item["quest_id"]): item["running_root"]}
     authority = queries_from_state(state)
+    row = item["row"]
+    summit_prophecy = (
+        roots.get("4997") == 5454
+        and row["actor_id"] == -2251799934993682
+        and row["map_id"] == 1124
+        and row["instance_id"] == 0
+        and row["reference_id"] == 4273
+        and row["action_ids"] == [851]
+        and row["dialogue_root"] == 3966
+    )
+    # The pending prophecy audience precedes other active Summit conversations.
+    # Once answered, the existing root selection resumes on the next interaction.
+    if summit_prophecy and _criterion(
+        store,
+        character,
+        "IsAchievementRunning(4997) and IsAchievementObjectiveComplete(10290) "
+        "and not IsAchievementObjectiveComplete(10523)",
+        authority,
+    ):
+        return 5454
     active = []
     for identity in roots:
+        if summit_prophecy and identity == "4997":
+            continue
         try:
             running = authority["IsAchievementRunning"](int(identity))
         except ValueError:
@@ -913,14 +1318,25 @@ def _running_root(store, character, item, state):
         if len(matches) != 1:
             raise ValueError("Quest stage requires one matching native dialogue root")
         resolved.append(matches[0])
-    if len(set(resolved)) != 1:
+    if len(set(resolved)) == 1:
+        return resolved[0]
+    menus = [
+        menu["root"]
+        for menu in item.get("shared_running_menus", [])
+        if menu["choices"].keys() == set(active)
+        and _criterion(store, character, menu["criterion"], authority)
+    ]
+    if len(menus) != 1:
         raise ValueError("Conflicting active quest chain")
-    return resolved[0]
+    return menus[0]
 
 
 def _native_opening_root(store, character, item, state):
-    """Select reviewed alternatives using their unchanged native predicates."""
+    """Use the active reviewed stage before looking up native greeting variants."""
     from wakfu_server.native_npc_roots import select
+
+    if item.get("running_roots"):
+        return _running_root(store, character, item, state)
 
     authority = queries_from_state(state)
     return select(
@@ -950,8 +1366,22 @@ def begin(
         if published is None:
             raise ValueError("No qualified quest NPC publication")
         row, item = _row(db, actor_id, published)
+        dungeon_instance = None
+        if "dungeon_scope" in item:
+            dungeon_instance = quest_dungeon_scope.qualified_instance(
+                db, store, current, item, lock=True
+            )
+            if dungeon_instance is None:
+                raise ValueError("Unavailable owned dungeon quest NPC")
+        if "personal_offer" in item and not personal_offer_visible(
+            db, store, current, item["personal_offer"]
+        ):
+            raise ValueError("Personal quest offer is unavailable")
+        scene_row = (
+            row if dungeon_instance is None else dict(row, instance_id=dungeon_instance)
+        )
         if action_id not in row["action_ids"] or not _nearby_placement(
-            current, row, item
+            current, scene_row, item
         ):
             raise ValueError(
                 "Acércate al personaje y comprueba que estés a su misma altura."
@@ -990,7 +1420,7 @@ def begin(
             # This policy controls quest activation, not access to the NPC's
             # native greeting. Choice criteria and completion authorization
             # continue to require the player's real mission state.
-            if item.get("running_roots"):
+            if item.get("running_roots") and "native_opening_roots" not in item:
                 root = _running_root(
                     store, current, item, storage.load_locked(db, current["id"])
                 )
@@ -1006,7 +1436,14 @@ def begin(
                 )
             )
         if "native_opening_roots" in item:
-            root = _native_opening_root(
+            from wakfu_server.achievements import srambad_eminence_encounter
+
+            rescue_root = (
+                srambad_eminence_encounter.opening_root(db, store, current)
+                if item.get("choice_encounter") == srambad_eminence_encounter.OFFER
+                else None
+            )
+            root = rescue_root or _native_opening_root(
                 store, current, item, storage.load_locked(db, current["id"])
             )
     native = npc_dialogue.catalog()
@@ -1016,6 +1453,7 @@ def begin(
         | {t for t in graph.values() if t}
         | set(item.get("running_roots", {}).values())
         | set(item.get("native_opening_roots", []))
+        | {menu["root"] for menu in item.get("shared_running_menus", [])}
         | {
             case["root"]
             for cases in item.get("running_root_branches", {}).values()
@@ -1024,11 +1462,21 @@ def begin(
     )
     owner = current["id"], current["account_id"]
     digest = conversation._digest(published[0])
+    reply_criteria = {
+        reply["node_id"]: reply["criterion"] for reply in item.get("node_criteria", [])
+    }
 
-    def available(criterion):
+    def available(criterion, *, earned_artifact=None):
         value = character_provider()
         if (value["id"], value["account_id"]) != owner:
             return False
+        if earned_artifact is not None:
+            from wakfu_server.combat_inventory_date_conditions import (
+                complete_owned_item_quantity,
+            )
+
+            if complete_owned_item_quantity(value, (earned_artifact,)) < 1:
+                return False
 
         # Resolve only explicitly published recurring definitions; transform
         # their reset predicate without bypassing the rest of a compound rule.
@@ -1054,11 +1502,20 @@ def begin(
                     now_ms=int(store.now().timestamp() * 1000),
                 )
 
+        authority = queries(store, value["id"])
+        if "IsHero" in (criterion or ""):
+            from wakfu_server.achievements.source_quest_encounters import _hero
+
+            def is_hero():
+                with store.connection() as db:
+                    return _hero(db, value)
+
+            authority["IsHero"] = is_hero
         return _criterion(
             store,
             value,
             criterion or "",
-            queries(store, value["id"]),
+            authority,
             reset_allowed=reset_allowed,
         )
 
@@ -1068,48 +1525,58 @@ def begin(
         return (
             actual is not None
             and qualified_placement(actual, published=actual.get("_quest_publication"))
-            and conversation.placement_signature(actual)
-            == conversation.placement_signature(row)
+            and _placement_matches(actual, item)
             and speaker_id == actor_id
             and node_id in allowed
+            and (dungeon_instance is None or actual["instance_id"] == dungeon_instance)
             and _nearby_placement(value, actual, item)
             and (value["id"], value["account_id"]) == owner
         )
 
-    session = npc_dialogue.DialogueSession(
-        native["node_index"],
-        graph,
-        authorize_node=lambda node: available(node.get("criteria")),
-        authorize_choice=lambda choice: (
+    def authorize_choice(choice):
+        artifact = _MISHELL_EARNED_ARTIFACT_CHOICES.get(
+            (actor_id, action_id, session.node_id, choice["id"])
+        )
+        return (
             any(identity == choice["id"] for _, identity in graph)
-            and available(choice.get("criteria"))
+            and available(choice.get("criteria"), earned_artifact=artifact)
             and all(
                 available(declaration["criterion"])
                 for declaration in item.get("choice_starts", [])
                 + item.get("choice_criteria", [])
                 if declaration["choice_id"] == choice["id"]
             )
+        )
+
+    session = npc_dialogue.DialogueSession(
+        native["node_index"],
+        graph,
+        authorize_node=lambda node: available(
+            node.get("criteria")
+            if node["id"] == root
+            else reply_criteria.get(node["id"], node.get("criteria"))
         ),
+        authorize_choice=authorize_choice,
     )
     packet = session.open(root, actor_id, authorize)
     session.quest_nearby = lambda character, actual: (
         conversation.placement_signature(actual)
         == conversation.placement_signature(row)
-        and _nearby_placement(character, actual, item)
+        and _nearby_placement(character, scene_row, item)
     )
     session.quest_conversation_actor_id = actor_id
     session.quest_publication_sha256 = digest
+    session.quest_dungeon_instance = dungeon_instance
     if item.get("spoken_objectives"):
         from wakfu_server.achievements import npc_spoken_missions
 
-        packets = (
-            packets
-            + [packet]
-            + npc_spoken_missions.on_open(
-                store, account_id, generation, current, row, action_id, session, digest
-            )
+        spoken_packets = npc_spoken_missions.on_open(
+            store, account_id, generation, current, row, action_id, session, digest
         )
-        return session, packets
+        if item.get("spoken_only"):
+            session.close()
+            return session, packets + spoken_packets
+        return session, packets + [packet] + spoken_packets
     return session, packets + [packet]
 
 
@@ -1256,7 +1723,12 @@ def choose(
     paired_position_accounts=None,
 ):
     request = npc_dialogue.decode_request(npc_dialogue.CHOICE_REQUEST, body)
-    previous = session.node_id, session.speaker_id, session.authorize_speaker
+    previous = (
+        session.node_id,
+        session.speaker_id,
+        session.authorize_speaker,
+        session.previous_choice_id,
+    )
     try:
         with store.connection() as db:
             db.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,))
@@ -1273,6 +1745,16 @@ def choose(
             ):
                 raise ValueError("Quest conversation publication changed")
             row, item = _row(db, session.quest_conversation_actor_id, published)
+            dungeon_instance = None
+            if "dungeon_scope" in item:
+                dungeon_instance = quest_dungeon_scope.qualified_instance(
+                    db, store, current, item, lock=True
+                )
+                if (
+                    dungeon_instance is None
+                    or dungeon_instance != session.quest_dungeon_instance
+                ):
+                    raise ValueError("Unavailable owned dungeon quest conversation")
             key = (
                 row["reference_id"],
                 row["action_ids"][0],
@@ -1288,6 +1770,11 @@ def choose(
                 )
             else:
                 binding = published[2].get(key)
+            hidden_accolade = item.get("hidden_accolade_choice")
+            earns_accolade = hidden_accolade is not None and (
+                request["node_id"],
+                request["choice_id"],
+            ) == (hidden_accolade["node_id"], hidden_accolade["choice_id"])
             outcome = dict(applied=False, packets=[])
             recurring = next(
                 (
@@ -1374,7 +1861,13 @@ def choose(
                 )
             offered = (
                 _offered_mutation_choice(session, request)
-                if starts or binding is not None or selected_route is not None or pairs
+                if (
+                    starts
+                    or binding is not None
+                    or selected_route is not None
+                    or pairs
+                    or earns_accolade
+                )
                 else None
             )
             entry_proof = None
@@ -1414,7 +1907,19 @@ def choose(
                 outcome["packets"].extend(
                     _activate(db, store, current, row, published[1][start_quests[0]])
                 )
-            if binding is not None:
+            if earns_accolade:
+                outcome = nyl_hidden_accolade.settle(
+                    db,
+                    store,
+                    current,
+                    session,
+                    published[1][hidden_accolade["quest_id"]],
+                    row,
+                    **request,
+                )
+                outcome["applied"] = True
+            elif binding is not None:
+                activation_packets = outcome["packets"]
                 delivery = next(
                     (
                         entry
@@ -1455,6 +1960,24 @@ def choose(
                         speaker_row=row,
                         **request,
                     )
+                outcome["packets"][:0] = activation_packets
+                if (
+                    outcome["applied"]
+                    and (binding.quest_id, binding.objective_id) == (4771, 9895)
+                    and key == (5211, 1142, 4869, 11874)
+                ):
+                    from wakfu_server.achievements import mission_toolkit
+
+                    outcome["packets"].extend(
+                        mission_toolkit.settle(
+                            db,
+                            store,
+                            current,
+                            token="osamosa-pandora-assignment",
+                            kind="dialogue",
+                            reference=11874,
+                        )
+                    )
             outcome["packets"].extend(
                 _followups(
                     db,
@@ -1468,11 +1991,20 @@ def choose(
             packet = _choose_after_mutation(session, request, offered)
             if packet is not None:
                 outcome["packets"].append(packet)
+                feedback = _choice_feedback(item, request, settled=outcome["applied"])
+                if feedback is not None:
+                    outcome["packets"].append(feedback)
             from wakfu_server.achievements import conversation_supplies
 
             outcome["packets"].extend(
                 conversation_supplies.settle(
-                    db, store, current, published[0], row, **request
+                    db,
+                    store,
+                    current,
+                    published[0],
+                    row,
+                    instance_id=dungeon_instance or 0,
+                    **request,
                 )
             )
             arrivals = [
@@ -1546,7 +2078,12 @@ def choose(
                 )
             return outcome
     except BaseException:
-        session.node_id, session.speaker_id, session.authorize_speaker = previous
+        (
+            session.node_id,
+            session.speaker_id,
+            session.authorize_speaker,
+            session.previous_choice_id,
+        ) = previous
         raise
 
 

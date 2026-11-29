@@ -36,6 +36,32 @@ def validate(selected, effect, native):
     if len(steps) != 1 or steps[0]["id"] != source["producer_step"]:
         raise ValueError("Reviewed story item requires its genuine owned victory step")
     producer = steps[0]
+    if producer["kind"] == "npc_targets_completed":
+        from wakfu_server.items.quest_inventory import MAXIMUMS
+
+        if (
+            source["quest_id"] != selected.get("admission", {}).get("quest_id")
+            or MAXIMUMS.get(source["reference"]) != source["quantity"]
+            or not producer["requires"]
+        ):
+            raise ValueError(
+                "Reviewed private acquisition must pay its exact owner quest item"
+            )
+        groups = [
+            group
+            for group in selected.get("npc_target_groups", ())
+            if group["id"] == producer["reference"]
+        ]
+        qualified = {
+            step["reference"]
+            for step in selected["steps"]
+            if step["kind"] == "npc_target" and step["id"] in producer["requires"]
+        }
+        if len(groups) != 1 or set(groups[0]["targets"]) != qualified or not qualified:
+            raise ValueError(
+                "Reviewed acquisition requires all its distinct native NPC targets"
+            )
+        return source
     if producer["kind"] == "interactive":
         prerequisites = {step["id"]: step for step in selected["steps"]}
         prior = [prerequisites.get(identity) for identity in producer["requires"]]

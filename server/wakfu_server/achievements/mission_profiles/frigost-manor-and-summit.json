@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "id": "frigost-manor-and-summit",
+  "evidence": [
+    "The physical library book at 535 grants the original missing-only manor key through descriptor 127 and loot table 2294. Objective 2221 observes actual loot produced by 18287. Objective 2224 observes the actual paid 521/18062/1103 endpoint into map508; direct arrivals are not a transport receipt.",
+    "Native quests remain authorized only by the completed predecessor at real level 100. Summit inspection and the later owned outcome are separate producers. Each original mission reward remains attached to its original objective graph."
+  ],
+  "bindings": [
+    {
+      "id": "frigost-library-book-manor-key",
+      "quest_id": 1244,
+      "objective_id": 2221,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 18287
+      },
+      "maps": [
+        535
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "frigost-paid-manor-traversal",
+      "quest_id": 1244,
+      "objective_id": 2224,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 1103
+      },
+      "maps": [
+        508
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "frigost-earned-1237-1244",
+      "quest_id": 1244,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1237
+      },
+      "requires_completed": [
+        1237
+      ]
+    },
+    {
+      "id": "frigost-earned-1143-1245",
+      "quest_id": 1245,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1143
+      },
+      "requires_completed": [
+        1143
+      ]
+    },
+    {
+      "id": "frigost-earned-1245-1249",
+      "quest_id": 1249,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1245
+      },
+      "requires_completed": [
+        1245
+      ]
+    }
+  ]
+}

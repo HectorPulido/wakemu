@@ -1,0 +1,67 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1053,
+  "objects": [
+    {
+      "x": 108.0,
+      "y": 10.0,
+      "z": -20.0,
+      "id": 26503,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "6_0",
+      "map_id": 1053,
+      "payload_hex": "02000000000b010000000d000001041d0000006c0000000affec00010101010009000000043130333800000000000101",
+      "native_parameters": "1038",
+      "descriptor_id": 1038
+    }
+  ],
+  "programs": {
+    "26503": {
+      "native_class": "aLl",
+      "descriptor_id": 1038,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1279,
+          "clx": 46,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 6000,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1310,
+              "criterion": "IsAchievementRunning(2833) and !IsAchievementObjectiveComplete(5722) and !IsHero()",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2551,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(2833) and !IsAchievementObjectiveComplete(5722) and !IsHero()",
+                  "parameters": []
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2552,
+                  "effect_type": 10,
+                  "criterion": "IsAchievementRunning(2833) and !IsAchievementObjectiveComplete(5722) and !IsHero()",
+                  "parameters": [
+                    "2110"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native_scripts": {},
+  "scenes": {},
+  "provenance": "Local solo mercenary battle. The original object, owner criterion, timer and encounter reference 2110 are retained. The nearby private formation uses an unmodified existing species from this map's ordinary local population."
+}

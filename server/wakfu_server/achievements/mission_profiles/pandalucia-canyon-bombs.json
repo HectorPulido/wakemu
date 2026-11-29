@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "id": "pandalucia-canyon-bombs",
+  "evidence": [
+    "Only the normal Canyon dungeon 156 final settles 9651.",
+    "The following four native occupancies preserve their original ordered objective predicates inside the same owned completed Canyon visit."
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-canyon-clear-156",
+      "quest_id": 4671,
+      "objective_id": 9651,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 156
+      },
+      "count": "operation",
+      "maps": [
+        1257
+      ]
+    },
+    {
+      "id": "pandalucia-canyon-bomb-32112",
+      "quest_id": 4671,
+      "objective_id": 9656,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32112
+      },
+      "count": "operation",
+      "maps": [
+        1257
+      ]
+    },
+    {
+      "id": "pandalucia-canyon-bomb-32113",
+      "quest_id": 4671,
+      "objective_id": 9653,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32113
+      },
+      "count": "operation",
+      "maps": [
+        1257
+      ]
+    },
+    {
+      "id": "pandalucia-canyon-bomb-32114",
+      "quest_id": 4671,
+      "objective_id": 9654,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32114
+      },
+      "count": "operation",
+      "maps": [
+        1257
+      ]
+    },
+    {
+      "id": "pandalucia-canyon-bomb-32115",
+      "quest_id": 4671,
+      "objective_id": 9655,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32115
+      },
+      "count": "operation",
+      "maps": [
+        1257
+      ]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

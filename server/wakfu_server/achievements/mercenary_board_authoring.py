@@ -29,17 +29,28 @@ def compile_contracts(
                 "Mercenary admission requires an explicit native board action"
             )
         descriptor = descriptors[source["descriptor_id"]]
+        native_category = declaration.get("native_category")
+        wire_action = declaration.get("wire_action", 0)
+        if native_category is not None and (
+            type(native_category) is not int or native_category <= 0
+        ):
+            raise ValueError("Invalid reviewed native board category")
+        if type(wire_action) is not int or not 0 <= wire_action <= 65535:
+            raise ValueError("Invalid reviewed native board wire action")
         matches = []
         for group in descriptor["groups"]:
             for action in group["actions"]:
                 for effect in action["effects"]:
-                    if effect["effect_type"] == 11:
+                    if effect["effect_type"] == 11 and (
+                        native_category is None
+                        or effect["parameters"] == [str(native_category)]
+                    ):
                         matches.append((group, action, effect))
         if len(matches) != 1:
             raise ValueError("Ambiguous native mercenary board effect")
         group, action, effect = matches[0]
         if (
-            action["wire_action"] != 0
+            action["wire_action"] != wire_action
             or action["raw_cob"] != 1
             or group["cnd"] != 0
             or group["cod"] != 0
@@ -56,8 +67,17 @@ def compile_contracts(
             if type(quest) is not int or quest <= 0:
                 raise ValueError("Invalid native board quest")
             definition = definitions[quest]
+            story_category = (
+                native_category is not None
+                and definition.get("cjW") is False
+                and definition.get("aeV") == 3
+                and definition.get("isVisible") is True
+                and type(definition.get("cjP")) is int
+                and definition["cjP"] > 0
+                and effect["criterion"] == f"GetRealLevel() >= {definition['cjP']}"
+            )
             if (
-                definition.get("cjW") is not True
+                (definition.get("cjW") is not True and not story_category)
                 or definition["cjG"] != category
                 or definition.get("aqb") is not False
                 or any(definition.get(k) != 0 for k in ("cjU", "cjL", "getDuration"))

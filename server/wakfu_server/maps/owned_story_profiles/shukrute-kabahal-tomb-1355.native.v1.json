@@ -1,0 +1,78 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1355,
+  "objects": [
+    {
+      "x": 0.0,
+      "y": -1.0,
+      "z": 0.0,
+      "id": 33244,
+      "auto": false,
+      "type": "Teleporter",
+      "chunk": "0_-1",
+      "map_id": 1355,
+      "payload_hex": "02000000000b010000000d000001054b00000000ffffffff000000010101010000000100000000ffffffff00000004343230340000003baf0000"
+    },
+    {
+      "x": -2.0,
+      "y": 30.0,
+      "z": -7.0,
+      "id": 33247,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "-1_1",
+      "map_id": 1355,
+      "payload_hex": "02000000000b010000000d000001054bfffffffe0000001efff900010101010001000000043134373400000000000000"
+    }
+  ],
+  "programs": {
+    "33247": {
+      "native_class": "aLl",
+      "descriptor_id": 1474,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1822,
+          "clx": 86,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 5000,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1873,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 3339,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(4992)\r\nand IsAchievementObjectiveComplete(10283)\r\nand not IsAchievementObjectiveComplete(10284)",
+                  "parameters": [
+                    "false"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "interaction_approaches": {
+    "33247": [
+      [
+        -1,
+        30,
+        -8
+      ]
+    ]
+  },
+  "scenario_events": [],
+  "presentations": [],
+  "provenance": "Original private Tomb challenge on the installed floor. Installed scenario 2494 establishes an object-initiated fight; the server formation was not recovered. This local solo formation uses one unchanged native Destroyer."
+}

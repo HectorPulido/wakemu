@@ -1,0 +1,36 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "controller_id": "saharach-spore-room-803",
+  "policy_version": 1,
+  "map_id": 803,
+  "id": "saharach-spore-room-803-master",
+  "quest_id": 1764,
+  "requires": [
+    "spore-room-entered"
+  ],
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 2979,
+      "action_ids": [
+        535
+      ],
+      "action_criterion": "",
+      "x": -4,
+      "y": 25,
+      "z": -1,
+      "direction": 1,
+      "interaction_range": 2,
+      "interaction_anchor": {
+        "x": -4,
+        "y": 24,
+        "z": -1
+      },
+      "provenance": "Installed Fungi Master breed 2979 and action 535, placed on the local private spore chamber floor.",
+      "dialogue_root": 2587,
+      "choice_id": 6212,
+      "choice_type": 5,
+      "objective_id": 3830
+    }
+  ]
+}

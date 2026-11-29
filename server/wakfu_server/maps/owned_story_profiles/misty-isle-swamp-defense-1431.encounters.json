@@ -1,0 +1,68 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "misty-isle-swamp-defense-1431",
+  "map_id": 1431,
+  "provenance": "Original local defense on the existing Bwork hut floor. Installed Nox and savanna species retain their native abilities and stats. The authored groups do not claim the opaque original scenario's server-side formation.",
+  "sequential_arenas": true,
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "defense-ready"
+      ],
+      "bounds": [
+        -5,
+        -15,
+        5,
+        -6
+      ],
+      "z": 0,
+      "arena_seed": [
+        0,
+        -10,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 5648,
+          "count": 1
+        },
+        {
+          "reference": 5649,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "physical_room": 2,
+      "requires": [
+        "defense-ready",
+        "nox-defeated"
+      ],
+      "bounds": [
+        -5,
+        -15,
+        5,
+        -6
+      ],
+      "z": 0,
+      "arena_seed": [
+        0,
+        -10,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 5635,
+          "count": 1
+        },
+        {
+          "reference": 5636,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line27-eliocalypse-four-routes",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "b8b1876fd63e0ea254d29909f2c7868a54f2ca6454276e1fe8d04ba53c25a8e2"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/eliocalypse-4827-horizon.json",
+      "sha256": "e7172588802cca91ecb92501dba3599a3681aed213e5f7daa381a14c5b024dcf"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/eliocalypse-4828-supreme-mechanics.json",
+      "sha256": "dc8d7cecce4a7bce7c7298c0ac57170a65ccba995196baeca259b6fe46123698"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/eliocalypse-4829-intervention.json",
+      "sha256": "3225e351a242514af7498f1419ceb386bf27a40eab8850ac90ef07c19827b8cd"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/eliocalypse-four-sacrifices-activation.json",
+      "sha256": "1a63ffef4a1defaaa1a8ef47cfa7d7ed15ccbd1015379e088ac399d224ccc386"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/eliocalypse-four-whisper-melody.json",
+      "sha256": "103805aaa7b2aa98128b29f4ddccbbcfafb3399f374a8fc95ba06ae916275ff3"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/grampar-panic-4832-4834.json",
+      "sha256": "e6acab3ef7493263173c3b09186730c8484a29275c7c653423e2d86d3768be02"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pingwin-ice-floe.json",
+      "sha256": "5c826bcab54430e102c9638c8e4f1e1f93cfe6e0ea975f3949e71359353e2c46"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/plantiguard-tundra-support.json",
+      "sha256": "10f9a98a0b99b1e2c44a66d7bd775e98505c193d60e351986efeb7a6066d36d7"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/grampar-panic.v1.json",
+      "sha256": "fbfc98ccf7299c2af6426c2dad7d93a3dc5105a1920aa3d5dfeae6d0867c9abb"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/plantiguard-honey.v1.json",
+      "sha256": "bb446f50f998ff78008bb9f4055a2172352be7f0bb4b086d8e135dc0382ffd21"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/achievements/native_generic_profiles/eliocalypse-four-pingwin-steles.json",
+      "sha256": "924b629337255b1af222b8fbce20759344cad2df5c30ded4c6665ed959b89854"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/eliocalypse-4827-horizon.configuration.json",
+      "sha256": "d5e833ff32cb2bd920ec65823fc79aa9e93bc9bfa5caeeb0c9eaf9ffefda2b3a"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/eliocalypse-aguabrial-peak-1303.configuration.json",
+      "sha256": "9f423059503050f3b9bb334bc47b89f0511561331493665d15afba5d7fae9bba"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/sacrifices-summit-1304.configuration.json",
+      "sha256": "79da6c9ec5cef56ac2374103a3d849ca649a58bd8bf99d75b2d602af25b3ff5f"
+    }
+  ]
+}

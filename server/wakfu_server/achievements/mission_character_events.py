@@ -6,6 +6,7 @@ reviewed minimum-level evidence. Callers own normal account/character custody.
 """
 
 from contextvars import ContextVar
+import logging
 
 from . import mission_toolkit
 
@@ -82,9 +83,27 @@ def ready(store, account_id, generation, character):
     with store.connection() as db:
         _leased_owner(store, db, account_id, generation, character)
         current = _current(db, store, character)
-        return _emit(
-            db,
-            store,
-            current,
-            f"selected-ready:{generation}:{current['map_id']}:{current.get('instance_id', 0)}",
+        from . import native_dungeon_entry_objectives
+
+        packets = native_dungeon_entry_objectives.settle(db, store, current)
+        packets.extend(
+            _emit(
+                db,
+                store,
+                current,
+                f"selected-ready:{generation}:{current['map_id']}:{current.get('instance_id', 0)}",
+            )
         )
+        from wakfu_server.objectives import moon_weekly_prerequisite
+
+        try:
+            with db.transaction():
+                followup = moon_weekly_prerequisite.reconcile(db, store, current)
+        except Exception:
+            logging.getLogger(__name__).exception(
+                "Moon weekly prerequisite settlement failed for character %s",
+                current["id"],
+            )
+        else:
+            packets.extend(followup)
+        return packets

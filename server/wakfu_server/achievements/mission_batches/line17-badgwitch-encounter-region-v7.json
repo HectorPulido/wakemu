@@ -1,0 +1,13 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-badgwitch-encounter-region-v7",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/native-dungeon-126-badgwitch-v7.configuration.json",
+      "sha256": "a35a457e3e44aaf75c69b045545e965c4fb9caca6801750c1d79090c3fe4b97c"
+    }
+  ]
+}

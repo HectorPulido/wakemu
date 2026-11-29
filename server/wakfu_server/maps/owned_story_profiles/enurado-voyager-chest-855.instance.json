@@ -1,0 +1,85 @@
+{
+  "schema": "owned-story-instance-v1",
+  "content_policy": "owned-story-narrative-v1",
+  "id": "enurado-voyager-chest-855",
+  "version": 1,
+  "map_id": 855,
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "chunk": "-3_-7",
+      "id": 22416,
+      "payload_hex": "02000000000b010000000d0000010355ffffffdbffffff830009000101010300010000000333393700000000000101",
+      "x": -37.0,
+      "y": -125.0,
+      "map_id": 853,
+      "z": 9.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "native_parameters": "397",
+      "descriptor_id": 397
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 397,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 429,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 437,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1039,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementComplete(1995)",
+                  "parameters": [
+                    "{-1,0,0}",
+                    "855",
+                    "7"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 0,
+    "effect_reference": 1039,
+    "approaches": [
+      [
+        -37,
+        -124,
+        9
+      ]
+    ],
+    "evidence": "Installed source 853/22416 uses its real after-1995 Generic coordinate effect into an owned chest."
+  },
+  "native_entry_criterion": "IsAchievementComplete(1995)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 22731,
+      "destination_id": 1781
+    }
+  ],
+  "controller_file": "enurado-voyager-chest-855.json",
+  "exploration_file": "enurado-voyager-chest-855.exploration.json",
+  "provenance": "Original Wakemu owner-only three-room switching and extraction challenge using installed door cuts, local panels, the existing native key reward and literal native transport."
+}

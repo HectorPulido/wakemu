@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "zinit-cave-sacred-basalt",
+  "evidence": [
+    "Each timed installed surface earns its separate objective through an actual award.",
+    "Only genuine normal dungeon 127 final boss loot, received on the active owner after 7439, qualifies 7442. The same reference gathered by ordinary interaction cannot qualify the fight-loot source."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-cave-basalt-object-28120",
+      "quest_id": 3619,
+      "objective_id": 7437,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 28120
+      },
+      "count": "operation",
+      "maps": [
+        1123
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-cave-basalt-object-28121",
+      "quest_id": 3619,
+      "objective_id": 7438,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 28121
+      },
+      "count": "operation",
+      "maps": [
+        1123
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-sorhon-basalt-delivered",
+      "quest_id": 3619,
+      "objective_id": 7442,
+      "event": {
+        "kind": "combat_loot",
+        "reference": 22132
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-quest-3619-after-cave-kali",
+      "quest_id": 3619,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3618
+      },
+      "requires_completed": [
+        3618
+      ]
+    },
+    {
+      "id": "zinit-quest-3619-native-resume",
+      "quest_id": 3619,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3618
+      ],
+      "minimum_level": 186,
+      "admission_evidence": "The literal native real-level 186 criterion requires genuine 3618."
+    }
+  ]
+}

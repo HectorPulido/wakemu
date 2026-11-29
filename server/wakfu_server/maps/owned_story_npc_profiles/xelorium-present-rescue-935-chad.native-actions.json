@@ -1,0 +1,19 @@
+{
+  "schema": "owned-story-native-npc-actions-v1",
+  "provenance": "Original scenario1943 branch input 15512 (chad) and map935 aMb speaker 3404 action 662. Reuse its direct interact without replaying the rescue cutscene.",
+  "speakers": [
+    {
+      "ref": 3404,
+      "min_level": 140,
+      "max_level": 140,
+      "visual_id": 163503107,
+      "actions": [
+        {
+          "id": 662,
+          "type": 1,
+          "criteria": "GetInstanceId() == 935 || GetInstanceId() == 920 || GetInstanceId() == 919"
+        }
+      ]
+    }
+  ]
+}

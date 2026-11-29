@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "crimson-5718-entry",
+  "evidence": [
+    "The original level-156 successor opens from the actual settled 5717 completion."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "crimson-5718-after-5717",
+      "quest_id": 5718,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5717
+      },
+      "requires_completed": [
+        5717
+      ]
+    }
+  ]
+}

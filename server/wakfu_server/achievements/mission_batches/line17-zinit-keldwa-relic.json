@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "zinit-lower-slope-keldwa-relic",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "mercenary_board",
+      "path": "wakfu_server/maps/native_mercenary_board_contracts.json",
+      "sha256": "b28ce990f011991ff3fee58d28e03f032624998710fb3ceb30e9ccd829b9ef1c"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/zinit-lower-slope-mercenary.v1.json",
+      "sha256": "916d7a5a169e6af13c6fc4ac4dc1dfb3db0506d2403e7f5ececc1eec1c137b92"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "953ee395583e82aa384898ce54fb0d406d749de632daf1456c91efe5a3130628"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-lower-slope-relic-fire.json",
+      "sha256": "b6ad11776bf62a5651a26c72d635071670383ebbd220dc236bdb806d5a49579c"
+    }
+  ]
+}

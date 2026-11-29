@@ -1,0 +1,13 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "contextual-npc-replies-wabbit-zinit-pandora",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 398,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "5babac7ba52d7bae14ffb030991feb1f1a0fb84ecc12f0c7f7d61964567df0fc"
+    }
+  ]
+}

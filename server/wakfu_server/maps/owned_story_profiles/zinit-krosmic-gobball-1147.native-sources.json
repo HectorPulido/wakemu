@@ -1,0 +1,35 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1147,
+  "objects": [
+    {
+      "chunk": "0_0",
+      "id": 28484,
+      "payload_hex": "02000000000b010000000d000001047b00000000000000030000000101010100000001000000000000000300000004323632330000003baf0000",
+      "x": 0.0,
+      "y": 3.0,
+      "map_id": 1147,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "scenario_events": [],
+  "programs": {},
+  "native_source_sha256": {
+    "scenario/2299.lua": "6de4e8c8fd8dfdb6c7098dbf6594e872766f8dc6f2a74d7050850d1801c6485f"
+  },
+  "reviewed_item_grants": {
+    "krosmic-unidentified-powder": {
+      "reference": 22794,
+      "quantity": 1,
+      "producer_step": "krosmic-gobball-defeated",
+      "evidence": "Installed Krosmic Gobball4419 native conditional drop22794 guarantees one. Reuse the exact owned authenticated original roster victory for this mission grant; no public generic defeat invokes it.",
+      "native_item": {
+        "reference": 22794,
+        "name": "Unidentified Powder"
+      },
+      "quest_id": 3688
+    }
+  }
+}

@@ -1,0 +1,346 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Original local owner-scoped hunt over three installed Moon families and native timed hunt identities.",
+  "definitions": [
+    {
+      "d": 2723,
+      "aHe": "",
+      "aeV": 4,
+      "aqb": false,
+      "bwX": 2736,
+      "cjG": 501,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5362,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [],
+      "cjL": 3600,
+      "cjM": false,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 180,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 0,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2724,
+      "aHe": "",
+      "aeV": 4,
+      "aqb": false,
+      "bwX": 2733,
+      "cjG": 501,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5363,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [],
+      "cjL": 3600,
+      "cjM": false,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 180,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 1,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2858,
+      "aHe": "",
+      "aeV": 4,
+      "aqb": false,
+      "bwX": 2858,
+      "cjG": 501,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5756,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [],
+      "cjL": 3600,
+      "cjM": false,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 180,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 2,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3572,
+      "aHe": "IsAchievementActive(3572)",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 306,
+      "cjG": 450,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 160 and IsAchievementComplete(3614)",
+      "cjJ": [
+        {
+          "d": 7306,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7309,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7310,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7311,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7312,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7313,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7314,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5934,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            22087,
+            1
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 7268,
+          "aeV": 11,
+          "ckk": false,
+          "ckl": [
+            500000
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 171,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 5,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": true,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 11,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "moon-owned-hunt-2723",
+      "source": {
+        "id": 7312,
+        "map_id": 999,
+        "type": "ReviewedRegionHunt",
+        "auto": false
+      },
+      "mode": "encounter",
+      "quest_id": 3572,
+      "objective_id": 7312,
+      "native_definition_sha256": "b8a5f45d36acab1d0b306a607fd18c771081c09db715cbdedc95c23f90430a10",
+      "native_occupation_ms": 0,
+      "approaches": [],
+      "scenario": null,
+      "action": {
+        "criterion": "IsAchievementRunning(3572) and not IsAchievementObjectiveComplete(7312)",
+        "effects": []
+      },
+      "regional_hunt": {
+        "region_id": 71501,
+        "family_id": 797,
+        "challenge_id": 2723,
+        "challenge_objective_id": 5362
+      },
+      "roster": [
+        {
+          "reference": 3868,
+          "count": 1
+        }
+      ],
+      "evidence": "Original named Moon archmonster and family. Regional occupancy uses the installed ecosystem authority. Encounter selection is local and owner-scoped."
+    },
+    {
+      "id": "moon-owned-hunt-2724",
+      "source": {
+        "id": 7313,
+        "map_id": 999,
+        "type": "ReviewedRegionHunt",
+        "auto": false
+      },
+      "mode": "encounter",
+      "quest_id": 3572,
+      "objective_id": 7313,
+      "native_definition_sha256": "b8a5f45d36acab1d0b306a607fd18c771081c09db715cbdedc95c23f90430a10",
+      "native_occupation_ms": 0,
+      "approaches": [],
+      "scenario": null,
+      "action": {
+        "criterion": "IsAchievementRunning(3572) and not IsAchievementObjectiveComplete(7313)",
+        "effects": []
+      },
+      "regional_hunt": {
+        "region_id": 82201,
+        "family_id": 796,
+        "challenge_id": 2724,
+        "challenge_objective_id": 5363
+      },
+      "roster": [
+        {
+          "reference": 3867,
+          "count": 1
+        }
+      ],
+      "evidence": "Original named Moon archmonster and family. Regional occupancy uses the installed ecosystem authority. Encounter selection is local and owner-scoped."
+    },
+    {
+      "id": "moon-owned-hunt-2858",
+      "source": {
+        "id": 7314,
+        "map_id": 999,
+        "type": "ReviewedRegionHunt",
+        "auto": false
+      },
+      "mode": "encounter",
+      "quest_id": 3572,
+      "objective_id": 7314,
+      "native_definition_sha256": "b8a5f45d36acab1d0b306a607fd18c771081c09db715cbdedc95c23f90430a10",
+      "native_occupation_ms": 0,
+      "approaches": [],
+      "scenario": null,
+      "action": {
+        "criterion": "IsAchievementRunning(3572) and not IsAchievementObjectiveComplete(7314)",
+        "effects": []
+      },
+      "regional_hunt": {
+        "region_id": 82201,
+        "family_id": 811,
+        "challenge_id": 2858,
+        "challenge_objective_id": 5756
+      },
+      "roster": [
+        {
+          "reference": 3972,
+          "count": 1
+        }
+      ],
+      "evidence": "Original named Moon archmonster and family. Regional occupancy uses the installed ecosystem authority. Encounter selection is local and owner-scoped."
+    }
+  ]
+}

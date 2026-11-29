@@ -91,6 +91,16 @@ def prepare_transition(
         context = dungeon_context.for_instance(
             store, character["instance_id"], fight_in_progress=False
         )
+    npc_packets = ()
+    if event.get("transition_kind", "enter") != "exit":
+        from wakfu_server import owned_story_npcs
+
+        with store.connection() as db:
+            npc_packets = tuple(
+                owned_story_npcs.spawn_packets(
+                    db, store, character, context_bootstrap=True
+                )
+            )
     build_packets = ()
     if fixture_provider is not None:
         from wakfu_server.characters.dungeon_modulation_publication import (
@@ -109,5 +119,13 @@ def prepare_transition(
     bootstrap = tuple(native_transports.bootstrap(character, dungeon_context=context))
     # Native ctB13256 tears down the old scene; install the owned profile after
     # that cleanup and before csW13974 applies the destination, as at login.
-    packets = (bootstrap[0], *build_packets, *bootstrap[1:], *party_packets)
+    # Publish the same owner-scoped NPCs as character selection after the
+    # destination scene and before a continuation can refer to their actor IDs.
+    packets = (
+        bootstrap[0],
+        *build_packets,
+        *bootstrap[1:],
+        *npc_packets,
+        *party_packets,
+    )
     return HydrationPlan(character=dict(character), packets=packets)

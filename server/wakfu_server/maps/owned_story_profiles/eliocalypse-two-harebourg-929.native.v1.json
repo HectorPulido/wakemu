@@ -1,0 +1,18 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 929,
+  "objects": [
+    {
+      "chunk": "0_0",
+      "id": 24760,
+      "payload_hex": "02000000000b010000000d00000103a100000000000000010000000101010300000001000000000000000100000004313931320000003baf0001",
+      "x": 0.0,
+      "y": 1.0,
+      "map_id": 929,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "programs": {}
+}

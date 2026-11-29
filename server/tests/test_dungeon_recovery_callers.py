@@ -63,6 +63,8 @@ class DungeonRecoveryCallerTests(unittest.TestCase):
             INITIAL_character=old,
             INITIAL_position=dict(x=0, y=1, z=0),
             INITIAL_movement_state=None,
+            INITIAL_owned_entry_quest_packets=None,
+            state=SimpleNamespace(owned_entry_quest_packets=None),
             dungeon_hydration=Mock(prepare_transition=Mock(return_value=plan)),
             STORE=Mock(),
             account_id=1,

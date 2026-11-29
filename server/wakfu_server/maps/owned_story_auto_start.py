@@ -3,6 +3,32 @@
 import struct
 
 
+# Retained versions of these exact rooms require a fresh accepted speaker action
+# for a retry. The original story profile and its durable receipts stay valid.
+_RETRY_SPEAKERS = {
+    ("bilbyza-raft-557", 1): ("bilbyza-raft-557-dj-request", 2502),
+}
+
+
+def _retry_available(db, instance_id, room_order):
+    latest = db.execute(
+        "SELECT status FROM dungeon_room_encounters WHERE instance_id=%s "
+        "AND room_order=%s AND encounter_scope='main' ORDER BY fight_id DESC LIMIT 1",
+        (instance_id, room_order),
+    ).fetchone()
+    return latest is not None and latest["status"] in ("defeat", "aborted")
+
+
+def retry_speaker_visible(db, instance_id, profile, *, visible, running):
+    """Override once-only visibility only for an opted-in, retryable speaker."""
+    for (controller_id, room_order), (profile_id, _) in _RETRY_SPEAKERS.items():
+        if (controller_id, profile_id) == (profile["controller_id"], profile["id"]):
+            return running and (
+                visible or _retry_available(db, instance_id, room_order)
+            )
+    return visible
+
+
 def declaration(selected):
     value = selected.get("automatic_room_start")
     if value is None:
@@ -51,6 +77,23 @@ def requirements(selected, room_order):
     return next((row for row in rows if row["room_order"] == room_order), None)
 
 
+def room_ready(selected, policy, completed):
+    """An offered scene or a settled story defeat owns the room frontier."""
+    from wakfu_server import owned_story_controller as controller
+
+    return (
+        policy is not None
+        and set(policy["requires"]) <= completed
+        and controller.pending_callback_step(selected, completed) is None
+        and not any(
+            step["kind"] == "room_defeat"
+            and step["reference"] == policy["room_order"]
+            and step["id"] in completed
+            for step in selected["steps"]
+        )
+    )
+
+
 def ready_room_orders(configuration, character):
     """Use the pinned room cells to observe actual exploration readiness."""
     if character["map_id"] != configuration["topology"]["asset_map_id"]:
@@ -63,7 +106,7 @@ def ready_room_orders(configuration, character):
     )
 
 
-def queue(session, group, *, configuration):
+def queue(session, group, *, configuration, npc_reference=None):
     """Use the actual pinned spawn; the normal attack path still admits battle."""
     from wakfu_server import owned_story_controller as controller
 
@@ -102,10 +145,19 @@ def queue(session, group, *, configuration):
         policy = requirements(
             selected, row.get("room_order", None if multiple else policy["room_order"])
         )
-        if policy is None or not set(policy["requires"]) <= completed:
+        if not room_ready(selected, policy, completed):
             return False
         if policy["room_order"] not in ready_room_orders(
             configuration, state.character
+        ):
+            return False
+        retry_speaker = _RETRY_SPEAKERS.get((selected["id"], policy["room_order"]))
+        if (
+            retry_speaker is not None
+            and npc_reference != retry_speaker[1]
+            and _retry_available(
+                db, state.character["instance_id"], policy["room_order"]
+            )
         ):
             return False
         if (

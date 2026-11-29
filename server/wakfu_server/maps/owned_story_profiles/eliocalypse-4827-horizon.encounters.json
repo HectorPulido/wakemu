@@ -1,0 +1,38 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "eliocalypse-4827-horizon",
+  "map_id": 1295,
+  "provenance": "Owner-only association on original map 1295 and native Sm6 floor. The installed Pandora choice admits the actual Last Voyager 5252 and its unchanged native combat catalog. The original 2454 prelude and loss callbacks gate the story.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "horizon-admitted"
+      ],
+      "bounds": [
+        -229,
+        -43,
+        -218,
+        -31
+      ],
+      "z": -80,
+      "altitudes": [
+        -80,
+        -79
+      ],
+      "arena_seed": [
+        -223,
+        -34,
+        -80
+      ],
+      "monsters": [
+        {
+          "reference": 5252,
+          "count": 1,
+          "role": "boss"
+        }
+      ]
+    }
+  ]
+}

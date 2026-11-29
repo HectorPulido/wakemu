@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-zinit-lower-slope-3238-3243",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-lower-slope-3238-3243.json",
+      "sha256": "b3ead1d847f20e2badbd30f9d26696552311c904ce6e2b8869adad3a8554b604"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/zinit-lower-slope-smooth-wall.json",
+      "sha256": "dfa2640714199e4bde1e56fa3acb662849ad6ba644f02849e6934334dae8fb61"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/zinit-lower-slope-henchmen.v1.json",
+      "sha256": "15821e20a23664528477fb28a0b2c8039782ba9a45676ad738712ad09f2f1753"
+    }
+  ]
+}

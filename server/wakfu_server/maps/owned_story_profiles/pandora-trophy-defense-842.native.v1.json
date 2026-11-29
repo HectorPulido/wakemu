@@ -1,0 +1,183 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 842,
+  "objects": [
+    {
+      "chunk": "-1_-1",
+      "id": 22323,
+      "payload_hex": "02000000000b010000000d000001034afffffffafffffff10010000101010100000000000333383700000000000101",
+      "x": -6.0,
+      "y": -15.0,
+      "map_id": 842,
+      "z": 16.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "-1_-1",
+      "id": 22325,
+      "payload_hex": "02000000000b010000000d000001034afffffffeffffffee0011000101010100000000000333383700000000000101",
+      "x": -2.0,
+      "y": -18.0,
+      "map_id": 842,
+      "z": 17.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "-1_-1",
+      "id": 22327,
+      "payload_hex": "02000000000b010000000d000001034afffffffcffffffef0019000101010100000000000333383700000000000101",
+      "x": -4.0,
+      "y": -17.0,
+      "map_id": 842,
+      "z": 25.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "0_-1",
+      "id": 22326,
+      "payload_hex": "02000000000b010000000d000001034a00000006fffffff5000f000101010100000000000333383700000000000101",
+      "x": 6.0,
+      "y": -11.0,
+      "map_id": 842,
+      "z": 15.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "0_-1",
+      "id": 22324,
+      "payload_hex": "02000000000b010000000d000001034a00000009fffffff40015000101010100000000000333383700000000000101",
+      "x": 9.0,
+      "y": -12.0,
+      "map_id": 842,
+      "z": 21.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "0_-1",
+      "id": 22328,
+      "payload_hex": "02000000000b010000000d000001034a00000003ffffffee0011000101010100000000000333383700000000000101",
+      "x": 3.0,
+      "y": -18.0,
+      "map_id": 842,
+      "z": 17.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "0_-1",
+      "id": 22329,
+      "payload_hex": "02000000000b010000000d000001034a00000005ffffffee000d000101010100000000000333383700000000000101",
+      "x": 5.0,
+      "y": -18.0,
+      "map_id": 842,
+      "z": 13.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "0_-2",
+      "id": 22330,
+      "payload_hex": "02000000000b010000000d000001034a00000000ffffffec0012000101010100000000000333383700000000000101",
+      "x": 0.0,
+      "y": -20.0,
+      "map_id": 842,
+      "z": 18.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "descriptor_id": 387
+    },
+    {
+      "chunk": "0_0",
+      "id": 22337,
+      "payload_hex": "02000000000b010000000d000001034a0000000000000001000e0001010101000000010000000000000001000e00043135343100000000000000",
+      "x": 0.0,
+      "y": 1.0,
+      "map_id": 842,
+      "z": 14.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "programs": {
+    "22330": {
+      "native_class": "aLl",
+      "descriptor_id": 387,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 419,
+          "clx": 203,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 427,
+              "criterion": "IsAchievementRunning(1951)||IsAchievementRunning(1952)",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1023,
+                  "effect_type": 1,
+                  "criterion": "",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native_scripts": {},
+  "scenes": {},
+  "teleporters": {
+    "22337": {
+      "map_id": 842,
+      "id": 22337,
+      "x": 0.0,
+      "y": 1.0,
+      "z": 14.0,
+      "native_parameters": "1541",
+      "definition_id": 1541,
+      "destinations": [
+        {
+          "destination_id": 1687,
+          "map_id": 841,
+          "x": 0,
+          "y": -10,
+          "z": 0,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  },
+  "provenance": "An original local energy check and defense on the installed Trophy Room. The exact fixture binding and two-security-unit formation are locally authored. A real defense victory followed by physical departure completes the escape."
+}

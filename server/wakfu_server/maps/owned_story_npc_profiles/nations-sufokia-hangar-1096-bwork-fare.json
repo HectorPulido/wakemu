@@ -1,0 +1,98 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "nations-sufokia-hangar-1096-bwork-fare",
+  "controller_id": "nations-sufokia-hangar-1096",
+  "map_id": 1096,
+  "policy_version": 1,
+  "quest_id": 3010,
+  "requires": [
+    "hangar-arrived"
+  ],
+  "render_requires": [],
+  "requires_objectives": [
+    6316
+  ],
+  "until_objectives": [
+    6320
+  ],
+  "npcs": [
+    {
+      "template_id": 3,
+      "reference_id": 4176,
+      "action_ids": [
+        813
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3733,
+      "native_opening_roots": [
+        3733
+      ],
+      "choice_id": 9367,
+      "choice_type": 8,
+      "objective_id": 6320,
+      "controller_choice_reference": 9367,
+      "binding_node_id": 3709,
+      "graph": [
+        [
+          3733,
+          9399,
+          3734
+        ],
+        [
+          3734,
+          9400,
+          3735
+        ],
+        [
+          3735,
+          9401,
+          3709
+        ],
+        [
+          3709,
+          9367,
+          0
+        ],
+        [
+          3709,
+          9406,
+          0
+        ]
+      ],
+      "x": -13,
+      "y": 14,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -12,
+        "y": 14,
+        "z": 0
+      },
+      "provenance": "Native actor action and existing dialogue choices on reviewed native hangar floor near the journal marker.",
+      "kama_payment": 700,
+      "native_guard_path": [
+        [
+          3733,
+          9399,
+          3734
+        ],
+        [
+          3734,
+          9400,
+          3735
+        ],
+        [
+          3735,
+          9401,
+          3709
+        ],
+        [
+          3709,
+          9367,
+          0
+        ]
+      ]
+    }
+  ]
+}

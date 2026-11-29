@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "pandalucia-field-successors",
+  "evidence": [
+    "Native 4667 becomes available at real level 171 with objective 9623. The indexed source is the second local listening action, 32106.",
+    "Native 4670 becomes available at real level 186 with objective 9645. The indexed source is the second local soil action, 32110.",
+    "Reselection uses the same native objective and level requirements for retained journals."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "pandalucia-4667-after-listening",
+      "quest_id": 4667,
+      "event": {"kind": "generic_action_completed", "reference": 32106},
+      "maps": [1252],
+      "instances": [0]
+    },
+    {
+      "id": "pandalucia-4667-on-ready",
+      "quest_id": 4667,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 171,
+      "instances": [0],
+      "admission_evidence": "Native availability still requires the owner's recorded objective 9623."
+    },
+    {
+      "id": "pandalucia-4670-after-soil-investigation",
+      "quest_id": 4670,
+      "event": {"kind": "generic_action_completed", "reference": 32110},
+      "maps": [1252],
+      "instances": [0]
+    },
+    {
+      "id": "pandalucia-4670-on-ready",
+      "quest_id": 4670,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 186,
+      "instances": [0],
+      "admission_evidence": "Native availability still requires the owner's recorded objective 9645."
+    }
+  ]
+}

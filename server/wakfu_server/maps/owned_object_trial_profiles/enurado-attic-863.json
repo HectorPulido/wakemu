@@ -1,0 +1,160 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "enurado-attic-863",
+  "map_id": 863,
+  "maximum_members": 1,
+  "story_quest_id": 1985,
+  "enforce_native_entry_criterion": true,
+  "optional_private_entry": {
+    "quest_id": 1985,
+    "completed_objective_id": 4008
+  },
+  "provenance": "Original local attic survey over the actual entrance zone and walkable Sm6 floors, with the exact earned personal hand-in item.",
+  "native_sources": {
+    "path": "enurado-attic-863.native.v1.json",
+    "sha256": "13bcc8c0481a86a56b64de8c7e63adf2b5a722d1e17e6e46e381702a83cf1c3c"
+  },
+  "entry_effects": [
+    {
+      "kind": "quest_objective",
+      "quest_id": 1985,
+      "objective_id": 4018
+    },
+    {
+      "kind": "information",
+      "text": "Cross the inner doorway and stop at the two marked caches in order: (0,-9,0), then (4,-12,0)."
+    }
+  ],
+  "sources": [],
+  "trials": [
+    {
+      "id": "inner-door",
+      "kind": "zone_checkpoint",
+      "requires": [],
+      "destination_zone_ids": [
+        22377
+      ],
+      "destination_cells": [
+        [
+          5,
+          -6,
+          0
+        ],
+        [
+          3,
+          -4,
+          0
+        ],
+        [
+          6,
+          -4,
+          0
+        ],
+        [
+          7,
+          -5,
+          0
+        ],
+        [
+          6,
+          -5,
+          0
+        ],
+        [
+          4,
+          -5,
+          0
+        ],
+        [
+          3,
+          -6,
+          0
+        ],
+        [
+          4,
+          -6,
+          0
+        ],
+        [
+          5,
+          -5,
+          0
+        ],
+        [
+          7,
+          -6,
+          0
+        ],
+        [
+          3,
+          -5,
+          0
+        ],
+        [
+          4,
+          -4,
+          0
+        ],
+        [
+          5,
+          -4,
+          0
+        ],
+        [
+          7,
+          -4,
+          0
+        ],
+        [
+          6,
+          -6,
+          0
+        ]
+      ],
+      "effects": {
+        "begin": [],
+        "success": [],
+        "failure": []
+      }
+    },
+    {
+      "id": "attic-caches",
+      "kind": "ordered_checkpoints",
+      "requires": [
+        "inner-door"
+      ],
+      "checkpoints": [
+        [
+          0,
+          -9,
+          0
+        ],
+        [
+          4,
+          -12,
+          0
+        ]
+      ],
+      "effects": {
+        "begin": [],
+        "success": [
+          {
+            "kind": "quest_item_entitlement",
+            "reference": 18597,
+            "quantity": 1
+          },
+          {
+            "kind": "information",
+            "text": "You secured the marked goods. Return them to the Inn."
+          }
+        ],
+        "failure": [
+          {
+            "kind": "information",
+            "text": "Wrong cache. Start again at (0,-9,0)."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "bilbyza-stage-554-encounters",
+  "map_id": 554,
+  "provenance": "Original Wakemu stage with one ordinary opponent per match. Both use their installed level, stats and spell books. The note entry, arenas and stage objectives are unchanged.",
+  "sequential_arenas": true,
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "melody-cleared"
+      ],
+      "bounds": [
+        -12,
+        -4,
+        2,
+        9
+      ],
+      "z": 0,
+      "altitudes": [
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3
+      ],
+      "arena_seed": [
+        0,
+        0,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 1802,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "physical_room": 1,
+      "requires": [
+        "challengers-defeated"
+      ],
+      "bounds": [
+        -12,
+        -4,
+        2,
+        9
+      ],
+      "z": 0,
+      "altitudes": [
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3
+      ],
+      "arena_seed": [
+        0,
+        0,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 4456,
+          "count": 1,
+          "role": "boss"
+        }
+      ]
+    }
+  ]
+}

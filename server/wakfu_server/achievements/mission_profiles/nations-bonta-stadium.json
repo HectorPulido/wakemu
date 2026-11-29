@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "id": "nations-bonta-stadium",
+  "evidence": [
+    "The original level 21 sequence requires completed 2766, then each earned chapter through 2770. The native stadium entrance 1034/26233/2374 reaches public 1035 at (0,1,0) and credits the stadium exploration objective.",
+    "The separate cup at 1035/26217 and the dedicated Khan encounter settle their own objectives. Reentering the stadium or arriving by an administrative teleport cannot stand in for either."
+  ],
+  "bindings": [
+    {
+      "id": "nations-bonta-enter-old-stadium",
+      "quest_id": 2768,
+      "objective_id": 5575,
+      "event": {"kind": "transport_entered", "reference": 2374},
+      "maps": [1035],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "nations-bonta-meet-mimi-after-approach",
+      "quest_id": 2767,
+      "event": {"kind": "quest_completed", "reference": 2766},
+      "requires_completed": [2766]
+    },
+    {
+      "id": "nations-bonta-meet-mimi-on-ready",
+      "quest_id": 2767,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 21,
+      "requires_completed": [2766],
+      "admission_evidence": "The original old stadium meeting follows the preceding chapter."
+    },
+    {
+      "id": "nations-bonta-stadium-after-mimi",
+      "quest_id": 2768,
+      "event": {"kind": "quest_completed", "reference": 2767},
+      "requires_completed": [2767]
+    },
+    {
+      "id": "nations-bonta-stadium-on-ready",
+      "quest_id": 2768,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 21,
+      "requires_completed": [2767],
+      "admission_evidence": "The original stadium investigation follows the earned meeting."
+    },
+    {
+      "id": "nations-bonta-khan-after-cup",
+      "quest_id": 2769,
+      "event": {"kind": "quest_completed", "reference": 2768},
+      "requires_completed": [2768]
+    },
+    {
+      "id": "nations-bonta-khan-on-ready",
+      "quest_id": 2769,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 21,
+      "requires_completed": [2768],
+      "admission_evidence": "The original challenge follows the earned stadium cup."
+    },
+    {
+      "id": "nations-bonta-identification-after-khan",
+      "quest_id": 2770,
+      "event": {"kind": "quest_completed", "reference": 2769},
+      "requires_completed": [2769]
+    },
+    {
+      "id": "nations-bonta-identification-on-ready",
+      "quest_id": 2770,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 21,
+      "requires_completed": [2769],
+      "admission_evidence": "The original identification follows the earned Khan challenge."
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "id": "ohwymi-cemetery-passage",
+  "evidence": [
+    "Each accepted private Chief reply emits its own exact native objective from the existing owned NPC authority. The map gates keep the cemetery and village conversations distinct.",
+    "The native quest graph retains each original predecessor and level condition. The public Fungi Master conversation is published separately."
+  ],
+  "bindings": [
+    {
+      "id": "ohwymi-private-chief-1758",
+      "quest_id": 1758,
+      "objective_id": 3824,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 3824
+      },
+      "maps": [
+        801
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "ohwymi-private-chief-1759",
+      "quest_id": 1759,
+      "objective_id": 3825,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 3825
+      },
+      "maps": [
+        800
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "ohwymi-earned-1756-1757",
+      "quest_id": 1757,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1756
+      },
+      "requires_completed": [
+        1756
+      ]
+    },
+    {
+      "id": "ohwymi-retained-1756-1757",
+      "quest_id": 1757,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1756
+      ],
+      "minimum_level": 115,
+      "admission_evidence": "Resume the native successor from its already earned preceding quest on selection."
+    },
+    {
+      "id": "ohwymi-earned-1757-1758",
+      "quest_id": 1758,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1757
+      },
+      "requires_completed": [
+        1757
+      ]
+    },
+    {
+      "id": "ohwymi-retained-1757-1758",
+      "quest_id": 1758,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1757
+      ],
+      "minimum_level": 115,
+      "admission_evidence": "Resume the native successor from its already earned preceding quest on selection."
+    },
+    {
+      "id": "ohwymi-earned-1758-1858",
+      "quest_id": 1858,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1758
+      },
+      "requires_completed": [
+        1758
+      ]
+    },
+    {
+      "id": "ohwymi-retained-1758-1858",
+      "quest_id": 1858,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1758
+      ],
+      "minimum_level": 115,
+      "admission_evidence": "Resume the native successor from its already earned preceding quest on selection."
+    },
+    {
+      "id": "ohwymi-earned-1858-1759",
+      "quest_id": 1759,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1858
+      },
+      "requires_completed": [
+        1858
+      ]
+    },
+    {
+      "id": "ohwymi-retained-1858-1759",
+      "quest_id": 1759,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1858
+      ],
+      "minimum_level": 115,
+      "admission_evidence": "Resume the native successor from its already earned preceding quest on selection."
+    },
+    {
+      "id": "ohwymi-earned-1759-1760",
+      "quest_id": 1760,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1759
+      },
+      "requires_completed": [
+        1759
+      ]
+    },
+    {
+      "id": "ohwymi-retained-1759-1760",
+      "quest_id": 1760,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1759
+      ],
+      "minimum_level": 115,
+      "admission_evidence": "Resume the native successor from its already earned preceding quest on selection."
+    },
+    {
+      "id": "ohwymi-earned-1760-1761",
+      "quest_id": 1761,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1760
+      },
+      "requires_completed": [
+        1760
+      ]
+    },
+    {
+      "id": "ohwymi-retained-1760-1761",
+      "quest_id": 1761,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1760
+      ],
+      "minimum_level": 115,
+      "admission_evidence": "Resume the native successor from its already earned preceding quest on selection."
+    },
+    {
+      "id": "ohwymi-earned-1761-1762",
+      "quest_id": 1762,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1761
+      },
+      "requires_completed": [
+        1761
+      ]
+    },
+    {
+      "id": "ohwymi-retained-1761-1762",
+      "quest_id": 1762,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1761
+      ],
+      "minimum_level": 115,
+      "admission_evidence": "Resume the native successor from its already earned preceding quest on selection."
+    }
+  ]
+}

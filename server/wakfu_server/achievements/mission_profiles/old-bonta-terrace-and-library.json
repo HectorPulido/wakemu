@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "id": "old-bonta-terrace-and-library",
+  "evidence": [
+    "The installed terrace return 1030/25671/2308 originates at the native objective marker (2,-41,0). The reciprocal 1017/25722/2332 lands immediately beside it on the isolated terrace platform.",
+    "The original 1017/26318/2380 branch leads to 1033. Only admitted travel into the owner-only instance records the leap. Its exact zone and placed actions lead to an ordinary owned victory."
+  ],
+  "bindings": [
+    {
+      "id": "old-bonta-terrace-arrival",
+      "quest_id": 2758,
+      "objective_id": 5564,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 2332
+      },
+      "maps": [
+        1030
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "old-bonta-terrace-exit",
+      "quest_id": 2758,
+      "objective_id": 5564,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 2308
+      },
+      "maps": [
+        1017
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "old-bonta-2758-after-2799",
+      "quest_id": 2758,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2799
+      },
+      "requires_completed": [
+        2799
+      ]
+    },
+    {
+      "id": "old-bonta-2758-recovery",
+      "quest_id": 2758,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        2799
+      ],
+      "minimum_level": 21,
+      "admission_evidence": "Installed category 367 requires the exact prior mission and real level 21."
+    },
+    {
+      "id": "old-bonta-2759-after-2758",
+      "quest_id": 2759,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2758
+      },
+      "requires_completed": [
+        2758
+      ]
+    },
+    {
+      "id": "old-bonta-2759-recovery",
+      "quest_id": 2759,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        2758
+      ],
+      "minimum_level": 21,
+      "admission_evidence": "Installed category 367 requires the exact prior mission and real level 21."
+    },
+    {
+      "id": "old-bonta-2760-after-2759",
+      "quest_id": 2760,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2759
+      },
+      "requires_completed": [
+        2759
+      ]
+    },
+    {
+      "id": "old-bonta-2760-recovery",
+      "quest_id": 2760,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        2759
+      ],
+      "minimum_level": 21,
+      "admission_evidence": "Installed category 367 requires the exact prior mission and real level 21."
+    },
+    {
+      "id": "old-bonta-2761-after-2760",
+      "quest_id": 2761,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2760
+      },
+      "requires_completed": [
+        2760
+      ]
+    },
+    {
+      "id": "old-bonta-2761-recovery",
+      "quest_id": 2761,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        2760
+      ],
+      "minimum_level": 21,
+      "admission_evidence": "Installed category 367 requires the exact prior mission and real level 21."
+    },
+    {
+      "id": "old-bonta-2762-after-2761",
+      "quest_id": 2762,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2761
+      },
+      "requires_completed": [
+        2761
+      ]
+    },
+    {
+      "id": "old-bonta-2762-recovery",
+      "quest_id": 2762,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        2761
+      ],
+      "minimum_level": 21,
+      "admission_evidence": "Installed category 367 requires the exact prior mission and real level 21."
+    },
+    {
+      "id": "old-bonta-2763-after-2762",
+      "quest_id": 2763,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2762
+      },
+      "requires_completed": [
+        2762
+      ]
+    },
+    {
+      "id": "old-bonta-2763-recovery",
+      "quest_id": 2763,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        2762
+      ],
+      "minimum_level": 21,
+      "admission_evidence": "Installed category 367 requires the exact prior mission and real level 21."
+    }
+  ]
+}

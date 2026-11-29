@@ -1,0 +1,241 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "provenance": "Owned reading of the installed Heart archive console with its unrevised action gate.",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "d": 5334,
+      "aHe": "IsAchievementActive(5334)",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 5336,
+      "cjG": 896,
+      "cjH": true,
+      "cjI": "IsAchievementComplete(5333)",
+      "cjJ": [
+        {
+          "d": 11209,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -39,
+              "ckh": -153,
+              "cki": 3,
+              "ckj": 1401,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11210,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11209)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11211,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11210)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11212,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11211)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11213,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11212)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11214,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11213)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11215,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11214)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 10236,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            410102827
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 10237,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            32303,
+            10
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 231,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 1,
+      "cka": "ach.896.5334",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-5334-heart-archives",
+      "mode": "gather",
+      "quest_id": 5334,
+      "objective_id": 11214,
+      "native_definition_sha256": "9354f547c6c042a862e7b784d5202fbcd2dbfa5bd6330bc46fdfe590c8470a49",
+      "source": {
+        "x": -14.0,
+        "y": -5.0,
+        "z": 0.0,
+        "id": 35165,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-1",
+        "map_id": 1407,
+        "payload_hex": "02000000000b010000000d000001057ffffffff2fffffffb000000010101030000000000043135373500000000000101",
+        "native_parameters": "1575",
+        "descriptor_id": 1575
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1575,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1989,
+            "clx": 319,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 2042,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3538,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementActive(5334)\r\nand IsAchievementObjectiveComplete(11213)\r\nand not IsHero()",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1989,
+        "clx": 319,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 0,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 2042,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3538,
+                "effect_type": 1,
+                "criterion": "IsAchievementActive(5334)\r\nand IsAchievementObjectiveComplete(11213)\r\nand not IsHero()",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 2042,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3538,
+            "effect_type": 1,
+            "criterion": "IsAchievementActive(5334)\r\nand IsAchievementObjectiveComplete(11213)\r\nand not IsHero()",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -14,
+          -4,
+          0
+        ]
+      ],
+      "native_occupation_ms": 0,
+      "roster": [],
+      "scenario": null,
+      "evidence": "Installed archive console 1407/35165, descriptor 1575 group 1989 action 2042 and exact effect 3538. Preserves native active quest, owned briefing 11213 and the principal character role. The native object has no explicit approach bits; the local contact is the physically reachable cardinal cell north of the installed console. Archive reading incurs no debit."
+    }
+  ]
+}

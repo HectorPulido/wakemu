@@ -102,6 +102,67 @@ class RoutingTurnFenceTests(unittest.TestCase):
             )
         self.assertEqual(run.call_args.kwargs["expected_turn"], (-1, 1))
 
+    def test_background_carries_only_the_native_entry_authority(self):
+        from wakfu_server.combat_background_work import NATIVE_WORK
+        from wakfu_server.wakia_bridge.wakfu_ai.native.native_commit_capability import (
+            _WORLD_NATIVE_RUNNER,
+        )
+
+        runtime = self.runtime(-1, 1)
+        shared = SimpleNamespace(
+            runtime=runtime, fight=runtime.fight, lock=RLock(), sequence=13
+        )
+        registry = SimpleNamespace(lookup=lambda _: shared, _member=lambda *_: None)
+        session = SimpleNamespace(account_id=1, generation="test", character_id=10)
+        context = {
+            "globals": {
+                "combat_session": session,
+                "COMBAT_SESSIONS": SimpleNamespace(registry=registry),
+                "refresh_shared_combat": lambda: None,
+                "connection": SimpleNamespace(),
+                "STORE": object(),
+                "character": {"id": 10},
+                "TEST_MONSTERS_BY_ID": {},
+                "record": lambda **_: None,
+            },
+            "scopes": [],
+        }
+        pending = []
+        with patch.object(
+            world_entry, "effective_server_controlled", return_value=True
+        ), patch.object(
+            backend_selection, "pin_backend", return_value={"backend": "jondo"}
+        ), patch.object(
+            world_host, "effective_server_controlled", return_value=True
+        ), patch.object(
+            world_host, "requires_automatic_npc_turn_end", return_value=False
+        ), patch.object(
+            world_background, "admission", return_value=None
+        ), patch.object(
+            world_background, "effective_server_controlled", return_value=True
+        ), patch.object(
+            NATIVE_WORK, "status", return_value=None
+        ), patch.object(
+            NATIVE_WORK, "submit", side_effect=lambda _, job: pending.append(job)
+        ), patch.object(
+            world_background, "run_shared_turn", return_value=iter(())
+        ) as coordinated:
+            self.assertEqual(
+                list(world_entry.run_npc_turn(runtime, world_context=context)), []
+            )
+            self.assertEqual(
+                list(world_host.execute(runtime, context, lambda *a, **k: ())), []
+            )
+            self.assertEqual(len(pending), 2)
+            for job in pending:
+                job()
+        trusted, custom = [call.kwargs for call in coordinated.call_args_list]
+        self.assertIs(trusted["native_runner_authority"], _WORLD_NATIVE_RUNNER)
+        self.assertIsNone(custom["native_runner_authority"])
+        for args in (trusted, custom):
+            self.assertEqual(args["expected_turn"], (-1, 1))
+            self.assertEqual(args["expected_sequence"], 13)
+
     def test_acknowledgement_blocks_pinned_turn(self):
         runtime = self.runtime(-1, 1, ack=object())
         context = {"globals": {"_wakia_expected_turn": (-1, 1)}, "scopes": []}

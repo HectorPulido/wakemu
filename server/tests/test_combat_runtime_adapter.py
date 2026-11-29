@@ -471,6 +471,88 @@ class ServerAdapterTests(unittest.TestCase):
                 replace(original, native_trigger_context={"caster_id": 99999}),
             )
 
+    def test_cast_cell_condition_accepts_the_reference_free_invocation(self):
+        from wakfu_server.combat_casting_context import cast_cell_condition
+
+        actor_id = self.preview.current.id
+        _, invocation = cast_cell_condition(
+            self.adapter, self.preview, {}, actor_id, None, return_invocation=True
+        )
+        self.assertEqual(invocation.caster_id, actor_id)
+        self.assertFalse(hasattr(invocation, "reference"))
+
+    def test_minibulia_start_uses_the_certified_participant_without_a_source_qe(self):
+        from wakfu_server.combat_conditions import evaluate_condition
+        from wakfu_server.combat_event_replay import NativeExternalEvent
+        from wakfu_server.combat_external_turn_recipient import (
+            owned_turn_recipient_scope,
+        )
+        from wakfu_server.combat_sanctuary_exposure import bind_exposure_start
+        from wakfu_server.combat_turn_events import TURN_BOUNDARY_POLICY
+
+        fight = self.preview
+        dragon = fight.actors[-7]
+        participant = fight.current
+        fight.native_encounter_roles = {"map_id": 1132}
+        fight.native_summon_registrations = {
+            dragon.id: {"authority": {"breed_id": 4211}}
+        }
+        authority = self.adapter.actor_authority
+        self.adapter.actor_authority = lambda preview, actor: replace(
+            authority(preview, actor), is_challenger=actor.id == participant.id
+        )
+        boundary = dict(
+            policy=TURN_BOUNDARY_POLICY,
+            actor_id=participant.id,
+            turn_id=fight.turn_id,
+            phase="start",
+            event_id=1001,
+        )
+        source = NativeExternalEvent(
+            dragon.id, (1001,), 61, turn_boundary_context=boundary
+        )
+        native_selectors = {"event_caster_code": 5, "event_target_code": 2}
+        for reference, state_id in ((217198, 4602), (188141, 4603)):
+            with self.subTest(reference=reference):
+                state = dragon.state_ledger.apply(
+                    self.fixture.states,
+                    state_id,
+                    1,
+                    caster_id=dragon.id,
+                    uid=reference,
+                    applying_effect_has_delay=True,
+                ).applied
+                original = EffectInvocation(
+                    reference,
+                    1,
+                    dragon.id,
+                    dragon.id,
+                    dragon.position,
+                    state_uid=state.uid,
+                    native_turn_boundary_context=boundary,
+                )
+                effect = self.fixture.states["effects"][str(reference)]
+                with owned_turn_recipient_scope(fight, boundary):
+                    bound = bind_exposure_start(
+                        fight, original, source, native_selectors
+                    )
+                    self.assertEqual(bound, replace(original, caster_id=participant.id))
+                    before = self.adapter.condition(fight, {}, effect, original)
+                    after = self.adapter.condition(fight, {}, effect, bound)
+                    self.assertFalse(evaluate_condition(effect["criteria"], before))
+                    self.assertTrue(evaluate_condition(effect["criteria"], after))
+                    self.assertIs(after.triggering_effect_present, False)
+                    self.assertIsNone(source.uid)
+                    self.assertIs(
+                        bind_exposure_start(
+                            fight,
+                            original,
+                            replace(source, channel=6),
+                            native_selectors,
+                        ),
+                        original,
+                    )
+
     def test_has_state_triggering_target_uses_registered_ehg_state_owner(self):
         from wakfu_server.combat_conditions import evaluate_condition, UnknownCondition
 

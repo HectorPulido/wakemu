@@ -1,0 +1,32 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "saharach-tavern-little-feet-debrief",
+  "controller_id": "saharach-tavern-799",
+  "map_id": 799,
+  "policy_version": 1,
+  "quest_id": 1748,
+  "requires": ["tavern-entered"],
+  "physical_visit": true,
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 2993,
+      "action_ids": [516],
+      "action_criterion": "IsAchievementComplete(1747)",
+      "dialogue_root": 2543,
+      "choice_id": 6131,
+      "choice_type": 5,
+      "objective_id": 3467,
+      "controller_choice_reference": 6131,
+      "x": -1,
+      "y": -5,
+      "z": 1,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {"x": -1, "y": -4, "z": 1},
+      "graph": [[2543, 6131, 0]],
+      "native_guard_path": [[2543, 6131, 0]],
+      "provenance": "Original speaker 2993/action 516 and terminal choice 2543/6131 are joined to an explicit local actor placement on the tavern's actual walkable floor. The original fight-complete criterion is preserved."
+    }
+  ]
+}

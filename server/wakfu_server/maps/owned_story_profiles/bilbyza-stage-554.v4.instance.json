@@ -1,0 +1,31 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "bilbyza-stage-554",
+  "version": 4,
+  "map_id": 554,
+  "entry": {
+    "map_id": 553,
+    "object_id": 19586,
+    "destination_id": 1291
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 19816,
+      "destination_id": 1364
+    },
+    {
+      "source_id": 19850,
+      "destination_id": 1364
+    }
+  ],
+  "controller_file": "bilbyza-stage-554.amulet.v4.json",
+  "encounters_file": "bilbyza-stage-554.encounters.v3.json",
+  "exploration_file": "bilbyza-stage-554.exploration.json",
+  "object_trials": "bilbyza-stage-554-trials",
+  "provenance": "Preserve the original Wakemu stage and allow a separate owner-qualified artifact visit."
+}

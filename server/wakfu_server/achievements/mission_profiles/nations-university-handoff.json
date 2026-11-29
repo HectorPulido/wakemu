@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "nations-university-handoff",
+  "evidence": [
+    "The installed definitions admit the Immaterial University visit 2753 only after the earned Bonta meeting quest 2715 and at real level 21 or higher. The separate local dialogue and its authenticated paired travel settle 2715/5351 and 2753/5551–5552."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "nations-university-visit-after-bonta-meeting",
+      "quest_id": 2753,
+      "event": {"kind": "quest_completed", "reference": 2715},
+      "requires_completed": [2715]
+    },
+    {
+      "id": "nations-university-visit-on-ready",
+      "quest_id": 2753,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 21,
+      "requires_completed": [2715],
+      "admission_evidence": "Recover the exact installed eligibility after a return at real level 21 with a genuinely completed 2715."
+    }
+  ]
+}

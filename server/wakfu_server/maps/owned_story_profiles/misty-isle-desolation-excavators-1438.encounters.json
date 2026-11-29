@@ -1,0 +1,39 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "misty-isle-desolation-excavators-1438",
+  "map_id": 1438,
+  "provenance": "Reviewed local owned rescue encounter through the literal excavation entrance. The roster uses admitted installed factory-machine references. Each eligible player has a separate visit. The public cave remains available outside this journal phase.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [],
+      "bounds": [
+        -7,
+        -13,
+        7,
+        -2
+      ],
+      "z": 0,
+      "arena_seed": [
+        0,
+        -6,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 5647,
+          "count": 1
+        },
+        {
+          "reference": 5648,
+          "count": 1
+        },
+        {
+          "reference": 5649,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

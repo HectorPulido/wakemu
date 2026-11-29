@@ -127,7 +127,9 @@ def validate_capacity(character, index, data):
         raise ValueError("Non-permanent build capacity exceeded")
 
 
-def validate(character, index, blobs, *, prepare_equipment=None):
+def validate(
+    character, index, blobs, *, prepare_equipment=None, retained_aptitude_sheet=None
+):
     if not valid_index(index):
         raise ValueError("Invalid build index")
     fields = list(proto_fields(blobs["sheet"]))
@@ -197,7 +199,13 @@ def validate(character, index, blobs, *, prepare_equipment=None):
     if blobs["aptitudes"]:
         from wakfu_server.aptitudes import validate as validate_aptitudes
 
-        validate_aptitudes(validation_character, blobs["aptitudes"])
+        validate_aptitudes(
+            validation_character,
+            blobs["aptitudes"],
+            retained_build_sheet=(
+                retained_aptitude_sheet if signed32(data[24]) == -1 else None
+            ),
+        )
     if blobs["deck"]:
         from wakfu_server.spells import validate_deck
 
@@ -208,7 +216,15 @@ def validated_saved_blobs(character, index, blobs, *, prepare_equipment=None):
     """Validate the exact replacement record, including retained empty fields."""
     previous = character.get("builds", {}).get(index, {})
     merged = {key: blobs[key] or bytes.fromhex(previous.get(key, "")) for key in KEYS}
-    validate(character, index, merged, prepare_equipment=prepare_equipment)
+    validate(
+        character,
+        index,
+        merged,
+        prepare_equipment=prepare_equipment,
+        retained_aptitude_sheet=(
+            previous.get("sheet") if not blobs["aptitudes"] else None
+        ),
+    )
     return merged
 
 

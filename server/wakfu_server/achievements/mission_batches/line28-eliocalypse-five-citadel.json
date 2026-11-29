@@ -1,0 +1,33 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line28-eliocalypse-five-citadel",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "74915087009fb53e924aacd7e92b5ed0e11d832e365c244c42b73a909f6d1ef9"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/citadel-of-horror-4984.json",
+      "sha256": "9143f2168f6b3ba979c027c5f5da424c84abc0b840e41dadf88f1e26b9523ecf"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/citadel-of-horror-4986.json",
+      "sha256": "1c4bb8f96a3547e0f1a85b6bb12a4d8bc59f03d343800a599bcdcade9f5f10fc"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/citadel-chapel-1349.configuration.json",
+      "sha256": "8dd2e70c56bb71de7d366d6fefb1c23565486153bd2c65d9bedb78826b82f3f0"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/citadel-torture-1356.configuration.json",
+      "sha256": "6902c6c4f255f05c945dede897b4aea88a1aca35b859f96371fdf11205691cc5"
+    }
+  ]
+}

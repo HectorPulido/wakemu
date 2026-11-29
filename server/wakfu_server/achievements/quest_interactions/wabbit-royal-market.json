@@ -1,0 +1,58 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1384,
+      "object_id": 34813,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -8,
+      "y": 18,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -8,
+        17,
+        0,
+        -8,
+        19,
+        0
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 3444,
+      "quest_id": 5181,
+      "objective_id": 10841,
+      "native_effect_reference": 3444,
+      "native_criterion": "IsAchievementRunning(5181)\r\nand IsAchievementObjectiveComplete(10840)\r\nand not IsAchievementObjectiveComplete(10841)",
+      "evidence": "Installed map1384 market object34813 uses native descriptor1527 and visual script3444. The exact descriptor criterion, original QV mask and published floor qualify the separate market objective10841 through the existing interactive transaction."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 1384,
+      "object_id": 34814,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -2,
+      "y": 12,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -2,
+        13,
+        0
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 3445,
+      "quest_id": 5181,
+      "objective_id": 10847,
+      "native_effect_reference": 3445,
+      "native_criterion": "IsAchievementRunning(5181)\r\nand IsAchievementObjectiveComplete(10840)\r\nand not IsAchievementObjectiveComplete(10847)",
+      "evidence": "Installed map1384 market object34814 uses native descriptor1528 and visual script3445. The exact descriptor criterion, original QV mask and published floor qualify the separate market objective10847 through the existing interactive transaction."
+    }
+  ]
+}

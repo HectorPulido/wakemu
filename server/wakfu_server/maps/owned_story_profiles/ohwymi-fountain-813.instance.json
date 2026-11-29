@@ -1,0 +1,23 @@
+{
+  "schema": "owned-story-instance-v1",
+  "content_policy": "owned-story-narrative-v1",
+  "id": "ohwymi-fountain-813",
+  "version": 1,
+  "map_id": 813,
+  "entry": {
+    "map_id": 815,
+    "object_id": 21920,
+    "destination_id": 1591
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    21864
+  ],
+  "controller_file": "ohwymi-fountain-813.json",
+  "exploration_file": "ohwymi-fountain-813.exploration.json",
+  "provenance": "Original Wakemu fountain survey. The literal free entrance from the craggy passage opens an owned visit. The player must walk to the existing spring zone to earn a separate approach receipt. The regular free passage exit is available at any stage."
+}

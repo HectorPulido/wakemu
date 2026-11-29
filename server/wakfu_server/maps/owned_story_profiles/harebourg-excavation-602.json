@@ -1,0 +1,124 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "harebourg-excavation-602",
+  "map_id": 602,
+  "maximum_members": 1,
+  "provenance": "The installed lift effect 354 leads to Harebourg’s Site. Original Wakemu excavation gameplay connects the actual gallery terrain, zone trigger, rack, and departure control. Survey, calibration and departure have separate owned receipts. The exact native return remains usable for an early exit.",
+  "admission": {
+    "quest_id": 1421,
+    "objective_id": 2613,
+    "continuation_quest_id": 1492
+  },
+  "native_sources": {
+    "path": "harebourg-excavation-602.native.v1.json",
+    "sha256": "9bbc259a3cb72ab16a7dc68aba8b947345cce77065b38145dff381f8349f73d1"
+  },
+  "steps": [
+    {
+      "id": "site-entered",
+      "kind": "world_ready",
+      "reference": 602,
+      "requires": [],
+      "effects": [],
+      "evidence": "The normal ready event follows the committed owned arrival."
+    },
+    {
+      "id": "excavation-surveyed",
+      "kind": "zone_trigger",
+      "reference": 19714,
+      "requires": [
+        "site-entered"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1492,
+          "objective_id": 2792
+        },
+        {
+          "kind": "element_state",
+          "object_id": 20146,
+          "state": 1,
+          "visible": true,
+          "usable": true,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "Original Wakemu excavation survey. Finish the connected gallery walk on a native 19714 strip cell at (6,-75,0). The native trigger and original floor are retained. A real authenticated movement endpoint must register before the Wobot rack becomes usable."
+    },
+    {
+      "id": "wobot-calibrated",
+      "kind": "interactive",
+      "reference": 20146,
+      "requires": [
+        "excavation-surveyed"
+      ],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 20146,
+          "state": 1,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 20088,
+          "state": 1,
+          "visible": true,
+          "usable": true,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "Original Wakemu calibration. Operate the installed rack at its exact QV approach (5,-89,0) in the same private visit after the survey. The controller records readiness for that owner and visit. This action has no combat-state or journal effect."
+    },
+    {
+      "id": "wobot-escape",
+      "kind": "interactive",
+      "reference": 20088,
+      "requires": [
+        "wobot-calibrated"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1422,
+          "objective_id": 2614
+        }
+      ],
+      "evidence": "Use the original control from (6,-90,0) after the owned Wobot readiness receipt. Objective2614 settles only inside the successful atomic transfer to the independently published 697 arrival. It retains literal native destination (0,0,0) and does not apply combat state1986."
+    }
+  ],
+  "interaction_approach_policy": "pinned_native_qv",
+  "initial_elements": [
+    {
+      "kind": "element_state",
+      "object_id": 20146,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": false
+    },
+    {
+      "kind": "element_state",
+      "object_id": 20088,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": false
+    }
+  ],
+  "generic_transfers": [
+    {
+      "schema": "owned-generic-transfer-v1",
+      "source_id": 20088,
+      "effect_reference": 400,
+      "target_route_key": "quest-generic-697-20088-400",
+      "requires": [
+        "wobot-calibrated"
+      ],
+      "evidence": "The literal original coordinates and wire action are kept. The authored substitute requires the actual prior private survey and physical rack operation and the independently validated target route. In the same transaction the original interaction settles the handoff, the old instance closes, and the target opens."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-desolation",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 396,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-desolation-5347.json",
+      "sha256": "e89e24ed729e61872fd69ba25db849f209a6ff593c5e0018985f8510a47544f6"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/misty-isle-desolation-5347.json",
+      "sha256": "5375bfa19612211ad3f86ed537377fd95d5f5dbc053d255fae8cab9a1053b375"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/misty-isle-desolation-excavators-1438.configuration.json",
+      "sha256": "5defe9409a0d4554f1a83fcd294af1468f67459ba82f47197898bec17dd29267"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/desolation-factory-5348.configuration.json",
+      "sha256": "2efca018e3a397cb3df6d59ae10e85424e4175246eeb850b99768e04285e5ecd"
+    }
+  ]
+}

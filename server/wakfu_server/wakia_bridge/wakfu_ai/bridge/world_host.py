@@ -15,7 +15,7 @@ def _outcomes(runtime, deliveries):
         yield packets, diagnostic, before
 
 
-def execute(runtime, world_context, runner):
+def execute(runtime, world_context, runner, *, native_runner_authority=None):
     if (
         not isinstance(world_context, dict)
         or set(world_context) != {"globals", "scopes"}
@@ -85,6 +85,7 @@ def execute(runtime, world_context, runner):
                 bindings["TEST_MONSTERS_BY_ID"],
                 mailbox,
                 expected_turn=expected_turn,
+                native_runner_authority=native_runner_authority,
             )
             if status in ("submitted", "capacity"):
                 bindings["record"](

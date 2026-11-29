@@ -1,0 +1,60 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 935,
+  "objects": [
+    {
+      "chunk": "-2_-1",
+      "id": 25012,
+      "payload_hex": "02000000000b010000000d00000103a7ffffffe8fffffff2fff0000101010100010000000338313900000000000101",
+      "x": -24.0,
+      "y": -14.0,
+      "map_id": 935,
+      "z": -16.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "native_parameters": "819",
+      "descriptor_id": 819
+    }
+  ],
+  "programs": {
+    "819": {
+      "native_class": "aLl",
+      "descriptor_id": 819,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1029,
+          "clx": 66,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1049,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2185,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementActive(2431) or IsAchievementComplete(2429) or IsAchievementComplete(2430) or IsAchievementActive(2433) or IsAchievementActive(2454) or IsAchievementActive(2455) or IsAchievementActive(2456) or IsAchievementActive(2457)",
+                  "parameters": [
+                    "{0,0,0}",
+                    "926",
+                    "7"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenario_events": []
+}

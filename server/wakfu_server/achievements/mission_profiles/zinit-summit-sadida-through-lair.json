@@ -1,0 +1,357 @@
+{
+  "version": 1,
+  "id": "zinit-summit-sadida-through-lair",
+  "evidence": [
+    "Current Palace1267 supersedes the decommissioned 321 marker. The Tree and Nap objectives require their exact committed generic portal destinations.",
+    "Quest loot must still be attributable to its named source, original item and respective scope. Generic Snowflake22799 must come from original object28532.",
+    "3685 admission belongs to the previous batch. Already-published 3873 admission listens to genuine 3696 at real level186."
+  ],
+  "bindings": [
+    {
+      "id": "summit-3685-7629-1267",
+      "quest_id": 3685,
+      "objective_id": 7629,
+      "maps": [
+        1267
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "map_enter",
+        "reference": 1267
+      },
+      "count": "operation"
+    },
+    {
+      "id": "summit-3686-7635-2871",
+      "quest_id": 3686,
+      "objective_id": 7635,
+      "maps": [
+        1147
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "transport_entered",
+        "reference": 2871
+      },
+      "count": "operation"
+    },
+    {
+      "id": "summit-3687-7640-22793",
+      "quest_id": 3687,
+      "objective_id": 7640,
+      "maps": [
+        1147
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "monster_harvest",
+        "reference": 22793
+      },
+      "count": "quantity",
+      "count_threshold": 3
+    },
+    {
+      "id": "summit-3692-7651-2873",
+      "quest_id": 3692,
+      "objective_id": 7651,
+      "maps": [
+        1146
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "transport_entered",
+        "reference": 2873
+      },
+      "count": "operation"
+    },
+    {
+      "id": "summit-3692-7653-2875",
+      "quest_id": 3692,
+      "objective_id": 7653,
+      "maps": [
+        1124
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "transport_entered",
+        "reference": 2875
+      },
+      "count": "operation"
+    },
+    {
+      "id": "summit-3694-7656-22797",
+      "quest_id": 3694,
+      "objective_id": 7656,
+      "event": {
+        "kind": "combat_loot",
+        "reference": 22797
+      },
+      "count": "operation"
+    },
+    {
+      "id": "summit-3694-7657-23754",
+      "quest_id": 3694,
+      "objective_id": 7657,
+      "event": {
+        "kind": "combat_loot",
+        "reference": 23754
+      },
+      "count": "operation"
+    },
+    {
+      "id": "summit-3694-7658-22798",
+      "quest_id": 3694,
+      "objective_id": 7658,
+      "event": {
+        "kind": "combat_loot",
+        "reference": 22798
+      },
+      "count": "operation"
+    },
+    {
+      "id": "summit-3695-7661-28532",
+      "quest_id": 3695,
+      "objective_id": 7661,
+      "maps": [
+        1124
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 28532
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "summit-3686-after-3685",
+      "quest_id": 3686,
+      "requires_completed": [
+        3685
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3685
+      }
+    },
+    {
+      "id": "summit-3686-ready-after-3685",
+      "quest_id": 3686,
+      "requires_completed": [
+        3685
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 186,
+      "admission_evidence": "Resume only after the exact naturally completed level-186 predecessor."
+    },
+    {
+      "id": "summit-3687-after-3686",
+      "quest_id": 3687,
+      "requires_completed": [
+        3686
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3686
+      }
+    },
+    {
+      "id": "summit-3687-ready-after-3686",
+      "quest_id": 3687,
+      "requires_completed": [
+        3686
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 186,
+      "admission_evidence": "Resume only after the exact naturally completed level-186 predecessor."
+    },
+    {
+      "id": "summit-3688-after-3687",
+      "quest_id": 3688,
+      "requires_completed": [
+        3687
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3687
+      }
+    },
+    {
+      "id": "summit-3688-ready-after-3687",
+      "quest_id": 3688,
+      "requires_completed": [
+        3687
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 186,
+      "admission_evidence": "Resume only after the exact naturally completed level-186 predecessor."
+    },
+    {
+      "id": "summit-3689-after-3688",
+      "quest_id": 3689,
+      "requires_completed": [
+        3688
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3688
+      }
+    },
+    {
+      "id": "summit-3689-ready-after-3688",
+      "quest_id": 3689,
+      "requires_completed": [
+        3688
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 186,
+      "admission_evidence": "Resume only after the exact naturally completed level-186 predecessor."
+    },
+    {
+      "id": "summit-3691-after-3689",
+      "quest_id": 3691,
+      "requires_completed": [
+        3689
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3689
+      }
+    },
+    {
+      "id": "summit-3691-ready-after-3689",
+      "quest_id": 3691,
+      "requires_completed": [
+        3689
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 186,
+      "admission_evidence": "Resume only after the exact naturally completed level-186 predecessor."
+    },
+    {
+      "id": "summit-3692-after-3691",
+      "quest_id": 3692,
+      "requires_completed": [
+        3691
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3691
+      }
+    },
+    {
+      "id": "summit-3692-ready-after-3691",
+      "quest_id": 3692,
+      "requires_completed": [
+        3691
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 186,
+      "admission_evidence": "Resume only after the exact naturally completed level-186 predecessor."
+    },
+    {
+      "id": "summit-3694-after-3692",
+      "quest_id": 3694,
+      "requires_completed": [
+        3692
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3692
+      }
+    },
+    {
+      "id": "summit-3694-ready-after-3692",
+      "quest_id": 3694,
+      "requires_completed": [
+        3692
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 186,
+      "admission_evidence": "Resume only after the exact naturally completed level-186 predecessor."
+    },
+    {
+      "id": "summit-3695-after-3694",
+      "quest_id": 3695,
+      "requires_completed": [
+        3694
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3694
+      }
+    },
+    {
+      "id": "summit-3695-ready-after-3694",
+      "quest_id": 3695,
+      "requires_completed": [
+        3694
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 186,
+      "admission_evidence": "Resume only after the exact naturally completed level-186 predecessor."
+    },
+    {
+      "id": "summit-3696-after-3695",
+      "quest_id": 3696,
+      "requires_completed": [
+        3695
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3695
+      }
+    },
+    {
+      "id": "summit-3696-ready-after-3695",
+      "quest_id": 3696,
+      "requires_completed": [
+        3695
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 186,
+      "admission_evidence": "Resume only after the exact naturally completed level-186 predecessor."
+    }
+  ]
+}

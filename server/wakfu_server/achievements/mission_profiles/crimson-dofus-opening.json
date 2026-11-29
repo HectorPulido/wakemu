@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "id": "crimson-dofus-opening",
+  "evidence": [
+    "The exact hold entrance 1360/36101/4482 commits destination 4813 at public 1492(0,-3,0), which earns objective 11685 for the same active owner after the fisher's offer."
+  ],
+  "bindings": [
+    {
+      "id": "crimson-dofus-enter-hold",
+      "quest_id": 5712,
+      "objective_id": 11685,
+      "event": {"kind": "transport_entered", "reference": 4813},
+      "count": "operation",
+      "maps": [1492],
+      "instances": [0]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

@@ -1,0 +1,122 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "zinit-vessel-1121-ullu-sandglass",
+  "controller_id": "zinit-vessel-1121",
+  "map_id": 1121,
+  "policy_version": 2,
+  "quest_id": 3605,
+  "requires": [
+    "vessel-loaded"
+  ],
+  "physical_visit": false,
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 4274,
+      "action_ids": [
+        864
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3892,
+      "native_opening_roots": [
+        3892
+      ],
+      "choice_id": 9852,
+      "choice_type": 8,
+      "objective_id": 7385,
+      "controller_choice_reference": 9852,
+      "binding_node_id": 3895,
+      "graph": [
+        [
+          3892,
+          9853,
+          3897
+        ],
+        [
+          3897,
+          9858,
+          3898
+        ],
+        [
+          3898,
+          9859,
+          3899
+        ],
+        [
+          3899,
+          9860,
+          3900
+        ],
+        [
+          3900,
+          9861,
+          3901
+        ],
+        [
+          3901,
+          9862,
+          3895
+        ],
+        [
+          3895,
+          9852,
+          0
+        ],
+        [
+          3892,
+          9851,
+          0
+        ]
+      ],
+      "native_guard_path": [
+        [
+          3892,
+          9853,
+          3897
+        ],
+        [
+          3897,
+          9858,
+          3898
+        ],
+        [
+          3898,
+          9859,
+          3899
+        ],
+        [
+          3899,
+          9860,
+          3900
+        ],
+        [
+          3900,
+          9861,
+          3901
+        ],
+        [
+          3901,
+          9862,
+          3895
+        ],
+        [
+          3895,
+          9852,
+          0
+        ]
+      ],
+      "x": -30,
+      "y": -60,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -31,
+        "y": -60,
+        "z": 0
+      },
+      "provenance": "Use the same reviewed private Screen Room placement as the actual first Ullu visit. This proposed Wakemu dialogue path connects only existing guarded choices. Every native choice requires earned 2457, and the server credits only the accepted final dialogue while 3605 is running. The early vessel battle need not be repeated for this later dialogue."
+    }
+  ],
+  "running_only": true
+}

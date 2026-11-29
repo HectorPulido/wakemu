@@ -1,0 +1,245 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 801,
+  "objects": [
+    {
+      "chunk": "0_-1",
+      "id": 21933,
+      "payload_hex": "02000000000b010000000d000001032100000001fffffffd00000001010103ffff0020000000080000000100000000000800000000ffdb0000000700000000ffff00000007ffffffff000000000006ffffffff000000000006fffffffe000000000005fffffffe000000000005fffffffd000000000004fffffffd000000000004fffffffc000000000003fffffffc000000000002fffffffc000000000001fffffffc000000000000fffffffc0000fffffffffffffffc0000fffffffefffffffc0000fffffffdfffffffc0000fffffffefffffffb000000000003fffffffb0000fffffffdfffffffb000000000000fffffffb0000fffffffffffffffb000000000004fffffffb000000000001fffffffb000000000002fffffffb000000000005fffffffc000000000007fffffffe000000000006fffffffd000000000008ffffffff00000000000900000000ffdb000000090000000100000000000a000000010000000000000000000000",
+      "x": 1.0,
+      "y": -3.0,
+      "map_id": 801,
+      "z": 0.0,
+      "auto": false,
+      "type": "ZoneTrigger"
+    },
+    {
+      "chunk": "0_-1",
+      "id": 21725,
+      "payload_hex": "02000000000b010000000d00000103210000000dfffffff90000000101000100000000000000000000000101",
+      "x": 13.0,
+      "y": -7.0,
+      "map_id": 801,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-1",
+      "id": 21807,
+      "payload_hex": "02000000000b010000000d00000103210000001dfffffff9fff00001010103ffff000c00000019fffffff8fff000000019fffffff9fff000000019fffffffafff000000019fffffffbfff200000019fffffff7fff30000001afffffff9fff00000001afffffff7fff00000001afffffffbfff00000001afffffff8fff00000001afffffffcfff00000001afffffffafff00000001afffffff6fff0000000000000000000",
+      "x": 29.0,
+      "y": -7.0,
+      "map_id": 801,
+      "z": -16.0,
+      "auto": false,
+      "type": "ZoneTrigger"
+    },
+    {
+      "chunk": "1_0",
+      "id": 21726,
+      "payload_hex": "02000000000b010000000d00000103210000002200000004fff0000101000300000000000000000000000101",
+      "x": 34.0,
+      "y": 4.0,
+      "map_id": 801,
+      "z": -16.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_1",
+      "id": 21781,
+      "payload_hex": "02000000000b010000000d00000103210000001a00000019ffe0000101010100010000000332353400000000000101",
+      "x": 26.0,
+      "y": 25.0,
+      "map_id": 801,
+      "z": -32.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "0_0",
+      "id": 22012,
+      "payload_hex": "02000000000b010000000d00000103210000000600000002fff4000101010100080000000332363500000000000101",
+      "x": 6.0,
+      "y": 2.0,
+      "map_id": 801,
+      "z": -12.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    }
+  ],
+  "scenario_events": [],
+  "scenes": {},
+  "event_signatures": {},
+  "programs": {
+    "21781": {
+      "native_class": "aLl",
+      "descriptor_id": 254,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 281,
+          "clx": 203,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 289,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 536,
+                  "effect_type": 1,
+                  "criterion": "!IsAchievementObjectiveComplete(3825)",
+                  "parameters": []
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 537,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementObjectiveComplete(3825)&&!IsAchievementComplete(1760)",
+                  "parameters": [
+                    "{-3,0,-5}",
+                    "802",
+                    "1"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 538,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementComplete(1760)",
+                  "parameters": [
+                    "{0,0,0}",
+                    "796",
+                    "1"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "22012": {
+      "native_class": "aLl",
+      "descriptor_id": 265,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 294,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 302,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 564,
+                  "effect_type": 1,
+                  "criterion": "!IsAchievementObjectiveComplete(3825)",
+                  "parameters": [
+                    "false"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 565,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementObjectiveComplete(3825)&&!IsAchievementComplete(1760)",
+                  "parameters": [
+                    "{-3,0,-5}",
+                    "802",
+                    "1"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 566,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementComplete(1760)",
+                  "parameters": [
+                    "{0,0,0}",
+                    "796",
+                    "3"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "interaction_approaches": {
+    "21781": [
+      [
+        27,
+        25,
+        -32
+      ]
+    ],
+    "22012": [
+      [
+        6,
+        3,
+        -12
+      ]
+    ]
+  },
+  "teleporters": {
+    "21723": {
+      "map_id": 801,
+      "id": 21723,
+      "x": 0.0,
+      "y": 1.0,
+      "z": 0.0,
+      "native_parameters": "1377",
+      "definition_id": 1377,
+      "destinations": [
+        {
+          "destination_id": 1523,
+          "map_id": 792,
+          "x": -36,
+          "y": -151,
+          "z": -79,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            -79
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  }
+}

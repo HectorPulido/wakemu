@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "nations-sufokia-hangar-3010",
+  "evidence": [
+    "Use the literal real level 45 and completed 2930 prerequisite. Terminal boarding settles 3010 before the existing 3011 handoff."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "sufokia-hangar-3010-after-2930",
+      "quest_id": 3010,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2930
+      },
+      "requires_completed": [
+        2930
+      ]
+    },
+    {
+      "id": "sufokia-hangar-3010-on-ready",
+      "quest_id": 3010,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 45,
+      "requires_completed": [
+        2930
+      ],
+      "admission_evidence": "Original real level 45 plus earned quest 2930 authorize this journal stage after character selection."
+    }
+  ]
+}

@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 import test_combat_maximum_detached_constructor as fixture
 from wakfu_server.combat_effect_area import NativeEffectAreaHandler
+from wakfu_server.combat_effect_area_targets import area_targets_at_cell
 from wakfu_server.combat_stat_handler import StatExecutionContext
 
 
@@ -83,6 +84,26 @@ class DetachedAreaConstructorTests(unittest.TestCase):
             self.apply()
         self.assertEqual(self.f.f.fight.native_effect_areas, {})
         self.assertEqual(self.f.f.packets, [])
+
+    def test_area_owned_by_summon_is_targetable_during_its_initialization(self):
+        fight = self.f.f.fight
+        cell = self.invocation.cell
+        self.definition["raw_bcR"] = False
+        self.handler.area_affiliation = lambda _fight, _owner_id: self.f.actor.team
+        with patch(
+            "wakfu_server.combat_effect_area.native_effect_areas",
+            return_value={"1477": self.definition},
+        ):
+            with self.f.scope():
+                created, _ = self.apply()
+                self.assertTrue(created)
+                self.assertNotIn(self.f.actor.id, fight.actors)
+                (target,) = area_targets_at_cell(fight, cell)
+                self.assertEqual((target.id, target.owner_id), (901, self.f.actor.id))
+                self.assertEqual(target.team, -1)
+
+            with self.assertRaisesRegex(ValueError, "authoritative Qq owner"):
+                area_targets_at_cell(fight, cell)
 
     def test_foreign_caster_does_not_grant_detached_recipient(self):
         with self.f.scope(), self.assertRaisesRegex(

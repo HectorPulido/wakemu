@@ -1,0 +1,134 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "old-bonta-library-1033",
+  "map_id": 1033,
+  "maximum_members": 1,
+  "provenance": "Preserve the installed terrace, aquatic destination and library trigger. The local puzzle uses two physical shelves as index and guarded volume, with the latter at the native quest marker. Two native Mimiclopedias guard the volume in an owner-only fight. Real victory earns the installed quest reward.",
+  "admission": {
+    "quest_id": 2759,
+    "objective_id": 5565,
+    "continuation_quest_id": 2760
+  },
+  "native_sources": {
+    "path": "old-bonta-library-1033.native.v1.json",
+    "sha256": "855614761a502ac27332584185793169b74096a9f02e7e82436d1d2c52dedeb7"
+  },
+  "initial_elements": [
+    {
+      "kind": "element_state",
+      "object_id": 26305,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": false
+    },
+    {
+      "kind": "element_state",
+      "object_id": 26303,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": false
+    }
+  ],
+  "native_links": [
+    {
+      "source_id": 26228,
+      "destination_id": 2369,
+      "requires": [
+        "codex-guards-defeated"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "library-found",
+      "kind": "zone_trigger",
+      "reference": 26300,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2760,
+          "objective_id": 5566
+        },
+        {
+          "kind": "element_state",
+          "object_id": 26305,
+          "state": 1,
+          "visible": true,
+          "usable": true,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "The installed entry trigger is on both physical entrances to the library floor."
+    },
+    {
+      "id": "index-inspected",
+      "kind": "interactive",
+      "reference": 26305,
+      "requires": [
+        "library-found"
+      ],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 26305,
+          "state": 1,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 26303,
+          "state": 1,
+          "visible": true,
+          "usable": true,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "Read the placed shelf at (-42,22,-28) for five seconds before inspecting the volume."
+    },
+    {
+      "id": "codex-found",
+      "kind": "interactive",
+      "reference": 26303,
+      "requires": [
+        "index-inspected"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2761,
+          "objective_id": 5567
+        },
+        {
+          "kind": "element_state",
+          "object_id": 26303,
+          "state": 1,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "The placed shelf at the native marker (-44,21,-28) uses its five-second action."
+    },
+    {
+      "id": "codex-guards-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "codex-found"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2762,
+          "objective_id": 5568
+        }
+      ],
+      "evidence": "The frozen private group must lose both original group members in standard combat."
+    }
+  ]
+}

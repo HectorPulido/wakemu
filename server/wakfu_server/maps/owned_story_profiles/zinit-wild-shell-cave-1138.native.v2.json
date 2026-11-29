@@ -1,0 +1,114 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1138,
+  "objects": [
+    {
+      "chunk": "6_-1",
+      "id": 27548,
+      "payload_hex": "02000000000b010000000d000001047200000070fffffff6fff70001010101000d000000043131343400000000000101",
+      "x": 112.0,
+      "y": -10.0,
+      "map_id": 1138,
+      "z": -9.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    }
+  ],
+  "interaction_approaches": {
+    "27548": [
+      [
+        113,
+        -10,
+        -9
+      ]
+    ]
+  },
+  "teleporters": {
+    "27547": {
+      "map_id": 1138,
+      "id": 27547,
+      "x": 121.0,
+      "y": -14.0,
+      "z": -9.0,
+      "native_parameters": "2356",
+      "definition_id": 2356,
+      "destinations": [
+        {
+          "destination_id": 2603,
+          "map_id": 1118,
+          "x": 11,
+          "y": -142,
+          "z": -12,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            -12
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  },
+  "reviewed_item_grants": {
+    "wild-cave-abandoned-shell": {
+      "reference": 21601,
+      "quantity": 1,
+      "producer_step": "shell-guardian-defeated",
+      "evidence": "Installed 2239/18345 establishes the shell item and objective coupling following the battle that begins at 18344.",
+      "native_item": {
+        "reference": 21601,
+        "name": "Abandoned Shell"
+      },
+      "quest_id": 3227
+    }
+  },
+  "evidence": "Original local solo shell encounter using an existing normal crab breed and the installed native eastern cave. Installed shell interaction and exact entrance/return supply the physical route. Only a genuine owned victory awards the shell.",
+  "programs": {
+    "27548": {
+      "native_class": "aLl",
+      "descriptor_id": 1144,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1398,
+          "clx": 19,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1431,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2793,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(3227) and not IsAchievementObjectiveComplete(6748)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "harebourg-gallery-defense-601",
+  "map_id": 601,
+  "maximum_members": 1,
+  "admission": {
+    "quest_id": 1493,
+    "objective_id": null,
+    "continuation_quest_id": 1420
+  },
+  "provenance": "Original Wakemu defense on the installed Old Gallery. The authored lift arrival and three defender placements reuse validated native floor. The original level-102 actors retain normal spells and combat behavior.",
+  "native_sources": {
+    "path": "harebourg-gallery-defense-601.native.v1.json",
+    "sha256": "ea156faa2b715e3f1ffcbea207efe817d538c26e621b6e4b5c95a8b95136b6b8"
+  },
+  "initial_elements": [],
+  "terminal_returns": {
+    "schema": "owned-story-terminal-return-v1",
+    "room_order": 1,
+    "victory": {
+      "kind": "recorded_entry"
+    },
+    "defeat": {
+      "kind": "recorded_entry"
+    },
+    "evidence": "Return to the actual public lift after closing either battle result. Defeat leaves the defense eligible to retry."
+  },
+  "steps": [
+    {
+      "id": "gallery-lift-arrival",
+      "kind": "world_ready",
+      "reference": 601,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1493,
+          "objective_id": 2794
+        }
+      ],
+      "evidence": "An authenticated loaded arrival on the private floor via lift choice 352 earns the first lift objective. The next stage is activated by the shared completion event."
+    },
+    {
+      "id": "gallery-defense-won",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "gallery-lift-arrival"
+      ],
+      "effects": [],
+      "evidence": "The exact owned room must genuinely settle the victory against its three original actors. The scoped combat adapter credits the native counter."
+    }
+  ]
+}

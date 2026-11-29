@@ -1,0 +1,30 @@
+{
+  "content_policy": "owned-story-narrative-v1",
+  "controller_file": "nations-brakmar-platforms-1082.json",
+  "entry": {
+    "destination_id": 2500,
+    "map_id": 1081,
+    "object_id": 26837
+  },
+  "exit_sources": [
+    {
+      "destination_id": 2501,
+      "source_id": 26839
+    },
+    {
+      "destination_id": 2502,
+      "source_id": 26840
+    }
+  ],
+  "exploration_file": "nations-brakmar-platforms-1082.exploration.json",
+  "id": "nations-brakmar-platforms-1082",
+  "map_id": 1082,
+  "native_entry_criterion": "IsAchievementObjectiveComplete(6049) && !IsAchievementObjectiveComplete(6064)",
+  "native_entry_payment": {
+    "quantity": 0,
+    "reference": 0
+  },
+  "provenance": "Original Wakemu three-control experiment on installed factory floor. Three separate native controls attest the three journal platforms. The third control requires the other two. Both original passages retain their literal endpoints.",
+  "schema": "owned-story-instance-v1",
+  "version": 1
+}

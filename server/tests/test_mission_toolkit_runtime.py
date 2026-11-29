@@ -186,6 +186,45 @@ class MissionToolkitRuntimeTests(unittest.TestCase):
             dict(kind="rii_wodent_victory", fight_id=33, count=3),
         )
 
+    def test_owned_route_defeat_requires_matching_settled_encounter(self):
+        route = "quest-generic-601-19712-352"
+        binding = dict(
+            event=dict(kind="monster_defeat", reference=2592),
+            maps=[601],
+            owned_route=route,
+        )
+        for instance_id, witness, expected in (
+            (0, None, False),
+            (40, None, False),
+            (40, {"context_route_key": "quest-generic-601-19712-354"}, False),
+            (40, {"context_route_key": route}, True),
+        ):
+            with self.subTest(instance=instance_id, witness=witness):
+                self.db.reset_mock()
+                rows = [None] if not instance_id else [None, witness]
+                self.db.execute.return_value.fetchone.side_effect = rows
+                character = dict(self.character, map_id=601, instance_id=instance_id)
+                with patch.object(toolkit, "_settle", return_value=[]) as settle:
+                    toolkit.settle_combat(
+                        self.db, self.store, character, fight_id=33, breeds=[2592] * 3
+                    )
+                self.assertEqual(self.db.execute.call_count, 2 if instance_id else 1)
+                if instance_id:
+                    self.assertEqual(
+                        self.db.execute.call_args.args[1], (33, instance_id, 7)
+                    )
+                scoped_character = settle.call_args.args[2]
+                kind, reference, quantity = settle.call_args.args[4:7]
+                self.assertEqual(
+                    (kind, reference, quantity), ("monster_defeat", 2592, 3)
+                )
+                self.assertEqual(
+                    toolkit.contract.matches(
+                        binding, dict(kind=kind, reference=reference), scoped_character
+                    ),
+                    expected,
+                )
+
     def test_project_preserves_alternative_links_for_each_child_and_parent_activation(
         self,
     ):

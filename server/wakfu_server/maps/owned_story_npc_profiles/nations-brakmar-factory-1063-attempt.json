@@ -1,0 +1,55 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "nations-brakmar-factory-1063-attempt",
+  "controller_id": "nations-brakmar-factory-1063",
+  "map_id": 1063,
+  "policy_version": 1,
+  "quest_id": 2771,
+  "requires": [
+    "lebbocq-factory-briefing"
+  ],
+  "until": [
+    "lebbocq-factory-attempt"
+  ],
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 4041,
+      "action_ids": [
+        764
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3555,
+      "choice_id": 9116,
+      "choice_type": 8,
+      "objective_id": 6036,
+      "binding_node_id": 3555,
+      "controller_choice_reference": 9116,
+      "graph": [
+        [
+          3555,
+          9116,
+          0
+        ]
+      ],
+      "native_guard_path": [
+        [
+          3555,
+          9116,
+          0
+        ]
+      ],
+      "x": -60,
+      "y": -2,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -59,
+        "y": -2,
+        "z": 0
+      },
+      "provenance": "Reviewed local actor placement using the native 2771 journal marker and proven adjacent 1063 walkable floor. The installed guarded response is reused."
+    }
+  ]
+}

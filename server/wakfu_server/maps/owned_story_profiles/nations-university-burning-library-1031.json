@@ -1,0 +1,65 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "nations-university-burning-library-1031",
+  "map_id": 1031,
+  "maximum_members": 1,
+  "provenance": "An original Wakemu investigation and defense on the installed burning-library floor. The entrance is the native locked library door. Inspecting three sections exposes the theft and unlocks the private Cult defense. The two species use their installed levels, stats and spells; placement and challenge progression are local.",
+  "native_sources": {
+    "path": "nations-university-burning-library-1031.native.v1.json",
+    "sha256": "bbbada72387735f61847d5ab5d042226611d07b158f27b95dbf15eb0d449f9b4"
+  },
+  "initial_elements": [],
+  "admission": {
+    "quest_id": 2756,
+    "objective_id": null,
+    "continuation_quest_id": 2757
+  },
+  "steps": [
+    {
+      "id": "library-entered",
+      "kind": "world_ready",
+      "reference": 1031,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2756,
+          "objective_id": 5559
+        }
+      ],
+      "evidence": "An original Wakemu investigation and defense on the installed burning-library floor. The entrance is the native locked library door. Inspecting three sections exposes the theft and unlocks the private Cult defense. The two species use their installed levels, stats and spells; placement and challenge progression are local."
+    },
+    {
+      "id": "codex-tracked",
+      "kind": "trial_success",
+      "reference": 1,
+      "requires": [
+        "library-entered"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2756,
+          "objective_id": 5560
+        }
+      ],
+      "evidence": "An original Wakemu investigation and defense on the installed burning-library floor. The entrance is the native locked library door. Inspecting three sections exposes the theft and unlocks the private Cult defense. The two species use their installed levels, stats and spells; placement and challenge progression are local."
+    },
+    {
+      "id": "cult-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "codex-tracked"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2757,
+          "objective_id": 5562
+        }
+      ],
+      "evidence": "An original Wakemu investigation and defense on the installed burning-library floor. The entrance is the native locked library door. Inspecting three sections exposes the theft and unlocks the private Cult defense. The two species use their installed levels, stats and spells; placement and challenge progression are local."
+    }
+  ]
+}

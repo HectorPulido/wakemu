@@ -1,0 +1,43 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "saharach-spore-room-803",
+  "map_id": 803,
+  "provenance": "An original Wakemu care trail on the installed spore chamber floor, a separate owned hand-in, and an ordinary private defense against two native strains. The exit returns to the original surface entrance.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "inhibitor-returned"
+      ],
+      "bounds": [
+        -10,
+        8,
+        10,
+        23
+      ],
+      "z": 0,
+      "altitudes": [
+        -1,
+        0
+      ],
+      "arena_seed": [
+        0,
+        20,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 3003,
+          "count": 1,
+          "role": "monster"
+        },
+        {
+          "reference": 3005,
+          "count": 1,
+          "role": "monster"
+        }
+      ]
+    }
+  ]
+}

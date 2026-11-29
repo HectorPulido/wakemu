@@ -1,0 +1,43 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line24-pandalucia-main-and-regional",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/pandalucia-tower-library.json",
+      "sha256": "8d0b13364459a0bc77f62e461f6016620415c9f0224c729da1ee2124333b5372"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/pandalucia-library-mekas.v1.json",
+      "sha256": "6851d1f71db8c7fb63673575a76244bb30733b51bd43ae5030809b7989dc219d"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-tower-and-library.json",
+      "sha256": "a61cf12c68dd8c291f6423fbd9f7d6ec8c24d56947044f774c9856eb4ca94fdb"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-plantala-dungeons.json",
+      "sha256": "93af59e8f4528899d3f97110af9e058b33ef376c617ac43f6b99309dd20f2ee6"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-pandissident-victories.json",
+      "sha256": "34d7a2f632b73ccb76478fd5478ab4794c35b82d84f0ef699a2ad5f40f65d3f1"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-forest-visit.json",
+      "sha256": "2d87b3d103c087657e8de46e0993f3ec5471cf396a2571c8f3c1039fee522db1"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "7d55130055606c822d1f4d02b6c2466368963735e679b678f41a6ecd9da75eb8"
+    }
+  ]
+}

@@ -577,8 +577,13 @@ def _settle(
         now_ms=now_ms,
         publish_completions=False,
     )
+    from . import misty_context_hints
+
     outcome["packets"].extend(
         settle_completions(db, store, character, outcome["completed"])
+    )
+    outcome["packets"].extend(
+        misty_context_hints.packets(event, character, before, outcome)
     )
     return outcome["packets"]
 
@@ -657,6 +662,25 @@ def settle_combat(db, store, character, *, fight_id, breeds):
         raise ValueError(
             "Legacy Rii combat identity conflicts with original defeated breeds"
         )
+    owned = None
+    if breeds and character.get("instance_id", 0) > 0:
+        owned = db.execute(
+            "SELECT i.context_route_key FROM dungeon_room_encounters e "
+            "JOIN dungeon_instances i USING (instance_id) "
+            "JOIN dungeon_instance_members m USING (instance_id) "
+            "WHERE e.fight_id=%s AND e.instance_id=%s AND m.character_id=%s "
+            "AND m.party_id=i.party_id AND m.status='active' "
+            "AND e.encounter_scope='main' AND e.status='victory' "
+            "AND e.result->>'victory'='true' "
+            "AND e.result->>'qualified' IS DISTINCT FROM 'false'",
+            (fight_id, character["instance_id"], character["id"]),
+        ).fetchone()
+    character = dict(
+        character,
+        mission_combat_owned_route=None
+        if owned is None
+        else owned["context_route_key"],
+    )
     packets, applied = [], set()
     for breed, quantity in sorted(Counter(breeds).items()):
         packets.extend(

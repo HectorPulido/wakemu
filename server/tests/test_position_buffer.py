@@ -1,7 +1,48 @@
 import unittest
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 from postgres_case import PostgresCase
+from wakfu_server.application.session_protocol import ProtocolSessionMixin
 from wakfu_server.position_buffer import Positions
+
+
+class WorldInteractionPositionTests(unittest.TestCase):
+    def setUp(self):
+        self.session = ProtocolSessionMixin()
+        self.session.state = SimpleNamespace(
+            account_id=311,
+            generation="active",
+            character=dict(
+                id=385, map_id=1384, instance_id=0, x=-125, y=-158, z=0, direction=2
+            ),
+            position=dict(x=-125, y=-158, z=0),
+        )
+        self.positions = Mock()
+        self.session.runtime = SimpleNamespace(POSITIONS=self.positions)
+
+    def test_dialogue_and_travel_use_current_location_in_the_same_scene(self):
+        self.positions.entry_state.return_value = {
+            "current": dict(
+                map_id=1384, instance_id=0, x=-108, y=-161, z=3, direction=5
+            )
+        }
+        self.session.refresh_world_interaction_position()
+        self.positions.entry_state.assert_called_once_with((311, "active", 385))
+        self.assertEqual(self.session.state.position, dict(x=-108, y=-161, z=3))
+        self.assertEqual(self.session.state.character["x"], -108)
+        self.assertEqual(self.session.state.character["direction"], 5)
+
+    def test_missing_or_different_scene_does_not_replace_worker_location(self):
+        for current in (
+            None,
+            dict(current=dict(map_id=1393, instance_id=0, x=1, y=2, z=3, direction=1)),
+            dict(current=dict(map_id=1384, instance_id=42, x=1, y=2, z=3, direction=1)),
+        ):
+            with self.subTest(entry=current):
+                self.positions.entry_state.return_value = current
+                self.session.refresh_world_interaction_position()
+                self.assertEqual(self.session.state.position, dict(x=-125, y=-158, z=0))
+                self.assertEqual(self.session.state.character["x"], -125)
 
 
 class PositionBufferTests(PostgresCase):

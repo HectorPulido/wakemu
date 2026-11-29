@@ -168,6 +168,34 @@ class NpcSpokenMissionTests(unittest.TestCase):
                 self.assertEqual(result, [])
                 settle.assert_not_called()
 
+    def test_distinct_resident_open_uses_stable_receipt_and_phase_guard(self):
+        self.item["spoken_only"] = True
+        self.item["personal_offer"] = {"label": "Young courier"}
+        self.spoken.update(
+            distinct_actor=True,
+            criterion="IsAchievementObjectiveComplete(8329)",
+            text="The letters are ready.",
+        )
+        self.digest = conversation._digest(self.document)
+        after = dict(self.state, objectives=[8329])
+        with patch.object(mission_toolkit, "settle", return_value=[]) as settle:
+            self.assertEqual(self.call()[1], [])
+            settle.assert_not_called()
+            for _ in range(2):
+                _, packets = self.call(state=after)
+                self.assertEqual(packets[0][0], 349)
+                self.assertIn(b"The letters are ready.", packets[0][1])
+            stable_token = settle.call_args.kwargs["token"]
+            self.assertEqual(
+                [call.kwargs["token"] for call in settle.call_args_list],
+                [stable_token, stable_token],
+            )
+            self.actor_id += 1
+            self.row["actor_id"] = self.actor_id
+            self.digest = conversation._digest(self.document)
+            self.call(state=after)
+            self.assertNotEqual(settle.call_args.kwargs["token"], stable_token)
+
     def test_begin_calls_spoken_adapter_only_after_session_open_metadata_is_set(self):
         events = []
 
@@ -388,13 +416,20 @@ class NpcSpokenPublicationTests(unittest.TestCase):
                 for s in item.get("spoken_objectives", [])
             )
         )
-        document["placements"] = [deepcopy(placement)]
-        document["recurring_deliveries"] = []
         native_definition = json.loads(self.native_definition.read_text())["definition"]
         published_definition = next(
             item for item in document["definitions"] if item["d"] == 2676
         )
         self.assertEqual(published_definition, native_definition)
+        document = {
+            key: document[key]
+            for key in ("schema", "admission_policy", "native_source_sha256")
+        }
+        document.update(
+            definitions=[published_definition],
+            placements=[deepcopy(placement)],
+            bindings=[],
+        )
         rows_by_node = {}
         for node_id, choice_id, _target in placement["graph"]:
             rows_by_node.setdefault(node_id, set()).add(choice_id)

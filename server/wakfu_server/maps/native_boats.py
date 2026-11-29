@@ -215,16 +215,46 @@ def resolve(character, body, *, source_allowed, geometry, criterion_evaluator=No
     }
 
 
+def _boarding_position(character, origin):
+    from wakfu_server.environment_interactions import _position
+
+    map_id = origin["map_id"]
+    source = origin["source_position"]
+    try:
+        _position(character, dict(source, map_id=map_id))
+    except ValueError:
+        # The dock actor may sit above its own native walking landing. Only
+        # allow boarding from that exact column with a unique native surface.
+        if (
+            character["map_id"] != map_id
+            or character.get("instance_id", 0) != 0
+            or (character["x"], character["y"]) != (origin["x"], origin["y"])
+            or abs(origin["x"] - source["x"]) + abs(origin["y"] - source["y"]) > 1
+            or abs(character["z"] - source["z"]) > 4
+        ):
+            raise
+        from wakfu_server.combat_geometry import published_geometry
+
+        landing = tuple(character[key] for key in ("x", "y", "z"))
+        floor = published_geometry(map_id)
+        surfaces = {cell for cell in floor.cells if cell[:2] == landing[:2]}
+        if surfaces != {landing} or not (
+            landing in floor.outgoing or landing in floor.incoming
+        ):
+            raise
+
+
 def admit_source(store, account_id, generation, character, origin, *, blocked=False):
     """Fence an owned selected actor and the original public boat position.
 
     Existing transition_map compares the same complete SQL source once more
     during commit. The four-step, one-height proximity rule is existing local
-    environment policy, not an inferred native bEu activation range.
+    environment policy, not an inferred native bEu activation range. An exact
+    signed landing below the dock can supply its own boarding position.
     """
     import math
 
-    from wakfu_server.environment_interactions import _guard, _position
+    from wakfu_server.environment_interactions import _guard
     from wakfu_server.inventory_items import _lease
 
     if blocked:
@@ -238,7 +268,7 @@ def admit_source(store, account_id, generation, character, origin, *, blocked=Fa
             character[axis]
         ):
             raise ValueError("Invalid native boat source position")
-    _position(character, dict(original["source_position"], map_id=original["map_id"]))
+    _boarding_position(character, original)
     with store.connection() as db:
         _lease(store, db, account_id, generation, character["id"])
         _guard(db, character["id"])

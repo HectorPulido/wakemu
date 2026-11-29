@@ -1,0 +1,34 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "nations-sufokia-temple-1095",
+  "map_id": 1095,
+  "provenance": "Original local gate challenge with an ordinary owner-scoped encounter. Uses the installed temple terrain, native door objects, level-45 monster reference and free native exits.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "release-inner-gate"
+      ],
+      "bounds": [
+        -62,
+        -6,
+        -49,
+        6
+      ],
+      "z": 0,
+      "arena_seed": [
+        -56,
+        0,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 4165,
+          "count": 1,
+          "role": "monster"
+        }
+      ]
+    }
+  ]
+}

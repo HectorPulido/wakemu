@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "id": "pandalucia-boat-opening",
+  "evidence": [
+    "Native 4659 and 4660 require real level 126 and completed 1423. The genuine arrival objective 9574 follows an authenticated Boat crossing to endpoint 32010 on public Pandalucia 1252. The reciprocal Moon 25592 link 868 is a verified original route.",
+    "A committed Boat destination is required. The first child objective 9575 remains gated by 9574 and needs its separate native reserve encounter. This profile grants no credit for reserve entry, barrels, the party or the Pandiego handoff."
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-4659-boat-arrival",
+      "quest_id": 4659,
+      "objective_id": 9574,
+      "event": {"kind": "transport_entered", "reference": 32010},
+      "maps": [1252],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "pandalucia-4659-after-harebourg",
+      "quest_id": 4659,
+      "event": {"kind": "quest_completed", "reference": 1423},
+      "requires_completed": [1423]
+    },
+    {
+      "id": "pandalucia-4660-after-harebourg",
+      "quest_id": 4660,
+      "event": {"kind": "quest_completed", "reference": 1423},
+      "requires_completed": [1423]
+    },
+    {
+      "id": "pandalucia-4659-on-ready",
+      "quest_id": 4659,
+      "event": {"kind": "character_ready", "reference": 0},
+      "instances": [0],
+      "minimum_level": 126,
+      "requires_completed": [1423],
+      "admission_evidence": "The inherited Harebourg completion and native real level are rechecked on authenticated character selection."
+    },
+    {
+      "id": "pandalucia-4660-on-ready",
+      "quest_id": 4660,
+      "event": {"kind": "character_ready", "reference": 0},
+      "instances": [0],
+      "minimum_level": 126,
+      "requires_completed": [1423],
+      "admission_evidence": "The same native admission applies to Bamboo Milk for Everyone. The reserve objective is separately gated by the genuine arrival."
+    },
+    {
+      "id": "pandalucia-4659-at-native-departure",
+      "quest_id": 4659,
+      "event": {"kind": "boat_departure", "reference": 32010},
+      "instances": [0],
+      "requires_completed": [1423]
+    },
+    {
+      "id": "pandalucia-4660-at-native-departure",
+      "quest_id": 4660,
+      "event": {"kind": "boat_departure", "reference": 32010},
+      "instances": [0],
+      "requires_completed": [1423]
+    }
+  ]
+}

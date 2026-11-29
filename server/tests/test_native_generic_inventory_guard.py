@@ -23,6 +23,87 @@ def _school_entries():
 
 
 class NativeGenericInventoryGuardTests(unittest.TestCase):
+    def test_earned_artifact_chests_use_only_actual_items_for_their_guard(self):
+        from wakfu_server import native_generic_rewards as rewards
+
+        store = SimpleNamespace(clock=lambda: 1_800_000_000)
+        actor = dict(
+            id=17,
+            account_id=2,
+            inventory_items=[],
+            quest_items=[],
+            account_quest_items=[],
+            exploration_secrets=dict(account_item_refs=(21598, 21599)),
+        )
+        for map_id, object_id, descriptor, effect_id, item_id, criterion in (
+            (
+                325,
+                27553,
+                1146,
+                2795,
+                21598,
+                "IsAchievementRunning(3277) and GetItemQuantity(21598) <= 0",
+            ),
+            (554, 27669, 1163, 2819, 21599, "GetItemQuantity(21599) <= 0"),
+        ):
+            with self.subTest(object_id=object_id):
+                rule = dict(
+                    map_id=map_id,
+                    object_id=object_id,
+                    descriptor_id=descriptor,
+                    effects=[
+                        dict(
+                            effect_reference=effect_id,
+                            effect_type=12,
+                            item_reference=item_id,
+                        )
+                    ],
+                )
+                queries = {"IsAchievementRunning": lambda quest: quest == 3277}
+
+                def allows(character):
+                    return dungeon_criteria.evaluate(
+                        store, criterion, character=character, queries=queries
+                    )
+
+                first = rewards._reward_inventory_view(actor, rule)
+                self.assertFalse(allows(actor))
+                self.assertTrue(allows(first))
+                self.assertEqual(
+                    actor["exploration_secrets"]["account_item_refs"], (21598, 21599)
+                )
+                self.assertEqual(
+                    first["exploration_secrets"]["account_item_refs"],
+                    (21599,) if item_id == 21598 else (21598,),
+                )
+                held = dict(
+                    actor,
+                    account_quest_items=[
+                        dict(account_id=2, reference=item_id, quantity=1)
+                    ],
+                )
+                self.assertFalse(allows(rewards._reward_inventory_view(held, rule)))
+                foreign_effect = dict(
+                    rule, effects=[dict(rule["effects"][0], effect_reference=1)]
+                )
+                self.assertIs(
+                    rewards._reward_inventory_view(actor, foreign_effect), actor
+                )
+        wand = dict(
+            map_id=325,
+            object_id=27553,
+            descriptor_id=1146,
+            effects=[dict(effect_reference=2795, effect_type=12, item_reference=21598)],
+        )
+        self.assertFalse(
+            dungeon_criteria.evaluate(
+                store,
+                "IsAchievementRunning(3277) and GetItemQuantity(21598) <= 0",
+                character=rewards._reward_inventory_view(actor, wand),
+                queries={"IsAchievementRunning": lambda _: False},
+            )
+        )
+
     def test_actual_school3_programs_have_exact_single_fixed_leaf_and_positive_guard(
         self,
     ):

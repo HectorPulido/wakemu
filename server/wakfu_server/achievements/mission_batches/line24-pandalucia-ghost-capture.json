@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line24-pandalucia-ghost-capture",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/pandalucia-ghost-inspections.json",
+      "sha256": "0a1b7ea8e8564b9f03d7c5d8128e8e0b01d02932af887618381eb925df46b393"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/pandalucia-ghost-capture.json",
+      "sha256": "c327e5b9d0c56fa083d3e91f4b570cd8c38ea778c849efcd982ca2c3ab9b9ba0"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-ghost-capture.json",
+      "sha256": "37d3b7fc283f50cbb18076b0e7de9dd12fe1985946d2a90907c3db3df4b82c29"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "owned-story-instance-v1",
+  "version": 1,
+  "id": "desolation-factory-5348",
+  "map_id": 1418,
+  "entry": {
+    "kind": "local_desolation_factory_offer",
+    "map_id": 1401,
+    "object_id": 34980,
+    "destination_id": 4688
+  },
+  "native_entry_criterion": "IsAchievementRunning(5348) and IsAchievementObjectiveComplete(11291) and not IsAchievementObjectiveComplete(11293)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 35007,
+      "destination_id": 4696
+    }
+  ],
+  "controller_file": "desolation-factory-5348.controller.json",
+  "encounters_file": "desolation-factory-5348.encounters.json",
+  "exploration_file": "desolation-factory-5348.exploration.json",
+  "provenance": "Local owned factory trial on verified map 1418 floor, selected through an explicit attendant beside the installed D201 entrance. The installed 5650 actor and immutable combat data supply the encounter. Installed 2582/23240 identifies objective 11292 with the actor's appearance. The ordinary D201 route and roster are independent."
+}

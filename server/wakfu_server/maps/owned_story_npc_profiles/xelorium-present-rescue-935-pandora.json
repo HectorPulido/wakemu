@@ -1,0 +1,41 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "xelorium-present-rescue-935-pandora",
+  "controller_id": "xelorium-present-rescue-935",
+  "policy_version": 1,
+  "map_id": 935,
+  "quest_id": 2430,
+  "running_only": true,
+  "requires": [],
+  "until": [
+    "rescue-pandora"
+  ],
+  "native_action_source": {
+    "path": "xelorium-present-rescue-935-pandora.native-actions.json",
+    "sha256": "17c5cb4150e013d219772cd1b45db32d9a9a360deec960d9c783c5108529d8f9"
+  },
+  "npcs": [
+    {
+      "template_id": 2,
+      "reference_id": 3403,
+      "action_ids": [
+        661
+      ],
+      "action_type": 1,
+      "action_criterion": "GetInstanceId() == 935 || GetInstanceId() == 920 || GetInstanceId() == 919",
+      "controller_reference": 3403,
+      "x": -20,
+      "y": -14,
+      "z": -25,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -20,
+        "y": -15,
+        "z": -25
+      },
+      "action_feedback": "Pandora: I can make it out with you. Take the passage to the Temple.",
+      "provenance": "Original scenario1943 branch input 15511 (pandora) and map935 aMb speaker 3403 action 661. Reuse its direct interact without replaying the rescue cutscene."
+    }
+  ]
+}

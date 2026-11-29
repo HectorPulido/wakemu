@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "eliocalypse-five-regional-audiences",
+  "evidence": [
+    "The exact qualified Ahr Khayuh and Sthulhu conversation placements emit server-owned spoken events at their native journal markers. The installed 4995 prerequisites remain authoritative."
+  ],
+  "bindings": [
+    {
+      "id": "eliocalypse-five-ahr-khayuh",
+      "quest_id": 4995,
+      "objective_id": 10297,
+      "event": {"kind": "npc_spoken", "reference": 10297},
+      "maps": [794],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "eliocalypse-five-sthulhu",
+      "quest_id": 4995,
+      "objective_id": 10298,
+      "event": {"kind": "npc_spoken", "reference": 10298},
+      "maps": [1342],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

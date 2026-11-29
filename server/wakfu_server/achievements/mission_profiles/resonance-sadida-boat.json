@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "resonance-sadida-boat",
+  "evidence": [
+    "The installed definition admits 4703 at real level 131 after 4702. Objective 9767 additionally directs the owner to take the boat to the Sadida Kingdom at real level 171 or above.",
+    "The committed Boat destination 32261 is the main Sadida landing in public map 1264. The separate mine dock, Zaap and map visits do not satisfy this binding."
+  ],
+  "bindings": [
+    {
+      "id": "resonance-4703-sadida-boat-arrival",
+      "quest_id": 4703,
+      "objective_id": 9767,
+      "event": {"kind": "transport_entered", "reference": 32261},
+      "maps": [1264],
+      "instances": [0],
+      "minimum_level": 171,
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "resonance-4703-after-predecessor",
+      "quest_id": 4703,
+      "event": {"kind": "quest_completed", "reference": 4702},
+      "requires_completed": [4702]
+    },
+    {
+      "id": "resonance-4703-on-public-reselection",
+      "quest_id": 4703,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [4702],
+      "minimum_level": 131,
+      "instances": [0],
+      "admission_evidence": "Recheck the native definition's level and completed 4702 on authenticated public selection."
+    },
+    {
+      "id": "resonance-4703-on-native-departure",
+      "quest_id": 4703,
+      "event": {"kind": "boat_departure", "reference": 32261},
+      "requires_completed": [4702],
+      "instances": [0]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line24-pandalucia-timed-fields",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/pandalucia-field-investigations.json",
+      "sha256": "cca2b923421dc507a8bd78db82f82a56f39cb65b2a3fd77d97b5c1d01380aee5"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-field-investigations.json",
+      "sha256": "fcc67facc479ffd15d87fff2a4205833371fc792f3e0ceeec92836d25b3181f3"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/pandalucia-plantala-traps.json",
+      "sha256": "8a361bd11b3895d4055a3d96c9a900725a3e38261bf132636e12e3e417ea2473"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-plantala-traps.json",
+      "sha256": "534fd6ca9d45e3185727e19ef385254e1632c5ca2c62a930c09001cf1bc8a6db"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/pandalucia-chapter-one-terminal.json",
+      "sha256": "8fd493572abb13bef122741f42be7bb30929d664a13b40a382696902a086f988"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-chapter-one-terminal-action.json",
+      "sha256": "7af306535760b04f947268b069de0676f067260e4fdf14135bf3f3555dbbcb17"
+    }
+  ]
+}

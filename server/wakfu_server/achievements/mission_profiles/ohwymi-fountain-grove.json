@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "id": "ohwymi-fountain-grove",
+  "evidence": [
+    "The actual paid passage 1594 enters map 815 and credits discovery of the fountain route. Approaching the spring itself is handled by the original zone in the owned 813 visit.",
+    "The exact Castuc Grove endpoint 1592 grants 3846. The authenticated cactus occupations in map 814 yield item 18247 and contribute their quantity to the native counter 385, which requires ten."
+  ],
+  "bindings": [
+    {
+      "id": "ohwymi-locate-fountain-path",
+      "quest_id": 1846,
+      "objective_id": 3848,
+      "event": {"kind": "transport_entered", "reference": 1594},
+      "maps": [815],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "ohwymi-enter-castuc-grove",
+      "quest_id": 1750,
+      "objective_id": 3846,
+      "event": {"kind": "transport_entered", "reference": 1592},
+      "maps": [814],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "ohwymi-harvest-cactus-sap",
+      "quest_id": 1750,
+      "objective_id": 3801,
+      "variable_id": 385,
+      "event": {"kind": "chest_loot", "reference": 18247},
+      "maps": [814],
+      "instances": [0],
+      "count": "quantity"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "ohwymi-fountain-follow-up",
+      "quest_id": 1847,
+      "event": {"kind": "quest_completed", "reference": 1846},
+      "requires_completed": [1846]
+    },
+    {
+      "id": "ohwymi-fountain-follow-up-on-ready",
+      "quest_id": 1847,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 115,
+      "requires_completed": [1846],
+      "admission_evidence": "A returning character can report the already-earned spring survey."
+    },
+    {
+      "id": "ohwymi-grove-follow-up",
+      "quest_id": 1751,
+      "event": {"kind": "quest_completed", "reference": 1750},
+      "requires_completed": [1750]
+    },
+    {
+      "id": "ohwymi-grove-follow-up-on-ready",
+      "quest_id": 1751,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 115,
+      "requires_completed": [1750],
+      "admission_evidence": "The expedition dialogue resumes after the already-earned grove harvest."
+    }
+  ]
+}

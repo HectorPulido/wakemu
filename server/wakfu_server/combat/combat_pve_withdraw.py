@@ -4,7 +4,8 @@ This module only prepares private/native messages and a detached candidate.
 The registry must commit durable withdrawal and HP before adopting it. The
 original runtime stays untouched if encoding, ownership or persistence fails.
 """
-from copy import copy, deepcopy
+
+from copy import deepcopy
 from dataclasses import dataclass
 import struct
 
@@ -24,12 +25,17 @@ class Withdrawal:
 
 
 def _clone_runtime(runtime, fight):
-    # NativeDelivery is an immutable tuple subclass requiring constructor
-    # metadata; deepcopy cannot reconstruct it. Pending packets are already
-    # immutable wire pairs, so copy the sequence into an ordinary owned list.
-    clone = copy(runtime)
-    state = dict(vars(runtime), fight=fight, pending=list(runtime.pending))
-    clone.__dict__.update(deepcopy(state, {id(fight): fight}))
+    from .combat_native_action_ids import NativeDelivery
+
+    # RuntimeMessages owns the copy policy for external callback authority.
+    # Reuse it while binding the separate fight preview and normalizing sealed
+    # pending deliveries, which cannot be reconstructed by generic deepcopy.
+    memo = {id(runtime.fight): fight}
+    if isinstance(runtime.pending, NativeDelivery):
+        memo[id(runtime.pending)] = list(runtime.pending)
+    clone = deepcopy(runtime, memo)
+    if type(clone.pending) is not list:
+        clone.pending = list(clone.pending)
     return clone
 
 

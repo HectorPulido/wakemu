@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "harebourg-gallery-continuation",
+  "evidence": [
+    "Native admission to 1418 requires completed 1249 and real level 102. The independent boat objective is physical access to the island and adds no journal prerequisite.",
+    "Native admission to 1419 requires completed 1418 and real level 102. Only the separate paid gallery entrance earns objective 2609."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "harebourg-lenald-after-frigost",
+      "quest_id": 1418,
+      "event": {"kind": "quest_completed", "reference": 1249},
+      "requires_completed": [1249]
+    },
+    {
+      "id": "harebourg-lenald-on-ready",
+      "quest_id": 1418,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [1249],
+      "minimum_level": 102,
+      "admission_evidence": "The Frigost ending already earned by a returning character admits the diplomatic visit on normal selection."
+    },
+    {
+      "id": "harebourg-gallery-on-ready",
+      "quest_id": 1419,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [1418],
+      "minimum_level": 102,
+      "admission_evidence": "The accepted diplomatic visit already retained by a returning character admits the gallery entry on normal selection."
+    }
+  ]
+}

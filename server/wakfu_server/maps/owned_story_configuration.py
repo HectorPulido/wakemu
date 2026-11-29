@@ -11,6 +11,64 @@ from wakfu_server import owned_story_controller, owned_story_encounters
 SCHEMA = "owned-story-instance-v1"
 
 
+def native_entry_aliases(route, aliases, *, native_source):
+    """Validate explicitly reviewed alternate objects for the same free arrival."""
+    if not isinstance(aliases, list) or not aliases:
+        raise ValueError("Owned story entrance aliases require explicit native objects")
+    entry = (route["entry_map_id"], route["entry_object_id"], route["destination_id"])
+
+    def destination(identity):
+        source = native_source(*identity[:2])
+        matches = [
+            row
+            for row in (source or {}).get("destinations", ())
+            if row["destination_id"] == identity[2]
+        ]
+        if len(matches) != 1:
+            raise ValueError(
+                "Owned story entrance alias lacks its exact native destination"
+            )
+        return matches[0]
+
+    canonical = destination(entry)
+    if (
+        route.get("registration_policy") != "local_legacy_map_registry"
+        or route["criterion"]
+        or canonical["criterion"]
+        or canonical["map_id"] != route["start_map_id"]
+        or canonical["cyZ"] != route["native_template_id"]
+        or canonical["cyZ"] >= 0
+        or any(canonical[key] != 0 for key in ("cyX", "cyW", "item_reference"))
+        or canonical["native_altitude_walkable"] is not True
+    ):
+        raise ValueError(
+            "Owned story entrance aliases require a free public native arrival"
+        )
+    seen = {entry}
+    result = []
+    for alias in aliases:
+        fields = ("map_id", "object_id", "destination_id")
+        if (
+            not isinstance(alias, dict)
+            or alias.keys() != set(fields)
+            or any(type(alias[key]) is not int or alias[key] <= 0 for key in fields)
+        ):
+            raise ValueError("Invalid owned story entrance alias")
+        identity = tuple(alias[key] for key in fields)
+        if (
+            identity in seen
+            or identity[0] != entry[0]
+            or identity[2] != entry[2]
+            or destination(identity) != canonical
+        ):
+            raise ValueError(
+                "Owned story entrance alias differs from its free native arrival"
+            )
+        seen.add(identity)
+        result.append(identity)
+    return tuple(result)
+
+
 def validate_sequential_arenas(controller, topology_rooms):
     # Reusing an arena is safe only when every earlier overlapping formation
     # has a genuine victory prerequisite, never just an animation or arrival.
@@ -91,6 +149,9 @@ def compile_story(
             "Story exploration requires original native player walking geometry"
         )
     entry = manifest["entry"]
+    from wakfu_server import desolation_factory_trial
+
+    factory_offer = entry.get("kind") == desolation_factory_trial.REGISTRATION
     npc_entry = entry.get("kind") == "native_npc_choice"
     generic_entry = entry.get("kind") == "native_generic_choice"
     if npc_entry:
@@ -105,6 +166,24 @@ def compile_story(
             entry["choice_id"],
         )
         entry_criterion, native_template = manifest["native_entry_criterion"], None
+    elif factory_offer:
+        entry_map, entry_source, entry_destination = desolation_factory_trial.SOURCE
+        source = sources[(entry_map, entry_source)]
+        target = desolation_factory_trial.source_destination(source)
+        if (
+            set(entry) != {"kind", "map_id", "object_id", "destination_id"}
+            or (entry["map_id"], entry["object_id"], entry["destination_id"])
+            != (entry_map, entry_source, entry_destination)
+            or manifest["native_entry_criterion"] != desolation_factory_trial.CRITERION
+            or manifest["native_entry_payment"] != {"reference": 0, "quantity": 0}
+            or controller.get("enforce_native_entry_criterion") is not True
+            or [target[key] for key in "xyz"] not in exploration["cells"]
+        ):
+            raise ValueError(
+                "Factory trial lacks its original physical site and explicit local gate"
+            )
+        entry_criterion = desolation_factory_trial.CRITERION
+        native_template = target["cyZ"]
     elif generic_entry:
         from wakfu_server.owned_story_generic_entry import validate_entry
 
@@ -156,6 +235,44 @@ def compile_story(
             native["destination_id"],
         )
         entry_criterion, native_template = native["criterion"], native["cyZ"]
+    if "held_entry_item" in controller and (
+        not object_trials
+        or npc_entry
+        or generic_entry
+        or controller["held_entry_item"] != manifest["native_entry_payment"]
+    ):
+        raise ValueError("Reusable trial item must match the literal native entrance")
+    optional_phase = (
+        owned_object_trials.optional_entry_phase(controller)
+        if object_trials
+        else owned_story_controller.optional_entry_phase(controller)
+    )
+    if generic_entry:
+        from wakfu_server.owned_story_generic_entry import (
+            OSAMOSA_GUARDIAN_BRANCH,
+            allows_optional_phase,
+        )
+
+        if entry.get("native_branch") == OSAMOSA_GUARDIAN_BRANCH and (
+            optional_phase != (4750, 9865)
+            or controller.get("enforce_native_entry_criterion") is not True
+        ):
+            raise ValueError("Osamosa guardian requires its earned second portal phase")
+    if optional_phase is not None:
+        if generic_entry:
+            phase_entrance = allows_optional_phase(entry, optional_phase)
+        else:
+            phase_entrance = not npc_entry and (
+                not entry_criterion
+                or controller.get("enforce_native_entry_criterion") is True
+            )
+        if not phase_entrance or manifest["native_entry_payment"] != {
+            "reference": 0,
+            "quantity": 0,
+        }:
+            raise ValueError(
+                "Optional private entry requires a free public native source"
+            )
     if noncombat:
         rooms, topology_rooms = [], []
     else:
@@ -177,19 +294,24 @@ def compile_story(
         validate_sequential_arenas(controller, topology_rooms)
     exits = []
     for selection in manifest["exit_sources"]:
+        same_map_public_return = False
         if type(selection) is int:
             identity, selected_destination = selection, None
-        elif isinstance(selection, dict) and set(selection) == {
-            "source_id",
-            "destination_id",
-        }:
+        elif isinstance(selection, dict) and set(selection) in (
+            {"source_id", "destination_id"},
+            {"source_id", "destination_id", "same_map_public_return"},
+        ):
             identity, selected_destination = (
                 selection["source_id"],
                 selection["destination_id"],
             )
+            same_map_public_return = selection.get("same_map_public_return", False)
             if any(
                 type(value) is not int or value <= 0
                 for value in (identity, selected_destination)
+            ) or (
+                "same_map_public_return" in selection
+                and (same_map_public_return is not True or not object_trials)
             ):
                 raise ValueError("Invalid selected native story exit")
         else:
@@ -205,14 +327,16 @@ def compile_story(
             raise ValueError("Selected native story exit is absent")
         for target in targets:
             if (
-                target["map_id"] == geometry.map_id
+                (target["map_id"] == geometry.map_id) != same_map_public_return
+                or same_map_public_return
+                and all(target[axis] == current[axis] for axis in "xyz")
                 or target["cyZ"] >= 0
                 or target["cyX"] != 0
                 or target["cyW"] != 0
                 or target["native_altitude_walkable"] is not True
             ):
                 raise ValueError(
-                    "Story exit requires a literal free native foreign endpoint"
+                    "Story exit requires a literal free native public endpoint"
                 )
             from wakfu_server.owned_story_exits import criterion_allowed
 
@@ -225,24 +349,34 @@ def compile_story(
             )
             if not linked:
                 criterion_allowed(target["criterion"], set())
-            exits.append(
-                dict(
-                    source_id=identity,
-                    destination_id=target["destination_id"],
-                    source_position=[current[k] for k in ("x", "y", "z")],
-                    source_sha256=configurations.canonical_hash(current),
-                    criterion=target["criterion"],
-                    destination={k: target[k] for k in ("map_id", "x", "y", "z")},
-                )
+            binding = dict(
+                source_id=identity,
+                destination_id=target["destination_id"],
+                source_position=[current[k] for k in ("x", "y", "z")],
+                source_sha256=configurations.canonical_hash(current),
+                criterion=target["criterion"],
+                destination={k: target[k] for k in ("map_id", "x", "y", "z")},
             )
+            if same_map_public_return:
+                binding["same_map_public_return"] = True
+            exits.append(binding)
     from wakfu_server import owned_story_generic_return
 
     generic_returns = owned_story_generic_return.validate(controller)
+    terminal = controller.get("terminal_returns", {})
+    has_recorded_return = terminal.get(
+        "schema"
+    ) == "owned-story-terminal-return-v1" and terminal.get("victory") == terminal.get(
+        "defeat"
+    ) == {
+        "kind": "recorded_entry"
+    }
     if (
         not exits
         and not generic_returns
-        and controller.get("terminal_returns", {}).get("schema")
-        != "owned-story-step-return-v1"
+        and terminal.get("schema") != "owned-story-step-return-v1"
+        and terminal.get("victory", {}).get("kind") != "qualified-generic-outcome"
+        and not has_recorded_return
     ) or len({(row["source_id"], row["destination_id"]) for row in exits}) != len(
         exits
     ):
@@ -254,6 +388,8 @@ def compile_story(
             if npc_entry
             else f"quest-generic-{geometry.map_id}-{entry_source}-{entry_destination}"
             if generic_entry
+            else desolation_factory_trial.ROUTE
+            if factory_offer
             else f"quest-map-{geometry.map_id}-{entry_source}-{entry_destination}"
         ),
         definition_id=runtime_id,
@@ -268,6 +404,8 @@ def compile_story(
             if npc_entry
             else "native_generic_choice"
             if generic_entry
+            else desolation_factory_trial.REGISTRATION
+            if factory_offer
             else "local_legacy_map_registry"
         ),
         native_definition_id=None,
@@ -316,8 +454,24 @@ def compile_story(
     topology[
         "owned_object_trials" if object_trials else "owned_story_controller"
     ] = controller
+    if "native_entry_aliases" in manifest:
+        if optional_phase is None or noncombat:
+            raise ValueError(
+                "Native story aliases require optional combat story admission"
+            )
+        native_entry_aliases(
+            route,
+            manifest["native_entry_aliases"],
+            native_source=lambda map_id, object_id: sources.get((map_id, object_id)),
+        )
+        topology["native_story_entry_aliases"] = manifest["native_entry_aliases"]
     if trial_sidecar is not None:
-        if noncombat or manifest.get("object_trials") != trial_sidecar.get("id"):
+        if (
+            noncombat
+            or manifest.get("object_trials") != trial_sidecar.get("id")
+            or "held_entry_item" in trial_sidecar
+            or "optional_private_entry" in trial_sidecar
+        ):
             raise ValueError(
                 "Hybrid story trials require their explicit sidecar identity"
             )
@@ -381,6 +535,31 @@ def compile_story(
                 raise ValueError(
                     "World trial transfer lacks its original native destination"
                 )
+    projection = controller.get("travel_projection")
+    if projection is not None:
+        from wakfu_server import owned_story_mechanics
+
+        source = sources.get((geometry.map_id, projection["source_id"]))
+        aliases = [
+            row
+            for row in owned_story_mechanics.sources(controller)["objects"]
+            if row["id"] == projection["alias_id"]
+        ]
+        if (
+            not object_trials
+            or source is None
+            or len(aliases) != 1
+            or aliases[0]["type"] != "GenericActivableInteractiveElement"
+            or any(aliases[0][axis] != source[axis] for axis in "xyz")
+            or sum(
+                row["source_id"] == projection["source_id"]
+                for row in topology.get("owned_quest_transfers", ())
+            )
+            != 1
+        ):
+            raise ValueError(
+                "Owned trial passage must pin its coincident native controls"
+            )
     return configurations.prepare_configuration(
         plan,
         topology,
@@ -431,17 +610,32 @@ def validate_object_trial_geometry(trials, exploration):
         ):
             raise ValueError("Object trial source differs from native payload")
         program = native["programs"][str(source["id"])]
-        durations = {
-            group["cog"]
+        action_groups = [
+            group
             for group in program["groups"]
             if any(
                 action["wire_action"] == source["action"] for action in group["actions"]
             )
-        }
+        ]
+        durations = {group["cog"] for group in action_groups}
         if durations != {source["duration_ms"]}:
             raise ValueError("Object trial duration differs from native action group")
+        held_item = trials.get("held_entry_item")
+        if held_item is not None and any(
+            (group["cod"], group["coe"])
+            != (held_item["reference"], held_item["quantity"])
+            or group["cog"] != 0
+            for group in action_groups
+        ):
+            raise ValueError("Reusable trial item differs from its native source")
     for trial in trials["trials"]:
+        if (
+            trial["kind"] == "ordered_checkpoints"
+            and not set(map(tuple, trial["checkpoints"])) <= walking
+        ):
+            raise ValueError("Ordered checkpoints leave native walking geometry")
         if trial["kind"] in {
+            "barrel_push",
             "sliding_tiles",
             "resource_course",
             "light_course",

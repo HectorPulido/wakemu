@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "misty-isle-savanna-5341",
+  "evidence": [
+    "Original local station interactions reuse the Brossar journal marker, the authentic night Crypt crossing and the installed objective dependencies without constructing dialogue branches.",
+    "Brossar requires exactly one Lunafish 31811 in the installed 14522 predicate. The original 14547 fruit acknowledgment instead requires actual hidden harvest milestone 11272 plus 11268. The ordinary flora operation is the only local producer of 11272.",
+    "The authentic night source 1401/35082/4719 leads to 1437(0,0,0). The journal marker and installed Jenry cavern audience support the reviewed local 11270 association. The final 11271 still requires a separate selected-owner report after arrival."
+  ],
+  "bindings": [
+    {
+      "id": "savanna-5341-fish",
+      "quest_id": 5341,
+      "objective_id": 11268,
+      "event": {"kind": "generic_action_completed", "reference": 11268},
+      "maps": [1401],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "savanna-5341-fruit",
+      "quest_id": 5341,
+      "objective_id": 11269,
+      "event": {"kind": "generic_action_completed", "reference": 11269},
+      "maps": [1401],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "savanna-5341-crypt",
+      "quest_id": 5341,
+      "objective_id": 11270,
+      "event": {"kind": "transport_entered", "reference": 4719},
+      "maps": [1437],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "savanna-5341-report",
+      "quest_id": 5341,
+      "objective_id": 11271,
+      "event": {"kind": "generic_action_completed", "reference": 11271},
+      "maps": [1437],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "savanna-5341-start",
+      "quest_id": 5341,
+      "event": {"kind": "generic_action_completed", "reference": 5341},
+      "maps": [1401],
+      "instances": [0],
+      "requires_completed": [5332]
+    }
+  ]
+}

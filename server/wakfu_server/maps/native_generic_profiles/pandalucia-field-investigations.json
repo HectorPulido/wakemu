@@ -1,0 +1,474 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1411,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1713,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1763,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3212,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4666)\r\nand IsAchievementObjectiveComplete(9618)\r\nand not IsAchievementObjectiveComplete(9622)",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -52.0,
+        "y": -133.0,
+        "z": -61.0,
+        "id": 32105,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-3_-8",
+        "map_id": 1252,
+        "payload_hex": "02000000000b010000000d00000104e4ffffffccffffff7bffc300010101010100000000043134313100000000000000",
+        "native_parameters": "1411",
+        "descriptor_id": 1411
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "e8505f479b51a1bc3b31df39cef2ce63441bdba37ebaf4fbd12e15e658194967",
+      "approaches": [
+        [
+          -52,
+          -133,
+          -61
+        ]
+      ],
+      "state": {
+        "id": 32105,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1252,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed Pandalucia action occupies its owner for five seconds. The original quest and predecessor objective gate its installed visual script. The settled physical object maps to journal objective 9622.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3212": "ea44e0370f22bc6430954ec36d93edeb51d9a43838085185bdbcd53e69042620"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1412,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1714,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1764,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3213,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4666)\r\nand IsAchievementObjectiveComplete(9622)\r\nand not IsAchievementObjectiveComplete(9623)",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 9.0,
+        "y": -144.0,
+        "z": -61.0,
+        "id": 32106,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_-8",
+        "map_id": 1252,
+        "payload_hex": "02000000000b010000000d00000104e400000009ffffff70ffc300010101010100000000043134313200000000000000",
+        "native_parameters": "1412",
+        "descriptor_id": 1412
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "e8505f479b51a1bc3b31df39cef2ce63441bdba37ebaf4fbd12e15e658194967",
+      "approaches": [
+        [
+          9,
+          -144,
+          -61
+        ]
+      ],
+      "state": {
+        "id": 32106,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1252,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed Pandalucia action occupies its owner for five seconds. The original quest and predecessor objective gate its installed visual script. The settled physical object maps to journal objective 9623.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3213": "513ddc84d490c1357fc9588fbf55cf8048a7f21443f9f197a6c0e563cf1996c9"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1413,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1715,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1765,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3214,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4666)\r\nand IsAchievementObjectiveComplete(9623)\r\nand not IsAchievementObjectiveComplete(9624)",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -30.0,
+        "y": -174.0,
+        "z": -53.0,
+        "id": 32107,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-2_-10",
+        "map_id": 1252,
+        "payload_hex": "02000000000b010000000d00000104e4ffffffe2ffffff52ffcb00010101030100000000043134313300000000000000",
+        "native_parameters": "1413",
+        "descriptor_id": 1413
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "e8505f479b51a1bc3b31df39cef2ce63441bdba37ebaf4fbd12e15e658194967",
+      "approaches": [
+        [
+          -30,
+          -174,
+          -53
+        ]
+      ],
+      "state": {
+        "id": 32107,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1252,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed Pandalucia action occupies its owner for five seconds. The original quest and predecessor objective gate its installed visual script. The settled physical object maps to journal objective 9624.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3214": "14ab447d3844615aa1f22eb1959433db4ebaadc6868fd8bd31593d0b390272df"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1414,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1716,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1766,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3215,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4669)\r\nand IsAchievementObjectiveComplete(9643)\r\nand not IsAchievementObjectiveComplete(9644)",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -84.0,
+        "y": -132.0,
+        "z": -60.0,
+        "id": 32109,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-5_-8",
+        "map_id": 1252,
+        "payload_hex": "02000000000b010000000d00000104e4ffffffacffffff7cffc40001010101000f000000043134313400000000000000",
+        "native_parameters": "1414",
+        "descriptor_id": 1414
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "e8505f479b51a1bc3b31df39cef2ce63441bdba37ebaf4fbd12e15e658194967",
+      "approaches": [
+        [
+          -84,
+          -131,
+          -60
+        ],
+        [
+          -85,
+          -132,
+          -60
+        ]
+      ],
+      "state": {
+        "id": 32109,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1252,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed Pandalucia action occupies its owner for five seconds. The original quest and predecessor objective gate its installed visual script. The settled physical object maps to journal objective 9644.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3215": "f5b89c7f7b28949cd2a1f51e476246f0c74758dbe89d8b85b2758008ae417e6d"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1415,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1717,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1767,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3216,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4669)\r\nand IsAchievementObjectiveComplete(9644)\r\nand not IsAchievementObjectiveComplete(9645)",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -124.0,
+        "y": -184.0,
+        "z": -60.0,
+        "id": 32110,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-7_-11",
+        "map_id": 1252,
+        "payload_hex": "02000000000b010000000d00000104e4ffffff84ffffff48ffc40001010101000f000000043134313500000000000000",
+        "native_parameters": "1415",
+        "descriptor_id": 1415
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "e8505f479b51a1bc3b31df39cef2ce63441bdba37ebaf4fbd12e15e658194967",
+      "approaches": [
+        [
+          -124,
+          -183,
+          -60
+        ],
+        [
+          -124,
+          -185,
+          -60
+        ],
+        [
+          -125,
+          -184,
+          -60
+        ]
+      ],
+      "state": {
+        "id": 32110,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1252,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed Pandalucia action occupies its owner for five seconds. The original quest and predecessor objective gate its installed visual script. The settled physical object maps to journal objective 9645.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3216": "5b72383d1bf8b3b46fc0dfcabb6af0bbdea337c28f578f835740d9a2a6eacaf3"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1416,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1718,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1768,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3217,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4669)\r\nand IsAchievementObjectiveComplete(9645)\r\nand not IsAchievementObjectiveComplete(9646)",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -133.0,
+        "y": -147.0,
+        "z": -60.0,
+        "id": 32111,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-8_-9",
+        "map_id": 1252,
+        "payload_hex": "02000000000b010000000d00000104e4ffffff7bffffff6dffc40001010101000f000000043134313600000000000000",
+        "native_parameters": "1416",
+        "descriptor_id": 1416
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "e8505f479b51a1bc3b31df39cef2ce63441bdba37ebaf4fbd12e15e658194967",
+      "approaches": [
+        [
+          -133,
+          -148,
+          -60
+        ],
+        [
+          -134,
+          -147,
+          -60
+        ],
+        [
+          -132,
+          -147,
+          -60
+        ]
+      ],
+      "state": {
+        "id": 32111,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1252,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed Pandalucia action occupies its owner for five seconds. The original quest and predecessor objective gate its installed visual script. The settled physical object maps to journal objective 9646.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3217": "4d92e74524136599ed7ee73b19f8a8c33e3f75038834a52ddcf759d995ab8864"
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "moon-mercenary-ordinary-v2",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/moon-mercenary-2825-26410.v2.configuration.json",
+      "sha256": "28fb046969d12f9b3dcf7bb3dce0b1e58a39ce808fdca6dcfee3d8db4e8c4be5"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/moon-mercenary-2827-26424.v2.configuration.json",
+      "sha256": "28c5a02141e7e8de38318d1f197268d6dd6d2138bc7512d72682e21a2dc6dae2"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/moon-mercenary-2827-26425.v2.configuration.json",
+      "sha256": "f47ca2c383ffec6e97988b517f2ec026d818d358445e8ad6bbfd8d578b0f7a4c"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/moon-mercenary-2827-26426.v2.configuration.json",
+      "sha256": "4d4d27b3e62d7a0ac2da1946c3c361e9bf5ad0ff154fe02b78c96be3faa95e89"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/moon-mercenary-2832-26505.v2.configuration.json",
+      "sha256": "4ea9455685b1b09044000d2db84b65b4f5dd77b1ec4dc0c20910fcf6ea09b705"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/moon-mercenary-2833-26502.v2.configuration.json",
+      "sha256": "96d99fd3b442914261285f067fd364df5405615fed88a1a587a58df3db993072"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/moon-mercenary-2833-26503.v2.configuration.json",
+      "sha256": "f74c4e0047f743f4f6a8b30f68c8b3ab5c536b7b91af1a03dc817ea37c52d03d"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/moon-mercenary-2833-26504.v2.configuration.json",
+      "sha256": "100a7d00e9e5f370e699658cb075490e188006316f7c6ba77921b7c7b3dd1184"
+    }
+  ]
+}

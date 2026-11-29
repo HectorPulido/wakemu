@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "harebourg-wabbit-landing",
+  "evidence": [
+    "Native quest 1462 requires completed 1249 and real level 102.",
+    "The authenticated Boat producer emits endpoint 34798 only after committing the actual Wabbit Island landing at public map 1384. Map visits and other ports grant no credit."
+  ],
+  "bindings": [
+    {
+      "id": "harebourg-wabbit-boat-landing",
+      "quest_id": 1462,
+      "objective_id": 2793,
+      "event": {
+        "kind": "boat_departure",
+        "reference": 34798
+      },
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "harebourg-wabbit-landing-after-frigost",
+      "quest_id": 1462,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1249
+      },
+      "requires_completed": [1249]
+    },
+    {
+      "id": "harebourg-wabbit-landing-on-ready",
+      "quest_id": 1462,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [1249],
+      "minimum_level": 102,
+      "admission_evidence": "A character with the earned Frigost ending and the native minimum level can start the island-delivery objective on selection."
+    }
+  ]
+}

@@ -60,6 +60,8 @@ class FakeDB:
             return Result(row={"id": params[0]})
         if "character_achievement_progress" in query:
             return Result(row={"state": self.state})
+        if "native_quest_metadata_definitions" in query:
+            return Result()
         if query.startswith("INSERT INTO character_achievement_events"):
             character_id, key, signature, payload = params
             if isinstance(payload, Jsonb):
@@ -160,45 +162,86 @@ class ScopedCombatMissionTests(unittest.TestCase):
                     ),
                 )
 
-    def test_frozen_admission_requires_the_durable_defeated_group_lease(self):
-        original = [{"id": 11, "ref": 10, "x": 1, "y": 2, "z": 0}]
+    def test_pandissident_village_rejects_shared_family_actors_and_wrong_habitat(self):
+        scope = next(
+            row for row in scoped.declarations()["scopes"] if row["reference"] == 4667
+        )
+        self.assertEqual(
+            (4667, 9635, 714),
+            tuple(scope[key] for key in ("quest_id", "objective_id", "variable_id")),
+        )
+        monsters = [
+            {"id": breed, "ref": breed, "x": breed - 5040, "y": 1}
+            for breed in range(5041, 5047)
+        ]
+        monsters.append({"id": 5070, "ref": 5041, "x": 70, "y": 1})
+        defeated = [(actor["id"], actor["ref"]) for actor in monsters]
+        self.assertEqual(
+            ((5041, 5041), (5042, 5042), (5043, 5043), (5044, 5044)),
+            scoped.qualifying_kills(
+                scope,
+                monsters,
+                defeated,
+                {"map_id": 1252, "instance_id": 0},
+                region_at=lambda _map, x, _y: 88601 if x < 70 else 88602,
+                family_of=lambda _breed: 1030,
+            ),
+        )
+
+    def test_regional_authority_uses_the_exact_settled_leases_world_positions(self):
+        original = [
+            {"id": 11, "ref": 10, "x": 30, "y": 2, "z": 0},
+            {"id": 12, "ref": 10, "x": 31, "y": 2, "z": 0},
+        ]
+        durable = [dict(original[0], x=28), dict(original[1], x=29)]
         scene = {
             "map_id": 527,
             "instance_id": 0,
-            # Positive owner admission is required; it may be outside target regions.
             "admission_regions": {7: 90001},
             "group_lease": ((527, 0, 6), "generation-a", 99, 4),
         }
-        db = type(
-            "GroupDB",
-            (),
-            {
-                "execute": lambda _self, *_args: Result(
-                    row={
-                        "members": [dict(original[0])],
-                        "status": "defeated",
-                        "revision": 5,
-                    }
-                )
-            },
-        )()
+        row = {"members": durable, "status": "defeated", "revision": 5}
+
+        class GroupDB:
+            def execute(self, sql, params):
+                return Result(row=row if params == (527, 0, 6) else None)
+
+        db = GroupDB()
         character = {"account_id": 7}
 
-        self.assertTrue(scoped._admission(db, character, 99, original, scene))
-        wrong_map_lease = dict(scene, group_lease=((528, 0, 6), "generation-a", 99, 4))
-        self.assertFalse(
-            scoped._admission(db, character, 99, original, wrong_map_lease)
-        )
+        def resolve(roster=original, *, lease=scene["group_lease"]):
+            return scoped._admitted_world_roster(
+                db, character, 99, roster, dict(scene, group_lease=lease)
+            )
 
-        changed_origin = [dict(original[0], x=8)]
-        with self.assertRaisesRegex(
-            ValueError, "differs from its durable defeated world group"
+        self.assertEqual(tuple(durable), resolve())
+        for key, fight_id, revision in (
+            ((528, 0, 6), 99, 4),
+            ((527, 0, 7), 99, 4),
+            ((527, 0, 6), 100, 4),
+            ((527, 0, 6), 99, 3),
         ):
-            scoped._admission(db, character, 99, changed_origin, scene)
+            with self.subTest(key=key, fight=fight_id, revision=revision):
+                self.assertEqual(
+                    (), resolve(lease=(key, "generation-a", fight_id, revision))
+                )
+        for roster in (
+            original[:1],
+            [dict(original[0], id=13), original[1]],
+            [dict(original[0], ref=15), original[1]],
+            [original[0], original[0]],
+        ):
+            with self.assertRaisesRegex(
+                ValueError, "differs from its durable defeated world group"
+            ):
+                resolve(roster)
+        row["status"] = "fighting"
+        self.assertEqual((), resolve())
 
     def test_staged_job_survives_processor_rollback_and_replays_once(self):
         character = {"id": 3, "account_id": 7, "map_id": 527, "instance_id": 0}
-        monster = {"id": 11, "ref": 10, "x": 1, "y": 1}
+        monster = {"id": 11, "ref": 10, "x": 20, "y": 1, "z": 0}
+        world_monster = dict(monster, x=1)
         event = {
             "fight_id": 99,
             "original_breeds": [10],
@@ -236,14 +279,16 @@ class ScopedCombatMissionTests(unittest.TestCase):
             "native_catalog_revision"
         ]
         fake_territory_cells = ModuleType("wakfu_server.territory_cells")
-        fake_territory_cells.region_at = lambda *_: 66701
+        fake_territory_cells.region_at = lambda _map, x, _y: 66701 if x < 10 else 66702
 
         with (
             patch("wakfu_server.achievements.service._owner"),
             patch(
                 "wakfu_server.achievements.service._event", return_value=event
             ) as event_mock,
-            patch.object(scoped, "_admission", return_value=True),
+            patch.object(
+                scoped, "_admitted_world_roster", return_value=(world_monster,)
+            ),
             patch.object(scoped, "_drop_source", return_value=True),
             patch.object(scoped, "_eligible", return_value=True) as eligible_mock,
             patch.object(scoped, "_profile", return_value=True),

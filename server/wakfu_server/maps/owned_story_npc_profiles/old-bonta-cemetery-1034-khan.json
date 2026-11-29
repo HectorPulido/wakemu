@@ -1,0 +1,54 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "old-bonta-cemetery-1034-khan",
+  "controller_id": "old-bonta-cemetery-1034",
+  "map_id": 1034,
+  "policy_version": 1,
+  "quest_id": 2765,
+  "physical_visit": false,
+  "requires": [
+    "team-defeated"
+  ],
+  "until": [
+    "khan-answered"
+  ],
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 3915,
+      "action_ids": [
+        723
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3421,
+      "choice_id": 8531,
+      "choice_type": 7,
+      "objective_id": 5572,
+      "controller_choice_reference": 8531,
+      "graph": [
+        [
+          3421,
+          8531,
+          0
+        ],
+        [
+          3421,
+          8532,
+          0
+        ]
+      ],
+      "native_map_guard": true,
+      "x": 27,
+      "y": -21,
+      "z": -20,
+      "direction": 1,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": 27,
+        "y": -22,
+        "z": -20
+      },
+      "provenance": "Private original placement at the existing ghost appearance position. The exact native map and running quest guard authorizes the accepted conversation choice."
+    }
+  ]
+}

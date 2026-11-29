@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pandalucia-party-courtyard",
+  "evidence": [
+    "The local belongings stage advances only on the authenticated owner opening the exact reviewed native courtyard speaker after the accepted party farewell."
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-4660-belongings",
+      "quest_id": 4660,
+      "objective_id": 9681,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 9681
+      },
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

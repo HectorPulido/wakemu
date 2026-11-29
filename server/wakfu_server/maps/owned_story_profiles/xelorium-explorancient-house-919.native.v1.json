@@ -1,0 +1,86 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 919,
+  "objects": [
+    {
+      "x": 19.0,
+      "y": -10.0,
+      "z": -8.0,
+      "id": 24905,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "1_-1",
+      "map_id": 919,
+      "payload_hex": "02000000000b010000000d000001039700000013fffffff6fff8000101010100020000000338303800000000000101",
+      "native_parameters": "808",
+      "descriptor_id": 808
+    }
+  ],
+  "interaction_approaches": {
+    "24905": [
+      [
+        18,
+        -10,
+        -8
+      ]
+    ]
+  },
+  "programs": {
+    "24905": {
+      "native_class": "aLl",
+      "descriptor_id": 808,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 976,
+          "clx": 66,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 996,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2132,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementObjectiveComplete(4850)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenario_events": [
+    15441,
+    15442,
+    15443
+  ],
+  "scenario_id": 1846,
+  "native_source_sha256": {
+    "scenario/1846.lua": "ef35cde1afe5a87bc10f3050825c46ca1e48707c595f6e93a1c917ee75b4721e"
+  },
+  "native_scripts": {},
+  "loot_tables": {},
+  "teleporters": {},
+  "reviewed_stage_positions": {
+    "15441": {
+      "position": [
+        163,
+        -5,
+        4
+      ],
+      "authority": "Original scenario1846 night transition; chosen installed floor at later night camera cue."
+    }
+  }
+}

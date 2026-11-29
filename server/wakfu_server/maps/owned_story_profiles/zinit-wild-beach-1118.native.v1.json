@@ -1,0 +1,32 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1118,
+  "objects": [
+    {
+      "chunk": "-1_0",
+      "id": 27534,
+      "payload_hex": "02000000000b010000000d000001045efffffff70000000200000002010103000f000000046e756c6c00000000000101",
+      "x": -9.0,
+      "y": 2.0,
+      "map_id": 1118,
+      "z": 0.0,
+      "auto": false,
+      "type": "Zaap"
+    }
+  ],
+  "programs": {},
+  "scenes": {
+    "18319": {
+      "argument_count": 0,
+      "duration_ms": 88500,
+      "callback": 18331
+    }
+  },
+  "scenario_events": [
+    18319
+  ],
+  "native_source_sha256": {
+    "scenario/2235.lua": "1354cc9df79d2ea71962dd9d8a91a88a41754f5ccd01465ca22e24f604e97ff3"
+  },
+  "evidence": "Installed 2235/18319 renders the encounter with Otomai using native appearance 181404009 and ends presentation at 88.5 seconds. Native 18331 is the authored completion lane; the local deadline uses the trusted offered-scene recovery."
+}

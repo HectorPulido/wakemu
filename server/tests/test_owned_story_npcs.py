@@ -179,6 +179,20 @@ class OwnedStoryNpcTests(unittest.TestCase):
         self.assertEqual(body[:3], b"\x00\x01\x01")
         self.assertEqual(struct.unpack_from(">q", body, 3)[0], first)
 
+    def test_owned_npc_uses_the_checked_idle_state_for_native_dialogue(self):
+        from wakfu_server import dungeon_criteria
+
+        criterion = "!IsInFight()"
+        progress = dict(running=[3013], active=[3013], completed=[], objectives=[6346])
+        self.assertTrue(owned_story_npcs._criterion(None, {}, progress, criterion))
+        with self.assertRaisesRegex(ValueError, "Missing dungeon predicate authority"):
+            dungeon_criteria.evaluate(None, criterion)
+        self.assertFalse(
+            dungeon_criteria.evaluate(
+                None, criterion, queries={"IsInFight": lambda: True}
+            )
+        )
+
     def test_native_actor_begin_and_accepted_choice_settle_one_spoken_objective(self):
         native = native_dialogue()
         store = _Store()
@@ -202,7 +216,7 @@ class OwnedStoryNpcTests(unittest.TestCase):
             patch.object(
                 owned_story_npcs,
                 "_criterion",
-                side_effect=lambda _s, _c, _state, text: text
+                side_effect=lambda _s, _c, _state, text, **_kwargs: text
                 == "GetInstanceId() == 980"
                 or not text,
             ),
@@ -229,6 +243,117 @@ class OwnedStoryNpcTests(unittest.TestCase):
                     store, 7, "generation", store.current, session, choice_body
                 )
             self.assertEqual(settle.call_count, 1)
+
+    def test_3010_fares_recheck_wallet_and_only_debit_accepted_objectives(self):
+        for name, amount in (("fleebagh-fare", 500), ("bwork-fare", 700)):
+            with self.subTest(name=name):
+                offer = self._hangar_offer(name)
+                self._check_hangar_payment(offer, wallet_amount=amount)
+
+    def test_3010_nautilor_takes_only_milk_after_required_items_are_held(self):
+        self._check_hangar_payment(self._hangar_offer("nautilor-fare"))
+
+    def _hangar_offer(self, name):
+        return next(
+            row
+            for row in owned_story_npcs.profiles()
+            if row["id"] == f"nations-sufokia-hangar-1096-{name}"
+        )
+
+    def _check_hangar_payment(self, offer, *, wallet_amount=None):
+        from wakfu_server import native_generic_rewards
+
+        store = _Store()
+        store.current.update(map_id=1096, inventory_items=[])
+        current_state = state(running=(3010,), objectives=offer["requires_objectives"])
+        row = dict(offer["npcs"][0], actor_id=47)
+        action = row["action_ids"][0]
+
+        def advance(*_args, **_kwargs):
+            current_state["objectives"].append(row["objective_id"])
+            return {"applied": True, "packets": []}
+
+        def choose(session, node, choice):
+            return owned_story_npcs.choose(
+                store,
+                7,
+                "generation",
+                store.current,
+                session,
+                struct.pack(">ii", node, choice),
+            )
+
+        with (
+            patch.object(
+                owned_story_npcs,
+                "_locked",
+                return_value=(store.current, offer, row, current_state),
+            ),
+            patch.object(owned_story_npcs, "_nearby", return_value=True),
+            patch.object(
+                owned_story_npcs, "_wallet_balance", return_value=wallet_amount
+            ) as balance,
+            patch.object(
+                owned_story_npcs, "_consume_wallet", return_value=(12753, b"wallet")
+            ) as debit,
+            patch.object(
+                native_generic_rewards,
+                "_payment",
+                return_value=(store.current, [(12470, b"milk")], []),
+            ) as payment,
+            patch.object(
+                owned_story_npcs.owned_story_controller,
+                "_scope",
+                return_value=({}, set()),
+            ),
+            patch.object(
+                owned_story_npcs.owned_story_controller, "_settle", side_effect=advance
+            ) as settle,
+            patch.object(
+                owned_story_npcs.storage, "load_locked", return_value=current_state
+            ),
+        ):
+            session, _ = owned_story_npcs.begin(
+                store, 7, "generation", store.current, row["actor_id"], action
+            )
+            for node, choice, _ in row["native_guard_path"][:-1]:
+                choose(session, node, choice)
+            terminal = row["binding_node_id"], row["choice_id"]
+            if wallet_amount is None:
+                store.current["inventory_items"] = [
+                    {"uid": ref, "reference": ref, "quantity": 1}
+                    for ref in (19661, 19662, 19663)
+                ]
+                rejection = "need the requested quest items"
+            else:
+                balance.return_value = wallet_amount - 1
+                rejection = "Dialogue choice was not offered"
+            with self.assertRaisesRegex(ValueError, rejection):
+                choose(session, *terminal)
+            settle.assert_not_called()
+            debit.assert_not_called()
+            payment.assert_not_called()
+
+            if wallet_amount is None:
+                store.current["inventory_items"].append(
+                    {"uid": 20802, "reference": 20802, "quantity": 1}
+                )
+            else:
+                balance.return_value = wallet_amount
+            choose(session, *terminal)
+            with self.assertRaisesRegex(
+                ValueError, "Stale or unsolicited dialogue choice"
+            ):
+                choose(session, *terminal)
+            settle.assert_called_once()
+            if wallet_amount is None:
+                payment.assert_called_once_with(
+                    store.db, store, store.current, {"group_cod": 20802, "group_coe": 1}
+                )
+                debit.assert_not_called()
+            else:
+                debit.assert_called_once_with(store.db, 7, wallet_amount)
+                payment.assert_not_called()
 
     def test_locked_gate_checks_selected_owner_and_live_range(self):
         store = _Store()
@@ -359,6 +484,61 @@ class OwnedStoryNpcTests(unittest.TestCase):
         self.assertEqual(len(selected), 1)
         self.assertEqual(selected[0]["npcs"][0]["objective_id"], 5305)
         owned_story_npcs.profiles.cache_clear()
+
+    def test_frigost_priest_renders_before_cures_but_requires_all_ten_to_interact(self):
+        priest = next(
+            row
+            for row in owned_story_npcs.profiles()
+            if row["id"] == "frigost-past-priest-534"
+        )
+        actor = priest["npcs"][0]
+        store = _Store(dict(_Store().current, map_id=534))
+        completed = {"past-clinic-entered"}
+        with (
+            patch.object(
+                owned_story_npcs.owned_story_controller,
+                "recognizes_instance",
+                return_value=True,
+            ),
+            patch.object(
+                owned_story_npcs.owned_story_controller,
+                "_scope",
+                return_value=({"id": "frigost-past-534"}, completed),
+            ),
+            patch.object(
+                owned_story_npcs.owned_story_refresh, "pending", return_value=None
+            ),
+            patch.object(
+                owned_story_npcs.storage,
+                "load_locked",
+                return_value=state(running=(1124,)),
+            ),
+        ):
+            rows = owned_story_npcs.rows(store.db, store, store.current, rendering=True)
+            self.assertEqual(
+                [(row["reference_id"], row["action_ids"]) for row in rows],
+                [(2421, [304])],
+            )
+            self.assertEqual(owned_story_npcs.rows(store.db, store, store.current), [])
+            self.assertEqual(len(priest["requires"]), 10)
+            completed.update(priest["requires"][:-1])
+            self.assertEqual(owned_story_npcs.rows(store.db, store, store.current), [])
+            completed.add(priest["requires"][-1])
+            self.assertEqual(
+                owned_story_npcs.rows(store.db, store, store.current)[0][
+                    "controller_reference"
+                ],
+                2421,
+            )
+
+        speaker = next(
+            row for row in native_dialogue()["speakers"] if row["ref"] == 2421
+        )
+        action = next(row for row in speaker["actions"] if row["id"] == 304)
+        self.assertEqual(
+            (action["type"], action["criteria"]),
+            (actor["action_type"], actor["action_criterion"]),
+        )
 
     def test_temple_native_gem_profiles_preserve_both_pinned_versions(self):
         directory = ROOT / "server/wakfu_server/maps/owned_story_npc_profiles"

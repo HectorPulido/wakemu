@@ -138,8 +138,8 @@ class RegionalProbe(Probe):
         target = self.approach(group)
         with self.store.connection() as db:
             current = db.execute(
-                "SELECT members,status FROM combat_groups WHERE map_id=%s AND instance_id=0 AND group_id=%s",
-                (group["map_id"], group["group_id"]),
+                "SELECT members,status FROM combat_groups WHERE map_id=%s AND instance_id=%s AND group_id=%s",
+                (group["map_id"], group.get("instance_id", 0), group["group_id"]),
             ).fetchone()
         if current is None or current["status"] != "available":
             raise ValueError("The ordinary world group is no longer available")

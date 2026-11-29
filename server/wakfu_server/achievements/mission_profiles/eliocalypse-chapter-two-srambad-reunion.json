@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "eliocalypse-chapter-two-srambad-reunion",
+  "bindings": [
+    {
+      "id": "chapter-two-4706-9823",
+      "quest_id": 4706,
+      "objective_id": 9823,
+      "event": {
+        "kind": "scenario_completed",
+        "reference": 20761
+      },
+      "count": "operation",
+      "maps": [
+        843
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [],
+  "evidence": [
+    "Installed scenario 2408 SHA-256 961229d905f5682a6e7622c82de90518d278063c7204d994e3bc840571d7dd39 starts its existing reunion at 20760 and assigns 4706/9823 to terminal 20761.",
+    "The authenticated Srambad headquarters exit 848/22403/1710 leads the genuinely victorious branch owner to the real reunion floor in Srambad 843. The server checks the exact scene reply before settling the objective."
+  ]
+}

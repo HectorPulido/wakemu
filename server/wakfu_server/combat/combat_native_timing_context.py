@@ -87,7 +87,7 @@ def native_definition_timing(effect, level):
     raise ValueError("Unknown native execution mode or definition class")
 
 
-def native_state_timeline(fight, clock_actor_id):
+def native_state_timeline(fight, clock_actor_id, *, current_phase="active"):
     if fight.phase != "active" or fight.current is None:
         raise ValueError("Native timing requires an active actor turn")
     order = tuple(fight.order)
@@ -174,7 +174,7 @@ def native_state_timeline(fight, clock_actor_id):
         actor.id,
         fight.turn_index,
         order.index(clock_actor_id) if clock_actor_id in order else -1,
-        "active",
+        current_phase,
     )
 
 
@@ -356,7 +356,12 @@ class NativeEffectTimingProvider:
             )
             if clock not in preview.actors:
                 clock = invocation.caster_id
-            timeline = native_state_timeline(preview, clock)
+            from .combat_external_turn_recipient import owned_turn_end_in_progress
+
+            # Effects born during 1002 have already reached this clock's end.
+            # An end-timed effect must survive the expiration pass that follows.
+            phase = "end" if owned_turn_end_in_progress(preview) else "active"
+            timeline = native_state_timeline(preview, clock, current_phase=phase)
             timer = schedule_effect_timer(
                 duration=native["duration"],
                 expire_at_end=fields["esr"],

@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "id": "misty-isle-ebony",
+  "evidence": [
+    "Native progression is 5337 to 5553 to 5554 to 5555. The five ordered inspection visits use exact native journal positions. A small original survey acknowledgement covers the unrecovered server dialogue transitions. Clock 11475 uses original phase-gated public destination 4738.",
+    "Each 5554 win uses the official frozen Stasis selection and winning effective level at the original final. The Nox objective requires the genuine original D203 boss outcome and at least five million authenticated team score."
+  ],
+  "bindings": [
+    {
+      "id": "ebb-5553-11470",
+      "quest_id": 5553,
+      "objective_id": 11470,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11470
+      },
+      "count": "operation",
+      "maps": [
+        1423
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "ebb-5553-11471",
+      "quest_id": 5553,
+      "objective_id": 11471,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11471
+      },
+      "count": "operation",
+      "maps": [
+        1416
+      ]
+    },
+    {
+      "id": "ebb-5553-11472",
+      "quest_id": 5553,
+      "objective_id": 11472,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11472
+      },
+      "count": "operation",
+      "maps": [
+        1422
+      ]
+    },
+    {
+      "id": "ebb-5553-11473",
+      "quest_id": 5553,
+      "objective_id": 11473,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11473
+      },
+      "count": "operation",
+      "maps": [
+        1431
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "ebb-5553-11474",
+      "quest_id": 5553,
+      "objective_id": 11474,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11474
+      },
+      "count": "operation",
+      "maps": [
+        1407
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "ebb-5554-11476",
+      "quest_id": 5554,
+      "objective_id": 11476,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11476
+      },
+      "count": "operation",
+      "maps": [
+        1416
+      ]
+    },
+    {
+      "id": "ebb-5554-11477",
+      "quest_id": 5554,
+      "objective_id": 11477,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11477
+      },
+      "count": "operation",
+      "maps": [
+        1415
+      ]
+    },
+    {
+      "id": "ebb-5554-11478",
+      "quest_id": 5554,
+      "objective_id": 11478,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11478
+      },
+      "count": "operation",
+      "maps": [
+        1422
+      ]
+    },
+    {
+      "id": "ebb-5554-11479",
+      "quest_id": 5554,
+      "objective_id": 11479,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11479
+      },
+      "count": "operation",
+      "maps": [
+        1419
+      ]
+    },
+    {
+      "id": "ebb-5554-11480",
+      "quest_id": 5554,
+      "objective_id": 11480,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11480
+      },
+      "count": "operation",
+      "maps": [
+        1418
+      ]
+    },
+    {
+      "id": "ebb-5555-11481",
+      "quest_id": 5555,
+      "objective_id": 11481,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11481
+      },
+      "count": "operation",
+      "maps": [
+        1423
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "ebb-5555-11482",
+      "quest_id": 5555,
+      "objective_id": 11482,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11482
+      },
+      "count": "operation",
+      "maps": [
+        1435
+      ]
+    },
+    {
+      "id": "ebb-5553-clock-native-crossing",
+      "quest_id": 5553,
+      "objective_id": 11475,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 4738
+      },
+      "count": "operation",
+      "maps": [
+        1430
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "ebb-5553-quest_completed",
+      "quest_id": 5553,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5337
+      },
+      "requires_completed": [
+        5337
+      ]
+    },
+    {
+      "id": "ebb-5553-character_ready",
+      "quest_id": 5553,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        5337
+      ],
+      "minimum_level": 230,
+      "admission_evidence": "Misty Isle admission starts at real level 230. This same-owner recovery also requires the literal native predecessor."
+    },
+    {
+      "id": "ebb-5554-quest_completed",
+      "quest_id": 5554,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5553
+      },
+      "requires_completed": [
+        5553
+      ]
+    },
+    {
+      "id": "ebb-5554-character_ready",
+      "quest_id": 5554,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        5553
+      ],
+      "minimum_level": 230,
+      "admission_evidence": "Misty Isle admission starts at real level 230. This same-owner recovery also requires the literal native predecessor."
+    },
+    {
+      "id": "ebb-5555-quest_completed",
+      "quest_id": 5555,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5554
+      },
+      "requires_completed": [
+        5554
+      ]
+    },
+    {
+      "id": "ebb-5555-character_ready",
+      "quest_id": 5555,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        5554
+      ],
+      "minimum_level": 230,
+      "admission_evidence": "Misty Isle admission starts at real level 230. This same-owner recovery also requires the literal native predecessor."
+    }
+  ]
+}

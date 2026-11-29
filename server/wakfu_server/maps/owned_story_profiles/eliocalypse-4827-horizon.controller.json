@@ -1,0 +1,125 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "eliocalypse-4827-horizon",
+  "map_id": 1295,
+  "maximum_members": 1,
+  "provenance": "Owner-only association on original map 1295 and native Sm6 floor. The installed Pandora choice admits the actual Last Voyager 5252 and its unchanged native combat catalog. The original 2454 prelude and loss callbacks gate the story.",
+  "admission": {
+    "quest_id": 4827,
+    "objective_id": null,
+    "continuation_quest_id": 4827
+  },
+  "enforce_native_entry_criterion": true,
+  "native_sources": {
+    "path": "eliocalypse-4827-horizon.native.json",
+    "sha256": "690e2fe5fc2c571dc11f675788963974c129e5cb3fdc6451af382143898a77a8"
+  },
+  "initial_elements": [],
+  "automatic_room_start": {
+    "schema": "owned-room-auto-start-v2",
+    "rooms": [
+      {
+        "room_order": 1,
+        "requires": [
+          "horizon-admitted"
+        ],
+        "evidence": "Start the genuine original roster only after the native prelude and its exact floor relocation."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "horizon-prelude",
+      "requires": [],
+      "effects": [
+        {
+          "kind": "scenario_event",
+          "scenario": 2454,
+          "event": 21275,
+          "arguments": [
+            "scene_actor:pandora"
+          ]
+        }
+      ],
+      "evidence": "Real native owned admission offers 2454/21275.",
+      "kind": "world_ready",
+      "reference": 1295
+    },
+    {
+      "id": "horizon-admitted",
+      "requires": [
+        "horizon-prelude"
+      ],
+      "effects": [
+        {
+          "kind": "scene_position",
+          "scenario": 2454,
+          "event": 21275,
+          "position": [
+            -223,
+            -43,
+            -80
+          ]
+        }
+      ],
+      "evidence": "The native opening's exact callback moves the owner to the original position and admits the genuine fight.",
+      "kind": "scenario_complete",
+      "reference": 21275
+    },
+    {
+      "id": "horizon-defeat",
+      "requires": [
+        "horizon-admitted"
+      ],
+      "effects": [
+        {
+          "kind": "scenario_event",
+          "scenario": 2454,
+          "event": 21277,
+          "arguments": [
+            "scene_actor:pandora"
+          ]
+        }
+      ],
+      "evidence": "Original owner death in the original roster starts the native aftermath.",
+      "kind": "room_defeat",
+      "reference": 1
+    },
+    {
+      "id": "horizon-return",
+      "requires": [
+        "horizon-defeat"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 4827,
+          "objective_id": 9978
+        }
+      ],
+      "evidence": "Actual acknowledgement of the offered aftermath settles native event 21278.",
+      "kind": "scenario_complete",
+      "reference": 21277
+    },
+    {
+      "id": "horizon-won-no-credit",
+      "requires": [
+        "horizon-admitted"
+      ],
+      "effects": [],
+      "evidence": "An unexpected win never qualifies as the native story result.",
+      "kind": "room_victory",
+      "reference": 1
+    }
+  ],
+  "terminal_returns": {
+    "schema": "owned-story-step-return-v1",
+    "after_steps": [
+      "horizon-return"
+    ],
+    "destination": {
+      "kind": "recorded_entry"
+    },
+    "evidence": "Return to the exact live public Pandora approach after the native aftermath."
+  }
+}

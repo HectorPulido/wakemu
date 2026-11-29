@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "route-of-dead-4991-opening",
+  "evidence": [
+    "Native counter741 requires ten original defeated ordinary Destroyers.",
+    "Actual Part I completion admits Part II without crediting the Kar’Drak boarding or battle."
+  ],
+  "bindings": [
+    {
+      "id": "route-of-dead-10277",
+      "quest_id": 4991,
+      "objective_id": 10277,
+      "event": {
+        "kind": "scoped_monster_defeat",
+        "reference": 4991
+      },
+      "count": "quantity",
+      "maps": [
+        1338
+      ],
+      "instances": [
+        0
+      ],
+      "variable_id": 741
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "route-of-dead-after-4991",
+      "quest_id": 4992,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4991
+      },
+      "requires_completed": [
+        4991
+      ]
+    },
+    {
+      "id": "route-of-dead-reselect-4992",
+      "quest_id": 4992,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 216,
+      "requires_completed": [
+        4991
+      ],
+      "admission_evidence": "Restore Part II only after the committed native Part I settlement."
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "zinit-vessel-1121-ullu-present-chamber",
+  "controller_id": "zinit-vessel-1121",
+  "map_id": 1121,
+  "policy_version": 2,
+  "quest_id": 3609,
+  "requires": [
+    "present-cryo-crossed"
+  ],
+  "running_only": true,
+  "physical_visit": false,
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 4274,
+      "action_ids": [
+        864
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3892,
+      "native_opening_roots": [
+        3892
+      ],
+      "choice_id": 9864,
+      "choice_type": 8,
+      "objective_id": 7403,
+      "controller_choice_reference": 9864,
+      "binding_node_id": 3902,
+      "graph": [
+        [
+          3892,
+          9863,
+          3904
+        ],
+        [
+          3904,
+          9866,
+          3905
+        ],
+        [
+          3905,
+          9867,
+          3903
+        ],
+        [
+          3903,
+          9865,
+          3902
+        ],
+        [
+          3902,
+          9864,
+          0
+        ],
+        [
+          3892,
+          9851,
+          0
+        ]
+      ],
+      "native_guard_path": [
+        [
+          3892,
+          9863,
+          3904
+        ],
+        [
+          3904,
+          9866,
+          3905
+        ],
+        [
+          3905,
+          9867,
+          3903
+        ],
+        [
+          3903,
+          9865,
+          3902
+        ],
+        [
+          3902,
+          9864,
+          0
+        ]
+      ],
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -10,
+        "y": -234,
+        "z": 0
+      },
+      "provenance": "Reviewed local joins of installed dialogue choices on existing vessel terrain.",
+      "x": -11,
+      "y": -234,
+      "z": 0
+    }
+  ]
+}

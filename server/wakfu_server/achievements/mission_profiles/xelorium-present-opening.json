@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "id": "xelorium-present-sage-beacons-and-temple",
+  "evidence": [
+    "The three native actions grant only their own prepared beacon results. The actual Temple arrival precedes the original artifact acquisition."
+  ],
+  "bindings": [
+    {
+      "id": "present-2427-4817-24996",
+      "quest_id": 2427,
+      "objective_id": 4817,
+      "maps": [
+        924
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 24996
+      },
+      "count": "operation"
+    },
+    {
+      "id": "present-2427-4818-24997",
+      "quest_id": 2427,
+      "objective_id": 4818,
+      "maps": [
+        924
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 24997
+      },
+      "count": "operation"
+    },
+    {
+      "id": "present-2427-4819-24998",
+      "quest_id": 2427,
+      "objective_id": 4819,
+      "maps": [
+        924
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 24998
+      },
+      "count": "operation"
+    },
+    {
+      "id": "present-2431-4825-2167",
+      "quest_id": 2431,
+      "objective_id": 4825,
+      "maps": [
+        926
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "transport_entered",
+        "reference": 2167
+      },
+      "count": "operation"
+    },
+    {
+      "id": "present-2431-4825-2185",
+      "quest_id": 2431,
+      "objective_id": 4825,
+      "maps": [
+        926
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "transport_entered",
+        "reference": 2185
+      },
+      "count": "operation"
+    },
+    {
+      "id": "present-2433-4826-25007",
+      "quest_id": 2433,
+      "objective_id": 4826,
+      "maps": [
+        926
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 25007
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "quest_id": 2526,
+      "requires_completed": [
+        2452
+      ],
+      "id": "present-2526-after-2452",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2452
+      }
+    },
+    {
+      "quest_id": 2526,
+      "requires_completed": [
+        2452
+      ],
+      "id": "present-2526-ready-2452",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "admission_evidence": "Installed level160 content after the exact earned journal predecessor."
+    },
+    {
+      "quest_id": 2427,
+      "requires_completed": [
+        2526
+      ],
+      "id": "present-2427-after-2526",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2526
+      }
+    },
+    {
+      "quest_id": 2427,
+      "requires_completed": [
+        2526
+      ],
+      "id": "present-2427-ready-2526",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "admission_evidence": "Installed level160 content after the exact earned journal predecessor."
+    },
+    {
+      "quest_id": 2427,
+      "requires_completed": [
+        2425
+      ],
+      "id": "present-2427-after-2425",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2425
+      }
+    },
+    {
+      "quest_id": 2427,
+      "requires_completed": [
+        2425
+      ],
+      "id": "present-2427-ready-2425",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "admission_evidence": "Installed level160 content after the exact earned journal predecessor."
+    },
+    {
+      "quest_id": 2428,
+      "requires_completed": [
+        2427
+      ],
+      "id": "present-2428-after-2427",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2427
+      }
+    },
+    {
+      "quest_id": 2428,
+      "requires_completed": [
+        2427
+      ],
+      "id": "present-2428-ready-2427",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "admission_evidence": "Installed level160 content after the exact earned journal predecessor."
+    },
+    {
+      "quest_id": 2429,
+      "requires_completed": [
+        2428
+      ],
+      "id": "present-2429-after-2428",
+      "maps": [
+        935
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2428
+      }
+    },
+    {
+      "quest_id": 2431,
+      "requires_completed": [
+        2429
+      ],
+      "id": "present-2431-after-2429",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2429
+      }
+    },
+    {
+      "quest_id": 2431,
+      "requires_completed": [
+        2429
+      ],
+      "id": "present-2431-ready-2429",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "admission_evidence": "Installed level160 content after the exact earned journal predecessor."
+    },
+    {
+      "quest_id": 2431,
+      "requires_completed": [
+        2430
+      ],
+      "id": "present-2431-after-2430",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2430
+      }
+    },
+    {
+      "quest_id": 2431,
+      "requires_completed": [
+        2430
+      ],
+      "id": "present-2431-ready-2430",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "admission_evidence": "Installed level160 content after the exact earned journal predecessor."
+    },
+    {
+      "quest_id": 2433,
+      "requires_completed": [
+        2431
+      ],
+      "id": "present-2433-after-2431",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2431
+      }
+    },
+    {
+      "quest_id": 2433,
+      "requires_completed": [
+        2431
+      ],
+      "id": "present-2433-ready-2431",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "admission_evidence": "Installed level160 content after the exact earned journal predecessor."
+    }
+  ]
+}

@@ -136,6 +136,42 @@ class StoryConfigurationTests(unittest.TestCase):
             controller["defeat_qualification"][0]["native_effect_references"],
         )
 
+    def test_observatory_with_no_native_exit_requires_both_recorded_returns(self):
+        root = Path(__file__).parents[1] / "wakfu_server/maps/owned_story_profiles"
+        manifest = json.loads(
+            (root / "eliocalypse-two-harebourg-1274.instance.json").read_text()
+        )
+        controller = json.loads((root / manifest["controller_file"]).read_text())
+        encounters = json.loads((root / manifest["encounters_file"]).read_text())
+        exploration = json.loads((root / manifest["exploration_file"]).read_text())
+        geometry = published_geometry(1274)
+        config = compile_story(
+            manifest,
+            controller=controller,
+            encounters=encounters,
+            geometry=geometry,
+            exploration=exploration,
+            sources=self.sources,
+            monster=reference,
+        )
+        self.assertEqual(config["topology"]["native_story_exits"], [])
+        self.assertEqual(
+            config["topology"]["owned_story_controller"]["terminal_returns"],
+            controller["terminal_returns"],
+        )
+        incomplete = {**controller}
+        del incomplete["terminal_returns"]
+        with self.assertRaisesRegex(ValueError, "Story exits must be explicit"):
+            compile_story(
+                manifest,
+                controller=incomplete,
+                encounters=encounters,
+                geometry=geometry,
+                exploration=exploration,
+                sources=self.sources,
+                monster=reference,
+            )
+
     def test_native_payment_mismatch_missing_victory_unknown_gate_and_paid_exit_reject(
         self,
     ):

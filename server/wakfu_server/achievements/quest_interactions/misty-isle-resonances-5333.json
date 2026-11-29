@@ -1,0 +1,130 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1427,
+      "object_id": 35068,
+      "action_id": 4,
+      "parameter": 0,
+      "x": 104,
+      "y": -97,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        104,
+        -96,
+        0
+      ],
+      "required_item": 32420,
+      "required_quantity": 1,
+      "script_id": 0,
+      "quest_id": 5333,
+      "objective_id": 11203,
+      "native_criterion": "IsAchievementComplete(5340)\r\nand not IsAchievementObjectiveComplete(11203)",
+      "native_effect_reference": 3468,
+      "evidence": "Installed Forest generator descriptor 1545, native pull action 4 and effect 3468; scenario 2592 event 23139 identifies objective 11203. Retain the completed regional quest 5340 and the journal prerequisite 11267. The signed adjacent floor is the native approach. Native action 1978 selects group 1925, which consumes resonance orb 32420 once per successful pull."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 1427,
+      "object_id": 35069,
+      "action_id": 4,
+      "parameter": 0,
+      "x": -8,
+      "y": 0,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -7,
+        0,
+        0
+      ],
+      "required_item": 32421,
+      "required_quantity": 1,
+      "script_id": 0,
+      "quest_id": 5333,
+      "objective_id": 11204,
+      "native_criterion": "IsAchievementComplete(5344)\r\nand not IsAchievementObjectiveComplete(11204)",
+      "native_effect_reference": 3484,
+      "evidence": "Installed Canyon generator descriptor 1546, native pull action 4 and effect 3484; scenario 2592 event 23141 identifies objective 11204. Retain the completed regional quest 5344 and the journal prerequisite 11267. The signed adjacent floor is the native approach. Native action 1994 selects group 1941, which consumes resonance orb 32421 once per successful pull."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 1427,
+      "object_id": 35070,
+      "action_id": 4,
+      "parameter": 0,
+      "x": 228,
+      "y": -8,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        228,
+        -7,
+        0
+      ],
+      "required_item": 32422,
+      "required_quantity": 1,
+      "script_id": 0,
+      "quest_id": 5333,
+      "objective_id": 11205,
+      "native_criterion": "IsAchievementComplete(5342)\r\nand not IsAchievementObjectiveComplete(11205)",
+      "native_effect_reference": 3489,
+      "evidence": "Installed Savanna generator descriptor 1547, native pull action 4 and effect 3489; scenario 2592 event 23142 identifies objective 11205. Retain the completed regional quest 5342 and the journal prerequisite 11267. The signed adjacent floor is the native approach. Native action 1999 selects group 1946, which consumes resonance orb 32422 once per successful pull."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 1427,
+      "object_id": 35071,
+      "action_id": 4,
+      "parameter": 0,
+      "x": 100,
+      "y": 90,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        100,
+        91,
+        0
+      ],
+      "required_item": 32423,
+      "required_quantity": 1,
+      "script_id": 0,
+      "quest_id": 5333,
+      "objective_id": 11206,
+      "native_criterion": "IsAchievementComplete(5346)\r\nand not IsAchievementObjectiveComplete(11206)",
+      "native_effect_reference": 3494,
+      "evidence": "Installed Swamp generator descriptor 1548, native pull action 4 and effect 3494; scenario 2592 event 23143 identifies objective 11206. Retain the completed regional quest 5346 and the journal prerequisite 11267. The signed adjacent floor is the native approach. Native action 2004 selects group 1951, which consumes resonance orb 32423 once per successful pull."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 1427,
+      "object_id": 35072,
+      "action_id": 4,
+      "parameter": 0,
+      "x": 251,
+      "y": 214,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        251,
+        215,
+        0
+      ],
+      "required_item": 32424,
+      "required_quantity": 1,
+      "script_id": 0,
+      "quest_id": 5333,
+      "objective_id": 11207,
+      "native_criterion": "IsAchievementComplete(5348)\r\nand not IsAchievementObjectiveComplete(11207)",
+      "native_effect_reference": 3499,
+      "evidence": "Installed Desolation generator descriptor 1549, native pull action 4 and effect 3499; scenario 2592 event 23144 identifies objective 11207. Retain the completed regional quest 5348 and the journal prerequisite 11267. The signed adjacent floor is the native approach. Native action 2009 selects group 1956, which consumes resonance orb 32424 once per successful pull."
+    }
+  ]
+}

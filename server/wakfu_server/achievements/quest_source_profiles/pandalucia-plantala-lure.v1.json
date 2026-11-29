@@ -1,0 +1,285 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Original personal Plantala encounter using ordinary regional combat and the installed lure interaction.",
+  "definitions": [
+    {
+      "aHe": "IsAchievementActive(4664)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 4612,
+      "cjG": 788,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 141 and IsAchievementObjectiveComplete(9600)",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 13,
+              "ckh": -58,
+              "cki": -80,
+              "ckj": 1252,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9610,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9610)",
+          "ckd": [
+            {
+              "ckg": 3,
+              "ckh": -58,
+              "cki": -80,
+              "ckj": 1252,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9611,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9611)",
+          "ckd": [
+            {
+              "ckg": 3,
+              "ckh": -58,
+              "cki": -80,
+              "ckj": 1252,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9612,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9611)",
+          "ckd": [
+            {
+              "ckg": 3,
+              "ckh": -58,
+              "cki": -80,
+              "ckj": 1252,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9613,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9612) and IsAchievementObjectiveComplete(9613)",
+          "ckd": [
+            {
+              "ckg": 51,
+              "ckh": -27,
+              "cki": -80,
+              "ckj": 1252,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9614,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            24607348
+          ],
+          "d": 8751,
+          "native_class": "aJP"
+        },
+        {
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21007,
+            16
+          ],
+          "d": 8752,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 141,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 1,
+      "cka": "ach.788",
+      "d": 4664,
+      "getDuration": 0,
+      "isVisible": true,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-4664-plantala-lure",
+      "mode": "encounter",
+      "quest_id": 4664,
+      "objective_id": 9611,
+      "native_definition_sha256": "17c83bfe1725e35ed68c4125f2d0ba58c4778b2efc3e09992e48a4b8237be308",
+      "source": {
+        "chunk": "0_-4",
+        "id": 32068,
+        "payload_hex": "02000000000b010000000d00000104e400000003ffffffc6ffb00001010101000a000000043134303700000000000000",
+        "x": 3.0,
+        "y": -58.0,
+        "map_id": 1252,
+        "z": -80.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "descriptor_id": 1407,
+        "native_parameters": "1407"
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1407,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1709,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1759,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3207,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4663)\r\nand IsAchievementObjectiveComplete(9600)\r\nand not IsAchievementObjectiveComplete(9601)",
+                    "parameters": []
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3211,
+                    "effect_type": 1,
+                    "criterion": "not IsHero() and IsAchievementRunning(4664)\r\nand IsAchievementObjectiveComplete(9610)\r\nand not (IsAchievementObjectiveComplete(9612) and IsAchievementObjectiveComplete(9613))",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1709,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 5000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1759,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3207,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4663)\r\nand IsAchievementObjectiveComplete(9600)\r\nand not IsAchievementObjectiveComplete(9601)",
+                "parameters": []
+              },
+              {
+                "native_class": "aLm",
+                "action_reference": 3211,
+                "effect_type": 1,
+                "criterion": "not IsHero() and IsAchievementRunning(4664)\r\nand IsAchievementObjectiveComplete(9610)\r\nand not (IsAchievementObjectiveComplete(9612) and IsAchievementObjectiveComplete(9613))",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1759,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3207,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4663)\r\nand IsAchievementObjectiveComplete(9600)\r\nand not IsAchievementObjectiveComplete(9601)",
+            "parameters": []
+          },
+          {
+            "native_class": "aLm",
+            "action_reference": 3211,
+            "effect_type": 1,
+            "criterion": "not IsHero() and IsAchievementRunning(4664)\r\nand IsAchievementObjectiveComplete(9610)\r\nand not (IsAchievementObjectiveComplete(9612) and IsAchievementObjectiveComplete(9613))",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          2,
+          -58,
+          -80
+        ]
+      ],
+      "native_occupation_ms": 5000,
+      "scenario": null,
+      "roster": [
+        {
+          "reference": 5035,
+          "count": 1
+        },
+        {
+          "reference": 5036,
+          "count": 1
+        }
+      ],
+      "evidence": "The exact physical source retains both installed callbacks. This original encounter uses unchanged regional fighters 5035 and 5036. Only an owner victory and server-recorded exchanges with the bound original fighters credit the three objectives."
+    }
+  ]
+}

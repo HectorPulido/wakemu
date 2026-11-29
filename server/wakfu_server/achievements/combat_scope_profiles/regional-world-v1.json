@@ -20,6 +20,296 @@
       ],
       "native_definition_sha256": "9be6d8a40bd35652420c58bb7e15e95210f14db8b5f4fb8061d064b20798a2f6",
       "evidence": "Reviewed reconstruction: native2135 objective names Astrub City and Fishermen's Hamlet; i18n content66 maps those names to regions66701/76201; territory-protector-bonuses declares family563 there on527. Native810 defines counter828 nbChachasKilled>=3. The original callback was not recovered: original defeated-monster world XY (not combat cell/current player region) qualifies location; frozen owned admission and actual victory/drop sources qualify ownership."
+    },
+    {
+      "reference": 5179,
+      "quest_id": 5179,
+      "objective_id": 10749,
+      "variable_id": 765,
+      "maps": [
+        1384
+      ],
+      "regions": [
+        93501
+      ],
+      "families": [
+        1117
+      ],
+      "native_definition_sha256": "26e8cc1cad30568c8c2cc2175d339924de223d13364094a5ba7044f68d6c0782",
+      "evidence": "Native objective10749 names Muvegitants in the Devastated Fields, and its original counter765 requires ten. Local native ecology proves original Parasicawwot family1117 in map1384 region93501. Qualify original defeated members by frozen world coordinates through the existing durable regional victory producer."
+    },
+    {
+      "reference": 5184,
+      "quest_id": 5184,
+      "objective_id": 10764,
+      "variable_id": 772,
+      "maps": [
+        1384
+      ],
+      "regions": [
+        93801
+      ],
+      "families": [
+        1119
+      ],
+      "native_definition_sha256": "7a419df5ce9e2e38760dbeca1203f39d2db6b8559cf19f4c6da460d2b18b6e4b",
+      "evidence": "Native objective10764 names Sandyoptera in the Sandy Cawwot, and its original counter772 requires ten. Client content66 and local native ecology identify region93801 on map1384 and original local Looterbug5477 from family1119. Frozen original defeated-monster positions qualify world kills, independently of the victory in private dungeon192."
+    },
+    {
+      "reference": 4667,
+      "quest_id": 4667,
+      "objective_id": 9635,
+      "variable_id": 714,
+      "maps": [
+        1252
+      ],
+      "regions": [
+        88601
+      ],
+      "families": [
+        1030
+      ],
+      "breeds": [
+        5041,
+        5042,
+        5043,
+        5044
+      ],
+      "native_definition_sha256": "a6088fa1ffc1b4a9e2789d65e6377a5b825d7533e7bcaddf7de09f1cf8db0275",
+      "evidence": "Objective 9635 names Pandissidents and native counter 714 nbPandissidanKilled requires ten. Native map ecology lists family 1030 in public Pandalucia 1252's Pandissident Village, region 88601. Those four named Pandissidents count only from defeated original world group members. The dungeon boss and unrelated Pandora actor share family 1030 and are excluded."
+    },
+    {
+      "reference": 9293,
+      "quest_id": 4283,
+      "objective_id": 9293,
+      "variable_id": 709,
+      "maps": [
+        1136
+      ],
+      "regions": [
+        84301
+      ],
+      "families": [
+        71
+      ],
+      "breeds": [
+        4888
+      ],
+      "native_definition_sha256": "842042382b6ee07c8775f22f9228544eb193766e54c330a011d1aa5118370a95",
+      "evidence": "Installed objective describes Dark Treechnids in the Thicket of Yurbut. The native objective predicate is nbAbraknydesSombresKilled >= 10 (variable 709). Native grid 84301 contains Root, the dungeon entrance and the original public 4888 spawn. Only named 4888, frozen original monsters, authenticated public admissions and owned victory receipts count."
+    },
+    {
+      "reference": 4696,
+      "quest_id": 4696,
+      "objective_id": 9736,
+      "variable_id": 716,
+      "maps": [
+        1137
+      ],
+      "regions": [
+        81901
+      ],
+      "families": [
+        91
+      ],
+      "native_definition_sha256": "1538c7c39b077b63513e18549a60e6d03a700d78f637b0a930c9f55d2f9b86d1",
+      "evidence": "Native 4696 variable716 requires five original Sidimote Chafers. Signed protector catalog binds present-day public 1137/81901 to Chafer family91. Original actor positions and existing public victory/drop ownership remain authoritative."
+    },
+    {
+      "reference": 9963,
+      "quest_id": 4825,
+      "objective_id": 9963,
+      "maps": [
+        1276
+      ],
+      "regions": [
+        90001
+      ],
+      "families": [
+        1062
+      ],
+      "breeds": [
+        5187
+      ],
+      "native_definition_sha256": "f54af80fd048425857097d6292523d107b177eab52d74ad232773d264a76d71a",
+      "evidence": "The installed 9963 objective names native Prefoxterous 5187. Native map 1276 has a single habitat accepting family 1062, region 90001. The original defeated actor and its captured ecology coordinates must belong to that public region."
+    },
+    {
+      "reference": 4832,
+      "quest_id": 4832,
+      "objective_id": 9989,
+      "variable_id": 725,
+      "maps": [
+        1298
+      ],
+      "regions": [
+        90901
+      ],
+      "families": [
+        1066
+      ],
+      "native_definition_sha256": "cd2db915bf543fc8a8e48a8bb1b2aeca4e2cf46377650fa63b2dcfd3099c34de",
+      "evidence": "Native variable725 requires ten Scramshells. Frozen original public family1066 monster positions must be within native 1298/90901."
+    },
+    {
+      "reference": 4835,
+      "quest_id": 4835,
+      "objective_id": 10067,
+      "variable_id": 727,
+      "maps": [
+        1295
+      ],
+      "regions": [
+        90701
+      ],
+      "families": [
+        1067
+      ],
+      "breeds": [
+        5238,
+        5239,
+        5240
+      ],
+      "native_definition_sha256": "b6bb114a01e6891c0b706ce1a393f7584c7fe6404a7bff5a4d5de24f9e133596",
+      "evidence": "Owner's original public Tundra group members only. Native variable727 requires ten Plantiguards."
+    },
+    {
+      "reference": 4838,
+      "quest_id": 4838,
+      "objective_id": 10071,
+      "variable_id": 728,
+      "maps": [
+        1297
+      ],
+      "regions": [
+        90801
+      ],
+      "families": [
+        1068
+      ],
+      "breeds": [
+        5244,
+        5245,
+        5246,
+        5248
+      ],
+      "native_definition_sha256": "23c41e265e3feabea185509704e63e9a361f2267fada41a3962927a4b35b2648",
+      "evidence": "Native Ice Floe ecology region90801 uses family1068. Original public inhabitant rosters contain 5244, 5245, 5246 and 5248. Dungeon boss5247 and archmonster5249 are outside the ordinary regional hunt. Qualification uses the original defeated actors in that public region."
+    },
+    {
+      "reference": 4951,
+      "quest_id": 4951,
+      "objective_id": 10193,
+      "maps": [
+        1305
+      ],
+      "regions": [
+        91201
+      ],
+      "families": [
+        1073
+      ],
+      "breeds": [
+        5274,
+        5275,
+        5276,
+        5278
+      ],
+      "variable_id": 740,
+      "native_definition_sha256": "83572687f3ed0e2601bd48122b53719fa986b7153aa69ac8ea1a65c0803f844f",
+      "evidence": "Native Phytomorph family 1073 in Kingdom of Despair habitat 91201. Exact ordinary world species are attested by installed regional definitions and local historical ecology groups."
+    },
+    {
+      "reference": 4962,
+      "quest_id": 4962,
+      "objective_id": 10213,
+      "maps": [
+        1309
+      ],
+      "regions": [
+        91301
+      ],
+      "families": [
+        1075
+      ],
+      "breeds": [
+        5280,
+        5281,
+        5282,
+        5284
+      ],
+      "variable_id": 732,
+      "native_definition_sha256": "8d074f899dd841bb5b96029cee0407f12beed63c5098a876864de473d54a7a05",
+      "evidence": "Native 4962 objective10213 requires ten actual original Voidivion deaths in habitat 91301. Native ordinary local members are 5280/81/82/84. Exclude dungeon boss and crystals."
+    },
+    {
+      "reference": 4984,
+      "quest_id": 4984,
+      "objective_id": 10250,
+      "maps": [
+        1326
+      ],
+      "regions": [
+        91401
+      ],
+      "families": [
+        1077
+      ],
+      "breeds": [
+        5286,
+        5287,
+        5288,
+        5290
+      ],
+      "variable_id": 738,
+      "native_definition_sha256": "28561b6f72235e8e38fe7d8a77a610914b4df54498f5660bf6c93e0413993b51",
+      "evidence": "Exact ordinary Horridemon family1077 in its original public habitat 91401. The native var738 counts actual original qualifying party-owner deaths."
+    },
+    {
+      "reference": 4987,
+      "quest_id": 4987,
+      "objective_id": 10260,
+      "maps": [
+        1333
+      ],
+      "regions": [
+        91801
+      ],
+      "families": [
+        1079
+      ],
+      "breeds": [
+        5292,
+        5293,
+        5294,
+        5296
+      ],
+      "variable_id": 739,
+      "native_definition_sha256": "57e67d07a86cc3200bee4314fd6c7a99fccc24499f95c152a0f087b42d70cdef",
+      "evidence": "Exact ordinary Streye family1079 in its original public habitat 91801. The native var739 counts actual original qualifying party-owner deaths."
+    },
+    {
+      "reference": 4991,
+      "quest_id": 4991,
+      "objective_id": 10277,
+      "maps": [
+        1338
+      ],
+      "regions": [
+        92001
+      ],
+      "families": [
+        1081
+      ],
+      "breeds": [
+        5298,
+        5299,
+        5300,
+        5302
+      ],
+      "variable_id": 741,
+      "native_definition_sha256": "c1421d86f6f6d48df9a7e181e19f89683bdb0d5f57c7ae4d1ae079db4660d875",
+      "evidence": "Exact ordinary Destroyer family1081 in its original public habitat 92001. The native var741 counts actual original qualifying party-owner deaths."
     }
   ]
 }

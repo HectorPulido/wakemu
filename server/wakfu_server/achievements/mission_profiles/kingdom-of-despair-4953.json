@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "kingdom-of-despair-4953",
+  "evidence": [
+    "Installed quest 4953 objective 10201 names Phytomorph Dungeon. The live native Dungeon 176 policy uses template 171 and asset map 1308. Existing normal final-room settlement publishes the same-owner dungeon_completed event only from its durable completed victory. The guarded Badd'Luk report follows 10201 and closes 4953."
+  ],
+  "bindings": [
+    {
+      "id": "kingdom-of-despair-10201",
+      "quest_id": 4953,
+      "objective_id": 10201,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 176
+      },
+      "count": "operation",
+      "maps": [
+        1308
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "kingdom-of-despair-after-4952",
+      "quest_id": 4953,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4952
+      },
+      "requires_completed": [
+        4952
+      ]
+    },
+    {
+      "id": "kingdom-of-despair-reselect-4953",
+      "quest_id": 4953,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 216,
+      "requires_completed": [
+        4952
+      ],
+      "admission_evidence": "Part III introduces the dungeon after Badd'Luk's exact Part II report. Reconcile only after earned 4952, subject to the installed real level predicate."
+    }
+  ]
+}

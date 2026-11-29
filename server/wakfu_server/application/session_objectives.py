@@ -73,6 +73,37 @@ class ObjectivesSessionMixin:
                 self.state.account_id, self.state.generation, updated
             )
         self.runtime.send_batch(self.state.connection, self.state.service, packets)
+        if packets:
+            from wakfu_server import npc_world, quest_npc, summit_wool_harvest
+
+            character = self.state.character
+            if summit_wool_harvest.progress_changed(character, packets):
+                with self.runtime.STORE.connection() as db:
+                    wool_packets = summit_wool_harvest.spawn_packets(
+                        db, self.runtime.STORE, character
+                    )
+                self.runtime.send_batch(
+                    self.state.connection, self.state.service, wool_packets
+                )
+            changed = quest_npc.changed_personal_offers(character, packets)
+            if changed:
+                from wakfu_server.combat_monster_world import remove_message
+
+                with self.runtime.STORE.connection() as db:
+                    rows = npc_world.load_scene(
+                        db,
+                        character["map_id"],
+                        character["instance_id"],
+                        character=character,
+                        store=self.runtime.STORE,
+                    )
+                visible = [row for row in rows if row["actor_id"] in changed]
+                retired = changed - {row["actor_id"] for row in visible}
+                refresh = [remove_message(sorted(retired))] if retired else []
+                refresh.extend(npc_world.spawn(row) for row in visible)
+                self.runtime.send_batch(
+                    self.state.connection, self.state.service, refresh
+                )
 
     def publish_nation_character(self, updated):
         from wakfu_server import guild_wire, nation_state
@@ -360,6 +391,60 @@ class ObjectivesSessionMixin:
                     instance_id=location["instance_id"],
                     reason=type(error).__name__,
                 )
+            if (
+                location["map_id"] == 999
+                and location["instance_id"] == 0
+                and region_id in (71501, 82201)
+                and now >= getattr(self.state, "moon_hunt_poll_at", 0)
+            ):
+                self.state.moon_hunt_poll_at = now + 5.0
+                from wakfu_server.achievements import moon_archmonster_hunts
+
+                owner = self.state.account_id
+                generation = self.state.generation
+                with self.runtime.POSITIONS.account_barrier(owner):
+                    self.runtime.flush_positions(
+                        account_id=owner,
+                        generation=generation,
+                        character_id=self.state.character["id"],
+                    )
+                    packets = moon_archmonster_hunts.poll(
+                        self.runtime.STORE,
+                        self.runtime.COMBAT_GROUPS,
+                        owner,
+                        generation,
+                        self.state.character,
+                    )
+                if packets:
+                    self.runtime.send_batch(
+                        self.state.connection, self.state.service, packets
+                    )
+            if location["map_id"] == 516 and location["instance_id"] > 0:
+                from wakfu_server.achievements import pandalucia_meka_encounter
+
+                if pandalucia_meka_encounter.at_site(location) and now >= getattr(
+                    self.state, "pandalucia_meka_poll_at", 0
+                ):
+                    self.state.pandalucia_meka_poll_at = now + 5.0
+                    account_id = self.state.account_id
+                    generation = self.state.generation
+                    with self.runtime.POSITIONS.account_barrier(account_id):
+                        self.runtime.flush_positions(
+                            account_id=account_id,
+                            generation=generation,
+                            character_id=self.state.character["id"],
+                        )
+                        packets = pandalucia_meka_encounter.poll(
+                            self.runtime.STORE,
+                            self.runtime.COMBAT_GROUPS,
+                            account_id,
+                            generation,
+                            self.state.character,
+                        )
+                    if packets:
+                        self.runtime.send_batch(
+                            self.state.connection, self.state.service, packets
+                        )
             self.publish_native_monster_destructions(location)
             self.state.environmental_events.refresh(
                 self.runtime.STORE,
@@ -1084,6 +1169,8 @@ class ObjectivesSessionMixin:
                                     quest_db,
                                     self.state.character["map_id"],
                                     self.state.character["instance_id"],
+                                    character=self.state.character,
+                                    store=self.runtime.STORE,
                                 )
 
                         if self.state.opcode == 13222:
@@ -1126,6 +1213,17 @@ class ObjectivesSessionMixin:
                             character_provider=lambda: self.state.character,
                             rows_provider=quest_rows,
                         )
+                        if self.state.character["map_id"] == 944:
+                            from wakfu_server import crimson_portrait
+
+                            quest_packets.extend(
+                                crimson_portrait.guidance(
+                                    self.runtime.STORE,
+                                    self.state.character,
+                                    self.state.actor_id,
+                                    self.state.action_id,
+                                )
+                            )
                         self.state.outcome = dict(packets=quest_packets)
 
                     def publish_quest_packets():
@@ -1142,6 +1240,37 @@ class ObjectivesSessionMixin:
                         )
                     else:
                         publish_quest_packets()
+                        if self.state.opcode == 12058 and self.state.character[
+                            "map_id"
+                        ] in (1081, 1136):
+                            from . import resonance_scene_dispatch
+
+                            resonance_scene_dispatch.dialogue(self)
+                        if (
+                            self.state.opcode == 12058
+                            and self.state.character["map_id"] == 1252
+                        ):
+                            from . import source_quest_encounter_dispatch
+
+                            source_quest_encounter_dispatch.ghost_dialogue(self)
+                        if (
+                            self.state.opcode == 12058
+                            and self.state.character["map_id"] == 1264
+                        ):
+                            from . import source_quest_encounter_dispatch
+
+                            source_quest_encounter_dispatch.sylargh_dialogue(self)
+                        if (
+                            self.state.opcode == 12058
+                            and self.state.character["map_id"] == 848
+                        ):
+                            from . import source_quest_encounter_dispatch
+
+                            source_quest_encounter_dispatch.eminence_dialogue(self)
+                        if self.state.character["map_id"] == 1120:
+                            from . import zinit_antidote_dispatch
+
+                            zinit_antidote_dispatch.handle_dialogue(self)
                 return DispatchResult.CONTINUE
         except (
             ValueError,
@@ -1162,11 +1291,34 @@ class ObjectivesSessionMixin:
                     else "Quest conversation is temporarily unavailable."
                 ),
             )
+            context = {}
+            if self.state.opcode == 12058 and len(self.state.body) == 8:
+                context = self.state.npc_dialogue.decode_request(
+                    self.state.opcode, self.state.body
+                )
+                session = self.state.npc_dialogue_session
+                if session is not None:
+                    context["speaker_id"] = getattr(
+                        session,
+                        "quest_conversation_actor_id",
+                        getattr(session, "speaker_id", None),
+                    )
+            elif self.state.opcode == 13222 and len(self.state.body) == 16:
+                (
+                    context["speaker_id"],
+                    context["action_id"],
+                ) = self.state.npc_world.decode_interaction(self.state.body)
+            elif self.state.opcode == 12535 and len(self.state.body) == 13:
+                context = self.state.npc_dialogue.decode_request(
+                    self.state.opcode, self.state.body
+                )
             self.runtime.record(
                 event="qualified_quest_conversation_rejected",
                 actor_id=self.state.character["id"],
                 opcode=self.state.opcode,
                 reason=type(error).__name__,
+                detail=str(error) if isinstance(error, ValueError) else None,
+                **context,
             )
             return DispatchResult.CONTINUE
 
@@ -1234,6 +1386,8 @@ class ObjectivesSessionMixin:
                             db,
                             self.state.character["map_id"],
                             self.state.character["instance_id"],
+                            character=self.state.character,
+                            store=self.runtime.STORE,
                         )
 
                 if self.state.npc_dialogue_session is not None:
@@ -1275,6 +1429,8 @@ class ObjectivesSessionMixin:
                         db,
                         self.state.character["map_id"],
                         self.state.character["instance_id"],
+                        character=self.state.character,
+                        store=self.runtime.STORE,
                     )
 
             def dialogue_facts():

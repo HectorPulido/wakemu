@@ -1,0 +1,21 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 833,
+  "objects": [
+    {
+      "x": 0.0,
+      "y": 1.0,
+      "map_id": 833,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter",
+      "chunk": "0_0",
+      "id": 22110,
+      "payload_hex": "02000000000b010000000d000001034100000000000000010000000101010100000001000000000000000100000004313438370000003baf0001"
+    }
+  ],
+  "programs": {},
+  "scenario_events": [],
+  "scenes": {},
+  "event_signatures": {}
+}

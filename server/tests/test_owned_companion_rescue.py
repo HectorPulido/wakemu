@@ -92,6 +92,42 @@ class OwnedCompanionRescueTests(unittest.TestCase):
             )
             advance.assert_not_called()
 
+    def test_temple_approach_requires_the_boss_outcome_and_cage_range(self):
+        self.selected["id"] = "astrub-temple-887"
+        done = {"boss-exit-scene-done"}
+        with (
+            patch.object(
+                owned_quest_encounters, "_advance", return_value=[(13422, b"progress")]
+            ) as advance,
+            patch.object(
+                module.controller, "_settle", return_value={"packets": []}
+            ) as settle,
+        ):
+            self.assertEqual(
+                module.on_temple_cage_approach(
+                    self.db, self.store, self.character, self.selected, set()
+                ),
+                [],
+            )
+            self.assertEqual(
+                module.on_temple_cage_approach(
+                    self.db,
+                    self.store,
+                    dict(self.character, y=-57),
+                    self.selected,
+                    done,
+                ),
+                [],
+            )
+            advance.assert_not_called()
+            packets = module.on_temple_cage_approach(
+                self.db, self.store, self.character, self.selected, done
+            )
+            self.assertEqual(packets[0], (13422, b"progress"))
+            self.assertEqual(packets[-1][0], 349)
+            self.assertEqual(advance.call_args.args[6]["producer"], "cage_approach")
+            self.assertEqual(settle.call_args.kwargs["reference"], 23583)
+
     def test_legacy_variant_is_preserved_and_duplicate_family_is_not_rewarded(self):
         self.state["running"] = [1721]
         self.db.execute.return_value.fetchone.return_value = dict(

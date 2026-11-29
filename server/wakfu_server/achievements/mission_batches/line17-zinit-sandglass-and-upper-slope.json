@@ -1,0 +1,43 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-zinit-sandglass-and-upper-slope",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-vessel-sandglass-admission.json",
+      "sha256": "fa8d47d15bbb40be600f22a162d12336a5588e6c16c49b3603117f76586d1c01"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-upper-slope-encounters.json",
+      "sha256": "907cf1775633ec0c6c21545f957fe88fd0d9ec8958e1df80719b85c3d62c5c92"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/zinit-upper-slope-silo.json",
+      "sha256": "0b91129955c000ffb29a2e2896d116141462e9cd62fc5f357e331bbbd8b9c71f"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/zinit-vessel-1121.configuration.v2.json",
+      "sha256": "d65b9f5a5920010f09d2876ecf298836320d0fd35596720ca143607c6fc4b4a8"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-kali-upper-slope.json",
+      "sha256": "36add1ea0d0d476d0dd3dab9c66fa7ac816d8298bbc25a694c91a9a532e314f3"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/achievements/quest_interactions/zinit-upper-slope-silos.json",
+      "sha256": "59049e4d5ee0a146e36f430d5deb3fa476cf40cd364b93d7abe4a5cce8eee1ae"
+    }
+  ]
+}

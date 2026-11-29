@@ -1,0 +1,26 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1035,
+      "object_id": 26217,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -19,
+      "y": -155,
+      "z": -22,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [-19, -154, -30],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 2768,
+      "objective_id": 5576,
+      "native_criterion": "IsAchievementActive(2768)",
+      "native_effect_reference": 2463,
+      "evidence": "Installed descriptor 986 action 0 targets guarded effect 2463. Installed scenario declaration 2083/16594 independently identifies the cup action as the producer of 5576. The published native QV mask and physical columns select (-19,-154,-30), eight altitude units below the cup. Credit settles on the actual object action."
+    }
+  ]
+}

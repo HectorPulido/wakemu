@@ -1,8 +1,8 @@
 """Owned dungeon difficulty selection and immutable encounter reward authority.
 
-Native Stasis selections range from the definition minimum through ten. The
-competitive target is the installed eQS ceiling band for the native dungeon
-level. Human labels and a player's numerical reduction do not select this mode.
+Native Stasis selections range from the definition minimum through ten.
+Competitive mode follows the installed eQS ceiling, including its character
+level cap fallback above the last band.
 """
 
 from wakfu_server.character_levels import MAX_CHARACTER_LEVEL
@@ -34,9 +34,9 @@ def _integer(value, name, low, high):
 
 
 def ceiling_band(level):
-    """eQS.dK exact supported ceiling; unknown configured fallback is rejected."""
-    _integer(level, "native level", 1, BANDS[-1])
-    return next(band for band in BANDS if band >= level)
+    """eQS.dK uses the player level cap when no native band reaches the level."""
+    _integer(level, "native level", 1, MAX_CHARACTER_LEVEL)
+    return next((band for band in BANDS if band >= level), MAX_CHARACTER_LEVEL)
 
 
 def definition(db, definition_id):
@@ -52,7 +52,7 @@ def definition(db, definition_id):
     if native is None:
         raise ValueError("Dungeon has no verified native difficulty definition")
     _integer(native["minimum_stasis"], "minimum Stasis", 1, 10)
-    _integer(native["native_level"], "native level", 1, BANDS[-1])
+    _integer(native["native_level"], "native level", 1, MAX_CHARACTER_LEVEL)
     return native
 
 

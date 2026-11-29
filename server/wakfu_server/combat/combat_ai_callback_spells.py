@@ -147,12 +147,20 @@ def _layout_declarations():
         return tuple(
             dict(row)
             for row in db.execute(
-                "SELECT p.*, COALESCE(jsonb_agg(jsonb_build_array("
+                "SELECT p.*, b.catalog_revision AS compatible_revision, "
+                "COALESCE(jsonb_agg(jsonb_build_array("
                 "n.node_order,n.node_kind,n.node_reference) ORDER BY n.node_order) "
                 "FILTER (WHERE n.node_order IS NOT NULL), '[]'::jsonb) AS source_nodes "
                 "FROM encounter_scripted_phase_spells p LEFT JOIN "
                 "encounter_scripted_phase_spell_nodes n USING(policy,spell_reference) "
-                "GROUP BY p.policy,p.spell_reference ORDER BY p.policy,p.spell_reference"
+                "LEFT JOIN rushu_callback_catalog_bindings b "
+                "ON b.policy=p.policy AND b.spell_reference=p.spell_reference "
+                "AND p.map_id=1332 AND p.actor_reference=5306 AND p.initial_state=7000 "
+                "AND b.declaration_revision=p.native_revision "
+                "AND b.source_closure_sha256=p.source_closure_sha256 "
+                "AND b.catalog_revision=(SELECT revision FROM native_catalog_active WHERE id=1) "
+                "GROUP BY p.policy,p.spell_reference,b.catalog_revision "
+                "ORDER BY p.policy,p.spell_reference"
             ).fetchall()
         )
 
@@ -241,7 +249,7 @@ def _layout_deliberate_spells(fight, owned, monsters):
         record = dict(
             actor_reference=row["actor_reference"],
             initial_state=row["initial_state"],
-            native_revision=row["native_revision"],
+            native_revision=row.get("compatible_revision") or row["native_revision"],
             source_closure_sha256=row["source_closure_sha256"],
             paths=[_layout_source_path(row)],
         )

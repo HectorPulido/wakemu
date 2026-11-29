@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "id": "moon-relic-stele-pairs",
+  "evidence": [
+    "Each original Moon final awards exactly the matching one of three two-stele objectives using the committed native final, immutable paid selection and pre-start applied boss-state receipts.",
+    "Completed native boss mastery child quests settle their exact parent 2863 objectives."
+  ],
+  "bindings": [
+    {
+      "id": "moon-relic-2864-pair-5762",
+      "quest_id": 2864,
+      "objective_id": 5762,
+      "event": {
+        "kind": "moon_relic_stele_pair_completed",
+        "reference": 5762
+      },
+      "count": "operation",
+      "maps": [
+        1000
+      ]
+    },
+    {
+      "id": "moon-relic-2864-pair-5763",
+      "quest_id": 2864,
+      "objective_id": 5763,
+      "event": {
+        "kind": "moon_relic_stele_pair_completed",
+        "reference": 5763
+      },
+      "count": "operation",
+      "maps": [
+        1000
+      ]
+    },
+    {
+      "id": "moon-relic-2864-pair-5764",
+      "quest_id": 2864,
+      "objective_id": 5764,
+      "event": {
+        "kind": "moon_relic_stele_pair_completed",
+        "reference": 5764
+      },
+      "count": "operation",
+      "maps": [
+        1000
+      ]
+    },
+    {
+      "id": "moon-relic-2865-pair-5769",
+      "quest_id": 2865,
+      "objective_id": 5769,
+      "event": {
+        "kind": "moon_relic_stele_pair_completed",
+        "reference": 5769
+      },
+      "count": "operation",
+      "maps": [
+        1007
+      ]
+    },
+    {
+      "id": "moon-relic-2865-pair-5770",
+      "quest_id": 2865,
+      "objective_id": 5770,
+      "event": {
+        "kind": "moon_relic_stele_pair_completed",
+        "reference": 5770
+      },
+      "count": "operation",
+      "maps": [
+        1007
+      ]
+    },
+    {
+      "id": "moon-relic-2865-pair-5771",
+      "quest_id": 2865,
+      "objective_id": 5771,
+      "event": {
+        "kind": "moon_relic_stele_pair_completed",
+        "reference": 5771
+      },
+      "count": "operation",
+      "maps": [
+        1007
+      ]
+    },
+    {
+      "id": "moon-relic-2866-pair-5772",
+      "quest_id": 2866,
+      "objective_id": 5772,
+      "event": {
+        "kind": "moon_relic_stele_pair_completed",
+        "reference": 5772
+      },
+      "count": "operation",
+      "maps": [
+        1054
+      ]
+    },
+    {
+      "id": "moon-relic-2866-pair-5773",
+      "quest_id": 2866,
+      "objective_id": 5773,
+      "event": {
+        "kind": "moon_relic_stele_pair_completed",
+        "reference": 5773
+      },
+      "count": "operation",
+      "maps": [
+        1054
+      ]
+    },
+    {
+      "id": "moon-relic-2866-pair-5774",
+      "quest_id": 2866,
+      "objective_id": 5774,
+      "event": {
+        "kind": "moon_relic_stele_pair_completed",
+        "reference": 5774
+      },
+      "count": "operation",
+      "maps": [
+        1054
+      ]
+    },
+    {
+      "id": "moon-relic-2867-pair-5775",
+      "quest_id": 2867,
+      "objective_id": 5775,
+      "event": {
+        "kind": "moon_relic_stele_pair_completed",
+        "reference": 5775
+      },
+      "count": "operation",
+      "maps": [
+        1006
+      ]
+    },
+    {
+      "id": "moon-relic-2867-pair-5776",
+      "quest_id": 2867,
+      "objective_id": 5776,
+      "event": {
+        "kind": "moon_relic_stele_pair_completed",
+        "reference": 5776
+      },
+      "count": "operation",
+      "maps": [
+        1006
+      ]
+    },
+    {
+      "id": "moon-relic-2867-pair-5777",
+      "quest_id": 2867,
+      "objective_id": 5777,
+      "event": {
+        "kind": "moon_relic_stele_pair_completed",
+        "reference": 5777
+      },
+      "count": "operation",
+      "maps": [
+        1006
+      ]
+    }
+  ],
+  "links": [
+    {
+      "parent_quest_id": 2863,
+      "objective_id": 5765,
+      "child_quest_id": 2864
+    },
+    {
+      "parent_quest_id": 2863,
+      "objective_id": 5766,
+      "child_quest_id": 2865
+    },
+    {
+      "parent_quest_id": 2863,
+      "objective_id": 5767,
+      "child_quest_id": 2866
+    },
+    {
+      "parent_quest_id": 2863,
+      "objective_id": 5768,
+      "child_quest_id": 2867
+    }
+  ],
+  "activations": []
+}

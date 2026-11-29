@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-nations-bonta-stadium",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/nations-bonta-stadium.json",
+      "sha256": "5032deb6a04644ec293ea870ae8af1bcdc9d6ab81d69fff92f15cb497335e1b2"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/nations-bonta-stadium-cup.json",
+      "sha256": "45dbce9f3a9bd79d6a0824866c021bc43fa302318cd8f31866fab5f47815333b"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-khan-stadium-1035.configuration.json",
+      "sha256": "e5c1a2da3f7c9ae62b939e1e3575a2f4fbfac2899ecfb76aad46cf0d00307d9d"
+    }
+  ]
+}

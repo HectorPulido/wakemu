@@ -1,0 +1,27 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "wabbit-royal-proposal-1393",
+  "version": 1,
+  "map_id": 1393,
+  "entry": {
+    "map_id": 1384,
+    "object_id": 34668,
+    "destination_id": 4652
+  },
+  "native_entry_criterion": "(IsAchievementRunning(5188)\r\nand IsAchievementObjectiveComplete(10779)\r\nand not IsAchievementObjectiveComplete(10782))",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 34816,
+      "destination_id": 4579,
+      "same_map_public_return": true
+    }
+  ],
+  "content_policy": "owned-object-trials-v1",
+  "trials_file": "wabbit-royal-proposal-1393.json",
+  "exploration_file": "wabbit-royal-proposal-1393.exploration.json",
+  "provenance": "Original Wakemu court procedure after the exact Patwick hand-in. The literal royal-wing door and interior return supply the corresponding installed route; the new short traversal does not run the installed scene."
+}

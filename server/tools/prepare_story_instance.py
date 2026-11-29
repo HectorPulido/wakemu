@@ -14,6 +14,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--trial-sidecar", type=Path)
     args = parser.parse_args()
     directory = args.manifest.parent
     manifest = json.loads(args.manifest.read_text())
@@ -37,6 +38,8 @@ def main():
             (row["map_id"], row["id"]): row for row in generic_transports._CATALOG
         },
     )
+    if args.trial_sidecar and manifest.get("content_policy") is not None:
+        parser.error("--trial-sidecar requires a combat story manifest")
     if manifest.get("content_policy") == "owned-object-trials-v1":
         configuration = compile_object_trials(manifest, trials=controller, **common)
     elif manifest.get("content_policy") == "owned-story-narrative-v1":
@@ -58,6 +61,11 @@ def main():
                 (directory / manifest["encounters_file"]).read_text()
             ),
             monster=reference,
+            trial_sidecar=(
+                json.loads(args.trial_sidecar.read_text())
+                if args.trial_sidecar is not None
+                else None
+            ),
             **common,
         )
         require_monster_admission(configuration)

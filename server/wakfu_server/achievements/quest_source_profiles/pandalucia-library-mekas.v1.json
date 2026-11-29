@@ -1,0 +1,460 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Reviewed local Mecha encounter with physical library and owner proof.",
+  "definitions": [
+    {
+      "d": 4661,
+      "aHe": "IsAchievementActive(4661)",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 1417,
+      "cjG": 787,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 126 and IsAchievementComplete(1423) and IsAchievementObjectiveComplete(9579)",
+      "cjJ": [
+        {
+          "d": 9582,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 5,
+              "ckh": -20,
+              "cki": 0,
+              "ckj": 508,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9583,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9582)",
+          "ckd": [
+            {
+              "ckg": 8,
+              "ckh": -362,
+              "cki": 0,
+              "ckj": 516,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9584,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9583)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9585,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9584)",
+          "ckd": [
+            {
+              "ckg": 61,
+              "ckh": -98,
+              "cki": -59,
+              "ckj": 1135,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": 17,
+              "ckh": 56,
+              "cki": -36,
+              "ckj": 1208,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9586,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9584)",
+          "ckd": [
+            {
+              "ckg": -69,
+              "ckh": -76,
+              "cki": 20,
+              "ckj": 1209,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": 105,
+              "ckh": -35,
+              "cki": -79,
+              "ckj": 1136,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 8743,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            12362445
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 8744,
+          "aeV": 11,
+          "ckk": false,
+          "ckl": [
+            20000
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 126,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 2,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-4661-library-mekas",
+      "source": {
+        "chunk": "0_-21",
+        "id": 31934,
+        "payload_hex": "02000000000b010000000d000001020400000008fffffe96000000010101010058000000043134303600000000000101",
+        "x": 8.0,
+        "y": -362.0,
+        "map_id": 516,
+        "z": 0.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1406",
+        "descriptor_id": 1406
+      },
+      "mode": "encounter",
+      "quest_id": 4661,
+      "objective_id": 9584,
+      "native_definition_sha256": "bc7227c5883302de5bc5d792b480bb182d0b1688f461289470c74665fefe83fd",
+      "approaches": [
+        [
+          7,
+          -361,
+          0
+        ],
+        [
+          8,
+          -361,
+          0
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "scenario": null,
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 2,
+        "native_id": 1758,
+        "criterion": "",
+        "raw_cob": 0.5,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3206,
+            "effect_type": 1,
+            "criterion": "",
+            "parameters": [
+              "false"
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1708,
+        "clx": 305,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1753,
+            "criterion": "",
+            "raw_cob": 0.2,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3201,
+                "effect_type": 1,
+                "criterion": "",
+                "parameters": [
+                  "false"
+                ]
+              }
+            ]
+          },
+          {
+            "native_class": "aLn",
+            "wire_action": 1,
+            "native_id": 1754,
+            "criterion": "",
+            "raw_cob": 0.3,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3202,
+                "effect_type": 1,
+                "criterion": "",
+                "parameters": [
+                  "false"
+                ]
+              }
+            ]
+          },
+          {
+            "native_class": "aLn",
+            "wire_action": 2,
+            "native_id": 1758,
+            "criterion": "",
+            "raw_cob": 0.5,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3206,
+                "effect_type": 1,
+                "criterion": "",
+                "parameters": [
+                  "false"
+                ]
+              }
+            ]
+          },
+          {
+            "native_class": "aLn",
+            "wire_action": 3,
+            "native_id": 1755,
+            "criterion": "",
+            "raw_cob": 0.2,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3203,
+                "effect_type": 1,
+                "criterion": "",
+                "parameters": [
+                  "false"
+                ]
+              }
+            ]
+          },
+          {
+            "native_class": "aLn",
+            "wire_action": 4,
+            "native_id": 1756,
+            "criterion": "",
+            "raw_cob": 0.1,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3204,
+                "effect_type": 1,
+                "criterion": "",
+                "parameters": [
+                  "false"
+                ]
+              }
+            ]
+          },
+          {
+            "native_class": "aLn",
+            "wire_action": 5,
+            "native_id": 1757,
+            "criterion": "",
+            "raw_cob": 0.1,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3205,
+                "effect_type": 1,
+                "criterion": "",
+                "parameters": [
+                  "false"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1406,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1708,
+            "clx": 305,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1753,
+                "criterion": "",
+                "raw_cob": 0.2,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3201,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              {
+                "native_class": "aLn",
+                "wire_action": 1,
+                "native_id": 1754,
+                "criterion": "",
+                "raw_cob": 0.3,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3202,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              {
+                "native_class": "aLn",
+                "wire_action": 2,
+                "native_id": 1758,
+                "criterion": "",
+                "raw_cob": 0.5,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3206,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              {
+                "native_class": "aLn",
+                "wire_action": 3,
+                "native_id": 1755,
+                "criterion": "",
+                "raw_cob": 0.2,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3203,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              {
+                "native_class": "aLn",
+                "wire_action": 4,
+                "native_id": 1756,
+                "criterion": "",
+                "raw_cob": 0.1,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3204,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              {
+                "native_class": "aLn",
+                "wire_action": 5,
+                "native_id": 1757,
+                "criterion": "",
+                "raw_cob": 0.1,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3205,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roster": [
+        {
+          "reference": 2350,
+          "count": 1
+        },
+        {
+          "reference": 2351,
+          "count": 1
+        }
+      ],
+      "evidence": "Original local owner-only two-enemy encounter. The installed library book and qualified 9583 lead authorize a nearby challenge in native Tower 10 on 516. No installed 9584 roster or encounter launch was recovered. Use unchanged native Frigost family 505 units 2350 and 2351 and normal original-enemy deaths."
+    }
+  ]
+}

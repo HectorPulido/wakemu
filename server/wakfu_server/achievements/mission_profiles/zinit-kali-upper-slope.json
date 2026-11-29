@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "id": "zinit-upper-slope-kali-and-silos",
+  "evidence": [
+    "Native dungeon121 mandatory final room includes Kali4217. Only the genuine final completion from the scoped 1129 route qualifies 7411.",
+    "The four distinct installed silos each grant one actual 22130 through the original timed source.",
+    "The authentic accepted Kali delivery activates the Moon prerequisite through normal completion. It supplies no 3572 objective."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-kali-ordinary-sanctuary-victory",
+      "quest_id": 3612,
+      "objective_id": 7411,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 121
+      },
+      "count": "operation",
+      "maps": [
+        1129
+      ]
+    },
+    {
+      "id": "zinit-upper-slope-silo-28107",
+      "quest_id": 3614,
+      "objective_id": 7552,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 28107
+      },
+      "count": "operation",
+      "maps": [
+        1122
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-upper-slope-silo-28108",
+      "quest_id": 3614,
+      "objective_id": 7553,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 28108
+      },
+      "count": "operation",
+      "maps": [
+        1122
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-upper-slope-silo-28109",
+      "quest_id": 3614,
+      "objective_id": 7554,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 28109
+      },
+      "count": "operation",
+      "maps": [
+        1122
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-upper-slope-silo-28110",
+      "quest_id": 3614,
+      "objective_id": 7555,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 28110
+      },
+      "count": "operation",
+      "maps": [
+        1122
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-3612-after-3611",
+      "quest_id": 3612,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3611
+      },
+      "requires_completed": [
+        3611
+      ]
+    },
+    {
+      "id": "zinit-3612-on-ready",
+      "quest_id": 3612,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "requires_completed": [
+        3611
+      ],
+      "admission_evidence": "Normal selection at real level160 with earned prerequisite 3611."
+    },
+    {
+      "id": "zinit-3614-after-3612",
+      "quest_id": 3614,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3612
+      },
+      "requires_completed": [
+        3612
+      ]
+    },
+    {
+      "id": "zinit-3614-on-ready",
+      "quest_id": 3614,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "requires_completed": [
+        3612
+      ],
+      "admission_evidence": "Normal selection at real level160 with earned prerequisite 3612."
+    },
+    {
+      "id": "zinit-3572-after-3614",
+      "quest_id": 3572,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3614
+      },
+      "requires_completed": [
+        3614
+      ]
+    },
+    {
+      "id": "zinit-3572-on-ready",
+      "quest_id": 3572,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "requires_completed": [
+        3614
+      ],
+      "admission_evidence": "Normal selection at real level160 with earned prerequisite 3614."
+    }
+  ]
+}

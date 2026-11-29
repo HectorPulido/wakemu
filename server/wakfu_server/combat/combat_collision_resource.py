@@ -2,6 +2,7 @@
 from dataclasses import replace
 from .combat_effect_dispatch import EffectInvocation
 from .combat_resource_loss import collision_ap_packet
+from .combat_state_managers import registered_area_pv
 
 
 class NativeCollisionResourceExecutor:
@@ -44,12 +45,13 @@ class NativeCollisionResourceExecutor:
 
     def __call__(self, caster_id, recipient_id):
         fight = self.handler.fight
+        caster = fight.actors.get(caster_id)
+        if caster is None:
+            caster = registered_area_pv(fight, caster_id)
         recipient = fight.actors.get(recipient_id)
         if recipient is None:
-            from .combat_state_managers import registered_area_pv
-
             recipient = registered_area_pv(fight, recipient_id)
-        if recipient is None or caster_id not in fight.actors:
+        if recipient is None or caster is None:
             raise ValueError("Missing actual native collision PV")
         present = self.characteristic_present(recipient, 2)
         if type(present) is not bool:

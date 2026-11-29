@@ -148,7 +148,14 @@
             "evidence": "Explicit native offered assignment acknowledgement, with live nonrepeatable owned-quest guard. Empty eligibility and display level never activate this quest automatically."
           }
         ],
-        "graph": []
+        "graph": [],
+        "node_criteria": [
+          {
+            "node_id": 7144,
+            "criterion": "IsAchievementComplete(2158) and (IsAchievementRunning(2159) or IsAchievementObjectiveComplete(4278))",
+            "evidence": "Retain the reviewed Wikan return response on native source2814/15250; the previous quest2158 keeps its independent Active flag after completion. The acknowledgement remains available after earned objective4278."
+          }
+        ]
       },
       "objectives": [
         {

@@ -137,6 +137,7 @@ class StoryTrapTests(unittest.TestCase):
                 / "wakfu_server/maps/owned_story_profiles/astrub-temple-887.configuration.json"
             ).read_text()
         )["topology"]["owned_story_controller"]
+        story["id"] = "test-active-trap-profile"
         configuration = dict(topology=dict(owned_story_controller=story))
         owner = dict(
             id=7,

@@ -1,0 +1,31 @@
+{
+  "id": "reminiscence-rift",
+  "version": 1,
+  "evidence": [
+    "Native 4994/10295 requires an otherworldly interaction after Juspark. Its installed definition has no object marker or source id. Native Rift portal admission is the explicit local interaction choice for this branch.",
+    "Native 4994/10296 requires winning a Rift fight after 10295. Only durable native Rift survival on the authenticated participating character qualifies. Ordinary and ultimate native Rift survival both satisfy that journal wording."
+  ],
+  "bindings": [
+    {
+      "id": "reminiscence-rift-entered",
+      "quest_id": 4994,
+      "objective_id": 10295,
+      "event": {
+        "kind": "rift_entered"
+      },
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "reminiscence-rift-won",
+      "quest_id": 4994,
+      "objective_id": 10296,
+      "event": {
+        "kind": "rift_won"
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

@@ -1,0 +1,179 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1406,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1708,
+            "clx": 305,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1753,
+                "criterion": "",
+                "raw_cob": 0.2,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3201,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              {
+                "native_class": "aLn",
+                "wire_action": 1,
+                "native_id": 1754,
+                "criterion": "",
+                "raw_cob": 0.3,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3202,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              {
+                "native_class": "aLn",
+                "wire_action": 2,
+                "native_id": 1758,
+                "criterion": "",
+                "raw_cob": 0.5,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3206,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              {
+                "native_class": "aLn",
+                "wire_action": 3,
+                "native_id": 1755,
+                "criterion": "",
+                "raw_cob": 0.2,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3203,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              {
+                "native_class": "aLn",
+                "wire_action": 4,
+                "native_id": 1756,
+                "criterion": "",
+                "raw_cob": 0.1,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3204,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              {
+                "native_class": "aLn",
+                "wire_action": 5,
+                "native_id": 1757,
+                "criterion": "",
+                "raw_cob": 0.1,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3205,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "0_-21",
+        "id": 31934,
+        "payload_hex": "02000000000b010000000d000001020400000008fffffe96000000010101010058000000043134303600000000000101",
+        "x": 8.0,
+        "y": -362.0,
+        "map_id": 516,
+        "z": 0.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "descriptor_id": 1406,
+        "native_parameters": "1406"
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "dcf412dfa785c5a59ee9994fbf6263941ca8c41c59712bba02f9bbb58c743d11",
+      "approaches": [
+        [
+          7,
+          -361,
+          0
+        ],
+        [
+          8,
+          -361,
+          0
+        ]
+      ],
+      "state": {
+        "id": 31934,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 516,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "NATIVE_INVENTORY_GUARD",
+      "authority": "Original Karz Tower book menu with the six verified actions and three-second occupation. Only the authenticated, completed Plantala reference action yields its quest objective.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3201": "5861088cfbcf45d150edff09b7a4805beb1ef602b13b4d9c3171d0da034ba19c",
+        "3202": "26400bae66454af1f1dae123debdc500c4eec3d6a06e3373212494b010c33647",
+        "3206": "9a4f597e31b51c568b7a2220ca3257d997042ca7a096c6365e1e7e59cab1b3e3",
+        "3203": "064af87a8e2c517103acb616d4cbab2f6a15e5389dea274878f3f1fff80f4638",
+        "3204": "5eab949375eb30a83669385f1bfa80ea63fc259c254d91e7d7756de72fdc9fd8",
+        "3205": "7fe1b006d804ce75fec42c7d7cd30821f94442fb6fe9f1947b8dad6ba528b38f"
+      }
+    }
+  ]
+}

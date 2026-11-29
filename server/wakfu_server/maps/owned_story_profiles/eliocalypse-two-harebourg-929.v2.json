@@ -1,0 +1,87 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "eliocalypse-two-harebourg-929",
+  "map_id": 929,
+  "maximum_members": 1,
+  "provenance": "Original Wakemu Observatory rematch on the installed native floor. The admitted Count projection faces the owner alongside one existing Xelorium automaton. Both retain unmodified native combat data.",
+  "admission": {
+    "quest_id": 4706,
+    "objective_id": null,
+    "continuation_quest_id": 4706
+  },
+  "optional_private_entry": {
+    "quest_id": 4706,
+    "completed_objective_ids": [
+      9786,
+      9787
+    ]
+  },
+  "terminal_returns": {
+    "schema": "owned-story-terminal-return-v1",
+    "room_order": 1,
+    "victory": {
+      "kind": "recorded_entry"
+    },
+    "defeat": {
+      "kind": "recorded_entry"
+    },
+    "evidence": "Use the actual recorded public approach to resume travel or retry.",
+    "quest_completion": {
+      "quest_id": 4706,
+      "after_step": "harebourg-defeated",
+      "requires_objectives": [
+        9787,
+        9788,
+        9789
+      ],
+      "objectives": [
+        9790
+      ]
+    }
+  },
+  "victory_qualification": [
+    {
+      "kind": "native_death",
+      "room_order": 1,
+      "original_monster_reference": 4480,
+      "evidence": "The living owner must defeat the original projection in this visit. The normal encounter settlement also requires the original automaton's death."
+    }
+  ],
+  "steps": [
+    {
+      "id": "arrived",
+      "kind": "world_ready",
+      "reference": 929,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 4706,
+          "objective_id": 9788
+        }
+      ],
+      "evidence": "The original public gate transfers the owner to the second private floor only after the first encounter's durable victory.",
+      "criterion": "IsAchievementObjectiveComplete(9787)"
+    },
+    {
+      "id": "harebourg-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 4706,
+          "objective_id": 9789
+        }
+      ],
+      "evidence": "A genuine victory over both original actors of the second visit settles the objective."
+    }
+  ],
+  "native_sources": {
+    "path": "eliocalypse-two-harebourg-929.native.v1.json",
+    "sha256": "735b52d2e3bd335b3a8a3035239eab877468d389789806801ee35665a5534599"
+  }
+}

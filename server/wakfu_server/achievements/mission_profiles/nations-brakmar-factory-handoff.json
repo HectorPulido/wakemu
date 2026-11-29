@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "nations-brakmar-factory-handoff",
+  "evidence": [
+    "The installed 2771 admission requires real level 21 and earned 2770. The separate combat objective requires level 35.",
+    "The installed 2927 admission requires real level 35 and earned 2771. Reconnection recovers either genuinely earned admission."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "brakmar-2771-earned",
+      "quest_id": 2771,
+      "event": {"kind": "quest_completed", "reference": 2770},
+      "requires_completed": [2770]
+    },
+    {
+      "id": "brakmar-2771-ready",
+      "quest_id": 2771,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 21,
+      "requires_completed": [2770],
+      "admission_evidence": "Native 2771 requires real level 21 and completed 2770."
+    },
+    {
+      "id": "brakmar-2927-earned",
+      "quest_id": 2927,
+      "event": {"kind": "quest_completed", "reference": 2771},
+      "requires_completed": [2771]
+    },
+    {
+      "id": "brakmar-2927-ready",
+      "quest_id": 2927,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 35,
+      "requires_completed": [2771],
+      "admission_evidence": "Native 2927 requires real level 35 and completed 2771."
+    }
+  ]
+}

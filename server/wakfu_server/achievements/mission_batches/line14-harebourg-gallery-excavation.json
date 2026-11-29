@@ -1,0 +1,33 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line14-harebourg-gallery-excavation",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/harebourg-gallery-defense-601.configuration.json",
+      "sha256": "2dd7c6c9603f1d10d1c6c2c79eaf43e706e8613278b8c4cbe0f07ce43ba4b02f"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/harebourg-excavation-602.configuration.json",
+      "sha256": "9e8291e3186bbdd02e2a442b9adf3f27721f2433d7ab13eb69dd87d6b907000f"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/harebourg-gallery-lift-admission.json",
+      "sha256": "9d0e25136c839f3264961cf92452443c80991bd911a33c45ad47d335c026ce27"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/harebourg-gallery-wabbit-defense.json",
+      "sha256": "5a0ad95dddd2cf5bcd2e8239046d7311e29075ed122ea93164744aeb79a47f88"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/harebourg-site-entry.json",
+      "sha256": "651f75b3dda0ff980ae2866298cd93b80af63c9cc35fafd3726715b2235eac5a"
+    }
+  ]
+}

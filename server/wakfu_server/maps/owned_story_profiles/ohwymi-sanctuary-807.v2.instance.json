@@ -1,0 +1,30 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "ohwymi-sanctuary-807",
+  "version": 2,
+  "map_id": 807,
+  "entry": {
+    "map_id": 805,
+    "object_id": 21981,
+    "destination_id": 1572
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 18301,
+    "quantity": 1
+  },
+  "exit_sources": [
+    {
+      "source_id": 22021,
+      "destination_id": 1573
+    },
+    {
+      "source_id": 21805,
+      "destination_id": 1604
+    }
+  ],
+  "controller_file": "ohwymi-sanctuary-807.v2.json",
+  "encounters_file": "ohwymi-sanctuary-807.v2.encounters.json",
+  "exploration_file": "ohwymi-sanctuary-807.exploration.json",
+  "provenance": "The private Wakemu sanctuary stages the installed weakened Amybia 3049 on a reviewed local position after opening the unchanged boots chest. Its real level-115 actor, complete native spellbook and defeat event remain unchanged."
+}

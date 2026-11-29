@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "zinit-antidote-scenario-end",
+  "evidence": [
+    "Installed scenario2243/18386 completion of Antidote 1. Requires a committed, separately offered dialogue scene and authentic debit of its owned 21603. Native 6938 requires earned 6937. The local routing hook is required to emit this event."
+  ],
+  "links": [],
+  "activations": [],
+  "bindings": [
+    {
+      "id": "first-antidote-drunk",
+      "quest_id": 3095,
+      "objective_id": 6938,
+      "event": {
+        "kind": "scenario_completed",
+        "reference": 18386
+      },
+      "count": "operation",
+      "maps": [
+        1120
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ]
+}

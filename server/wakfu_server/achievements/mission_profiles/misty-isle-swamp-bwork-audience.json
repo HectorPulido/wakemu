@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "misty-isle-swamp-bwork-audience",
+  "evidence": [
+    "Real Bworkana spoken interaction in public after the qualified guard fight."
+  ],
+  "bindings": [
+    {
+      "id": "misty-bworkana-guard-report",
+      "quest_id": 5345,
+      "objective_id": 11179,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 11179
+      },
+      "count": "operation",
+      "maps": [
+        1401
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

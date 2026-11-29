@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "srambad-temple-and-audience",
+  "evidence": [
+    "The public Temple arrival on native destination 1717 records 1966 objective 3987 when the installed journal admits the branch.",
+    "Installed quest 2010 requires real level 145 and completed 1988.",
+    "The King audience completes objective 4068 through the reviewed conversation."
+  ],
+  "bindings": [
+    {
+      "id": "srambad-1966-temple-arrival",
+      "quest_id": 1966,
+      "objective_id": 3987,
+      "event": {"kind": "transport_entered", "reference": 1717},
+      "count": "operation",
+      "maps": [839],
+      "instances": [0]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "srambad-1966-native-temple-admission",
+      "quest_id": 1966,
+      "requires_completed": [1963],
+      "event": {"kind": "transport_entered", "reference": 1717},
+      "maps": [839],
+      "instances": [0]
+    },
+    {
+      "id": "srambad-2010-after-1988",
+      "quest_id": 2010,
+      "requires_completed": [1988],
+      "event": {"kind": "quest_completed", "reference": 1988}
+    },
+    {
+      "id": "srambad-2010-resume",
+      "quest_id": 2010,
+      "requires_completed": [1988],
+      "minimum_level": 145,
+      "event": {"kind": "character_ready", "reference": 0},
+      "admission_evidence": "The installed successor preserves the same level and prerequisite after reselection."
+    }
+  ]
+}

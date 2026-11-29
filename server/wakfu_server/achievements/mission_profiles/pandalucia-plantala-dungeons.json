@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "pandalucia-plantala-dungeons",
+  "evidence": [
+    "The two native 4661 objectives follow 9584. Each requires a winning owned main room on its exact route, including the defeated original boss and frozen difficulty. At-level and Stasis 3 or above are independent alternatives."
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-4661-9585-snaptrap",
+      "quest_id": 4661,
+      "objective_id": 9585,
+      "maps": [912],
+      "event": {
+        "kind": "pandalucia_qualified_dungeon_completed",
+        "reference": 143
+      },
+      "count": "operation"
+    },
+    {
+      "id": "pandalucia-4661-9586-tsu-palace",
+      "quest_id": 4661,
+      "objective_id": 9586,
+      "maps": [165],
+      "event": {
+        "kind": "pandalucia_qualified_dungeon_completed",
+        "reference": 147
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

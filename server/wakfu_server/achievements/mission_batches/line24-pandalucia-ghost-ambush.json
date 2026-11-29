@@ -1,0 +1,13 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line24-pandalucia-ghost-ambush",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/pandalucia-ghost-ambush.v1.json",
+      "sha256": "67379e072e9479d7d8bdbfe98c91f5b3825e37c9fe3ae53ae6533ec913dc6e71"
+    }
+  ]
+}

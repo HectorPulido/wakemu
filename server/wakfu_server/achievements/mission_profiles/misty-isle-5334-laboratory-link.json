@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "misty-isle-5334-laboratory-link",
+  "evidence": [
+    "5334 objective 11212 accounts for the same character's completed laboratory inquiry 5462. The original prerequisite 11211 still applies. The key reward remains part of 5462.",
+    "The existing authenticated NPC spoken producer supplies both laboratory briefings from action 1336 on the sole public 1407 placement."
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-milo-spoken-11211",
+      "quest_id": 5334,
+      "objective_id": 11211,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 11211
+      },
+      "count": "operation",
+      "maps": [
+        1407
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-milo-spoken-11213",
+      "quest_id": 5334,
+      "objective_id": 11213,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 11213
+      },
+      "count": "operation",
+      "maps": [
+        1407
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [
+    {
+      "parent_quest_id": 5334,
+      "objective_id": 11212,
+      "child_quest_id": 5462
+    }
+  ],
+  "activations": []
+}

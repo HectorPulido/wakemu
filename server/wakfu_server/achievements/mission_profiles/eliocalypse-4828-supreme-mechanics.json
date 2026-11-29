@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "id": "eliocalypse-4828-supreme-mechanics",
+  "evidence": [
+    "The installed quest requires real level 200 and completed 4771. Pandora's native action separately requires completed 4825.",
+    "The five dungeon objectives are sequential and use the authenticated owner final-victory receipts of the existing dungeons."
+  ],
+  "bindings": [
+    {
+      "id": "eliocalypse-4828-dungeon-86",
+      "quest_id": 4828,
+      "objective_id": 9979,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 86
+      },
+      "count": "operation",
+      "maps": [
+        851
+      ]
+    },
+    {
+      "id": "eliocalypse-4828-dungeon-87",
+      "quest_id": 4828,
+      "objective_id": 9980,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 87
+      },
+      "count": "operation",
+      "maps": [
+        854
+      ]
+    },
+    {
+      "id": "eliocalypse-4828-dungeon-153",
+      "quest_id": 4828,
+      "objective_id": 9981,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 153
+      },
+      "count": "operation",
+      "maps": [
+        963
+      ]
+    },
+    {
+      "id": "eliocalypse-4828-dungeon-104",
+      "quest_id": 4828,
+      "objective_id": 9982,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 104
+      },
+      "count": "operation",
+      "maps": [
+        1000
+      ]
+    },
+    {
+      "id": "eliocalypse-4828-dungeon-57",
+      "quest_id": 4828,
+      "objective_id": 9983,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 57
+      },
+      "count": "operation",
+      "maps": [
+        545
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "eliocalypse-4828-after-4771",
+      "quest_id": 4828,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4771
+      },
+      "requires_completed": [
+        4771
+      ]
+    },
+    {
+      "id": "eliocalypse-4828-on-reselection",
+      "quest_id": 4828,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        4771
+      ],
+      "minimum_level": 200,
+      "instances": [
+        0
+      ],
+      "admission_evidence": "Native real level and completed 4771 are checked at public character selection."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "ohwymi-sanctuary-807",
+  "version": 1,
+  "map_id": 807,
+  "entry": {
+    "map_id": 805,
+    "object_id": 21981,
+    "destination_id": 1572
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 18301,
+    "quantity": 1
+  },
+  "exit_sources": [
+    {
+      "source_id": 22021,
+      "destination_id": 1573
+    },
+    {
+      "source_id": 21805,
+      "destination_id": 1604
+    }
+  ],
+  "controller_file": "ohwymi-sanctuary-807.json",
+  "encounters_file": "ohwymi-sanctuary-807.encounters.json",
+  "exploration_file": "ohwymi-sanctuary-807.exploration.json",
+  "provenance": "Wakemu's own private sanctuary route uses connected floor, the installed boots chest and a new solo encounter placement with the unchanged native Amybia actor."
+}

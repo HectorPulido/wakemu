@@ -8,11 +8,41 @@ from types import ModuleType
 import unittest
 from unittest.mock import Mock, patch
 
-from wakfu_server import native_generic_rewards
+from wakfu_server import native_generic_reward_stages, native_generic_rewards
 from wakfu_server.achievements import mission_toolkit_contract
 
 
 class NativeGenericMissionAcquisitionTests(unittest.TestCase):
+    def test_hidden_library_book_reveals_only_for_the_current_public_quest_owner(self):
+        payload = "01020000000602000100010001010000000000"
+        db = Mock()
+
+        def execute(sql, args):
+            if "native_generic_reward_locations" in sql:
+                self.assertEqual(args, (535, 18287))
+                row = {"state_payload_hex": payload}
+            else:
+                self.assertIn("completed", sql)
+                row = {"active": True} if args == (7, 1244, 1244) else None
+            return Mock(fetchone=lambda: row)
+
+        db.execute.side_effect = execute
+        store = Mock()
+        store.connection.return_value = nullcontext(db)
+        for owner, instance, expected in (
+            (7, 0, "0101"),
+            (8, 0, "0001"),
+            (7, 11, "0001"),
+        ):
+            with self.subTest(owner=owner, instance=instance):
+                rows = [{"id": 18287, "payload_hex": payload}]
+                native_generic_reward_stages.project_snapshot_rows(
+                    store, {"id": owner, "map_id": 535, "instance_id": instance}, rows
+                )
+                self.assertEqual(
+                    rows[0]["payload_hex"], payload[:18] + expected + payload[22:]
+                )
+
     def setUp(self):
         self.character = {
             "id": 7,
@@ -26,6 +56,7 @@ class NativeGenericMissionAcquisitionTests(unittest.TestCase):
         }
         self.rule = {
             "object_id": 12345,
+            "descriptor_id": 100,
             "wire_action": 0,
             "map_id": 453,
             "policy_id": 99,

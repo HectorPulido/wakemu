@@ -1,0 +1,41 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "sacrifices-summit-1304",
+  "map_id": 1304,
+  "provenance": "Local composition uses the existing Summit and exact installed Last Voyager. The authentic Consulsurro reply and time-stop action are retained. The actual original combat victory carries the objective at the native battle boundary.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "summit-ready"
+      ],
+      "bounds": [
+        -13,
+        -6,
+        -3,
+        6
+      ],
+      "z": 0,
+      "arena_seed": [
+        -10,
+        -1,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 5252,
+          "count": 1,
+          "role": "boss"
+        }
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "full_room_scope": false,
+        "policy_id": "wakemu.sacrifices-4830-voyager-start-v1",
+        "authority": "Reviewed Sacrifices 4830 victory setup. The original 6722 damage reduction is conditional on absence of the 6719 full immunity used by the earlier intended-defeat encounter.",
+        "source_uri": "installed-scenario/2452.lua#21264-21268"
+      }
+    }
+  ]
+}

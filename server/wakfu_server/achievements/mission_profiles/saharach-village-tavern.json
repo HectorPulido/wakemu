@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "saharach-village-tavern",
+  "evidence": [
+    "All three distinct village interactions must complete 1744 before the installed tavern entrance is available. The native indoor landing completes 1745, after which a first contact with the survivor can earn 1746."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "saharach-tavern-after-village",
+      "quest_id": 1745,
+      "event": {"kind": "quest_completed", "reference": 1744},
+      "requires_completed": [1744]
+    },
+    {
+      "id": "saharach-tavern-on-ready",
+      "quest_id": 1745,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [1744],
+      "minimum_level": 115,
+      "admission_evidence": "Normal character selection restores the tavern lead after the three doors have been searched."
+    },
+    {
+      "id": "saharach-survivor-after-tavern",
+      "quest_id": 1746,
+      "event": {"kind": "quest_completed", "reference": 1745},
+      "requires_completed": [1745]
+    },
+    {
+      "id": "saharach-survivor-on-ready",
+      "quest_id": 1746,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [1745],
+      "minimum_level": 115,
+      "admission_evidence": "Normal character selection resumes the first survivor contact after a prior genuine tavern arrival."
+    }
+  ]
+}

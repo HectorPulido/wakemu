@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "misty-isle-hq-supplies",
+  "evidence": [
+    "The original headquarters supply selectors for objectives 11246, 11247 and 11248 specify the five material references and quantities. The local desk confirms each supply list separately and records an actual owner inventory debit in the same transaction as the objective.",
+    "The producer operates only in public headquarters map 1423, near the arrival from destination 4699. It requires running quest 5332 and the two introductory objectives. Completion of a supply list prevents another debit."
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-hq-supply-list-one",
+      "quest_id": 5332,
+      "objective_id": 11246,
+      "event": {"kind": "generic_action_completed", "reference": 11246},
+      "maps": [1423],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-hq-supply-list-two",
+      "quest_id": 5332,
+      "objective_id": 11247,
+      "event": {"kind": "generic_action_completed", "reference": 11247},
+      "maps": [1423],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-hq-supply-list-three",
+      "quest_id": 5332,
+      "objective_id": 11248,
+      "event": {"kind": "generic_action_completed", "reference": 11248},
+      "maps": [1423],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

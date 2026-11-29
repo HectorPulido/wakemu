@@ -1,0 +1,30 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "nations-mechamummy-palace-1084",
+  "version": 1,
+  "map_id": 1084,
+  "entry": {
+    "map_id": 1083,
+    "object_id": 26834,
+    "destination_id": 2503
+  },
+  "native_entry_criterion": "IsAchievementComplete(2927) && IsAchievementObjectiveComplete(6068)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 26827,
+      "destination_id": 2496
+    },
+    {
+      "source_id": 26828,
+      "destination_id": 2496
+    }
+  ],
+  "controller_file": "nations-mechamummy-palace-1084.json",
+  "encounters_file": "nations-mechamummy-palace-1084.encounters.json",
+  "exploration_file": "nations-mechamummy-palace-1084.exploration.json",
+  "provenance": "Original Wakemu private Mechamummy challenge on the installed Palace route. Open three distinct native passage doors in traversal order, defeat the installed level-45 boss 4054 in the last room, then leave through its far portal. The near return has the same native target but cannot grant 6104."
+}

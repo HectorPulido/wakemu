@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "misty-isle-primount-admission",
+  "evidence": [
+    "Native 5344 requires earned completion of 5332 and 5343. The public Canyon camp closing report completes 5343 on map 1401.",
+    "The native prerequisite has no separate real-level restriction. Selection reconciles owners who already earned both requirements.",
+    "Admission opens the mission only. The two material hand-ins and the separately qualified D198 victory remain independent objectives."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "misty-isle-5344-after-canyon-report",
+      "quest_id": 5344,
+      "event": {"kind": "quest_completed", "reference": 5343},
+      "maps": [1401],
+      "instances": [0],
+      "requires_completed": [5332, 5343]
+    },
+    {
+      "id": "misty-isle-5344-reconcile-earned-canyon-report",
+      "quest_id": 5344,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 1,
+      "instances": [0],
+      "requires_completed": [5332, 5343],
+      "admission_evidence": "Native 5344 requires both completed missions and adds no independent real-level gate."
+    }
+  ]
+}

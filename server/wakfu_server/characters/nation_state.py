@@ -8,6 +8,8 @@ import struct
 
 NATION_IDS = frozenset((0, 30, 31, 32, 33, 34))
 ENROLLMENT_NATION_IDS = frozenset((30, 31, 32, 33))
+ALLEGIANCE_REVISION = "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06"
+ALLEGIANCE_DIGEST = "76f3ba026cea0e6477de6650fd5e91224218264cbc4aaf8aab6639818cb9ec01"
 
 
 def local_selection_request(text):
@@ -94,8 +96,16 @@ def decode_enrollment(body):
 
 
 def enroll(store, account_id, generation, character_id, body):
+    character, _ = enroll_with_progress(
+        store, account_id, generation, character_id, body
+    )
+    return character
+
+
+def enroll_with_progress(store, account_id, generation, character_id, body):
     chosen = decode_enrollment(body)
     with store.connection() as db:
+        db.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,))
         store.lock_character(db, account_id, generation, character_id)
         character = store.character(account_id, character_id, db)
         if nation_id(character) != 0:
@@ -106,4 +116,51 @@ def enroll(store, account_id, generation, character_id, body):
             "INSERT INTO character_chat_nations(character_id,nation_id) VALUES(%s,%s)",
             (character_id, chosen),
         )
-        return store.character(account_id, character_id, db)
+        enrolled = store.character(account_id, character_id, db)
+        packets = _settle_allegiance(db, store, enrolled)
+        if packets:
+            enrolled = store.character(account_id, character_id, db)
+        return enrolled, packets
+
+
+def _settle_allegiance(db, store, enrolled):
+    """Reviewed local binding from fresh enrollment to the hidden native 2192."""
+    from wakfu_server.achievements import (
+        earned_achievement_links,
+        mission_dependencies,
+        storage,
+    )
+    from wakfu_server.achievements.conversation import _digest
+
+    row = db.execute(
+        "SELECT data->'native' AS definition FROM native_quest_metadata_definitions "
+        "WHERE revision=%s AND definition_id=2192",
+        (ALLEGIANCE_REVISION,),
+    ).fetchone()
+    if row is None:
+        return []
+    definition = row["definition"]
+    if _digest(definition) != ALLEGIANCE_DIGEST:
+        raise ValueError("Unqualified native allegiance achievement")
+    before = storage.load_locked(db, enrolled["id"])
+    now_ms = int(store.now().timestamp() * 1000)
+    planned = earned_achievement_links.plan(
+        before, definition, 4332, character=enrolled, store=store, now_ms=now_ms
+    )
+    if not planned[2]:
+        return []
+    if not storage.record_event(
+        db,
+        enrolled["id"],
+        "nation-enrollment:2192",
+        dict(
+            previous_nation_id=0,
+            nation_id=nation_id(enrolled),
+            achievement_id=2192,
+            objective_id=4332,
+        ),
+    ):
+        raise ValueError("Allegiance enrollment receipt is missing its progress")
+    return mission_dependencies.settle(
+        db, store, enrolled, before, planned, {2192: definition}, (), now_ms=now_ms
+    )["packets"]

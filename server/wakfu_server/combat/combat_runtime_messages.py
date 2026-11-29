@@ -691,6 +691,16 @@ class RuntimeMessages:
                 for index, (opcode, _) in enumerate(turn_packets)
                 if opcode == 12053
             ]
+            if self.fight.phase == "finished" and not recovery_indices:
+                # START reactions may settle the fight before any turn opens.
+                self._close_terminal_turn()
+                self.native_initial_timeline_restore_pending = False
+                self.native_initial_timeline_restore_excluded_actor_ids = ()
+                if initialization_packets:
+                    packets.extend(initialization_packets)
+                    packets.append(self._flush())
+                packets.extend(turn_packets)
+                return packets
             if len(recovery_indices) != 1:
                 raise ValueError("Initial timeline restore did not emit one recovery")
             recovery_index = recovery_indices[0]

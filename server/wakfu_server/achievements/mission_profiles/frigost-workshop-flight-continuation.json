@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "frigost-workshop-flight-continuation",
+  "evidence": [
+    "Native quest definitions retain the earned order 1125, 1128, 1131, 1143. The original Wakemu workshop and flight challenges use actual owned visits and the normal objective settlement engine."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "frigost-workshop-to-airship",
+      "quest_id": 1131,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1128
+      },
+      "requires_completed": [
+        1128
+      ]
+    },
+    {
+      "id": "frigost-engine-to-flight",
+      "quest_id": 1143,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1131
+      },
+      "requires_completed": [
+        1131
+      ]
+    }
+  ]
+}

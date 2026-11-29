@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line16-wabbit-desert-terminal",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/wabbit-desert-terminal.json",
+      "sha256": "ee5ca408ab1a7e7fbe817166b9eb29c0105ce0ee95ee2530ceb6bd1642b7cc39"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/wabbit-pyramid-approach-1402.configuration.json",
+      "sha256": "97ac81d4c42c5491e83c3f852b510556a45133b7b056858f14e663edba91efe7"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_object_trial_profiles/wabbit-pyramid-spice-1402.configuration.json",
+      "sha256": "6000e440c4c7485e703876fddbed4bf239fbb09ee6c2cb4dd0457fe03101a1d9"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_object_trial_profiles/wabbit-royal-proposal-1393.configuration.json",
+      "sha256": "28b1c5997c553bde3b2699a928d004fef8130f724037cc9dcaaa2c066157955f"
+    }
+  ]
+}

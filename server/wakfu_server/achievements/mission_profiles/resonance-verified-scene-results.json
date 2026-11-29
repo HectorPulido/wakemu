@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "resonance-verified-scene-results",
+  "evidence": [
+    "Each reference is an installed outgoing terminal scene event, not an accepted arbitrary client request. A trusted producer must qualify the original selected owner, active scene, previous physical or dialogue admission and exact ordered callbacks.",
+    "The Bonta night scene must start at native polygon32247 after authentic preparation. The Brakmar defense producer requires the actual original real Mecha victory before its postbattle cinematic. Per-objective story guards remain native."
+  ],
+  "bindings": [
+    {
+      "id": "resonance-bonta-mercenary-audience",
+      "quest_id": 4700,
+      "objective_id": 9754,
+      "event": {
+        "kind": "scenario_completed",
+        "reference": 20656
+      },
+      "maps": [
+        1136
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "resonance-bonta-lugiani-night",
+      "quest_id": 4700,
+      "objective_id": 9756,
+      "event": {
+        "kind": "scenario_completed",
+        "reference": 20654
+      },
+      "maps": [
+        1136
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "resonance-brakmar-office",
+      "quest_id": 4702,
+      "objective_id": 9761,
+      "event": {
+        "kind": "scenario_completed",
+        "reference": 20663
+      },
+      "maps": [
+        1081
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "resonance-brakmar-mecha-defense",
+      "quest_id": 4702,
+      "objective_id": 9766,
+      "event": {
+        "kind": "scenario_completed",
+        "reference": 20729
+      },
+      "maps": [
+        1137
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

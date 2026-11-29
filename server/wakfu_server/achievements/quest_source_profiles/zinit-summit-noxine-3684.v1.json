@@ -1,0 +1,239 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "d": 3684,
+      "aHe": "IsAchievementActive(3684)",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 306,
+      "cjG": 451,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 186 and IsAchievementComplete(3683)",
+      "cjJ": [
+        {
+          "d": 7622,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7623,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7624,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7625,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(7622) and IsAchievementObjectiveComplete(7623) and IsAchievementObjectiveComplete(7624)",
+          "ckd": [
+            {
+              "ckg": -2,
+              "ckh": -57,
+              "cki": 24,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7626,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(7625)",
+          "ckd": [
+            {
+              "ckg": -37,
+              "ckh": -84,
+              "cki": 20,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7627,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(7626)",
+          "ckd": [
+            {
+              "ckg": -37,
+              "ckh": -84,
+              "cki": 20,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7628,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(7627)",
+          "ckd": [
+            {
+              "ckg": -2,
+              "ckh": -57,
+              "cki": 24,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 6515,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            22803,
+            1
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6504,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            500000000
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 7278,
+          "aeV": 11,
+          "ckk": false,
+          "ckl": [
+            10000
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 186,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 5,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": true,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 3,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "zinit-summit-noxine-authenticated-approach",
+      "quest_id": 3684,
+      "objective_id": 7627,
+      "prelude_objective_id": 7626,
+      "mode": "encounter",
+      "source": {
+        "chunk": "-3_-5",
+        "id": 28202,
+        "payload_hex": "02000000000b010000000d0000010464ffffffdbffffffac0014000101010100000006ffffffdbffffffad0014ffffffdbffffffac0014ffffffdbffffffab0014ffffffd8ffffffb40012ffffffd7ffffffb40014ffffffd6ffffffb40014000000000000000000",
+        "x": -37.0,
+        "y": -84.0,
+        "map_id": 1124,
+        "z": 20.0,
+        "auto": false,
+        "type": "PositionTrigger"
+      },
+      "native_occupation_ms": 0,
+      "action": {
+        "native_class": "nativePositionTrigger",
+        "wire_action": 5,
+        "parameter": 0,
+        "criterion": "IsAchievementRunning(3684) and IsAchievementObjectiveComplete(7625) and not IsAchievementObjectiveComplete(7627)",
+        "effects": []
+      },
+      "activation_cells": [
+        [
+          -37,
+          -83,
+          20
+        ],
+        [
+          -37,
+          -84,
+          20
+        ],
+        [
+          -37,
+          -85,
+          20
+        ],
+        [
+          -40,
+          -76,
+          18
+        ],
+        [
+          -41,
+          -76,
+          20
+        ],
+        [
+          -42,
+          -76,
+          20
+        ]
+      ],
+      "approaches": [],
+      "roster": [
+        {
+          "reference": 4394,
+          "count": 1
+        }
+      ],
+      "native_definition_sha256": "4e1788a0ff21baa30d8cb0d917a02e59902e85103e0128549c818cbd04e44873",
+      "evidence": "Installed position trigger 28202 authenticates the actual crossing. The journal requires 7625 for the 7626 discovery and 7626 for the separate locally authored owner fight against installed Noxine4394.",
+      "scenario": null,
+      "ordinary_position_encounter": {
+        "native_scenario": 2292,
+        "native_event": 18850,
+        "script_sha256": "6957f03e03f810cf7a71db22c3146671391cccb2be7ede0cf7820972d8a086c8",
+        "evidence": "The installed scenario identifies the original position and Noxine breed. Its empty callback does not supply server combat mechanics. The local owner uses the standard solo encounter with an authenticated original-roster victory."
+      }
+    }
+  ],
+  "provenance": "Bounded original Wakemu encounter attached to the installed summit route with exact private ownership and existing native Noxine combat."
+}

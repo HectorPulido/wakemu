@@ -1,0 +1,53 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "nations-nemotilus-merkator-1099",
+  "map_id": 1099,
+  "maximum_members": 1,
+  "provenance": "Original Wakemu shipboard defense and seabed challenge on the existing connected Nemotilus terrain. The installed source flags, travel coordinates, native actors, journal prerequisites and rewards retain their original behavior.",
+  "admission": {
+    "quest_id": 3011,
+    "objective_id": null,
+    "continuation_quest_id": 3011
+  },
+  "steps": [
+    {
+      "id": "audience-arrived",
+      "kind": "world_ready",
+      "reference": 1099,
+      "requires": [],
+      "effects": [],
+      "evidence": "The owner arrived at the second native strip reachable only after the first victory."
+    },
+    {
+      "id": "agreement-accepted",
+      "kind": "npc_spoken",
+      "reference": 9369,
+      "requires": [
+        "audience-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3011,
+          "objective_id": 6335
+        }
+      ],
+      "evidence": "Merkator accepted the original current dialogue reply in the second pocket."
+    }
+  ],
+  "native_sources": {
+    "path": "nations-nemotilus-merkator-1099.native.v1.json",
+    "sha256": "7a117eac8954d474167860bf8a7e15439b044d5593316e29b1cba3ef811e425d"
+  },
+  "enforce_native_entry_criterion": true,
+  "terminal_returns": {
+    "schema": "owned-story-step-return-v1",
+    "after_steps": [
+      "agreement-accepted"
+    ],
+    "destination": {
+      "kind": "recorded_entry"
+    },
+    "evidence": "The settled native choice restores the recorded hatch pose using the ordinary member exit."
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1421,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1723,
+            "clx": 299,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1773,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3222,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4673)\r\nand IsAchievementObjectiveComplete(9663)\r\nand not IsAchievementObjectiveComplete(9664)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 62.0,
+        "y": -232.0,
+        "z": -72.0,
+        "id": 32118,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "3_-13",
+        "map_id": 1252,
+        "payload_hex": "02000000000b010000000d00000104e40000003effffff18ffb800010101010002000000043134323100000000000000",
+        "native_parameters": "1421",
+        "descriptor_id": 1421
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "e8505f479b51a1bc3b31df39cef2ce63441bdba37ebaf4fbd12e15e658194967",
+      "approaches": [
+        [
+          61,
+          -232,
+          -72
+        ]
+      ],
+      "state": {
+        "id": 32118,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1252,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Installed ritual capture site and native five-second callback. Exact same owner, current quest, first payment and actual settled capture are required for the local evidence and existing ghost essence item.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    }
+  ]
+}

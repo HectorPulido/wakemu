@@ -218,6 +218,12 @@ def roster_members(
             passive = native_admission(
                 configuration, room_order, row["ref_id"], level, native
             )
+        if configuration is not None and not passive:
+            from wakfu_server import owned_story_encounters
+
+            passive = owned_story_encounters.passive_target_admission(
+                configuration, room_order, row["ref_id"], native
+            )
         if not passive:
             require(admission_policy, row["ref_id"], level, level, native=native)
         selected[id(row)] = level

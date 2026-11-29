@@ -3,6 +3,7 @@ import copy
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from tools.install_quest_interactions import validate_manifest
 
@@ -105,6 +106,37 @@ class BatchManifestTests(unittest.TestCase):
         ]
         with self.assertRaisesRegex(ValueError, "approach cells"):
             validate_manifest(legacy, self.revision)
+
+    def test_deeper_approach_requires_the_installed_generic_object_and_native_floor(
+        self,
+    ):
+        from wakfu_server import owned_story_generic_entry, world_static
+
+        self.row["approach_cells"] = [1, -1, -8]
+        native = dict(
+            map_id=1,
+            id=3,
+            type="GenericActivableInteractiveElement",
+            x=1,
+            y=-2,
+            z=0,
+        )
+        with patch.object(
+            world_static, "objects", return_value=(native,)
+        ), patch.object(owned_story_generic_entry, "validate_approaches") as validate:
+            self.assertEqual(
+                validate_manifest(self.document, self.revision)[0]["approach_cells"],
+                [1, -1, -8],
+            )
+            validate.assert_called_once_with(native, [[1, -1, -8]])
+
+            validate.side_effect = ValueError("Not the native approach")
+            with self.assertRaisesRegex(ValueError, "Not the native approach"):
+                validate_manifest(self.document, self.revision)
+
+            self.row["z"] = 1
+            with self.assertRaisesRegex(ValueError, "installed generic object"):
+                validate_manifest(self.document, self.revision)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,92 @@
+{
+  "schema": "native-story-conversations-v1",
+  "evidence": "Original installed Milo action 1336 qualifies a local chat briefing on the native laboratory floor. The installed greeting gates are reused for authorization. No original dialogue text or reply path is reproduced.",
+  "speakers": [
+    {
+      "actor_id": -2251799934995727,
+      "action_id": 1336,
+      "quest_ids": [
+        5334
+      ],
+      "native_opening_roots": [
+        6333,
+        6375
+      ],
+      "reviewed_site_placement": {
+        "source_id": 35167,
+        "geometry_sha256": "00cec6ef65dc1df5c84fe3d8f552c8cc1a5b5088939fa44a57f9bbf69dc6b55a",
+        "evidence": "Original scene 2602/23361 depicts this Milo appearance here after the henchmen encounter. The local speaker uses the rendered cell, on the accessible side of the native laboratory entrance 35167."
+      },
+      "placement": {
+        "quest_id": 5334,
+        "activation_policy": "already_running",
+        "row": {
+          "actor_id": -2251799934995727,
+          "reference_id": 5727,
+          "map_id": 1407,
+          "instance_id": 0,
+          "x": -10,
+          "y": -4,
+          "z": 0,
+          "direction": 7,
+          "action_ids": [
+            1336
+          ],
+          "dialogue_root": 6333,
+          "interaction_range": 1,
+          "enabled": true,
+          "provenance": "wakemu.qualified-quest-conversation.v1: REVIEWED SITE-DERIVED RECONSTRUCTION using the installed scene and Sm6 laboratory floor."
+        },
+        "interaction_anchor": {
+          "x": -10,
+          "y": -5,
+          "z": 0
+        },
+        "interaction_anchor_evidence": "A reciprocal Sm6 edge connects the approach to Milo's cell. The approach is reachable from both native arrivals.",
+        "personal_offer": {
+          "criterion": "IsAchievementRunning(5334) and IsAchievementObjectiveComplete(11210) and not IsAchievementObjectiveComplete(11211)",
+          "additional_criteria": [
+            "IsAchievementRunning(5334) and IsAchievementObjectiveComplete(11212) and not IsAchievementObjectiveComplete(11213) and not IsAchievementObjectiveComplete(11214) and GetItemQuantity(32341) >= 1"
+          ],
+          "refresh_on": [
+            5334,
+            11210,
+            11211,
+            11212,
+            11213,
+            11214
+          ],
+          "label": "Laboratory briefing",
+          "evidence": "The two normal quest audiences require the same owner to earn the original predecessor. The review of the key is a possession check only."
+        },
+        "graph": [],
+        "available_quests_on_open": [],
+        "spoken_only": true,
+        "spoken_objectives": [
+          {
+            "quest_id": 5334,
+            "objective_id": 11211,
+            "action_ids": [
+              1336
+            ],
+            "criterion": "IsAchievementRunning(5334) and IsAchievementObjectiveComplete(11210) and not IsAchievementObjectiveComplete(11211)",
+            "text": "Go through the laboratory entrance and inspect the equipment and records for clues.",
+            "evidence": "Native root 6333 and action 1336 require the recorded henchmen victory before this local briefing."
+          },
+          {
+            "quest_id": 5334,
+            "objective_id": 11213,
+            "action_ids": [
+              1336
+            ],
+            "criterion": "IsAchievementRunning(5334) and IsAchievementObjectiveComplete(11212) and not IsAchievementObjectiveComplete(11213) and not IsAchievementObjectiveComplete(11214) and GetItemQuantity(32341) >= 1",
+            "text": "Keep the data key and check the console in this room for the archive reports.",
+            "evidence": "Native root 6375 supports the archive stage. The local briefing requires the completed inquiry and retained data key without an inventory debit."
+          }
+        ]
+      },
+      "graph": [],
+      "objectives": []
+    }
+  ]
+}

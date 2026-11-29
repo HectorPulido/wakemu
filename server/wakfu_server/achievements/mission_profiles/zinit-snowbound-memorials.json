@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "id": "zinit-snowbound-memorials",
+  "evidence": [
+    "The installed journal asks arriving in Snowbound Village, map 507. Existing native routes retain their original requirements; only committed arrival in the public map matches 6932.",
+    "Each installed memorial grants one real Tear after two seconds. The reward service emits the distinct physical object identifier, so a grant from another source cannot advance a different memorial."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-lower-slope-snowbound-village-arrival",
+      "quest_id": 3095,
+      "objective_id": 6932,
+      "event": {
+        "kind": "map_enter",
+        "reference": 507
+      },
+      "maps": [
+        507
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-snowbound-memorial-27670",
+      "quest_id": 3095,
+      "objective_id": 6933,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 27670
+      },
+      "maps": [
+        507
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-snowbound-memorial-27671",
+      "quest_id": 3095,
+      "objective_id": 6934,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 27671
+      },
+      "maps": [
+        507
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-snowbound-memorial-27672",
+      "quest_id": 3095,
+      "objective_id": 6935,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 27672
+      },
+      "maps": [
+        507
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "zinit-vessel-1121-ullu-past-cryo-v2",
+  "controller_id": "zinit-vessel-1121",
+  "map_id": 1121,
+  "policy_version": 2,
+  "quest_id": 3607,
+  "requires": [
+    "past-cryo-encounter-won"
+  ],
+  "running_only": true,
+  "npcs": [
+    {
+      "template_id": 2,
+      "reference_id": 4275,
+      "action_ids": [
+        865
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3893,
+      "native_opening_roots": [
+        3893
+      ],
+      "choice_id": 9857,
+      "choice_type": 8,
+      "objective_id": 7390,
+      "controller_choice_reference": 9857,
+      "binding_node_id": 3896,
+      "graph": [
+        [
+          3893,
+          9854,
+          3896
+        ],
+        [
+          3896,
+          9857,
+          0
+        ],
+        [
+          3893,
+          9856,
+          0
+        ]
+      ],
+      "native_guard_path": [
+        [
+          3893,
+          9854,
+          3896
+        ],
+        [
+          3896,
+          9857,
+          0
+        ]
+      ],
+      "x": 231,
+      "y": -66,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": 230,
+        "y": -66,
+        "z": 0
+      },
+      "provenance": "Installed past Ullu speaker and guarded choice. Local placement on the verified past Screen Room floor."
+    }
+  ]
+}

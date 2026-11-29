@@ -1,0 +1,89 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "citadel-chapel-1349-kali-report",
+  "controller_id": "citadel-chapel-1349",
+  "map_id": 1349,
+  "quest_id": 4985,
+  "policy_version": 1,
+  "requires": [
+    "chapel-open"
+  ],
+  "until": [],
+  "running_only": true,
+  "requires_objectives": [
+    10253
+  ],
+  "until_objectives": [
+    10254
+  ],
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 5318,
+      "action_ids": [
+        1179
+      ],
+      "action_criterion": "GetInstanceId() == 1349\r\nand IsAchievementRunning(4985)\r\nand IsAchievementObjectiveComplete(10253)\r\nand not IsAchievementObjectiveComplete(10254)",
+      "dialogue_root": 5333,
+      "binding_node_id": 5334,
+      "choice_type": 8,
+      "choice_id": 12593,
+      "controller_choice_reference": 12593,
+      "objective_id": 10254,
+      "native_chapel_choice": true,
+      "x": -4,
+      "y": -2,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -3,
+        "y": -2,
+        "z": 0
+      },
+      "graph": [
+        [
+          5333,
+          12592,
+          5334
+        ],
+        [
+          5333,
+          12599,
+          5335
+        ],
+        [
+          5334,
+          12593,
+          0
+        ],
+        [
+          5334,
+          12594,
+          0
+        ],
+        [
+          5334,
+          12595,
+          0
+        ],
+        [
+          5335,
+          12596,
+          0
+        ],
+        [
+          5335,
+          12597,
+          0
+        ],
+        [
+          5335,
+          12598,
+          0
+        ]
+      ],
+      "provenance": "Original local placement for the native restricted chapel audience."
+    }
+  ]
+}

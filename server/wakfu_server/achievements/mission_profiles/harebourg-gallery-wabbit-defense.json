@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "harebourg-gallery-wabbit-defense",
+  "evidence": [
+    "Native 1420 depends on the actual first lift arrival 1493. Objective 2611 reads native counter 312 with threshold three.",
+    "The original local Gallery defense uses three instances of native monster 2592. Only distinct original monsters defeated in the authenticated owned main encounter can advance the counter."
+  ],
+  "bindings": [
+    {
+      "id": "harebourg-private-gallery-wabbit-defeats",
+      "quest_id": 1420,
+      "objective_id": 2611,
+      "variable_id": 312,
+      "event": {"kind": "monster_defeat", "reference": 2592},
+      "maps": [601],
+      "owned_route": "quest-generic-601-19712-352",
+      "count": "quantity"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "harebourg-wabbit-defense-after-lift",
+      "quest_id": 1420,
+      "event": {"kind": "quest_completed", "reference": 1493},
+      "requires_completed": [1493]
+    },
+    {
+      "id": "harebourg-wabbit-defense-on-ready",
+      "quest_id": 1420,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [1493],
+      "minimum_level": 102,
+      "admission_evidence": "Returning characters retain the earned first lift arrival and may resume the private defense if it remains unfinished."
+    }
+  ]
+}

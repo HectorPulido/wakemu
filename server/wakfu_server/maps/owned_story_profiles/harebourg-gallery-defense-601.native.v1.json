@@ -1,0 +1,86 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 601,
+  "objects": [
+    {
+      "chunk": "-1_-1",
+      "id": 19712,
+      "payload_hex": "02000000000b010000000d0000010259ffffffeffffffffe0002000101010100080000000331363000000000000101",
+      "x": -17.0,
+      "y": -2.0,
+      "map_id": 601,
+      "z": 2.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "0_0",
+      "id": 19416,
+      "payload_hex": "02000000000b010000000d00000102590000000100000000000b0001010101000000010000000100000000000b0004313133390000003baf0001",
+      "x": 1.0,
+      "y": 0.0,
+      "map_id": 601,
+      "z": 11.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "scenario_events": [],
+  "scenes": {},
+  "programs": {
+    "19712": {
+      "native_class": "aLl",
+      "descriptor_id": 160,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 180,
+          "clx": 131,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 180,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 354,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementComplete(1420)",
+                  "parameters": [
+                    "{0,-1,1}",
+                    "602",
+                    "3"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 352,
+                  "effect_type": 1,
+                  "criterion": "!IsAchievementActive(1420) or !IsAchievementComplete(1420) or IsAchievementRunning(1420)",
+                  "parameters": [
+                    "false"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native_scripts": {
+    "352": {
+      "present": true,
+      "sha256": "e9b24ccb6a32500f11938852aedd7c34bae5b5936da44225acbf4a2763dec137"
+    }
+  },
+  "provenance": "Original Wakemu defense on the installed Old Gallery. The authored lift arrival and three defender placements reuse validated native floor. The original level-102 actors retain normal spells and combat behavior."
+}

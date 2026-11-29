@@ -2,7 +2,7 @@
   "version": 1,
   "id": "bilbyza-dj-dance-challenge",
   "evidence": [
-    "The native 1264 objective is completed only after the player enters DJ Bilbiboy's four-color dance challenge. The challenge is activated by the real completion of 1263. Ordering by native levels 6-9 and the matching color plus dance/beatbox command is a reviewed reconstruction from the client guide; the native 3700/95219/95845/1941 setup, 2518 command book, native area registry, and ordinary accepted casts remain authoritative."
+    "The native 1264 objective requires the accepted four-color challenge terminal. The native 3700/95219/95845/1941 setup, 2518 command book, native area registry, and ordinary accepted casts remain authoritative."
   ],
   "bindings": [
     {
@@ -28,6 +28,28 @@
       "requires_completed": [
         1263
       ]
+    },
+    {
+      "id": "restore-dj-challenge-after-earned-raft-arrival",
+      "quest_id": 1264,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "maps": [458],
+      "instances": [0],
+      "minimum_level": 85,
+      "requires_completed": [1263],
+      "admission_evidence": "An owner who paid for and completed the previously published raft arrival can resume from public Bilbyza."
+    },
+    {
+      "id": "begin-king-followup-after-earned-dance",
+      "quest_id": 1266,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1264
+      },
+      "requires_completed": [1264]
     }
   ]
 }

@@ -1,0 +1,60 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1146,
+      "object_id": 28509,
+      "object_type": "GenericActivableInteractiveElement",
+      "x": 2,
+      "y": -13,
+      "z": 0,
+      "action_id": 0,
+      "parameter": 0,
+      "max_distance": 1,
+      "approach_cells": [
+        2,
+        -12,
+        1
+      ],
+      "script_id": 0,
+      "evidence": "Original Nap Passage sleeping target28509 descriptor1278 effect2965. Debit the native Sleeping Potion22788 in the same transaction. The installed client has no genericIEActions/2965.lua.",
+      "quest_id": 3692,
+      "objective_id": 7652,
+      "required_item": 22788,
+      "required_quantity": 1,
+      "native_criterion": "IsAchievementRunning(3692) and IsAchievementObjectiveComplete(7651) and not IsAchievementObjectiveComplete(7652)",
+      "native_effect_reference": 2965
+    },
+    {
+      "status": "reviewed",
+      "map_id": 1124,
+      "object_id": 28219,
+      "object_type": "PositionTrigger",
+      "x": -13,
+      "y": -127,
+      "z": 21,
+      "action_id": 5,
+      "parameter": 0,
+      "max_distance": 1,
+      "approach_cells": [
+        -13,
+        -127,
+        21,
+        -13,
+        -126,
+        20,
+        -13,
+        -128,
+        20
+      ],
+      "script_id": 0,
+      "evidence": "Exact installed summit lair polygon28219. A local physical WalkOn settles native7663 only during 3696. This reconstruction replaces the original cinematic round-trip presentation anchored by 2292/18881 and 2238/18883.",
+      "quest_id": 3696,
+      "objective_id": 7663,
+      "required_item": 0,
+      "required_quantity": 0,
+      "native_activation_source_sha256": "b0bcdad95d74f719bb8e403912407a62317be402cfa37f06415d7de7afec8c98"
+    }
+  ]
+}

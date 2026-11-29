@@ -23,6 +23,118 @@ class OwnedStoryPlanningTests(unittest.TestCase):
         self.profile = json.loads(PROFILE.read_text())
         self.configuration = dict(topology=dict(owned_story_controller=self.profile))
 
+    def test_native_position_trigger_requires_declaration_and_committed_cell(self):
+        selected = json.loads(PROFILE.with_name("zinit-vessel-1121.json").read_text())
+        native = json.loads(
+            PROFILE.with_name("zinit-vessel-1121.native.v1.json").read_text()
+        )
+        character = dict(id=7, account_id=3, instance_id=99, map_id=1121)
+        apply_effects = Mock(return_value=[])
+        db = Mock()
+        store = SimpleNamespace(now=lambda: datetime.now(timezone.utc))
+        with (
+            patch.object(
+                wakfu_server,
+                "world_static",
+                SimpleNamespace(objects=lambda map_id: native["objects"]),
+                create=True,
+            ),
+            patch.object(
+                controller, "_scope", return_value=(selected, {"vessel-loaded"})
+            ),
+            patch.object(controller.storage, "record_event", return_value=True),
+        ):
+            for source, position in (
+                (28014, (-2, 0, 0)),
+                (28043, (-17, -184, 0)),
+            ):
+                with self.subTest(source=source, position=position):
+                    with self.assertRaisesRegex(ValueError, "actual native arrival"):
+                        controller.on_zone_trigger(
+                            db,
+                            store,
+                            dict(character, **dict(zip("xyz", position))),
+                            source,
+                            apply_effects=apply_effects,
+                        )
+            apply_effects.assert_not_called()
+            result = controller.on_zone_trigger(
+                db,
+                store,
+                dict(character, x=-31, y=-61, z=0),
+                28014,
+                apply_effects=apply_effects,
+            )
+        self.assertTrue(result["applied"])
+        self.assertEqual(result["step"], "screen-arrived")
+        self.assertEqual(
+            apply_effects.call_args.args[-1],
+            [{"kind": "quest_objective", "quest_id": 3244, "objective_id": 7499}],
+        )
+
+    def test_optional_gobgob_visit_needs_all_three_camp_examinations(self):
+        from wakfu_server.owned_physical_entry import optional_phase_allowed
+
+        camp = json.loads(
+            PROFILE.with_name("zinit-wild-camp-cave-1138.json").read_text()
+        )
+        phase = controller.optional_entry_phase(camp)
+        self.assertEqual(phase, (3224, (6742, 6743, 6744)))
+        for completed, running in (({6742, 6744}, True), ({6742, 6743, 6744}, False)):
+            self.assertFalse(
+                optional_phase_allowed(
+                    phase,
+                    {
+                        "IsAchievementRunning": lambda _quest: running,
+                        "IsAchievementObjectiveComplete": completed.__contains__,
+                    },
+                )
+            )
+        self.assertTrue(
+            optional_phase_allowed(
+                phase,
+                {
+                    "IsAchievementRunning": lambda quest: quest == 3224,
+                    "IsAchievementObjectiveComplete": {6742, 6743, 6744}.__contains__,
+                },
+            )
+        )
+
+    def test_dungeon_hints_use_real_steps_and_only_publish_on_settlement(self):
+        for profile_id, hints in controller._PROGRESSION_HINTS.items():
+            sources = list(PROFILE.parent.glob(f"{profile_id}.json"))
+            sources.extend(PROFILE.parent.glob(f"{profile_id}.controller.json"))
+            sources.extend(PROFILE.parent.glob(f"{profile_id}.v[0-9]*.json"))
+            sources.extend(PROFILE.parent.glob(f"{profile_id}.amulet.v[0-9]*.json"))
+            steps = set()
+            for source in sources:
+                selected = json.loads(source.read_text())
+                if selected.get("schema") == controller.SCHEMA:
+                    steps.update(step["id"] for step in selected["steps"])
+            with self.subTest(profile=profile_id):
+                self.assertLessEqual(hints.keys(), steps)
+
+        completed = {"room1-victory"}
+        kwargs = dict(
+            kind="interactive",
+            reference=23399,
+            evidence={},
+            apply_effects=Mock(return_value=[]),
+        )
+        owner = {"id": 1, "instance_id": 2}
+        store = SimpleNamespace(now=lambda: datetime.now(timezone.utc))
+        with patch.object(controller.storage, "record_event", return_value=True):
+            result = controller._settle(
+                None, store, owner, self.profile, completed, **kwargs
+            )
+            replay = controller._settle(
+                None, store, owner, self.profile, completed | {result["step"]}, **kwargs
+            )
+        [(opcode, body)] = result["packets"]
+        self.assertEqual(opcode, 349)
+        self.assertIn(b"opens automatically", body[4:])
+        self.assertEqual(replay["packets"], [])
+
     def test_physical_entry_is_independent_of_quests_but_story_admission_is_not(self):
         from wakfu_server import companions, dungeon_instances, dungeon_runtime_config
         from wakfu_server import owned_companion_rescue
@@ -44,7 +156,8 @@ class OwnedStoryPlanningTests(unittest.TestCase):
                 store = SimpleNamespace(character=Mock(return_value=character))
                 session = dict(instance_id=99, context_policy_version=1, members=[7])
                 state = dict(completed=completed, running=running)
-                advance = Mock()
+                arrival_packets = [(13832, b"earned-arrival")]
+                advance = Mock(return_value=arrival_packets)
                 admit = Mock(return_value=[])
                 with (
                     patch.object(
@@ -66,8 +179,10 @@ class OwnedStoryPlanningTests(unittest.TestCase):
                 if expects_advance:
                     advance.assert_called_once()
                     self.assertEqual(advance.call_args.args[4], 4288)
+                    self.assertEqual(session["entry_mission_packets"], arrival_packets)
                 else:
                     advance.assert_not_called()
+                    self.assertNotIn("entry_mission_packets", session)
                 if expects_admission:
                     admit.assert_called_once()
                 else:
@@ -295,6 +410,7 @@ class OwnedStoryPlanningTests(unittest.TestCase):
         self.assertEqual({effect["kind"] for effect in effects}, {"element_state"})
         by_id = {effect["object_id"]: effect for effect in effects}
         self.assertFalse(by_id[23399]["usable"])
+        self.assertEqual(by_id[23399]["state"], 3)
         self.assertEqual(by_id[23424]["state"], 0)
         self.assertFalse(by_id[23424]["blocks_movement"])
 
@@ -314,7 +430,7 @@ class OwnedStoryPlanningTests(unittest.TestCase):
             )
         }[23400]
         self.assertFalse(opened["blocks_movement"])
-        self.assertEqual(opened["state"], 0)
+        self.assertEqual(opened["state"], 2)
 
     def test_foreign_receipts_forward_edges_and_duplicate_steps_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "another profile"):

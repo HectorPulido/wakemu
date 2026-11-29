@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "harebourg-site-entry",
+  "evidence": [
+    "Native definition 1421 requires completed 1420. The 601 lift's exact native coordinate effect 354 uses that same criterion and carries the owner to native terrain in 602. The reviewed owned admission settles objective 2613 only after that actual move, and 1492 requires the resulting completed 1421."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "harebourg-earned-second-lift",
+      "quest_id": 1421,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1420
+      },
+      "requires_completed": [1420]
+    },
+    {
+      "id": "harebourg-earned-excavation",
+      "quest_id": 1492,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1421
+      },
+      "requires_completed": [1421]
+    }
+  ]
+}

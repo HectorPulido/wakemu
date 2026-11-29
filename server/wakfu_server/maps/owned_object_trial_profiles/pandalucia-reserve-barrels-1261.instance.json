@@ -1,0 +1,23 @@
+{
+  "schema": "owned-story-instance-v1",
+  "content_policy": "owned-object-trials-v1",
+  "id": "pandalucia-reserve-barrels-1261",
+  "version": 1,
+  "map_id": 1261,
+  "entry": {
+    "map_id": 1252,
+    "object_id": 32005,
+    "destination_id": 4098
+  },
+  "native_entry_criterion": "IsAchievementRunning(4660) and not IsAchievementObjectiveComplete(9576)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    31965
+  ],
+  "controller_file": "pandalucia-reserve-barrels-1261.json",
+  "exploration_file": "pandalucia-reserve-barrels-1261.exploration.json",
+  "provenance": "Installed reserve entrance and exit with an original local barrel-push layout for an individual player."
+}

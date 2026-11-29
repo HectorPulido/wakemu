@@ -1,0 +1,27 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "nations-aftermath-1117-ullu",
+  "controller_id": "nations-aftermath-1117",
+  "map_id": 1117,
+  "policy_version": 1,
+  "quest_id": 3014,
+  "requires": ["aftermath-entered"],
+  "until": ["ullu-scene-offered"],
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 4276,
+      "action_ids": [838],
+      "action_criterion": "",
+      "action_type": 4,
+      "controller_reference": 4276,
+      "x": 1,
+      "y": 0,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 2,
+      "interaction_anchor": {"x": 0, "y": 1, "z": 0},
+      "provenance": "Original Wakemu owner-scoped trigger on installed temple approach floor. The installed Ullu prototype uses the same appearance as native scene 2215/18153 at this local stage."
+    }
+  ]
+}

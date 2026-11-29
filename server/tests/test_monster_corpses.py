@@ -180,6 +180,16 @@ class MonsterCorpsesTests(unittest.TestCase):
             corpses.retain(db, self.fight((npc,), dead=(npc["id"],)), (npc,))
         self.assertEqual(db.calls, [])
 
+    def test_private_ruel_encounter_does_not_publish_a_public_corpse(self):
+        from wakfu_server.combat_encounter_scene_helpers import RUEL_POLICY
+
+        npc = member()
+        db = FakeDB()
+        fight = self.fight((npc,), dead=(npc["id"],))
+        fight.native_scene_helper_manifest = {"source": {"policy": RUEL_POLICY}}
+        self.assertEqual(corpses.retain(db, fight, (npc,)), 0)
+        self.assertEqual(db.calls, [])
+
     def test_new_remains_use_separate_identity_and_original_exploration_position(self):
         npc = member()
         db = FakeDB()

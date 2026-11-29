@@ -1,0 +1,72 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "map_id": 1120,
+      "status": "reviewed",
+      "parameter": 0,
+      "max_distance": 1,
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "object_id": 27675,
+      "action_id": 5,
+      "object_type": "PositionTrigger",
+      "x": -14,
+      "y": 26,
+      "z": 0,
+      "quest_id": 3235,
+      "objective_id": 6763,
+      "approach_cells": [
+        -13,
+        27,
+        0,
+        -13,
+        29,
+        0,
+        -13,
+        23,
+        0,
+        -13,
+        25,
+        0,
+        -13,
+        26,
+        0,
+        -13,
+        28,
+        0,
+        -13,
+        24,
+        0
+      ],
+      "native_activation_source_sha256": "da19fc7d6ec4285aca984daa332946ed09a6d3819b0a2dfe70f592182622c175",
+      "evidence": "Require the exact installed Lower Slope WALKON polygon after this quest begins."
+    },
+    {
+      "map_id": 1120,
+      "status": "reviewed",
+      "parameter": 0,
+      "max_distance": 1,
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "object_id": 27683,
+      "action_id": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "x": -88,
+      "y": -7,
+      "z": 0,
+      "quest_id": 3236,
+      "objective_id": 6770,
+      "approach_cells": [
+        -87,
+        -7,
+        0
+      ],
+      "native_effect_reference": 2824,
+      "native_criterion": "IsAchievementRunning(3236) and not IsAchievementObjectiveComplete(6771)",
+      "evidence": "Accept the exact installed stone inspection from the adjacent walking cell."
+    }
+  ]
+}

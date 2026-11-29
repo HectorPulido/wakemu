@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "eliocalypse-four-sacrifices-activation",
+  "evidence": [
+    "Existing native level-200 stage opens after actual 4771."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "sacrifices-after-4771",
+      "quest_id": 4830,
+      "requires_completed": [
+        4771
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4771
+      }
+    },
+    {
+      "id": "sacrifices-ready",
+      "quest_id": 4830,
+      "requires_completed": [
+        4771
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 200,
+      "admission_evidence": "Reconnect reconciles only native level and completed predecessor."
+    }
+  ]
+}

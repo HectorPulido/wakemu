@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-old-bonta-terrace-library",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/old-bonta-terrace-and-library.json",
+      "sha256": "dd405037a29cbb5ff661319dc83bcb27190351355943994b03668112d532c719"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/old-bonta-cemetery.json",
+      "sha256": "65c8c7c3f4bae5bfd055283da5bb073a57892058e1cbef50fe148b74d3ac9f2d"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/old-bonta-library-1033.configuration.json",
+      "sha256": "21bb876858369d63c02eead479fbaa09de1e516ef848df51126e4c4e99cd895a"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/old-bonta-cemetery-1034.configuration.json",
+      "sha256": "54416d3aff1af8dee71c9c71610368dab558230b1608c95591e040b1a65a92f6"
+    }
+  ]
+}

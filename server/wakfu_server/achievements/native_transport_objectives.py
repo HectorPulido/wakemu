@@ -47,7 +47,19 @@ def on_transition(db, store, source, saved, route):
         return []
     from . import mission_toolkit
 
-    return mission_toolkit.settle(
+    if (source["map_id"], identity, destination_id) == (1448, 35258, 4699):
+        from wakfu_server import misty_isle_assault
+
+        misty_isle_assault.record_arena_return(db, saved)
+    if (source["map_id"], identity, destination_id) == (1401, 34976, 4720):
+        from wakfu_server import misty_isle_archive_campaign
+
+        misty_isle_archive_campaign.record_spirit_arrival(db, source, saved)
+    if (source["map_id"], identity, destination_id) == (1295, 16254, 938):
+        from . import whisper_melody
+
+        whisper_melody.record_arrival(db, source, saved, route)
+    packets = mission_toolkit.settle(
         db,
         store,
         saved,
@@ -55,6 +67,17 @@ def on_transition(db, store, source, saved, route):
         kind="transport_entered",
         reference=destination_id,
     )
+    if (source["map_id"], identity, destination_id) == (843, 22386, 1695):
+        from wakfu_server import srambad_hunt
+
+        packets.extend(srambad_hunt.on_alley_arrival(db, store, saved))
+    if (source["map_id"], identity, destination_id) == (1401, 35166, 4728):
+        from . import source_quest_encounters
+
+        source_quest_encounters.on_native_public_arrival(
+            db, store, source, saved, route
+        )
+    return packets
 
 
 def on_boat_transition(db, store, source, saved, route):
@@ -97,7 +120,17 @@ def on_boat_transition(db, store, source, saved, route):
     # route destination are checked here; a map visit has no Boat link proof.
     from . import mission_toolkit
 
-    return mission_toolkit.settle(
+    # This callback runs after the fenced move. A departure evaluates native
+    # availability at the authenticated origin inside the same transaction.
+    departure = mission_toolkit.settle(
+        db,
+        store,
+        source,
+        token="native-boat-departure:" + uuid4().hex,
+        kind="boat_departure",
+        reference=destination_id,
+    )
+    return departure + mission_toolkit.settle(
         db,
         store,
         saved,

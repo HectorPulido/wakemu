@@ -1,0 +1,2471 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 855,
+  "objects": [
+    {
+      "chunk": "-3_-2",
+      "id": 22477,
+      "payload_hex": "02000000000b010000000d0000010357ffffffcaffffffe90000000101000100000000000000000000000101",
+      "x": -54.0,
+      "y": -23.0,
+      "map_id": 855,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-4_-3",
+      "id": 22478,
+      "payload_hex": "02000000000b010000000d0000010357ffffffc4ffffffd80000000101000300000000000000000000000101",
+      "x": -60.0,
+      "y": -40.0,
+      "map_id": 855,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-4_-3",
+      "id": 22483,
+      "payload_hex": "02000000000b010000000d0000010357ffffffc4ffffffd100040001010103ffff0001ffffffc4ffffffd10004000000000000000000",
+      "x": -60.0,
+      "y": -47.0,
+      "map_id": 855,
+      "z": 4.0,
+      "auto": false,
+      "type": "ZoneTrigger"
+    },
+    {
+      "chunk": "-7_-6",
+      "id": 22519,
+      "payload_hex": "02000000000b010000000d0000010357ffffff90ffffff9500080001010101000b0000000334313200000000000101",
+      "x": -112.0,
+      "y": -107.0,
+      "map_id": 855,
+      "z": 8.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "-6_-7",
+      "id": 22529,
+      "payload_hex": "02000000000b010000000d0000010357ffffff9affffff8b0008000101010300070000000334313200000000000101",
+      "x": -102.0,
+      "y": -117.0,
+      "map_id": 855,
+      "z": 8.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "-5_-6",
+      "id": 22539,
+      "payload_hex": "02000000000b010000000d0000010357ffffffaaffffff9500080001010101000b0000000334313200000000000101",
+      "x": -86.0,
+      "y": -107.0,
+      "map_id": 855,
+      "z": 8.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "-5_-10",
+      "id": 22553,
+      "payload_hex": "02000000000b010000000d0000010357ffffffacffffff4f0000000101000500000000000334313400000000000101",
+      "x": -84.0,
+      "y": -177.0,
+      "map_id": 855,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "-5_-11",
+      "id": 22664,
+      "payload_hex": "02000000000b010000000d0000010357ffffffacffffff4a0000000101000100000000000000000000000101",
+      "x": -84.0,
+      "y": -182.0,
+      "map_id": 855,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-5_-13",
+      "id": 22665,
+      "payload_hex": "02000000000b010000000d0000010357ffffffabffffff270020000101000100000000000000000000000101",
+      "x": -85.0,
+      "y": -217.0,
+      "map_id": 855,
+      "z": 32.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-5_-13",
+      "id": 22688,
+      "payload_hex": "02000000000b010000000d0000010357ffffffabffffff2100200001010103ffff0001ffffffabffffff210020000000000000000000",
+      "x": -85.0,
+      "y": -223.0,
+      "map_id": 855,
+      "z": 32.0,
+      "auto": false,
+      "type": "ZoneTrigger"
+    },
+    {
+      "chunk": "-5_-13",
+      "id": 22693,
+      "payload_hex": "02000000000b010000000d0000010357ffffffabffffff160020000101010300010000000334313500000000000101",
+      "x": -85.0,
+      "y": -234.0,
+      "map_id": 855,
+      "z": 32.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "-1_-5",
+      "id": 22772,
+      "payload_hex": "02000000000b010000000d0000010357fffffffbffffffabffff000101000100000000000000000000000101",
+      "x": -5.0,
+      "y": -85.0,
+      "map_id": 855,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-1_-5",
+      "id": 22773,
+      "payload_hex": "02000000000b010000000d0000010357fffffffcffffffabffff000101000100000000000000000000000101",
+      "x": -4.0,
+      "y": -85.0,
+      "map_id": 855,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-1_-5",
+      "id": 22774,
+      "payload_hex": "02000000000b010000000d0000010357fffffffdffffffabffff000101000100000000000000000000000101",
+      "x": -3.0,
+      "y": -85.0,
+      "map_id": 855,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-1_-6",
+      "id": 22775,
+      "payload_hex": "02000000000b010000000d0000010357fffffffbffffffa5ffff000101000100000000000000000000000101",
+      "x": -5.0,
+      "y": -91.0,
+      "map_id": 855,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-1_-6",
+      "id": 22776,
+      "payload_hex": "02000000000b010000000d0000010357fffffffcffffffa5ffff000101000100000000000000000000000101",
+      "x": -4.0,
+      "y": -91.0,
+      "map_id": 855,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-1_-6",
+      "id": 22777,
+      "payload_hex": "02000000000b010000000d0000010357fffffffdffffffa5ffff000101000100000000000000000000000101",
+      "x": -3.0,
+      "y": -91.0,
+      "map_id": 855,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-1_-6",
+      "id": 22778,
+      "payload_hex": "02000000000b010000000d0000010357fffffffbffffff9fffff000101000100000000000000000000000101",
+      "x": -5.0,
+      "y": -97.0,
+      "map_id": 855,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-1_-6",
+      "id": 22779,
+      "payload_hex": "02000000000b010000000d0000010357fffffffcffffff9fffff000101000100000000000000000000000101",
+      "x": -4.0,
+      "y": -97.0,
+      "map_id": 855,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-1_-6",
+      "id": 22780,
+      "payload_hex": "02000000000b010000000d0000010357fffffffdffffff9fffff000101000100000000000000000000000101",
+      "x": -3.0,
+      "y": -97.0,
+      "map_id": 855,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-5_-11",
+      "id": 22791,
+      "payload_hex": "02000000000b010000000d0000010357ffffffabffffff4a0000000101000100000000000000000000000101",
+      "x": -85.0,
+      "y": -182.0,
+      "map_id": 855,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-5_-11",
+      "id": 22792,
+      "payload_hex": "02000000000b010000000d0000010357ffffffadffffff4a0000000101000100000000000000000000000101",
+      "x": -83.0,
+      "y": -182.0,
+      "map_id": 855,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-5_-12",
+      "id": 22805,
+      "payload_hex": "02000000000b010000000d0000010357ffffffaaffffff300020000101010100000000000334313400000000000101",
+      "x": -86.0,
+      "y": -208.0,
+      "map_id": 855,
+      "z": 32.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "-1_-9",
+      "id": 23191,
+      "payload_hex": "02000000000b010000000d0000010357fffffffeffffff64ffff000101010300010000000331363500000000000101",
+      "x": -2.0,
+      "y": -156.0,
+      "map_id": 855,
+      "z": -1.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    }
+  ],
+  "scenario_events": [],
+  "scenes": {},
+  "native_scripts": {},
+  "programs": {
+    "22693": {
+      "native_class": "aLl",
+      "descriptor_id": 415,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 447,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 456,
+              "criterion": "GetRealLevel() >= 145 and (IsAchievementRunning(1997) or IsAchievementComplete(1997))",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1076,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementComplete(2000) or GetItemQuantity(18582) != 0",
+                  "parameters": [
+                    "false"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1077,
+                  "effect_type": 4,
+                  "criterion": "not IsAchievementComplete(2000) and GetItemQuantity(18582) == 0",
+                  "parameters": [
+                    "2432"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1078,
+                  "effect_type": 1,
+                  "criterion": "not IsAchievementComplete(2000) and GetItemQuantity(18582) == 0",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "23191": {
+      "native_class": "aLl",
+      "descriptor_id": 165,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 185,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 185,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    "22519": {
+      "native_class": "aLl",
+      "descriptor_id": 412,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 444,
+          "clx": 66,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 453,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1071,
+                  "effect_type": 1,
+                  "criterion": "",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "22529": {
+      "native_class": "aLl",
+      "descriptor_id": 412,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 444,
+          "clx": 66,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 453,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1071,
+                  "effect_type": 1,
+                  "criterion": "",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "22539": {
+      "native_class": "aLl",
+      "descriptor_id": 412,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 444,
+          "clx": 66,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 453,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1071,
+                  "effect_type": 1,
+                  "criterion": "",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "22553": {
+      "native_class": "aLl",
+      "descriptor_id": 414,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 446,
+          "clx": 253,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 455,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1073,
+                  "effect_type": 1,
+                  "criterion": "",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "22805": {
+      "native_class": "aLl",
+      "descriptor_id": 414,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 446,
+          "clx": 253,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 455,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1073,
+                  "effect_type": 1,
+                  "criterion": "",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "interaction_approaches": {
+    "22693": [
+      [
+        -85,
+        -233,
+        32
+      ]
+    ],
+    "23191": [
+      [
+        -2,
+        -155,
+        -1
+      ]
+    ],
+    "22519": [
+      [
+        -112,
+        -106,
+        8
+      ],
+      [
+        -113,
+        -107,
+        8
+      ],
+      [
+        -111,
+        -107,
+        8
+      ]
+    ],
+    "22529": [
+      [
+        -101,
+        -117,
+        8
+      ],
+      [
+        -102,
+        -118,
+        8
+      ],
+      [
+        -102,
+        -116,
+        8
+      ]
+    ],
+    "22539": [
+      [
+        -86,
+        -106,
+        8
+      ],
+      [
+        -87,
+        -107,
+        8
+      ]
+    ]
+  },
+  "loot_tables": {
+    "2432": {
+      "czg": 1,
+      "d": 2432,
+      "gBN": [
+        {
+          "aAi": 18582,
+          "bfh": 1,
+          "cmY": 1.0,
+          "cqA": false,
+          "cqy": 1,
+          "cqz": 1,
+          "csE": 1,
+          "czk": "GetItemQuantity(18582) == 0",
+          "czl": 0,
+          "d": 3044,
+          "gBO": [],
+          "native_class": "fFe"
+        }
+      ],
+      "native_class": "fFc"
+    }
+  },
+  "teleporters": {
+    "22784": {
+      "map_id": 855,
+      "id": 22784,
+      "x": -83.0,
+      "y": -168.0,
+      "z": 0.0,
+      "native_parameters": "1645",
+      "definition_id": 1645,
+      "destinations": [
+        {
+          "destination_id": 1792,
+          "map_id": 855,
+          "x": -6,
+          "y": -32,
+          "z": 0,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 87,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "22787": {
+      "map_id": 855,
+      "id": 22787,
+      "x": -7.0,
+      "y": -8.0,
+      "z": 0.0,
+      "native_parameters": "1640",
+      "definition_id": 1640,
+      "destinations": [
+        {
+          "destination_id": 1787,
+          "map_id": 855,
+          "x": -43,
+          "y": -10,
+          "z": 0,
+          "direction": 5,
+          "criterion": "",
+          "display_reference": 87,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 1,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": [
+        {
+          "x": -6,
+          "y": -8,
+          "z": 0
+        }
+      ]
+    },
+    "22788": {
+      "map_id": 855,
+      "id": 22788,
+      "x": -7.0,
+      "y": -20.0,
+      "z": 0.0,
+      "native_parameters": "1643",
+      "definition_id": 1643,
+      "destinations": [
+        {
+          "destination_id": 1790,
+          "map_id": 855,
+          "x": -99,
+          "y": -99,
+          "z": 0,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 87,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 1,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": [
+        {
+          "x": -6,
+          "y": -20,
+          "z": 0
+        }
+      ]
+    },
+    "22789": {
+      "map_id": 855,
+      "id": 22789,
+      "x": -7.0,
+      "y": -32.0,
+      "z": 0.0,
+      "native_parameters": "1644",
+      "definition_id": 1644,
+      "destinations": [
+        {
+          "destination_id": 1791,
+          "map_id": 855,
+          "x": -83,
+          "y": -169,
+          "z": 0,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 87,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 1,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": [
+        {
+          "x": -6,
+          "y": -32,
+          "z": 0
+        }
+      ]
+    },
+    "22731": {
+      "map_id": 855,
+      "id": 22731,
+      "x": -1.0,
+      "y": 1.0,
+      "z": 0.0,
+      "native_parameters": "1635",
+      "definition_id": 1635,
+      "destinations": [
+        {
+          "destination_id": 1781,
+          "map_id": 853,
+          "x": -37,
+          "y": -124,
+          "z": 9,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            9
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "22812": {
+      "map_id": 855,
+      "id": 22812,
+      "x": -55.0,
+      "y": -47.0,
+      "z": 0.0,
+      "native_parameters": "1648",
+      "definition_id": 1648,
+      "destinations": [
+        {
+          "destination_id": 1795,
+          "map_id": 855,
+          "x": -6,
+          "y": -8,
+          "z": 0,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "22782": {
+      "map_id": 855,
+      "id": 22782,
+      "x": -42.0,
+      "y": -10.0,
+      "z": 0.0,
+      "native_parameters": "1641",
+      "definition_id": 1641,
+      "destinations": [
+        {
+          "destination_id": 1788,
+          "map_id": 855,
+          "x": -6,
+          "y": -8,
+          "z": 0,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 87,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "22783": {
+      "map_id": 855,
+      "id": 22783,
+      "x": -99.0,
+      "y": -98.0,
+      "z": 0.0,
+      "native_parameters": "1642",
+      "definition_id": 1642,
+      "destinations": [
+        {
+          "destination_id": 1789,
+          "map_id": 855,
+          "x": -6,
+          "y": -20,
+          "z": 0,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 87,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "22790": {
+      "map_id": 855,
+      "id": 22790,
+      "x": -2.0,
+      "y": -35.0,
+      "z": 1.0,
+      "native_parameters": "1647",
+      "definition_id": 1647,
+      "destinations": [
+        {
+          "destination_id": 1794,
+          "map_id": 855,
+          "x": -4,
+          "y": -75,
+          "z": -1,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 87,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 1,
+      "approach_orientation": 3,
+      "approach_blocks_center": false,
+      "approach_positions": [
+        {
+          "x": -2,
+          "y": -34,
+          "z": 0
+        }
+      ]
+    },
+    "22786": {
+      "map_id": 855,
+      "id": 22786,
+      "x": -4.0,
+      "y": -74.0,
+      "z": -1.0,
+      "native_parameters": "1646",
+      "definition_id": 1646,
+      "destinations": [
+        {
+          "destination_id": 1793,
+          "map_id": 855,
+          "x": -2,
+          "y": -34,
+          "z": 0,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 87,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23307": {
+      "map_id": 855,
+      "id": 23307,
+      "x": -3.0,
+      "y": -5.0,
+      "z": 1.0,
+      "native_parameters": "1672",
+      "definition_id": 1672,
+      "destinations": [
+        {
+          "destination_id": 1840,
+          "map_id": 855,
+          "x": -5,
+          "y": -202,
+          "z": 31,
+          "direction": 3,
+          "criterion": "IsAchievementComplete(1998)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            31
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23308": {
+      "map_id": 855,
+      "id": 23308,
+      "x": -5.0,
+      "y": -203.0,
+      "z": 32.0,
+      "native_parameters": "1671",
+      "definition_id": 1671,
+      "destinations": [
+        {
+          "destination_id": 1842,
+          "map_id": 855,
+          "x": -2,
+          "y": -5,
+          "z": 0,
+          "direction": 1,
+          "criterion": "IsAchievementComplete(1998)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23309": {
+      "map_id": 855,
+      "id": 23309,
+      "x": -85.0,
+      "y": -237.0,
+      "z": 33.0,
+      "native_parameters": "1673",
+      "definition_id": 1673,
+      "destinations": [
+        {
+          "destination_id": 1844,
+          "map_id": 855,
+          "x": -2,
+          "y": -5,
+          "z": 0,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23310": {
+      "map_id": 855,
+      "id": 23310,
+      "x": -4.0,
+      "y": -106.0,
+      "z": 0.0,
+      "native_parameters": "1736",
+      "definition_id": 1736,
+      "destinations": [
+        {
+          "destination_id": 1848,
+          "map_id": 855,
+          "x": -5,
+          "y": -116,
+          "z": -1,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23311": {
+      "map_id": 855,
+      "id": 23311,
+      "x": -5.0,
+      "y": -115.0,
+      "z": 0.0,
+      "native_parameters": "1737",
+      "definition_id": 1737,
+      "destinations": [
+        {
+          "destination_id": 1849,
+          "map_id": 855,
+          "x": -4,
+          "y": -105,
+          "z": -1,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23312": {
+      "map_id": 855,
+      "id": 23312,
+      "x": -7.0,
+      "y": -117.0,
+      "z": 0.0,
+      "native_parameters": "1688",
+      "definition_id": 1688,
+      "destinations": [
+        {
+          "destination_id": 1855,
+          "map_id": 855,
+          "x": 14,
+          "y": -121,
+          "z": -1,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23313": {
+      "map_id": 855,
+      "id": 23313,
+      "x": -5.0,
+      "y": -119.0,
+      "z": 0.0,
+      "native_parameters": "1676",
+      "definition_id": 1676,
+      "destinations": [
+        {
+          "destination_id": 1850,
+          "map_id": 855,
+          "x": -23,
+          "y": -117,
+          "z": -1,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23314": {
+      "map_id": 855,
+      "id": 23314,
+      "x": -3.0,
+      "y": -117.0,
+      "z": 0.0,
+      "native_parameters": "1690",
+      "definition_id": 1690,
+      "destinations": [
+        {
+          "destination_id": 1856,
+          "map_id": 855,
+          "x": -22,
+          "y": -131,
+          "z": -1,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23315": {
+      "map_id": 855,
+      "id": 23315,
+      "x": -22.0,
+      "y": -115.0,
+      "z": 0.0,
+      "native_parameters": "1714",
+      "definition_id": 1714,
+      "destinations": [
+        {
+          "destination_id": 1866,
+          "map_id": 855,
+          "x": -5,
+          "y": -155,
+          "z": -1,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23316": {
+      "map_id": 855,
+      "id": 23316,
+      "x": -24.0,
+      "y": -117.0,
+      "z": 0.0,
+      "native_parameters": "1677",
+      "definition_id": 1677,
+      "destinations": [
+        {
+          "destination_id": 1868,
+          "map_id": 855,
+          "x": -5,
+          "y": -118,
+          "z": -1,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23317": {
+      "map_id": 855,
+      "id": 23317,
+      "x": -22.0,
+      "y": -119.0,
+      "z": 0.0,
+      "native_parameters": "1711",
+      "definition_id": 1711,
+      "destinations": [
+        {
+          "destination_id": 1865,
+          "map_id": 855,
+          "x": -5,
+          "y": -147,
+          "z": -1,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23318": {
+      "map_id": 855,
+      "id": 23318,
+      "x": -20.0,
+      "y": -117.0,
+      "z": 0.0,
+      "native_parameters": "1678",
+      "definition_id": 1678,
+      "destinations": [
+        {
+          "destination_id": 1851,
+          "map_id": 855,
+          "x": -22,
+          "y": -139,
+          "z": -1,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23319": {
+      "map_id": 855,
+      "id": 23319,
+      "x": -22.0,
+      "y": -130.0,
+      "z": 0.0,
+      "native_parameters": "1691",
+      "definition_id": 1691,
+      "destinations": [
+        {
+          "destination_id": 1874,
+          "map_id": 855,
+          "x": -4,
+          "y": -117,
+          "z": -1,
+          "direction": 5,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23320": {
+      "map_id": 855,
+      "id": 23320,
+      "x": -27.0,
+      "y": -135.0,
+      "z": 0.0,
+      "native_parameters": "1680",
+      "definition_id": 1680,
+      "destinations": [
+        {
+          "destination_id": 1852,
+          "map_id": 855,
+          "x": 14,
+          "y": -155,
+          "z": -1,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23321": {
+      "map_id": 855,
+      "id": 23321,
+      "x": -22.0,
+      "y": -140.0,
+      "z": 0.0,
+      "native_parameters": "1679",
+      "definition_id": 1679,
+      "destinations": [
+        {
+          "destination_id": 1869,
+          "map_id": 855,
+          "x": -21,
+          "y": -117,
+          "z": -1,
+          "direction": 5,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23322": {
+      "map_id": 855,
+      "id": 23322,
+      "x": -17.0,
+      "y": -135.0,
+      "z": 0.0,
+      "native_parameters": "1692",
+      "definition_id": 1692,
+      "destinations": [
+        {
+          "destination_id": 1857,
+          "map_id": 855,
+          "x": 13,
+          "y": -135,
+          "z": -1,
+          "direction": 5,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23323": {
+      "map_id": 855,
+      "id": 23323,
+      "x": -24.0,
+      "y": -154.0,
+      "z": 0.0,
+      "native_parameters": "1683",
+      "definition_id": 1683,
+      "destinations": [
+        {
+          "destination_id": 1853,
+          "map_id": 855,
+          "x": 14,
+          "y": -153,
+          "z": -1,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23324": {
+      "map_id": 855,
+      "id": 23324,
+      "x": -22.0,
+      "y": -156.0,
+      "z": 0.0,
+      "native_parameters": "1685",
+      "definition_id": 1685,
+      "destinations": [
+        {
+          "destination_id": 1854,
+          "map_id": 855,
+          "x": 14,
+          "y": -113,
+          "z": -1,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23325": {
+      "map_id": 855,
+      "id": 23325,
+      "x": -22.0,
+      "y": -152.0,
+      "z": 0.0,
+      "native_parameters": "1699",
+      "definition_id": 1699,
+      "destinations": [
+        {
+          "destination_id": 1860,
+          "map_id": 855,
+          "x": -5,
+          "y": -135,
+          "z": -1,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23326": {
+      "map_id": 855,
+      "id": 23326,
+      "x": -20.0,
+      "y": -154.0,
+      "z": 0.0,
+      "native_parameters": "1698",
+      "definition_id": 1698,
+      "destinations": [
+        {
+          "destination_id": 1877,
+          "map_id": 855,
+          "x": -9,
+          "y": -151,
+          "z": -1,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23327": {
+      "map_id": 855,
+      "id": 23327,
+      "x": -10.0,
+      "y": -151.0,
+      "z": 0.0,
+      "native_parameters": "1697",
+      "definition_id": 1697,
+      "destinations": [
+        {
+          "destination_id": 1859,
+          "map_id": 855,
+          "x": -21,
+          "y": -154,
+          "z": -1,
+          "direction": 5,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23328": {
+      "map_id": 855,
+      "id": 23328,
+      "x": -5.0,
+      "y": -156.0,
+      "z": 0.0,
+      "native_parameters": "1715",
+      "definition_id": 1715,
+      "destinations": [
+        {
+          "destination_id": 1884,
+          "map_id": 855,
+          "x": -22,
+          "y": -116,
+          "z": -1,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23329": {
+      "map_id": 855,
+      "id": 23329,
+      "x": 0.0,
+      "y": -151.0,
+      "z": 0.0,
+      "native_parameters": "1694",
+      "definition_id": 1694,
+      "destinations": [
+        {
+          "destination_id": 1858,
+          "map_id": 855,
+          "x": 12,
+          "y": -134,
+          "z": -1,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23330": {
+      "map_id": 855,
+      "id": 23330,
+      "x": -5.0,
+      "y": -146.0,
+      "z": 0.0,
+      "native_parameters": "1713",
+      "definition_id": 1713,
+      "destinations": [
+        {
+          "destination_id": 1883,
+          "map_id": 855,
+          "x": -22,
+          "y": -118,
+          "z": -1,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23331": {
+      "map_id": 855,
+      "id": 23331,
+      "x": -5.0,
+      "y": -161.0,
+      "z": 0.0,
+      "native_parameters": "1717",
+      "definition_id": 1717,
+      "destinations": [
+        {
+          "destination_id": 1885,
+          "map_id": 855,
+          "x": -4,
+          "y": -136,
+          "z": -1,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23332": {
+      "map_id": 855,
+      "id": 23332,
+      "x": 12.0,
+      "y": -154.0,
+      "z": 0.0,
+      "native_parameters": "1708",
+      "definition_id": 1708,
+      "destinations": [
+        {
+          "destination_id": 1864,
+          "map_id": 855,
+          "x": 15,
+          "y": -154,
+          "z": -1,
+          "direction": 5,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23333": {
+      "map_id": 855,
+      "id": 23333,
+      "x": 14.0,
+      "y": -156.0,
+      "z": 0.0,
+      "native_parameters": "1682",
+      "definition_id": 1682,
+      "destinations": [
+        {
+          "destination_id": 1870,
+          "map_id": 855,
+          "x": -26,
+          "y": -135,
+          "z": -1,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23334": {
+      "map_id": 855,
+      "id": 23334,
+      "x": 14.0,
+      "y": -152.0,
+      "z": 0.0,
+      "native_parameters": "1684",
+      "definition_id": 1684,
+      "destinations": [
+        {
+          "destination_id": 1871,
+          "map_id": 855,
+          "x": -23,
+          "y": -154,
+          "z": -1,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23335": {
+      "map_id": 855,
+      "id": 23335,
+      "x": 16.0,
+      "y": -154.0,
+      "z": 0.0,
+      "native_parameters": "1710",
+      "definition_id": 1710,
+      "destinations": [
+        {
+          "destination_id": 1882,
+          "map_id": 855,
+          "x": 13,
+          "y": -154,
+          "z": -1,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23336": {
+      "map_id": 855,
+      "id": 23336,
+      "x": 12.0,
+      "y": -137.0,
+      "z": 0.0,
+      "native_parameters": "1703",
+      "definition_id": 1703,
+      "destinations": [
+        {
+          "destination_id": 1879,
+          "map_id": 855,
+          "x": -3,
+          "y": -135,
+          "z": -1,
+          "direction": 5,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23337": {
+      "map_id": 855,
+      "id": 23337,
+      "x": 10.0,
+      "y": -135.0,
+      "z": 0.0,
+      "native_parameters": "1704",
+      "definition_id": 1704,
+      "destinations": [
+        {
+          "destination_id": 1862,
+          "map_id": 855,
+          "x": 10,
+          "y": -117,
+          "z": -1,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23338": {
+      "map_id": 855,
+      "id": 23338,
+      "x": 14.0,
+      "y": -135.0,
+      "z": 0.0,
+      "native_parameters": "1693",
+      "definition_id": 1693,
+      "destinations": [
+        {
+          "destination_id": 1875,
+          "map_id": 855,
+          "x": -18,
+          "y": -135,
+          "z": -1,
+          "direction": 5,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23339": {
+      "map_id": 855,
+      "id": 23339,
+      "x": 12.0,
+      "y": -133.0,
+      "z": 0.0,
+      "native_parameters": "1696",
+      "definition_id": 1696,
+      "destinations": [
+        {
+          "destination_id": 1876,
+          "map_id": 855,
+          "x": -1,
+          "y": -151,
+          "z": -1,
+          "direction": 5,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23340": {
+      "map_id": 855,
+      "id": 23340,
+      "x": -6.0,
+      "y": -135.0,
+      "z": 0.0,
+      "native_parameters": "1700",
+      "definition_id": 1700,
+      "destinations": [
+        {
+          "destination_id": 1878,
+          "map_id": 855,
+          "x": -22,
+          "y": -153,
+          "z": -1,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23341": {
+      "map_id": 855,
+      "id": 23341,
+      "x": -4.0,
+      "y": -137.0,
+      "z": 0.0,
+      "native_parameters": "1716",
+      "definition_id": 1716,
+      "destinations": [
+        {
+          "destination_id": 1867,
+          "map_id": 855,
+          "x": -5,
+          "y": -162,
+          "z": -1,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23342": {
+      "map_id": 855,
+      "id": 23342,
+      "x": -2.0,
+      "y": -135.0,
+      "z": 0.0,
+      "native_parameters": "1702",
+      "definition_id": 1702,
+      "destinations": [
+        {
+          "destination_id": 1861,
+          "map_id": 855,
+          "x": 12,
+          "y": -136,
+          "z": -1,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23343": {
+      "map_id": 855,
+      "id": 23343,
+      "x": -4.0,
+      "y": -133.0,
+      "z": 0.0,
+      "native_parameters": "1706",
+      "definition_id": 1706,
+      "destinations": [
+        {
+          "destination_id": 1863,
+          "map_id": 855,
+          "x": 18,
+          "y": -117,
+          "z": -1,
+          "direction": 5,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23344": {
+      "map_id": 855,
+      "id": 23344,
+      "x": 9.0,
+      "y": -117.0,
+      "z": 0.0,
+      "native_parameters": "1705",
+      "definition_id": 1705,
+      "destinations": [
+        {
+          "destination_id": 1880,
+          "map_id": 855,
+          "x": 11,
+          "y": -135,
+          "z": -1,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23345": {
+      "map_id": 855,
+      "id": 23345,
+      "x": 14.0,
+      "y": -122.0,
+      "z": 0.0,
+      "native_parameters": "1689",
+      "definition_id": 1689,
+      "destinations": [
+        {
+          "destination_id": 1873,
+          "map_id": 855,
+          "x": -6,
+          "y": -117,
+          "z": -1,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23346": {
+      "map_id": 855,
+      "id": 23346,
+      "x": 19.0,
+      "y": -117.0,
+      "z": 0.0,
+      "native_parameters": "1707",
+      "definition_id": 1707,
+      "destinations": [
+        {
+          "destination_id": 1881,
+          "map_id": 855,
+          "x": -4,
+          "y": -134,
+          "z": -1,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "23347": {
+      "map_id": 855,
+      "id": 23347,
+      "x": 14.0,
+      "y": -112.0,
+      "z": 0.0,
+      "native_parameters": "1686",
+      "definition_id": 1686,
+      "destinations": [
+        {
+          "destination_id": 1872,
+          "map_id": 855,
+          "x": -22,
+          "y": -155,
+          "z": -1,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 18582,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 1,
+          "cyX": 0,
+          "arrival_heights": [
+            -1
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  },
+  "provenance": "Original Wakemu owner-only three-room switching and extraction challenge using installed door cuts, local panels, the existing native key reward and literal native transport."
+}

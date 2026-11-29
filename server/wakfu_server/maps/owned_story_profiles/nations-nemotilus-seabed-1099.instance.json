@@ -1,0 +1,181 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "nations-nemotilus-seabed-1099",
+  "version": 1,
+  "map_id": 1099,
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "chunk": "0_-1",
+      "id": 27263,
+      "payload_hex": "02000000000b010000000d000001044a00000009ffffffff000000010101030001000000043130373600000000000101",
+      "x": 9.0,
+      "y": -1.0,
+      "map_id": 1098,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "native_parameters": "1076",
+      "descriptor_id": 1076
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 1076,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1327,
+          "clx": 323,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 3000,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1360,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2654,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementObjectiveComplete(6326) and not IsAchievementObjectiveComplete(6332)",
+                  "parameters": [
+                    "false"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1328,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 1,
+              "native_id": 1361,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2657,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementObjectiveComplete(6332) and not IsAchievementObjectiveComplete(6334)",
+                  "parameters": [
+                    "{2,0,0}",
+                    "1099",
+                    "5"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1331,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 2,
+              "native_id": 1364,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2661,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementObjectiveComplete(6334) and not IsAchievementObjectiveComplete(6335)",
+                  "parameters": [
+                    "{-4,-108,0}",
+                    "1099",
+                    "5"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1329,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 3,
+              "native_id": 1362,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2658,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementComplete(3011)",
+                  "parameters": [
+                    "{0,1,0}",
+                    "1100",
+                    "3"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 1,
+    "effect_reference": 2657,
+    "approaches": [
+      [
+        9,
+        0,
+        0
+      ]
+    ],
+    "evidence": "Original phase-specific native hatch on map 1098 using its installed free immediate action.",
+    "private_source": {
+      "controller_id": "nations-nemotilus-1098",
+      "handoff_step": "hatch-traversed",
+      "phase_quests": [
+        3011
+      ]
+    }
+  },
+  "native_entry_criterion": "IsAchievementObjectiveComplete(6332) and not IsAchievementObjectiveComplete(6334)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [],
+  "controller_file": "nations-nemotilus-seabed-1099.json",
+  "exploration_file": "nations-nemotilus-1099.exploration.json",
+  "provenance": "Original Wakemu shipboard defense and seabed challenge on the existing connected Nemotilus terrain. The installed source flags, travel coordinates, native actors, journal prerequisites and rewards retain their original behavior.",
+  "encounters_file": "nations-nemotilus-seabed-1099.encounters.json"
+}

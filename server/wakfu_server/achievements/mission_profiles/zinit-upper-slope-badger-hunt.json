@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "id": "zinit-upper-slope-badger-hunt",
+  "evidence": [
+    "Original Badgerage and Beardger breeds count only in the native Upper Slope or as actual owned main-room dungeon 126 victories.",
+    "Only the exact qualified held 22492 reward can earn 7426. Durable inventory claim after exit remains supported.",
+    "Native eligibility uses the literal real-level conditions and actual predecessor completion."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-badger-4204-public",
+      "quest_id": 3617,
+      "objective_id": 7424,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4204
+      },
+      "count": "operation",
+      "maps": [
+        1122
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-badger-4204-native-126",
+      "quest_id": 3617,
+      "objective_id": 7424,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4204
+      },
+      "count": "operation",
+      "maps": [
+        1130
+      ],
+      "owned_route": "native_dungeon_126"
+    },
+    {
+      "id": "zinit-badger-4205-public",
+      "quest_id": 3617,
+      "objective_id": 7425,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4205
+      },
+      "count": "operation",
+      "maps": [
+        1122
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-badger-4205-native-126",
+      "quest_id": 3617,
+      "objective_id": 7425,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4205
+      },
+      "count": "operation",
+      "maps": [
+        1130
+      ],
+      "owned_route": "native_dungeon_126"
+    },
+    {
+      "id": "zinit-genuine-left-eye-delivered",
+      "quest_id": 3617,
+      "objective_id": 7426,
+      "event": {
+        "kind": "combat_loot",
+        "reference": 22492
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

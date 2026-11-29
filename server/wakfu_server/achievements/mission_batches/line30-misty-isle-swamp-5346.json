@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-swamp-5346",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 396,
+  "entries": [
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/misty-isle-swamp-defense-1431.configuration.json",
+      "sha256": "9147cd9dbd49bc0291492e593f0a56d58775467d1f7755534a1b42e9e6abc91c"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "946369af036af22786cbf7d88bffbf2c95aa3169ad3d7731703abaca0d37a42f"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-swamp-defense-audience.json",
+      "sha256": "e94f996b9c97e48bdcd90cf8da2f4056aaf6ba81c460fbd8e7fd6589218ccf4b"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-swamp-finale-5346.json",
+      "sha256": "70716126b6361bd66a6787762848f01a911236445ba3b0d4343494ab187003e6"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "resonance-brakmar-guard-hq",
+  "evidence": [
+    "The 4702/9761 office scene 2397 directs the owner to Brakmar Guard Headquarters. The installed scene 2404 explicitly supports arrival without recruits. Reaching Headquarters after the genuine office event is the local producer for concluding this recruitment stage when no separate original server completion is available.",
+    "The objective marker is native public Brakmar teleporter 31077 at (-30,-128,48) leading through destination 3801 to Guard HQ map 1242. The exact committed transport is required. The ordinary exterior-to-HQ route remains available for unrelated content."
+  ],
+  "bindings": [
+    {
+      "id": "resonance-4702-guard-hq-muster",
+      "quest_id": 4702,
+      "objective_id": 9765,
+      "event": {"kind": "transport_entered", "reference": 3801},
+      "maps": [1242],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

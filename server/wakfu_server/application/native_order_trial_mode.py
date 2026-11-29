@@ -89,6 +89,7 @@ def callbacks(app):
     def publish(_app, accepted):
         if _app is not app or accepted is not True or not pending:
             raise ValueError("Order publication has no committed mode constructor")
+        from wakfu_server.ecology_feedback import information
         from wakfu_server.native_order_trial_checkpoint import validate_fight
 
         fight, proof, current = pending["fight"], pending["proof"], pending["character"]
@@ -122,7 +123,22 @@ def callbacks(app):
         state.TEST_GROUP_KEY = None
         state.fight_started_at = pending["started_at"]
         state.placement_deadline.start(fight.id, 60000, state.fight_started_at)
-        runtime.send_batch(state.connection, state.service, pending["packets"])
+        instructions = (
+            "Pizz'Larva: Match the color and ingredient shown in each order. "
+            "Tenderize the larva once, pick up the ingredient from its barrel, "
+            "garnish the larva, then push it into an oven."
+        )
+        if proof.hard_mode:
+            minimum_score = fight.native_order_trial["rules"]["score_threshold"]
+            instructions += (
+                f" Finish a hard attempt with at least {minimum_score} points "
+                "to qualify for the mercenary contract."
+            )
+        runtime.send_batch(
+            state.connection,
+            state.service,
+            (*pending["packets"], information(instructions)),
+        )
         pending.clear()
         return True
 

@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "id": "zinit-ogrest-wrath-dungeons",
+  "evidence": [
+    "Installed Wrath objectives require the ten exact native dungeon finals, with a frozen Stasis minimum of four or three. The winning actor's effective level uses the native eQS ceiling under the established local at-level policy."
+  ],
+  "bindings": [
+    {
+      "id": "wrath-3798-native-dungeon-34",
+      "quest_id": 3798,
+      "objective_id": 7836,
+      "event": {
+        "kind": "ogrest_wrath_dungeon_completed",
+        "reference": 34
+      },
+      "count": "operation",
+      "maps": [
+        466
+      ]
+    },
+    {
+      "id": "wrath-3798-native-dungeon-41",
+      "quest_id": 3798,
+      "objective_id": 7837,
+      "event": {
+        "kind": "ogrest_wrath_dungeon_completed",
+        "reference": 41
+      },
+      "count": "operation",
+      "maps": [
+        467
+      ]
+    },
+    {
+      "id": "wrath-3798-native-dungeon-122",
+      "quest_id": 3798,
+      "objective_id": 7838,
+      "event": {
+        "kind": "ogrest_wrath_dungeon_completed",
+        "reference": 122
+      },
+      "count": "operation",
+      "maps": [
+        1126
+      ]
+    },
+    {
+      "id": "wrath-3798-native-dungeon-123",
+      "quest_id": 3798,
+      "objective_id": 7839,
+      "event": {
+        "kind": "ogrest_wrath_dungeon_completed",
+        "reference": 123
+      },
+      "count": "operation",
+      "maps": [
+        1127
+      ]
+    },
+    {
+      "id": "wrath-3798-native-dungeon-124",
+      "quest_id": 3798,
+      "objective_id": 7840,
+      "event": {
+        "kind": "ogrest_wrath_dungeon_completed",
+        "reference": 124
+      },
+      "count": "operation",
+      "maps": [
+        1128
+      ]
+    },
+    {
+      "id": "wrath-3799-native-dungeon-121",
+      "quest_id": 3799,
+      "objective_id": 7846,
+      "event": {
+        "kind": "ogrest_wrath_dungeon_completed",
+        "reference": 121
+      },
+      "count": "operation",
+      "maps": [
+        1129
+      ]
+    },
+    {
+      "id": "wrath-3799-native-dungeon-126",
+      "quest_id": 3799,
+      "objective_id": 7847,
+      "event": {
+        "kind": "ogrest_wrath_dungeon_completed",
+        "reference": 126
+      },
+      "count": "operation",
+      "maps": [
+        1130
+      ]
+    },
+    {
+      "id": "wrath-3799-native-dungeon-127",
+      "quest_id": 3799,
+      "objective_id": 7848,
+      "event": {
+        "kind": "ogrest_wrath_dungeon_completed",
+        "reference": 127
+      },
+      "count": "operation",
+      "maps": [
+        1131
+      ]
+    },
+    {
+      "id": "wrath-3799-native-dungeon-129",
+      "quest_id": 3799,
+      "objective_id": 7849,
+      "event": {
+        "kind": "ogrest_wrath_dungeon_completed",
+        "reference": 129
+      },
+      "count": "operation",
+      "maps": [
+        1132
+      ]
+    },
+    {
+      "id": "wrath-3799-native-dungeon-128",
+      "quest_id": 3799,
+      "objective_id": 7850,
+      "event": {
+        "kind": "ogrest_wrath_dungeon_completed",
+        "reference": 128
+      },
+      "count": "operation",
+      "maps": [
+        1133
+      ]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

@@ -1,6 +1,5 @@
 """Source-backed reconstruction guards; actual native kill runner and storage API."""
 from copy import deepcopy
-from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
@@ -22,8 +21,8 @@ class Database:
         self.result = None
 
     def execute(self, sql, args):
-        if "SELECT map_id" in sql:
-            self.result = dict(map_id=529)
+        if "JOIN dungeon_instance_members" in sql:
+            self.result = dict(map_id=1147)
         elif "combat_fight_participants" in sql:
             self.result = dict(team=0, status="finished", fight_kind="pve")
         else:
@@ -189,52 +188,103 @@ class AguabrialStoryTests(unittest.TestCase):
         player.pve_withdrawn = True
         self.assertIsNone(earned_story_continuation(fight))
 
-    def test_durable_losing_participant_advances_only_original_objective_once(self):
+    def ordered_story_loss(self):
+        fight, player, boss, _ = self.fixture()
+        fight.native_table_turn = 3
+        fight.turn_id = 5
+        fight._event("turn_started", actor_id=boss.id, actor_turn=3, turn_id=5)
+        turn_key = f"5:{boss.id}:start"
+        fight.native_turn_event_deliveries = {
+            turn_key: dict(
+                phase="start",
+                turn_id=5,
+                actor_id=boss.id,
+                event_id=1001,
+                suppressed=False,
+            ),
+        }
+        with fight.effect_resolution():
+            fight.apply_effect_damage(boss.id, player.id, player.hp)
+            self.kill(fight, player, boss)
+        index = next(i for i, row in enumerate(fight.events) if row["kind"] == "death")
+        delivery = fight.native_death_event_deliveries[
+            str(fight.events[index]["sequence"])
+        ]
+        delivery.update(
+            source_id=boss.id, effect_class=4, generic_effect=53285, ko_event_id=1010
+        )
+        return fight, player, boss, index, delivery
+
+    def test_lethal_first_child_of_native_2604_earns_story_loss(self):
+        fight, player, boss, index, _ = self.ordered_story_loss()
+        self.assertEqual(fight.events[index + 1]["hp_before"], 0)
+        receipt = earned_story_continuation(fight)
+        self.assertEqual(receipt["generic_effect"], 240347)
+        self.assertEqual(receipt["native_lethal_effect"], 53285)
+        self.assertEqual(receipt["death_sequence"], fight.events[index]["sequence"])
+        self.assertEqual(receipt["participant_id"], player.id)
+        self.assertEqual(fight.winner, boss.team)
+
+    def test_ordinary_damage_and_unrelated_zero_hp_confirmation_cannot_earn(self):
+        for lethal_effect in (53279, 53278, 53283, 53281):
+            with self.subTest(lethal_effect=lethal_effect):
+                fight, _, _, _, delivery = self.ordered_story_loss()
+                delivery["generic_effect"] = lethal_effect
+                self.assertIsNone(earned_story_continuation(fight))
+        for mutation in (
+            "earlier_death",
+            "removed_confirmation",
+            "wrong_turn",
+            "wrong_actor_turn",
+            "no_native_turn",
+            "wrong_winner",
+            "foreign_damage_source",
+            "foreign_confirmation",
+        ):
+            with self.subTest(mutation=mutation):
+                fight, player, boss, index, delivery = self.ordered_story_loss()
+                if mutation == "earlier_death":
+                    fight.events.insert(index + 1, {"kind": "turn_ended"})
+                elif mutation == "removed_confirmation":
+                    fight.events.pop(index + 1)
+                elif mutation == "wrong_turn":
+                    fight.native_table_turn = 2
+                elif mutation == "wrong_actor_turn":
+                    fight.events[index - 2]["actor_turn"] = 2
+                elif mutation == "no_native_turn":
+                    fight.native_turn_event_deliveries.clear()
+                elif mutation == "wrong_winner":
+                    fight.winner = player.team
+                elif mutation == "foreign_damage_source":
+                    delivery["source_id"] = player.id
+                else:
+                    fight.events[index + 1]["source_id"] = player.id
+                self.assertIsNone(earned_story_continuation(fight))
+
+    def test_durable_losing_participant_records_the_causal_witness(self):
         fight, player, boss, fact = self.fixture()
         self.kill(fight, player, boss)
         self.assertEqual((fight.phase, fight.winner), ("finished", boss.team))
-        before = dict(
-            variables={},
-            objectives=[7834],
-            running=[3797],
-            completed=[],
-            tracking=[],
-            recent=[],
-            completion_dates={},
-        )
         members = [dict(account_id=7, character_id=player.id, session_generation="A")]
-        now = datetime(2026, 10, 25, tzinfo=timezone.utc)
         with patch(
             STORY + ".authenticated_quest_fact", return_value=fact
         ) as auth, patch(
-            "wakfu_server.achievements.storage.load_locked", return_value=before
-        ), patch(
             "wakfu_server.achievements.storage.record_event", return_value=True
         ) as reserve, patch(
             "wakfu_server.achievements.storage.store"
-        ) as persist, patch(
-            "wakfu_server.achievements.storage.enqueue_notifications"
-        ) as outbox:
-            packets = settle_aguabrial_story(
-                SimpleNamespace(now=lambda: now), Database(), fight, members
-            )
-            self.assertEqual(list(packets), [7])
-            self.assertEqual([op for op, _ in packets[7]], [13832])
-            saved = persist.call_args.args[2]
-            self.assertEqual(saved["objectives"], [7834, 7835])
-            self.assertEqual(saved["completed"], [])
-            self.assertEqual(saved["variables"], {})
-            self.assertEqual(saved["running"], [3797])
-            outbox.assert_called_once()
-            auth.assert_called_once()
-            reserve.return_value = False
+        ) as persist:
             self.assertEqual(
-                settle_aguabrial_story(
-                    SimpleNamespace(now=lambda: now), Database(), fight, members
-                ),
-                {},
+                settle_aguabrial_story(None, Database(), fight, members), {}
             )
-            self.assertEqual(persist.call_count, 1)
+            _, identity, key, event = reserve.call_args.args
+            self.assertEqual(
+                (identity, key), (player.id, f"aguabrial-story:{fight.id}:{player.id}")
+            )
+            self.assertEqual(event["generic_effect"], 240347)
+            self.assertEqual(event["objective_id"], 7835)
+            self.assertNotIn("native_lethal_effect", event)
+            auth.assert_called_once()
+            persist.assert_not_called()
         self.assertEqual(fight.winner, boss.team)
 
 

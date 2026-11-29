@@ -54,6 +54,34 @@ def state(completed=()):
 
 
 class NativeEffectiveEligibilityTests(unittest.TestCase):
+    def test_ohwymi_intro_preserves_native_admission_and_legacy_completion(self):
+        from wakfu_server.dungeon_achievement_authority import queries_from_state
+
+        native = deepcopy(NATIVE_BY_ID[1845])
+        effective = native_effective_eligibility.criterion(native)
+
+        def eligible(level, map_id, completed=(), running=()):
+            journal = state(completed)
+            journal["running"] = list(running)
+            journal["active"] = list(running)
+            return dungeon_criteria.evaluate(
+                None,
+                effective,
+                character={"level": level, "map_id": map_id},
+                queries=queries_from_state(journal),
+                now_ms=0,
+            )
+
+        self.assertTrue(eligible(115, 1384))
+        self.assertFalse(eligible(114, 1384))
+        self.assertFalse(eligible(115, 792))
+        self.assertFalse(eligible(115, 1384, running=(1743,)))
+        self.assertFalse(eligible(115, 1384, completed=(1743,)))
+        self.assertFalse(eligible(115, 1384, completed=(1744,)))
+        native["cjI"] = "true"
+        with self.assertRaisesRegex(ValueError, "Unqualified native Ohwymi"):
+            native_effective_eligibility.criterion(native)
+
     def test_rank_criteria_require_every_lower_same_category_contract(self):
         for identity, required in LOWER.items():
             with self.subTest(quest=identity):

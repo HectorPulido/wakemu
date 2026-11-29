@@ -1,0 +1,54 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "wabbit-pyramid-survey-1402",
+  "map_id": 1402,
+  "maximum_members": 1,
+  "story_quest_id": 5254,
+  "provenance": "Original Wakemu survey and two-opponent encounter on the installed pyramid approach. Portal 34767/4649, its gate, entry surface and exterior return are exact installed endpoints.",
+  "native_sources": {
+    "path": "wabbit-pyramid-approach-1402.native.v1.json",
+    "sha256": "a5b6344a8005bfe9a5c3490e549dbee3fb18837ddad812bbfe2a389249f65d4a"
+  },
+  "sources": [],
+  "allowed_item_transfers": [],
+  "entry_effects": [],
+  "trials": [
+    {
+      "id": "survey-approach",
+      "kind": "ordered_checkpoints",
+      "requires": [],
+      "requires_story_steps": [
+        "pyramid-entered"
+      ],
+      "sources": [],
+      "checkpoints": [
+        [
+          112,
+          136,
+          -22
+        ],
+        [
+          113,
+          134,
+          -22
+        ],
+        [
+          118,
+          132,
+          -22
+        ]
+      ],
+      "checkpoint_effects": [],
+      "effects": {
+        "begin": [],
+        "success": [
+          {
+            "kind": "story_event",
+            "reference": 1
+          }
+        ],
+        "failure": []
+      }
+    }
+  ]
+}

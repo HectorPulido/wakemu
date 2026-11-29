@@ -1,0 +1,54 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1080,
+  "objects": [],
+  "programs": {},
+  "scenario_events": [],
+  "scenes": {},
+  "interaction_approaches": {},
+  "teleporters": {
+    "26859": {
+      "x": -69.0,
+      "y": -19.0,
+      "z": 0.0,
+      "id": 26859,
+      "map_id": 1080,
+      "destinations": [
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "cof": false,
+          "cvd": true,
+          "cyW": 0,
+          "cyX": 0,
+          "cyY": true,
+          "cyZ": -1,
+          "map_id": 1081,
+          "criterion": "",
+          "direction": 1,
+          "destination_id": 2512,
+          "item_reference": 0,
+          "arrival_heights": [
+            0
+          ],
+          "display_reference": 194,
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 1,
+      "definition_id": 2275,
+      "native_parameters": "2275",
+      "approach_positions": [
+        {
+          "x": -69,
+          "y": -18,
+          "z": 0
+        }
+      ],
+      "approach_orientation": 3,
+      "approach_blocks_center": false
+    }
+  },
+  "provenance": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+}

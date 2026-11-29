@@ -1,0 +1,30 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 541,
+      "object_id": 18388,
+      "action_id": 0,
+      "parameter": 0,
+      "x": 5,
+      "y": 7,
+      "z": 42,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        5,
+        8,
+        41
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 1245,
+      "objective_id": 2235,
+      "native_criterion": "",
+      "native_effect_reference": 301,
+      "evidence": "Installed summit source 18388 offers descriptor 132 action 0 with an empty-argument, unavailable script effect 301. A local inspection from exact QV floor (5,8,41) records the search after completed 1143. The original script body and visual are not reproduced."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "nations-temple-heart-interception-1100",
+  "map_id": 1100,
+  "maximum_members": 1,
+  "admission": {
+    "quest_id": 3012,
+    "objective_id": null,
+    "continuation_quest_id": 3012
+  },
+  "enforce_native_entry_criterion": true,
+  "native_sources": {
+    "path": "nations-temple-heart-interception-1100.native.v1.json",
+    "sha256": "96dbf4ad00277821c699d63c5e8c6e43aca606b3c9e88cf8ba335f8d1b72ed98"
+  },
+  "steps": [
+    {
+      "id": "interception",
+      "kind": "world_ready",
+      "reference": 1100,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3012,
+          "objective_id": 6337
+        }
+      ],
+      "evidence": "Original Wakemu interception on the installed 1100 temple approach. The native 2207 declarations establish the encounter and two physical pool entrances. This local encounter uses ordinary combat on the existing terrain."
+    },
+    {
+      "id": "koutoulou-cleared",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "interception"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3012,
+          "objective_id": 6338
+        },
+        {
+          "kind": "quest_objective",
+          "quest_id": 3012,
+          "objective_id": 6336
+        }
+      ],
+      "evidence": "Original Wakemu interception on the installed 1100 temple approach. The native 2207 declarations establish the encounter and two physical pool entrances. This local encounter uses ordinary combat on the existing terrain."
+    }
+  ],
+  "victory_qualification": [
+    {
+      "kind": "native_death",
+      "room_order": 1,
+      "original_monster_reference": 4165,
+      "evidence": "Original Wakemu interception on the installed 1100 temple approach. The native 2207 declarations establish the encounter and two physical pool entrances. This local encounter uses ordinary combat on the existing terrain."
+    }
+  ],
+  "provenance": "Original Wakemu interception on the installed 1100 temple approach. The native 2207 declarations establish the encounter and two physical pool entrances. This local encounter uses ordinary combat on the existing terrain.",
+  "native_links": [
+    {
+      "source_id": 27333,
+      "destination_id": 2587,
+      "requires": [
+        "koutoulou-cleared"
+      ]
+    },
+    {
+      "source_id": 27334,
+      "destination_id": 2588,
+      "requires": [
+        "koutoulou-cleared"
+      ]
+    }
+  ]
+}

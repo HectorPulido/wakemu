@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "id": "zinit-lower-slope-mercenary-relic-fire",
+  "evidence": [
+    "Native item 22120 is reward 6540 of the completed Lower Slope aggregate 3705."
+  ],
+  "activations": [
+    {
+      "id": "lower-slope-relic-3375-after-3278",
+      "quest_id": 3375,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3278
+      },
+      "requires_completed": [
+        3278
+      ]
+    },
+    {
+      "id": "lower-slope-relic-3375-on-ready",
+      "quest_id": 3375,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 115,
+      "requires_completed": [
+        3278
+      ],
+      "admission_evidence": "Installed real level and completed 3278."
+    }
+  ],
+  "links": [
+    {
+      "parent_quest_id": 3375,
+      "objective_id": 7107,
+      "child_quest_id": 3705
+    }
+  ],
+  "bindings": [
+    {
+      "id": "lower-slope-relic-air",
+      "quest_id": 3375,
+      "objective_id": 7108,
+      "maps": [
+        1120
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "combat_loot",
+        "reference": 22121
+      },
+      "count": "operation"
+    },
+    {
+      "id": "lower-slope-relic-water",
+      "quest_id": 3375,
+      "objective_id": 7109,
+      "maps": [
+        1120
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "combat_loot",
+        "reference": 22122
+      },
+      "count": "operation"
+    }
+  ]
+}

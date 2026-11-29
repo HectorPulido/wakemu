@@ -1,0 +1,60 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "zinit-gravedigger-1140",
+  "map_id": 1140,
+  "maximum_members": 1,
+  "provenance": "The native 3095 objective marker is the installed doorway (508,27673,2608) with the existing 1140 room and physical return. The exact native breed's attack choice 849 requires all three earned memorials. Local solo ground layout is reviewed and uses ordinary combat without importing fight scripts.",
+  "admission": {
+    "quest_id": 3095,
+    "objective_id": null,
+    "continuation_quest_id": 3231
+  },
+  "optional_private_entry": {
+    "quest_id": 3095,
+    "completed_objective_ids": [
+      6933,
+      6934,
+      6935
+    ]
+  },
+  "native_sources": {
+    "path": "zinit-gravedigger-1140.native.v1.json",
+    "sha256": "6569c15f21fb031fc7f9e774b30a8c061f1fe3daf344c6c2054c5a39d2187e24"
+  },
+  "initial_elements": [],
+  "native_links": [
+    {
+      "source_id": 27677,
+      "destination_id": 2609,
+      "requires": []
+    }
+  ],
+  "steps": [
+    {
+      "id": "gravedigger-visit-loaded",
+      "kind": "world_ready",
+      "reference": 1140,
+      "requires": [],
+      "effects": [],
+      "evidence": "The actual native doorway admits the owned three-memorial phase."
+    },
+    {
+      "id": "gravedigger-original-victory",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "gravedigger-visit-loaded"
+      ],
+      "effects": [],
+      "evidence": "The genuine ordinary victory records only its own terminal. The objective waits for actual delivery of the native fourth Tear."
+    }
+  ],
+  "victory_qualification": [
+    {
+      "kind": "native_death",
+      "room_order": 1,
+      "original_monster_reference": 4308,
+      "evidence": "Original quest wording requires the actual Gravedigger defeat."
+    }
+  ]
+}

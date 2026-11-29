@@ -64,6 +64,7 @@ class WorldSessionMixin:
                 self.runtime.world_static.snapshots(
                     self.state.character["map_id"], position=self.state.character
                 ),
+                character=self.state.character,
             ):
                 self.runtime.send(
                     self.state.connection, self.state.service, 13984, message_body
@@ -71,6 +72,14 @@ class WorldSessionMixin:
             for packet in ranch_furniture_scene:
                 self.runtime.send(self.state.connection, self.state.service, *packet)
             self.publish_environment_scene(force=True)
+            if (
+                self.state.character["map_id"] == 839
+                or getattr(self.state.connection, "pandora_ledger_owner", None)
+                is not None
+            ):
+                from . import pandora_ledger_dispatch
+
+                pandora_ledger_dispatch.sync(self)
             # Ruel's locally reconstructed assignment actor is sent after the
             # map scene so the client does not discard its native sprite.
             if self.state.character["map_id"] == 527:
@@ -169,6 +178,14 @@ class WorldSessionMixin:
         from . import owned_story_dispatch
 
         owned_story_dispatch.poll(self)
+        if getattr(self.state.connection, "enurado_bank_operation", None) is not None:
+            from . import enurado_bank_dispatch
+
+            enurado_bank_dispatch.poll(self)
+        if getattr(self.state.connection, "zinit_pending_antidote", None) is not None:
+            from . import zinit_antidote_dispatch
+
+            zinit_antidote_dispatch.settle(self)
         if (
             not self.state.loaded
             or self.state.character is None
@@ -176,6 +193,18 @@ class WorldSessionMixin:
             or self.state.spectator_session is not None
         ):
             return
+        if self.state.character["map_id"] == 1137:
+            from . import resonance_scene_dispatch
+
+            resonance_scene_dispatch.poll_defense(self)
+        if self.state.character["map_id"] == 843:
+            from . import resonance_scene_dispatch
+
+            resonance_scene_dispatch.poll_reunion(self)
+        if self.state.character["map_id"] == 1289:
+            from . import osamosa_audience_dispatch
+
+            osamosa_audience_dispatch.poll(self)
         if self.state.character["map_id"] == 9:
             return
         packets = self.state.scene_sync.poll(
@@ -189,7 +218,10 @@ class WorldSessionMixin:
             )
 
             packets = project_snapshot_bodies(
-                self.runtime.STORE, self.state.character["map_id"], packets
+                self.runtime.STORE,
+                self.state.character["map_id"],
+                packets,
+                character=self.state.character,
             )
         if not packets and not self.state.scene_sync.last_regions:
             return
@@ -343,10 +375,7 @@ class WorldSessionMixin:
                         groups = visible_groups(db, groups, self.state.character["id"])
                 from wakfu_server.achievements import source_quest_encounters
 
-                if any(
-                    source_quest_encounters.candidate_monsters(group["members"])
-                    for group in groups
-                ):
+                if source_quest_encounters.publication_candidates(groups):
                     with self.runtime.STORE.connection() as db:
                         groups = source_quest_encounters.visible_groups(
                             db, groups, self.state.character["id"]
@@ -542,11 +571,26 @@ class WorldSessionMixin:
         return DispatchResult.FALLTHROUGH
 
     def handle_world_loaded(self):
+        from wakfu_server import zinit_antidote_stage
         from wakfu_server.achievements import rii_dojo_arrival
         from wakfu_server.intro_cinematic import callback_id
 
         try:
+            from . import resonance_scene_dispatch
+
             scenario_callback = callback_id(self.state.body)
+            if resonance_scene_dispatch.callback(self, scenario_callback):
+                return DispatchResult.CONTINUE
+            if scenario_callback == 20941:
+                from . import osamosa_audience_dispatch
+
+                if osamosa_audience_dispatch.callback(self, scenario_callback):
+                    return DispatchResult.CONTINUE
+            if scenario_callback in zinit_antidote_stage.FINISH_EVENTS:
+                from . import zinit_antidote_dispatch
+
+                if zinit_antidote_dispatch.settle(self, callback=scenario_callback):
+                    return DispatchResult.CONTINUE
             from . import source_quest_encounter_dispatch
 
             if source_quest_encounter_dispatch.handle_callback(self, scenario_callback):
@@ -1137,6 +1181,16 @@ class WorldSessionMixin:
                     occupied=lambda actor_id: actor_id in self.runtime.HARVESTS.pending
                     or actor_id in self.runtime.PLANTINGS.pending,
                 )
+            if self.state.emote.get("stele_arrival") is not None:
+                self.publish_public_transport(
+                    {"direction": -1},
+                    self.state.emote["stele_arrival"],
+                    generic_route=True,
+                    before_bootstrap=lambda: self.publish_settled_quest_packets(
+                        self.state.emote["mission_packets"]
+                    ),
+                )
+                return DispatchResult.CONTINUE
             self.state.character["_emote_packet"] = self.state.emote["packet"]
             self.state.character["_emote_until"] = (
                 float("inf")
@@ -1524,6 +1578,75 @@ class WorldSessionMixin:
         from . import owned_story_dispatch
 
         owned_story_dispatch.arm_movement(self, scene_path)
+        if self.state.character["map_id"] == 840:
+            from wakfu_server import enurado_opening_exit
+
+            try:
+                if enurado_opening_exit.handle(self, scene_path):
+                    return DispatchResult.CONTINUE
+            except ValueError as error:
+                self.runtime.record(
+                    event="enurado_opening_exit_rejected", reason=str(error)
+                )
+        if self.state.character["map_id"] == 922:
+            from wakfu_server import xelorium_rift
+
+            try:
+                if xelorium_rift.handle(self, scene_path):
+                    return DispatchResult.CONTINUE
+            except ValueError as error:
+                self.runtime.record(event="xelorium_rift_rejected", reason=str(error))
+        if self.state.character["map_id"] in (1137, 1210):
+            from wakfu_server import brakmar_sidimote_sources
+
+            try:
+                brakmar_sidimote_sources.handle_walk(self, scene_path)
+            except ValueError as error:
+                self.runtime.record(event="sidimote_walk_rejected", reason=str(error))
+        if self.state.character["map_id"] == 1136:
+            from . import resonance_scene_dispatch
+
+            try:
+                resonance_scene_dispatch.movement(self, scene_path)
+            except ValueError as error:
+                self.runtime.record(event="resonance_walk_rejected", reason=str(error))
+        if self.state.character["map_id"] == 1252:
+            from wakfu_server import pandalucia_aftermath_walk
+
+            try:
+                pandalucia_aftermath_walk.handle(self, scene_path)
+            except ValueError as error:
+                self.runtime.record(
+                    event="pandalucia_statue_walk_rejected", reason=str(error)
+                )
+        if self.state.character["map_id"] == 1488:
+            from . import crimson_cave_dispatch
+
+            crimson_cave_dispatch.movement(self, scene_path)
+        if self.state.character["map_id"] == 1401:
+            from wakfu_server import misty_isle_dazzlosaurus, misty_isle_puzzle
+
+            try:
+                misty_isle_puzzle.handle(self, scene_path)
+            except ValueError as error:
+                self.runtime.record(
+                    event="misty_isle_puzzle_rejected", reason=str(error)
+                )
+            try:
+                misty_isle_dazzlosaurus.handle(self, scene_path)
+            except ValueError as error:
+                self.runtime.record(
+                    event="misty_isle_dungeon_approach_rejected", reason=str(error)
+                )
+        if self.state.character["map_id"] == 1264:
+            from wakfu_server import sadida_regional_walk
+
+            try:
+                sadida_regional_walk.handle(self, scene_path)
+            except ValueError as error:
+                self.runtime.record(
+                    event="sadida_trail_walk_rejected", reason=str(error)
+                )
         self.state.scene_sync.arm(
             self.state.character["map_id"],
             self.state.character.get("instance_id", 0),

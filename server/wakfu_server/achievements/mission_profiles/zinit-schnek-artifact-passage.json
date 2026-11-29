@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "zinit-schnek-artifact-passage",
+  "evidence": [
+    "Original 27550 wire 1 and effect 2826 require the held Wand and commit the exterior-to-cave transport. Inspection wire 0 neither commits the transfer nor credits the exploration.",
+    "Native 3277 follows completed 3228 and native 3093 follows completed 3277. Each original real-level threshold is 51."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-schnek-used-held-wand",
+      "quest_id": 3093,
+      "objective_id": 6919,
+      "event": {"kind": "artifact_traversed", "reference": 2826},
+      "maps": [1119],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-artifact-recovery-after-schnek-survey",
+      "quest_id": 3277,
+      "event": {"kind": "quest_completed", "reference": 3228},
+      "requires_completed": [3228]
+    },
+    {
+      "id": "zinit-artifact-recovery-on-world-ready",
+      "quest_id": 3277,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 51,
+      "requires_completed": [3228],
+      "admission_evidence": "Match the exact native real level and genuine 3228 completion on character selection."
+    },
+    {
+      "id": "zinit-schnek-cave-after-wand-acknowledgement",
+      "quest_id": 3093,
+      "event": {"kind": "quest_completed", "reference": 3277},
+      "requires_completed": [3277]
+    },
+    {
+      "id": "zinit-schnek-cave-on-world-ready",
+      "quest_id": 3093,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 51,
+      "requires_completed": [3277],
+      "admission_evidence": "Match native minimum and earned nonconsuming Wand acknowledgement."
+    }
+  ]
+}

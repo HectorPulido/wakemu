@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pandalucia-plantala-first-timed-trap",
+  "evidence": [
+    "Objective 9601 requires completion of the exact native operation on physical source 32068."
+  ],
+  "bindings": [
+    {
+      "id": "plantala-4663-9601-32068",
+      "quest_id": 4663,
+      "objective_id": 9601,
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32068
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

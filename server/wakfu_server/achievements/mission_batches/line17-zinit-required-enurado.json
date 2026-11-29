@@ -1,0 +1,73 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-zinit-required-enurado",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/enurado-opening-through-1978.json",
+      "sha256": "e583ad96fbc69b65270dc9d28f537ac97e453d9535ec3ca0639dd54bf600bebd"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/1975-timed-alley.source-quest.json",
+      "sha256": "cbac6509863bb20ed646b5748c403ea1e33bc552d9a92ab19d21575e1f12e035"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/pandora-frigost-approach-840.configuration.json",
+      "sha256": "a083a731bdf6c43f5d97b06f6aa268a50240be39d667fdb5a7d1cf1f2f35d860"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/pandora-security-corridor-841.configuration.json",
+      "sha256": "753bc429082693080c1e67dd7eea4cec109dc464963507b48f10ae73caa204a8"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/pandora-trophy-defense-842.configuration.json",
+      "sha256": "268c4dbd588322ba289bfe76e65533e702781c9f062840426e62b36614063e82"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/srambad-837-quest-1973.configuration.json",
+      "sha256": "fbeb1dfff88c365571284fd7d1108ce38c95c54ebc5fe4305bceafcd2947588d"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/srambad-845-quest-1977.configuration.json",
+      "sha256": "7282794bf99a902b93b580cc45a95790ac1b1ac377725b4f50ed9fcdd8eea3b8"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/enurado-late-1983-2000.json",
+      "sha256": "2bc9fef07b3ca24fb6ce4d047878c199e621adc18ef04621045471550aeeeb47"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/enurado-trickree-847.configuration.json",
+      "sha256": "307bb7763397169cee8b3f7cbf241b4434956bb7f48f215df860b577357edfcf"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_object_trial_profiles/enurado-attic-863.configuration.json",
+      "sha256": "1ef1b5a56cecbe553bb38b96340ff266be22032de36d624edbf34e47408e5685"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/enurado-embassy-864.configuration.json",
+      "sha256": "76afd697327e25120b2735c9ec7604bee2780f6e3bb81836352b8dcbec9c1191"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/enurado-voyager-chest-855.configuration.json",
+      "sha256": "3a4bf96bc462d39d3edfa8ecf06c90e658eabf4a4610f5440e8d397d5f7ed69a"
+    }
+  ]
+}

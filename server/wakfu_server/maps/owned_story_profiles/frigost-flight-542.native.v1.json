@@ -1,0 +1,23 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 542,
+  "objects": [
+    {
+      "x": 10.0,
+      "y": 6.0,
+      "z": 5.0,
+      "id": 18659,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "0_0",
+      "map_id": 542,
+      "payload_hex": "02000000000b010000000d000001021e0000000a000000060005000101010300010000000331333600000000000101",
+      "native_parameters": "136",
+      "descriptor_id": 136
+    }
+  ],
+  "programs": {},
+  "scenario_events": [],
+  "scenes": {},
+  "event_signatures": {}
+}

@@ -76,8 +76,7 @@ def advance_objective(state, definition, objective_id, *, character, store, now_
     objective = objectives[objective_id]
     for criterion in (
         native_effective_eligibility.criterion(definition),
-        objective["ckc"],
-        objective["cke"],
+        *native_effective_eligibility.objective_criteria(definition, objective),
     ):
         if not dungeon_criteria.evaluate(
             store, criterion, character=character, queries=queries

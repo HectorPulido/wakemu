@@ -1,0 +1,31 @@
+{
+  "schema": "native-story-conversations-v1",
+  "evidence": "Reuse the published Temple of Scriptures actor and the installed Sunken Temple report. Original opening 2315/9373 requires active 3014 and the Milo objective. The installed response and acknowledgement support the reviewed local transition through 3714/9374.",
+  "speakers": [
+    {
+      "actor_id": -2251799934992048,
+      "action_id": 436,
+      "quest_ids": [3014],
+      "available_quests_on_open": [3014],
+      "graph": [
+        [2315, 9373, 3714],
+        [3714, 9374, 0]
+      ],
+      "objectives": [
+        {
+          "quest_id": 3014,
+          "objective_id": 6350,
+          "node_id": 3714,
+          "choice_id": 9374,
+          "archetype": "talk",
+          "native_guard_path": [
+            [2315, 9373, 3714],
+            [3714, 9374, 0]
+          ],
+          "remaining_objective": true,
+          "required_objectives": [6348, 6402]
+        }
+      ]
+    }
+  ]
+}

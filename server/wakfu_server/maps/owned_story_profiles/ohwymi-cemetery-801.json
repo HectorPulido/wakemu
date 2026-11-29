@@ -1,0 +1,241 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "ohwymi-cemetery-801",
+  "map_id": 801,
+  "maximum_members": 1,
+  "provenance": "Original Wakemu survey over existing cemetery terrain. The placed approach, two actual zone triggers, original doors and reviewed in-context Chief acknowledgment keep stages and ownership separate. Only the literal native exit or the phase-specific original passage may leave the private visit.",
+  "admission": {
+    "quest_id": 1756,
+    "objective_id": null,
+    "continuation_quest_id": 1757
+  },
+  "steps": [
+    {
+      "id": "cemetery-arrived",
+      "kind": "world_ready",
+      "reference": 801,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1756,
+          "objective_id": 3819
+        }
+      ],
+      "evidence": "The normal world-ready producer follows admission from the original entrance."
+    },
+    {
+      "id": "entrance-marked",
+      "kind": "zone_trigger",
+      "reference": 21933,
+      "requires": [
+        "cemetery-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 21725,
+          "state": 0,
+          "visible": true,
+          "usable": true,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "Record a real survey stop on the native entrance strip near (0,-4,0)."
+    },
+    {
+      "id": "mycelium-assayed",
+      "kind": "zone_trigger",
+      "reference": 21807,
+      "requires": [
+        "entrance-marked"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1757,
+          "objective_id": 3823
+        },
+        {
+          "kind": "element_state",
+          "object_id": 21726,
+          "state": 0,
+          "visible": true,
+          "usable": true,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "The real lower strip near (25,-7,-16) finishes the crossing and records the original local assay."
+    },
+    {
+      "id": "cemetery-left",
+      "kind": "native_travel",
+      "reference": 1523,
+      "requires": [
+        "cemetery-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1858,
+          "objective_id": 3862
+        }
+      ],
+      "evidence": "The ordinary native departure from the private cemetery settles 1858 when accepted; early exits remain available."
+    },
+    {
+      "id": "ancestral-passage-unsealed",
+      "kind": "interactive",
+      "reference": 21781,
+      "requires": [
+        "mycelium-assayed"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1759,
+          "objective_id": 3849
+        }
+      ],
+      "evidence": "The settled authentic private handoff must also admit 1760; an incomplete village conversation rolls the transaction back."
+    }
+  ],
+  "native_sources": {
+    "path": "ohwymi-cemetery-801.native.v1.json",
+    "sha256": "9c306545d4e039165930dabb080cbae560d3631c5cf53ce6eac33cb7f488cb79"
+  },
+  "interaction_approach_policy": "pinned_native_qv",
+  "initial_elements": [
+    {
+      "kind": "element_state",
+      "object_id": 21725,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 21726,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    }
+  ],
+  "native_links": [
+    {
+      "source_id": 21723,
+      "destination_id": 1523,
+      "requires": [
+        "cemetery-arrived"
+      ]
+    }
+  ],
+  "generic_transfers": [
+    {
+      "schema": "owned-generic-transfer-v1",
+      "source_id": 21781,
+      "effect_reference": 537,
+      "target_route_key": "quest-generic-802-21781-537",
+      "requires": [
+        "mycelium-assayed"
+      ],
+      "evidence": "The real cemetery opening uses the native 537 branch and a private durable arrival."
+    }
+  ],
+  "generic_returns": [
+    {
+      "schema": "owned-native-generic-return-v1",
+      "entry": {
+        "kind": "native_generic_choice",
+        "source": {
+          "x": 6.0,
+          "y": 2.0,
+          "z": -12.0,
+          "id": 22012,
+          "auto": false,
+          "type": "GenericActivableInteractiveElement",
+          "chunk": "0_0",
+          "map_id": 801,
+          "payload_hex": "02000000000b010000000d00000103210000000600000002fff4000101010100080000000332363500000000000101",
+          "native_parameters": "265",
+          "descriptor_id": 265
+        },
+        "program": {
+          "native_class": "aLl",
+          "descriptor_id": 265,
+          "groups": [
+            {
+              "native_class": "aLo",
+              "id": 294,
+              "clx": 87,
+              "cod": 0,
+              "coe": 0,
+              "cof": true,
+              "cnd": 0,
+              "cog": 0,
+              "actions": [
+                {
+                  "native_class": "aLn",
+                  "wire_action": 0,
+                  "native_id": 302,
+                  "criterion": "",
+                  "raw_cob": 1.0,
+                  "effects": [
+                    {
+                      "native_class": "aLm",
+                      "action_reference": 564,
+                      "effect_type": 1,
+                      "criterion": "!IsAchievementObjectiveComplete(3825)",
+                      "parameters": [
+                        "false"
+                      ]
+                    },
+                    {
+                      "native_class": "aLm",
+                      "action_reference": 565,
+                      "effect_type": 3,
+                      "criterion": "IsAchievementObjectiveComplete(3825)&&!IsAchievementComplete(1760)",
+                      "parameters": [
+                        "{-3,0,-5}",
+                        "802",
+                        "1"
+                      ]
+                    },
+                    {
+                      "native_class": "aLm",
+                      "action_reference": 566,
+                      "effect_type": 3,
+                      "criterion": "IsAchievementComplete(1760)",
+                      "parameters": [
+                        "{0,0,0}",
+                        "796",
+                        "3"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "wire_action": 0,
+        "effect_reference": 566,
+        "approaches": [
+          [
+            6,
+            3,
+            -12
+          ]
+        ],
+        "evidence": "The original native lower opening enters the public underworld only after the owner earned 1760.",
+        "native_branch": "native-script-and-two-coordinates-v1"
+      },
+      "requires": [
+        "cemetery-arrived"
+      ],
+      "evidence": "Keep native 566 coordinate travel and require its complete 1760 predicate, with ordinary private exit cleanup."
+    }
+  ]
+}

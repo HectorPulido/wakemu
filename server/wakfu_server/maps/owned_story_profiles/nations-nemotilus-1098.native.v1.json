@@ -1,0 +1,230 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1098,
+  "objects": [
+    {
+      "chunk": "-1_-1",
+      "id": 27258,
+      "payload_hex": "02000000000b010000000d000001044afffffff1fffffffcfff600010101010008000000043130373400000000000101",
+      "x": -15.0,
+      "y": -4.0,
+      "map_id": 1098,
+      "z": -10.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "0_-1",
+      "id": 27263,
+      "payload_hex": "02000000000b010000000d000001044a00000009ffffffff000000010101030001000000043130373600000000000101",
+      "x": 9.0,
+      "y": -1.0,
+      "map_id": 1098,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "1_0",
+      "id": 27262,
+      "payload_hex": "02000000000b010000000d000001044a0000001200000001fff50001010103ffff00080000001200000001fff50000001200000000fff500000012fffffffffff50000001200000002fff50000001200000003fff50000001300000002fff50000001300000001fff50000001300000000fff5000000000000000000",
+      "x": 18.0,
+      "y": 1.0,
+      "map_id": 1098,
+      "z": -11.0,
+      "auto": false,
+      "type": "ZoneTrigger"
+    }
+  ],
+  "programs": {
+    "27258": {
+      "native_class": "aLl",
+      "descriptor_id": 1074,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1324,
+          "clx": 66,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1357,
+              "criterion": "IsAchievementRunning(3011) and IsAchievementObjectiveComplete(6330) and !IsAchievementObjectiveComplete(6332)",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2651,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementObjectiveComplete(6330) and not IsAchievementObjectiveComplete(6332)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "27263": {
+      "native_class": "aLl",
+      "descriptor_id": 1076,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1327,
+          "clx": 323,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 3000,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1360,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2654,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementObjectiveComplete(6326) and not IsAchievementObjectiveComplete(6332)",
+                  "parameters": [
+                    "false"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1328,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 1,
+              "native_id": 1361,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2657,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementObjectiveComplete(6332) and not IsAchievementObjectiveComplete(6334)",
+                  "parameters": [
+                    "{2,0,0}",
+                    "1099",
+                    "5"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1331,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 2,
+              "native_id": 1364,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2661,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementObjectiveComplete(6334) and not IsAchievementObjectiveComplete(6335)",
+                  "parameters": [
+                    "{-4,-108,0}",
+                    "1099",
+                    "5"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1329,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 3,
+              "native_id": 1362,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2658,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementComplete(3011)",
+                  "parameters": [
+                    "{0,1,0}",
+                    "1100",
+                    "3"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "teleporters": [],
+  "event_signatures": {},
+  "resource_slots": {},
+  "reviewed_item_grants": {},
+  "scenario_events": {},
+  "scenes": {},
+  "interaction_approaches": {
+    "27258": [
+      [
+        -15,
+        -3,
+        -11
+      ]
+    ],
+    "27263": [
+      [
+        9,
+        0,
+        0
+      ]
+    ]
+  },
+  "provenance": "Original Wakemu shipboard defense and seabed challenge on the existing connected Nemotilus terrain. The installed source flags, travel coordinates, native actors, journal prerequisites and rewards retain their original behavior."
+}

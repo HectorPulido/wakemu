@@ -70,6 +70,58 @@ def qualifies(store, route, *, db=None):
     return entry_policy(store, route, db=db) == "persistent"
 
 
+def optional_phase_allowed(phase, authority):
+    quest_id, required = phase
+    objectives = (required,) if type(required) is int else required
+    return authority["IsAchievementRunning"](quest_id) and all(
+        authority["IsAchievementObjectiveComplete"](objective)
+        for objective in objectives
+    )
+
+
+def _resonance_office_entry(route):
+    return (
+        route.key == "quest-map-1063-26832-2494"
+        and route.optional_private_phase == (2771, 5581)
+        and (
+            route.entry_map_id,
+            route.entry_object_id,
+            route.destination_id,
+            route.start_map_id,
+        )
+        == (1137, 26832, 2494, 1063)
+    )
+
+
+def _private_phase_allowed(route, authority):
+    if optional_phase_allowed(route.optional_private_phase, authority):
+        return True
+    # The installed factory airlock 26780/action0 already accepts this phase
+    # and signs the native return to the public Charles-Henri office.
+    return _resonance_office_entry(route) and optional_phase_allowed(
+        (4702, 9764), authority
+    )
+
+
+def offers_private_entry(store, character, route):
+    if route.key == "quest-map-1299-16254-938" and (
+        route.entry_map_id,
+        route.entry_object_id,
+        route.destination_id,
+        route.start_map_id,
+    ) == (1295, 16254, 938, 1299):
+        from wakfu_server.achievements import whisper_melody
+
+        with store.connection() as db:
+            if whisper_melody.offers_public_audience(db, character):
+                return False
+    if route.optional_private_phase is None:
+        return True
+    from wakfu_server.dungeon_achievement_authority import queries
+
+    return _private_phase_allowed(route, queries(store, character["id"]))
+
+
 def allowed(store, character, route, *, enforce_native_entry_criterion=False):
     """Authorize a declared visit or native gate without rewriting its criterion."""
     if type(enforce_native_entry_criterion) is not bool:
@@ -77,11 +129,24 @@ def allowed(store, character, route, *, enforce_native_entry_criterion=False):
     if enforce_native_entry_criterion:
         from wakfu_server import dungeon_achievement_authority, dungeon_criteria
 
+        authority = dungeon_achievement_authority.queries(store, character["id"])
+        if "IsHero" in route.criterion:
+            from wakfu_server.achievements.source_quest_encounters import _hero
+
+            def is_hero():
+                with store.connection() as db:
+                    return _hero(db, character)
+
+            authority["IsHero"] = is_hero
+        if _resonance_office_entry(route) and not _private_phase_allowed(
+            route, authority
+        ):
+            return False
         return dungeon_criteria.evaluate(
             store,
             route.criterion,
             character=character,
-            queries=dungeon_achievement_authority.queries(store, character["id"]),
+            queries=authority,
         )
     return dungeon_entry_access.evaluate_owned_visit(
         store,

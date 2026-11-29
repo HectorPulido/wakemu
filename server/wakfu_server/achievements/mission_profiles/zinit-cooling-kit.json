@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "id": "zinit-cooling-kit",
+  "evidence": [
+    "Installed descriptor 1271 grants an actual capsule from only the exact map branch after the owner has inspected the Dor'Mor passage. The matching physical source and committed item acquisition own each objective.",
+    "Actual bench acquisition settles 7433. Exact native public 27953/2625 arrival settles 7434 separately."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-cooling-capsule-1122",
+      "quest_id": 3618,
+      "objective_id": 7429,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 28114
+      },
+      "count": "operation",
+      "maps": [
+        1122
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-cooling-capsule-1120",
+      "quest_id": 3618,
+      "objective_id": 7430,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 28115
+      },
+      "count": "operation",
+      "maps": [
+        1120
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-cooling-capsule-1119",
+      "quest_id": 3618,
+      "objective_id": 7431,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 28117
+      },
+      "count": "operation",
+      "maps": [
+        1119
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-cooling-capsule-1118",
+      "quest_id": 3618,
+      "objective_id": 7432,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 28118
+      },
+      "count": "operation",
+      "maps": [
+        1118
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-cooling-bench",
+      "quest_id": 3618,
+      "objective_id": 7433,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 28112
+      },
+      "count": "operation",
+      "maps": [
+        1122
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-cooling-cave-arrival",
+      "quest_id": 3618,
+      "objective_id": 7434,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 2625
+      },
+      "count": "operation",
+      "maps": [
+        1123
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-cooling-after-badgers",
+      "quest_id": 3618,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3617
+      },
+      "requires_completed": [
+        3617
+      ]
+    },
+    {
+      "id": "zinit-cooling-on-selection",
+      "quest_id": 3618,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3617
+      ],
+      "minimum_level": 186,
+      "admission_evidence": "Exact installed real-level 186 after the genuine 3617 terminal quest."
+    }
+  ]
+}

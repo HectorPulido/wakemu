@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pandalucia-chapter-one-terminal-action",
+  "evidence": [
+    "Only the finished native occupation of Pandalucia object 32122 emits the event. The original owner and 9588 gates remain in force."
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-4659-terminal-interaction",
+      "quest_id": 4659,
+      "objective_id": 9589,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32122
+      },
+      "count": "operation",
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

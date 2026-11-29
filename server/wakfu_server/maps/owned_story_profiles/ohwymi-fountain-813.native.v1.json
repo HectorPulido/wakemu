@@ -1,0 +1,21 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 813,
+  "scenario_events": [],
+  "scenes": {},
+  "event_signatures": {},
+  "objects": [
+    {
+      "chunk": "0_-1",
+      "id": 21914,
+      "payload_hex": "02000000000b010000000d000001032d00000000fffffffa00000001010103ffff005b00000002fffffffd000100000005fffffffd000a00000001fffffffd000000000003fffffffd000000000000fffffffd000000000009fffffffe000000000004ffffffff000700000004fffffffd000800000009fffffffd000000000006fffffffd000000000007fffffffd000000000008fffffffd000000000003fffffff80001fffffffffffffffe00060000000bfffffffb0000fffffffdfffffffc000d00000001fffffff9000000000002fffffffa000000000003fffffffa000100000002fffffffb0001fffffffefffffff900010000000afffffffc000000000007fffffffa000700000004fffffffc000000000000fffffffc000100000002fffffff80001fffffffdfffffffa000dfffffffefffffff8000100000009fffffff8000000000005fffffff8000100000006fffffff80001fffffffefffffffd000800000006fffffff9000000000006fffffffc000700000007fffffffb000700000009fffffffc000000000004fffffff8000100000009fffffff9000700000004fffffffb0000fffffffcfffffffb001c00000002fffffff900000000000bfffffff90000fffffffefffffffb000600000001fffffff80000fffffffffffffff90001fffffffffffffffb0001fffffffcfffffff9000100000008fffffffa000700000008fffffff8000000000007fffffff8000100000008fffffffc000000000006fffffffa0000fffffffefffffffc000600000003fffffffc0000fffffffffffffffd0001fffffffffffffff8000100000006fffffffb000000000000fffffffa000000000001fffffffc0000fffffffffffffffa000100000003fffffffb0001fffffffffffffffc00010000000afffffffb000000000000fffffffb00010000000bfffffff8000700000007fffffff9000000000004fffffffe0007fffffffafffffff8000800000003fffffff9000100000007fffffffc0000fffffffdfffffff8000100000005fffffff9000100000005fffffffa0001fffffffcfffffffa0000fffffffdfffffffb000e00000008fffffffb0000fffffffcfffffff80001fffffffefffffffa000600000000fffffff8000000000002fffffffc000100000004fffffff9000100000001fffffffb000000000005fffffffb000000000004fffffffa0001fffffffbfffffff800010000000afffffff8000700000001fffffffa000000000000fffffff9000000000005fffffffc0007fffffffbfffffff900000000000bfffffffa000000046e756c6c00000054280000",
+      "x": 0.0,
+      "y": -6.0,
+      "map_id": 813,
+      "z": 0.0,
+      "auto": false,
+      "type": "ZoneTrigger"
+    }
+  ],
+  "programs": {}
+}

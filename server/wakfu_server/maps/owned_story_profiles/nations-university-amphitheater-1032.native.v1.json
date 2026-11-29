@@ -1,0 +1,77 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1032,
+  "objects": [
+    {
+      "x": 13.0,
+      "y": 11.0,
+      "z": -11.0,
+      "id": 25681,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "0_0",
+      "map_id": 1032,
+      "payload_hex": "02000000000b010000000d00000104080000000d0000000bfff50001010101000f0000000339373700000000000101",
+      "native_parameters": "977",
+      "descriptor_id": 977
+    }
+  ],
+  "programs": {
+    "25681": {
+      "native_class": "aLl",
+      "descriptor_id": 977,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1215,
+          "clx": 19,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 1000,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1237,
+              "criterion": "IsAchievementRunning(2755) && !IsAchievementObjectiveComplete(5557)",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2446,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(2755) && !IsAchievementObjectiveComplete(5557)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenario_events": [],
+  "scenes": {},
+  "interaction_approaches": {
+    "25681": [
+      [
+        12,
+        11,
+        -15
+      ],
+      [
+        13,
+        12,
+        -14
+      ],
+      [
+        14,
+        11,
+        -14
+      ]
+    ]
+  },
+  "provenance": "An original Wakemu archive-ordering exercise at an installed University desk. Opening the real desk starts the practice; the three correct, individually selected reading stations earn the Compendium. The return uses the existing hall door and changes no neighboring university routes."
+}

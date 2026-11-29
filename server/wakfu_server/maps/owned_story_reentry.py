@@ -29,7 +29,21 @@ def _eligible(configuration, selected, state):
         return selected["admission"]["quest_id"] in set(state["running"]) | set(
             state["completed"]
         )
+    if _finite_sample_run(selected):
+        return selected["admission"]["quest_id"] in state["running"]
     return owned_companion_rescue.can_reenter(selected, state)
+
+
+def _finite_sample_run(selected):
+    from wakfu_server import owned_story_resource_slots, quest_resource_slots
+
+    if selected.get("native_sources") is None:
+        return False
+    template = owned_story_resource_slots._template(selected)
+    return (
+        template is not None
+        and template["replenishment"] == quest_resource_slots.FINITE_SAMPLES
+    )
 
 
 def compatible(previous, current):
@@ -57,13 +71,206 @@ def compatible(previous, current):
     return True
 
 
+def _ready_receipts(db, character_id, route_key, run, policy, *, exact_entrance):
+    visits = [
+        step
+        for step in policy["steps"]
+        if step["kind"] == "world_ready"
+        and step["reference"] == policy["map_id"]
+        and not step["requires"]
+    ]
+    if not visits:
+        return False
+    for step in visits:
+        visit = db.execute(
+            "SELECT payload FROM character_achievement_events WHERE character_id=%s AND event_key=%s",
+            (
+                character_id,
+                owned_story_controller._key(policy, run["instance_id"], step["id"]),
+            ),
+        ).fetchone()
+        if visit is None or any(
+            visit["payload"].get(key) != value
+            for key, value in dict(
+                schema=owned_story_controller.SCHEMA,
+                profile_sha256=owned_story_controller._digest(policy),
+                owner=character_id,
+                instance_id=run["instance_id"],
+                step=step["id"],
+            ).items()
+        ):
+            return False
+        if exact_entrance:
+            evidence = visit["payload"].get("evidence")
+            if not isinstance(evidence, dict) or any(
+                evidence.get(key) != value
+                for key, value in dict(
+                    map_id=policy["map_id"],
+                    instance_id=run["instance_id"],
+                    route_key=route_key,
+                    policy_version=run["context_policy_version"],
+                    entry_map_id=run["entry_map_id"],
+                    source_id=run["entry_object_id"],
+                    destination_id=run["entry_destination_id"],
+                ).items()
+            ):
+                return False
+    return True
+
+
+def paid_raft_continuation(db, session, resolved):
+    """The once-awarded VIP ticket also covers retrying its unfinished challenge."""
+    route = resolved["route"]
+    native = resolved["native_destination"]
+    members = session["members"]
+    route_key = dungeon_instances.canonical_context_key(route)
+    if (
+        route_key != "quest-map-557-18981-1289"
+        or (
+            route.entry_map_id,
+            route.entry_object_id,
+            route.destination_id,
+            route.start_map_id,
+        )
+        != (458, 18981, 1289, 557)
+        or (native.get("item_reference"), native.get("cyW")) != (16833, 1)
+        or len(members) != 1
+    ):
+        return False
+
+    character_id = members[0]
+    state = storage.load_locked(db, character_id)
+    completed = set(state["completed"])
+    running = set(state["running"])
+    if 1262 not in completed or 1263 not in (completed | running) or 1264 in completed:
+        return False
+    # The native charge and entry transition commit in the same transaction.
+    # Only an acknowledged entry to a returned solo visit can witness payment.
+    visit = db.execute(
+        "SELECT i.instance_id,i.context_policy_version,i.entry_map_id,"
+        "i.entry_object_id,i.entry_destination_id "
+        "FROM dungeon_instances i JOIN dungeon_instance_members m USING(instance_id) "
+        "JOIN player_parties p ON p.id=i.party_id "
+        "JOIN dungeon_transition_outbox e ON e.instance_id=i.instance_id "
+        "AND e.character_id=m.character_id AND e.party_id=i.party_id "
+        "WHERE m.character_id=%s AND i.created_by_character_id=m.character_id "
+        "AND m.status='returned' AND i.status IN ('closed','completed') AND p.dungeon_solo "
+        "AND i.context_route_key=%s "
+        "AND (i.entry_map_id,i.entry_object_id,i.entry_destination_id,i.start_map_id)"
+        "=(458,18981,1289,557) "
+        "AND (i.template_id,i.definition_id)=(%s,%s) "
+        "AND NOT EXISTS (SELECT 1 FROM dungeon_instance_members other "
+        "WHERE other.instance_id=i.instance_id AND other.character_id<>m.character_id) "
+        "AND e.status='acknowledged' AND e.transition_kind='enter' "
+        "AND (e.source_map_id,e.source_instance_id,e.destination_map_id,e.destination_instance_id)"
+        "=(458,0,557,i.instance_id) "
+        "AND (e.destination_x,e.destination_y,e.destination_z)=(%s,%s,%s) "
+        "AND EXISTS (SELECT 1 FROM character_achievement_events a "
+        "WHERE a.character_id=m.character_id AND "
+        "a.event_key='owned-story:bilbyza-raft-557:' || i.instance_id || ':raft-loaded') "
+        "ORDER BY i.instance_id LIMIT 1",
+        (
+            character_id,
+            route_key,
+            route.template_id,
+            route.definition_id,
+            *(resolved["destination"][coordinate] for coordinate in ("x", "y", "z")),
+        ),
+    ).fetchone()
+    if visit is None:
+        return False
+    previous = dungeon_runtime_config.pinned_configuration(
+        db, route_key, visit["context_policy_version"]
+    )
+    policy = owned_story_controller.policy(previous)
+    return (
+        policy is not None
+        and policy["id"] == "bilbyza-raft-557"
+        and policy["admission"]["quest_id"] == 1263
+        and _ready_receipts(
+            db, character_id, route_key, visit, policy, exact_entrance=True
+        )
+    )
+
+
+def paid_sanctuary_continuation(db, session, resolved):
+    """A returned character may resume the exact paid sanctuary before victory."""
+    route = resolved["route"]
+    native = resolved["native_destination"]
+    members = session["members"]
+    destination = resolved["destination"]
+    route_key = dungeon_instances.canonical_context_key(route)
+    if (
+        route_key != "quest-map-807-21981-1572"
+        or (
+            route.entry_map_id,
+            route.entry_object_id,
+            route.destination_id,
+            route.start_map_id,
+        )
+        != (805, 21981, 1572, 807)
+        or tuple(destination.get(axis) for axis in ("map_id", "x", "y", "z"))
+        != (807, 0, 52, -12)
+        or (native.get("item_reference"), native.get("cyW")) != (18301, 1)
+        or len(members) != 1
+    ):
+        return False
+
+    owner = members[0]
+    state = storage.load_locked(db, owner)
+    completed, running = set(state["completed"]), set(state["running"])
+    if 1766 not in completed or 1848 in completed or not ({1772, 1848} & running):
+        return False
+    visit = db.execute(
+        "SELECT i.instance_id,i.context_policy_version,i.entry_map_id,"
+        "i.entry_object_id,i.entry_destination_id "
+        "FROM dungeon_instances i JOIN dungeon_instance_members m USING(instance_id) "
+        "JOIN player_parties p ON p.id=i.party_id "
+        "JOIN dungeon_transition_outbox e ON e.instance_id=i.instance_id "
+        "AND e.character_id=m.character_id AND e.party_id=i.party_id "
+        "JOIN dungeon_instances origin ON origin.instance_id=e.source_instance_id "
+        "JOIN dungeon_instance_members origin_member ON origin_member.instance_id=origin.instance_id "
+        "AND origin_member.character_id=m.character_id AND origin_member.status='returned' "
+        "WHERE m.character_id=%s AND i.created_by_character_id=m.character_id "
+        "AND origin.created_by_character_id=m.character_id "
+        "AND origin.context_route_key='quest-generic-805-22165-618' "
+        "AND origin.start_map_id=805 AND origin.status IN ('closed','completed') "
+        "AND m.status='returned' AND i.status IN ('closed','completed') AND p.dungeon_solo "
+        "AND i.context_route_key=%s "
+        "AND (i.entry_map_id,i.entry_object_id,i.entry_destination_id,i.start_map_id)=(805,21981,1572,807) "
+        "AND (i.template_id,i.definition_id)=(%s,%s) "
+        "AND NOT EXISTS (SELECT 1 FROM dungeon_instance_members other "
+        "WHERE other.instance_id=i.instance_id AND other.character_id<>m.character_id) "
+        "AND e.status='acknowledged' AND e.transition_kind='enter' "
+        "AND (e.source_map_id,e.destination_map_id,e.destination_instance_id)=(805,807,i.instance_id) "
+        "AND (e.destination_x,e.destination_y,e.destination_z)=(0,52,-12) "
+        "ORDER BY i.instance_id LIMIT 1",
+        (owner, route_key, route.template_id, route.definition_id),
+    ).fetchone()
+    if visit is None:
+        return False
+    previous = dungeon_runtime_config.pinned_configuration(
+        db, route_key, visit["context_policy_version"]
+    )
+    policy = owned_story_controller.policy(previous)
+    return (
+        policy is not None
+        and policy["id"] == "ohwymi-sanctuary-807"
+        and policy["admission"]["quest_id"] == 1772
+        and _ready_receipts(db, owner, route_key, visit, policy, exact_entrance=True)
+    )
+
+
 def prepare(db, store, account_id, generation, character_id, resolved, configuration):
     """Restore only a genuinely entered, completed and returned owner's run."""
     selected = owned_story_controller.policy(configuration)
     if selected is None:
         return None
     native = resolved["native_destination"]
-    if native.get("cyW", 0) <= 0 or native.get("item_reference", 0) <= 0:
+    finite_sample_run = _finite_sample_run(selected)
+    if (
+        native.get("cyW", 0) <= 0 or native.get("item_reference", 0) <= 0
+    ) and not finite_sample_run:
         return None
     player_parties._lock_members(db, [character_id])
     store.lock_character(db, account_id, generation, character_id)
@@ -145,7 +352,9 @@ def prepare(db, store, account_id, generation, character_id, resolved, configura
     ):
         return None
     admission = prior_policy["admission"]
-    admitted_on_world_ready = narrative and admission["objective_id"] is None
+    admitted_on_world_ready = (narrative or finite_sample_run) and admission[
+        "objective_id"
+    ] is None
     # Roomless admission without an objective emits no objective-entry receipt;
     # its exact World-ready evidence and native transition witness qualify it.
     if not admitted_on_world_ready:
@@ -153,7 +362,7 @@ def prepare(db, store, account_id, generation, character_id, resolved, configura
             "SELECT payload FROM character_achievement_events WHERE character_id=%s AND event_key=%s",
             (
                 character_id,
-                f'owned-story-entry:{run["instance_id"]}:{admission["quest_id"]}',
+                f"owned-story-entry:{run['instance_id']}:{admission['quest_id']}",
             ),
         ).fetchone()
         # The original native admission and its entry-item debit committed in the
@@ -170,52 +379,15 @@ def prepare(db, store, account_id, generation, character_id, resolved, configura
             ).items()
         ):
             return None
-    if narrative:
-        visits = [
-            step
-            for step in prior_policy["steps"]
-            if step["kind"] == "world_ready"
-            and step["reference"] == prior_policy["map_id"]
-            and not step["requires"]
-        ]
-        if not visits:
-            return None
-        for step in visits:
-            visit = db.execute(
-                "SELECT payload FROM character_achievement_events WHERE character_id=%s AND event_key=%s",
-                (
-                    character_id,
-                    owned_story_controller._key(
-                        prior_policy, run["instance_id"], step["id"]
-                    ),
-                ),
-            ).fetchone()
-            if visit is None or any(
-                visit["payload"].get(key) != value
-                for key, value in dict(
-                    schema=owned_story_controller.SCHEMA,
-                    profile_sha256=owned_story_controller._digest(prior_policy),
-                    owner=character_id,
-                    instance_id=run["instance_id"],
-                    step=step["id"],
-                ).items()
-            ):
-                return None
-            if admitted_on_world_ready:
-                evidence = visit["payload"].get("evidence")
-                if not isinstance(evidence, dict) or any(
-                    evidence.get(key) != value
-                    for key, value in dict(
-                        map_id=prior_policy["map_id"],
-                        instance_id=run["instance_id"],
-                        route_key=route_key,
-                        policy_version=run["context_policy_version"],
-                        entry_map_id=run["entry_map_id"],
-                        source_id=run["entry_object_id"],
-                        destination_id=run["entry_destination_id"],
-                    ).items()
-                ):
-                    return None
+    if (narrative or finite_sample_run) and not _ready_receipts(
+        db,
+        character_id,
+        route_key,
+        run,
+        prior_policy,
+        exact_entrance=admitted_on_world_ready,
+    ):
+        return None
     witness = db.execute(
         "SELECT 1 FROM dungeon_transition_outbox WHERE instance_id=%s AND character_id=%s "
         "AND transition_kind='enter' AND source_map_id=%s AND destination_map_id=%s "

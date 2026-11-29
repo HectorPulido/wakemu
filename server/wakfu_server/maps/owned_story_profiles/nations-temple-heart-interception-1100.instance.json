@@ -1,0 +1,40 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "nations-temple-heart-interception-1100",
+  "version": 1,
+  "map_id": 1100,
+  "entry": {
+    "map_id": 1135,
+    "object_id": 27301,
+    "destination_id": 2578
+  },
+  "native_entry_criterion": "IsAchievementComplete(3011) and !IsAchievementComplete(3012)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 27315,
+      "destination_id": 2580
+    }
+  ],
+  "controller_file": "nations-temple-heart-interception-1100.json",
+  "encounters_file": "nations-temple-heart-interception-1100.encounters.json",
+  "exploration_file": "nations-temple-heart-1100.exploration.json",
+  "provenance": "Original Wakemu interception on the installed 1100 temple approach. The native 2207 declarations establish the encounter and two physical pool entrances. This local encounter uses ordinary combat on the existing terrain.",
+  "owned_transfers": [
+    {
+      "schema": "owned-quest-transfer-v1",
+      "source_id": 27333,
+      "destination_id": 2587,
+      "target_route_key": "quest-map-1101-27333-2587"
+    },
+    {
+      "schema": "owned-quest-transfer-v1",
+      "source_id": 27334,
+      "destination_id": 2588,
+      "target_route_key": "quest-map-1101-27334-2588"
+    }
+  ]
+}

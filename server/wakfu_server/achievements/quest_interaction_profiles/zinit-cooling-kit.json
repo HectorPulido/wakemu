@@ -1,0 +1,34 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1122,
+      "object_id": 28111,
+      "action_id": 5,
+      "parameter": 0,
+      "x": 41,
+      "y": -97,
+      "z": 51,
+      "object_type": "PositionTrigger",
+      "max_distance": 1,
+      "approach_cells": [
+        40,
+        -97,
+        51,
+        40,
+        -96,
+        51,
+        40,
+        -98,
+        51
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "quest_id": 3618,
+      "objective_id": 7428,
+      "native_activation_source_sha256": "077d968c921a28691fb06718da74eda8d15d904caff95c72472a3370d0d8be23",
+      "evidence": "The installed three-cell Dor'Mor inspection polygon independently credits its actual walking source."
+    }
+  ]
+}

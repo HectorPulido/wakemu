@@ -1,0 +1,67 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "wabbit-royal-proposal-1393",
+  "map_id": 1393,
+  "maximum_members": 1,
+  "story_quest_id": 5188,
+  "enforce_native_entry_criterion": true,
+  "provenance": "Original Wakemu court procedure after the exact Patwick hand-in. The literal royal-wing door and interior return supply the corresponding installed route; the new short traversal does not run the installed scene.",
+  "native_sources": {
+    "path": "wabbit-royal-proposal-1393.native.v1.json",
+    "sha256": "4a2d499575a8d3992d7561ddbda8f44f104c2bde8471676d697b8db6026c7468"
+  },
+  "sources": [],
+  "allowed_item_transfers": [],
+  "entry_effects": [
+    {
+      "kind": "information",
+      "text": "Submit the proposal in the royal wing. Stop at (678, 475), (683, 480), then (681, 485)."
+    }
+  ],
+  "trials": [
+    {
+      "id": "submit-royal-proposal",
+      "kind": "ordered_checkpoints",
+      "requires": [],
+      "sources": [],
+      "checkpoints": [
+        [
+          678,
+          475,
+          0
+        ],
+        [
+          683,
+          480,
+          0
+        ],
+        [
+          681,
+          485,
+          0
+        ]
+      ],
+      "checkpoint_effects": [],
+      "effects": {
+        "begin": [],
+        "success": [
+          {
+            "kind": "quest_objective",
+            "quest_id": 5188,
+            "objective_id": 10782
+          },
+          {
+            "kind": "information",
+            "text": "The proposal is accepted. Use the wing exit, then return through the main door for the council."
+          }
+        ],
+        "failure": [
+          {
+            "kind": "information",
+            "text": "Start at the first court stop, (678, 475)."
+          }
+        ]
+      }
+    }
+  ]
+}

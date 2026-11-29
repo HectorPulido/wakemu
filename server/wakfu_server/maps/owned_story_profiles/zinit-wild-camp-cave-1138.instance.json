@@ -1,0 +1,26 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "zinit-wild-camp-cave-1138",
+  "version": 1,
+  "map_id": 1138,
+  "entry": {
+    "map_id": 1118,
+    "object_id": 27544,
+    "destination_id": 2600
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 27545,
+      "destination_id": 2601
+    }
+  ],
+  "controller_file": "zinit-wild-camp-cave-1138.json",
+  "encounters_file": "zinit-wild-camp-cave-1138.encounters.json",
+  "exploration_file": "zinit-wild-camp-cave-1138.exploration.json",
+  "provenance": "Installed scenario 2239 identifies Mishell's Gobgob fight. Original world action 847 explicitly links breed 4303 to running 3224 and unfinished 6745. The solo private floor and one-body formation use the exact source terrain and the original level 60 breed with its existing combat data."
+}

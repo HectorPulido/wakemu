@@ -143,17 +143,18 @@ class MissionToolkitCliTests(unittest.TestCase):
             any("Quest 9002 has no activation" in text for text in warnings)
         )
 
-    def test_bulk_quest_reference_collection_includes_links(self):
+    def test_bulk_quest_reference_collection_includes_links_and_prerequisites(self):
         profile = {
             "bindings": [{"quest_id": 9001}],
-            "activations": [{"quest_id": 9002}],
+            "activations": [{"quest_id": 9002, "requires_completed": [9005, "bad"]}],
             "links": [
                 {"parent_quest_id": 9003, "child_quest_id": 9004},
                 {"parent_quest_id": "bad", "child_quest_id": 9004},
             ],
         }
         self.assertEqual(
-            mission_toolkit.referenced_quest_ids(profile), [9001, 9002, 9003, 9004]
+            mission_toolkit.referenced_quest_ids(profile),
+            [9001, 9002, 9003, 9004, 9005],
         )
 
     def test_producer_coverage_labels_match_current_integration_scope(self):

@@ -28,12 +28,11 @@ def declarations():
     seen = set()
     for row in document["scopes"]:
         if (
-            set(row)
+            set(row) - {"breeds", "variable_id"}
             != {
                 "reference",
                 "quest_id",
                 "objective_id",
-                "variable_id",
                 "maps",
                 "regions",
                 "families",
@@ -42,14 +41,20 @@ def declarations():
             }
             or any(
                 type(row.get(key)) is not int or row[key] <= 0
-                for key in ("reference", "quest_id", "objective_id", "variable_id")
+                for key in ("reference", "quest_id", "objective_id")
+            )
+            or (
+                "variable_id" in row
+                and (type(row["variable_id"]) is not int or row["variable_id"] <= 0)
             )
             or row["reference"] in seen
             or not isinstance(row["evidence"], str)
             or not row["evidence"].strip()
         ):
             raise ValueError("Invalid regional combat mission declaration")
-        for key in ("maps", "regions", "families"):
+        for key in ("maps", "regions", "families", "breeds"):
+            if key == "breeds" and key not in row:
+                continue
             values = row[key]
             if (
                 not isinstance(values, list)
@@ -83,13 +88,16 @@ def qualifying_kills(
             raise ValueError("Invalid regional original monster roster")
         original[identity] = monster
     selected = []
+    breeds = scope.get("breeds")
     for identity, breed in defeated_pairs:
         monster = original.get(identity)
         if monster is None or monster["ref"] != breed:
             raise ValueError("Regional victory differs from its original encounter")
         if any(type(monster.get(key)) is not int for key in ("x", "y")):
             continue
-        if family_of(breed) not in scope["families"]:
+        if (breeds is not None and breed not in breeds) or family_of(
+            breed
+        ) not in scope["families"]:
             continue
         try:
             region = region_at(source_scene["map_id"], monster["x"], monster["y"])
@@ -143,17 +151,22 @@ def _drop_source(db, character, fight_id, event):
     return True
 
 
-def _admission(db, character, fight_id, original_monsters, scene):
-    """Bind frozen owned admission to the durably settled original world group."""
+def _admitted_world_roster(db, character, fight_id, original_monsters, scene):
+    """Use the leased world's roster, including any movement before claim.
+
+    Encounter construction can start before the available group is claimed.
+    Claim and defeat each increment its revision while leaving membership and
+    world coordinates intact. Later movement cannot satisfy the same revision.
+    """
     regions = scene.get("admission_regions")
     if not isinstance(regions, dict):
-        return False
+        return ()
     region = regions.get(character["account_id"])
     if type(region) is not int or region <= 0 or scene.get("instance_id") != 0:
-        return False
+        return ()
     lease = scene.get("group_lease")
     if not isinstance(lease, (tuple, list)) or len(lease) != 4:
-        return False
+        return ()
     key, generation, original_fight, revision = lease
     if (
         not isinstance(key, (tuple, list))
@@ -167,24 +180,28 @@ def _admission(db, character, fight_id, original_monsters, scene):
         or type(revision) is not int
         or revision <= 0
     ):
-        return False
+        return ()
     row = db.execute(
         "SELECT members,status,revision FROM combat_groups "
         "WHERE map_id=%s AND instance_id=%s AND group_id=%s FOR SHARE",
         tuple(key),
     ).fetchone()
     if row is None or row["status"] != "defeated" or row["revision"] != revision + 1:
-        return False
-    by_id = {monster["id"]: monster for monster in row["members"]}
-    for monster in original_monsters:
-        current = by_id.get(monster["id"])
-        if current is None or any(
-            current.get(key) != monster.get(key) for key in ("ref", "x", "y", "z")
-        ):
-            raise ValueError(
-                "Regional origin differs from its durable defeated world group"
-            )
-    return True
+        return ()
+    from wakfu_server.monster_minigame_policy import ordinary_group_members
+
+    world_monsters = tuple(ordinary_group_members(row["members"], instance_id=0))
+    actual = {monster["id"]: monster["ref"] for monster in world_monsters}
+    original = {monster["id"]: monster["ref"] for monster in original_monsters}
+    if (
+        len(actual) != len(world_monsters)
+        or len(original) != len(original_monsters)
+        or actual != original
+    ):
+        raise ValueError(
+            "Regional roster differs from its durable defeated world group"
+        )
+    return world_monsters
 
 
 def _eligible(db, store, character, scope, native_revision):
@@ -255,8 +272,8 @@ def _profile(db, character, scope):
             ) != (
                 scope["quest_id"],
                 scope["objective_id"],
-                scope["variable_id"],
-                "quantity",
+                scope.get("variable_id"),
+                "quantity" if "variable_id" in scope else "operation",
             ):
                 raise ValueError(
                     "Regional combat event targets another native objective"
@@ -293,7 +310,10 @@ def stage(
     from wakfu_server import monsters, native_catalog, territory_cells
 
     _owner(db, character)
-    if not _admission(db, character, fight.id, original_monsters, source_scene):
+    world_monsters = _admitted_world_roster(
+        db, character, fight.id, original_monsters, source_scene
+    )
+    if not world_monsters:
         return 0
     event = _event(db, character, fight, defeated_monsters)
     receipt = db.execute(
@@ -324,7 +344,7 @@ def stage(
             continue
         killed = qualifying_kills(
             scope,
-            original_monsters,
+            world_monsters,
             event["original_monsters"],
             source_scene,
             region_at=territory_cells.region_at,

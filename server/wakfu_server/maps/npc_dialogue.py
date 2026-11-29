@@ -29,11 +29,60 @@ def disabled_response(session=None):
     return NODE_RESPONSE, struct.pack(">i", 0)
 
 
+def _reviewed_scripted_speakers(speakers):
+    """Include exact native script actions used by reviewed quest speakers.
+
+    The main aMb export retains type-four dialogue actions. The Enurado
+    Banker uses native type one for its server script. Reuse its actor model
+    and menu action while the qualified quest placement owns the dialogue.
+    """
+    banker = {
+        "ref": 3119,
+        "min_level": 151,
+        "max_level": 151,
+        "visual_id": 30,
+        "actions": [{"type": 1, "id": 572, "criteria": "IsAchievementRunning(1995)"}],
+    }
+    sadida = (
+        (5160, 100, 1129, 9813),
+        (5161, 1100010, 1130, 9812),
+    )
+    expected = [banker]
+    for reference, visual, action, objective in sadida:
+        expected.append(
+            {
+                "ref": reference,
+                "min_level": 1,
+                "max_level": 1,
+                "visual_id": visual,
+                "actions": [
+                    {
+                        "type": 1,
+                        "id": action,
+                        "criteria": (
+                            "IsAchievementRunning(4721) and IsAchievementObjectiveComplete(9811)"
+                            f" and not IsAchievementObjectiveComplete({objective})"
+                        ),
+                    }
+                ],
+            }
+        )
+    by_ref = {row["ref"]: row for row in speakers}
+    for reviewed in expected:
+        reference = reviewed["ref"]
+        if reference in by_ref and by_ref[reference] != reviewed:
+            raise ValueError(
+                "Native scripted NPC action differs from its reviewed prototype"
+            )
+    return [*speakers, *(row for row in expected if row["ref"] not in by_ref)]
+
+
 @lru_cache(maxsize=1)
 def catalog():
     from .npc_catalog import document
 
     data = document("npc_dialogues")
+    data["speakers"] = _reviewed_scripted_speakers(data["speakers"])
     data["node_index"] = {int(node["id"]): node for node in data["nodes"]}
     return data
 

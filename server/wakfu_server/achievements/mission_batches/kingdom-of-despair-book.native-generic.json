@@ -1,0 +1,82 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1469,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1814,
+            "clx": 206,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 1,
+                "native_id": 1865,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3330,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementActive(4952)\r\nand IsAchievementObjectiveComplete(10197)",
+                    "parameters": [
+                      "29436",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "-2_-1",
+        "id": 33237,
+        "payload_hex": "02000000000b010000000d0000010546ffffffe8ffffffff000400010101010001000000043134363900000000000101",
+        "x": -24.0,
+        "y": -1.0,
+        "map_id": 1350,
+        "z": 4.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "descriptor_id": 1469
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "a8aa2a5e3e9416259376667aff9993d942ea60e1768b300d532f331fb55a034b",
+      "approaches": [
+        [
+          -24,
+          -2,
+          4
+        ],
+        [
+          -24,
+          0,
+          4
+        ]
+      ],
+      "state": {
+        "id": 33237,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1350,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Installed 1350/33237 aLl1469 second action 1865 effect 3330; once per owner after the original crypt victory.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    }
+  ]
+}

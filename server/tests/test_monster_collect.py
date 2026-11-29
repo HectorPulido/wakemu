@@ -49,7 +49,9 @@ class HarvestTests(PostgresCase):
                 "UPDATE characters SET map_id=%s,instance_id=%s,x=%s,y=%s,z=%s WHERE id=%s",
                 (1134, 17, 54, 36, 17, self.char["id"]),
             )
-        self.body = proto_field(8, 3723) + proto_field(16, self.monster["id"] % (2**64))
+        self.body = proto_field(8, 3723) + proto_field(
+            16, self.monster["id"] % (2**64)
+        )
         self.rule = action(self.monster["ref"], 3723)
         ensure_learned(
             self.store,
@@ -231,6 +233,73 @@ class HarvestTests(PostgresCase):
         self.assertEqual([], replay["packets"])
         self.assertEqual(before + 50, self.profession_xp())
         self.assertEqual(1, len(self.profession_xp_receipts()))
+
+    def test_personal_wool_harvest_records_quest_product_without_uid_only_once(self):
+        from wakfu_server import summit_wool_harvest
+        from wakfu_server.achievements import storage
+
+        character_id = self.char["id"]
+        rule = action(4452, 4137)
+        ensure_learned(
+            self.store, self.account, self.gen, character_id, [rule["profession_id"]]
+        )
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE characters SET map_id=1147,instance_id=0,x=-4,y=-31,z=0 "
+                "WHERE id=%s",
+                (character_id,),
+            )
+            state = storage.load_locked(db, character_id)
+            state["running"] = [3687]
+            state["active"] = [3687]
+            state["objectives"] = [7639]
+            storage.store(db, character_id, state)
+            character = self.store.character(self.account, character_id, db)
+            self.monster = summit_wool_harvest.visible(db, self.store, character)[0]
+        self.body = proto_field(8, 4137) + proto_field(
+            16, self.monster["id"] % (2**64)
+        )
+        self.assertEqual(self.begin()[0], 13597)
+        self.now[0] += rule["duration_ms"] / 1000 + 0.15
+
+        result = self.complete()
+        self.assertTrue(result["applied"])
+        self.assertIn(13879, [opcode for opcode, _ in result["packets"]])
+        self.assertEqual(self.complete(), {"applied": False, "packets": []})
+        with self.store.connection() as db:
+            receipts = db.execute(
+                "SELECT item_uid,item_grants,regenerates_until=completed_at AS no_cooldown "
+                "FROM monster_harvest_receipts "
+                "WHERE character_id=%s AND action_id=4137",
+                (character_id,),
+            ).fetchall()
+            quest_stack = db.execute(
+                "SELECT quantity FROM character_quest_items "
+                "WHERE character_id=%s AND reference=22793",
+                (character_id,),
+            ).fetchone()
+            character = self.store.character(self.account, character_id, db)
+            remaining = summit_wool_harvest.visible(db, self.store, character)
+        self.assertEqual(quest_stack["quantity"], 1)
+        self.assertNotIn(self.monster["id"], {animal["id"] for animal in remaining})
+        self.assertEqual(
+            receipts,
+            [
+                {
+                    "item_uid": None,
+                    "no_cooldown": True,
+                    "item_grants": [
+                        {
+                            "character_id": character_id,
+                            "reference": 22793,
+                            "quantity": 1,
+                            "quest_item": True,
+                            "added": 1,
+                        }
+                    ],
+                }
+            ],
+        )
 
     def test_monster_harvest_applies_native_territory_xp_reduction_once(self):
         from wakfu_server.territory_bonuses import state_effects
@@ -573,7 +642,9 @@ class HarvestTests(PostgresCase):
         first_monster_id = self.monster["id"]
         second_monster_id = first_monster_id + 1
         self.monster["id"] = second_monster_id
-        self.body = proto_field(8, 3723) + proto_field(16, second_monster_id % (2**64))
+        self.body = proto_field(8, 3723) + proto_field(
+            16, second_monster_id % (2**64)
+        )
         self.begin()
         self.now[0] += 3
         self.complete()

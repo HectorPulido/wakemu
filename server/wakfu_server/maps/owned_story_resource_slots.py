@@ -15,7 +15,7 @@ from wakfu_server import quest_resource_slots
 def _template(selected):
     native = mechanics.sources(selected)
     value = native.get("resource_slots")
-    if value is None:
+    if value is None or value == {}:
         return None
     if (
         not isinstance(value, dict)

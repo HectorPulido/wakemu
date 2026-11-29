@@ -1,0 +1,68 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-zinit-schnek-cave-and-slope",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-schnek-cave-native-sources.json",
+      "sha256": "cba50600e5c5c49788485f58d8789593c1858ca9aa002019145cd2fca21dc82b"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-cave-slope-admission.json",
+      "sha256": "16d7c4137279bbb7d5079367d35fadd0bfbdfaeee8f498799f83c8b5b9f3d302"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-snowbound-memorials.json",
+      "sha256": "42fea81051a29215cc4f528d7fa679c77b6d421014fe293cb67642f6b7957e16"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-first-antidote.json",
+      "sha256": "5ff20aeab24bd3b3e0b5a4dbe4053d695dee38db70dda8ac6cf34b8728928a12"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-gravedigger-1140.toolkit.json",
+      "sha256": "8897d67327fde2fda993b7b8e15507f75e50ace95c582695ef214f1928773de4"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/zinit-schnek-cave-pool.json",
+      "sha256": "63231ef622834950a60df5915d00ad5e27807cf1438d9d2f1b9329d41183fa8e"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/zinit-schnek-cave-bank.json",
+      "sha256": "0722368ef8ad50c76f0963f8742d8cc6d32f53b1dd0e1930236d489011833962"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/zinit-lower-slope-stone.json",
+      "sha256": "e6b662b23e44221a8dec592319fc89126e5cfacfd31bbda5cca35048467acb4c"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/zinit-snowbound-memorials.json",
+      "sha256": "ca1c0006b5e4cbb02441fa560e91a211492736f28cdbb1930d4d8860d7c7ad30"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/bilbyza-stage-554.configuration.v4.json",
+      "sha256": "475e34259dd44d187dab3ddfc89eab50706dc8c2e5177d37d3ccb09804b5d25f"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/zinit-gravedigger-1140.configuration.json",
+      "sha256": "a29c1cc244ff9fe4c8df8785021dbf1421f53b3cf047e19e2157db34f7f65042"
+    }
+  ]
+}

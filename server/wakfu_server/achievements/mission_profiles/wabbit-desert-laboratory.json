@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "wabbit-desert-laboratory",
+  "evidence": [
+    "The installed objective descriptions identify Womewo's Labowatowy as native dungeon 74. Its genuine final victory provides the investigation objective.",
+    "After completing 5184, the next earned step is the laboratory investigation. The profile binds only the real dungeon result and admission; Patwick conversation edges remain in their own canonical publication."
+  ],
+  "bindings": [
+    {
+      "id": "wabbit-laboratory-final-result",
+      "quest_id": 5185,
+      "objective_id": 10685,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 74
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "wabbit-secrets-after-sandy-cawwot",
+      "quest_id": 5185,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5184
+      },
+      "requires_completed": [
+        5184
+      ]
+    },
+    {
+      "id": "wabbit-secrets-resume",
+      "quest_id": 5185,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        5184
+      ],
+      "minimum_level": 141,
+      "admission_evidence": "The retained native Sandy Cawwot conclusion opens the laboratory investigation."
+    }
+  ]
+}

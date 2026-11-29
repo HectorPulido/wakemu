@@ -1,0 +1,141 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "zinit-vessel-1121-ullu",
+  "controller_id": "zinit-vessel-1121",
+  "map_id": 1121,
+  "policy_version": 1,
+  "quest_id": 3244,
+  "requires": [
+    "screen-encounter-won"
+  ],
+  "physical_visit": false,
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 4274,
+      "action_ids": [
+        864
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3892,
+      "native_opening_roots": [
+        3892
+      ],
+      "choice_id": 9850,
+      "choice_type": 8,
+      "objective_id": 7501,
+      "controller_choice_reference": 9850,
+      "binding_node_id": 3894,
+      "graph": [
+        [
+          3892,
+          9849,
+          3894
+        ],
+        [
+          3894,
+          9850,
+          0
+        ],
+        [
+          3892,
+          9851,
+          0
+        ],
+        [
+          3892,
+          9906,
+          3923
+        ],
+        [
+          3923,
+          9899,
+          3924
+        ],
+        [
+          3923,
+          9900,
+          3925
+        ],
+        [
+          3923,
+          9901,
+          3926
+        ],
+        [
+          3923,
+          9902,
+          3927
+        ],
+        [
+          3923,
+          9903,
+          0
+        ],
+        [
+          3924,
+          9907,
+          3923
+        ],
+        [
+          3924,
+          9908,
+          0
+        ],
+        [
+          3925,
+          9909,
+          3923
+        ],
+        [
+          3925,
+          9910,
+          0
+        ],
+        [
+          3926,
+          9911,
+          3923
+        ],
+        [
+          3926,
+          9912,
+          0
+        ],
+        [
+          3927,
+          9913,
+          3923
+        ],
+        [
+          3927,
+          9914,
+          0
+        ]
+      ],
+      "native_guard_path": [
+        [
+          3892,
+          9849,
+          3894
+        ],
+        [
+          3894,
+          9850,
+          0
+        ]
+      ],
+      "x": -30,
+      "y": -60,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -31,
+        "y": -60,
+        "z": 0
+      },
+      "provenance": "Actual Ullu 4274/action 864 and guarded terminal choice on the nearby legal Screen Room floor. The optional native completed branch remains readable."
+    }
+  ]
+}

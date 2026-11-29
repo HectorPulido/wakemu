@@ -1,0 +1,23 @@
+{
+  "schema": "owned-physical-offers-v1",
+  "version": 1,
+  "appearance": {
+    "reference_id": 3275,
+    "action_id": 596,
+    "speaker_sha256": "2eaf97aa3dedbe814ede8cb8824f7ad2e50d578afe1ca7fa36c62fedc785ac3a",
+    "action_sha256": "3f95a81b2341ef0c8cd619cdac6d23dd6539ca982a8e94e5b4eab6d7b9cfe637"
+  },
+  "offers": [
+    {
+      "route_key": "quest-offer-1418-34980-4688",
+      "policy_version": 2,
+      "configuration_sha256": "20df07f6bdd91e13320e912653693124e98ea2799819f3a80dbf82ecb452cc2d",
+      "source_map_id": 1401,
+      "source_id": 34980,
+      "destination_id": 4688,
+      "native_source_sha256": "d2f0e11715ae9373797617b5b85bccb8e1d3526216f595bddddb5da97c0191f5",
+      "label": "Enter the private factory trial",
+      "evidence": "Explicit owner-selected local factory challenge beside the original dungeon entrance."
+    }
+  ]
+}

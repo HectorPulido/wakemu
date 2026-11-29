@@ -5,11 +5,11 @@ accepted a cast.  It does not create the DJ's state, colored areas, or the
 player's temporary control book.  Those must be produced by the pinned native
 encounter path before a challenge can start.
 """
+
 from copy import deepcopy
 from hashlib import sha256
 import json
 from weakref import ref
-
 
 SCHEMA = "bilbyza-native-dj-dance-v2"
 QUEST_ID = 1264
@@ -19,6 +19,7 @@ CONSUMER_ACTOR = 2518
 CONTROL_BOOK_SPELLS = (3713, 3714, 3715, 3716, 3701, 3702, 3703, 3704)
 SETUP_SPELL = 3700
 SETUP_ROOT = 95219
+SETUP_SPELL_ROOTS = (SETUP_ROOT, 95069, 95082, 95095, 95108, 95121)
 SETUP_STATE_EFFECT = 95845
 CHALLENGE_STATE = 1941
 TURN_BOUNDARY_EVENT = 1001
@@ -105,7 +106,7 @@ def start(
         or type(owner_level) is not int
         or owner_level < 85
         or type(setup_actor_id) is not int
-        or setup_actor_id <= 0
+        or setup_actor_id == 0
         or setup_actor_reference != SETUP_ACTOR
         or setup_spell_id != SETUP_SPELL
         or setup_root != SETUP_ROOT
@@ -352,7 +353,7 @@ def control_book_source(monster_source=None):
         from wakfu_server.paths import DATA_ROOT
 
         monster_source = native_catalog.record(
-            DATA_ROOT / "monster-encyclopedia.json", "monsters", str(CONSUMER_ACTOR)
+            DATA_ROOT / "monsters.json", "monsters", str(CONSUMER_ACTOR)
         )
     abilities = (
         monster_source.get("native_abilities")
@@ -361,7 +362,8 @@ def control_book_source(monster_source=None):
     )
     spells = [row.get("spell_id") for row in abilities or () if isinstance(row, dict)]
     if (
-        monster_source.get("ref") != CONSUMER_ACTOR
+        not isinstance(monster_source, dict)
+        or monster_source.get("ref") != CONSUMER_ACTOR
         or monster_source.get("min_level") != 85
         or monster_source.get("max_level") != 85
         or tuple(spells) != CONTROL_BOOK_SPELLS
@@ -471,11 +473,12 @@ def observe_native_state(
     actor_real_level,
     active_roots,
 ):
-    """Wait for the actual post-setup native turn to produce its order states.
+    """Wait for the native setup to produce all four order states.
 
     Original3700 installs1941 before removing the old color states. The next
-    original1895/1001 creates the randomized order; observing1941 alone cannot
-    freeze a valid fresh sequence.
+    roots of the same spell register the four new colors. The turn callback
+    can also supply them after setup. Observing1941 alone cannot freeze a
+    valid fresh sequence.
     """
     from .combat_active_spell import active_spell_id
     from .combat_effect_dispatch import EffectInvocation
@@ -497,7 +500,7 @@ def observe_native_state(
         and invocation.reference == SETUP_STATE_EFFECT
         and entry.reference == CHALLENGE_STATE
         and active_spell_id(fight) == SETUP_SPELL
-        and tuple(active_roots) == (SETUP_ROOT,)
+        and tuple(active_roots) in ((SETUP_ROOT,), SETUP_SPELL_ROOTS)
     ):
         caster = fight.actors.get(entry.caster_id)
         if (
@@ -526,7 +529,11 @@ def observe_native_state(
         pending is None
         or entry.reference not in INPUTS
         or getattr(fight, "native_dj_dance", None) is not None
-        or active_spell_id(fight) == SETUP_SPELL
+    ):
+        return None
+    if active_spell_id(fight) == SETUP_SPELL and (
+        tuple(active_roots) != SETUP_SPELL_ROOTS
+        or entry.caster_id != pending.get("caster_id")
     ):
         return None
     if pending.get("source_sha256") != digest(
@@ -625,8 +632,6 @@ def finish_challenge(fight, runtime):
         owner is None
         or owner.owner_id != state["owner_account_id"]
         or owner.controlled is not True
-        or fight.phase != "active"
-        or fight.winner is not None
     ):
         raise ValueError("DJ challenge terminal lost its original active owner")
     failed = state["stage"] == "failed"
@@ -659,6 +664,18 @@ def finish_challenge(fight, runtime):
         if setup_actor is None or setup_actor.team == owner.team:
             raise ValueError("DJ failure lost its original opposing setup actor")
         winner = setup_actor.team
+    native_loss = (
+        failed
+        and fight.phase == "finished"
+        and fight.winner == winner
+        and owner.hp <= 0
+        and len(fight.events) >= 2
+        and fight.events[-1] is input_events[-1]
+        and fight.events[-2].get("kind") == "finished"
+        and fight.events[-2].get("winner") == winner
+    )
+    if not native_loss and (fight.phase != "active" or fight.winner is not None):
+        raise ValueError("DJ challenge terminal conflicts with the native result")
     result = "challenge_failed" if failed else "challenge_completed"
     policy = (
         "reviewed_wrong_native_input_challenge_terminal_v1"
@@ -700,6 +717,8 @@ def finish_challenge(fight, runtime):
     if terminal_event["sequence"] != terminal_sequence:
         raise ValueError("DJ terminal event sequence changed during adjudication")
     _validate_contract(state)
+    if native_loss:
+        return True
     fight.phase = "finished"
     fight.winner = winner
     fight._event(
@@ -790,9 +809,52 @@ def validate_checkpoint(state):
     return _validate_contract(state["native_dj_dance"])
 
 
+def qualified_win(fight, original_monsters):
+    """Qualify the room result from its own signed DJ terminal."""
+    if getattr(fight, "native_dj_dance", None) is None:
+        return False
+    scene = getattr(fight, "native_encounter_scene", None) or {}
+    if (
+        scene.get("descriptor", {}).get("policy_id") != "bilbyza-native-dj-setup-v1"
+        or scene.get("scope", {}).get("map_id") != 557
+    ):
+        return False
+    state = validate_fight(fight)
+    terminal = state["terminal"]
+    return (
+        fight.phase == "finished"
+        and terminal is not None
+        and terminal["result"] == "challenge_completed"
+        and fight.winner == terminal["team"]
+        and [(row["id"], row["ref"]) for row in original_monsters]
+        == [(state["setup_actor_id"], SETUP_ACTOR)]
+    )
+
+
 def validate_state(state):
     """Validate the source-bound contract before any checkpoint serialization."""
     return _validate_contract(state)
+
+
+def copy_witnesses(source, destination, memo):
+    """Keep signed witnesses attached to the actual private fight copy."""
+    if source is destination or memo.get(id(source)) is not destination:
+        raise ValueError("DJ witness copy requires the actual fight copy")
+    for event in source.events:
+        if type(event) not in (_NativeDjEvent, _NativeDjTerminalEvent):
+            continue
+        copied = memo.get(id(event))
+        origin = getattr(event, "_origin", None)
+        if (
+            not callable(origin)
+            or origin() is not source
+            or getattr(event, "_source_digest", None) != digest(event)
+            or type(copied) is not type(event)
+            or copied is event
+            or digest(copied) != event._source_digest
+        ):
+            raise ValueError("DJ witness differs from its signed source")
+        copied._origin = ref(destination)
 
 
 def adopt_witnesses(destination, candidate, *, previous_sequence):
@@ -810,19 +872,16 @@ def adopt_witnesses(destination, candidate, *, previous_sequence):
     ):
         raise ValueError("DJ witness transfer requires actual owned fight adoption")
     total = 0
-    for event in reversed(candidate.events):
-        if event.get("sequence", 0) <= previous_sequence:
-            break
-        if event.get("kind") != "native_dj_dance_input":
+    for event in candidate.events:
+        if type(event) not in (_NativeDjEvent, _NativeDjTerminalEvent):
             continue
         origin = getattr(event, "_origin", None)
-        if (
-            type(event) is not _NativeDjEvent
-            or not callable(origin)
-            or origin() is not candidate
-            or getattr(event, "_source_digest", None) != digest(event)
-        ):
-            raise ValueError("DJ cast witness changed before owned adoption")
+        owner = origin() if callable(origin) else None
+        if not (
+            owner is candidate
+            or (owner is destination and event["sequence"] <= previous_sequence)
+        ) or getattr(event, "_source_digest", None) != digest(event):
+            raise ValueError("DJ witness changed before owned adoption")
         event._origin = ref(destination)
         total += 1
     return total

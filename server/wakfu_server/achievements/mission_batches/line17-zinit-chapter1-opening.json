@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-zinit-chapter1-opening",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/zinit-wild-beach-1118.configuration.json",
+      "sha256": "1a0c3d66e9e16341527f31135b7f75569f589bba8c40c3acca2abeb0a35504ae"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-chapter1-opening.json",
+      "sha256": "70b77b8a07d54e5840bfe38573c8f5976d6fc35d6b297c1f7d396dd4a9d70ef2"
+    }
+  ]
+}

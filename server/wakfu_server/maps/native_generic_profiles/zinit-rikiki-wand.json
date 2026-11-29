@@ -1,0 +1,69 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1146,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1400,
+            "clx": 87,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1433,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2795,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(3277) and GetItemQuantity(21598) <= 0",
+                    "parameters": ["21598", "1"]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "7_-4",
+        "id": 27553,
+        "payload_hex": "02000000000b010000000d00000101450000008dffffffc5000100010000010001000000043131343600000000000101",
+        "x": 141.0,
+        "y": -59.0,
+        "z": 1.0,
+        "map_id": 325,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1146",
+        "descriptor_id": 1146
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "652fb00a5b38cfc2a90a4ca969f9b8c4086bfcdc2e3d5934f385402bd4335552",
+      "geometry_sha256": "e0039ccc958947ada18fe67a6fe0538a7e20c74e0af300777829a50c6c5dd101",
+      "approaches": [[142, -59, 0]],
+      "state": {
+        "id": 27553,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 325,
+        "payload_hex": "01020000000602000100000001010000000000"
+      },
+      "lifecycle_mode": "NATIVE_INVENTORY_GUARD",
+      "authority": "Installed Undieworld chest 27553 selects table 31 descriptor 1146, action 1433 and fixed effect 2795. The original criterion requires quest 3277 running and the account artifact 21598 absent. The approach is the adjacent native QV floor (142,-59,0).",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    }
+  ]
+}

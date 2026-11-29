@@ -1,0 +1,97 @@
+{
+  "content_policy": "owned-story-narrative-v1",
+  "controller_file": "wabbit-royal-burrow-589.json",
+  "entry": {
+    "approaches": [
+      [
+        -311,
+        -189,
+        8
+      ]
+    ],
+    "effect_reference": 383,
+    "evidence": "The installed burrow entrance uses public object 19985, descriptor 178 and literal effect 383. The original descent and exterior return are distinct portals.",
+    "kind": "native_generic_choice",
+    "program": {
+      "descriptor_id": 178,
+      "groups": [
+        {
+          "actions": [
+            {
+              "criterion": "",
+              "effects": [
+                {
+                  "action_reference": 383,
+                  "criterion": "IsAchievementActive(5168)",
+                  "effect_type": 3,
+                  "native_class": "aLm",
+                  "parameters": [
+                    "{0,0,0}",
+                    "589",
+                    "7"
+                  ]
+                }
+              ],
+              "native_class": "aLn",
+              "native_id": 199,
+              "raw_cob": 1.0,
+              "wire_action": 0
+            }
+          ],
+          "clx": 87,
+          "cnd": 0,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cog": 0,
+          "id": 199,
+          "native_class": "aLo"
+        }
+      ],
+      "native_class": "aLl"
+    },
+    "source": {
+      "auto": false,
+      "chunk": "-18_-11",
+      "descriptor_id": 178,
+      "id": 19985,
+      "map_id": 1384,
+      "native_parameters": "178",
+      "payload_hex": "02000000000b010000000d0000010568fffffec9ffffff420008000101010100080000000331373800000000000101",
+      "type": "GenericActivableInteractiveElement",
+      "x": -311.0,
+      "y": -190.0,
+      "z": 8.0
+    },
+    "wire_action": 0
+  },
+  "exit_sources": [
+    {
+      "destination_id": 1352,
+      "source_id": 19762
+    },
+    {
+      "destination_id": 1353,
+      "source_id": 19763
+    }
+  ],
+  "exploration_file": "wabbit-royal-burrow-589.exploration.json",
+  "id": "wabbit-royal-burrow-589",
+  "map_id": 589,
+  "native_entry_criterion": "IsAchievementActive(5168)",
+  "native_entry_payment": {
+    "quantity": 0,
+    "reference": 0
+  },
+  "owned_transfers": [
+    {
+      "destination_id": 1353,
+      "schema": "owned-quest-transfer-v1",
+      "source_id": 19763,
+      "target_route_key": "quest-map-592-19763-1353"
+    }
+  ],
+  "provenance": "The installed burrow entrance uses public object 19985, descriptor 178 and literal effect 383. The original descent and exterior return are distinct portals.",
+  "schema": "owned-story-instance-v1",
+  "version": 1
+}

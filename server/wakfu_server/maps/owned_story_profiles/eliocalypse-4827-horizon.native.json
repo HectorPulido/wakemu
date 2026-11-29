@@ -1,0 +1,51 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1295,
+  "objects": [],
+  "programs": {},
+  "scenario_id": 2454,
+  "scenario_events": [
+    21275,
+    21277
+  ],
+  "scenes": {
+    "21275": {
+      "argument_count": 1,
+      "duration_ms": 19500,
+      "callback": 21275
+    },
+    "21277": {
+      "argument_count": 1,
+      "duration_ms": 40500,
+      "callback": 21277
+    }
+  },
+  "scene_positions": {
+    "21275": [
+      -223,
+      -43,
+      -80
+    ]
+  },
+  "scene_actors": [
+    {
+      "slot": 900,
+      "role": "pandora",
+      "reference": 3405,
+      "level": 100,
+      "position": [
+        -231,
+        -45,
+        -80
+      ],
+      "direction": 3,
+      "requires": [],
+      "until": [],
+      "native_prototype_sha256": "4b2543664236ac9431bf52a323cc7f26c147bae32e52a2b2ee0eaac7e6ea9e0a"
+    }
+  ],
+  "native_source_sha256": {
+    "scenario/2454.lua": "d18b4e58174fdb88d3c4abcaed88949cb75dcae1db5b2285ddd3c58f67bc44c1"
+  },
+  "evidence": "Literal installed callbacks with one original Pandora argument. The client finale 21278 is separate from its signed aftermath callback."
+}

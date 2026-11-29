@@ -1,0 +1,77 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1035,
+  "objects": [
+    {
+      "chunk": "-2_-9",
+      "id": 26217,
+      "payload_hex": "02000000000b010000000d000001040bffffffedffffff65ffea000101010300010000000339383600000000000101",
+      "x": -19.0,
+      "y": -155.0,
+      "map_id": 1035,
+      "z": -22.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "-1_-9",
+      "id": 26282,
+      "payload_hex": "02000000000b010000000d000001040bfffffff9ffffff63ffe50001010001000000000000000000063b0101",
+      "x": -7.0,
+      "y": -157.0,
+      "map_id": 1035,
+      "z": -27.0,
+      "auto": false,
+      "type": "Door"
+    }
+  ],
+  "scenario_events": [],
+  "scenes": {},
+  "programs": {
+    "26217": {
+      "native_class": "aLl",
+      "descriptor_id": 986,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1225,
+          "clx": 19,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 1000,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1247,
+              "criterion": "IsAchievementRunning(2768) or IsAchievementComplete(2768)",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2463,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementActive(2768)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native_scripts": {},
+  "interaction_approaches": {
+    "26217": [
+      [
+        -19,
+        -154,
+        -30
+      ]
+    ]
+  },
+  "provenance": "Original Wakemu solo rescue duel and cup recovery on the installed 1035 stadium terrain. Native story 2083 identifies the Cup, Khan and the sequence of the encounter. In this local route, native level-25 Chafer 3894 guards the Cup. Khan 3893 and his ball-sport spellbook are not admitted."
+}

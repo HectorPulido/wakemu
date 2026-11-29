@@ -10,6 +10,28 @@ from datetime import timedelta
 from wakfu_server import owned_story_controller as controller
 
 
+_INTERACTION_ANCHORS = {
+    # These bed surfaces are disconnected in the native clinic topology.
+    # The real treatment approaches are the connected floors beside them.
+    (534, 2413, 314, (-5, 2, 0)): (-6, 2, 0),
+    (534, 2419, 315, (-3, 2, 0)): (-4, 2, 0),
+}
+
+
+def interaction_anchor(row, operation, geometry):
+    """Provide a reviewed reachable treatment pose for a pinned native actor."""
+    if operation["consumer"] != "healing":
+        return None
+    pose = tuple(row[axis] for axis in ("x", "y", "z"))
+    key = row["map_id"], row["reference_id"], operation["action_id"], pose
+    target = _INTERACTION_ANCHORS.get(key)
+    if target is None:
+        return None
+    if target not in geometry.cells:
+        raise ValueError("Reviewed treatment approach is no longer walkable")
+    return target
+
+
 def validate(operation):
     action = operation.get("native_action", {})
     parameters = operation.get("parameters", {})

@@ -1,0 +1,114 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "frigost-flight-542",
+  "map_id": 542,
+  "maximum_members": 1,
+  "provenance": "Original Wakemu flight leg. The actual 18345 hatch reaches the steering deck. An authenticated action on the existing flight control takes the owner to the existing summit. The destination and landing are locally authored.",
+  "admission": {
+    "quest_id": 1143,
+    "objective_id": null,
+    "continuation_quest_id": 1245
+  },
+  "native_sources": {
+    "path": "frigost-flight-542.native.v1.json",
+    "sha256": "f237ab54f62a93d9bd6c9722c3997672fdaa0126bec35efa8d5a200f2600acc7"
+  },
+  "initial_elements": [],
+  "steps": [
+    {
+      "id": "flight-deck-entered",
+      "kind": "world_ready",
+      "reference": 542,
+      "requires": [],
+      "effects": [],
+      "evidence": "Original Wakemu flight leg. The actual 18345 hatch reaches the steering deck. An authenticated action on the existing flight control takes the owner to the existing summit. The destination and landing are locally authored."
+    }
+  ],
+  "generic_returns": [
+    {
+      "schema": "owned-native-generic-return-v1",
+      "entry": {
+        "kind": "native_generic_choice",
+        "source": {
+          "x": 10.0,
+          "y": 6.0,
+          "z": 5.0,
+          "id": 18659,
+          "auto": false,
+          "type": "GenericActivableInteractiveElement",
+          "chunk": "0_0",
+          "map_id": 542,
+          "payload_hex": "02000000000b010000000d000001021e0000000a000000060005000101010300010000000331333600000000000101",
+          "native_parameters": "136",
+          "descriptor_id": 136
+        },
+        "program": {
+          "native_class": "aLl",
+          "descriptor_id": 136,
+          "groups": [
+            {
+              "native_class": "aLo",
+              "id": 155,
+              "clx": 66,
+              "cod": 0,
+              "coe": 0,
+              "cof": false,
+              "cnd": 0,
+              "cog": 0,
+              "actions": [
+                {
+                  "native_class": "aLn",
+                  "wire_action": 0,
+                  "native_id": 155,
+                  "criterion": "",
+                  "raw_cob": 1.0,
+                  "effects": [
+                    {
+                      "native_class": "aLm",
+                      "action_reference": 320,
+                      "effect_type": 1,
+                      "criterion": "",
+                      "parameters": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "wire_action": 0,
+        "effect_reference": 320,
+        "approaches": [
+          [
+            10,
+            7,
+            5
+          ]
+        ],
+        "scripted_trial": {
+          "schema": "owned-native-script-exit-v1",
+          "map_id": 541,
+          "arrival": [
+            6,
+            10,
+            39
+          ],
+          "direction": 5,
+          "evidence": "Original Wakemu flight leg. The actual 18345 hatch reaches the steering deck. An authenticated action on the existing flight control takes the owner to the existing summit. The destination and landing are locally authored."
+        },
+        "evidence": "Original Wakemu flight leg. The actual 18345 hatch reaches the steering deck. An authenticated action on the existing flight control takes the owner to the existing summit. The destination and landing are locally authored."
+      },
+      "requires": [
+        "flight-deck-entered"
+      ],
+      "arrival_objective": {
+        "quest_id": 1143,
+        "objective_id": 2234,
+        "requires": [
+          2233
+        ]
+      },
+      "evidence": "Original Wakemu flight leg. The actual 18345 hatch reaches the steering deck. An authenticated action on the existing flight control takes the owner to the existing summit. The destination and landing are locally authored."
+    }
+  ]
+}

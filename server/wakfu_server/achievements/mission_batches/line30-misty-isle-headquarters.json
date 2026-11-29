@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-headquarters",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-headquarters.json",
+      "sha256": "33cd0fe39d6348a4d9255956514e5c2bec4205dc6fb063936267cc54f3f33e54"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-hq-supplies.json",
+      "sha256": "34117baaf2ebf9cca2ec0f597414e34c74a9411f6f66d69376a803fd92d2ca31"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "nations-nemotilus-3011-activation",
+  "evidence": [
+    "Native quest 3011 requires real level 45 and completed 3010. The installed 1096 boarding action records the last 3010 objectives before the same transaction enters the Nemotilus. Start 3011 on that server-verified quest completion."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "3011-after-3010",
+      "quest_id": 3011,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3010
+      },
+      "requires_completed": [
+        3010
+      ]
+    }
+  ]
+}

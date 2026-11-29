@@ -1,0 +1,82 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "bilbyza-totem-survey",
+  "map_id": 833,
+  "maximum_members": 1,
+  "story_quest_id": 1471,
+  "native_sources": {
+    "path": "bilbyza-totem-survey.native.v1.json",
+    "sha256": "d8aa1f9abed0bcb099a08e8a8da7d7a91b0d7e89c8dd5ba6eeaf26b08f00a126"
+  },
+  "provenance": "Original Wakemu beacon survey. Existing map geometry and the free exterior return are used for a new private route. Physical checkpoint order and feedback are locally authored.",
+  "entry_effects": [
+    {
+      "kind": "information",
+      "text": "Survey the four beacons in this order: (4, 1), (3, -3), (-4, -3), (-3, 0). Stop on each square. The arch just behind your arrival leads back to Bilbyza."
+    }
+  ],
+  "allowed_item_transfers": [],
+  "sources": [],
+  "trials": [
+    {
+      "id": "survey-circuit",
+      "kind": "ordered_checkpoints",
+      "requires": [],
+      "sources": [],
+      "checkpoints": [
+        [
+          4,
+          1,
+          0
+        ],
+        [
+          3,
+          -3,
+          0
+        ],
+        [
+          -4,
+          -3,
+          0
+        ],
+        [
+          -3,
+          0,
+          0
+        ]
+      ],
+      "checkpoint_effects": [
+        {
+          "kind": "information",
+          "text": [
+            "Survey beacons: ",
+            {
+              "fact": "index"
+            },
+            "/4."
+          ]
+        }
+      ],
+      "effects": {
+        "begin": [],
+        "failure": [
+          {
+            "kind": "information",
+            "text": "The survey order reset. Survey the four beacons in this order: (4, 1), (3, -3), (-4, -3), (-3, 0). Stop on each square. The arch just behind your arrival leads back to Bilbyza."
+          }
+        ],
+        "success": [
+          {
+            "kind": "quest_objective",
+            "quest_id": 1471,
+            "objective_id": 2717
+          },
+          {
+            "kind": "information",
+            "text": "The survey is complete. Return through the arch to Bilbyza."
+          }
+        ]
+      }
+    }
+  ]
+}

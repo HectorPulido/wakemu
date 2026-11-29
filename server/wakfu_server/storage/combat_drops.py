@@ -546,6 +546,7 @@ def resolve(
     rng=None,
     companion_rolls=(),
     rift_fight=None,
+    quest_fight=None,
 ):
     """Persist one winner's drop outcomes inside an existing victory TX.
 
@@ -605,7 +606,16 @@ def resolve(
         from wakfu_server.native_quest_complex_loot import validate_durable
 
         validate_durable(
-            db, fight_id, character_id, fight_context["quest_complex_loot"]
+            db,
+            fight_id,
+            character_id,
+            fight_context["quest_complex_loot"],
+            fight=quest_fight,
+            original_monsters=(
+                [{"id": m["actor_id"], "ref": m["reference"]} for m in monsters]
+                if quest_fight is not None
+                else None
+            ),
         )
 
     settings = db.execute(

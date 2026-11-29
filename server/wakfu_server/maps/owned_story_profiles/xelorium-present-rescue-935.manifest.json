@@ -1,0 +1,21 @@
+{
+  "schema": "owned-story-instance-v1",
+  "version": 1,
+  "id": "xelorium-present-rescue-935",
+  "map_id": 935,
+  "provenance": "Original 923/25020/2166 native private admission, 935 Sm6 actual floor, source 1943 rescue branches, and actual 935/25012 exit to public 926.",
+  "content_policy": "owned-story-narrative-v1",
+  "entry": {
+    "map_id": 923,
+    "object_id": 25020,
+    "destination_id": 2166
+  },
+  "native_entry_criterion": "IsAchievementRunning(2428) or IsAchievementRunning(2429) or IsAchievementRunning(2430)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [],
+  "controller_file": "xelorium-present-rescue-935.controller.json",
+  "exploration_file": "xelorium-present-rescue-935.exploration.json"
+}

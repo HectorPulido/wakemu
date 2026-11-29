@@ -125,7 +125,12 @@ class Fight:
                 reduced = reducer(4) if reducer is not None else self.__reduce__()
             if isinstance(reduced, str):
                 return self
-            return _reconstruct(self, memo, *reduced)
+            result = _reconstruct(self, memo, *reduced)
+            if getattr(self, "native_dj_dance", None) is not None:
+                from .combat_native_dj_dance import copy_witnesses
+
+                copy_witnesses(self, result, memo)
+            return result
         finally:
             if owner is not None:
                 if previous is missing:

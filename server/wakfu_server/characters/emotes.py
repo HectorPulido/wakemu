@@ -126,6 +126,15 @@ def prepare_play(
         result["mission_packets"].extend(
             owned_story_emotes.performed(db, store, character, emote_id)
         )
+        if character["map_id"] in (452, 1295, 1297, 1298):
+            from wakfu_server.achievements import whisper_melody
+
+            saved, packets = whisper_melody.after_emote(
+                db, store, account_id, generation, character, emote_id
+            )
+            result["mission_packets"].extend(packets)
+            if saved is not None:
+                result["stele_arrival"] = saved
         return result
 
 

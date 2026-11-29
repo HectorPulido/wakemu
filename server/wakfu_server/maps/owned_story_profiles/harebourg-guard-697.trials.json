@@ -1,0 +1,79 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "harebourg-guard-697-releases",
+  "map_id": 697,
+  "maximum_members": 1,
+  "story_quest_id": 1424,
+  "native_sources": {
+    "path": "harebourg-guard-697.native.v1.json",
+    "sha256": "803a2cfb7e372dd819f85be6e072d8f52e70e71117beb70e2a65d3f392fe1d02"
+  },
+  "provenance": "Original Wakemu private vault approach on installed map 697. Three distinct floor releases open the lock and make the one original native guard 2647 available. Native stats and spells remain unchanged. Original exit 20090/1269 leads to the separate owned treasure room after the actual guard death.",
+  "entry_effects": [
+    {
+      "kind": "information",
+      "text": "Release the vault lock from three floor positions. Stop at (0, -8), then (-4, -17), then (4, -24)."
+    }
+  ],
+  "allowed_item_transfers": [],
+  "sources": [],
+  "trials": [
+    {
+      "id": "vault-releases",
+      "kind": "ordered_checkpoints",
+      "requires": [],
+      "requires_story_steps": [
+        "vault-approach-ready"
+      ],
+      "sources": [],
+      "checkpoints": [
+        [
+          0,
+          -8,
+          0
+        ],
+        [
+          -4,
+          -17,
+          0
+        ],
+        [
+          4,
+          -24,
+          0
+        ]
+      ],
+      "checkpoint_effects": [
+        {
+          "kind": "information",
+          "text": [
+            "Floor releases: ",
+            {
+              "fact": "index"
+            },
+            "/3."
+          ]
+        }
+      ],
+      "effects": {
+        "begin": [],
+        "failure": [
+          {
+            "kind": "information",
+            "text": "The lock reset. Start again at (0, -8)."
+          }
+        ],
+        "success": [
+          {
+            "kind": "story_event",
+            "reference": 1
+          },
+          {
+            "kind": "information",
+            "text": "The lock opened. Defeat the guard to reach the vault."
+          }
+        ]
+      }
+    }
+  ]
+}

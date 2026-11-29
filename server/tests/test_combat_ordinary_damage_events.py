@@ -17,6 +17,8 @@ from wakfu_server.combat_damage_handler import (
     DamageExecutionContext,
 )
 from wakfu_server.combat_effect_removal import _identity_fields
+from wakfu_server.combat_external_turn_recipient import owned_turn_recipient_scope
+from wakfu_server.combat_turn_events import TURN_BOUNDARY_POLICY
 
 
 class OrdinaryDamageEventsTests(unittest.TestCase):
@@ -101,6 +103,56 @@ class OrdinaryDamageEventsTests(unittest.TestCase):
             (fields[1], fields[2], fields[3], fields[4]), (901, 901, self.source, 10000)
         )
         self.assertEqual(self.fight.native_effect_uid_next, 902)
+
+    def test_subscribed_damage_requires_live_owned_end_turn_for_null_source(self):
+        handler = self.dispatcher.handlers[1]
+        effect = self.dispatcher.effects[str(self.source)]
+        turn = dict(
+            policy=TURN_BOUNDARY_POLICY,
+            actor_id=self.fight.current.id,
+            turn_id=self.fight.turn_id,
+            phase="end",
+            event_id=1002,
+        )
+        self.fight.native_owned_group_effects[900] = {
+            "effect_class": 1,
+            "invocation": {"reference": self.source},
+        }
+        invocation = replace(self.inv, base_uid=900, native_turn_boundary_context=turn)
+
+        with patch.object(NativeDamageHandler, "_prepare_uid") as prepare:
+            with self.assertRaisesRegex(ValueError, "Unattested owned turn"):
+                handler.prepare_activation(effect, {}, invocation, clone_uid=901)
+            with owned_turn_recipient_scope(self.fight, turn):
+                malformed = (
+                    replace(invocation, native_turn_boundary_context=dict(turn)),
+                    replace(invocation, native_cast_boundary_context={}),
+                    replace(invocation, native_turn_boundary_context=None),
+                    replace(invocation, base_uid=899),
+                )
+                for rejected in malformed:
+                    with self.subTest(invocation=rejected), self.assertRaises(
+                        ValueError
+                    ):
+                        handler.prepare_activation(effect, {}, rejected, clone_uid=901)
+                prepare.assert_not_called()
+                handler.prepare_activation(effect, {}, invocation, clone_uid=901)
+                prepare.assert_called_once_with(effect, {}, invocation, 901)
+
+    def test_subscribed_damage_rejects_owned_turn_start_as_null_source(self):
+        turn = dict(
+            policy=TURN_BOUNDARY_POLICY,
+            actor_id=self.fight.current.id,
+            turn_id=self.fight.turn_id,
+            phase="start",
+            event_id=1001,
+        )
+        invocation = replace(self.inv, base_uid=900, native_turn_boundary_context=turn)
+        handler = self.dispatcher.handlers[1]
+        effect = self.dispatcher.effects[str(self.source)]
+        with owned_turn_recipient_scope(self.fight, turn):
+            with self.assertRaisesRegex(ValueError, "Missing audited subscribed eXt"):
+                handler.prepare_activation(effect, {}, invocation, clone_uid=901)
 
     def test_damage_probability_rejection_has_only_phase1_and_fresh_uid(self):
         seen = []

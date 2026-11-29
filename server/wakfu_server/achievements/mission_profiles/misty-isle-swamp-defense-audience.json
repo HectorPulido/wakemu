@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "misty-isle-swamp-defense-audience",
+  "evidence": [
+    "Original native objective 11187 follows both actual defense victories and public Bworkana audience."
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-swamp-defense-report",
+      "quest_id": 5346,
+      "objective_id": 11187,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 11187
+      },
+      "count": "operation",
+      "maps": [
+        1401
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

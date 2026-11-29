@@ -1,0 +1,72 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "osamosa-entrance-guardian-1289",
+  "map_id": 1289,
+  "maximum_members": 1,
+  "provenance": "An original local guardian on the existing entrance floor. Installed scenario 2422 identifies a distinct guardian visual and victory and closing callbacks 20945 and 20947. The chapter Royal Gobball uses that exact visual 100201520 and retains its unchanged native combat data. Only a real owner victory followed by committed return settles objective 9866.",
+  "admission": {
+    "quest_id": 4750,
+    "objective_id": null,
+    "continuation_quest_id": 4750
+  },
+  "optional_private_entry": {
+    "quest_id": 4750,
+    "completed_objective_id": 9865
+  },
+  "enforce_native_entry_criterion": true,
+  "native_sources": {
+    "path": "osamosa-entrance-guardian-1289.native.json",
+    "sha256": "3449ebc68bb85d82aa8ef07969e7eb4483f8f578c7e7524870d6d47af5ee5ac3"
+  },
+  "steps": [
+    {
+      "id": "guardian-arrived",
+      "kind": "world_ready",
+      "reference": 1289,
+      "requires": [],
+      "criterion": "IsAchievementRunning(4750) and IsAchievementObjectiveComplete(9865) and not IsAchievementObjectiveComplete(9866)",
+      "effects": [],
+      "evidence": "Second visit after the durable original Gobball fight."
+    },
+    {
+      "id": "guardian-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "guardian-arrived"
+      ],
+      "criterion": "IsAchievementRunning(4750) and IsAchievementObjectiveComplete(9865) and not IsAchievementObjectiveComplete(9866)",
+      "effects": [],
+      "evidence": "The original local challenge uses the genuine owned room victory."
+    }
+  ],
+  "victory_qualification": [
+    {
+      "kind": "native_death",
+      "room_order": 1,
+      "original_monster_reference": 5213,
+      "evidence": "The original guardian must die in the living owner's encounter."
+    }
+  ],
+  "terminal_returns": {
+    "schema": "owned-story-terminal-return-v1",
+    "room_order": 1,
+    "victory": {
+      "kind": "recorded_entry"
+    },
+    "defeat": {
+      "kind": "recorded_entry"
+    },
+    "evidence": "The public approach of the recorded owner equals the installed 32592/4320 return.",
+    "quest_completion": {
+      "quest_id": 4750,
+      "after_step": "guardian-defeated",
+      "requires_objectives": [
+        9865
+      ],
+      "objectives": [
+        9866
+      ]
+    }
+  }
+}

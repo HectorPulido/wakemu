@@ -497,6 +497,11 @@ class NativeEffectRuntimeFactory:
         from .combat_encounter_group_selection import permits_fresh_group_population
         from .combat_encounter_event_population import permits_event_group_population
         from .combat_encounter_recipient_binding import permits_native_recipient_binding
+        from .combat_ogrest_phase_controller import (
+            permits_turquoise_exit_population,
+            permits_turquoise_inversion_population,
+        )
+        from .combat_sanctuary_exposure import permits_sanctuary_shell_population
 
         native_resolver = NativeEffectResolver(
             actors=candidates,
@@ -509,7 +514,10 @@ class NativeEffectRuntimeFactory:
             fresh_group_population=lambda effect, invocation: permits_fresh_group_population(
                 preview, effect, invocation
             )
-            or permits_event_group_population(preview, effect, invocation),
+            or permits_event_group_population(preview, effect, invocation)
+            or permits_turquoise_inversion_population(dispatcher, effect, invocation)
+            or permits_turquoise_exit_population(dispatcher, effect, invocation)
+            or permits_sanctuary_shell_population(dispatcher, effect, invocation),
             preserve_explicit_recipient=lambda effect, invocation: permits_native_recipient_binding(
                 preview, effect, invocation
             ),

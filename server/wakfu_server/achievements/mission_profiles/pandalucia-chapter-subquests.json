@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "pandalucia-chapter-subquests",
+  "evidence": [
+    "The original chapter journal identifies 9578 as the completion of 4660 and 9581 as the completion of 4661.",
+    "Propagate only earned child completions to the running chapter. The native objective predicates still require 9574 for 9578 and 9580 for 9581."
+  ],
+  "bindings": [],
+  "links": [
+    {
+      "parent_quest_id": 4659,
+      "objective_id": 9578,
+      "child_quest_id": 4660
+    },
+    {
+      "parent_quest_id": 4659,
+      "objective_id": 9581,
+      "child_quest_id": 4661
+    }
+  ],
+  "activations": []
+}

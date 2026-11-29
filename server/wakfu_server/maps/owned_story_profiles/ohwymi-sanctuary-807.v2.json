@@ -1,0 +1,108 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "ohwymi-sanctuary-807",
+  "map_id": 807,
+  "maximum_members": 1,
+  "admission": {
+    "quest_id": 1772,
+    "objective_id": null,
+    "continuation_quest_id": 1848
+  },
+  "provenance": "The private Wakemu sanctuary stages the installed weakened Amybia 3049 on a reviewed local position after opening the unchanged boots chest. Its real level-115 actor, complete native spellbook and defeat event remain unchanged.",
+  "native_sources": {
+    "path": "ohwymi-sanctuary-807.native.v1.json",
+    "sha256": "c4097d3eb0963815634029e230b58356872e68d74ce43b5e4bcb3e8f0a2654de"
+  },
+  "initial_elements": [
+    {
+      "kind": "element_state",
+      "object_id": 21956,
+      "state": 1,
+      "visible": true,
+      "usable": true,
+      "blocks_movement": false
+    }
+  ],
+  "interaction_approach_policy": "pinned_native_qv",
+  "native_links": [
+    {
+      "source_id": 21844,
+      "destination_id": 1598,
+      "requires": [
+        "sanctuary-loaded"
+      ]
+    },
+    {
+      "source_id": 21982,
+      "destination_id": 1599,
+      "requires": [
+        "sanctuary-loaded"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "sanctuary-loaded",
+      "kind": "world_ready",
+      "reference": 807,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1772,
+          "objective_id": 3839
+        }
+      ],
+      "evidence": "Wakemu's own private sanctuary route uses connected floor, the installed boots chest and a new solo encounter placement with the unchanged native Amybia actor."
+    },
+    {
+      "id": "sanctuary-boots-opened",
+      "kind": "interactive",
+      "reference": 21956,
+      "requires": [
+        "sanctuary-loaded"
+      ],
+      "effects": [
+        {
+          "kind": "native_loot",
+          "source_id": 21956,
+          "effect_reference": 560,
+          "table_id": 2391
+        },
+        {
+          "kind": "element_state",
+          "object_id": 21956,
+          "state": 2,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "Wakemu's own private sanctuary route uses connected floor, the installed boots chest and a new solo encounter placement with the unchanged native Amybia actor."
+    },
+    {
+      "id": "sanctuary-amybia-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "sanctuary-boots-opened"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1848,
+          "objective_id": 3847
+        }
+      ],
+      "evidence": "Wakemu's own private sanctuary route uses connected floor, the installed boots chest and a new solo encounter placement with the unchanged native Amybia actor."
+    }
+  ],
+  "victory_qualification": [
+    {
+      "kind": "native_death",
+      "room_order": 1,
+      "original_monster_reference": 3049,
+      "evidence": "The private Wakemu sanctuary stages the installed weakened Amybia 3049 on a reviewed local position after opening the unchanged boots chest. Its real level-115 actor, complete native spellbook and defeat event remain unchanged."
+    }
+  ]
+}

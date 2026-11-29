@@ -1,0 +1,190 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "old-bonta-cemetery-1034",
+  "map_id": 1034,
+  "maximum_members": 1,
+  "provenance": "The installed cemetery door follows the actual Codex fight. The timed grave inspection gates a private group of both admitted Team Missile combatants. The owner's native Khan acknowledgment opens the installed passage, and the native stadium-approach trigger finishes discovery before any stadium entry.",
+  "admission": {
+    "quest_id": 2763,
+    "objective_id": 5569,
+    "continuation_quest_id": 2764
+  },
+  "native_sources": {
+    "path": "old-bonta-cemetery-1034.native.v1.json",
+    "sha256": "61d0a24cbed062f42f32ab103d5f364ad450ab9855b3ec7900dd6ba36f654931"
+  },
+  "native_links": [
+    {
+      "source_id": 26233,
+      "destination_id": 2374,
+      "requires": [
+        "stadium-discovered"
+      ]
+    }
+  ],
+  "initial_elements": [
+    {
+      "kind": "element_state",
+      "object_id": 26238,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": false
+    },
+    {
+      "kind": "element_state",
+      "object_id": 26315,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 26316,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 26317,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 26320,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "cemetery-ready",
+      "kind": "world_ready",
+      "reference": 1034,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 26238,
+          "state": 1,
+          "visible": true,
+          "usable": true,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "The native library portal and actual owned arrival precede grave inspection."
+    },
+    {
+      "id": "grave-examined",
+      "kind": "interactive",
+      "reference": 26238,
+      "requires": [
+        "cemetery-ready"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2763,
+          "objective_id": 5570
+        },
+        {
+          "kind": "element_state",
+          "object_id": 26238,
+          "state": 1,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "Use installed 26238/988 for its original two-second interaction after completing 5569."
+    },
+    {
+      "id": "team-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "grave-examined"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2764,
+          "objective_id": 5571
+        }
+      ],
+      "evidence": "Defeat both real admitted Team Missile fighters in the frozen owned group."
+    },
+    {
+      "id": "khan-answered",
+      "kind": "npc_spoken",
+      "reference": 8531,
+      "requires": [
+        "team-defeated"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2765,
+          "objective_id": 5572
+        },
+        {
+          "kind": "element_state",
+          "object_id": 26315,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 26316,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 26317,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 26320,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "Khan's guarded native action 723 and acknowledgment 3421/8531 open the physical passage."
+    },
+    {
+      "id": "stadium-discovered",
+      "kind": "zone_trigger",
+      "reference": 26319,
+      "requires": [
+        "khan-answered"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2766,
+          "objective_id": 5573
+        }
+      ],
+      "evidence": "A real crossing of installed 26319 finishes discovery. The separate stadium entrance retains its independent native conditions."
+    }
+  ]
+}

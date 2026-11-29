@@ -12,6 +12,31 @@ from wakfu_server.dungeon_runtime_config import canonical_hash
 
 
 class OwnedStoryExitTests(unittest.TestCase):
+    def test_peak_bootstrap_projects_the_resolved_public_exit(self):
+        from wakfu_server import dungeon_object_states
+
+        profile = (
+            Path(__file__).resolve().parents[1]
+            / "wakfu_server/maps/owned_story_profiles"
+            / "eliocalypse-aguabrial-peak-1303.configuration.json"
+        )
+        topology = json.loads(profile.read_text())["topology"]
+        sources = [row for row in generic_transports._CATALOG if row["map_id"] == 1303]
+        self.assertEqual(
+            generic_transports.source(1303, 32886),
+            next(row for row in sources if row["id"] == 32886),
+        )
+        self.assertTrue(
+            dungeon_object_states.packets(
+                topology,
+                sources,
+                map_id=1303,
+                instance_id=144115188075855873,
+                unlocked_room=1,
+                completed=False,
+            )
+        )
+
     def setUp(self):
         self.character = dict(
             id=7, account_id=3, map_id=887, instance_id=99, x=0, y=0, z=0

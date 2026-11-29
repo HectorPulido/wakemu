@@ -1,0 +1,38 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "ohwymi-village-chief-return-800-v2",
+  "controller_id": "ohwymi-castuc-camp-800",
+  "map_id": 800,
+  "policy_version": 2,
+  "quest_id": 1759,
+  "physical_visit": false,
+  "requires": [
+    "camp-arrived"
+  ],
+  "until": [],
+  "npcs": [
+    {
+      "template_id": 5,
+      "reference_id": 2997,
+      "action_ids": [
+        519
+      ],
+      "action_criterion": "IsAchievementObjectiveComplete(3836)",
+      "dialogue_root": 2548,
+      "choice_id": 6231,
+      "choice_type": 0,
+      "objective_id": 3825,
+      "x": -11,
+      "y": -11,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -12,
+        "y": -11,
+        "z": 0
+      },
+      "provenance": "Use the same authored village Chief placement and installed actor/action as the earlier camp branch. The exact native 1759 choice is independent of earlier accepted dialogue."
+    }
+  ]
+}

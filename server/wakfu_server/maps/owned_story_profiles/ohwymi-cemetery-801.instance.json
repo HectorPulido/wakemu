@@ -1,0 +1,103 @@
+{
+  "schema": "owned-story-instance-v1",
+  "content_policy": "owned-story-narrative-v1",
+  "id": "ohwymi-cemetery-801",
+  "version": 1,
+  "map_id": 801,
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "x": -36.0,
+      "y": -152.0,
+      "z": -79.0,
+      "id": 22320,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "-2_-9",
+      "map_id": 792,
+      "payload_hex": "02000000000b010000000d0000010318ffffffdcffffff68ffb1000101010300010000000333383600000000000101",
+      "native_parameters": "386",
+      "descriptor_id": 386
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 386,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 418,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 426,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1019,
+                  "effect_type": 1,
+                  "criterion": "!IsAchievementComplete(1755)",
+                  "parameters": [
+                    "false"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1020,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementComplete(1755)",
+                  "parameters": [
+                    "{0,0,0}",
+                    "801",
+                    "7"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 0,
+    "effect_reference": 1020,
+    "approaches": [
+      [
+        -36,
+        -151,
+        -79
+      ]
+    ],
+    "evidence": "Original Wakemu survey over existing cemetery terrain. The placed approach, two actual zone triggers, original doors and reviewed in-context Chief acknowledgment keep stages and ownership separate. Only the literal native exit or the phase-specific original passage may leave the private visit.",
+    "phase_quests": [
+      1756,
+      1757,
+      1758,
+      1858,
+      1759,
+      1760,
+      1761
+    ]
+  },
+  "native_entry_criterion": "IsAchievementComplete(1755)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 21723,
+      "destination_id": 1523
+    }
+  ],
+  "controller_file": "ohwymi-cemetery-801.json",
+  "exploration_file": "ohwymi-cemetery-801.exploration.json",
+  "provenance": "Original Wakemu survey over existing cemetery terrain. The placed approach, two actual zone triggers, original doors and reviewed in-context Chief acknowledgment keep stages and ownership separate. Only the literal native exit or the phase-specific original passage may leave the private visit."
+}

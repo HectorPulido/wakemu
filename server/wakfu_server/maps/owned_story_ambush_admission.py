@@ -94,7 +94,7 @@ def consume(session):
             or ticket.get("room_order") != row["room_order"]
             or ticket.get("group_id") != row["group_id"]
             or ticket.get("ready_steps") != tuple(policy["requires"])
-            or not set(policy["requires"]) <= completed
+            or not owned_story_auto_start.room_ready(selected, policy, completed)
             or row["status"] != "available"
             or row["asset_map_id"] != selected["map_id"]
             or tuple(group["key"])

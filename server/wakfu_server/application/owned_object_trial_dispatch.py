@@ -41,6 +41,20 @@ def initialize(db, session, resolved, *, store):
         raise ValueError("Owned object context owner no longer exists")
     character = store.character(owner["account_id"], members[0], db)
     selected, current = trials._scope(db, store, character)
+    from wakfu_server import bilbyza_totem_trial
+
+    phase = trials.optional_entry_phase(selected)
+    if phase is not None:
+        from wakfu_server import owned_physical_entry
+        from wakfu_server.dungeon_achievement_authority import queries_from_state
+
+        progress = trials.storage.load_locked(db, current["id"])
+        if not owned_physical_entry.optional_phase_allowed(
+            phase, queries_from_state(progress)
+        ):
+            raise ValueError("The private trial phase is no longer available")
+    if selected["id"] == bilbyza_totem_trial.PROFILE:
+        bilbyza_totem_trial.require_owner(db, current)
     trials.cancel_pending(db, current, selected)
     key = f'owned-object-trial:{selected["id"]}:{current["instance_id"]}:initialize'
     if (
@@ -68,7 +82,7 @@ def initialize(db, session, resolved, *, store):
     )
 
 
-def hydrate(session):
+def hydrate(session, *, chunks=None):
     state, runtime = session.state, session.runtime
     state.connection.owned_object_trials_active = False
     if (
@@ -81,17 +95,27 @@ def hydrate(session):
         configuration = _configuration(db, state.character)
         if configuration is None:
             return False
-        trials.snapshot(db, runtime.STORE, state.character)
-        selected = trials.policy(configuration)
+        snapshot = trials.snapshot(db, runtime.STORE, state.character)
+        selected = snapshot["policy"]
+        packets = _passage_packets(
+            db,
+            runtime.STORE,
+            state.character,
+            selected,
+            snapshot["state"],
+            chunks=chunks,
+        )
         state.connection.owned_object_trial_timer = any(
             row["kind"] == "light_course" for row in selected["trials"]
         )
         state.connection.owned_object_trial_poll_ms = 0
     state.connection.owned_object_trials_active = True
+    if packets:
+        runtime.send_batch(state.connection, state.service, packets)
     return True
 
 
-def _publish(session, character, packets):
+def _publish(session, character, packets, *, refresh_story_rooms=False):
     state, runtime = session.state, session.runtime
     previous = state.character
     state.character = character
@@ -111,6 +135,90 @@ def _publish(session, character, packets):
                 )
         session.mark_static_sync_pending()
     session.publish_settled_quest_packets(packets)
+    if refresh_story_rooms:
+        from . import owned_story_dispatch
+
+        owned_story_dispatch.refresh_group(session)
+
+
+def _requirements_complete(durable, requirements):
+    return all(
+        durable["trials"].get(identity, {}).get("complete") is True
+        for identity in requirements
+    )
+
+
+def _passage_packets(db, store, character, selected, durable, *, chunks=None):
+    reviewed = selected.get("travel_projection")
+    if reviewed is not None:
+        from wakfu_server import (
+            generic_transports,
+            owned_story_controller,
+            world_scene_sync,
+        )
+
+        source_id = reviewed["source_id"]
+        source = generic_transports.source(selected["map_id"], source_id)
+        if source is None:
+            raise ValueError("Owned trial passage lost its pinned native teleporter")
+        if chunks is not None and world_scene_sync.chunk(source) not in chunks:
+            return []
+        opened = _requirements_complete(
+            durable, selected["travel_requirements"][str(source_id)]
+        )
+        return list(
+            owned_story_controller._element_packets(
+                selected["map_id"],
+                [
+                    dict(object_id=source_id, state=1, visible=True, usable=opened),
+                    dict(
+                        object_id=reviewed["alias_id"],
+                        state=1,
+                        visible=False,
+                        usable=False,
+                        blocks_movement=False,
+                    ),
+                ],
+            )
+        )
+    if selected["id"] not in (
+        "huppermage-flooded-1026",
+        "huppermage-infiltration-1028",
+    ):
+        return []
+    from wakfu_server import dungeon_object_states, generic_transports, world_scene_sync
+
+    if chunks is None:
+        chunks = world_scene_sync.neighborhood(world_scene_sync.chunk(character))
+    if selected["id"] == "huppermage-flooded-1026":
+        if (0, -3) not in chunks:
+            return []
+        trial = next(
+            row for row in selected["trials"] if row["kind"] == "resource_course"
+        )
+        progress = durable["trials"].get(trial["id"], {}).get("program") or {}
+        chest = dict(
+            kind="element_state",
+            object_id=trial["program"]["chest_source_id"],
+            state=1,
+            visible=True,
+            usable=progress.get("stage") == "chest",
+            blocks_movement=True,
+        )
+        return list(executor(selected)(db, store, character, [chest]))
+    if (0, -1) not in chunks:
+        return []
+    source = generic_transports.source(character["map_id"], 26209)
+    opened = _requirements_complete(durable, selected["travel_requirements"]["26209"])
+    return [
+        dungeon_object_states.state_packet(
+            source,
+            map_id=character["map_id"],
+            instance_id=character["instance_id"],
+            visible=opened,
+            usable=opened,
+        )
+    ]
 
 
 def projection(db, store, character, selected, *, restore=False):
@@ -131,6 +239,7 @@ def projection(db, store, character, selected, *, restore=False):
                     )
                 )
     packets = list(executor(selected)(db, store, character, effects))
+    packets.extend(_passage_packets(db, store, character, selected, durable))
     packets.extend(
         owned_world_stealth_actor_dispatch.render(selected, durable, character)
     )
@@ -167,6 +276,8 @@ def handle_interaction(session):
                 return False
             selected = trials.policy(configuration)
             source_id = struct.unpack_from(">q", state.body)[0]
+            if source_id == selected.get("travel_projection", {}).get("alias_id"):
+                raise ValueError("Use the native passage after following the tracks")
             if source_id not in {row["id"] for row in selected["sources"]}:
                 return False
             _guard(db, current["id"])
@@ -228,10 +339,16 @@ def ready(session):
                 ).fetchone()
                 is None
             ):
+                from wakfu_server import bilbyza_totem_trial
+
+                if selected["id"] == bilbyza_totem_trial.PROFILE:
+                    packets.extend(
+                        bilbyza_totem_trial.opened(db, runtime.STORE, current)
+                    )
                 applied = executor(selected)(
                     db, runtime.STORE, current, selected.get("entry_effects", ())
                 )
-                packets = list(applied)
+                packets.extend(applied)
                 trials.storage.record_event(
                     db,
                     current["id"],
@@ -349,7 +466,12 @@ def poll(session):
             character = runtime.STORE.character(state.account_id, current["id"], db)
             result["packets"].extend(projection(db, runtime.STORE, character, selected))
         state.connection.owned_object_trial_pending = None
-        _publish(session, character, result["packets"])
+        _publish(
+            session,
+            character,
+            result["packets"],
+            refresh_story_rooms=result.get("refresh_story_rooms", False),
+        )
 
 
 def arm_movement(session, path):
@@ -396,7 +518,12 @@ def arm_movement(session, path):
                 )
         if result.get("cancelled_occupation"):
             state.connection.owned_object_trial_pending = None
-        _publish(session, character, result["packets"])
+        _publish(
+            session,
+            character,
+            result["packets"],
+            refresh_story_rooms=result.get("refresh_story_rooms", False),
+        )
 
 
 def handle_travel(session, configuration, *, source_allowed, in_fight):
@@ -414,10 +541,7 @@ def handle_travel(session, configuration, *, source_allowed, in_fight):
                 db, runtime.STORE, state.character, lock=False
             )
             durable = trials._load_state(db, current, selected)
-            if any(
-                durable["trials"].get(identity, {}).get("complete") is not True
-                for identity in requirements
-            ):
+            if not _requirements_complete(durable, requirements):
                 raise ValueError(
                     "Complete the physical challenge before using its far exit"
                 )
@@ -438,7 +562,7 @@ def handle_travel(session, configuration, *, source_allowed, in_fight):
             for row in source["destinations"]
             if row["destination_id"] == destination_id
         )
-        owned_quest_transfers.transfer(
+        entry = owned_quest_transfers.transfer(
             runtime.STORE,
             state.account_id,
             state.generation,
@@ -462,6 +586,7 @@ def handle_travel(session, configuration, *, source_allowed, in_fight):
             resolve_destination=dungeon_runtime.entry_destination,
             positions=runtime.POSITIONS,
         )
+        session.queue_dungeon_entry_missions(entry)
         state.connection.owned_object_trials_active = False
         state.connection.owned_object_trial_pending = None
         session.deliver_dungeon_transitions(before_action=True)

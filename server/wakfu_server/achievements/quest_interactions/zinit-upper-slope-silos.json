@@ -1,0 +1,327 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1266,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1525,
+            "clx": 343,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 1000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1558,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2948,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(3614) and not IsAchievementObjectiveComplete(7552)",
+                    "parameters": [
+                      "22130",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "1_0",
+        "id": 28107,
+        "payload_hex": "02000000000b010000000d0000010462000000160000000200000001010101000b000000043132363600000000000101",
+        "x": 22.0,
+        "y": 2.0,
+        "map_id": 1122,
+        "z": 0.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1266",
+        "descriptor_id": 1266
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "652fb00a5b38cfc2a90a4ca969f9b8c4086bfcdc2e3d5934f385402bd4335552",
+      "geometry_sha256": "6b91840ebea4b7b009b810bfdc52f9d54b5a936633fb39094958a7cb6c23f05c",
+      "approaches": [
+        [
+          22,
+          3,
+          0
+        ],
+        [
+          21,
+          2,
+          0
+        ],
+        [
+          23,
+          2,
+          0
+        ]
+      ],
+      "state": {
+        "id": 28107,
+        "map_id": 1122,
+        "type": "GenericActivableInteractiveElement",
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Native Upper Slope silo 28107 grants 22130 exactly once after its actual 1000 ms work operation. Its committed reward owns objective 7552.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1267,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1526,
+            "clx": 343,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 1000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1559,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2949,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(3614) and not IsAchievementObjectiveComplete(7553)",
+                    "parameters": [
+                      "22130",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "-1_1",
+        "id": 28108,
+        "payload_hex": "02000000000b010000000d0000010462fffffff80000001c00000001010101000d000000043132363700000000000101",
+        "x": -8.0,
+        "y": 28.0,
+        "map_id": 1122,
+        "z": 0.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1267",
+        "descriptor_id": 1267
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "652fb00a5b38cfc2a90a4ca969f9b8c4086bfcdc2e3d5934f385402bd4335552",
+      "geometry_sha256": "6b91840ebea4b7b009b810bfdc52f9d54b5a936633fb39094958a7cb6c23f05c",
+      "approaches": [
+        [
+          -8,
+          29,
+          0
+        ],
+        [
+          -8,
+          27,
+          0
+        ],
+        [
+          -7,
+          28,
+          0
+        ]
+      ],
+      "state": {
+        "id": 28108,
+        "map_id": 1122,
+        "type": "GenericActivableInteractiveElement",
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Native Upper Slope silo 28108 grants 22130 exactly once after its actual 1000 ms work operation. Its committed reward owns objective 7553.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1268,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1527,
+            "clx": 343,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 1000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1560,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2950,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(3614) and not IsAchievementObjectiveComplete(7554)",
+                    "parameters": [
+                      "22130",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "2_-3",
+        "id": 28109,
+        "payload_hex": "02000000000b010000000d00000104620000002bffffffd300000001010101000d000000043132363800000000000101",
+        "x": 43.0,
+        "y": -45.0,
+        "map_id": 1122,
+        "z": 0.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1268",
+        "descriptor_id": 1268
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "652fb00a5b38cfc2a90a4ca969f9b8c4086bfcdc2e3d5934f385402bd4335552",
+      "geometry_sha256": "6b91840ebea4b7b009b810bfdc52f9d54b5a936633fb39094958a7cb6c23f05c",
+      "approaches": [
+        [
+          43,
+          -44,
+          0
+        ],
+        [
+          43,
+          -46,
+          0
+        ],
+        [
+          44,
+          -45,
+          0
+        ]
+      ],
+      "state": {
+        "id": 28109,
+        "map_id": 1122,
+        "type": "GenericActivableInteractiveElement",
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Native Upper Slope silo 28109 grants 22130 exactly once after its actual 1000 ms work operation. Its committed reward owns objective 7554.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1269,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1528,
+            "clx": 343,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 1000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1561,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2951,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(3614) and not IsAchievementObjectiveComplete(7555)",
+                    "parameters": [
+                      "22130",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "0_-4",
+        "id": 28110,
+        "payload_hex": "02000000000b010000000d00000104620000000effffffb8000000010101010008000000043132363900000000000101",
+        "x": 14.0,
+        "y": -72.0,
+        "map_id": 1122,
+        "z": 0.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1269",
+        "descriptor_id": 1269
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "652fb00a5b38cfc2a90a4ca969f9b8c4086bfcdc2e3d5934f385402bd4335552",
+      "geometry_sha256": "6b91840ebea4b7b009b810bfdc52f9d54b5a936633fb39094958a7cb6c23f05c",
+      "approaches": [
+        [
+          14,
+          -71,
+          0
+        ]
+      ],
+      "state": {
+        "id": 28110,
+        "map_id": 1122,
+        "type": "GenericActivableInteractiveElement",
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Native Upper Slope silo 28110 grants 22130 exactly once after its actual 1000 ms work operation. Its committed reward owns objective 7555.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    }
+  ]
+}

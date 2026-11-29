@@ -1,0 +1,180 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 807,
+  "objects": [
+    {
+      "chunk": "-3_-3",
+      "id": 21956,
+      "payload_hex": "02000000000b010000000d0000010327ffffffcdffffffd50000000101010300010000000332363300000000000101",
+      "x": -51.0,
+      "y": -43.0,
+      "map_id": 807,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    }
+  ],
+  "programs": {
+    "21956": {
+      "native_class": "aLl",
+      "descriptor_id": 263,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 292,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 300,
+              "criterion": "GetRealLevel() >= 115 and IsAchievementComplete(1772)",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 559,
+                  "effect_type": 1,
+                  "criterion": "GetAchievementVariable(\"questSaharachTempleBoots\")!=0",
+                  "parameters": [
+                    "false"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 560,
+                  "effect_type": 4,
+                  "criterion": "GetAchievementVariable(\"questSaharachTempleBoots\")==0 and GetRealLevel() >= 115 and IsAchievementComplete(1772)",
+                  "parameters": [
+                    "2391"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 561,
+                  "effect_type": 1,
+                  "criterion": "GetAchievementVariable(\"questSaharachTempleBoots\")==0",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "loot_tables": {
+    "2391": {
+      "czg": 1,
+      "d": 2391,
+      "gBN": [
+        {
+          "aAi": 18103,
+          "bfh": 1,
+          "cmY": 1.0,
+          "cqA": false,
+          "cqy": 1,
+          "cqz": 1,
+          "csE": 1,
+          "czk": "not IsAchievementComplete(1848)",
+          "czl": 0,
+          "d": 2976,
+          "gBO": [],
+          "native_class": "fFe"
+        }
+      ],
+      "native_class": "fFc"
+    }
+  },
+  "scenario_events": [],
+  "scenes": {},
+  "interaction_approaches": {
+    "21956": [
+      [
+        -51,
+        -42,
+        0
+      ]
+    ]
+  },
+  "teleporters": {
+    "21844": {
+      "map_id": 807,
+      "id": 21844,
+      "x": -5.0,
+      "y": 34.0,
+      "z": -12.0,
+      "native_parameters": "1452",
+      "definition_id": 1452,
+      "destinations": [
+        {
+          "destination_id": 1598,
+          "map_id": 807,
+          "x": -41,
+          "y": -31,
+          "z": 0,
+          "direction": 5,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "21982": {
+      "map_id": 807,
+      "id": 21982,
+      "x": -40.0,
+      "y": -31.0,
+      "z": 0.0,
+      "native_parameters": "1453",
+      "definition_id": 1453,
+      "destinations": [
+        {
+          "destination_id": 1599,
+          "map_id": 807,
+          "x": -4,
+          "y": 34,
+          "z": -12,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            -12
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  },
+  "provenance": "Wakemu's own private sanctuary route uses connected floor, the installed boots chest and a new solo encounter placement with the unchanged native Amybia actor."
+}

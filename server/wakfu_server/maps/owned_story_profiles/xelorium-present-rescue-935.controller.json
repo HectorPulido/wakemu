@@ -1,0 +1,131 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "xelorium-present-rescue-935",
+  "provenance": "Original 923/25020/2166 native private admission, 935 Sm6 actual floor, source 1943 rescue branches, and actual 935/25012 exit to public 926.",
+  "map_id": 935,
+  "maximum_members": 1,
+  "admission": {
+    "alternatives": [
+      {
+        "quest_id": 2428,
+        "objective_id": 4820
+      },
+      {
+        "quest_id": 2429,
+        "objective_id": null
+      },
+      {
+        "quest_id": 2430,
+        "objective_id": null
+      }
+    ],
+    "continuation_quest_id": 2431
+  },
+  "enforce_native_entry_criterion": true,
+  "native_sources": {
+    "path": "xelorium-present-rescue-935.native-sources.json",
+    "sha256": "bf2359c37a0c453e0c210b475dc7c566395278916ca1a1a7fc7e6bc15a92e1cb"
+  },
+  "steps": [
+    {
+      "id": "rescue-chad",
+      "kind": "npc_spoken",
+      "reference": 3404,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2429,
+          "objective_id": 4821
+        }
+      ],
+      "evidence": "Original scenario1943 branch input 15512 (chad) and map935 aMb speaker 3404 action 662. Reuse its direct interact without replaying the rescue cutscene."
+    },
+    {
+      "id": "rescue-pandora",
+      "kind": "npc_spoken",
+      "reference": 3403,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2430,
+          "objective_id": 4822
+        }
+      ],
+      "evidence": "Original scenario1943 branch input 15511 (pandora) and map935 aMb speaker 3403 action 661. Reuse its direct interact without replaying the rescue cutscene."
+    }
+  ],
+  "generic_returns": [
+    {
+      "schema": "owned-native-generic-return-v1",
+      "entry": {
+        "kind": "native_generic_choice",
+        "source": {
+          "chunk": "-2_-1",
+          "id": 25012,
+          "payload_hex": "02000000000b010000000d00000103a7ffffffe8fffffff2fff0000101010100010000000338313900000000000101",
+          "x": -24.0,
+          "y": -14.0,
+          "map_id": 935,
+          "z": -16.0,
+          "auto": false,
+          "type": "GenericActivableInteractiveElement",
+          "native_parameters": "819",
+          "descriptor_id": 819
+        },
+        "program": {
+          "native_class": "aLl",
+          "descriptor_id": 819,
+          "groups": [
+            {
+              "native_class": "aLo",
+              "id": 1029,
+              "clx": 66,
+              "cod": 0,
+              "coe": 0,
+              "cof": true,
+              "cnd": 0,
+              "cog": 0,
+              "actions": [
+                {
+                  "native_class": "aLn",
+                  "wire_action": 0,
+                  "native_id": 1049,
+                  "criterion": "",
+                  "raw_cob": 1.0,
+                  "effects": [
+                    {
+                      "native_class": "aLm",
+                      "action_reference": 2185,
+                      "effect_type": 3,
+                      "criterion": "IsAchievementActive(2431) or IsAchievementComplete(2429) or IsAchievementComplete(2430) or IsAchievementActive(2433) or IsAchievementActive(2454) or IsAchievementActive(2455) or IsAchievementActive(2456) or IsAchievementActive(2457)",
+                      "parameters": [
+                        "{0,0,0}",
+                        "926",
+                        "7"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "wire_action": 0,
+        "effect_reference": 2185,
+        "approaches": [
+          [
+            -23,
+            -14,
+            -17
+          ]
+        ],
+        "evidence": "Original map935/25012 descriptor819, exact literal exit effect2185."
+      },
+      "requires": [],
+      "evidence": "Original map935/25012 descriptor819, exact literal exit effect2185.",
+      "native_arrival_event": true
+    }
+  ]
+}

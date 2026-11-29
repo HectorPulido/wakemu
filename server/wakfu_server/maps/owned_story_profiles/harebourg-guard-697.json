@@ -1,0 +1,76 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "harebourg-guard-697",
+  "map_id": 697,
+  "maximum_members": 1,
+  "provenance": "Original Wakemu private vault approach on installed map 697. Three distinct floor releases open the lock and make the one original native guard 2647 available. Native stats and spells remain unchanged. Original exit 20090/1269 leads to the separate owned treasure room after the actual guard death.",
+  "admission": {
+    "quest_id": 1424,
+    "objective_id": null,
+    "continuation_quest_id": 1494
+  },
+  "native_sources": {
+    "path": "harebourg-guard-697.native.v1.json",
+    "sha256": "803a2cfb7e372dd819f85be6e072d8f52e70e71117beb70e2a65d3f392fe1d02"
+  },
+  "initial_elements": [],
+  "steps": [
+    {
+      "id": "vault-approach-ready",
+      "kind": "world_ready",
+      "reference": 697,
+      "requires": [],
+      "effects": [],
+      "evidence": "The owner loaded the authenticated Wobot handoff."
+    },
+    {
+      "id": "vault-lock-released",
+      "kind": "trial_success",
+      "reference": 1,
+      "requires": [
+        "vault-approach-ready"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1424,
+          "objective_id": 2616
+        }
+      ],
+      "evidence": "The owner stopped at all three floor releases in their declared order."
+    },
+    {
+      "id": "vault-guard-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "vault-lock-released"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1494,
+          "objective_id": 2795
+        }
+      ],
+      "evidence": "The exact original Wobot Guard 2647 died in the authenticated owned encounter."
+    }
+  ],
+  "native_links": [
+    {
+      "source_id": 20090,
+      "destination_id": 1269,
+      "requires": [
+        "vault-guard-defeated"
+      ]
+    }
+  ],
+  "victory_qualification": [
+    {
+      "kind": "native_death",
+      "room_order": 1,
+      "original_monster_reference": 2647,
+      "evidence": "Original Wakemu private vault approach on installed map 697. Three distinct floor releases open the lock and make the one original native guard 2647 available. Native stats and spells remain unchanged. Original exit 20090/1269 leads to the separate owned treasure room after the actual guard death."
+    }
+  ]
+}

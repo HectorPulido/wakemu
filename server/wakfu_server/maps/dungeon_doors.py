@@ -118,6 +118,7 @@ def _advance(
     topology=None,
     on_arrival=None,
     allowed_position_accounts=None,
+    side_detour=False,
 ):
     """Move the active party atomically within its authorized room frontier.
 
@@ -130,6 +131,7 @@ def _advance(
     if on_arrival is not None and not callable(on_arrival):
         raise ValueError("Authoritative arrival callback is required")
     entry_paths = topology is not None and topology.get("entry_path_policy") is not None
+    nonblocking = entry_paths or side_detour
     from wakfu_server.dungeon_entry_paths import (
         lock_members_nowait,
         owner_lock_query,
@@ -152,7 +154,7 @@ def _advance(
                 (initial["instance_id"],),
             ).fetchall()
         ]
-        if topology is not None and topology.get("entry_path_policy") is not None:
+        if nonblocking:
             # This entry point may hold the position account barrier. Never
             # wait for a run/instance holder that may be waiting for accounts.
             db.execute(
@@ -163,11 +165,11 @@ def _advance(
                 "SELECT instance_id FROM dungeon_room_runs WHERE instance_id=%s FOR UPDATE NOWAIT",
                 (initial["instance_id"],),
             ).fetchone()
-        if entry_paths:
+        if nonblocking:
             lock_members_nowait(db, member_ids)
         else:
             player_parties._lock_members(db, member_ids)
-        if entry_paths:
+        if nonblocking:
             accounts = db.execute(
                 "SELECT DISTINCT account_id FROM characters WHERE id=ANY(%s)",
                 (member_ids,),
@@ -183,13 +185,13 @@ def _advance(
             "WHERE m.instance_id=%s AND m.status='active' AND c.deleted_at IS NULL "
             "ORDER BY c.id FOR UPDATE OF s,c",
             (initial["instance_id"],),
-            nonblocking=entry_paths,
+            nonblocking=nonblocking,
         ).fetchall()
         owner_lock_query(
             db,
             "SELECT id FROM player_parties WHERE id=%s FOR UPDATE",
             (initial["party_id"],),
-            nonblocking=entry_paths,
+            nonblocking=nonblocking,
         ).fetchone()
         run = db.execute(
             "SELECT * FROM dungeon_instances WHERE instance_id=%s FOR UPDATE",
@@ -223,7 +225,18 @@ def _advance(
             raise ValueError("Dungeon door session is stale")
         from wakfu_server import heroes
 
-        for member in members:
+        travelers = (actor,) if side_detour else members
+        if side_detour and (
+            any(in_fight(member_id) is not False for member_id in member_ids)
+            or db.execute(
+                "SELECT 1 FROM dungeon_room_encounters "
+                "WHERE instance_id=%s AND status='active' LIMIT 1",
+                (run["instance_id"],),
+            ).fetchone()
+            is not None
+        ):
+            raise ValueError("Native detour is unavailable during party combat")
+        for member in travelers:
             if (
                 not heroes.session_authorized(db, member)
                 or member["expires_at"] <= store.now()
@@ -270,7 +283,18 @@ def _advance(
                 source_allowed=source_allowed,
             )
         )
-        if side_destination is not None:
+        if side_detour:
+            from wakfu_server import dungeon_runtime, dungeon_side_detours
+
+            _, pinned = dungeon_runtime.configuration_for_instance(
+                db, run["instance_id"]
+            )
+            if pinned["topology"] != topology:
+                raise ValueError("Pinned native detour configuration changed")
+            destination = dungeon_side_detours.resolve(
+                topology, actor, body, progress, source_allowed=source_allowed
+            )
+        elif side_destination is not None:
             destination = side_destination
         else:
             source_room, destination_room, destination = resolve(
@@ -351,7 +375,7 @@ def _advance(
             "UPDATE dungeon_instances SET revision=%s WHERE instance_id=%s",
             (revision, run["instance_id"]),
         )
-        for member in members:
+        for member in travelers:
             db.execute(
                 "UPDATE characters SET map_id=%s,x=%s,y=%s,z=%s WHERE id=%s",
                 (
@@ -398,7 +422,7 @@ def _advance(
             destination,
             instance_id=run["instance_id"],
             transition_kind="door",
-            members=tuple(member_ids),
+            members=tuple(member["id"] for member in travelers),
         )
 
 
@@ -415,6 +439,7 @@ def advance(
     topology=None,
     on_arrival=None,
     positions=None,
+    side_detour=False,
 ):
     """Travel through a door with the complete instance's positions fenced."""
 
@@ -434,6 +459,7 @@ def advance(
                 topology=topology,
                 on_arrival=on_arrival,
                 allowed_position_accounts=allowed_accounts,
+                side_detour=side_detour,
             )
         except LockNotAvailable as error:
             # The transaction context has already rolled back. The position

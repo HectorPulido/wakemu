@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "misty-isle-resonance-report-5333",
+  "evidence": [
+    "The native journal places report objective 11208 at public 1401 (-38,-157,0). Installed scenario 2588 event 23342 identifies the terminal, and the preceding event 23341 establishes that Milo has left through the activated passage.",
+    "An explicit local check-in at the existing mechanism requires the owner's solved puzzle and five completed generator objectives. The natural laboratory entrance 35166 and its 5333 completion gate remain authoritative."
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-5333-resonance-report",
+      "quest_id": 5333,
+      "objective_id": 11208,
+      "event": {"kind": "generic_action_completed", "reference": 11208},
+      "maps": [1401],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

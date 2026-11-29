@@ -1,0 +1,42 @@
+{
+  "schema": "owned-story-instance-v1",
+  "version": 2,
+  "id": "misty-isle-swamp-guard-trial-1401",
+  "map_id": 1401,
+  "entry": {
+    "kind": "native_npc_choice",
+    "map_id": 1401,
+    "reference_id": 5622,
+    "action_id": 1332,
+    "node_id": 6317,
+    "choice_id": 14139,
+    "position": [
+      57,
+      -111,
+      2
+    ],
+    "interaction_anchor": [
+      57,
+      -110,
+      2
+    ],
+    "interaction_range": 1,
+    "arrival": [
+      58,
+      -110,
+      0
+    ],
+    "direction": 3,
+    "evidence": "The accepted original challenge choice enters a reviewed private Swamp arena."
+  },
+  "native_entry_criterion": "IsAchievementRunning(5345) and IsAchievementComplete(5332) and GetRealLevel() >= 230 and not IsAchievementObjectiveComplete(11178)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [],
+  "controller_file": "misty-isle-swamp-guard-trial-1401.json",
+  "encounters_file": "misty-isle-swamp-guard-trial-1401.encounters.json",
+  "exploration_file": "misty-isle-swamp-guard-trial-1401.exploration.json",
+  "provenance": "Original local guard trial using the existing Swamp floor and installed Bwork species. The installed quest challenge action and true ordinary combat receipts remain authoritative."
+}

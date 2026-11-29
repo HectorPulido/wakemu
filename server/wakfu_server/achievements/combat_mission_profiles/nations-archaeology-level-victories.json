@@ -1,0 +1,24 @@
+{
+  "schema": "combat_mission_bindings_v1",
+  "revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "bindings": [
+    {
+      "quest_id": 2771,
+      "objective_id": 5580,
+      "kind": "victory",
+      "minimum_level": 35,
+      "count": 1,
+      "acceptance": "explicit",
+      "evidence": "Native 5580 requires a fresh PvE victory at real level 35 while 2771 is running. Native admission separately requires level 21 and completed 2770."
+    },
+    {
+      "quest_id": 2930,
+      "objective_id": 6089,
+      "kind": "victory",
+      "minimum_level": 45,
+      "count": 1,
+      "acceptance": "explicit",
+      "evidence": "Native 6089 requires a fresh PvE victory at real level 45 while 2930 is running. Native admission separately requires level 35 and completed 2929."
+    }
+  ]
+}

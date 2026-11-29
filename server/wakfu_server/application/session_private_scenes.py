@@ -1276,6 +1276,31 @@ class PrivateScenesMixin:
         return DispatchResult.FALLTHROUGH
 
     def handle_world_interaction(self):
+        if self.state.opcode == 12870 and self.state.character["map_id"] == 1488:
+            from . import crimson_cave_dispatch
+
+            if crimson_cave_dispatch.interaction(self):
+                return DispatchResult.CONTINUE
+        if self.state.opcode == 12870:
+            from wakfu_server import dungeon_aguabrial_intervention
+
+            if dungeon_aguabrial_intervention.handle(self):
+                return DispatchResult.CONTINUE
+        if self.state.opcode == 12870 and self.state.character["map_id"] == 839:
+            from . import pandora_ledger_dispatch
+
+            if pandora_ledger_dispatch.handle(self):
+                return DispatchResult.CONTINUE
+        if self.state.opcode == 12870 and self.state.character["map_id"] == 850:
+            from . import enurado_bank_dispatch
+
+            if enurado_bank_dispatch.handle(self):
+                return DispatchResult.CONTINUE
+        if self.state.opcode == 12870 and self.state.character["map_id"] == 1427:
+            from . import misty_isle_desolation_escape_dispatch
+
+            if misty_isle_desolation_escape_dispatch.handle(self):
+                return DispatchResult.CONTINUE
         from . import native_order_trial_dispatch
 
         order_trial_result = native_order_trial_dispatch.handle(self)
@@ -1285,11 +1310,49 @@ class PrivateScenesMixin:
 
         if owned_story_dispatch.handle_interaction(self):
             return DispatchResult.CONTINUE
+        if self.state.opcode == 12870 and self.state.character["map_id"] == 1299:
+            from wakfu_server.achievements import whisper_melody
+
+            if (
+                self.state.body == whisper_melody.PRISON_BODY
+                and not self.environment_blocked()
+            ):
+                try:
+                    with self.runtime.POSITIONS.account_barrier(self.state.account_id):
+                        self.runtime.flush_positions(account_id=self.state.account_id)
+                        result = whisper_melody.audience(
+                            self.runtime.STORE,
+                            self.state.account_id,
+                            self.state.generation,
+                            self.state.character,
+                            self.state.body,
+                        )
+                except ValueError as error:
+                    from wakfu_server.ecology_feedback import information
+
+                    self.runtime.send(
+                        self.state.connection,
+                        self.state.service,
+                        *information(str(error)),
+                    )
+                    return DispatchResult.CONTINUE
+                if result is not None:
+                    self.publish_settled_quest_packets(result)
+                    return DispatchResult.CONTINUE
         from .mercenary_board_dispatch import dispatch as dispatch_mercenary_board
 
         mercenary_result = dispatch_mercenary_board(self)
         if mercenary_result is not None:
             return mercenary_result
+        from wakfu_server import brakmar_sidimote_sources
+
+        if self.state.opcode == 12870:
+            try:
+                if brakmar_sidimote_sources.handle_read(self):
+                    return DispatchResult.CONTINUE
+            except ValueError as error:
+                self.runtime.record(event="sidimote_read_rejected", reason=str(error))
+                return DispatchResult.CONTINUE
         from . import source_quest_encounter_dispatch
 
         if self.state.opcode == 12870 and source_quest_encounter_dispatch.handle(self):
@@ -1627,6 +1690,12 @@ class PrivateScenesMixin:
                 )
                 if entered is not None:
                     self.deliver_rift_transition()
+                    if entered.get("mission_packets"):
+                        self.runtime.send_batch(
+                            self.state.connection,
+                            self.state.service,
+                            entered["mission_packets"],
+                        )
                     self.runtime.record(
                         event="rift_entered",
                         actor_id=self.state.character["id"],
@@ -2164,9 +2233,9 @@ class PrivateScenesMixin:
                                 *self.state.trace_update,
                             )
                         if trace_result["scene_packet"] is not None:
-                            self.runtime.WORLD.emit_location(
-                                self.state.character["map_id"],
-                                0,
+                            self.runtime.send(
+                                self.state.connection,
+                                self.state.service,
                                 *trace_result["scene_packet"],
                             )
                     return DispatchResult.CONTINUE
@@ -2185,6 +2254,10 @@ class PrivateScenesMixin:
                 from wakfu_server.application import owned_story_generic_entry_dispatch
 
                 if owned_story_generic_entry_dispatch.handle(self):
+                    return DispatchResult.CONTINUE
+                from wakfu_server import srambad_portals
+
+                if srambad_portals.handle(self):
                     return DispatchResult.CONTINUE
                 from wakfu_server.achievements import interactive_missions
 
@@ -2251,14 +2324,33 @@ class PrivateScenesMixin:
                     return DispatchResult.CONTINUE
                 from wakfu_server import native_generic_rewards
 
-                if (
-                    native_generic_rewards.definition(
-                        self.runtime.STORE,
-                        self.state.character["map_id"],
-                        environment_id,
-                    )
-                    is not None
-                ):
+                reward_rule = native_generic_rewards.definition(
+                    self.runtime.STORE, self.state.character["map_id"], environment_id
+                )
+                if reward_rule is not None:
+                    if reward_rule.get("group_cog", 0):
+                        if self.state.quest_source_ticket is None:
+                            with self.runtime.POSITIONS.account_barrier(
+                                self.state.account_id
+                            ):
+                                self.runtime.flush_positions(
+                                    account_id=self.state.account_id,
+                                    generation=self.state.generation,
+                                    character_id=self.state.character["id"],
+                                )
+                                self.state.quest_source_ticket = (
+                                    native_generic_rewards.begin_operation(
+                                        self.runtime.STORE,
+                                        self.state.account_id,
+                                        self.state.generation,
+                                        self.state.character,
+                                        self.state.body,
+                                        loaded=self.state.loaded,
+                                        blocked=self.environment_blocked()
+                                        or self.state.environment_ticket is not None,
+                                    )
+                                )
+                        return DispatchResult.CONTINUE
                     self.runtime.flush_positions(
                         account_id=self.state.account_id,
                         generation=self.state.generation,
@@ -2274,34 +2366,11 @@ class PrivateScenesMixin:
                         blocked=self.environment_blocked()
                         or self.state.environment_ticket is not None,
                     )
-                    self.state.character = self.state.result["character"]
-                    for self.state.packet in (
-                        *self.state.result["visual_packets"],
-                        *self.state.result["packets"],
-                    ):
-                        self.runtime.send(
-                            self.state.connection,
-                            self.state.service,
-                            *self.state.packet,
-                        )
-                    if self.state.result["notification_key"]:
-                        from wakfu_server.achievements.service import (
-                            acknowledge_notifications,
-                        )
-
-                        with self.runtime.STORE.connection() as notification_db:
-                            acknowledge_notifications(
-                                notification_db,
-                                self.state.character,
-                                [self.state.result["notification_key"]],
-                            )
-                    self.runtime.record(
-                        event="native_generic_reward_claim",
-                        actor_id=self.state.character["id"],
-                        object_id=environment_id,
-                        replay=self.state.result["replay"],
+                    owned_story_generic_entry_dispatch.deliver_native_reward(
+                        self, self.state.result, environment_id
                     )
                     return DispatchResult.CONTINUE
+
                 from wakfu_server import treasure_chests
 
                 if (

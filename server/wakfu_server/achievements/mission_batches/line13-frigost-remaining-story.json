@@ -1,0 +1,63 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line13-frigost-remaining-story",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/frigost-freezz-536.configuration.json",
+      "sha256": "88795c855a0765cefce19dec312e1acbd9b8a3419fa8ebeabaa78b06957a4631"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/frigost-library-manor-key.json",
+      "sha256": "faded705b8502b23f31d5df2839d727504e0d4088f96b76d43fee328bcf47412"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_object_trial_profiles/frigost-workshop-537.configuration.json",
+      "sha256": "1908812178408eb9e0a02d377181d757451cbb17a5fb0bad670870cee58864ce"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_object_trial_profiles/frigost-airship-540.configuration.v2.json",
+      "sha256": "1a9aec8b0edd0e62e8060275bbc127f9fbf0b66b2ff521ce5d469522ef551d82"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/frigost-flight-542.configuration.json",
+      "sha256": "667c8d8db539594f79b6c11b3a7311455599d01c0ecf86511228c3b8a0b3c293"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/frigost-summit-inspection.json",
+      "sha256": "d6d21966d09c07c7526ec4d6646e6c3772de084bf5848b538b2aeabad988d15c"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/frigost-summit-confrontation-541.configuration.json",
+      "sha256": "c86eff1bbdeca940842bdbae1806011621f7f4caaf677b6457f41038890074fc"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/frigost-freezz-handoff.json",
+      "sha256": "71b543415299c639818f86772da8c91fbb49435599ab32c801d9657d4bf070e3"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/frigost-manor-and-summit.json",
+      "sha256": "9f3da8e96d556add4a372422a9255c1c5959673467f9591d103f5c115a5efdf6"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/frigost-workshop-flight-continuation.json",
+      "sha256": "d3b639718bf2c5c49242d90dcf10a6f7ae4195384bd740533fdcf356b6b7ec63"
+    }
+  ]
+}

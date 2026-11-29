@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "id": "moon-relic-recipe-admission",
+  "evidence": [
+    "Installed recipe and Moon relic journal prerequisite predicates are retained."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "moon-relic-2874-after-prerequisite",
+      "quest_id": 2874,
+      "requires_completed": [
+        2859
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2859
+      }
+    },
+    {
+      "id": "moon-relic-2874-ready",
+      "quest_id": 2874,
+      "requires_completed": [
+        2859
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 171,
+      "admission_evidence": "Installed real-level-171 predicate and completed prerequisite."
+    },
+    {
+      "id": "moon-relic-2863-after-prerequisite",
+      "quest_id": 2863,
+      "requires_completed": [
+        2874
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2874
+      }
+    },
+    {
+      "id": "moon-relic-2863-ready",
+      "quest_id": 2863,
+      "requires_completed": [
+        2874
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 171,
+      "admission_evidence": "Installed real-level-171 predicate and completed prerequisite."
+    },
+    {
+      "id": "moon-relic-2864-after-prerequisite",
+      "quest_id": 2864,
+      "requires_completed": [
+        2874
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2874
+      }
+    },
+    {
+      "id": "moon-relic-2864-ready",
+      "quest_id": 2864,
+      "requires_completed": [
+        2874
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 171,
+      "admission_evidence": "Installed real-level-171 predicate and completed prerequisite."
+    },
+    {
+      "id": "moon-relic-2865-after-prerequisite",
+      "quest_id": 2865,
+      "requires_completed": [
+        2874
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2874
+      }
+    },
+    {
+      "id": "moon-relic-2865-ready",
+      "quest_id": 2865,
+      "requires_completed": [
+        2874
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 171,
+      "admission_evidence": "Installed real-level-171 predicate and completed prerequisite."
+    },
+    {
+      "id": "moon-relic-2866-after-prerequisite",
+      "quest_id": 2866,
+      "requires_completed": [
+        2874
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2874
+      }
+    },
+    {
+      "id": "moon-relic-2866-ready",
+      "quest_id": 2866,
+      "requires_completed": [
+        2874
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 171,
+      "admission_evidence": "Installed real-level-171 predicate and completed prerequisite."
+    },
+    {
+      "id": "moon-relic-2867-after-prerequisite",
+      "quest_id": 2867,
+      "requires_completed": [
+        2874
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2874
+      }
+    },
+    {
+      "id": "moon-relic-2867-ready",
+      "quest_id": 2867,
+      "requires_completed": [
+        2874
+      ],
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 171,
+      "admission_evidence": "Installed real-level-171 predicate and completed prerequisite."
+    }
+  ]
+}

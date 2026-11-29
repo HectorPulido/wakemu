@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "eliocalypse-4750-entry",
+  "evidence": [
+    "Original definition 4750 checks real level at least 200 and completed 4706. The retained completion and public character ready are server-owned admission sources.",
+    "Temple object 22367 descriptor 390 wire action 0 commits native effect 3248 to the Antechamber 1289. Native objective 9862 also requires the earned Pandora audience 9861."
+  ],
+  "bindings": [
+    {
+      "id": "eliocalypse-4750-antechamber-admission",
+      "quest_id": 4750,
+      "objective_id": 9862,
+      "event": {"kind": "transport_entered", "reference": 3248},
+      "maps": [839],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "eliocalypse-4750-antechamber-voyagers",
+      "quest_id": 4750,
+      "objective_id": 9863,
+      "event": {"kind": "scenario_completed", "reference": 20942},
+      "maps": [1289],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "eliocalypse-4750-after-4706",
+      "quest_id": 4750,
+      "event": {"kind": "quest_completed", "reference": 4706},
+      "requires_completed": [4706]
+    },
+    {
+      "id": "eliocalypse-4750-on-reselection",
+      "quest_id": 4750,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [4706],
+      "minimum_level": 200,
+      "instances": [0],
+      "admission_evidence": "Re-evaluate the native level and completion condition at an authenticated public selection."
+    }
+  ]
+}

@@ -49,6 +49,40 @@ class CompletedAchievementSetProfileTests(unittest.TestCase):
     def test_unrelated_producer_does_not_query_database(self):
         self.assertEqual(sets.settle(object(), object(), {}, completed=[5568]), [])
 
+    def test_eliocalypse_requires_main_quests_without_the_astrub_visibility_marker(
+        self,
+    ):
+        (binding,) = [
+            row
+            for row in sets._active_profile()["bindings"]
+            if row["achievement_id"] == 5501
+        ]
+        main_quests = [4659, 4660, 4661, 4662]
+        self.assertEqual(binding["all_completed"], main_quests)
+        self.assertEqual(binding["objective_id"], 11385)
+        definition = native(5501, 11385, achievement=True)
+        definition["aHe"] = "IsAchievementComplete(5165)\r\nand GetRealLevel() >= 126"
+        state = dict(completed=main_quests, objectives=[], running=[], variables={})
+
+        self.assertFalse(
+            sets._earned(dict(state, completed=main_quests[:-1]), main_quests)
+        )
+        self.assertFalse(
+            sets._earned(dict(state, completed=[5165, *range(4663, 4676)]), main_quests)
+        )
+        self.assertTrue(sets._earned(state, main_quests))
+        self.assertNotIn(sets.VISIBILITY_FIELD, binding)
+        self.assertTrue(
+            sets._eligible(
+                state,
+                definition,
+                binding,
+                character={"level": 126},
+                store=None,
+                now_ms=0,
+            )
+        )
+
 
 class CompletedAchievementSetPostgresTests(PostgresCase):
     def test_partial_legacy_sets_rollback_rewards_once_and_native_hunter_vi_followup(

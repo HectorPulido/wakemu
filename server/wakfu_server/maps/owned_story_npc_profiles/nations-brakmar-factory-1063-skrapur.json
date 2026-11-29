@@ -1,0 +1,65 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "nations-brakmar-factory-1063-skrapur",
+  "controller_id": "nations-brakmar-factory-1063",
+  "map_id": 1063,
+  "policy_version": 1,
+  "quest_id": 2771,
+  "requires": [
+    "savhanna-guidance"
+  ],
+  "until": [
+    "skrapur-guidance"
+  ],
+  "npcs": [
+    {
+      "template_id": 3,
+      "reference_id": 4042,
+      "action_ids": [
+        765
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3523,
+      "choice_id": 8973,
+      "choice_type": 8,
+      "objective_id": 6039,
+      "binding_node_id": 3564,
+      "controller_choice_reference": 8973,
+      "graph": [
+        [
+          3523,
+          8972,
+          3564
+        ],
+        [
+          3564,
+          8973,
+          0
+        ]
+      ],
+      "native_guard_path": [
+        [
+          3523,
+          8972,
+          3564
+        ],
+        [
+          3564,
+          8973,
+          0
+        ]
+      ],
+      "x": -30,
+      "y": -4,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -30,
+        "y": -5,
+        "z": 0
+      },
+      "provenance": "Reviewed local floor placement for the installed actor. The native objective marker identifies the vicinity; the reachable local approach and actor occupy adjacent cells joined by the installed movement graph."
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "sacrifices-summit-1304",
+  "map_id": 1304,
+  "maximum_members": 1,
+  "provenance": "Local composition uses the existing Summit and exact installed Last Voyager. The authentic Consulsurro reply and time-stop action are retained. The actual original combat victory carries the objective at the native battle boundary.",
+  "admission": {
+    "quest_id": 4830,
+    "objective_id": 9998,
+    "continuation_quest_id": 4830
+  },
+  "enforce_native_entry_criterion": true,
+  "native_sources": {
+    "path": "sacrifices-summit-1304.native.json",
+    "sha256": "3d6126aafec1da5640511660c14d6f9251ebd996dbb72f6231ab4cf19e477de0"
+  },
+  "interaction_approach_policy": "pinned_native_qv",
+  "resume_objectives": {
+    "9999": [
+      "voyager-defeated"
+    ]
+  },
+  "victory_qualification": [
+    {
+      "kind": "native_death",
+      "room_order": 1,
+      "original_monster_reference": 5252,
+      "evidence": "The exact original Last Voyager dies in an ordinary owner victory."
+    }
+  ],
+  "steps": [
+    {
+      "id": "summit-ready",
+      "kind": "world_ready",
+      "reference": 1304,
+      "requires": [],
+      "criterion": "IsAchievementRunning(4830) and IsAchievementObjectiveComplete(9998)",
+      "effects": [],
+      "evidence": "World readiness after the committed exact Consulsurro launch."
+    },
+    {
+      "id": "voyager-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "summit-ready"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 4830,
+          "objective_id": 9999
+        }
+      ],
+      "evidence": "The source identifies the real Last Voyager fight before the time-stopping action."
+    },
+    {
+      "id": "time-stopped",
+      "kind": "interactive",
+      "reference": 32884,
+      "wire_action": 0,
+      "requires": [
+        "voyager-defeated"
+      ],
+      "criterion": "IsAchievementRunning(4830) and IsAchievementObjectiveComplete(9999) and not IsAchievementObjectiveComplete(10000)",
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 4830,
+          "objective_id": 10000
+        }
+      ],
+      "evidence": "The exact installed free object3292 effect after earned victory stops time."
+    }
+  ],
+  "terminal_returns": {
+    "schema": "owned-story-step-return-v1",
+    "after_steps": [
+      "time-stopped"
+    ],
+    "source_map_id": 1304,
+    "source_id": 32900,
+    "destination_id": 4440,
+    "source_sha256": "d8d2d0e7865f5e33150444bbb6c8388bc602ea33acdfcbf4ce18227ed4b4340a",
+    "defeat_room_orders": [
+      1
+    ],
+    "evidence": "Return via the installed Summit exit after the switch or a real defeat."
+  }
+}

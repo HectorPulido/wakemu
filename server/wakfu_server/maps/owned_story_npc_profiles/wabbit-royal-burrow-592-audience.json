@@ -1,0 +1,98 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "wabbit-royal-burrow-592-audience",
+  "controller_id": "wabbit-royal-burrow-592",
+  "map_id": 592,
+  "policy_version": 1,
+  "quest_id": 5168,
+  "requires": [
+    "rebels-defeated"
+  ],
+  "until": [
+    "wa-audience"
+  ],
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 5581,
+      "action_ids": [
+        1285
+      ],
+      "action_criterion": "",
+      "dialogue_root": 5861,
+      "native_opening_roots": [
+        5861
+      ],
+      "choice_id": 13457,
+      "choice_type": 8,
+      "objective_id": 10823,
+      "graph": [
+        [
+          5861,
+          13453,
+          5862
+        ],
+        [
+          5862,
+          13454,
+          5863
+        ],
+        [
+          5863,
+          13455,
+          5864
+        ],
+        [
+          5864,
+          13456,
+          5865
+        ],
+        [
+          5865,
+          13457,
+          0
+        ]
+      ],
+      "native_guard_path": [
+        [
+          5861,
+          13453,
+          5862
+        ],
+        [
+          5862,
+          13454,
+          5863
+        ],
+        [
+          5863,
+          13455,
+          5864
+        ],
+        [
+          5864,
+          13456,
+          5865
+        ],
+        [
+          5865,
+          13457,
+          0
+        ]
+      ],
+      "controller_choice_reference": 13457,
+      "x": -14,
+      "y": 7,
+      "z": 5,
+      "direction": 1,
+      "interaction_range": 2,
+      "interaction_anchor": {
+        "x": -14,
+        "y": 7,
+        "z": 5
+      },
+      "provenance": "Private placement at the installed objective waypoint. The original terminal reply acknowledges the successful defense and unlocks the actual vial chest.",
+      "binding_node_id": 5865
+    }
+  ]
+}

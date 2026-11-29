@@ -7,7 +7,7 @@ import re
 import struct
 
 
-def validate(row):
+def validate(row, *, allow_level_zero=False):
     integers = (
         "actor_id",
         "reference_id",
@@ -30,7 +30,7 @@ def validate(row):
         and all(-(2**31) <= row[k] < 2**31 for k in ("x", "y"))
         and -32768 <= row["z"] < 32768
         and 0 <= row["direction"] < 8
-        and 0 < row["level"] < 32768
+        and (0 if allow_level_zero else 1) <= row["level"] < 32768
         and row["visual_id"] > 0
     ):
         raise ValueError("Invalid native NPC position contract")
@@ -95,7 +95,9 @@ def spawn_owned(row, *, character):
         or row.get("native_action_ids") != []
     ):
         raise ValueError("Render-only actor lost its authenticated private scope")
-    validate(dict(row, instance_id=0))
+    # The caller has already checked the native prototype, which can declare
+    # level zero for a render-only model such as the Fort crossbow.
+    validate(dict(row, instance_id=0), allow_level_zero=True)
     return _spawn(row)
 
 

@@ -2,8 +2,11 @@ import struct
 import unittest
 from contextlib import contextmanager
 from datetime import datetime, timezone
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
+from wakfu_server.achievements import source_quest_encounters
+from wakfu_server.application.world_publication import WorldPublication
 from wakfu_server.maps import ruel_investigation_npc as investigation
 from wakfu_server.achievements import ruel_story
 
@@ -88,6 +91,73 @@ class RuelStoryProgressTests(unittest.TestCase):
             "recent": [],
             "completion_dates": {},
         }
+
+    def test_trace_encounter_is_private_on_snapshot_republish_and_target_lookup(self):
+        groups = [
+            dict(
+                key=(527, 0, actor),
+                members=[dict(id=-actor, ref=4689, map_id=527, instance_id=0)],
+            )
+            for actor in (101, 102, 103)
+        ]
+        owners = {101: 7, 102: 9}
+
+        def execute(sql, args):
+            rows = [
+                dict(
+                    character_id=owner,
+                    event_key=f"ruel-phorreur:{actor}",
+                    payload=ruel_story._trace_spawn_fact(-actor, owner),
+                )
+                for actor, owner in owners.items()
+                if f"ruel-phorreur:{actor}" in args[0]
+            ]
+            return Row(values=rows)
+
+        with patch.object(self.store.db, "execute", side_effect=execute):
+            self.assertTrue(source_quest_encounters.publication_candidates(groups))
+            self.assertEqual(
+                source_quest_encounters.visible_groups(self.store.db, groups, 7),
+                [groups[0], groups[2]],
+            )
+            self.assertEqual(
+                source_quest_encounters.visible_groups(self.store.db, groups, 9),
+                [groups[1], groups[2]],
+            )
+            self.assertTrue(
+                source_quest_encounters.is_source_owned_group(
+                    self.store.db, groups[0]["key"], groups[0]["members"]
+                )
+            )
+
+            runtime = SimpleNamespace(
+                STORE=self.store,
+                WORLD=Mock(),
+                owned_scene_spawn_group=Mock(return_value=b"encounter"),
+            )
+            registry = SimpleNamespace(available=lambda *_: groups)
+            publication = WorldPublication(runtime)
+            publication.publish_available_group(groups[0]["key"], groups[0]["members"])
+            runtime.WORLD.emit_location.assert_called_once_with(
+                527,
+                0,
+                12608,
+                b"encounter",
+                exclude_generation=None,
+                only_character_id=7,
+            )
+            self.assertEqual(
+                publication.combat_group_for_target(registry, self.character, -101)[
+                    "world_scene_owner"
+                ],
+                7,
+            )
+            with self.assertRaisesRegex(ValueError, "belongs to another player"):
+                publication.combat_group_for_target(registry, self.character, -102)
+            self.assertEqual(
+                publication.combat_group_for_target(registry, self.character, -103),
+                groups[2],
+            )
 
     def test_all_three_suspect_receipts_complete_investigation_once(self):
         advances = []

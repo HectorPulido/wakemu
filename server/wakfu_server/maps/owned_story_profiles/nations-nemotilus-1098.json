@@ -1,0 +1,315 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "nations-nemotilus-1098",
+  "map_id": 1098,
+  "maximum_members": 1,
+  "provenance": "Original Wakemu shipboard defense and seabed challenge on the existing connected Nemotilus terrain. The installed source flags, travel coordinates, native actors, journal prerequisites and rewards retain their original behavior.",
+  "admission": {
+    "quest_id": 3011,
+    "objective_id": null,
+    "continuation_quest_id": 3011
+  },
+  "steps": [
+    {
+      "id": "boarded",
+      "kind": "world_ready",
+      "reference": 1098,
+      "requires": [],
+      "effects": [],
+      "evidence": "The owner reached the original native arrival."
+    },
+    {
+      "id": "hold-surveyed",
+      "kind": "zone_trigger",
+      "reference": 27262,
+      "requires": [
+        "boarded"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3011,
+          "objective_id": 6327
+        }
+      ],
+      "evidence": "The owner physically crossed the installed hold strip."
+    },
+    {
+      "id": "navigation-reported",
+      "kind": "npc_spoken",
+      "reference": 9390,
+      "requires": [
+        "hold-surveyed"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3011,
+          "objective_id": 6328
+        },
+        {
+          "kind": "quest_objective",
+          "quest_id": 3011,
+          "objective_id": 6326
+        }
+      ],
+      "evidence": "Nautilor accepted the original phase-specific acknowledgment after the actual hold survey."
+    },
+    {
+      "id": "hatch-inspected",
+      "kind": "interactive",
+      "reference": 27263,
+      "requires": [
+        "navigation-reported"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3011,
+          "objective_id": 6330
+        }
+      ],
+      "evidence": "The owner inspected the installed sealed hatch at its actual approach."
+    },
+    {
+      "id": "release-found",
+      "kind": "interactive",
+      "reference": 27258,
+      "requires": [
+        "hatch-inspected"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3011,
+          "objective_id": 6331
+        }
+      ],
+      "evidence": "The owner found the original lock control in the machinery bay and starts the local defense."
+    },
+    {
+      "id": "release-secured",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "release-found"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3011,
+          "objective_id": 6332
+        }
+      ],
+      "evidence": "The original local defense is won by the owner through the standard combat result."
+    },
+    {
+      "id": "hatch-traversed",
+      "kind": "interactive",
+      "reference": 27263,
+      "requires": [
+        "release-secured"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3011,
+          "objective_id": 6333
+        },
+        {
+          "kind": "quest_objective",
+          "quest_id": 3011,
+          "objective_id": 6329
+        }
+      ],
+      "evidence": "Only successful admission through the installed wire 1 hatch can finish the departure objectives."
+    }
+  ],
+  "native_sources": {
+    "path": "nations-nemotilus-1098.native.v1.json",
+    "sha256": "46c64704bc9d55859abdfa5fc268344abd626141d96dfa283b3f7d6db5e15b3d"
+  },
+  "interaction_approach_policy": "pinned_native_qv",
+  "enforce_native_entry_criterion": true,
+  "generic_transfers": [
+    {
+      "schema": "owned-generic-transfer-v1",
+      "source_id": 27263,
+      "wire_action": 1,
+      "effect_reference": 2657,
+      "target_route_key": "quest-generic-1099-27263-2657",
+      "handoff_step": "hatch-traversed",
+      "requires": [
+        "release-secured"
+      ],
+      "evidence": "Original phase-specific native hatch on map 1098 using its installed free immediate action."
+    }
+  ],
+  "generic_returns": [
+    {
+      "schema": "owned-native-generic-return-v1",
+      "entry": {
+        "kind": "native_generic_choice",
+        "source": {
+          "chunk": "0_-1",
+          "id": 27263,
+          "payload_hex": "02000000000b010000000d000001044a00000009ffffffff000000010101030001000000043130373600000000000101",
+          "x": 9.0,
+          "y": -1.0,
+          "map_id": 1098,
+          "z": 0.0,
+          "auto": false,
+          "type": "GenericActivableInteractiveElement",
+          "native_parameters": "1076",
+          "descriptor_id": 1076
+        },
+        "program": {
+          "native_class": "aLl",
+          "descriptor_id": 1076,
+          "groups": [
+            {
+              "native_class": "aLo",
+              "id": 1327,
+              "clx": 323,
+              "cod": 0,
+              "coe": 0,
+              "cof": false,
+              "cnd": 0,
+              "cog": 3000,
+              "actions": [
+                {
+                  "native_class": "aLn",
+                  "wire_action": 0,
+                  "native_id": 1360,
+                  "criterion": "",
+                  "raw_cob": 1.0,
+                  "effects": [
+                    {
+                      "native_class": "aLm",
+                      "action_reference": 2654,
+                      "effect_type": 1,
+                      "criterion": "IsAchievementObjectiveComplete(6326) and not IsAchievementObjectiveComplete(6332)",
+                      "parameters": [
+                        "false"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "native_class": "aLo",
+              "id": 1328,
+              "clx": 87,
+              "cod": 0,
+              "coe": 0,
+              "cof": false,
+              "cnd": 0,
+              "cog": 0,
+              "actions": [
+                {
+                  "native_class": "aLn",
+                  "wire_action": 1,
+                  "native_id": 1361,
+                  "criterion": "",
+                  "raw_cob": 1.0,
+                  "effects": [
+                    {
+                      "native_class": "aLm",
+                      "action_reference": 2657,
+                      "effect_type": 3,
+                      "criterion": "IsAchievementObjectiveComplete(6332) and not IsAchievementObjectiveComplete(6334)",
+                      "parameters": [
+                        "{2,0,0}",
+                        "1099",
+                        "5"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "native_class": "aLo",
+              "id": 1331,
+              "clx": 87,
+              "cod": 0,
+              "coe": 0,
+              "cof": false,
+              "cnd": 0,
+              "cog": 0,
+              "actions": [
+                {
+                  "native_class": "aLn",
+                  "wire_action": 2,
+                  "native_id": 1364,
+                  "criterion": "",
+                  "raw_cob": 1.0,
+                  "effects": [
+                    {
+                      "native_class": "aLm",
+                      "action_reference": 2661,
+                      "effect_type": 3,
+                      "criterion": "IsAchievementObjectiveComplete(6334) and not IsAchievementObjectiveComplete(6335)",
+                      "parameters": [
+                        "{-4,-108,0}",
+                        "1099",
+                        "5"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "native_class": "aLo",
+              "id": 1329,
+              "clx": 87,
+              "cod": 0,
+              "coe": 0,
+              "cof": false,
+              "cnd": 0,
+              "cog": 0,
+              "actions": [
+                {
+                  "native_class": "aLn",
+                  "wire_action": 3,
+                  "native_id": 1362,
+                  "criterion": "",
+                  "raw_cob": 1.0,
+                  "effects": [
+                    {
+                      "native_class": "aLm",
+                      "action_reference": 2658,
+                      "effect_type": 3,
+                      "criterion": "IsAchievementComplete(3011)",
+                      "parameters": [
+                        "{0,1,0}",
+                        "1100",
+                        "3"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "wire_action": 3,
+        "effect_reference": 2658,
+        "approaches": [
+          [
+            9,
+            0,
+            0
+          ]
+        ],
+        "evidence": "Original phase-specific native hatch on map 1098 using its installed free immediate action."
+      },
+      "requires": [
+        "boarded"
+      ],
+      "evidence": "Original phase-specific native hatch on map 1098 using its installed free immediate action."
+    }
+  ]
+}

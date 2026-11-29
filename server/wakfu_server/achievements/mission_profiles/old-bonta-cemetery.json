@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "id": "old-bonta-cemetery",
+  "evidence": [
+    "The installed cemetery door follows the actual Codex fight. The timed grave inspection gates a private group of both admitted Team Missile combatants. The owner's native Khan acknowledgment opens the installed passage, and the native stadium-approach trigger finishes discovery before any stadium entry."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "old-bonta-2764-after-2763",
+      "quest_id": 2764,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2763
+      },
+      "requires_completed": [
+        2763
+      ]
+    },
+    {
+      "id": "old-bonta-2764-recovery",
+      "quest_id": 2764,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        2763
+      ],
+      "minimum_level": 21,
+      "admission_evidence": "Installed category 367 requires the exact prior mission and real level 21."
+    },
+    {
+      "id": "old-bonta-2765-after-2764",
+      "quest_id": 2765,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2764
+      },
+      "requires_completed": [
+        2764
+      ]
+    },
+    {
+      "id": "old-bonta-2765-recovery",
+      "quest_id": 2765,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        2764
+      ],
+      "minimum_level": 21,
+      "admission_evidence": "Installed category 367 requires the exact prior mission and real level 21."
+    },
+    {
+      "id": "old-bonta-2766-after-2765",
+      "quest_id": 2766,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2765
+      },
+      "requires_completed": [
+        2765
+      ]
+    },
+    {
+      "id": "old-bonta-2766-recovery",
+      "quest_id": 2766,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        2765
+      ],
+      "minimum_level": 21,
+      "admission_evidence": "Installed category 367 requires the exact prior mission and real level 21."
+    }
+  ]
+}

@@ -24,6 +24,7 @@ def _serialized(method):
     return call
 
 
+from . import summit_wool_harvest
 from .paths import DATA_ROOT
 from .wire import proto_fields
 from .inventory_items import _lease
@@ -142,7 +143,9 @@ def validate_action(rule, monster, *, profession_level):
         raise ValueError("Profession level insufficient")
     expression = rule["condition"].strip()
     dead = monster["hp"] <= 0
-    if expression not in ("", 'IsDead("target")', 'not IsDead("target")'):
+    if expression not in ("", 'IsDead("target")', 'not IsDead("target")') and not (
+        summit_wool_harvest.accepts(rule, monster)
+    ):
         raise ValueError("Native harvest criterion not implemented")
     if (expression == 'IsDead("target")' and not dead) or (
         expression == 'not IsDead("target")' and dead
@@ -271,7 +274,16 @@ class Harvests:
             if location_context is not None:
                 character = location_context(character)
             configuration = policy(db)
-            if monster.get("corpse"):
+            summit_wool = summit_wool_harvest.owns_namespace(monster["id"])
+            if summit_wool:
+                summit_wool_harvest.require(
+                    db,
+                    self.store,
+                    character,
+                    monster,
+                    action(monster["ref"], request["action_id"]),
+                )
+            elif monster.get("corpse"):
                 from .monster_corpses import resolve_target as resolve_corpse
 
                 monster = resolve_corpse(db, character, request["monster_id"])
@@ -289,8 +301,8 @@ class Harvests:
                 generation=generation,
                 is_battleground=is_battleground(character["map_id"]),
             )["collect_speed"]
-        quantity = configuration["quantity"]
-        cooldown_seconds = configuration["cooldown_seconds"]
+        quantity = 1 if summit_wool else configuration["quantity"]
+        cooldown_seconds = 0 if summit_wool else configuration["cooldown_seconds"]
         previous = self.pending.get(character_id)
         if previous is not None and previous["generation"] != generation:
             # The new lease was checked above. An expired/replaced lease cannot
@@ -326,7 +338,8 @@ class Harvests:
         validate_action(rule, monster, profession_level=profession_level)
         from wakfu_server.profession_consumable_modifiers import duration_ms
 
-        rule = dict(rule, duration_ms=duration_ms(rule["duration_ms"], speed))
+        if not summit_wool:
+            rule = dict(rule, duration_ms=duration_ms(rule["duration_ms"], speed))
         ticket = dict(
             token=uuid.uuid4().hex,
             account_id=account_id,
@@ -338,6 +351,7 @@ class Harvests:
             started=self.store.clock(),
             cooldown_seconds=cooldown_seconds,
             corpse=bool(monster.get("corpse")),
+            summit_wool=summit_wool,
             position=tuple(
                 character[k] for k in ("map_id", "instance_id", "x", "y", "z")
             ),
@@ -408,7 +422,11 @@ class Harvests:
                 self.cancel(character_id)
                 return dict(applied=False, packets=[])
             corpse_removal = None
-            if ticket.get("corpse"):
+            if ticket["summit_wool"]:
+                summit_wool_harvest.require(
+                    db, self.store, character, monster, ticket["rule"]
+                )
+            elif ticket.get("corpse"):
                 from .monster_corpses import consume
 
                 if not monster.get("corpse") or ticket["rule"][
@@ -435,16 +453,18 @@ class Harvests:
                 generation=generation,
                 is_battleground=is_battleground(character["map_id"]),
             )["collect_quantity"]
-            quantity = collected_quantity(
-                ticket["quantity"],
-                quantity_percent,
-                operation=f"monster:{ticket['token']}:{reference}",
-            )
+            quantity = ticket["quantity"]
+            if not ticket["summit_wool"]:
+                quantity = collected_quantity(
+                    quantity,
+                    quantity_percent,
+                    operation=f"monster:{ticket['token']}:{reference}",
+                )
             from .harvest_inventory import grant
 
             granted = grant(db, character, reference, quantity)
             item = granted["item"]
-            uid = item["uid"]
+            uid = None if item.get("quest_item") is True else item["uid"]
             completed_at = self.store.now()
             regenerates_until = completed_at + timedelta(
                 seconds=ticket["cooldown_seconds"]
@@ -494,7 +514,7 @@ class Harvests:
 
             feedback = (
                 []
-                if ticket.get("corpse")
+                if ticket.get("corpse") or ticket["summit_wool"]
                 else ecological_harvest(
                     db,
                     character_id,
@@ -503,6 +523,19 @@ class Harvests:
                 )
             )
         self.cancel(character_id)
+        if ticket["summit_wool"]:
+            from wakfu_server.combat_monster_world import remove_message
+
+            return dict(
+                applied=True,
+                item=item,
+                packets=[
+                    *granted["packets"],
+                    *progress["packets"],
+                    *mission_packets,
+                    remove_message([monster["id"]]),
+                ],
+            )
         if ticket.get("corpse"):
             return dict(
                 applied=True,

@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "id": "brakmar-sidimote-mercenary",
+  "evidence": [
+    "The original board supports 4288 from real level 81. Child admissions and every objective have their native runtime criteria. Positions and reading require the original respective scene objects.",
+    "Mine house arrival is physical destination3706 of 1210/30719, with reciprocal native return 1212/30714/3709.",
+    "Dungeon150, map296, is the existing owned four-room route native_dungeon_150. The pinned final room reserves original Chaferfu reference4739. Only its native committed entry and final dungeon outcome qualify."
+  ],
+  "bindings": [
+    {
+      "id": "sidimote-4696-victory-quantity",
+      "quest_id": 4696,
+      "objective_id": 9736,
+      "event": {
+        "kind": "scoped_monster_defeat",
+        "reference": 4696
+      },
+      "count": "quantity",
+      "maps": [
+        1137
+      ],
+      "variable_id": 716,
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "sidimote-4696-morbax-exterior",
+      "quest_id": 4696,
+      "objective_id": 9739,
+      "event": {
+        "kind": "world_walk_checkpoint",
+        "reference": 32169
+      },
+      "count": "operation",
+      "maps": [
+        1137
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "sidimote-4696-briefing-board",
+      "quest_id": 4696,
+      "objective_id": 9740,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32170
+      },
+      "count": "operation",
+      "maps": [
+        1137
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "sidimote-4697-cabin-arrival",
+      "quest_id": 4697,
+      "objective_id": 9742,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 3706
+      },
+      "count": "operation",
+      "maps": [
+        1212
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "sidimote-4697-historical-display",
+      "quest_id": 4697,
+      "objective_id": 9743,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32171
+      },
+      "count": "operation",
+      "maps": [
+        1212
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "sidimote-4697-morbax-mine-approach",
+      "quest_id": 4697,
+      "objective_id": 9744,
+      "event": {
+        "kind": "world_walk_checkpoint",
+        "reference": 32172
+      },
+      "count": "operation",
+      "maps": [
+        1210
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "sidimote-4288-morbax-entered",
+      "quest_id": 4288,
+      "objective_id": 9733,
+      "event": {
+        "kind": "dungeon_entered",
+        "reference": 150
+      },
+      "count": "operation",
+      "maps": [
+        296
+      ]
+    },
+    {
+      "id": "sidimote-4288-chaferfu-final",
+      "quest_id": 4288,
+      "objective_id": 9734,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 150
+      },
+      "count": "operation",
+      "maps": [
+        296
+      ]
+    }
+  ],
+  "links": [
+    {
+      "parent_quest_id": 4288,
+      "objective_id": 9730,
+      "child_quest_id": 4696
+    },
+    {
+      "parent_quest_id": 4288,
+      "objective_id": 9732,
+      "child_quest_id": 4697
+    }
+  ],
+  "activations": [
+    {
+      "id": "sidimote-4696-historical-admission",
+      "quest_id": 4696,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "instances": [
+        0
+      ],
+      "minimum_level": 81,
+      "admission_evidence": "Recover the native child only when its literal 4288 running and earned parent step predicate already holds. Native dialogue remains the regular admission and 4288's board enforces real level81."
+    },
+    {
+      "id": "sidimote-4697-historical-admission",
+      "quest_id": 4697,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "instances": [
+        0
+      ],
+      "minimum_level": 81,
+      "admission_evidence": "Recover the native child only when its literal 4288 running and earned parent step predicate already holds. Native dialogue remains the regular admission and 4288's board enforces real level81."
+    }
+  ]
+}

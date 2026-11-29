@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line11-bilbyza-stage-ending-v3",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 384,
+  "entries": [
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/bilbyza-stage-554.configuration.v3.json",
+      "sha256": "381b3aa7db275c751b6a67fb904ff794097bbe46c0440bef323d8bb7165a7186"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/bilbyza-stage-ending.json",
+      "sha256": "e6b57639653d1409807abbd041cc86b442b02f0e705e9a16c14541216f2c1c9e"
+    }
+  ]
+}

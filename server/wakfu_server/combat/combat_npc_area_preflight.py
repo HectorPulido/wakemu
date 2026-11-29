@@ -4,6 +4,7 @@ Client fcj checks the anchor fighter. Ordinary NPC self-centered immediate AoE
 instead requires actual recipients selected by the unchanged shared resolver.
 All other native casting checks and the actual spell transaction still run.
 """
+
 from copy import deepcopy
 from dataclasses import replace
 
@@ -43,6 +44,7 @@ def qualified_roots(fight, request, rule, effects):
             continue
         if effect.get("children") and transfer_children(effect, effects) is None:
             from .combat_npc_area_groups import (
+                immediate_random_state_group,
                 immediate_state_group,
                 immediate_target_state_group,
             )
@@ -50,6 +52,7 @@ def qualified_roots(fight, request, rule, effects):
             if (
                 immediate_state_group(effect, effects) is None
                 and immediate_target_state_group(effect, effects) is None
+                and immediate_random_state_group(effect, effects) is None
             ):
                 return None
         selector = effect.get("native_target_selector")
@@ -243,6 +246,21 @@ def eligible_recipients(dispatcher, effect, invocation, fight):
             continue
         eligibility_effect, eligibility_invocation = effect, selected
         handler = dispatcher.handlers.get(effect["effect_class"])
+        if effect["effect_class"] == 341:
+            from .combat_npc_area_groups import immediate_random_state_group
+
+            leaves = immediate_random_state_group(effect, dispatcher.effects)
+            if (
+                leaves is None
+                or not callable(dispatcher.random_group_children)
+                or any(
+                    dispatcher.handlers.get(row["effect_class"]) is None
+                    for row in leaves
+                )
+            ):
+                raise ValueError("Missing native NPC random state group authority")
+            # Recipient qualification must never draw from the actual lottery.
+            handler = object()
         if effect["effect_class"] == 330:
             from .combat_npc_area_groups import (
                 immediate_state_group,
@@ -387,9 +405,11 @@ def npc_cast_condition(adapter, fight, request, *, factory, enabled):
             producer=(
                 "wakemu-npc-zero-range-area-recipients-v1"
                 if area_only
-                else "wakemu-npc-mixed-area-fighter-recipients-v1"
-                if area_references
-                else "wakemu-npc-direct-self-centered-recipients-v1"
+                else (
+                    "wakemu-npc-mixed-area-fighter-recipients-v1"
+                    if area_references
+                    else "wakemu-npc-direct-self-centered-recipients-v1"
+                )
             ),
             original_anchor_result=decision["result"],
             recipients=recipients,

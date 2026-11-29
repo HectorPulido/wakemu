@@ -1,0 +1,91 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "saharach-sanctuary-approach-805",
+  "map_id": 805,
+  "maximum_members": 1,
+  "story_quest_id": 1766,
+  "provenance": "Original Wakemu pursuit follows three physically reachable stops on the native outer temple floor before the actual paid portal at 21981. The route awards the native key once through quest 1766.",
+  "native_sources": {
+    "path": "saharach-sanctuary-approach-805.native.v1.json",
+    "sha256": "6f807f940f8b64c9f7d889303fbcab2a5739fe44384499cfdc66c82891f62922"
+  },
+  "sources": [],
+  "allowed_item_transfers": [],
+  "entry_effects": [
+    {
+      "kind": "quest_objective",
+      "quest_id": 1766,
+      "objective_id": 3837
+    },
+    {
+      "kind": "information",
+      "text": "Follow the tracks. Stop at (-12, 0), then (-18, -6), then (-24, -12)."
+    }
+  ],
+  "trials": [
+    {
+      "id": "follow-the-tracks",
+      "kind": "ordered_checkpoints",
+      "requires": [],
+      "requires_story_steps": [],
+      "sources": [],
+      "checkpoints": [
+        [
+          -12,
+          0,
+          0
+        ],
+        [
+          -18,
+          -6,
+          0
+        ],
+        [
+          -24,
+          -12,
+          0
+        ]
+      ],
+      "checkpoint_effects": [
+        {
+          "kind": "information",
+          "text": [
+            "Progress: ",
+            {
+              "fact": "index"
+            }
+          ]
+        }
+      ],
+      "effects": {
+        "begin": [],
+        "success": [
+          {
+            "kind": "quest_objective",
+            "quest_id": 1766,
+            "objective_id": 3838
+          },
+          {
+            "kind": "information",
+            "text": "The tracks reach the upper passage. Use the sanctuary portal."
+          }
+        ],
+        "failure": [
+          {
+            "kind": "information",
+            "text": "Start the search again at (-12, 0)."
+          }
+        ]
+      }
+    }
+  ],
+  "travel_requirements": {
+    "21981": [
+      "follow-the-tracks"
+    ]
+  },
+  "travel_projection": {
+    "source_id": 21981,
+    "alias_id": 22301
+  }
+}

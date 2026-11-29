@@ -26,6 +26,18 @@ class OwnedStoryResourceTests(TestCase):
         self.source.start()
         self.addCleanup(self.source.stop)
 
+    def test_empty_resource_declaration_is_inert_but_invalid_templates_fail(self):
+        db, store = Mock(), Mock()
+        self.native["resource_slots"] = {}
+        self.assertEqual(owned.ensure(db, store, self.owner, self.selected, {}), [])
+        db.execute.assert_not_called()
+        for invalid in ([], "", {"map_id": 1098}, {"owned_story": True}):
+            with self.subTest(template=invalid), self.assertRaisesRegex(
+                ValueError, "resource template differs"
+            ):
+                self.native["resource_slots"] = invalid
+                owned._template(self.selected)
+
     def profile(self):
         result = owned._template(self.selected)
         result["owned_story"] = dict(

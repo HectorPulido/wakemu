@@ -1,0 +1,2593 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "provenance": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit.",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "d": 2823,
+      "aHe": "IsAchievementActive(2823)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 385,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5692,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 33,
+              "ckh": 20,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5698,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 47,
+              "ckh": -126,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5699,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -93,
+              "ckh": -159,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5700,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -40,
+              "ckh": 19,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4405,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            47471764
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6306,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            19796,
+            4
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 171,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 0,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2824,
+      "aHe": "IsAchievementActive(2824)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 385,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5701,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -17,
+              "ckh": -82,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5702,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 5,
+              "ckh": -117,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5703,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -25,
+              "ckh": -155,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5704,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -89,
+              "ckh": -127,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4406,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            47471764
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6307,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            19796,
+            4
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 171,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 1,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2830,
+      "aHe": "IsAchievementActive(2830)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 386,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5712,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -16,
+              "ckh": -25,
+              "cki": 0,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5713,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -31,
+              "ckh": 24,
+              "cki": -10,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5714,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 7,
+              "ckh": 50,
+              "cki": 3,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5715,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 58,
+              "ckh": 22,
+              "cki": -10,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5753,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 82,
+              "ckh": -11,
+              "cki": -20,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4412,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            47471764
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6308,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            19796,
+            4
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 171,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 0,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2831,
+      "aHe": "IsAchievementActive(2831)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 386,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5716,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -30,
+              "ckh": -33,
+              "cki": 1,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5717,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 60,
+              "ckh": -33,
+              "cki": -9,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5718,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -32,
+              "ckh": 35,
+              "cki": -9,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5719,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 62,
+              "ckh": 66,
+              "cki": -9,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4413,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            47471764
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6309,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            19796,
+            4
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 171,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 1,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "moon-mercenary-2823-inspection-26416",
+      "quest_id": 2823,
+      "objective_id": 5692,
+      "mode": "gather",
+      "source": {
+        "x": 33.0,
+        "y": 20.0,
+        "z": -80.0,
+        "id": 26416,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "1_1",
+        "map_id": 999,
+        "payload_hex": "02000000000b010000000d00000103e70000002100000014ffb00001010101000f000000043130313400000000000101",
+        "native_parameters": "1014",
+        "descriptor_id": 1014
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1014,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1255,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1286,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2520,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2823) and !IsAchievementObjectiveComplete(5692)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1255,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1286,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2520,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2823) and !IsAchievementObjectiveComplete(5692)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1286,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2520,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2823) and !IsAchievementObjectiveComplete(5692)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          32,
+          20,
+          -80
+        ],
+        [
+          33,
+          21,
+          -80
+        ],
+        [
+          34,
+          20,
+          -80
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "c96b56bb3fd7fb0e607147c64aae739b7b8289d9c8bff75408744a4a0c4a11d5",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    },
+    {
+      "id": "moon-mercenary-2823-inspection-28020",
+      "quest_id": 2823,
+      "objective_id": 5698,
+      "mode": "gather",
+      "source": {
+        "x": 47.0,
+        "y": -126.0,
+        "z": -80.0,
+        "id": 28020,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "2_-7",
+        "map_id": 999,
+        "payload_hex": "02000000000b010000000d00000103e70000002fffffff82ffb00001010101000f000000043130313500000000000101",
+        "native_parameters": "1015",
+        "descriptor_id": 1015
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1015,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1256,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1287,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2521,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2823) and !IsAchievementObjectiveComplete(5698)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1256,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1287,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2521,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2823) and !IsAchievementObjectiveComplete(5698)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1287,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2521,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2823) and !IsAchievementObjectiveComplete(5698)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          46,
+          -126,
+          -80
+        ],
+        [
+          47,
+          -127,
+          -80
+        ],
+        [
+          47,
+          -125,
+          -80
+        ],
+        [
+          48,
+          -126,
+          -80
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "c96b56bb3fd7fb0e607147c64aae739b7b8289d9c8bff75408744a4a0c4a11d5",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    },
+    {
+      "id": "moon-mercenary-2823-inspection-26415",
+      "quest_id": 2823,
+      "objective_id": 5699,
+      "mode": "gather",
+      "source": {
+        "x": -93.0,
+        "y": -159.0,
+        "z": -80.0,
+        "id": 26415,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-6_-9",
+        "map_id": 999,
+        "payload_hex": "02000000000b010000000d00000103e7ffffffa3ffffff61ffb00001010101000f000000043130313600000000000101",
+        "native_parameters": "1016",
+        "descriptor_id": 1016
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1016,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1257,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1288,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2522,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2823) and !IsAchievementObjectiveComplete(5699)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1257,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1288,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2522,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2823) and !IsAchievementObjectiveComplete(5699)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1288,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2522,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2823) and !IsAchievementObjectiveComplete(5699)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -93,
+          -158,
+          -80
+        ],
+        [
+          -92,
+          -159,
+          -80
+        ],
+        [
+          -94,
+          -159,
+          -80
+        ],
+        [
+          -93,
+          -160,
+          -80
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "c96b56bb3fd7fb0e607147c64aae739b7b8289d9c8bff75408744a4a0c4a11d5",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    },
+    {
+      "id": "moon-mercenary-2823-inspection-26419",
+      "quest_id": 2823,
+      "objective_id": 5700,
+      "mode": "gather",
+      "source": {
+        "x": -40.0,
+        "y": 19.0,
+        "z": -80.0,
+        "id": 26419,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-3_1",
+        "map_id": 999,
+        "payload_hex": "02000000000b010000000d00000103e7ffffffd800000013ffb00001010101000f000000043130313700000000000101",
+        "native_parameters": "1017",
+        "descriptor_id": 1017
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1017,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1258,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1289,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2523,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2823) and !IsAchievementObjectiveComplete(5700)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1258,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1289,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2523,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2823) and !IsAchievementObjectiveComplete(5700)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1289,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2523,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2823) and !IsAchievementObjectiveComplete(5700)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -40,
+          18,
+          -80
+        ],
+        [
+          -39,
+          19,
+          -80
+        ],
+        [
+          -41,
+          19,
+          -80
+        ],
+        [
+          -40,
+          20,
+          -80
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "c96b56bb3fd7fb0e607147c64aae739b7b8289d9c8bff75408744a4a0c4a11d5",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    },
+    {
+      "id": "moon-mercenary-2824-inspection-26420",
+      "quest_id": 2824,
+      "objective_id": 5701,
+      "mode": "gather",
+      "source": {
+        "x": -17.0,
+        "y": -82.0,
+        "z": -80.0,
+        "id": 26420,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-5",
+        "map_id": 999,
+        "payload_hex": "02000000000b010000000d00000103e7ffffffefffffffaeffb000010101010009000000043130313800000000000101",
+        "native_parameters": "1018",
+        "descriptor_id": 1018
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1018,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1259,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1290,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2524,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2824) and !IsAchievementObjectiveComplete(5701)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1259,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1290,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2524,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2824) and !IsAchievementObjectiveComplete(5701)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1290,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2524,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2824) and !IsAchievementObjectiveComplete(5701)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -17,
+          -81,
+          -80
+        ],
+        [
+          -16,
+          -82,
+          -80
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "da538e7b69fca7cc6b5b8b1302d79ca15575e2226b833e64c19ddbc771c6e9c7",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    },
+    {
+      "id": "moon-mercenary-2824-inspection-26421",
+      "quest_id": 2824,
+      "objective_id": 5702,
+      "mode": "gather",
+      "source": {
+        "x": 5.0,
+        "y": -117.0,
+        "z": -80.0,
+        "id": 26421,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_-7",
+        "map_id": 999,
+        "payload_hex": "02000000000b010000000d00000103e700000005ffffff8bffb000010101010009000000043130313900000000000101",
+        "native_parameters": "1019",
+        "descriptor_id": 1019
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1019,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1260,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1291,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2525,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2824) and !IsAchievementObjectiveComplete(5702)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1260,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1291,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2525,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2824) and !IsAchievementObjectiveComplete(5702)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1291,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2525,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2824) and !IsAchievementObjectiveComplete(5702)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          5,
+          -116,
+          -80
+        ],
+        [
+          6,
+          -117,
+          -80
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "da538e7b69fca7cc6b5b8b1302d79ca15575e2226b833e64c19ddbc771c6e9c7",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    },
+    {
+      "id": "moon-mercenary-2824-inspection-26422",
+      "quest_id": 2824,
+      "objective_id": 5703,
+      "mode": "gather",
+      "source": {
+        "x": -25.0,
+        "y": -155.0,
+        "z": -80.0,
+        "id": 26422,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-2_-9",
+        "map_id": 999,
+        "payload_hex": "02000000000b010000000d00000103e7ffffffe7ffffff65ffb00001010101000b000000043130323000000000000101",
+        "native_parameters": "1020",
+        "descriptor_id": 1020
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1020,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1261,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1292,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2526,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2824) and !IsAchievementObjectiveComplete(5703)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1261,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1292,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2526,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2824) and !IsAchievementObjectiveComplete(5703)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1292,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2526,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2824) and !IsAchievementObjectiveComplete(5703)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -26,
+          -155,
+          -80
+        ],
+        [
+          -25,
+          -154,
+          -80
+        ],
+        [
+          -24,
+          -155,
+          -80
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "da538e7b69fca7cc6b5b8b1302d79ca15575e2226b833e64c19ddbc771c6e9c7",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    },
+    {
+      "id": "moon-mercenary-2824-inspection-26423",
+      "quest_id": 2824,
+      "objective_id": 5704,
+      "mode": "gather",
+      "source": {
+        "x": -89.0,
+        "y": -127.0,
+        "z": -80.0,
+        "id": 26423,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-5_-8",
+        "map_id": 999,
+        "payload_hex": "02000000000b010000000d00000103e7ffffffa7ffffff81ffb000010101010009000000043130323100000000000101",
+        "native_parameters": "1021",
+        "descriptor_id": 1021
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1021,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1262,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1293,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2527,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2824) and !IsAchievementObjectiveComplete(5704)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1262,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1293,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2527,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2824) and !IsAchievementObjectiveComplete(5704)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1293,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2527,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2824) and !IsAchievementObjectiveComplete(5704)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -89,
+          -126,
+          -80
+        ],
+        [
+          -88,
+          -127,
+          -80
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "da538e7b69fca7cc6b5b8b1302d79ca15575e2226b833e64c19ddbc771c6e9c7",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    },
+    {
+      "id": "moon-mercenary-2830-inspection-26508",
+      "quest_id": 2830,
+      "objective_id": 5712,
+      "mode": "gather",
+      "source": {
+        "x": -16.0,
+        "y": -25.0,
+        "z": 0.0,
+        "id": 26508,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-2",
+        "map_id": 1053,
+        "payload_hex": "02000000000b010000000d000001041dfffffff0ffffffe7000000010101010001000000043130323700000000000101",
+        "native_parameters": "1027",
+        "descriptor_id": 1027
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1027,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1268,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1299,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2538,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2830) and !IsAchievementObjectiveComplete(5712)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1268,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1299,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2538,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2830) and !IsAchievementObjectiveComplete(5712)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1299,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2538,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2830) and !IsAchievementObjectiveComplete(5712)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -15,
+          -25,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "31471db6e3cf7d8dbd231ad750116752a49fac2c18846f0476a481635fb8a472",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    },
+    {
+      "id": "moon-mercenary-2830-inspection-26509",
+      "quest_id": 2830,
+      "objective_id": 5713,
+      "mode": "gather",
+      "source": {
+        "x": -31.0,
+        "y": 24.0,
+        "z": -10.0,
+        "id": 26509,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-2_1",
+        "map_id": 1053,
+        "payload_hex": "02000000000b010000000d000001041dffffffe100000018fff600010101010005000000043130323800000000000101",
+        "native_parameters": "1028",
+        "descriptor_id": 1028
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1028,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1269,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1300,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2539,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2830) and !IsAchievementObjectiveComplete(5713)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1269,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1300,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2539,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2830) and !IsAchievementObjectiveComplete(5713)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1300,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2539,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2830) and !IsAchievementObjectiveComplete(5713)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -31,
+          23,
+          -10
+        ],
+        [
+          -30,
+          24,
+          -10
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "31471db6e3cf7d8dbd231ad750116752a49fac2c18846f0476a481635fb8a472",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    },
+    {
+      "id": "moon-mercenary-2830-inspection-26510",
+      "quest_id": 2830,
+      "objective_id": 5714,
+      "mode": "gather",
+      "source": {
+        "x": 7.0,
+        "y": 50.0,
+        "z": 3.0,
+        "id": 26510,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_2",
+        "map_id": 1053,
+        "payload_hex": "02000000000b010000000d000001041d0000000700000032000300010101030004000000043130323900000000000101",
+        "native_parameters": "1029",
+        "descriptor_id": 1029
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1029,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1270,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1301,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2540,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2830) and !IsAchievementObjectiveComplete(5714)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1270,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1301,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2540,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2830) and !IsAchievementObjectiveComplete(5714)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1301,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2540,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2830) and !IsAchievementObjectiveComplete(5714)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          8,
+          50,
+          3
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "31471db6e3cf7d8dbd231ad750116752a49fac2c18846f0476a481635fb8a472",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    },
+    {
+      "id": "moon-mercenary-2830-inspection-26511",
+      "quest_id": 2830,
+      "objective_id": 5715,
+      "mode": "gather",
+      "source": {
+        "x": 58.0,
+        "y": 22.0,
+        "z": -10.0,
+        "id": 26511,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "3_1",
+        "map_id": 1053,
+        "payload_hex": "02000000000b010000000d000001041d0000003a00000016fff600010101010008000000043130333000000000000101",
+        "native_parameters": "1030",
+        "descriptor_id": 1030
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1030,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1271,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1302,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2541,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2830) and !IsAchievementObjectiveComplete(5715)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1271,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1302,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2541,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2830) and !IsAchievementObjectiveComplete(5715)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1302,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2541,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2830) and !IsAchievementObjectiveComplete(5715)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          58,
+          23,
+          -10
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "31471db6e3cf7d8dbd231ad750116752a49fac2c18846f0476a481635fb8a472",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    },
+    {
+      "id": "moon-mercenary-2830-inspection-26512",
+      "quest_id": 2830,
+      "objective_id": 5753,
+      "mode": "gather",
+      "source": {
+        "x": 82.0,
+        "y": -11.0,
+        "z": -20.0,
+        "id": 26512,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "4_-1",
+        "map_id": 1053,
+        "payload_hex": "02000000000b010000000d000001041d00000052fffffff5ffec0001010103000d000000043130333100000000000101",
+        "native_parameters": "1031",
+        "descriptor_id": 1031
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1031,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1272,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1303,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2542,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2830) and !IsAchievementObjectiveComplete(5753)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1272,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1303,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2542,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2830) and !IsAchievementObjectiveComplete(5753)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1303,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2542,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2830) and !IsAchievementObjectiveComplete(5753)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          81,
+          -11,
+          -20
+        ],
+        [
+          82,
+          -10,
+          -20
+        ],
+        [
+          83,
+          -11,
+          -20
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "31471db6e3cf7d8dbd231ad750116752a49fac2c18846f0476a481635fb8a472",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    },
+    {
+      "id": "moon-mercenary-2831-inspection-26500",
+      "quest_id": 2831,
+      "objective_id": 5716,
+      "mode": "gather",
+      "source": {
+        "x": -30.0,
+        "y": -33.0,
+        "z": 1.0,
+        "id": 26500,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-2_-2",
+        "map_id": 1053,
+        "payload_hex": "02000000000b010000000d000001041dffffffe2ffffffdf000100010101010009000000043130333200000000000101",
+        "native_parameters": "1032",
+        "descriptor_id": 1032
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1032,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1273,
+            "clx": 74,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1304,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2543,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2831) and !IsAchievementObjectiveComplete(5716)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1273,
+        "clx": 74,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1304,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2543,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2831) and !IsAchievementObjectiveComplete(5716)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1304,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2543,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2831) and !IsAchievementObjectiveComplete(5716)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -30,
+          -32,
+          0
+        ],
+        [
+          -29,
+          -33,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "db532d099da3c9153e58700008f8265972305ad0dfd67bf120c69e2684599f26",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    },
+    {
+      "id": "moon-mercenary-2831-inspection-26498",
+      "quest_id": 2831,
+      "objective_id": 5717,
+      "mode": "gather",
+      "source": {
+        "x": 60.0,
+        "y": -33.0,
+        "z": -9.0,
+        "id": 26498,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "3_-2",
+        "map_id": 1053,
+        "payload_hex": "02000000000b010000000d000001041d0000003cffffffdffff700010101010009000000043130333300000000000101",
+        "native_parameters": "1033",
+        "descriptor_id": 1033
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1033,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1274,
+            "clx": 74,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1305,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2544,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2831) and !IsAchievementObjectiveComplete(5717)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1274,
+        "clx": 74,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1305,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2544,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2831) and !IsAchievementObjectiveComplete(5717)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1305,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2544,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2831) and !IsAchievementObjectiveComplete(5717)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          60,
+          -32,
+          -10
+        ],
+        [
+          61,
+          -33,
+          -10
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "db532d099da3c9153e58700008f8265972305ad0dfd67bf120c69e2684599f26",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    },
+    {
+      "id": "moon-mercenary-2831-inspection-26501",
+      "quest_id": 2831,
+      "objective_id": 5718,
+      "mode": "gather",
+      "source": {
+        "x": -32.0,
+        "y": 35.0,
+        "z": -9.0,
+        "id": 26501,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-2_1",
+        "map_id": 1053,
+        "payload_hex": "02000000000b010000000d000001041dffffffe000000023fff700010101010009000000043130333400000000000101",
+        "native_parameters": "1034",
+        "descriptor_id": 1034
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1034,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1275,
+            "clx": 74,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1306,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2545,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2831) and !IsAchievementObjectiveComplete(5718)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1275,
+        "clx": 74,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1306,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2545,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2831) and !IsAchievementObjectiveComplete(5718)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1306,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2545,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2831) and !IsAchievementObjectiveComplete(5718)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -31,
+          35,
+          -10
+        ],
+        [
+          -32,
+          36,
+          -10
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "db532d099da3c9153e58700008f8265972305ad0dfd67bf120c69e2684599f26",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    },
+    {
+      "id": "moon-mercenary-2831-inspection-26499",
+      "quest_id": 2831,
+      "objective_id": 5719,
+      "mode": "gather",
+      "source": {
+        "x": 62.0,
+        "y": 66.0,
+        "z": -9.0,
+        "id": 26499,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "3_3",
+        "map_id": 1053,
+        "payload_hex": "02000000000b010000000d000001041d0000003e00000042fff700010101010009000000043130333500000000000101",
+        "native_parameters": "1035",
+        "descriptor_id": 1035
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1035,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1276,
+            "clx": 74,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1307,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2546,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2831) and !IsAchievementObjectiveComplete(5719)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1276,
+        "clx": 74,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1307,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2546,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2831) and !IsAchievementObjectiveComplete(5719)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1307,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2546,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2831) and !IsAchievementObjectiveComplete(5719)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          63,
+          66,
+          -10
+        ],
+        [
+          62,
+          67,
+          -10
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "db532d099da3c9153e58700008f8265972305ad0dfd67bf120c69e2684599f26",
+      "timing_basis": "The exact native Generic action group has a six-second occupation.",
+      "evidence": "Installed Moon map objects and Generic action programs. Each marker has one exact matched native object. These four contracts require their original six-second owner occupation; no text labels or generic proximity grant mission credit."
+    }
+  ]
+}

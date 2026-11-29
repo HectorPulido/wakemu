@@ -1,0 +1,30 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 847,
+  "objects": [
+    {
+      "chunk": "0_0",
+      "id": 22400,
+      "payload_hex": "02000000000b010000000d000001034f000000000000000100000001010101000000010000000000000001000000043135363100000000000000",
+      "x": 0.0,
+      "y": 1.0,
+      "map_id": 847,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "reviewed_item_grants": {
+    "enurado-complete-purse": {
+      "reference": 18598,
+      "quantity": 2000,
+      "quest_id": 1984,
+      "producer_step": "complete-purse",
+      "native_item": {
+        "reference": 18598,
+        "name": "Native Trickree purse"
+      },
+      "evidence": "Exact native 2616/6275 personal inventory debit, earned after two separate accepted native pickpocket actions."
+    }
+  }
+}

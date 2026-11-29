@@ -1,6 +1,7 @@
 """Native difficulty bounds, owned selection and frozen reward authority."""
 import unittest
 import struct
+from unittest.mock import Mock
 from wakfu_server import dungeon_difficulty
 from postgres_case import PostgresCase
 import test_dungeon_progression as fixture_module
@@ -31,11 +32,30 @@ class DungeonDifficultyTests(unittest.TestCase):
             (200, 200),
             (201, 215),
             (230, 230),
+            (231, 245),
+            (245, 245),
         ):
             self.assertEqual(dungeon_difficulty.ceiling_band(source), target)
-        for invalid in (0, 231, True):
+        for invalid in (0, 246, True):
             with self.assertRaises(ValueError):
                 dungeon_difficulty.ceiling_band(invalid)
+
+    def test_definition_keeps_native_level_above_last_band(self):
+        native = {
+            "native_level": 231,
+            "minimum_stasis": 1,
+            "difficulty_available": True,
+            "forced_competitive": False,
+            "profile_key": "stasis.dungeon.tooltip.bonus.type.2.rarity.2.3.4.5.7",
+        }
+        db = Mock()
+        db.execute.return_value.fetchone.return_value = {
+            "value": {"definitions": {"197": native}}
+        }
+        self.assertEqual(dungeon_difficulty.definition(db, 197), native)
+        native["native_level"] = 246
+        with self.assertRaisesRegex(ValueError, "native level"):
+            dungeon_difficulty.definition(db, 197)
 
 
 class DungeonDifficultyPostgresTests(PostgresCase):
@@ -266,3 +286,31 @@ class DungeonDifficultyPostgresTests(PostgresCase):
             )
             self.assertEqual(configured["stasis_level"], 4)
             self.assertEqual(configured["competitive_max_level"], 20)
+
+
+class MistyIsleD203DifficultyMigrationTests(PostgresCase):
+    def test_d203_restores_the_installed_type_one_profile(self):
+        with self.store.connection() as db:
+            nox = dungeon_difficulty.definition(db, 203)
+            ordinary = dungeon_difficulty.definition(db, 201)
+            settings = db.execute(
+                "SELECT value FROM settings WHERE name='dungeon_difficulty_catalog'"
+            ).fetchone()["value"]
+        self.assertEqual(
+            nox,
+            {
+                "native_level": 231,
+                "minimum_stasis": 1,
+                "difficulty_available": True,
+                "forced_competitive": False,
+                "profile_key": "stasis.dungeon.tooltip.bonus.type.1.rarity.2.3.4.5.7",
+            },
+        )
+        profile = settings["profiles"][nox["profile_key"]]
+        self.assertEqual(
+            (profile["hp_percent"][0], profile["damage_percent"][0]), (70, 60)
+        )
+        self.assertEqual(
+            ordinary["profile_key"],
+            "stasis.dungeon.tooltip.bonus.type.2.rarity.2.3.4.5.7",
+        )

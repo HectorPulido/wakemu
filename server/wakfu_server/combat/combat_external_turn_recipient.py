@@ -25,6 +25,16 @@ def owned_turn_recipient_scope(fight, context):
         delattr(fight, _SCOPE)
 
 
+def owned_turn_end_in_progress(fight):
+    from .combat_turn_events import validate_turn_boundary_context
+
+    context = getattr(fight, _SCOPE, None)
+    if context is None or context["phase"] != "end":
+        return False
+    validate_turn_boundary_context(context, fight=fight)
+    return True
+
+
 def external_turn_recipient(fight, source, *, target_code, original_target):
     from .combat_event_replay import NativeExternalEvent
     from .combat_turn_events import validate_turn_boundary_context

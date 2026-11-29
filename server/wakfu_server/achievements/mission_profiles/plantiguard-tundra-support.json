@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "id": "plantiguard-tundra-support",
+  "links": [],
+  "bindings": [
+    {
+      "id": "plantiguard-tundra-ten",
+      "quest_id": 4835,
+      "objective_id": 10067,
+      "event": {
+        "kind": "scoped_monster_defeat",
+        "reference": 4835
+      },
+      "count": "quantity",
+      "variable_id": 727,
+      "maps": [
+        1295
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "plantiguard-dungeon-final",
+      "quest_id": 4837,
+      "objective_id": 10069,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 166
+      },
+      "count": "operation",
+      "maps": [
+        1296
+      ]
+    }
+  ],
+  "activations": [
+    {
+      "id": "plantiguard-4836-after-predecessor",
+      "quest_id": 4836,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4835
+      }
+    },
+    {
+      "id": "plantiguard-4836-reconcile",
+      "quest_id": 4836,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 201,
+      "requires_completed": [
+        4835
+      ],
+      "admission_evidence": "Resume this stage when its genuine preceding Tundra quest is already completed."
+    },
+    {
+      "id": "plantiguard-4837-after-predecessor",
+      "quest_id": 4837,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4836
+      }
+    },
+    {
+      "id": "plantiguard-4837-reconcile",
+      "quest_id": 4837,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 201,
+      "requires_completed": [
+        4836
+      ],
+      "admission_evidence": "Resume this stage when its genuine preceding Tundra quest is already completed."
+    }
+  ],
+  "evidence": [
+    "Native variable727 counts exactly ten world Plantiguards in public Tundra region90701.",
+    "Only the existing dungeon166 terminal outcome advances 10069."
+  ]
+}

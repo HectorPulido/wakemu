@@ -1,0 +1,230 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Original owned Gobballfield sample challenge using the installed physical trigger and one existing regional fighter.",
+  "definitions": [
+    {
+      "aHe": "IsAchievementActive(4269)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 716,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 146,
+              "ckh": -24,
+              "cki": 0,
+              "ckj": 1134,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 8839,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8839)",
+          "ckd": [
+            {
+              "ckg": 146,
+              "ckh": -24,
+              "cki": 0,
+              "ckj": 1134,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 8840,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8840)",
+          "ckd": [
+            {
+              "ckg": 166,
+              "ckh": 8,
+              "cki": 0,
+              "ckj": 1134,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 8841,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8839) and IsAchievementObjectiveComplete(8840) and IsAchievementObjectiveComplete(8841)",
+          "ckd": [
+            {
+              "ckg": 102,
+              "ckh": -5,
+              "cki": 0,
+              "ckj": 1134,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 8904,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            237023
+          ],
+          "d": 8013,
+          "native_class": "aJP"
+        },
+        {
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20968,
+            12
+          ],
+          "d": 8014,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 36,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 5,
+      "cka": "",
+      "d": 4269,
+      "getDuration": 0,
+      "isVisible": true,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "amakna-4269-mutant-sample",
+      "quest_id": 4269,
+      "objective_id": 8839,
+      "mode": "encounter",
+      "native_definition_sha256": "6ca5c86c09ff1394e58b4924faa42439d82ca083bbb6e041ed50cdcd33e39b9f",
+      "source": {
+        "chunk": "8_-2",
+        "id": 30703,
+        "map_id": 1134,
+        "x": 149.0,
+        "y": -23.0,
+        "z": 0.0,
+        "auto": false,
+        "type": "PositionTrigger",
+        "payload_hex": "02000000000b010000000d000001046e00000095ffffffe9000000010001010000000d00000098ffffffe9000000000098ffffffea000000000092ffffffec000000000094ffffffec000000000090ffffffec00000000008fffffffeb000000000091ffffffec000000000095ffffffeb000000000095ffffffec000000000090ffffffeb000000000093ffffffec00000000008effffffe800000000008effffffe90000000000000000000000"
+      },
+      "action": {
+        "wire_action": 5,
+        "parameter": 0,
+        "criterion": "IsAchievementRunning(4268) and IsAchievementRunning(4269) and not IsAchievementObjectiveComplete(8839) and not IsHero()",
+        "effects": []
+      },
+      "activation_cells": [
+        [
+          152,
+          -23,
+          0
+        ],
+        [
+          152,
+          -22,
+          0
+        ],
+        [
+          146,
+          -20,
+          0
+        ],
+        [
+          148,
+          -20,
+          0
+        ],
+        [
+          144,
+          -20,
+          0
+        ],
+        [
+          143,
+          -21,
+          0
+        ],
+        [
+          145,
+          -20,
+          0
+        ],
+        [
+          149,
+          -21,
+          0
+        ],
+        [
+          149,
+          -20,
+          0
+        ],
+        [
+          144,
+          -21,
+          0
+        ],
+        [
+          147,
+          -20,
+          0
+        ],
+        [
+          142,
+          -24,
+          0
+        ],
+        [
+          142,
+          -23,
+          0
+        ]
+      ],
+      "approaches": [],
+      "scenario": null,
+      "native_occupation_ms": 0,
+      "roster": [
+        {
+          "reference": 95,
+          "count": 1
+        }
+      ],
+      "evidence": "Original local adaptation on installed polygon 30703 at the native objective locus. Ordinary victory over one owned regional fighter awards the physical sample 26331 and 8839. No original scripted roster or launch is asserted."
+    }
+  ]
+}

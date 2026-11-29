@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "wabbit-island-royal-arrival",
+  "evidence": [
+    "Native quest 5167 is available at real level 120.",
+    "The existing boat producer emits endpoint 34798 after committing the public island crossing. Physical map presence alone gives no credit."
+  ],
+  "bindings": [
+    {
+      "id": "wabbit-island-royal-boat-crossing",
+      "quest_id": 5167,
+      "objective_id": 10638,
+      "event": {
+        "kind": "boat_departure",
+        "reference": 34798
+      },
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "wabbit-island-royal-offer-on-ready",
+      "quest_id": 5167,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "instances": [
+        0
+      ],
+      "minimum_level": 120,
+      "admission_evidence": "The selection-time offer follows the native real-level requirement and retains the existing journal."
+    }
+  ]
+}

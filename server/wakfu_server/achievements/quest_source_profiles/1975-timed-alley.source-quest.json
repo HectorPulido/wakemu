@@ -1,0 +1,496 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "d": 1975,
+      "aHe": "IsAchievementActive(1975)",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 1965,
+      "cjG": 220,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 140 and IsAchievementComplete(1974)",
+      "cjJ": [
+        {
+          "d": 3998,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 3427,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            20052400
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 140,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 6,
+      "cka": "ach.215",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "srambad-timed-alley-22366",
+      "quest_id": 1975,
+      "objective_id": 3998,
+      "mode": "gather",
+      "source": {
+        "chunk": "-2_-1",
+        "id": 22366,
+        "payload_hex": "02000000000b010000000d000001034cffffffebfffffffa0000000101010100010000000334333600000000000101",
+        "x": -21.0,
+        "y": -6.0,
+        "map_id": 844,
+        "z": 0.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "436",
+        "descriptor_id": 436
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 436,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 468,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 477,
+                "criterion": "IsAchievementRunning(1975)",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1200,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 468,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 477,
+            "criterion": "IsAchievementRunning(1975)",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 1200,
+                "effect_type": 1,
+                "criterion": "",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 477,
+        "criterion": "IsAchievementRunning(1975)",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 1200,
+            "effect_type": 1,
+            "criterion": "",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -20,
+          -6,
+          0
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "9749e4fcd0317f7654460979c6cf5788681a081eedd51a3fed0a24c40b09ad9c",
+      "evidence": "Installed 844 interaction, exact native approach and 3000ms occupation. An original local ordered trace uses only an active owner attempt; only the final completed operation earns 3998."
+    },
+    {
+      "id": "srambad-timed-alley-22371",
+      "quest_id": 1975,
+      "objective_id": 3998,
+      "mode": "gather",
+      "source": {
+        "chunk": "-3_-1",
+        "id": 22371,
+        "payload_hex": "02000000000b010000000d000001034cffffffccfffffffb0001000101010100080000000334333600000000000101",
+        "x": -52.0,
+        "y": -5.0,
+        "map_id": 844,
+        "z": 1.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "436",
+        "descriptor_id": 436
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 436,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 468,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 477,
+                "criterion": "IsAchievementRunning(1975)",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1200,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 468,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 477,
+            "criterion": "IsAchievementRunning(1975)",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 1200,
+                "effect_type": 1,
+                "criterion": "",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 477,
+        "criterion": "IsAchievementRunning(1975)",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 1200,
+            "effect_type": 1,
+            "criterion": "",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -52,
+          -4,
+          0
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "9749e4fcd0317f7654460979c6cf5788681a081eedd51a3fed0a24c40b09ad9c",
+      "evidence": "Installed 844 interaction, exact native approach and 3000ms occupation. An original local ordered trace uses only an active owner attempt; only the final completed operation earns 3998."
+    },
+    {
+      "id": "srambad-timed-alley-22375",
+      "quest_id": 1975,
+      "objective_id": 3998,
+      "mode": "gather",
+      "source": {
+        "chunk": "-3_-2",
+        "id": 22375,
+        "payload_hex": "02000000000b010000000d000001034cffffffd3ffffffdc00010001010101000d0000000334333600000000000101",
+        "x": -45.0,
+        "y": -36.0,
+        "map_id": 844,
+        "z": 1.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "436",
+        "descriptor_id": 436
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 436,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 468,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 477,
+                "criterion": "IsAchievementRunning(1975)",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1200,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 468,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 477,
+            "criterion": "IsAchievementRunning(1975)",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 1200,
+                "effect_type": 1,
+                "criterion": "",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 477,
+        "criterion": "IsAchievementRunning(1975)",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 1200,
+            "effect_type": 1,
+            "criterion": "",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -45,
+          -35,
+          1
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "9749e4fcd0317f7654460979c6cf5788681a081eedd51a3fed0a24c40b09ad9c",
+      "evidence": "Installed 844 interaction, exact native approach and 3000ms occupation. An original local ordered trace uses only an active owner attempt; only the final completed operation earns 3998."
+    },
+    {
+      "id": "srambad-timed-alley-22407",
+      "quest_id": 1975,
+      "objective_id": 3998,
+      "mode": "gather",
+      "source": {
+        "chunk": "-2_-2",
+        "id": 22407,
+        "payload_hex": "02000000000b010000000d000001034cffffffecffffffde0001000101010100010000000333393100000000000101",
+        "x": -20.0,
+        "y": -34.0,
+        "map_id": 844,
+        "z": 1.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "391",
+        "descriptor_id": 391
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 391,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 423,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 431,
+                "criterion": "IsAchievementRunning(1975)",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1027,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 423,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 431,
+            "criterion": "IsAchievementRunning(1975)",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 1027,
+                "effect_type": 1,
+                "criterion": "",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 431,
+        "criterion": "IsAchievementRunning(1975)",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 1027,
+            "effect_type": 1,
+            "criterion": "",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -19,
+          -34,
+          1
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "9749e4fcd0317f7654460979c6cf5788681a081eedd51a3fed0a24c40b09ad9c",
+      "evidence": "Installed 844 interaction, exact native approach and 3000ms occupation. An original local ordered trace uses only an active owner attempt; only the final completed operation earns 3998."
+    }
+  ],
+  "provenance": "Original local retryable chase on the installed 844 hiding places."
+}

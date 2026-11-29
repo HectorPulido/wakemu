@@ -1,0 +1,37 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "misty-isle-swamp-guard-trial-1401",
+  "map_id": 1401,
+  "provenance": "Original local guard trial using the existing Swamp floor and installed Bwork species. The installed quest challenge action and true ordinary combat receipts remain authoritative.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "guards-ready"
+      ],
+      "bounds": [
+        58,
+        -110,
+        69,
+        -100
+      ],
+      "z": 0,
+      "arena_seed": [
+        63,
+        -105,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 5641,
+          "count": 1
+        },
+        {
+          "reference": 5643,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

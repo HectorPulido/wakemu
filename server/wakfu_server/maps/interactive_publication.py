@@ -148,10 +148,27 @@ def _resource_stage_packet(body, stage):
 
 
 _SCOPE_FIELDS = ("session_id", "generation", "account_id", "map_id", "instance_id")
+_STATE_OBJECT_TYPES = {"Door", "GenericActivableInteractiveElement", "Teleporter"}
+_STATE_HEADER = bytes.fromhex("01020000000602")
 
 
 def _frame(opcode, body):
     return struct.pack(">IH", len(body) + 6, opcode) + body
+
+
+def _complete_element_state(record):
+    """Only the standalone field-2 layout with no additional actions."""
+    return (
+        len(record) == 29
+        and record[8:10] == b"\x00\x13"
+        and record[10:17] == _STATE_HEADER
+        and all(flag in (0, 1) for flag in record[19:25])
+        and record[25:] == b"\x00" * 4
+    )
+
+
+def _object_partition(row):
+    return math.floor(row["x"] / 18), math.floor(row["y"] / 18)
 
 
 class InteractivePublication:
@@ -164,6 +181,7 @@ class InteractivePublication:
         trace_account_id=None,
         trace_limit=512,
         attachment_projector=None,
+        baseline_state=None,
     ):
         self.catalog = catalog
         self.trace = trace
@@ -172,6 +190,7 @@ class InteractivePublication:
         self.trace_limit = max(0, int(trace_limit))
         self.trace_count = 0
         self.attachment_projector = attachment_projector
+        self.baseline_state = baseline_state
         self._catalog_cache = {}
         self.clear()
 
@@ -180,6 +199,7 @@ class InteractivePublication:
         self.visible = None
         self.attached = set()
         self.resource_appearances = {}
+        self.element_states = {}
 
     def transform(self, data, scope):
         """Validate an entire framed write before committing publication state."""
@@ -201,6 +221,8 @@ class InteractivePublication:
             cursor += length
         if not any(
             opcode in (13984, 12344, 12318, 13256, 13974, 13135, 12782)
+            or self.element_states
+            and opcode in (13411, 13664)
             for opcode, _, _, _ in frames
         ):
             return data
@@ -209,6 +231,10 @@ class InteractivePublication:
         attached = set(self.attached) if identity == self.identity else set()
         resource_appearances = (
             dict(self.resource_appearances) if identity == self.identity else {}
+        )
+        element_states = dict(self.element_states) if identity == self.identity else {}
+        track_elements = (
+            self.baseline_state is not None and (scope.get("instance_id") or 0) > 0
         )
         map_id = scope.get("map_id")
         if map_id not in self._catalog_cache:
@@ -236,6 +262,7 @@ class InteractivePublication:
             if opcode in (13256, 13974):
                 attached.clear()
                 resource_appearances.clear()
+                element_states.clear()
                 visible = None
                 output.append(original)
             elif opcode == 12318:
@@ -247,12 +274,17 @@ class InteractivePublication:
                 retained = set()
                 for object_id in attached:
                     row = rows[object_id]
-                    cell = (math.floor(row["x"] / 18), math.floor(row["y"] / 18))
+                    cell = _object_partition(row)
                     if cell in visible:
                         retained.add(object_id)
                     else:
                         emit_event(object_id, 12318, None, "unload")
                 attached = retained
+                element_states = {
+                    object_id: state
+                    for object_id, state in element_states.items()
+                    if _object_partition(rows[object_id]) in visible
+                }
                 resource_appearances = {
                     position: payload
                     for position, payload in resource_appearances.items()
@@ -327,13 +359,32 @@ class InteractivePublication:
                         additions.append(record)
                         emit_event(object_id, opcode, 13984, "passthrough")
                         continue
-                    cell = (math.floor(row["x"] / 18), math.floor(row["y"] / 18))
+                    cell = _object_partition(row)
                     if visible is None:
                         emit_event(object_id, opcode, None, "awaiting_loader")
                         continue
                     if cell not in visible:
                         emit_event(object_id, opcode, None, "outside_visible")
                         continue
+                    if track_elements and row.get("type") in _STATE_OBJECT_TYPES:
+                        previous, authoritative = element_states.get(
+                            object_id, (None, False)
+                        )
+                        if _complete_element_state(record):
+                            retained = row.get("auto", False) or object_id in attached
+                            # A movement snapshot carries the installed default.
+                            # Once the run publishes its own state, that default
+                            # cannot overwrite a retained object.
+                            if retained and (
+                                record == previous
+                                or authoritative
+                                and record[10:]
+                                == self.baseline_state(map_id, object_id)
+                            ):
+                                continue
+                            element_states[object_id] = (record, authoritative)
+                        elif previous is not None or authoritative:
+                            element_states[object_id] = (None, authoritative)
                     if row.get("auto", False) or object_id in attached:
                         updates.append(record)
                         emit_event(object_id, opcode, 12344, "update")
@@ -347,6 +398,7 @@ class InteractivePublication:
                             additions.append(record)
                         else:
                             output.append(_frame(*projected))
+                            element_states.pop(object_id, None)
                         attached.add(object_id)
                         emit_event(
                             object_id,
@@ -362,15 +414,43 @@ class InteractivePublication:
                         )
                     )
                 output.extend(_frame(12344, record) for record in updates)
-            else:
+            elif opcode == 12344 and len(body) >= 10:
+                object_id, size = struct.unpack_from(">qH", body)
+                row = rows.get(object_id)
+                if (
+                    track_elements
+                    and row is not None
+                    and row.get("type") in _STATE_OBJECT_TYPES
+                    and visible is not None
+                    and _object_partition(row) in visible
+                    and (row.get("auto", False) or object_id in attached)
+                ):
+                    previous, authoritative = element_states.get(
+                        object_id, (None, False)
+                    )
+                    if _complete_element_state(body):
+                        element_states[object_id] = (body, True)
+                        if body == previous:
+                            continue
+                    elif previous is not None or authoritative:
+                        element_states[object_id] = (None, authoritative)
                 output.append(original)
-                if opcode == 12344 and len(body) >= 10:
-                    object_id, size = struct.unpack_from(">qH", body)
-                    if size == len(body) - 10:
-                        emit_event(object_id, opcode, opcode, "update")
+                if size == len(body) - 10:
+                    emit_event(object_id, opcode, opcode, "update")
+            else:
+                if opcode == 13411:
+                    # A native scene may change an object's local animation.
+                    element_states = {
+                        object_id: (None, authoritative)
+                        for object_id, (_, authoritative) in element_states.items()
+                    }
+                elif opcode == 13664 and len(body) >= 8:
+                    element_states.pop(struct.unpack_from(">q", body)[0], None)
+                output.append(original)
         result = b"".join(output)
         self.identity, self.visible, self.attached = identity, visible, attached
         self.resource_appearances = resource_appearances
+        self.element_states = element_states
         for event in events:
             if (
                 self.trace is None

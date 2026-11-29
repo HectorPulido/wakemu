@@ -1,0 +1,3822 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "provenance": "Original Lower Slope map 1120 board and Generic action identities.",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "d": 3323,
+      "aHe": "IsAchievementActive(3323)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 539,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7027,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -39,
+              "ckh": -32,
+              "cki": 8,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7028,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -5,
+              "ckh": 47,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7029,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -81,
+              "ckh": 3,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5686,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21005,
+            8
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5685,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            2825203
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 111,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 3,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3324,
+      "aHe": "IsAchievementActive(3324)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 539,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7031,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -67,
+              "ckh": -30,
+              "cki": 8,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7032,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -75,
+              "ckh": 12,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7033,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -30,
+              "ckh": 39,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5684,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21005,
+            8
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5683,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            2825203
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 111,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 2,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3325,
+      "aHe": "IsAchievementActive(3325)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 539,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7034,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 3,
+              "ckh": 44,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7035,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -14,
+              "ckh": -24,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7036,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -46,
+              "ckh": 9,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7037,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 5,
+              "ckh": 5,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5682,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21005,
+            4
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5681,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            2825203
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 111,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 1,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3326,
+      "aHe": "IsAchievementActive(3326)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 539,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7038,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -28,
+              "ckh": -28,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7065,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 12,
+              "ckh": 32,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7066,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -58,
+              "ckh": -28,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7067,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -85,
+              "ckh": -23,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5680,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21005,
+            4
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5635,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            2825203
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 111,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 0,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3327,
+      "aHe": "IsAchievementActive(3327)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 540,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7039,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -119,
+              "ckh": -29,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7079,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7080,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7081,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5636,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            6011144
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5689,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21006,
+            4
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 126,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 0,
+      "cka": "ach.540",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3329,
+      "aHe": "IsAchievementActive(3329)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 540,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7041,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -123,
+              "ckh": 2,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7042,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -152,
+              "ckh": 34,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7043,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -186,
+              "ckh": 27,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5695,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21006,
+            8
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5694,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            6011144
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 126,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 3,
+      "cka": "ach.540",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3331,
+      "aHe": "IsAchievementActive(3331)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 540,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7048,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -137,
+              "ckh": -9,
+              "cki": 8,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7049,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -112,
+              "ckh": 14,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7050,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -159,
+              "ckh": 51,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7051,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -193,
+              "ckh": 40,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5691,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21006,
+            4
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5690,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            6011144
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 126,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 1,
+      "cka": "ach.540",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "zinit-lower-slope-mercenary-3323-27852",
+      "quest_id": 3323,
+      "objective_id": 7028,
+      "mode": "gather",
+      "source": {
+        "x": -5.0,
+        "y": 47.0,
+        "z": 4.0,
+        "id": 27852,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_2",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460fffffffb0000002f00040001010101000f000000043131393800000000000101",
+        "native_parameters": "1198",
+        "descriptor_id": 1198
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1198,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1455,
+            "clx": 264,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1488,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2861,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3323) and !IsAchievementObjectiveComplete(7028)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1455,
+        "clx": 264,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1488,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2861,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3323) and !IsAchievementObjectiveComplete(7028)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1488,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2861,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3323) and !IsAchievementObjectiveComplete(7028)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -5,
+          46,
+          4
+        ],
+        [
+          -4,
+          47,
+          4
+        ],
+        [
+          -6,
+          47,
+          4
+        ],
+        [
+          -5,
+          48,
+          4
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "16acaaf5e19a7ecd07060dd339bc7caf10ba412d991f0cf66c81faa774610d7f",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3323-27853",
+      "quest_id": 3323,
+      "objective_id": 7029,
+      "mode": "gather",
+      "source": {
+        "x": -81.0,
+        "y": 3.0,
+        "z": 4.0,
+        "id": 27853,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-5_0",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffffaf0000000300040001010101000d000000043131393900000000000101",
+        "native_parameters": "1199",
+        "descriptor_id": 1199
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1199,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1456,
+            "clx": 264,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1489,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2862,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3323) and !IsAchievementObjectiveComplete(7029)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1456,
+        "clx": 264,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1489,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2862,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3323) and !IsAchievementObjectiveComplete(7029)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1489,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2862,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3323) and !IsAchievementObjectiveComplete(7029)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -81,
+          4,
+          4
+        ],
+        [
+          -80,
+          3,
+          4
+        ],
+        [
+          -81,
+          2,
+          4
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "16acaaf5e19a7ecd07060dd339bc7caf10ba412d991f0cf66c81faa774610d7f",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3324-27850",
+      "quest_id": 3324,
+      "objective_id": 7033,
+      "mode": "gather",
+      "source": {
+        "x": -30.0,
+        "y": 39.0,
+        "z": 0.0,
+        "id": 27850,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-2_2",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffffe20000002700000001010101000f000000043131393600000000000101",
+        "native_parameters": "1196",
+        "descriptor_id": 1196
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1196,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1453,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1486,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2859,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3324) and !IsAchievementObjectiveComplete(7033)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1453,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1486,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2859,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3324) and !IsAchievementObjectiveComplete(7033)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1486,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2859,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3324) and !IsAchievementObjectiveComplete(7033)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -30,
+          38,
+          0
+        ],
+        [
+          -29,
+          39,
+          0
+        ],
+        [
+          -31,
+          39,
+          0
+        ],
+        [
+          -30,
+          40,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "897b4c70635004569ad452a51767464f4a2cbcbad101ab1e82e4b5ed979c8042",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3325-27873",
+      "quest_id": 3325,
+      "objective_id": 7034,
+      "mode": "gather",
+      "source": {
+        "x": 3.0,
+        "y": 44.0,
+        "z": 0.0,
+        "id": 27873,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_2",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460000000030000002c00000001010101000f000000043131393100000000000101",
+        "native_parameters": "1191",
+        "descriptor_id": 1191
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1191,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1448,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1481,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2854,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3325) and !IsAchievementObjectiveComplete(7034)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1448,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1481,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2854,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3325) and !IsAchievementObjectiveComplete(7034)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1481,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2854,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3325) and !IsAchievementObjectiveComplete(7034)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          2,
+          44,
+          0
+        ],
+        [
+          3,
+          43,
+          0
+        ],
+        [
+          3,
+          45,
+          0
+        ],
+        [
+          4,
+          44,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "74eab9c404c40ec7d646b03f131fde864c2d511009d78254508d42761d7808f9",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3325-27874",
+      "quest_id": 3325,
+      "objective_id": 7035,
+      "mode": "gather",
+      "source": {
+        "x": -14.0,
+        "y": -24.0,
+        "z": 0.0,
+        "id": 27874,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-2",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460fffffff2ffffffe800000001010101000f000000043131393200000000000101",
+        "native_parameters": "1192",
+        "descriptor_id": 1192
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1192,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1449,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1482,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2855,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3325) and !IsAchievementObjectiveComplete(7035)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1449,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1482,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2855,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3325) and !IsAchievementObjectiveComplete(7035)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1482,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2855,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3325) and !IsAchievementObjectiveComplete(7035)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -15,
+          -24,
+          0
+        ],
+        [
+          -14,
+          -23,
+          0
+        ],
+        [
+          -14,
+          -25,
+          0
+        ],
+        [
+          -13,
+          -24,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "74eab9c404c40ec7d646b03f131fde864c2d511009d78254508d42761d7808f9",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3325-27876",
+      "quest_id": 3325,
+      "objective_id": 7036,
+      "mode": "gather",
+      "source": {
+        "x": -46.0,
+        "y": 9.0,
+        "z": 0.0,
+        "id": 27876,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-3_0",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffffd20000000900000001010101000f000000043131393300000000000101",
+        "native_parameters": "1193",
+        "descriptor_id": 1193
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1193,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1450,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1483,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2856,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3325) and !IsAchievementObjectiveComplete(7036)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1450,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1483,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2856,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3325) and !IsAchievementObjectiveComplete(7036)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1483,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2856,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3325) and !IsAchievementObjectiveComplete(7036)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -46,
+          8,
+          0
+        ],
+        [
+          -45,
+          9,
+          0
+        ],
+        [
+          -47,
+          9,
+          0
+        ],
+        [
+          -46,
+          10,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "74eab9c404c40ec7d646b03f131fde864c2d511009d78254508d42761d7808f9",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3326-27888",
+      "quest_id": 3326,
+      "objective_id": 7038,
+      "mode": "gather",
+      "source": {
+        "x": -28.0,
+        "y": -28.0,
+        "z": 4.0,
+        "id": 27888,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-2_-2",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffffe4ffffffe400040001010101000f000000043131383700000000000101",
+        "native_parameters": "1187",
+        "descriptor_id": 1187
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1187,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1444,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1477,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2850,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3326) and !IsAchievementObjectiveComplete(7038)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1444,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1477,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2850,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3326) and !IsAchievementObjectiveComplete(7038)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1477,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2850,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3326) and !IsAchievementObjectiveComplete(7038)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -28,
+          -27,
+          4
+        ],
+        [
+          -27,
+          -28,
+          4
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "328c1645415660ac757d002cad88bca4b9f9f4928fb45a595290f0cc6eb1b6eb",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3326-27889",
+      "quest_id": 3326,
+      "objective_id": 7065,
+      "mode": "gather",
+      "source": {
+        "x": 12.0,
+        "y": 32.0,
+        "z": 0.0,
+        "id": 27889,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_1",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d00000104600000000c00000020000000010101010004000000043131383800000000000101",
+        "native_parameters": "1188",
+        "descriptor_id": 1188
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1188,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1445,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1478,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2851,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3326) and !IsAchievementObjectiveComplete(7065)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1445,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1478,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2851,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3326) and !IsAchievementObjectiveComplete(7065)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1478,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2851,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3326) and !IsAchievementObjectiveComplete(7065)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          12,
+          31,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "328c1645415660ac757d002cad88bca4b9f9f4928fb45a595290f0cc6eb1b6eb",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3326-27890",
+      "quest_id": 3326,
+      "objective_id": 7066,
+      "mode": "gather",
+      "source": {
+        "x": -58.0,
+        "y": -28.0,
+        "z": 4.0,
+        "id": 27890,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-4_-2",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffffc6ffffffe4000400010101010009000000043131383900000000000101",
+        "native_parameters": "1189",
+        "descriptor_id": 1189
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1189,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1446,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1479,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2852,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3326) and !IsAchievementObjectiveComplete(7066)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1446,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1479,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2852,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3326) and !IsAchievementObjectiveComplete(7066)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1479,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2852,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3326) and !IsAchievementObjectiveComplete(7066)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -58,
+          -27,
+          4
+        ],
+        [
+          -57,
+          -28,
+          4
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "328c1645415660ac757d002cad88bca4b9f9f4928fb45a595290f0cc6eb1b6eb",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3326-27891",
+      "quest_id": 3326,
+      "objective_id": 7067,
+      "mode": "gather",
+      "source": {
+        "x": -85.0,
+        "y": -23.0,
+        "z": 4.0,
+        "id": 27891,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-5_-2",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffffabffffffe9000400010101010009000000043131393000000000000101",
+        "native_parameters": "1190",
+        "descriptor_id": 1190
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1190,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1447,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1480,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2853,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3326) and !IsAchievementObjectiveComplete(7067)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1447,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1480,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2853,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3326) and !IsAchievementObjectiveComplete(7067)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1480,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2853,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3326) and !IsAchievementObjectiveComplete(7067)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -85,
+          -22,
+          4
+        ],
+        [
+          -84,
+          -23,
+          4
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "328c1645415660ac757d002cad88bca4b9f9f4928fb45a595290f0cc6eb1b6eb",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3327-27862",
+      "quest_id": 3327,
+      "objective_id": 7079,
+      "mode": "gather",
+      "source": {
+        "x": -122.0,
+        "y": -31.0,
+        "z": 0.0,
+        "id": 27862,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-7_-2",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffff86ffffffe100000001010101000f000000043132303000000000000101",
+        "native_parameters": "1200",
+        "descriptor_id": 1200
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1200,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1457,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1490,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2863,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3327) and !IsAchievementObjectiveComplete(7079)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1457,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1490,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2863,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3327) and !IsAchievementObjectiveComplete(7079)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1490,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2863,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3327) and !IsAchievementObjectiveComplete(7079)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -123,
+          -31,
+          0
+        ],
+        [
+          -122,
+          -32,
+          0
+        ],
+        [
+          -122,
+          -30,
+          0
+        ],
+        [
+          -121,
+          -31,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "9e31364c48074f0aff93eeacc5b232149cc2551276c52b0cfd5df50c0f002631",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3327-27859",
+      "quest_id": 3327,
+      "objective_id": 7080,
+      "mode": "gather",
+      "source": {
+        "x": -124.0,
+        "y": -34.0,
+        "z": 0.0,
+        "id": 27859,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-7_-2",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffff84ffffffde000000010101010009000000043132303200000000000101",
+        "native_parameters": "1202",
+        "descriptor_id": 1202
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1202,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1459,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1492,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2866,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3327) and !IsAchievementObjectiveComplete(7080)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1459,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1492,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2866,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3327) and !IsAchievementObjectiveComplete(7080)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1492,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2866,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3327) and !IsAchievementObjectiveComplete(7080)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -124,
+          -33,
+          0
+        ],
+        [
+          -123,
+          -34,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "9e31364c48074f0aff93eeacc5b232149cc2551276c52b0cfd5df50c0f002631",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3327-27861",
+      "quest_id": 3327,
+      "objective_id": 7081,
+      "mode": "gather",
+      "source": {
+        "x": -121.0,
+        "y": -33.0,
+        "z": 0.0,
+        "id": 27861,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-7_-2",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffff87ffffffdf00000001010101000a000000043132303100000000000101",
+        "native_parameters": "1201",
+        "descriptor_id": 1201
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1201,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1458,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1491,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2864,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3327) and not IsAchievementObjectiveComplete(7081)",
+                    "parameters": [
+                      "true"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2865,
+                    "effect_type": 4,
+                    "criterion": "IsAchievementRunning(3327) and not IsAchievementObjectiveComplete(7039)",
+                    "parameters": [
+                      "2654"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1458,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1491,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2864,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3327) and not IsAchievementObjectiveComplete(7081)",
+                "parameters": [
+                  "true"
+                ]
+              },
+              {
+                "native_class": "aLm",
+                "action_reference": 2865,
+                "effect_type": 4,
+                "criterion": "IsAchievementRunning(3327) and not IsAchievementObjectiveComplete(7039)",
+                "parameters": [
+                  "2654"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1491,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2864,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3327) and not IsAchievementObjectiveComplete(7081)",
+            "parameters": [
+              "true"
+            ]
+          },
+          {
+            "native_class": "aLm",
+            "action_reference": 2865,
+            "effect_type": 4,
+            "criterion": "IsAchievementRunning(3327) and not IsAchievementObjectiveComplete(7039)",
+            "parameters": [
+              "2654"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -122,
+          -33,
+          0
+        ],
+        [
+          -121,
+          -32,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "9e31364c48074f0aff93eeacc5b232149cc2551276c52b0cfd5df50c0f002631",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities.",
+      "followup_gather_objective": {
+        "objective_id": 7039,
+        "effect_reference": 2865
+      }
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3331-27866",
+      "quest_id": 3331,
+      "objective_id": 7048,
+      "mode": "gather",
+      "source": {
+        "x": -137.0,
+        "y": -9.0,
+        "z": 8.0,
+        "id": 27866,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-8_-1",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffff77fffffff700080001010101000f000000043132303600000000000101",
+        "native_parameters": "1206",
+        "descriptor_id": 1206
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1206,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1463,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1496,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2870,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3331) and !IsAchievementObjectiveComplete(7048)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1463,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1496,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2870,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3331) and !IsAchievementObjectiveComplete(7048)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1496,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2870,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3331) and !IsAchievementObjectiveComplete(7048)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -138,
+          -9,
+          8
+        ],
+        [
+          -137,
+          -10,
+          8
+        ],
+        [
+          -137,
+          -8,
+          8
+        ],
+        [
+          -136,
+          -9,
+          8
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "1a74bd82894c698420da8e5e6210a456720315699b1629240660b8661a3fa00a",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3331-27867",
+      "quest_id": 3331,
+      "objective_id": 7049,
+      "mode": "gather",
+      "source": {
+        "x": -112.0,
+        "y": 14.0,
+        "z": 0.0,
+        "id": 27867,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-7_0",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffff900000000e00000001010101000f000000043132303700000000000101",
+        "native_parameters": "1207",
+        "descriptor_id": 1207
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1207,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1464,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1497,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2871,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3331) and !IsAchievementObjectiveComplete(7049)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1464,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1497,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2871,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3331) and !IsAchievementObjectiveComplete(7049)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1497,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2871,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3331) and !IsAchievementObjectiveComplete(7049)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -113,
+          14,
+          0
+        ],
+        [
+          -112,
+          13,
+          0
+        ],
+        [
+          -112,
+          15,
+          0
+        ],
+        [
+          -111,
+          14,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "1a74bd82894c698420da8e5e6210a456720315699b1629240660b8661a3fa00a",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3331-27868",
+      "quest_id": 3331,
+      "objective_id": 7050,
+      "mode": "gather",
+      "source": {
+        "x": -159.0,
+        "y": 50.0,
+        "z": 0.0,
+        "id": 27868,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-9_2",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffff6100000032000000010101010008000000043132303800000000000101",
+        "native_parameters": "1208",
+        "descriptor_id": 1208
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1208,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1465,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1498,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2872,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3331) and !IsAchievementObjectiveComplete(7050)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1465,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1498,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2872,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3331) and !IsAchievementObjectiveComplete(7050)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1498,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2872,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3331) and !IsAchievementObjectiveComplete(7050)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -159,
+          51,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "1a74bd82894c698420da8e5e6210a456720315699b1629240660b8661a3fa00a",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3331-27869",
+      "quest_id": 3331,
+      "objective_id": 7051,
+      "mode": "gather",
+      "source": {
+        "x": -193.0,
+        "y": 40.0,
+        "z": 4.0,
+        "id": 27869,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-11_2",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffff3f00000028000400010101010001000000043132303900000000000101",
+        "native_parameters": "1209",
+        "descriptor_id": 1209
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1209,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1466,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1499,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2873,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3331) and !IsAchievementObjectiveComplete(7051)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1466,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1499,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2873,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3331) and !IsAchievementObjectiveComplete(7051)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1499,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2873,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3331) and !IsAchievementObjectiveComplete(7051)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -192,
+          40,
+          4
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "1a74bd82894c698420da8e5e6210a456720315699b1629240660b8661a3fa00a",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3323-27851",
+      "quest_id": 3323,
+      "objective_id": 7027,
+      "mode": "encounter",
+      "source": {
+        "x": -39.0,
+        "y": -32.0,
+        "z": 8.0,
+        "id": 27851,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-3_-2",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffffd9ffffffe000080001010101000b000000043131393700000000000101",
+        "native_parameters": "1197",
+        "descriptor_id": 1197
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1197,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1454,
+            "clx": 264,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1487,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2860,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3323) and !IsAchievementObjectiveComplete(7027) and !IsHero()",
+                    "parameters": [
+                      "2270"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1454,
+        "clx": 264,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1487,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2860,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3323) and !IsAchievementObjectiveComplete(7027) and !IsHero()",
+                "parameters": [
+                  "2270"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1487,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2860,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3323) and !IsAchievementObjectiveComplete(7027) and !IsHero()",
+            "parameters": [
+              "2270"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -40,
+          -32,
+          8
+        ],
+        [
+          -39,
+          -31,
+          8
+        ],
+        [
+          -38,
+          -32,
+          8
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [
+        {
+          "reference": 4228,
+          "count": 1
+        },
+        {
+          "reference": 4229,
+          "count": 1
+        },
+        {
+          "reference": 4230,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2270,
+        "begin_event": 18597,
+        "win_event": 18599,
+        "loss_event": 18600,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "16acaaf5e19a7ecd07060dd339bc7caf10ba412d991f0cf66c81faa774610d7f",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities. The encounter binding uses its original scenario and a local roster of native regional species."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3324-27887",
+      "quest_id": 3324,
+      "objective_id": 7031,
+      "mode": "encounter",
+      "source": {
+        "x": -67.0,
+        "y": -30.0,
+        "z": 8.0,
+        "id": 27887,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-4_-2",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffffbdffffffe200080001010101000f000000043131393400000000000101",
+        "native_parameters": "1194",
+        "descriptor_id": 1194
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1194,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1451,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1484,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2857,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3324) and !IsAchievementObjectiveComplete(7031) and !IsHero()",
+                    "parameters": [
+                      "2266"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1451,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1484,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2857,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3324) and !IsAchievementObjectiveComplete(7031) and !IsHero()",
+                "parameters": [
+                  "2266"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1484,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2857,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3324) and !IsAchievementObjectiveComplete(7031) and !IsHero()",
+            "parameters": [
+              "2266"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -68,
+          -30,
+          8
+        ],
+        [
+          -67,
+          -31,
+          8
+        ],
+        [
+          -67,
+          -29,
+          8
+        ],
+        [
+          -66,
+          -30,
+          8
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [
+        {
+          "reference": 4228,
+          "count": 1
+        },
+        {
+          "reference": 4229,
+          "count": 1
+        },
+        {
+          "reference": 4230,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2266,
+        "begin_event": 18577,
+        "win_event": 18579,
+        "loss_event": 18580,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "897b4c70635004569ad452a51767464f4a2cbcbad101ab1e82e4b5ed979c8042",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities. The encounter binding uses its original scenario and a local roster of native regional species."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3324-27849",
+      "quest_id": 3324,
+      "objective_id": 7032,
+      "mode": "encounter",
+      "source": {
+        "x": -75.0,
+        "y": 12.0,
+        "z": 4.0,
+        "id": 27849,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-5_0",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffffb50000000c00040001010101000d000000043131393500000000000101",
+        "native_parameters": "1195",
+        "descriptor_id": 1195
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1195,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1452,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1485,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2858,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3324) and !IsAchievementObjectiveComplete(7032) and !IsHero()",
+                    "parameters": [
+                      "2267"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1452,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1485,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2858,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3324) and !IsAchievementObjectiveComplete(7032) and !IsHero()",
+                "parameters": [
+                  "2267"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1485,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2858,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3324) and !IsAchievementObjectiveComplete(7032) and !IsHero()",
+            "parameters": [
+              "2267"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -75,
+          11,
+          4
+        ],
+        [
+          -74,
+          12,
+          4
+        ],
+        [
+          -75,
+          13,
+          4
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [
+        {
+          "reference": 4228,
+          "count": 1
+        },
+        {
+          "reference": 4229,
+          "count": 1
+        },
+        {
+          "reference": 4230,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2267,
+        "begin_event": 18582,
+        "win_event": 18584,
+        "loss_event": 18585,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "897b4c70635004569ad452a51767464f4a2cbcbad101ab1e82e4b5ed979c8042",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities. The encounter binding uses its original scenario and a local roster of native regional species."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3329-27870",
+      "quest_id": 3329,
+      "objective_id": 7041,
+      "mode": "encounter",
+      "source": {
+        "x": -123.0,
+        "y": 2.0,
+        "z": 0.0,
+        "id": 27870,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-7_0",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffff850000000200000001010101000f000000043132303300000000000101",
+        "native_parameters": "1203",
+        "descriptor_id": 1203
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1203,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1460,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1493,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2867,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3329) and !IsAchievementObjectiveComplete(7041) and !IsHero()",
+                    "parameters": [
+                      "2271"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1460,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1493,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2867,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3329) and !IsAchievementObjectiveComplete(7041) and !IsHero()",
+                "parameters": [
+                  "2271"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1493,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2867,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3329) and !IsAchievementObjectiveComplete(7041) and !IsHero()",
+            "parameters": [
+              "2271"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -124,
+          2,
+          0
+        ],
+        [
+          -123,
+          1,
+          0
+        ],
+        [
+          -123,
+          3,
+          0
+        ],
+        [
+          -122,
+          2,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [
+        {
+          "reference": 4221,
+          "count": 1
+        },
+        {
+          "reference": 4222,
+          "count": 1
+        },
+        {
+          "reference": 4223,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2271,
+        "begin_event": 18603,
+        "win_event": 18605,
+        "loss_event": 18606,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "5dfcbb790cd95017057b23b8be05d900ba976c46f4d1bbea880d2e3aaf87ef22",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities. The encounter binding uses its original scenario and a local roster of native regional species."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3329-27871",
+      "quest_id": 3329,
+      "objective_id": 7042,
+      "mode": "encounter",
+      "source": {
+        "x": -152.0,
+        "y": 34.0,
+        "z": 0.0,
+        "id": 27871,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-9_1",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffff680000002200000001010101000f000000043132303400000000000101",
+        "native_parameters": "1204",
+        "descriptor_id": 1204
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1204,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1461,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1494,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2868,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3329) and !IsAchievementObjectiveComplete(7042) and !IsHero()",
+                    "parameters": [
+                      "2272"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1461,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1494,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2868,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3329) and !IsAchievementObjectiveComplete(7042) and !IsHero()",
+                "parameters": [
+                  "2272"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1494,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2868,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3329) and !IsAchievementObjectiveComplete(7042) and !IsHero()",
+            "parameters": [
+              "2272"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -153,
+          34,
+          0
+        ],
+        [
+          -152,
+          33,
+          0
+        ],
+        [
+          -152,
+          35,
+          0
+        ],
+        [
+          -151,
+          34,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [
+        {
+          "reference": 4221,
+          "count": 1
+        },
+        {
+          "reference": 4222,
+          "count": 1
+        },
+        {
+          "reference": 4223,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2272,
+        "begin_event": 18608,
+        "win_event": 18610,
+        "loss_event": 18611,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "5dfcbb790cd95017057b23b8be05d900ba976c46f4d1bbea880d2e3aaf87ef22",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities. The encounter binding uses its original scenario and a local roster of native regional species."
+    },
+    {
+      "id": "zinit-lower-slope-mercenary-3329-27872",
+      "quest_id": 3329,
+      "objective_id": 7043,
+      "mode": "encounter",
+      "source": {
+        "x": -186.0,
+        "y": 27.0,
+        "z": 0.0,
+        "id": 27872,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-11_1",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffff460000001b00000001010101000f000000043132303500000000000101",
+        "native_parameters": "1205",
+        "descriptor_id": 1205
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1205,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1462,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1495,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2869,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3329) and !IsAchievementObjectiveComplete(7043) and !IsHero()",
+                    "parameters": [
+                      "2273"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1462,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1495,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2869,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3329) and !IsAchievementObjectiveComplete(7043) and !IsHero()",
+                "parameters": [
+                  "2273"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1495,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2869,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3329) and !IsAchievementObjectiveComplete(7043) and !IsHero()",
+            "parameters": [
+              "2273"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -187,
+          27,
+          0
+        ],
+        [
+          -186,
+          26,
+          0
+        ],
+        [
+          -186,
+          28,
+          0
+        ],
+        [
+          -185,
+          27,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [
+        {
+          "reference": 4221,
+          "count": 1
+        },
+        {
+          "reference": 4222,
+          "count": 1
+        },
+        {
+          "reference": 4223,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2273,
+        "begin_event": 18613,
+        "win_event": 18615,
+        "loss_event": 18616,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "5dfcbb790cd95017057b23b8be05d900ba976c46f4d1bbea880d2e3aaf87ef22",
+      "timing_basis": "The original Generic group's own occupation specifies this interval.",
+      "evidence": "Original Lower Slope map 1120 board and Generic action identities. The encounter binding uses its original scenario and a local roster of native regional species."
+    }
+  ]
+}

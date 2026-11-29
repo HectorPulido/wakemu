@@ -627,15 +627,16 @@ class TravelSessionMixin:
             # Earned XP deltas precede the final absolute snapshot; the position
             # lease already reflects the committed destination if delivery fails.
             before_bootstrap()
-        messages = (
-            self.runtime.owned_native_bootstrap(
-                self.state.character, direction=destination_route["direction"]
+        if generic_route:
+            # A native direction of -1 leaves the character's facing intact.
+            direction = destination_route["direction"]
+            messages = self.runtime.owned_native_bootstrap(
+                self.state.character, direction=None if direction == -1 else direction
             )
-            if generic_route
-            else self.runtime.transports.bootstrap(
+        else:
+            messages = self.runtime.transports.bootstrap(
                 self.state.character, destination_route
             )
-        )
         for message_id, message_body in messages:
             self.runtime.send(
                 self.state.connection, self.state.service, message_id, message_body
@@ -1213,6 +1214,16 @@ class TravelSessionMixin:
                 self.publish_astrub_cat_story(result)
         return result
 
+    def queue_dungeon_entry_missions(self, result):
+        """Hold earned journal updates until this worker hydrates the actual entry."""
+        if result and result.get("entry_mission_packets"):
+            self.state.owned_entry_quest_packets = (
+                self.state.character["id"],
+                self.state.generation,
+                result["instance_id"],
+                result["entry_mission_packets"],
+            )
+
     def deliver_dungeon_transitions(self, *, before_action=False):
         """Poll this worker's durable transition without crossing combat/context.
 
@@ -1648,6 +1659,25 @@ class TravelSessionMixin:
                 self.state.generation, self.state.connection, self.state.character
             )
             self.mark_static_sync_pending()
+            arrival = getattr(self.state, "owned_entry_quest_packets", None)
+            if arrival is not None and arrival[:3] == (
+                self.state.character["id"],
+                self.state.generation,
+                self.state.character["instance_id"],
+            ):
+                self.state.owned_entry_quest_packets = None
+                self.publish_settled_quest_packets(arrival[3])
+            if event.get("transition_kind") == "enter":
+                from wakfu_server.achievements import native_dungeon_entry_objectives
+
+                dungeon_entry_packets = native_dungeon_entry_objectives.from_worker(
+                    self.runtime.STORE,
+                    self.state.account_id,
+                    self.state.generation,
+                    self.state.character,
+                )
+                if dungeon_entry_packets:
+                    self.publish_settled_quest_packets(dungeon_entry_packets)
             return True
 
         result = self.runtime.dungeon_transition_delivery.deliver_pending_transitions(
@@ -1914,14 +1944,12 @@ class TravelSessionMixin:
         return DispatchResult.FALLTHROUGH
 
     def handle_transport_list(self):
-        from wakfu_server import nation_state, guild_wire
-
-        self.state.nation_state = nation_state
+        from wakfu_server import nation_state
 
         try:
             if self.state.fight is not None:
                 raise ValueError("La inscripción requiere estar fuera de combate.")
-            self.state.saved = self.state.nation_state.enroll(
+            self.state.saved, achievement_packets = nation_state.enroll_with_progress(
                 self.runtime.STORE,
                 self.state.account_id,
                 self.state.generation,
@@ -1937,10 +1965,12 @@ class TravelSessionMixin:
                 else self.state.saved
             )
             self.state.character = self.publish_nation_character(self.state.character)
+            for packet in achievement_packets:
+                self.runtime.send(self.state.connection, self.state.service, *packet)
             self.runtime.record(
                 event="nation_enrolled",
                 actor_id=self.state.character["id"],
-                nation_id=self.state.nation_state.nation_id(self.state.character),
+                nation_id=nation_state.nation_id(self.state.character),
             )
         except ValueError as error:
             self.runtime.send(
@@ -2201,7 +2231,30 @@ class TravelSessionMixin:
                         self.state.dungeon_config["topology"].get("policy")
                         == "local_accessible_anchor_policy"
                     ):
-                        from wakfu_server import dungeon_auto_exit
+                        from wakfu_server import dungeon_auto_exit, dungeon_side_detours
+
+                        topology = self.state.dungeon_config["topology"]
+                        if any(
+                            row["source_id"] == self.state.source_id
+                            for row in dungeon_side_detours.bindings(topology).get(
+                                "transports", ()
+                            )
+                        ):
+                            dungeon_doors.advance(
+                                self.runtime.STORE,
+                                self.state.account_id,
+                                self.state.generation,
+                                self.state.character["id"],
+                                self.state.body,
+                                source_allowed=approach,
+                                room_for_position=None,
+                                in_fight=dungeon_member_in_fight,
+                                positions=self.runtime.POSITIONS,
+                                topology=topology,
+                                side_detour=True,
+                            )
+                            self.deliver_dungeon_transitions(before_action=True)
+                            return DispatchResult.CONTINUE
 
                         dungeon_auto_exit.native_completed_return(
                             self.runtime.STORE,
@@ -2232,25 +2285,23 @@ class TravelSessionMixin:
                         if self.state.dungeon_native_flow.enabled(
                             self.state.dungeon_config["topology"]
                         ):
-                            physical_exit = next(
-                                (
-                                    row
-                                    for row in self.state.dungeon_config["topology"][
-                                        "physical_exit_objects"
-                                    ]
-                                    if row["source_id"] == self.state.source_id
-                                ),
-                                None,
+                            physical_exit = dungeon_exit.physical_exit_binding(
+                                self.state.dungeon_config["topology"],
+                                self.state.source,
+                                self.state.destination_id,
                             )
                             with self.runtime.STORE.connection() as exit_db:
                                 exit_progress = exit_db.execute(
                                     "SELECT status FROM dungeon_room_runs WHERE instance_id=%s",
                                     (self.state.character["instance_id"],),
                                 ).fetchone()
-                            if not self.state.dungeon_native_flow.exit_available(
-                                self.state.dungeon_config["topology"],
-                                physical_exit,
-                                completed=exit_progress["status"] == "completed",
+                            if (
+                                exit_progress is None
+                                or not self.state.dungeon_native_flow.exit_available(
+                                    self.state.dungeon_config["topology"],
+                                    physical_exit,
+                                    completed=exit_progress["status"] == "completed",
+                                )
                             ):
                                 raise ValueError("Native dungeon exit is locked")
                         dungeon_exit.leave(
@@ -2305,6 +2356,19 @@ class TravelSessionMixin:
                     self.state.character["map_id"], self.state.body
                 )
                 if self.state.configured_entry is not None:
+                    from wakfu_server import bilbyza_totem_trial, owned_physical_entry
+
+                    selected_route = self.state.configured_entry["route"]
+                    if not owned_physical_entry.offers_private_entry(
+                        self.runtime.STORE, self.state.character, selected_route
+                    ) or (
+                        selected_route.key == bilbyza_totem_trial.ROUTE
+                        and not bilbyza_totem_trial.offers_private_entry(
+                            self.runtime.STORE, self.state.character
+                        )
+                    ):
+                        self.state.configured_entry = None
+                if self.state.configured_entry is not None:
                     from wakfu_server import (
                         dungeon_entry_access,
                     )
@@ -2314,7 +2378,7 @@ class TravelSessionMixin:
                     self.state.geometry = self.state.map_geometry(
                         self.state.configured_entry["route"].start_map_id
                     )
-                    dungeon_transport.enter(
+                    entry = dungeon_transport.enter(
                         self.runtime.STORE,
                         self.state.account_id,
                         self.state.generation,
@@ -2344,6 +2408,7 @@ class TravelSessionMixin:
                             store=self.runtime.STORE,
                         ),
                     )
+                    self.queue_dungeon_entry_missions(entry)
                     transport_committed = True
                     self.deliver_dungeon_transitions(before_action=True)
                     return DispatchResult.CONTINUE
@@ -2386,7 +2451,10 @@ class TravelSessionMixin:
                     self.state.character, self.state.body
                 )
             if self.state.artifact_action_request:
-                self.state.saved = self.state.exploration_artifact_actions.transition(
+                (
+                    self.state.saved,
+                    mission_transport_packets,
+                ) = self.state.exploration_artifact_actions.transition(
                     self.runtime.STORE,
                     self.state.account_id,
                     self.state.generation,
@@ -2400,11 +2468,15 @@ class TravelSessionMixin:
                     ),
                     position_allowed=self.artifact_position_allowed,
                     blocked=self.environment_blocked(),
+                    include_mission_packets=True,
                 )
             elif self.state.destination_route.get("item_payment") is not None:
                 from wakfu_server import seasonal_transport
 
-                self.state.saved = seasonal_transport.transition(
+                (
+                    self.state.saved,
+                    mission_transport_packets,
+                ) = seasonal_transport.transition_with_objectives(
                     self.runtime.STORE,
                     self.state.account_id,
                     self.state.generation,

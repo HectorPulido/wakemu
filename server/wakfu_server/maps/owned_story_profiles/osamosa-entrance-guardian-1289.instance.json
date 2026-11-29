@@ -1,0 +1,116 @@
+{
+  "schema": "owned-story-instance-v1",
+  "version": 1,
+  "id": "osamosa-entrance-guardian-1289",
+  "map_id": 1289,
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "chunk": "-1_0",
+      "id": 22367,
+      "payload_hex": "02000000000b010000000d0000010347fffffff6000000030005000101010100010000000333393000000000000101",
+      "x": -10.0,
+      "y": 3.0,
+      "map_id": 839,
+      "z": 5.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "native_parameters": "390"
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 390,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 422,
+          "clx": 66,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 430,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1201,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementActive(1967) and IsAchievementActive(1974) and not IsAchievementActive(4750)",
+                  "parameters": [
+                    "{1,-1,0}",
+                    "856",
+                    "5"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1026,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementActive(1967) and not IsAchievementActive(1974) and not IsAchievementActive(4750)",
+                  "parameters": [
+                    "{1,-1,0}",
+                    "837",
+                    "5"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1028,
+                  "effect_type": 1,
+                  "criterion": "!IsAchievementActive(1967) and not IsAchievementActive(4750)",
+                  "parameters": [
+                    "false"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 3248,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementActive(4750)",
+                  "parameters": [
+                    "{0,0,0}",
+                    "1289",
+                    "7"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 0,
+    "effect_reference": 3248,
+    "approaches": [
+      [
+        -9,
+        3,
+        5
+      ]
+    ],
+    "native_branch": "native-osamosa-guardian-alternatives-v1",
+    "evidence": "Original portal effect 3248 shares the native Srambad and Enurado alternatives."
+  },
+  "native_entry_criterion": "IsAchievementActive(4750)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 32592,
+      "destination_id": 4320
+    }
+  ],
+  "controller_file": "osamosa-entrance-guardian-1289.json",
+  "encounters_file": "osamosa-entrance-guardian-1289.encounters.json",
+  "exploration_file": "osamosa-entrance-guardian-1289.exploration.json",
+  "provenance": "An original local guardian on the existing entrance floor. Installed scenario 2422 identifies a distinct guardian visual and victory and closing callbacks 20945 and 20947. The chapter Royal Gobball uses that exact visual 100201520 and retains its unchanged native combat data. Only a real owner victory followed by committed return settles objective 9866."
+}

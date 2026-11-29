@@ -146,22 +146,23 @@ def packets(topology, sources, *, map_id, instance_id, unlocked_room, completed=
             raise ValueError(
                 "Automatic dungeon topology cannot claim reviewed native doors"
             )
-        # Native objects belong to the asset, not the generated logical rooms.
-        # Their exterior/internal destinations are deliberately not interpreted
-        # as local progression or exits. Automatic movement owns both paths.
+        from wakfu_server.dungeon_side_detours import visible_sources
+
+        enabled_sources = visible_sources(topology, unlocked_room, completed)
         return tuple(
             state_packet(
                 owned[identity],
                 map_id=map_id,
                 instance_id=instance_id,
-                visible=False,
-                usable=False,
+                visible=identity in enabled_sources,
+                usable=identity in enabled_sources,
             )
             for identity in sorted(owned)
         )
-    from wakfu_server import dungeon_native_flow
+    from wakfu_server import dungeon_exit, dungeon_native_flow
 
     disabled = dungeon_native_flow.disabled_source_ids(topology, sources)
+    aliases = dungeon_exit.exit_alias_ids(topology)
     availability = {identity: False for identity in disabled}
     for door in topology["doors"]:
         source = owned.get(door["source_id"])
@@ -213,9 +214,21 @@ def packets(topology, sources, *, map_id, instance_id, unlocked_room, completed=
         availability[identity] = completed
     from wakfu_server import owned_story_exits
 
-    for identity in owned_story_exits.declared_sources(
+    # Dispatch gives an exact owned transfer precedence over the same native
+    # exit endpoint. Keep the transfer's completion gate in projection too.
+    transfer_endpoints = {
+        (row["source_id"], row["destination_id"])
+        for row in topology.get("owned_quest_transfers", ())
+    }
+    exterior_sources = {
+        row["source_id"]
+        for row in topology.get("native_story_exits", ())
+        if (row["source_id"], row["destination_id"]) not in transfer_endpoints
+    }
+    story_exits = owned_story_exits.declared_sources(
         topology, owned.values(), map_id=map_id
-    ):
+    )
+    for identity in story_exits & exterior_sources:
         if identity in availability and availability[identity] is not True:
             raise ValueError("Native story exit conflicts with dungeon door state")
         availability[identity] = True
@@ -238,6 +251,16 @@ def packets(topology, sources, *, map_id, instance_id, unlocked_room, completed=
         # A native object may also advertise a mutually exclusive Neo-server
         # destination; it does not turn this door into an exterior exit.
         if source["id"] in availability:
+            continue
+        if source["id"] in aliases:
+            binding = dungeon_exit.physical_exit_binding(
+                topology,
+                source,
+                native_source=lambda _map_id, identity: owned.get(identity),
+            )
+            availability[source["id"]] = dungeon_native_flow.exit_available(
+                topology, binding, completed=completed
+            )
             continue
         exterior = [
             row

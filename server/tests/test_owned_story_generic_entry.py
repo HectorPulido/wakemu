@@ -82,6 +82,123 @@ class OwnedStoryGenericEntryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "actual native floor"):
                 entry.validate_entry(changed)
 
+    def test_deep_approach_requires_the_original_native_column(self):
+        source = json.loads(
+            (
+                ROOT
+                / "wakfu_server/maps/owned_story_profiles/nations-khan-stadium-1035.instance.json"
+            ).read_text()
+        )["entry"]["source"]
+        native = (-19, -154, -30)
+        other = (-19, -154, -31)
+        geometry = SimpleNamespace(cells={native, other})
+        with (
+            patch(
+                "wakfu_server.combat_geometry.published_geometry", return_value=geometry
+            ),
+            patch("wakfu_server.combat_sn_path.NativeSnColumns.from_published"),
+            patch(
+                "wakfu_server.native_interaction_approaches.native_interaction_approaches",
+                return_value=(native,),
+            ) as original_approaches,
+        ):
+            self.assertEqual(
+                entry.validate_approaches(source, [list(native)]), {native}
+            )
+            self.assertEqual(original_approaches.call_args.kwargs["direction"], 3)
+            self.assertEqual(original_approaches.call_args.kwargs["approach_mask"], 1)
+            with self.assertRaisesRegex(ValueError, "native approach height"):
+                entry.validate_approaches(source, [list(other)])
+
+    def test_optional_script_selects_only_the_owner_with_the_prior_cup(self):
+        selected = {
+            "route": {
+                "key": "quest-generic-1035-26217-2463",
+                "native_generic_entry": {},
+            },
+            "topology": {
+                "owned_story_controller": {
+                    "admission": {"quest_id": 2769},
+                    "optional_private_entry": {
+                        "quest_id": 2769,
+                        "completed_objective_id": 5576,
+                    },
+                }
+            },
+        }
+        db = Mock()
+        db.execute.return_value.fetchall.return_value = [{"configuration": selected}]
+        character = {"id": 77, "map_id": 1035}
+        authority = db.execute.return_value.fetchone
+        with (
+            patch.object(dungeon_instances, "routes_for_object", return_value=["cup"]),
+            patch.object(
+                dungeon_instances, "canonical_context_key", return_value="cup"
+            ),
+        ):
+            for running, objectives, expected in (
+                ([2768], [], None),
+                ([2769], [], None),
+                ([2769], [5576], selected),
+                ([], [5576], None),
+            ):
+                with self.subTest(running=running, objectives=objectives):
+                    authority.return_value = {
+                        "snapshot": {
+                            "running": running,
+                            "completed": [],
+                            "objectives": objectives,
+                            "active": running,
+                        }
+                    }
+                    self.assertIs(
+                        entry.configuration(db, 1035, 26217, character=character),
+                        expected,
+                    )
+
+    def test_stadium_cup_waits_for_a_genuine_original_guard_defeat(self):
+        from wakfu_server import owned_story_victory_qualification
+
+        selected = json.loads(
+            (
+                ROOT
+                / "wakfu_server/maps/owned_story_profiles/nations-khan-stadium-1035.json"
+            ).read_text()
+        )
+        originals = [{"id": -11, "ref": 3894}]
+        fight = SimpleNamespace(
+            actors={
+                77: SimpleNamespace(hp=80, team=0),
+                -11: SimpleNamespace(hp=0, team=1),
+            },
+            phase="finished",
+            winner=0,
+            events=[{"kind": "death", "actor_id": -11}],
+        )
+        self.assertIsNone(
+            owned_story_controller.plan(
+                selected, set(), kind="interactive", reference=26217
+            )
+        )
+        self.assertTrue(
+            owned_story_victory_qualification.qualified(
+                selected, fight, 77, originals, 1
+            )
+        )
+        fight.events.append({"kind": "administrative_outcome"})
+        self.assertFalse(
+            owned_story_victory_qualification.qualified(
+                selected, fight, 77, originals, 1
+            )
+        )
+        step = owned_story_controller.plan(
+            selected, {"khan-released"}, kind="interactive", reference=26217
+        )
+        self.assertEqual(
+            step["effects"][0],
+            {"kind": "quest_objective", "quest_id": 2769, "objective_id": 5578},
+        )
+
     def test_loaded_owner_action_and_approach_share_the_existing_entry_transaction(
         self,
     ):

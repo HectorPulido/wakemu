@@ -1,0 +1,232 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "One ordinary owner-only battle after the installed mine trigger.",
+  "definitions": [
+    {
+      "aHe": "IsAchievementActive(4772)",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 1947,
+      "cjG": 799,
+      "cjH": true,
+      "cjI": "IsAchievementRunning(4771)",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -28,
+              "ckh": -164,
+              "cki": 26,
+              "ckj": 1276,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9902,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9902)",
+          "ckd": [
+            {
+              "ckg": -28,
+              "ckh": -164,
+              "cki": 26,
+              "ckj": 1276,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9903,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9903)",
+          "ckd": [
+            {
+              "ckg": -28,
+              "ckh": -164,
+              "cki": 26,
+              "ckj": 1276,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9904,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9904)",
+          "ckd": [
+            {
+              "ckg": -28,
+              "ckh": -164,
+              "cki": 26,
+              "ckj": 1276,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [
+            {
+              "ckm": "GetAchievementVariable(\"OSAMOSA_Minerai\") >= 4",
+              "ckn": [
+                719
+              ],
+              "d": 728,
+              "native_class": "aJQ"
+            }
+          ],
+          "d": 9905,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9905)",
+          "ckd": [
+            {
+              "ckg": -28,
+              "ckh": -164,
+              "cki": 26,
+              "ckj": 1276,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9906,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            573355942
+          ],
+          "d": 9008,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 201,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": 1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 2,
+      "cka": "",
+      "d": 4772,
+      "getDuration": 0,
+      "isVisible": true,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "osamosa-4772-mine-dolls",
+      "quest_id": 4772,
+      "objective_id": 9904,
+      "native_definition_sha256": "7c73a7c8935dfb7596a5d0fcbd4dcd4051634dda740d4643da4f35998a49b5b6",
+      "source": {
+        "chunk": "-1_-1",
+        "id": 32596,
+        "payload_hex": "02000000000b010000000d0000010508fffffff7fffffffb0000000100010300000009fffffff7fffffffb0000fffffff7fffffffc0000fffffff7fffffffd0000fffffff7fffffffe0000fffffff8fffffffc0000fffffff8fffffffd0000fffffff9fffffffc0000fffffff9fffffffd0000fffffff9fffffffe0000000000000000000000",
+        "x": -9.0,
+        "y": -5.0,
+        "map_id": 1288,
+        "z": 0.0,
+        "auto": false,
+        "type": "PositionTrigger"
+      },
+      "mode": "encounter",
+      "native_occupation_ms": 0,
+      "activation_cells": [
+        [
+          -9,
+          -5,
+          0
+        ],
+        [
+          -9,
+          -4,
+          0
+        ],
+        [
+          -9,
+          -3,
+          0
+        ],
+        [
+          -9,
+          -2,
+          0
+        ],
+        [
+          -8,
+          -4,
+          0
+        ],
+        [
+          -8,
+          -3,
+          0
+        ],
+        [
+          -7,
+          -4,
+          0
+        ],
+        [
+          -7,
+          -3,
+          0
+        ],
+        [
+          -7,
+          -2,
+          0
+        ]
+      ],
+      "approaches": [],
+      "scenario": null,
+      "action": {
+        "wire_action": 5,
+        "parameter": 0,
+        "effects": [],
+        "criterion": "IsAchievementRunning(4772) and IsAchievementObjectiveComplete(9903) and not IsAchievementObjectiveComplete(9904)"
+      },
+      "roster": [
+        {
+          "reference": 5215,
+          "count": 3
+        }
+      ],
+      "ordinary_position_encounter": {
+        "native_scenario": 2421,
+        "native_event": 20923,
+        "script_sha256": "ba254ddead8bee030991a2cad730b96f76567cb45b0affe668619d3a35952ed5",
+        "evidence": "Installed 20923 names three doll actors at the original nine-cell trigger. The battle uses the ordinary owner-scoped source lifecycle."
+      },
+      "evidence": "Only the original roster defeat advances 9904. Native spell profiles are retained."
+    }
+  ]
+}

@@ -1,0 +1,382 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "nations-brakmar-factory-1063",
+  "map_id": 1063,
+  "maximum_members": 1,
+  "provenance": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches.",
+  "native_sources": {
+    "path": "nations-brakmar-factory-1063.native.v1.json",
+    "sha256": "8b7ec72776a9b3ccb32e16cb7b07046efcd4ff358977192e06e0c2f67fdf8d32"
+  },
+  "initial_elements": [],
+  "enforce_native_entry_criterion": true,
+  "admission": {
+    "quest_id": 2771,
+    "objective_id": null,
+    "continuation_quest_id": 2771
+  },
+  "interaction_approach_policy": "pinned_native_qv",
+  "optional_private_entry": {
+    "quest_id": 2771,
+    "completed_objective_id": 5581
+  },
+  "native_links": [
+    {
+      "source_id": 26861,
+      "destination_id": 2515,
+      "requires": []
+    },
+    {
+      "source_id": 26862,
+      "destination_id": 2514,
+      "requires": []
+    },
+    {
+      "source_id": 26863,
+      "destination_id": 2513,
+      "requires": []
+    }
+  ],
+  "native_transfers": [
+    {
+      "source_id": 26780,
+      "effect_reference": 2618,
+      "wire_action": 1,
+      "requires": [
+        "factory-loaded"
+      ]
+    },
+    {
+      "source_id": 26781,
+      "effect_reference": 2622,
+      "wire_action": 0,
+      "requires": [
+        "airlock-one"
+      ]
+    },
+    {
+      "source_id": 26783,
+      "effect_reference": 2623,
+      "wire_action": 0,
+      "requires": [
+        "airlock-two"
+      ]
+    }
+  ],
+  "generic_returns": [
+    {
+      "schema": "owned-native-generic-return-v1",
+      "entry": {
+        "kind": "native_generic_choice",
+        "source": {
+          "x": -63.0,
+          "y": 1.0,
+          "z": 0.0,
+          "id": 26780,
+          "auto": false,
+          "type": "GenericActivableInteractiveElement",
+          "chunk": "-4_0",
+          "map_id": 1063,
+          "payload_hex": "02000000000b010000000d0000010427ffffffc100000001000000010101010001000000043130363700000000000101",
+          "native_parameters": "1067",
+          "descriptor_id": 1067
+        },
+        "program": {
+          "native_class": "aLl",
+          "descriptor_id": 1067,
+          "groups": [
+            {
+              "native_class": "aLo",
+              "id": 1320,
+              "clx": 318,
+              "cod": 0,
+              "coe": 0,
+              "cof": false,
+              "cnd": 0,
+              "cog": 0,
+              "actions": [
+                {
+                  "native_class": "aLn",
+                  "wire_action": 0,
+                  "native_id": 1353,
+                  "criterion": "(IsAchievementObjectiveComplete(6037) and IsAchievementComplete(2771)) or (IsAchievementRunning(4702) and IsAchievementObjectiveComplete(9764))",
+                  "raw_cob": 1.0,
+                  "effects": [
+                    {
+                      "native_class": "aLm",
+                      "action_reference": 2637,
+                      "effect_type": 3,
+                      "criterion": "(IsAchievementObjectiveComplete(6037) and IsAchievementComplete(2771)) or (IsAchievementRunning(4702) and IsAchievementObjectiveComplete(9764))",
+                      "parameters": [
+                        "{0,0,0}",
+                        "1081",
+                        "1"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "native_class": "aLo",
+              "id": 1313,
+              "clx": 316,
+              "cod": 0,
+              "coe": 0,
+              "cof": false,
+              "cnd": 0,
+              "cog": 0,
+              "actions": [
+                {
+                  "native_class": "aLn",
+                  "wire_action": 1,
+                  "native_id": 1346,
+                  "criterion": "IsAchievementObjectiveComplete(6037) && ((!IsAchievementObjectiveComplete(6045) and !IsAchievementComplete(2771)) or IsAchievementRunning(2962))",
+                  "raw_cob": 1.0,
+                  "effects": [
+                    {
+                      "native_class": "aLm",
+                      "action_reference": 2618,
+                      "effect_type": 3,
+                      "criterion": "IsAchievementObjectiveComplete(6037) && ((!IsAchievementObjectiveComplete(6045) and !IsAchievementComplete(2771)) or IsAchievementRunning(2962))",
+                      "parameters": [
+                        "{-155,-87,0}",
+                        "1063",
+                        "5"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "native_class": "aLo",
+              "id": 1319,
+              "clx": 317,
+              "cod": 0,
+              "coe": 0,
+              "cof": false,
+              "cnd": 0,
+              "cog": 0,
+              "actions": [
+                {
+                  "native_class": "aLn",
+                  "wire_action": 2,
+                  "native_id": 1352,
+                  "criterion": "IsAchievementObjectiveComplete(6037) && IsAchievementObjectiveComplete(6045) and !IsAchievementComplete(2771)",
+                  "raw_cob": 1.0,
+                  "effects": [
+                    {
+                      "native_class": "aLm",
+                      "action_reference": 2633,
+                      "effect_type": 3,
+                      "criterion": "IsAchievementObjectiveComplete(6037) && IsAchievementObjectiveComplete(6045) and !IsAchievementComplete(2771)",
+                      "parameters": [
+                        "{0,0,0}",
+                        "1080",
+                        "5"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "wire_action": 0,
+        "effect_reference": 2637,
+        "approaches": [
+          [
+            -62,
+            1,
+            0
+          ]
+        ],
+        "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+      },
+      "requires": [],
+      "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+    }
+  ],
+  "generic_transfers": [
+    {
+      "schema": "owned-generic-transfer-v1",
+      "source_id": 26784,
+      "effect_reference": 2624,
+      "target_route_key": "quest-generic-1080-26784-2624",
+      "requires": [
+        "airlock-three-chamber"
+      ],
+      "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+    }
+  ],
+  "steps": [
+    {
+      "id": "factory-loaded",
+      "kind": "world_ready",
+      "reference": 1063,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2771,
+          "objective_id": 6035
+        }
+      ],
+      "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+    },
+    {
+      "id": "lebbocq-factory-briefing",
+      "kind": "npc_spoken",
+      "reference": 8935,
+      "requires": [
+        "factory-loaded"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2771,
+          "objective_id": 6186
+        }
+      ],
+      "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+    },
+    {
+      "id": "lebbocq-factory-attempt",
+      "kind": "npc_spoken",
+      "reference": 9116,
+      "requires": [
+        "factory-loaded"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2771,
+          "objective_id": 6036
+        }
+      ],
+      "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+    },
+    {
+      "id": "savhanna-guidance",
+      "kind": "npc_spoken",
+      "reference": 8970,
+      "requires": [
+        "factory-loaded"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2771,
+          "objective_id": 6038
+        }
+      ],
+      "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+    },
+    {
+      "id": "skrapur-guidance",
+      "kind": "npc_spoken",
+      "reference": 8973,
+      "requires": [
+        "factory-loaded"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2771,
+          "objective_id": 6039
+        }
+      ],
+      "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+    },
+    {
+      "id": "tonguetwist-guidance",
+      "kind": "npc_spoken",
+      "reference": 8971,
+      "requires": [
+        "factory-loaded"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2771,
+          "objective_id": 6040
+        }
+      ],
+      "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+    },
+    {
+      "id": "lebbocq-local-customs",
+      "kind": "npc_spoken",
+      "reference": 8930,
+      "requires": [
+        "factory-loaded"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2771,
+          "objective_id": 6041
+        },
+        {
+          "kind": "quest_objective",
+          "quest_id": 2771,
+          "objective_id": 6037
+        }
+      ],
+      "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+    },
+    {
+      "id": "airlock-one",
+      "kind": "interactive",
+      "reference": 26780,
+      "requires": [
+        "factory-loaded"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2771,
+          "objective_id": 6043
+        }
+      ],
+      "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+    },
+    {
+      "id": "airlock-two",
+      "kind": "interactive",
+      "reference": 26781,
+      "requires": [
+        "airlock-one"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2771,
+          "objective_id": 6044
+        }
+      ],
+      "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+    },
+    {
+      "id": "airlock-three-chamber",
+      "kind": "interactive",
+      "reference": 26783,
+      "requires": [
+        "airlock-two"
+      ],
+      "effects": [],
+      "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+    },
+    {
+      "id": "airlock-third-departure",
+      "kind": "interactive",
+      "reference": 26784,
+      "requires": [
+        "airlock-three-chamber"
+      ],
+      "effects": [],
+      "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+    }
+  ]
+}

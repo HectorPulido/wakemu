@@ -1,0 +1,83 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "misty-isle-swamp-defense-1431",
+  "map_id": 1431,
+  "maximum_members": 1,
+  "provenance": "Original local defense on the existing Bwork hut floor. Installed Nox and savanna species retain their native abilities and stats. The authored groups do not claim the opaque original scenario's server-side formation.",
+  "admission": {
+    "quest_id": 5346,
+    "objective_id": null,
+    "continuation_quest_id": 5346
+  },
+  "enforce_native_entry_criterion": true,
+  "native_sources": {
+    "path": "misty-isle-swamp-defense-1431.native.json",
+    "sha256": "ea0f5e7d3747d6539151bc636089017131a5a197498073e7bf3d8dba665a962d"
+  },
+  "resume_objectives": {
+    "11185": [
+      "nox-defeated"
+    ]
+  },
+  "steps": [
+    {
+      "id": "defense-ready",
+      "kind": "world_ready",
+      "reference": 1431,
+      "requires": [],
+      "criterion": "IsAchievementRunning(5346) and IsAchievementComplete(5332) and GetRealLevel() >= 231 and IsAchievementActive(5345) and IsAchievementObjectiveComplete(11180) and not (IsAchievementObjectiveComplete(11185) and IsAchievementObjectiveComplete(11186))",
+      "effects": [],
+      "evidence": "The qualified owner's real world readiness allows a defense formation."
+    },
+    {
+      "id": "nox-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "defense-ready"
+      ],
+      "criterion": "IsAchievementRunning(5346) and IsAchievementComplete(5332) and GetRealLevel() >= 231 and not IsAchievementObjectiveComplete(11185)",
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 5346,
+          "objective_id": 11185
+        }
+      ],
+      "evidence": "Room one's actual owner victory repels Nox machines."
+    },
+    {
+      "id": "savanna-defeated",
+      "kind": "room_victory",
+      "reference": 2,
+      "requires": [
+        "defense-ready",
+        "nox-defeated"
+      ],
+      "criterion": "IsAchievementRunning(5346) and IsAchievementComplete(5332) and GetRealLevel() >= 231 and not IsAchievementObjectiveComplete(11186)",
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 5346,
+          "objective_id": 11186
+        }
+      ],
+      "evidence": "A separate actual owner victory repels the savanna attackers."
+    }
+  ],
+  "terminal_returns": {
+    "schema": "owned-story-step-return-v1",
+    "after_steps": [
+      "savanna-defeated"
+    ],
+    "source_map_id": 1431,
+    "source_id": 35040,
+    "destination_id": 4711,
+    "source_sha256": "18a426d175fee47af7de786a68230640f489564c096497ac956eb15ecbc1b381",
+    "defeat_room_orders": [
+      1,
+      2
+    ],
+    "evidence": "Victory in both defenses returns to the native exterior. A defeat returns to the recorded Lebbocq approach for a genuine retry."
+  }
+}

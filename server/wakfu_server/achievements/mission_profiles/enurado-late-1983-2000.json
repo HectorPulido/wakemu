@@ -1,0 +1,438 @@
+{
+  "id": "enurado-late-1983-2000",
+  "version": 1,
+  "evidence": [
+    "Continue after sincere 1978 completion. The two contract locations grant private owned arrivals through their controllers.",
+    "Installed Absynteeism Inn identity is map 859. Native origin 843 object 22392 and exact destination 1698 commit arrival there at (0,0,0).",
+    "The physical entrance verifies only 4008; separate paid child completions settle 4009 and 4010 through the traversal profile's existing links.",
+    "Native condition 567 references counter 453 with threshold ten. The installed English and French objective descriptions declare original enemies at levels 135–155.",
+    "The trusted mission event derives quantity from the original enemy roster, its frozen native level and genuine deaths in the same completed owned victory. Administrative and Rift outcomes are excluded."
+  ],
+  "bindings": [
+    {
+      "id": "enurado-1983-4008-native-inn-door",
+      "quest_id": 1983,
+      "objective_id": 4008,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 1698
+      },
+      "count": "operation",
+      "maps": [
+        859
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "enurado-1988-4024-confirmed-arrival",
+      "quest_id": 1988,
+      "objective_id": 4024,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 1702
+      },
+      "count": "operation",
+      "maps": [
+        848
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "enurado-1993-4033-confirmed-arrival",
+      "quest_id": 1993,
+      "objective_id": 4033,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 1697
+      },
+      "count": "operation",
+      "maps": [
+        850
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "enurado-1994-4034-confirmed-arrival",
+      "quest_id": 1994,
+      "objective_id": 4034,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 1730
+      },
+      "count": "operation",
+      "maps": [
+        858
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "enurado-ids-real-graded-enemies",
+      "quest_id": 2000,
+      "objective_id": 4105,
+      "event": {
+        "kind": "graded_monster_defeat",
+        "reference": 2000
+      },
+      "count": "quantity",
+      "variable_id": 453
+    }
+  ],
+  "links": [
+    {
+      "parent_quest_id": 1983,
+      "objective_id": 4009,
+      "child_quest_id": 1984
+    },
+    {
+      "parent_quest_id": 1983,
+      "objective_id": 4010,
+      "child_quest_id": 1985
+    }
+  ],
+  "activations": [
+    {
+      "quest_id": 1983,
+      "requires_completed": [
+        1978
+      ],
+      "id": "enurado-1983-after-1978",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1978
+      }
+    },
+    {
+      "quest_id": 1983,
+      "requires_completed": [
+        1978
+      ],
+      "id": "enurado-1983-resume-after-1978",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed Enurado route, real level 140"
+    },
+    {
+      "quest_id": 1986,
+      "requires_completed": [
+        1983
+      ],
+      "id": "enurado-1986-after-1983",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1983
+      }
+    },
+    {
+      "quest_id": 1986,
+      "requires_completed": [
+        1983
+      ],
+      "id": "enurado-1986-resume-after-1983",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed Enurado route, real level 140"
+    },
+    {
+      "quest_id": 1987,
+      "requires_completed": [
+        1986
+      ],
+      "id": "enurado-1987-after-1986",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1986
+      }
+    },
+    {
+      "quest_id": 1987,
+      "requires_completed": [
+        1986
+      ],
+      "id": "enurado-1987-resume-after-1986",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed Enurado route, real level 140"
+    },
+    {
+      "quest_id": 1988,
+      "requires_completed": [
+        1987
+      ],
+      "id": "enurado-1988-after-1987",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1987
+      }
+    },
+    {
+      "quest_id": 1988,
+      "requires_completed": [
+        1987
+      ],
+      "id": "enurado-1988-resume-after-1987",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 140,
+      "admission_evidence": "Installed Enurado route, real level 140"
+    },
+    {
+      "quest_id": 1992,
+      "requires_completed": [
+        1988
+      ],
+      "id": "enurado-1992-after-1988",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1988
+      }
+    },
+    {
+      "quest_id": 1992,
+      "requires_completed": [
+        1988
+      ],
+      "id": "enurado-1992-resume-after-1988",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 145,
+      "admission_evidence": "Installed Enurado route, real level 145"
+    },
+    {
+      "quest_id": 1993,
+      "requires_completed": [
+        1991
+      ],
+      "id": "enurado-1993-after-1991",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1991
+      }
+    },
+    {
+      "quest_id": 1993,
+      "requires_completed": [
+        1991
+      ],
+      "id": "enurado-1993-resume-after-1991",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 145,
+      "admission_evidence": "Installed Enurado route, real level 145"
+    },
+    {
+      "quest_id": 1993,
+      "requires_completed": [
+        1992
+      ],
+      "id": "enurado-1993-after-1992",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1992
+      }
+    },
+    {
+      "quest_id": 1993,
+      "requires_completed": [
+        1992
+      ],
+      "id": "enurado-1993-resume-after-1992",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 145,
+      "admission_evidence": "Installed Enurado route, real level 145"
+    },
+    {
+      "quest_id": 1994,
+      "requires_completed": [
+        1993
+      ],
+      "id": "enurado-1994-after-1993",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1993
+      }
+    },
+    {
+      "quest_id": 1994,
+      "requires_completed": [
+        1993
+      ],
+      "id": "enurado-1994-resume-after-1993",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 145,
+      "admission_evidence": "Installed Enurado route, real level 145"
+    },
+    {
+      "quest_id": 1995,
+      "requires_completed": [
+        1994
+      ],
+      "id": "enurado-1995-after-1994",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1994
+      }
+    },
+    {
+      "quest_id": 1995,
+      "requires_completed": [
+        1994
+      ],
+      "id": "enurado-1995-resume-after-1994",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 145,
+      "admission_evidence": "Installed Enurado route, real level 145"
+    },
+    {
+      "quest_id": 1996,
+      "requires_completed": [
+        1995
+      ],
+      "id": "enurado-1996-after-1995",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1995
+      }
+    },
+    {
+      "quest_id": 1996,
+      "requires_completed": [
+        1995
+      ],
+      "id": "enurado-1996-resume-after-1995",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 145,
+      "admission_evidence": "Installed Enurado route, real level 145"
+    },
+    {
+      "quest_id": 1997,
+      "requires_completed": [
+        1996
+      ],
+      "id": "enurado-1997-after-1996",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1996
+      }
+    },
+    {
+      "quest_id": 1997,
+      "requires_completed": [
+        1996
+      ],
+      "id": "enurado-1997-resume-after-1996",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 145,
+      "admission_evidence": "Installed Enurado route, real level 145"
+    },
+    {
+      "quest_id": 1998,
+      "requires_completed": [
+        1997
+      ],
+      "id": "enurado-1998-after-1997",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1997
+      }
+    },
+    {
+      "quest_id": 1998,
+      "requires_completed": [
+        1997
+      ],
+      "id": "enurado-1998-resume-after-1997",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 145,
+      "admission_evidence": "Installed Enurado route, real level 145"
+    },
+    {
+      "quest_id": 1999,
+      "requires_completed": [
+        1998
+      ],
+      "id": "enurado-1999-after-1998",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1998
+      }
+    },
+    {
+      "quest_id": 1999,
+      "requires_completed": [
+        1998
+      ],
+      "id": "enurado-1999-resume-after-1998",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 145,
+      "admission_evidence": "Installed Enurado route, real level 145"
+    },
+    {
+      "quest_id": 2000,
+      "requires_completed": [
+        1999
+      ],
+      "id": "enurado-2000-after-1999",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1999
+      }
+    },
+    {
+      "quest_id": 2000,
+      "requires_completed": [
+        1999
+      ],
+      "id": "enurado-2000-resume-after-1999",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 145,
+      "admission_evidence": "Installed Enurado route, real level 145"
+    }
+  ]
+}

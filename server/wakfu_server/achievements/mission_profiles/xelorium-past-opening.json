@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "id": "xelorium-past-2444-2452-opening",
+  "evidence": [
+    "Actual completed quest 2000 admits original mutually exclusive 2444.",
+    "Active flags, completed achievements and real level remain distinct.",
+    "2452 requires real level 160. Present admission belongs to another profile."
+  ],
+  "activations": [
+    {
+      "quest_id": 2444,
+      "requires_completed": [
+        2000
+      ],
+      "id": "xelorium-past-2444-after-2000",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2000
+      }
+    },
+    {
+      "quest_id": 2444,
+      "requires_completed": [
+        2000
+      ],
+      "id": "xelorium-past-2444-resume-after-2000",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 155,
+      "admission_evidence": "Native level 155 and genuine predecessor."
+    },
+    {
+      "quest_id": 2446,
+      "requires_completed": [
+        2444
+      ],
+      "id": "xelorium-past-2446-after-2444",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2444
+      }
+    },
+    {
+      "quest_id": 2446,
+      "requires_completed": [
+        2444
+      ],
+      "id": "xelorium-past-2446-resume-after-2444",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 155,
+      "admission_evidence": "Native level 155 and genuine predecessor."
+    },
+    {
+      "quest_id": 2446,
+      "requires_completed": [
+        2445
+      ],
+      "id": "xelorium-past-2446-after-2445",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2445
+      }
+    },
+    {
+      "quest_id": 2446,
+      "requires_completed": [
+        2445
+      ],
+      "id": "xelorium-past-2446-resume-after-2445",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 155,
+      "admission_evidence": "Native level 155 and genuine predecessor."
+    },
+    {
+      "quest_id": 2446,
+      "requires_completed": [
+        2531
+      ],
+      "id": "xelorium-past-2446-after-2531",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2531
+      }
+    },
+    {
+      "quest_id": 2446,
+      "requires_completed": [
+        2531
+      ],
+      "id": "xelorium-past-2446-resume-after-2531",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 155,
+      "admission_evidence": "Native level 155 and genuine predecessor."
+    },
+    {
+      "quest_id": 2447,
+      "requires_completed": [
+        2446
+      ],
+      "id": "xelorium-past-2447-after-2446",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2446
+      }
+    },
+    {
+      "quest_id": 2447,
+      "requires_completed": [
+        2446
+      ],
+      "id": "xelorium-past-2447-resume-after-2446",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 155,
+      "admission_evidence": "Native level 155 and genuine predecessor."
+    },
+    {
+      "quest_id": 2448,
+      "requires_completed": [
+        2447
+      ],
+      "id": "xelorium-past-2448-after-2447",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2447
+      }
+    },
+    {
+      "quest_id": 2448,
+      "requires_completed": [
+        2447
+      ],
+      "id": "xelorium-past-2448-resume-after-2447",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 155,
+      "admission_evidence": "Native level 155 and genuine predecessor."
+    },
+    {
+      "quest_id": 2449,
+      "requires_completed": [
+        2448
+      ],
+      "id": "xelorium-past-2449-after-2448",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2448
+      }
+    },
+    {
+      "quest_id": 2449,
+      "requires_completed": [
+        2448
+      ],
+      "id": "xelorium-past-2449-resume-after-2448",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 155,
+      "admission_evidence": "Native level 155 and genuine predecessor."
+    },
+    {
+      "quest_id": 2450,
+      "requires_completed": [
+        2449
+      ],
+      "id": "xelorium-past-2450-after-2449",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2449
+      }
+    },
+    {
+      "quest_id": 2450,
+      "requires_completed": [
+        2449
+      ],
+      "id": "xelorium-past-2450-resume-after-2449",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 155,
+      "admission_evidence": "Native level 155 and genuine predecessor."
+    },
+    {
+      "quest_id": 2451,
+      "requires_completed": [
+        2450
+      ],
+      "id": "xelorium-past-2451-after-2450",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2450
+      }
+    },
+    {
+      "quest_id": 2451,
+      "requires_completed": [
+        2450
+      ],
+      "id": "xelorium-past-2451-resume-after-2450",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 155,
+      "admission_evidence": "Native level 155 and genuine predecessor."
+    },
+    {
+      "quest_id": 2452,
+      "requires_completed": [
+        2451
+      ],
+      "id": "xelorium-past-2452-after-2451",
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2451
+      }
+    },
+    {
+      "quest_id": 2452,
+      "requires_completed": [
+        2451
+      ],
+      "id": "xelorium-past-2452-resume-after-2451",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "admission_evidence": "Native level 160 and genuine predecessor."
+    }
+  ],
+  "bindings": [],
+  "links": []
+}

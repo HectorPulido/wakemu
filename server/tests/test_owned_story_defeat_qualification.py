@@ -233,19 +233,26 @@ class OwnedStoryDefeatQualificationTests(unittest.TestCase):
             ),
         )
         for name, events, deliveries, expected in cases:
-            with self.subTest(name=name):
-                damage_module = ModuleType("wakfu_server.combat_damage_healing")
-                damage_module.DAMAGE_FAMILIES = (1, 2, 3, 4, 5, 917, 1083)
-                with patch.dict(
-                    sys.modules, {"wakfu_server.combat_damage_healing": damage_module}
-                ):
-                    self.assertEqual(
-                        self.qualifies(
-                            selected=selected,
-                            fight=self.fight(events, deliveries=deliveries),
-                        ),
-                        expected,
-                    )
+            for cause in ("native_damage", "native_damage_or_kill"):
+                selected["defeat_qualification"][0]["cause_kind"] = cause
+                with self.subTest(name=name, cause=cause):
+                    damage_module = ModuleType("wakfu_server.combat_damage_healing")
+                    damage_module.DAMAGE_FAMILIES = (1, 2, 3, 4, 5, 917, 1083)
+                    with patch.dict(
+                        sys.modules,
+                        {"wakfu_server.combat_damage_healing": damage_module},
+                    ):
+                        self.assertEqual(
+                            self.qualifies(
+                                selected=selected,
+                                fight=self.fight(events, deliveries=deliveries),
+                            ),
+                            expected,
+                        )
+        selected["defeat_qualification"][0]["native_effect_references"].append(91610)
+        self.assertTrue(
+            self.qualifies(selected=selected, fight=self.fight(self.events()))
+        )
 
     def test_policy_rejects_bad_and_duplicate_declarations(self):
         bad_rows = [

@@ -1,0 +1,75 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 697,
+  "objects": [
+    {
+      "chunk": "0_-2",
+      "id": 20090,
+      "payload_hex": "02000000000b010000000d00000102b900000001ffffffe4000500010101010058000000043131343800000000000000",
+      "x": 1.0,
+      "y": -28.0,
+      "map_id": 697,
+      "z": 5.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "programs": {},
+  "scenario_events": [],
+  "scenes": {},
+  "event_signatures": {},
+  "teleporters": {
+    "20090": {
+      "map_id": 697,
+      "id": 20090,
+      "x": 1.0,
+      "y": -28.0,
+      "z": 5.0,
+      "native_parameters": "1148",
+      "definition_id": 1148,
+      "destinations": [
+        {
+          "destination_id": 1269,
+          "map_id": 603,
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "direction": -1,
+          "criterion": "",
+          "display_reference": 194,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 88,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": [
+        {
+          "x": 1,
+          "y": -27,
+          "z": 0
+        },
+        {
+          "x": 2,
+          "y": -27,
+          "z": 0
+        },
+        {
+          "x": 0,
+          "y": -27,
+          "z": 0
+        }
+      ]
+    }
+  }
+}

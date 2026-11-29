@@ -9,11 +9,30 @@ from functools import lru_cache
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import secrets
 import struct
 from types import SimpleNamespace
 
 from wakfu_server import owned_story_controller as controller
+
+
+FROZEN_NATIVE_SOURCE_CORRECTIONS = {
+    (
+        "zinit-wild-shell-cave-1138.native.v1.json",
+        "ebc5da11e57f75e3e9be114c3e63165eb30e17d00ff6bc009ecf350156f5716f",
+    ): (
+        "zinit-wild-shell-cave-1138.native.v2.json",
+        "48fce20d5ed68c72e2b549a19e85c43255924878552c00888f3c78835479a9dd",
+    ),
+    (
+        "zinit-vessel-1121.native.v2.json",
+        "0615128189bb507766f9993987f6e6106b002e83b687e5f1f795f8e8f00ec26e",
+    ): (
+        "zinit-vessel-1121.native.v3.json",
+        "928d636eeae6636e7d3d75a5ba2bcbc864727cbf438f7819745575ebb51be1c9",
+    ),
+}
 
 
 def _native_descriptor_parameter(source):
@@ -35,6 +54,9 @@ def _sources(path, digest):
     raw = (root / path).read_bytes()
     if sha256(raw).hexdigest() != digest:
         raise ValueError("Owned story native source attestation changed")
+    corrected = FROZEN_NATIVE_SOURCE_CORRECTIONS.get((path, digest))
+    if corrected is not None:
+        return _sources(*corrected)
     result = json.loads(raw)
     if result.get("schema") != "owned-story-native-sources-v1":
         raise ValueError("Unsupported owned story native source schema")
@@ -73,6 +95,15 @@ def _sources(path, digest):
             "sha256": sha256(proof.encode("utf-8")).hexdigest(),
         }
     result.setdefault("scenes", {})
+    if "scenario_id" not in result and result.get("scenario_events"):
+        # The frozen Wild Beach source pins its sole Lua program by path.
+        scenario_files = [
+            match
+            for name in result.get("native_source_sha256", {})
+            if (match := re.fullmatch(r"scenario/([1-9][0-9]*)\.lua", name)) is not None
+        ]
+        if len(scenario_files) == 1:
+            result["scenario_id"] = int(scenario_files[0][1])
     clue = result.get("reviewed_clue_source")
     if clue is not None:
         source, descriptor = clue["source"], clue["descriptor"]
@@ -158,6 +189,8 @@ def sources(selected):
                 from wakfu_server import owned_story_item_gates
 
                 owned_story_item_gates.validate(selected, effect, result)
+            if effect["kind"] == "native_item_reward":
+                _native_item_reward(result, effect)
             if effect["kind"] == "reviewed_item_grant":
                 from wakfu_server import owned_story_reviewed_items
 
@@ -170,6 +203,42 @@ def sources(selected):
                     effect["state_id"],
                 )
     return result
+
+
+def _native_item_reward(native, effect):
+    source_id = effect["source_id"]
+    source = next((row for row in native["objects"] if row["id"] == source_id), None)
+    program = native["programs"].get(str(source_id))
+    if (
+        source is None
+        or source["type"] != "GenericActivableInteractiveElement"
+        or program is None
+        or str(program["descriptor_id"]) != _native_descriptor_parameter(source)
+    ):
+        raise ValueError("Owned story reward requires its original placed descriptor")
+    choices = [
+        (group, action, item)
+        for group in program["groups"]
+        for action in group["actions"]
+        for item in action["effects"]
+        if item["action_reference"] == effect["effect_reference"]
+        and item["effect_type"] == 12
+    ]
+    if len(choices) != 1:
+        raise ValueError("Owned story reward requires one original native item effect")
+    group, action, item = choices[0]
+    parameters = item["parameters"]
+    if (
+        any(group[key] != 0 for key in ("cod", "coe", "cnd", "cog"))
+        or action["wire_action"] != 0
+        or action["raw_cob"] != 1.0
+        or len(parameters) != 2
+        or not all(value.isascii() and value.isdecimal() for value in parameters)
+        or not 0 < int(parameters[0]) <= 2**31 - 1
+        or not 0 < int(parameters[1]) <= 32767
+    ):
+        raise ValueError("Unsupported owned story native item reward")
+    return action, item, int(parameters[0]), int(parameters[1])
 
 
 def allowed(db, store, character, expression):
@@ -204,7 +273,7 @@ def allowed(db, store, character, expression):
 def event_scenario(native, event):
     """Resolve one attested event while keeping mixed original Lua programs."""
     scenario = native.get("scenario_bindings", {}).get(
-        str(event), native["scenario_id"]
+        str(event), native.get("scenario_id")
     )
     if (
         type(scenario) is not int
@@ -474,7 +543,41 @@ def _loot(db, store, character, selected, table_id):
     return packets
 
 
-def native_transfer(db, store, character, selected, source_id, effect_reference):
+def _loot_source_allowed(db, store, character, selected, effect, action, item):
+    if not allowed(db, store, character, action["criterion"]):
+        return False
+    if (
+        selected["map_id"],
+        effect["source_id"],
+        effect["effect_reference"],
+        effect["table_id"],
+    ) != (807, 21956, 560, 2391):
+        return allowed(db, store, character, item["criterion"])
+
+    from wakfu_server.items import account_quest_inventory
+
+    variable, separator, admission = item["criterion"].partition(" and ")
+    if (variable, separator, admission) != (
+        'GetAchievementVariable("questSaharachTempleBoots")==0',
+        " and ",
+        "GetRealLevel() >= 115 and IsAchievementComplete(1772)",
+    ):
+        raise ValueError("Sanctuary boots source lost its exact native guard")
+    # The private chest's one-time flag is witnessed by the durable account
+    # item. The independent unlock-all projection never counts as this pickup.
+    if not allowed(db, store, character, admission):
+        return False
+    return (
+        account_quest_inventory.payment(
+            db, character["account_id"], 18103, 1, lock=True
+        )
+        is None
+    )
+
+
+def native_transfer(
+    db, store, character, selected, source_id, effect_reference, *, wire_action=0
+):
     from wakfu_server.exploration_artifact_actions import _teleport, _script_packet
     from wakfu_server.combat_inventory_date_conditions import (
         complete_owned_item_quantity,
@@ -499,7 +602,7 @@ def native_transfer(db, store, character, selected, source_id, effect_reference)
         raise ValueError("Owned story travel has no exact native program")
     group, action, effect = candidates[0]
     if (
-        action["wire_action"] != 0
+        action["wire_action"] != wire_action
         or action["raw_cob"] != 1.0
         or group["cnd"] != 0
         or group["cog"] != 0
@@ -559,6 +662,10 @@ def _presentation_claim(db, character, selected, native, effect):
     from wakfu_server.achievements import tutorial_presentation_once
 
     identity = (effect["scenario"], effect["event"])
+    if selected.get("id") == "astrub-temple-887" and identity == (1722, 14289):
+        # The encounter is already settled. Continue the actual quest effects
+        # without putting the native client back in its HUD-hiding scene.
+        return False
     groups = [
         group
         for group in native.get("presentation_groups", ())
@@ -584,19 +691,19 @@ def _presentation_claim(db, character, selected, native, effect):
         from wakfu_server.achievements import storage
 
         state = storage.load_locked(db, character["id"])
+        running = set(state["running"]) - set(state["completed"])
         required = native.get("presentation_quests", {}).get(str(effect["event"]))
         if required is not None:
             if type(required) is not int or required <= 0:
                 raise ValueError("Native presentation has an invalid quest identity")
-            if required not in set(state["running"]) - set(state["completed"]):
+            if required not in running:
                 return False
-        admission = selected["admission"]
-        from wakfu_server.owned_story_entry_variants import quest_ids
+        else:
+            from wakfu_server.owned_story_entry_variants import quest_ids
 
-        assigned = quest_ids(admission)
-        if not (assigned & set(state["running"]) - set(state["completed"])):
-            # A content visit does not consume the first later story viewing.
-            return False
+            if not (quest_ids(selected["admission"]) & running):
+                # A content visit does not consume the first later story viewing.
+                return False
     if groups:
         return tutorial_presentation_once.claim_group_event(
             db, character, groups[0], *identity
@@ -690,6 +797,23 @@ def executor(selected):
                 packets.extend(
                     owned_story_item_gates.apply(db, store, character, selected, effect)
                 )
+            elif kind == "native_item_reward":
+                from wakfu_server.achievements import rewards
+
+                action, item, reference, quantity = _native_item_reward(
+                    sources(selected), effect
+                )
+                if not allowed(db, store, character, action["criterion"]):
+                    raise ValueError("Native story reward action criterion failed")
+                if not allowed(db, store, character, item["criterion"]):
+                    inventory_guard = f"GetItemQuantity({reference}) <= 0"
+                    held = f"GetItemQuantity({reference}) >= {quantity}"
+                    if item["criterion"] != inventory_guard or not allowed(
+                        db, store, character, held
+                    ):
+                        raise ValueError("Native story reward effect criterion failed")
+                    continue
+                packets.extend(rewards._item(db, store, character, reference, quantity))
             elif kind == "reviewed_item_grant":
                 from wakfu_server import owned_story_reviewed_items
 
@@ -720,9 +844,9 @@ def executor(selected):
                             "Story loot lost its actual source's native table effect"
                         )
                     group, action, item = choices[0]
-                    if not allowed(
-                        db, store, character, action["criterion"]
-                    ) or not allowed(db, store, character, item["criterion"]):
+                    if not _loot_source_allowed(
+                        db, store, character, selected, effect, action, item
+                    ):
                         continue
                 packets.extend(
                     _loot(db, store, character, selected, effect["table_id"])
@@ -738,6 +862,31 @@ def executor(selected):
                         effect["effect_reference"],
                     )
                 )
+            elif kind == "reviewed_npc_position":
+                from wakfu_server.achievements import storage
+
+                declaration = (
+                    sources(selected)
+                    .get("reviewed_npc_positions", {})
+                    .get(str(effect["reference"]))
+                )
+                if (
+                    not isinstance(declaration, dict)
+                    or set(declaration) != {"quest_id", "position", "authority"}
+                    or declaration["quest_id"] != effect["quest_id"]
+                    or declaration["position"] != effect["position"]
+                    or not declaration["authority"]
+                ):
+                    raise ValueError(
+                        "Owned attendant relocation lacks its reviewed floor"
+                    )
+                state = storage.load_locked(db, character["id"])
+                if (
+                    effect["quest_id"] not in state["running"]
+                    or effect["quest_id"] in state["completed"]
+                ):
+                    raise ValueError("The attendant requires the active artifact quest")
+                packets.append(move(db, character, effect["position"]))
             elif kind == "stage_position":
                 native = sources(selected)
                 declaration = native.get("reviewed_stage_positions", {}).get(
@@ -877,18 +1026,39 @@ def authorize_action(db, store, character, selected, source_id, action_id):
             if action["wire_action"] == action_id
         ]
     )
-    if len(actions) != 1 or actions[0]["raw_cob"] != 1.0:
+    if len(actions) != 1:
         raise ValueError("Owned story action has no unique native descriptor")
-    if not allowed(db, store, character, actions[0]["criterion"]):
+    action = actions[0]
+    weight = action["raw_cob"]
+    # A source with one available action can express full weight as 100.
+    if weight != 1.0 and (
+        weight != 100.0
+        or sum(len(group["actions"]) for group in descriptor["groups"]) != 1
+    ):
+        raise ValueError("Owned story action has no unique native descriptor")
+    if not allowed(db, store, character, action["criterion"]):
         raise ValueError(
             "Owned story action is unavailable in the native system configuration"
         )
-    return actions[0]
+    return action
+
+
+def is_story_door(selected, source_id):
+    return any(
+        step["kind"] == "interactive" and step["reference"] == source_id
+        for step in selected["steps"]
+    ) and any(
+        row["id"] == source_id and row["type"] == "Door"
+        for row in sources(selected)["objects"]
+    )
 
 
 def object_visuals(db, store, character, selected, source_id, action_id):
     """Keep native default feedback when a story objective has not unlocked."""
     from wakfu_server.exploration_artifact_actions import _script_packet
+
+    if action_id == 17 and is_story_door(selected, source_id):
+        return []  # The declared state and scenario effects own the literal door.
 
     native = sources(selected)
     action = authorize_action(db, store, character, selected, source_id, action_id)

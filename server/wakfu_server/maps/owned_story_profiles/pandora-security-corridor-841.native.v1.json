@@ -1,0 +1,117 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 841,
+  "objects": [
+    {
+      "chunk": "-1_-1",
+      "id": 22322,
+      "payload_hex": "02000000000b010000000d0000010349fffffffffffffff500000001010103ffff000900000001fffffff50000fffffffefffffff50000fffffffffffffff50000fffffffffffffff6000000000000fffffff6000000000001fffffff6000000000002fffffff60000fffffffefffffff6000000000000fffffff50000000000000000000000",
+      "x": -1.0,
+      "y": -11.0,
+      "map_id": 841,
+      "z": 0.0,
+      "auto": false,
+      "type": "ZoneTrigger"
+    },
+    {
+      "chunk": "0_-1",
+      "id": 22389,
+      "payload_hex": "02000000000b010000000d000001034900000000fffffff4000000010000010000000100000000fffffff400000004313533390000003baf0001",
+      "x": 0.0,
+      "y": -12.0,
+      "map_id": 841,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    },
+    {
+      "chunk": "0_0",
+      "id": 22336,
+      "payload_hex": "02000000000b010000000d0000010349000000000000000000000001010101000000010000000000000000000000043135343000000000000000",
+      "x": 0.0,
+      "y": 0.0,
+      "map_id": 841,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "programs": {},
+  "native_scripts": {},
+  "scenes": {},
+  "teleporters": {
+    "22389": {
+      "map_id": 841,
+      "id": 22389,
+      "x": 0.0,
+      "y": -12.0,
+      "z": 0.0,
+      "native_parameters": "1539",
+      "definition_id": 1539,
+      "destinations": [
+        {
+          "destination_id": 1685,
+          "map_id": 842,
+          "x": 0,
+          "y": 0,
+          "z": 14,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            14
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "22336": {
+      "map_id": 841,
+      "id": 22336,
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "native_parameters": "1540",
+      "definition_id": 1540,
+      "destinations": [
+        {
+          "destination_id": 1686,
+          "map_id": 840,
+          "x": -1,
+          "y": -2,
+          "z": 0,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  },
+  "provenance": "An original solo security challenge on the installed corridor, using unchanged existing security opponent grades and normal combat. The physical forward passage opens only after that private group is defeated."
+}

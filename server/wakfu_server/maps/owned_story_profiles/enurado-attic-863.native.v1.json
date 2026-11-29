@@ -1,0 +1,28 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 863,
+  "objects": [
+    {
+      "chunk": "0_-1",
+      "id": 22377,
+      "payload_hex": "02000000000b010000000d000001035f00000006fffffffc00000001010103ffff000f00000005fffffffa000000000003fffffffc000000000006fffffffc000000000007fffffffb000000000006fffffffb000000000004fffffffb000000000003fffffffa000000000004fffffffa000000000005fffffffb000000000007fffffffa000000000003fffffffb000000000004fffffffc000000000005fffffffc000000000007fffffffc000000000006fffffffa0000000000000000000000",
+      "x": 6.0,
+      "y": -4.0,
+      "map_id": 863,
+      "z": 0.0,
+      "auto": false,
+      "type": "ZoneTrigger"
+    },
+    {
+      "chunk": "0_0",
+      "id": 22401,
+      "payload_hex": "02000000000b010000000d000001035f000000060000000100000001010101000000010000000600000001000000043135363200000000000000",
+      "x": 6.0,
+      "y": 1.0,
+      "map_id": 863,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ]
+}

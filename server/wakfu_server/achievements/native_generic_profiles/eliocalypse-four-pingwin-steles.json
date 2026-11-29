@@ -1,0 +1,153 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1453,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1781,
+            "clx": 305,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1832,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3290,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4838)\r\nand IsAchievementObjectiveComplete(10084)\r\nand not IsAchievementObjectiveComplete(10073)",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -58.0,
+        "y": -14.0,
+        "z": 29.0,
+        "id": 32867,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-4_-1",
+        "map_id": 1297,
+        "payload_hex": "02000000000b010000000d0000010511ffffffc6fffffff2001d00010101010001000000043134353300000000000101",
+        "native_parameters": "1453",
+        "descriptor_id": 1453
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "bb7d6e5250e8530e0ecf4cb94a93b3d70cadcd60b2b93fda56f587bf4756b8c3",
+      "approaches": [
+        [
+          -57,
+          -14,
+          29
+        ]
+      ],
+      "state": {
+        "id": 32867,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1297,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "A committed five-second interaction from the installed same-height stele approach records its distinct native objective. The guarded visual effect and server objective both require Juspark's earned clue.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3290": "52551da0b6ce83a0970f500f15ec786a2e6dd6f751ebd1f8de5943ea531fdac4"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1454,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1782,
+            "clx": 305,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1833,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3291,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4838)\r\nand IsAchievementObjectiveComplete(10084)\r\nand not IsAchievementObjectiveComplete(10074)",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -66.0,
+        "y": -46.0,
+        "z": 29.0,
+        "id": 32868,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-4_-3",
+        "map_id": 1297,
+        "payload_hex": "02000000000b010000000d0000010511ffffffbeffffffd2001d00010101010001000000043134353400000000000101",
+        "native_parameters": "1454",
+        "descriptor_id": 1454
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "bb7d6e5250e8530e0ecf4cb94a93b3d70cadcd60b2b93fda56f587bf4756b8c3",
+      "approaches": [
+        [
+          -65,
+          -46,
+          29
+        ]
+      ],
+      "state": {
+        "id": 32868,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1297,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "A committed five-second interaction from the installed same-height stele approach records its distinct native objective. The guarded visual effect and server objective both require Juspark's earned clue.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3291": "81579ca2f9e89cf9ad8d7fcc707ebecca38a17aa7e39d512fa4b53ce5082128b"
+      }
+    }
+  ]
+}

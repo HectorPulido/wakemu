@@ -5,7 +5,10 @@ import operator
 import re
 
 from wakfu_server.combat_local_criteria import parse_local_criterion
-from wakfu_server.combat_inventory_date_conditions import calendar_milliseconds
+from wakfu_server.combat_inventory_date_conditions import (
+    calendar_milliseconds,
+    complete_owned_item_quantity,
+)
 
 _COMPARISONS = {
     ast.Gt: operator.gt,
@@ -18,12 +21,14 @@ _COMPARISONS = {
 _CALLS = {
     "GetRealLevel",
     "GetDate",
+    "GetItemQuantity",
     "IsBefore",
     "IsAfter",
     "IsAchievementComplete",
     "IsAchievementActive",
     "IsAchievementRunning",
     "HasEmote",
+    "IsDay",
     "IsAchievementObjectiveComplete",
 }
 
@@ -86,10 +91,13 @@ def evaluate(
             ):
                 raise ValueError("Transport arguments must be literal integers")
             if (
-                name == "GetRealLevel"
+                name in ("GetRealLevel", "IsDay")
                 and not args
                 or name == "GetDate"
                 and len(args) in (0, 6)
+                or name == "GetItemQuantity"
+                and args
+                and all(0 < arg.value < 2**31 for arg in args)
                 or name in ("IsBefore", "IsAfter")
                 and len(args) == 6
                 or name
@@ -133,8 +141,14 @@ def evaluate(
             if type(level) is not int or level < 1:
                 raise ValueError("Missing real transport level")
             return level
+        if name == "IsDay":
+            from wakfu_server.world_clock import configured_offset_ms, daytime
+
+            return daytime(now_ms + configured_offset_ms())
         if name == "GetDate":
             return now_ms if not args else calendar_milliseconds(args)
+        if name == "GetItemQuantity":
+            return complete_owned_item_quantity(character, args)
         if name in ("IsBefore", "IsAfter"):
             date = calendar_milliseconds(args)
             return now_ms < date if name == "IsBefore" else now_ms > date

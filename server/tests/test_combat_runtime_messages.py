@@ -205,6 +205,42 @@ class RuntimeMessageTests(unittest.TestCase):
         self.assertNotIn(12053, [opcode for opcode, _ in acknowledged])
         self.assertEqual(fight.turn_id, 2)
 
+    def test_multiowner_start_reaction_can_finish_before_timeline_restore(self):
+        players = [
+            Actor(100, 0, (0, 0, 0), 60, 6, 3, 100, 1, 1, True),
+            Actor(200, 0, (1, 0, 0), 60, 6, 3, 100, 1, 2, True),
+        ]
+        boss = Actor(-200, 1, (2, 0, 0), 100, 6, 3, 5000, 1)
+        fight = Fight(
+            92,
+            [*players, boss],
+            {player.position for player in players} | {boss.position},
+            {0: {player.position for player in players}, 1: {boss.position}},
+        )
+        fight.ready(1)
+        fight.ready(2)
+        initialization = (13827, b"initialization")
+        reaction = (13827, b"start reaction")
+
+        def finish_on_start(candidate, *, actor_id, action_id):
+            self.assertEqual(actor_id, boss.id)
+            with candidate.effect_resolution():
+                for player in players:
+                    candidate.apply_damage(boss.id, player.id, player.hp)
+            return candidate, [reaction]
+
+        runtime = RuntimeMessages(fight, turn_start_provider=finish_on_start)
+        packets = runtime.combat_started(
+            {actor.id: (b"stats", b"effects") for actor in [*players, boss]},
+            initialization_packets=[initialization],
+        )
+        self.assertEqual((fight.phase, fight.winner, fight.turn_id), ("finished", 1, 1))
+        self.assertLess(packets.index(initialization), packets.index(reaction))
+        self.assertFalse({12053, 13337, 13482} & {opcode for opcode, _ in packets})
+        self.assertIsNone(runtime.turn_deadline)
+        self.assertIsNone(runtime.awaiting_ack)
+        self.assertIsNone(runtime.native_timeline_restore_pending_turn)
+
     @staticmethod
     def _initial_restore_with_innate_summon(
         enemy_initiative, *, summon_controlled=True

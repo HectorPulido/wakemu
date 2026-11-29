@@ -1,0 +1,193 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "nations-temple-heart-interception-1100-hatch",
+  "version": 1,
+  "map_id": 1100,
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "chunk": "0_-1",
+      "id": 27263,
+      "payload_hex": "02000000000b010000000d000001044a00000009ffffffff000000010101030001000000043130373600000000000101",
+      "x": 9.0,
+      "y": -1.0,
+      "map_id": 1098,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "native_parameters": "1076",
+      "descriptor_id": 1076
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 1076,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1327,
+          "clx": 323,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 3000,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1360,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2654,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementObjectiveComplete(6326) and not IsAchievementObjectiveComplete(6332)",
+                  "parameters": [
+                    "false"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1328,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 1,
+              "native_id": 1361,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2657,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementObjectiveComplete(6332) and not IsAchievementObjectiveComplete(6334)",
+                  "parameters": [
+                    "{2,0,0}",
+                    "1099",
+                    "5"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1331,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 2,
+              "native_id": 1364,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2661,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementObjectiveComplete(6334) and not IsAchievementObjectiveComplete(6335)",
+                  "parameters": [
+                    "{-4,-108,0}",
+                    "1099",
+                    "5"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1329,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 3,
+              "native_id": 1362,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2658,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementComplete(3011)",
+                  "parameters": [
+                    "{0,1,0}",
+                    "1100",
+                    "3"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 3,
+    "effect_reference": 2658,
+    "approaches": [
+      [
+        9,
+        0,
+        0
+      ]
+    ],
+    "evidence": "Original phase-specific native hatch on map 1098 using its installed free immediate action."
+  },
+  "native_entry_criterion": "IsAchievementComplete(3011)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 27315,
+      "destination_id": 2580
+    }
+  ],
+  "controller_file": "nations-temple-heart-interception-1100.json",
+  "encounters_file": "nations-temple-heart-interception-1100.encounters.json",
+  "exploration_file": "nations-temple-heart-1100.exploration.json",
+  "provenance": "Original Wakemu interception on the installed 1100 temple approach. The native 2207 declarations establish the encounter and two physical pool entrances. This local encounter uses ordinary combat on the existing terrain.",
+  "owned_transfers": [
+    {
+      "schema": "owned-quest-transfer-v1",
+      "source_id": 27333,
+      "destination_id": 2587,
+      "target_route_key": "quest-map-1101-27333-2587"
+    },
+    {
+      "schema": "owned-quest-transfer-v1",
+      "source_id": 27334,
+      "destination_id": 2588,
+      "target_route_key": "quest-map-1101-27334-2588"
+    }
+  ]
+}

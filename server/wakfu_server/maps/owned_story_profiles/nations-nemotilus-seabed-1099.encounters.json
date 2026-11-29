@@ -1,0 +1,45 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "nations-nemotilus-seabed-1099",
+  "map_id": 1099,
+  "provenance": "Original Wakemu shipboard defense and seabed challenge on the existing connected Nemotilus terrain. The installed source flags, travel coordinates, native actors, journal prerequisites and rewards retain their original behavior.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "seabed-arrived"
+      ],
+      "bounds": [
+        -9,
+        -1,
+        3,
+        1
+      ],
+      "z": 0,
+      "arena_seed": [
+        2,
+        0,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 4135,
+          "count": 1,
+          "role": "boss"
+        },
+        {
+          "reference": 4134,
+          "count": 1
+        }
+      ],
+      "altitudes": [
+        0,
+        1
+      ],
+      "passive_targets": [
+        4135
+      ]
+    }
+  ]
+}

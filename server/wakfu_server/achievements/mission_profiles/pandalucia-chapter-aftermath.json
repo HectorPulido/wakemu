@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "pandalucia-chapter-aftermath",
+  "evidence": [
+    "Use native acceptable 9588 to admit 4662, a committed after-dark statue step, and an active owner-only reconciliation discussion."
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-statue-at-night",
+      "quest_id": 4662,
+      "objective_id": 9597,
+      "event": {
+        "kind": "world_walk_checkpoint",
+        "reference": 32119
+      },
+      "count": "operation",
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "pandalucia-reconciliation",
+      "quest_id": 4662,
+      "objective_id": 9682,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 9682
+      },
+      "count": "operation",
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "pandalucia-4662-after-otomai-ready",
+      "quest_id": 4662,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "instances": [
+        0
+      ],
+      "minimum_level": 126,
+      "admission_evidence": "Exact native gate: real level 126 plus already-earned 9588."
+    }
+  ]
+}

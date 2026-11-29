@@ -1,0 +1,61 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1209,
+      "object_id": 36103,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -16,
+      "y": -159,
+      "z": 42,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -16,
+        -158,
+        40,
+        -17,
+        -159,
+        40
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 3608,
+      "quest_id": 5713,
+      "objective_id": 11691,
+      "native_criterion": "IsAchievementRunning(5713)\r\nand IsAchievementObjectiveComplete(11690)\r\nand not IsAchievementObjectiveComplete(11691)",
+      "native_effect_reference": 3608,
+      "evidence": "Original positive flag descriptor1604/group2047/action2100/effect3608. Existing installed effect3608 delivers only the owner's hint. Native scenario2771/24461 identifies 5713/11691 on the flag interaction. The same-map public north Sm6 floor connects both cardinal approaches to Drago31350 arrival. Other flag descriptor1605 is a separate clue source and carries no objective binding here."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 1209,
+      "object_id": 36104,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -10,
+      "y": -159,
+      "z": 42,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -10,
+        -158,
+        40,
+        -9,
+        -159,
+        40
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 3608,
+      "quest_id": 5713,
+      "objective_id": 11691,
+      "native_criterion": "IsAchievementRunning(5713)\r\nand IsAchievementObjectiveComplete(11690)\r\nand not IsAchievementObjectiveComplete(11691)",
+      "native_effect_reference": 3608,
+      "evidence": "Original positive flag descriptor1604/group2047/action2100/effect3608. Existing installed effect3608 delivers only the owner's hint. Native scenario2771/24461 identifies 5713/11691 on the flag interaction. The same-map public north Sm6 floor connects both cardinal approaches to Drago31350 arrival. Other flag descriptor1605 is a separate clue source and carries no objective binding here."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "owned-story-instance-v1",
+  "version": 1,
+  "id": "misty-isle-desolation-excavators-1438",
+  "map_id": 1438,
+  "entry": {
+    "map_id": 1401,
+    "object_id": 35087,
+    "destination_id": 4722
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 35088,
+      "destination_id": 4723
+    }
+  ],
+  "controller_file": "misty-isle-desolation-excavators-1438.controller.json",
+  "encounters_file": "misty-isle-desolation-excavators-1438.encounters.json",
+  "exploration_file": "misty-isle-desolation-excavators-1438.exploration.json",
+  "provenance": "Reviewed local owned rescue encounter through the literal excavation entrance. The roster uses admitted installed factory-machine references. Each eligible player has a separate visit. The public cave remains available outside this journal phase."
+}

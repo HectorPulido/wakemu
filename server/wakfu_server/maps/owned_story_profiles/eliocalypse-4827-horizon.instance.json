@@ -1,0 +1,47 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "eliocalypse-4827-horizon",
+  "version": 1,
+  "map_id": 1295,
+  "provenance": "Owner-only association on original map 1295 and native Sm6 floor. The installed Pandora choice admits the actual Last Voyager 5252 and its unchanged native combat catalog. The original 2454 prelude and loss callbacks gate the story.",
+  "controller_file": "eliocalypse-4827-horizon.controller.json",
+  "encounters_file": "eliocalypse-4827-horizon.encounters.json",
+  "exploration_file": "eliocalypse-4827-horizon.exploration.json",
+  "entry": {
+    "kind": "native_npc_choice",
+    "map_id": 1295,
+    "reference_id": 3405,
+    "action_id": 654,
+    "node_id": 5127,
+    "choice_id": 12282,
+    "position": [
+      -230,
+      -46,
+      -80
+    ],
+    "interaction_anchor": [
+      -230,
+      -45,
+      -80
+    ],
+    "interaction_range": 1,
+    "arrival": [
+      -230,
+      -45,
+      -80
+    ],
+    "direction": 3,
+    "evidence": "Owner-only association on original map 1295 and native Sm6 floor. The installed Pandora choice admits the actual Last Voyager 5252 and its unchanged native combat catalog. The original 2454 prelude and loss callbacks gate the story."
+  },
+  "native_entry_criterion": "not IsHero() and IsAchievementRunning(4827) and IsAchievementObjectiveComplete(9977) and not IsAchievementObjectiveComplete(9978)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 32770,
+      "destination_id": 4423
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "native-achievement-completed-sets-v1",
+  "native_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "bindings": [
+    {
+      "achievement_id": 5504,
+      "objective_id": 11388,
+      "all_completed": [
+        4825,
+        4826,
+        4827,
+        4828,
+        4829,
+        4830
+      ],
+      "evidence": "Reviewed native category 818 and objective 11388. The six distinct Chapter 4 missions share the earned Chapter 3 predecessor. The summary uses their complete same-owner set. Native aHe remains display metadata as for the earlier chapters."
+    }
+  ]
+}

@@ -161,7 +161,15 @@ def enter_resolved(
 
     from wakfu_server import owned_physical_entry
 
-    entry_policy = owned_physical_entry.entry_policy(store, route, db=_db)
+    if resolved.get("native_generic_battle") is True:
+        if _db is None or not route.key.startswith("quest-generic-"):
+            raise ValueError(
+                "Native generic battle requires its bound entry transaction"
+            )
+        # The verified selected-owner callback owns both criteria and IsHero here.
+        entry_policy = None
+    else:
+        entry_policy = owned_physical_entry.entry_policy(store, route, db=_db)
 
     def authorize(character, selected_route):
         return (
@@ -215,21 +223,9 @@ def enter_resolved(
 
             owned_story_controller.initialize(db, session, resolved, store=store)
         native = resolved["native_destination"]
-        if (
-            not session["reused"]
-            and native.get("cyW", 0) > 0
-            and native.get("item_reference", 0) > 0
-        ):
-            from .dungeon_entry_payment import consume
-
-            session["entry_item_payment"] = consume(
-                db, session["members"], native["item_reference"], native["cyW"]
-            )
-        from .special_instance_admission import initialize as initialize_special
-
-        initialize_special(db, session, resolved)
         trials = db.execute(
-            "SELECT 1 FROM dungeon_runtime_configurations WHERE route_key=%s "
+            "SELECT configuration->'topology'->'owned_object_trials' AS policy "
+            "FROM dungeon_runtime_configurations WHERE route_key=%s "
             "AND policy_version=%s "
             "AND configuration->'topology'->'owned_object_trials' IS NOT NULL",
             (
@@ -237,6 +233,41 @@ def enter_resolved(
                 session["context_policy_version"],
             ),
         ).fetchone()
+        held_item = None if trials is None else trials["policy"].get("held_entry_item")
+        if held_item is not None:
+            from .dungeon_entry_payment import require
+
+            if len(session["members"]) != 1 or held_item != dict(
+                reference=native["item_reference"], quantity=native["cyW"]
+            ):
+                raise ValueError("Reusable entrance tool differs from its native venue")
+            require(
+                db, session["members"], held_item["reference"], held_item["quantity"]
+            )
+        elif (
+            not session["reused"]
+            and native.get("cyW", 0) > 0
+            and native.get("item_reference", 0) > 0
+        ):
+            from .dungeon_entry_payment import InsufficientEntranceItems, consume
+
+            try:
+                session["entry_item_payment"] = consume(
+                    db, session["members"], native["item_reference"], native["cyW"]
+                )
+            except InsufficientEntranceItems:
+                from wakfu_server import owned_story_reentry
+
+                if story is None or not (
+                    owned_story_reentry.paid_raft_continuation(db, session, resolved)
+                    or owned_story_reentry.paid_sanctuary_continuation(
+                        db, session, resolved
+                    )
+                ):
+                    raise
+        from .special_instance_admission import initialize as initialize_special
+
+        initialize_special(db, session, resolved)
         if trials is not None:
             from wakfu_server.application import owned_object_trial_dispatch
 

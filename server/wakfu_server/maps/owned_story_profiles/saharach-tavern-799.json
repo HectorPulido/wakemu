@@ -1,0 +1,80 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "saharach-tavern-799",
+  "map_id": 799,
+  "maximum_members": 1,
+  "admission": {
+    "quest_id": 1745,
+    "objective_id": null,
+    "continuation_quest_id": 1746
+  },
+  "provenance": "An original Wakemu first conversation and private defense use the installed tavern, survivor prototype and legal terrain. The native tavern portal and exterior return retain the installed source geometry.",
+  "native_sources": {
+    "path": "saharach-tavern-799.native.v1.json",
+    "sha256": "d0ec82de187d587150e4498612ce34723b72cbbe6e8e27fd0b1ffd9395edf759"
+  },
+  "steps": [
+    {
+      "id": "tavern-entered",
+      "kind": "world_ready",
+      "reference": 799,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1745,
+          "objective_id": 3431
+        }
+      ],
+      "evidence": "The authenticated owner entered via actual native effect 547 and loaded the original tavern landing."
+    },
+    {
+      "id": "little-feet-greeted",
+      "kind": "trial_success",
+      "reference": 1,
+      "requires": [
+        "tavern-entered"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1746,
+          "objective_id": 3432
+        }
+      ],
+      "evidence": "Original Wakemu staged greeting after the player moves through the common room and approaches the visible private survivor. Does not expose the installed gated post-fight action before its native criterion."
+    },
+    {
+      "id": "tavern-defense-won",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "little-feet-greeted"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1747,
+          "objective_id": 3433
+        }
+      ],
+      "evidence": "The authenticated owner must win the actual authored room containing the two original Castuc monsters. Entering or greeting alone does not advance 3433."
+    },
+    {
+      "id": "little-feet-debriefed",
+      "kind": "npc_spoken",
+      "reference": 6131,
+      "requires": [
+        "tavern-entered"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1748,
+          "objective_id": 3467
+        }
+      ],
+      "evidence": "Original native action516 requires durable completed1747 and the exact terminal choice is only available with running1748. The owner may return for this original dialogue in a fresh visit."
+    }
+  ]
+}

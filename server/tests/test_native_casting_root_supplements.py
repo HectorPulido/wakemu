@@ -5,6 +5,7 @@ from unittest.mock import patch
 from postgres_case import PostgresCase
 
 REVISION = "b3963fc05f1d8ec1eb9afc268fab0350f4de120144d67f7eee470747750b2450"
+OGREST_REVISION = "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4"
 
 
 class NativeCastingRootSupplementTests(PostgresCase):
@@ -74,6 +75,58 @@ class NativeCastingRootSupplementTests(PostgresCase):
                     "native_casting_collision_area"
                 ]
             )
+
+    def test_ogrest_artifact_migrations_supply_only_the_original_grant_roots(self):
+        from wakfu_server import native_catalog
+        from wakfu_server.native_casting_roots import supplemental_root
+
+        with patch.object(
+            native_catalog, "_database", return_value=self.store
+        ), patch.object(native_catalog, "release", return_value=OGREST_REVISION):
+            for root, spell in ((235504, 6161), (235514, 6162), (235524, 6165)):
+                with self.subTest(root=root, spell=spell):
+                    self.assertEqual(
+                        supplemental_root(root, spell_reference=spell),
+                        {
+                            "native_casting_collision_area": None,
+                            "native_selector_present": True,
+                            "native_target_selector": {
+                                "class": "fcE",
+                                "mask": 1266637395197957,
+                            },
+                        },
+                    )
+                    for other in {6161, 6162, 6165} - {spell}:
+                        self.assertIsNone(
+                            supplemental_root(root, spell_reference=other)
+                        )
+                    self.assertIsNone(supplemental_root(root, spell_reference=6163))
+                    self.assertIsNone(
+                        supplemental_root(root + 1, spell_reference=spell)
+                    )
+
+    def test_feca_amulet_original_casting_roots_are_scoped_to_8451(self):
+        from wakfu_server import native_catalog
+        from wakfu_server.native_casting_roots import supplemental_root
+
+        with patch.object(
+            native_catalog, "_database", return_value=self.store
+        ), patch.object(native_catalog, "release", return_value=OGREST_REVISION):
+            for root, mask in (
+                (401988, 1266637395197953),
+                (402026, 140737488363540),
+                (402140, 8194),
+            ):
+                with self.subTest(root=root):
+                    self.assertEqual(
+                        supplemental_root(root, spell_reference=8451),
+                        {
+                            "native_casting_collision_area": None,
+                            "native_selector_present": True,
+                            "native_target_selector": {"class": "fcE", "mask": mask},
+                        },
+                    )
+                    self.assertIsNone(supplemental_root(root, spell_reference=8460))
 
     def test_database_rejects_inconsistent_null_selector_and_source_identity(self):
         import psycopg

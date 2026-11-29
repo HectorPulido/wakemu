@@ -12,6 +12,40 @@ from wakfu_server import owned_story_actor_healing as healing
 
 
 class NativeActorHealingTest(unittest.TestCase):
+    def test_disconnected_clinic_beds_use_only_their_pinned_approaches(self):
+        for reference, action, x, approach in (
+            (2413, 314, -5, (-6, 2, 0)),
+            (2419, 315, -3, (-4, 2, 0)),
+        ):
+            with self.subTest(reference=reference):
+                row = dict(
+                    map_id=534,
+                    instance_id=100,
+                    actor_id=200,
+                    reference_id=reference,
+                    x=x,
+                    y=2,
+                    z=0,
+                    interaction_range=2,
+                )
+                operation = dict(action_id=action, consumer="healing")
+                geometry = SimpleNamespace(cells={approach})
+                self.assertEqual(
+                    healing.interaction_anchor(row, operation, geometry), approach
+                )
+                self.assertIsNone(
+                    healing.interaction_anchor(dict(row, z=1), operation, geometry)
+                )
+                self.assertIsNone(
+                    healing.interaction_anchor(
+                        row, dict(operation, action_id=309), geometry
+                    )
+                )
+                with self.assertRaisesRegex(ValueError, "no longer walkable"):
+                    healing.interaction_anchor(
+                        row, operation, SimpleNamespace(cells=set())
+                    )
+
     def test_native_deadline_cancellation_and_single_settlement(self):
         now = datetime(2026, 11, 17, tzinfo=timezone.utc)
         character = dict(

@@ -272,6 +272,30 @@ class NativeDjDanceTests(unittest.TestCase):
         )
 
     def test_wrong_committed_command_finishes_as_loss_without_quest_credit(self):
+        self.check_wrong_command_loss(native_loss=False)
+
+    def test_signed_input_follows_the_shared_fight_clone(self):
+        from copy import deepcopy
+        from wakfu_server.combat_state import Fight
+
+        fight = Fight.__new__(Fight)
+        fight.id = 88
+        fight.events = []
+        fight.sequence = 0
+        fight.native_dj_dance = self.state
+        witness = dj._publish_input(fight, action_id=17)
+        accepted = deepcopy(fight)
+        self.assertIs(witness._origin(), fight)
+        self.assertIsNot(accepted.events[0], witness)
+        self.assertIs(accepted.events[0]._origin(), accepted)
+        witness["action_id"] = 18
+        with self.assertRaisesRegex(ValueError, "signed source"):
+            deepcopy(fight)
+
+    def test_wrong_command_preserves_the_existing_native_loss(self):
+        self.check_wrong_command_loss(native_loss=True)
+
+    def check_wrong_command_loss(self, *, native_loss):
         from copy import deepcopy
         from wakfu_server.combat_runtime_messages import RuntimeMessages
 
@@ -295,6 +319,7 @@ class NativeDjDanceTests(unittest.TestCase):
             owner_id=42,
             controlled=True,
             team=0,
+            hp=0 if native_loss else 100,
             position=(0, 0, 0),
             state_ledger=SimpleNamespace(
                 entries=(
@@ -316,6 +341,9 @@ class NativeDjDanceTests(unittest.TestCase):
                 if key != "source_sha256"
             }
         )
+        if native_loss:
+            fight.phase, fight.winner = "finished", 1
+            fight._event("finished", winner=1)
         with patch(
             "wakfu_server.combat_effect_area_queries.cell_contains_specific",
             return_value=False,
@@ -326,15 +354,19 @@ class NativeDjDanceTests(unittest.TestCase):
                 action_id=17,
             )
         self.assertEqual(fight.native_dj_dance["stage"], "failed")
-        self.assertEqual(fight.native_dj_dance["failures"][0]["event_sequence"], 1)
+        self.assertEqual(
+            fight.native_dj_dance["failures"][0]["event_sequence"],
+            2 if native_loss else 1,
+        )
         # A copied receipt cannot replace the actual accepted cast witness.
-        witness = fight.events[0]
-        fight.events[0] = dict(witness)
+        witness = fight.events[-1]
+        fight.events[-1] = dict(witness)
         with self.assertRaises(ValueError):
             dj.finish_challenge(fight, RuntimeMessages(fight))
-        fight.events[0] = witness
+        fight.events[-1] = witness
         self.assertTrue(dj.finish_challenge(fight, RuntimeMessages(fight)))
         self.assertEqual((fight.phase, fight.winner), ("finished", 1))
+        self.assertEqual(sum(event["kind"] == "finished" for event in fight.events), 1)
         self.assertEqual(
             fight.native_dj_dance["terminal"]["result"], "challenge_failed"
         )

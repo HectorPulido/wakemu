@@ -98,6 +98,28 @@ class MissionToolkitCoreTests(unittest.TestCase):
             now_ms=123456,
         )
 
+    def test_transport_level_gate_still_requires_the_exact_endpoint(self):
+        definitions = [quest(1, [objective(11)])]
+        row = dict(
+            binding("boat", 1, 11, "transport_entered", maps=[1385]),
+            minimum_level=21,
+        )
+        declaration = contract.validate(profile(bindings=[row]), definitions)
+        event = {"kind": "transport_entered", "reference": 44, "quantity": 1}
+        current = state(running=[1])
+        self.assertEqual(self.plan(current, definitions, declaration, event)[2], [])
+        self.character = {**self.character, "level": 21}
+        wrong_endpoint = {**event, "reference": 45}
+        self.assertEqual(
+            self.plan(current, definitions, declaration, wrong_endpoint)[2], []
+        )
+        self.assertEqual(self.plan(current, definitions, declaration, event)[2], [11])
+        with self.assertRaisesRegex(ValueError, "for a transport objective"):
+            contract.validate(
+                profile(bindings=[{**row, "event": {"kind": "npc_spoken"}}]),
+                definitions,
+            )
+
     def test_counter_operation_and_quantity_use_native_threshold(self):
         definitions = [quest(1, [objective(11, variable=70, threshold=3)])]
         declaration = profile(

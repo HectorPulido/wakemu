@@ -22,7 +22,14 @@ def budgets(level):
     }
 
 
-def validate(character, blob):
+def _retained_current_level_build(sheet):
+    if sheet is None:
+        return False
+    level = dict(proto_fields(bytes.fromhex(sheet))).get(24)
+    return type(level) is int and level & 0xFFFFFFFF == 0xFFFFFFFF
+
+
+def validate(character, blob, *, retained_build_sheet=None):
     if not isinstance(blob, bytes) or len(blob) > 65536:
         raise ValueError("Invalid aptitude sheet")
     allocations = {}
@@ -32,7 +39,10 @@ def validate(character, blob):
             if sheet_level is not None or not isinstance(value, int):
                 raise ValueError("Invalid aptitude sheet level")
             signed = (value & 0xFFFFFFFF) - (1 << 32) if value & (1 << 31) else value
-            if signed not in (-1, character["level"]):
+            if signed not in (-1, character["level"]) and not (
+                1 <= signed < character["level"]
+                and _retained_current_level_build(retained_build_sheet)
+            ):
                 raise ValueError("Invalid aptitude sheet level")
             sheet_level = signed
         elif tag == 34 and isinstance(value, bytes):
@@ -92,7 +102,9 @@ def validate_owned_sheet(character, blob, *, build_index=None):
 
         level = effective_sheet_level(character, index)
         character = dict(character, level=level, effective_level=level)
-    return validate(character, blob)
+    # A current-level build can retain its prior explicit aptitude budget
+    # after a level-up. Fixed caps and replacement data still use exact levels.
+    return validate(character, blob, retained_build_sheet=saved.get("sheet"))
 
 
 def bonuses(character, *, build_index=None):

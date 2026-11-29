@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "id": "osamosa-four-dungeons",
+  "bindings": [
+    {
+      "id": "osamosa-four-dungeons-160",
+      "quest_id": 4773,
+      "objective_id": 9907,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 160
+      },
+      "count": "operation",
+      "maps": [
+        1284
+      ]
+    },
+    {
+      "id": "osamosa-four-dungeons-161",
+      "quest_id": 4773,
+      "objective_id": 9908,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 161
+      },
+      "count": "operation",
+      "maps": [
+        1281
+      ]
+    },
+    {
+      "id": "osamosa-four-dungeons-162",
+      "quest_id": 4773,
+      "objective_id": 9909,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 162
+      },
+      "count": "operation",
+      "maps": [
+        1282
+      ]
+    },
+    {
+      "id": "osamosa-four-dungeons-163",
+      "quest_id": 4773,
+      "objective_id": 9910,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 163
+      },
+      "count": "operation",
+      "maps": [
+        1283
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "osamosa-four-dungeons-after-pandora",
+      "quest_id": 4773,
+      "event": {
+        "kind": "dialogue",
+        "reference": 11874
+      },
+      "maps": [
+        1276
+      ],
+      "instances": [
+        0
+      ],
+      "requires_objectives": [
+        9895
+      ]
+    },
+    {
+      "id": "osamosa-four-dungeons-restore-earned-pandora",
+      "quest_id": 4773,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 200,
+      "requires_objectives": [
+        9895
+      ],
+      "admission_evidence": "Restore only the child of a still-running 4771 owner whose actual Pandora conversation already settled 9895."
+    }
+  ],
+  "evidence": [
+    "Native 4773 requires running 4771. Native 4772 active status controls journal visibility.",
+    "The accepted public Pandora 4869/11874 callback follows committed objective 9895 before emitting trusted dialogue; the same objective gates character-ready reconciliation.",
+    "Four localized objectives name the installed Vandalophrenic, Sunsloth, Crabstacean and Tundrazor dungeons. Credit uses their ordinary owned final-victory event."
+  ]
+}

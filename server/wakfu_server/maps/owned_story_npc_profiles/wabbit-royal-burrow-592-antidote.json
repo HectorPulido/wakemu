@@ -1,0 +1,80 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "wabbit-royal-burrow-592-antidote",
+  "controller_id": "wabbit-royal-burrow-592",
+  "map_id": 592,
+  "policy_version": 1,
+  "quest_id": 5168,
+  "requires": [
+    "wa-audience"
+  ],
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 5581,
+      "action_ids": [
+        1285
+      ],
+      "action_criterion": "",
+      "dialogue_root": 5866,
+      "native_opening_roots": [
+        5866
+      ],
+      "choice_id": 13460,
+      "choice_type": 8,
+      "objective_id": 10645,
+      "graph": [
+        [
+          5866,
+          13459,
+          5867
+        ],
+        [
+          5867,
+          13460,
+          0
+        ],
+        [
+          5866,
+          13458,
+          0
+        ]
+      ],
+      "native_guard_path": [
+        [
+          5866,
+          13459,
+          5867
+        ],
+        [
+          5867,
+          13460,
+          0
+        ]
+      ],
+      "x": -14,
+      "y": 7,
+      "z": 5,
+      "direction": 1,
+      "interaction_range": 2,
+      "interaction_anchor": {
+        "x": -14,
+        "y": 7,
+        "z": 5
+      },
+      "provenance": "The same private Wa actor accepts the original antidote reply after the ten committed samples. The authored exchange requires the ten actual carried samples and awards the installed antidote item.",
+      "item_turn_in": {
+        "reference": 17536,
+        "quantity": 10,
+        "output_reference": 17538,
+        "output_quantity": 1,
+        "required_objectives": [
+          10644
+        ],
+        "payment_authority": "completed_objective",
+        "evidence": "Original objective 10644 requires ten collections. This finite cave exchange additionally debits the ten physically collected quest items before the original acknowledgement."
+      },
+      "binding_node_id": 5867
+    }
+  ]
+}

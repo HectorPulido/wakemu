@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "id": "resonance-bonta-brakmar-boats",
+  "evidence": [
+    "The installed Resonance quests 4700 and 4702 require real level 131 and the preceding completed quest 4699 or 4700, respectively.",
+    "Only a committed Boat recipient destination counts: public Bonta endpoint 31319 on 1136 for 9752 and public Brakmar endpoint 31320 on 1137 for 9759. Original direct departures from Pandalucia endpoint 32010 are routes 859 and 860."
+  ],
+  "bindings": [
+    {
+      "id": "resonance-4700-bonta-boat-arrival",
+      "quest_id": 4700,
+      "objective_id": 9752,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 31319
+      },
+      "maps": [
+        1136
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "resonance-4702-brakmar-boat-arrival",
+      "quest_id": 4702,
+      "objective_id": 9759,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 31320
+      },
+      "maps": [
+        1137
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "resonance-4700-bonta-after-predecessor",
+      "quest_id": 4700,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4699
+      },
+      "requires_completed": [
+        4699
+      ]
+    },
+    {
+      "id": "resonance-4700-bonta-on-reselection",
+      "quest_id": 4700,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        4699
+      ],
+      "minimum_level": 131,
+      "instances": [
+        0
+      ],
+      "admission_evidence": "Recheck the installed real-level and preceding completion before starting the eligible Resonance chapter on authenticated public selection."
+    },
+    {
+      "id": "resonance-4700-bonta-on-native-departure",
+      "quest_id": 4700,
+      "event": {
+        "kind": "boat_departure",
+        "reference": 31319
+      },
+      "requires_completed": [
+        4699
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "resonance-4702-brakmar-after-predecessor",
+      "quest_id": 4702,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4700
+      },
+      "requires_completed": [
+        4700
+      ]
+    },
+    {
+      "id": "resonance-4702-brakmar-on-reselection",
+      "quest_id": 4702,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        4700
+      ],
+      "minimum_level": 131,
+      "instances": [
+        0
+      ],
+      "admission_evidence": "Recheck the installed real-level and preceding completion before starting the eligible Resonance chapter on authenticated public selection."
+    },
+    {
+      "id": "resonance-4702-brakmar-on-native-departure",
+      "quest_id": 4702,
+      "event": {
+        "kind": "boat_departure",
+        "reference": 31320
+      },
+      "requires_completed": [
+        4700
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ]
+}

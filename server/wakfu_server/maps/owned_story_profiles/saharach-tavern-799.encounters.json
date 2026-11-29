@@ -1,0 +1,43 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "saharach-tavern-799",
+  "map_id": 799,
+  "provenance": "Original Wakemu two-opponent defense using the installed tavern floor and unchanged level-115 Castuc archetypes. The local placement does not depend on the installed client presentation scenario.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": ["little-feet-greeted"],
+      "bounds": [-4, -8, 4, 0],
+      "z": 0,
+      "arena_seed": [-1, -6, 0],
+      "monsters": [
+        {"reference": 2995, "count": 1, "role": "monster"},
+        {"reference": 2996, "count": 1, "role": "monster"}
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "saharach-tavern-native-defense",
+        "authority": "Authored defender positions on original reachable tavern floor. The compiled native combat profiles for both original monsters are unchanged.",
+        "source_uri": "installed-ohwymi-tavern-799-floor",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 2995,
+            "occurrence": 0,
+            "cell": [-3, -7, 0],
+            "direction": 3,
+            "source": {"kind": "authorized_native_content_reconstruction", "uri": "installed-ohwymi-tavern-799-floor", "sha256": "c1480747ba1f820f85417be4fb821cdbe4b6ee0689a1cc62f437f5b0f33de84d"}
+          },
+          {
+            "reference": 2996,
+            "occurrence": 0,
+            "cell": [3, -7, 0],
+            "direction": 3,
+            "source": {"kind": "authorized_native_content_reconstruction", "uri": "installed-ohwymi-tavern-799-floor", "sha256": "c1480747ba1f820f85417be4fb821cdbe4b6ee0689a1cc62f437f5b0f33de84d"}
+          }
+        ]
+      }
+    }
+  ]
+}

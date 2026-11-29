@@ -893,6 +893,9 @@ class Store:
             from wakfu_server.achievements.earned_achievement_links import recover
 
             recover(db, self, character)
+            from wakfu_server import astrub_house_exit
+
+            astrub_house_exit.settle_arrival_achievement(db, self, character)
             from wakfu_server.achievements.completed_achievement_sets import (
                 recover as recover_completed_sets,
             )

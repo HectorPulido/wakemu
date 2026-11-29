@@ -1,0 +1,30 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1030,
+      "object_id": 26297,
+      "action_id": 0,
+      "parameter": 0,
+      "x": 121,
+      "y": -8,
+      "z": 4,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "required_item": 0,
+      "required_quantity": 0,
+      "quest_id": 2754,
+      "objective_id": 5555,
+      "script_id": 2497,
+      "approach_cells": [
+        122,
+        -8,
+        0
+      ],
+      "native_criterion": "IsAchievementRunning(2754) && IsAchievementObjectiveComplete(5553) && !IsAchievementObjectiveComplete(5555)",
+      "native_effect_reference": 2497,
+      "evidence": "Installed University shelf 26297/descriptor995/group1235/choice1266/WIRE0. Script2497 displays the original shelf feedback; source sidecar2517 has no client effects. The walkable adjacent University library floor point (122,-8,0) is reachable after door2309. Only the running owner after authentic library entry can record the search objective."
+    }
+  ]
+}

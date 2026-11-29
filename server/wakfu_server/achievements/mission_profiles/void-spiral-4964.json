@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "void-spiral-4964",
+  "evidence": [
+    "Installed 4964 objective 10221 is the Voidivion Dungeon victory. The existing normal final-room settlement supplies an exact durable Dungeon 177 completion event. Active template 172 enters asset map 1313 from Void Spiral object 33149 and destination 4461; the final boss is 5283.",
+    "The final Arlemia and Milo reports check the native objective order. The local chain starts 4964 only after the same character earned 4963 and meets the native real level threshold."
+  ],
+  "bindings": [
+    {
+      "id": "void-spiral-10221",
+      "quest_id": 4964,
+      "objective_id": 10221,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 177
+      },
+      "count": "operation",
+      "maps": [
+        1313
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "void-spiral-after-4963",
+      "quest_id": 4964,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4963
+      },
+      "requires_completed": [
+        4963
+      ]
+    },
+    {
+      "id": "void-spiral-reselect-4964",
+      "quest_id": 4964,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 216,
+      "requires_completed": [
+        4963
+      ],
+      "admission_evidence": "Reconcile only the real level 216 owner who earned 4963, if 4964 was not started in the same settlement."
+    }
+  ]
+}

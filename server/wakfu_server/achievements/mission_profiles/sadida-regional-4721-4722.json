@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "id": "sadida-regional-4721-4722",
+  "evidence": [
+    "Regional journal categories remain independent of the Eliocalypse main chain. 4721 begins on actual Sadida arrival at real level 71. 4722 requires completed 4721; the 9824 actual Sadida visit additionally requires real level 81.",
+    "The trail uses a committed world walk to the exact 9816 marker (99,1,0). 9818 uses the original 32291/1620 mine entrance. Skeleton 32292 inspection is the original timed source. 9820 records the owned original Milkar admission; victory is optional for the final King reply.",
+    "D47 requires the owned original Giant Moon 5114 on the last main room at dungeon level or Stasis at least 3, preserving its normal admission and frozen difficulty."
+  ],
+  "bindings": [
+    {
+      "id": "sadida-4721-9809",
+      "quest_id": 4721,
+      "objective_id": 9809,
+      "event": {
+        "kind": "map_enter",
+        "reference": 1264
+      },
+      "maps": [
+        1264
+      ],
+      "count": "operation",
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "sadida-4721-9814",
+      "quest_id": 4721,
+      "objective_id": 9814,
+      "event": {
+        "kind": "sadida_qualified_dungeon_completed",
+        "reference": 47
+      },
+      "maps": [
+        1266
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "sadida-4722-9824",
+      "quest_id": 4722,
+      "objective_id": 9824,
+      "event": {
+        "kind": "map_enter",
+        "reference": 1264
+      },
+      "maps": [
+        1264
+      ],
+      "count": "operation",
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "sadida-4722-9816",
+      "quest_id": 4722,
+      "objective_id": 9816,
+      "event": {
+        "kind": "world_walk_checkpoint",
+        "reference": 9816
+      },
+      "maps": [
+        1264
+      ],
+      "count": "operation",
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "sadida-4722-9818",
+      "quest_id": 4722,
+      "objective_id": 9818,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 1620
+      },
+      "maps": [
+        826
+      ],
+      "count": "operation",
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "sadida-4722-9819",
+      "quest_id": 4722,
+      "objective_id": 9819,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32292
+      },
+      "maps": [
+        826
+      ],
+      "count": "operation",
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "sadida-4722-9820",
+      "quest_id": 4722,
+      "objective_id": 9820,
+      "event": {
+        "kind": "dungeon_entered",
+        "reference": 3
+      },
+      "maps": [
+        358
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "sadida-4721-owner-ready",
+      "quest_id": 4721,
+      "minimum_level": 71,
+      "admission_evidence": "Original 4721 has only the real-level 71 requirement. Its first objective still requires the actual Sadida arrival.",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      }
+    },
+    {
+      "id": "sadida-4722-owner-ready",
+      "quest_id": 4722,
+      "minimum_level": 71,
+      "requires_completed": [
+        4721
+      ],
+      "admission_evidence": "Original 4722 requires real level 71 and completed 4721. The first arrival objective separately requires 81.",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      }
+    },
+    {
+      "id": "sadida-4721-own-arrival",
+      "quest_id": 4721,
+      "maps": [
+        1264
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "map_enter",
+        "reference": 1264
+      }
+    },
+    {
+      "id": "sadida-4722-after-4721",
+      "quest_id": 4722,
+      "requires_completed": [
+        4721
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4721
+      }
+    },
+    {
+      "id": "sadida-4722-retained-arrival",
+      "quest_id": 4722,
+      "requires_completed": [
+        4721
+      ],
+      "maps": [
+        1264
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "map_enter",
+        "reference": 1264
+      }
+    }
+  ]
+}

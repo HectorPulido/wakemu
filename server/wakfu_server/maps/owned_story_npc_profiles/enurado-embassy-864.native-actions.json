@@ -1,0 +1,32 @@
+{
+  "schema": "owned-story-native-npc-actions-v1",
+  "provenance": "Installed matching native actor models and their original type1 actions.",
+  "speakers": [
+    {
+      "ref": 3135,
+      "min_level": 200,
+      "max_level": 200,
+      "visual_id": 162903077,
+      "actions": [
+        {
+          "id": 566,
+          "type": 1,
+          "criteria": ""
+        }
+      ]
+    },
+    {
+      "ref": 3117,
+      "min_level": 200,
+      "max_level": 200,
+      "visual_id": 30,
+      "actions": [
+        {
+          "id": 552,
+          "type": 1,
+          "criteria": ""
+        }
+      ]
+    }
+  ]
+}

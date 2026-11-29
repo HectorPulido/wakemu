@@ -44,7 +44,10 @@ def settle_participants(
             or actor.hp > 0
         ):
             continue
-        killed.append({"id": identity, "ref": breed})
+        killed_monster = {"id": identity, "ref": breed}
+        if "level" in monster:
+            killed_monster["level"] = monster["level"]
+        killed.append(killed_monster)
     by_owner = {}
     receipts = []
     custom_task_updates = []
@@ -82,6 +85,24 @@ def settle_participants(
 
             facts = load_locked(db, fight, character, eligible_ids)
         result = service.settle(db, store, character, fight, facts)
+        if getattr(fight, "boss_score_profile", None) is not None:
+            from . import ogrest_score_mission
+
+            for settle_ogrest in (
+                ogrest_score_mission.settle,
+                ogrest_score_mission.settle_apprentice,
+            ):
+                ogrest = settle_ogrest(db, store, character, fight)
+                if ogrest is None:
+                    continue
+                result["packets"].extend(ogrest["packets"])
+                receipts.append(
+                    {
+                        "account_id": owner,
+                        "character_id": identity,
+                        "key": ogrest["notification_key"],
+                    }
+                )
         if "replay" in result and not is_rift:
             from . import scoped_combat_missions
 

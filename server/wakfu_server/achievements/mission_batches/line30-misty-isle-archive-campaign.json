@@ -1,0 +1,53 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-archive-campaign",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 396,
+  "entries": [
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/misty-isle-5334-heart-archives.v1.json",
+      "sha256": "873d64fa225a8a3267ab3d9fa06a574ee6fef906e391fd0d371972ec729b574b"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "780a7cdbd77bf9d7ed0e7fa5e038ed939ac0e1838026e5367a057bd785b438e6"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-5334-terminal.json",
+      "sha256": "d704525cdbc5f227ad7d937bb13faf42a61402093d74c921c3ab1c7410560810"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-5335-5336.json",
+      "sha256": "8a6edf36d672b4d831ad73fd596029ab42d24e605d47c784aa45fbbfc06c6083"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-temple-5474.json",
+      "sha256": "77758dae0da8e4cb43ce7c91c878c71612e44771cb110860cf899a77f4867628"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-hidden-5475.json",
+      "sha256": "a3769dc8bdd3632f35621a1f2622188ad9594108c266ea4c8a51c5ccccb40c9f"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/misty-isle-5335-5336.json",
+      "sha256": "d9e3ae3bbb5143de602ee8e9547233869788f2852ff6a02c456c7f81bb9692af"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/misty-isle-temple-5474.json",
+      "sha256": "6f30eb1f9d62454811955fd4f50db3eb9c211ff8e0c0ac083050a07a4cc24895"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/misty-isle-5474-bulak.v1.json",
+      "sha256": "f0b5a25db56e0e2de897d20ca7cdcffb435edfeab06e26bcc80a850a7da6871e"
+    }
+  ]
+}

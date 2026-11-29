@@ -1,0 +1,87 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "frigost-workshop-537",
+  "map_id": 537,
+  "maximum_members": 1,
+  "story_quest_id": 1128,
+  "native_sources": {
+    "path": "frigost-workshop-537.native.v1.json",
+    "sha256": "37fa6b0b583a6d38641a574563ab8fe7b4c3083fcd4e546cd85306b06577aee8"
+  },
+  "provenance": "Original Wakemu workshop calibration. Existing floor geometry and source objects provide a paid workshop entrance, a free castle return, and the boarding passage. The calibration checkpoints and text are locally authored.",
+  "entry_effects": [
+    {
+      "kind": "quest_objective",
+      "quest_id": 1128,
+      "objective_id": 2068
+    },
+    {
+      "kind": "information",
+      "text": "Calibrate three stations. Stop at the center workbench (-4, 1), the north rack (-7, -2), and the west panel (-8, 0), in that order. The entrance door returns to the courtyard."
+    }
+  ],
+  "allowed_item_transfers": [],
+  "sources": [],
+  "travel_requirements": {
+    "18340": [
+      "calibrate-workshop"
+    ]
+  },
+  "trials": [
+    {
+      "id": "calibrate-workshop",
+      "kind": "ordered_checkpoints",
+      "requires": [],
+      "sources": [],
+      "checkpoints": [
+        [
+          -4,
+          1,
+          0
+        ],
+        [
+          -7,
+          -2,
+          0
+        ],
+        [
+          -8,
+          0,
+          0
+        ]
+      ],
+      "checkpoint_effects": [
+        {
+          "kind": "information",
+          "text": [
+            "Calibrated stations: ",
+            {
+              "fact": "index"
+            },
+            "/3."
+          ]
+        }
+      ],
+      "effects": {
+        "begin": [],
+        "failure": [
+          {
+            "kind": "information",
+            "text": "Calibration reset. Calibrate three stations. Stop at the center workbench (-4, 1), the north rack (-7, -2), and the west panel (-8, 0), in that order. The entrance door returns to the courtyard."
+          }
+        ],
+        "success": [
+          {
+            "kind": "quest_objective",
+            "quest_id": 1128,
+            "objective_id": 2229
+          },
+          {
+            "kind": "information",
+            "text": "The boarding passage is ready, next to the west panel."
+          }
+        ]
+      }
+    }
+  ]
+}

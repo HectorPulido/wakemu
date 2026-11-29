@@ -1,0 +1,58 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "zinit-wild-camp-cave-1138",
+  "map_id": 1138,
+  "provenance": "Installed scenario 2239 identifies Mishell's Gobgob fight. Original world action 847 explicitly links breed 4303 to running 3224 and unfinished 6745. The solo private floor and one-body formation use the exact source terrain and the original level 60 breed with its existing combat data.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "wild-cave-arrived"
+      ],
+      "bounds": [
+        -8,
+        -22,
+        4,
+        -15
+      ],
+      "z": -11,
+      "arena_seed": [
+        -2,
+        -17,
+        -11
+      ],
+      "monsters": [
+        {
+          "reference": 4303,
+          "count": 1,
+          "role": "monster"
+        }
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "zinit-private-wild-gobgob-4303",
+        "authority": "Installed scenario 2239 identifies Mishell's Gobgob fight. Original world action 847 explicitly links breed 4303 to running 3224 and unfinished 6745. The solo private floor and one-body formation use the exact source terrain and the original level 60 breed with its existing combat data.",
+        "source_uri": "installed-wild-cave-1138-native-gobgob-4303",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 4303,
+            "occurrence": 0,
+            "cell": [
+              -2,
+              -18,
+              -11
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-wild-cave-1138-native-gobgob-4303",
+              "sha256": "cafd709f14193dd6f8c175bff4d4d353689401b159d1ff43c8d79534e4bc2d85"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

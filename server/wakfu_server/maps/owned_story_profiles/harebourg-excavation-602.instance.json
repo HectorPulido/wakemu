@@ -1,0 +1,102 @@
+{
+  "schema": "owned-story-instance-v1",
+  "content_policy": "owned-story-narrative-v1",
+  "id": "harebourg-excavation-602",
+  "version": 1,
+  "map_id": 602,
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "x": -17.0,
+      "y": -2.0,
+      "z": 2.0,
+      "id": 19712,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "-1_-1",
+      "map_id": 601,
+      "payload_hex": "02000000000b010000000d0000010259ffffffeffffffffe0002000101010100080000000331363000000000000101",
+      "native_parameters": "160",
+      "descriptor_id": 160
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 160,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 180,
+          "clx": 131,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 180,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 354,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementComplete(1420)",
+                  "parameters": [
+                    "{0,-1,1}",
+                    "602",
+                    "3"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 352,
+                  "effect_type": 1,
+                  "criterion": "!IsAchievementActive(1420) or !IsAchievementComplete(1420) or IsAchievementRunning(1420)",
+                  "parameters": [
+                    "false"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 0,
+    "effect_reference": 354,
+    "approaches": [
+      [
+        -17,
+        -1,
+        1
+      ]
+    ],
+    "phase_quests": [
+      1421,
+      1492,
+      1422,
+      1424,
+      1494,
+      1423
+    ],
+    "evidence": "Installed GenericIE 19712, native descriptor 160, group 180, action 0. Native effect 354 requires completed 1420 and travels to the actual site landing at map 602 (0,-1,1), direction 3. The first alternate effect 352 is an installed script with independent native quest criteria and an original Wakemu owned encounter."
+  },
+  "native_entry_criterion": "IsAchievementComplete(1420)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 19422,
+      "destination_id": 1262
+    }
+  ],
+  "controller_file": "harebourg-excavation-602.json",
+  "exploration_file": "harebourg-excavation-602.exploration.json",
+  "provenance": "Installed GenericIE 19712, native descriptor 160, group 180, action 0. Native effect 354 requires completed 1420 and travels to the actual site landing at map 602 (0,-1,1), direction 3. The first alternate effect 352 is an installed script with independent native quest criteria and an original Wakemu owned encounter."
+}

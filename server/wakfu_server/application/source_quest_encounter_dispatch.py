@@ -26,11 +26,92 @@ def _apply(session, result):
     if target is None:
         return
     runtime.send(state.connection, state.service, *result["scene_packet"])
+    if result.get("manual_attack"):
+        return
     # Reuse the normal session dispatch queue, so request-local admission
     # fields are initialized through the same path as a genuine attack.
     state.pending_guardian_attack = struct.pack(
         ">qiihB", target["id"], target["x"], target["y"], target["z"], 0
     )
+
+
+def ghost_dialogue(session):
+    """Use only the already accepted qualified terminal dialogue result."""
+    from wakfu_server.achievements import pandalucia_ghost_ambush
+
+    state, runtime = session.state, session.runtime
+    if not pandalucia_ghost_ambush.accepted(
+        state.npc_dialogue_session,
+        state.character,
+        state.body,
+        state.outcome["packets"],
+    ):
+        return
+    if not state.loaded or session.environment_blocked():
+        raise ValueError("The Ghost ambush requires a ready scene")
+    result = pandalucia_ghost_ambush.start(
+        runtime.STORE,
+        runtime.COMBAT_GROUPS,
+        state.account_id,
+        state.generation,
+        state.character,
+        state.npc_dialogue_session,
+        state.body,
+        state.outcome["packets"],
+    )
+    _apply(session, result)
+
+
+def sylargh_dialogue(session):
+    from wakfu_server.achievements import sadida_sylargh_encounter
+
+    state, runtime = session.state, session.runtime
+    if not sadida_sylargh_encounter.accepted(
+        state.npc_dialogue_session,
+        state.character,
+        state.body,
+        state.outcome["packets"],
+    ):
+        return
+    if not state.loaded or session.environment_blocked():
+        raise ValueError("The Sylargh encounter requires a ready scene")
+    result = sadida_sylargh_encounter.start(
+        runtime.STORE,
+        runtime.COMBAT_GROUPS,
+        state.account_id,
+        state.generation,
+        state.character,
+        state.npc_dialogue_session,
+        state.body,
+        state.outcome["packets"],
+    )
+    _apply(session, result)
+
+
+def eminence_dialogue(session):
+    from wakfu_server.achievements import srambad_eminence_encounter
+
+    state, runtime = session.state, session.runtime
+    if not srambad_eminence_encounter.accepted(
+        state.npc_dialogue_session,
+        state.character,
+        state.body,
+        state.outcome["packets"],
+    ):
+        return
+    if not state.loaded or session.environment_blocked():
+        raise ValueError("The Éminence rescue requires a ready scene")
+    result = srambad_eminence_encounter.start(
+        runtime.STORE,
+        runtime.COMBAT_GROUPS,
+        state.account_id,
+        state.generation,
+        state.character,
+        state.npc_dialogue_session,
+        state.body,
+        state.outcome["packets"],
+    )
+    _apply(session, result)
 
 
 def handle(session):
@@ -92,9 +173,9 @@ def poll(session):
     """Finish the reviewed source delay; untouched sessions do no extra SQL."""
     state, runtime = session.state, session.runtime
     ticket = getattr(state, "quest_source_ticket", None)
-    if (
-        isinstance(ticket, dict)
-        and ticket.get("schema") == "owned-generic-entry-ticket-v1"
+    if isinstance(ticket, dict) and ticket.get("schema") in (
+        "owned-generic-entry-ticket-v1",
+        "native-generic-reward-operation-v1",
     ):
         from . import owned_story_generic_entry_dispatch
 

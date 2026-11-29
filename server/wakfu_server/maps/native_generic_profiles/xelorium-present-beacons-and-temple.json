@@ -1,0 +1,303 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 813,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1021,
+            "clx": 66,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 1000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1041,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2177,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2427) and !IsAchievementObjectiveComplete(4817)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "14_13",
+        "id": 24996,
+        "payload_hex": "02000000000b010000000d000001039c00000101000000f8ffed0001010101000f0000000338313300000000000101",
+        "x": 257.0,
+        "y": 248.0,
+        "map_id": 924,
+        "z": -19.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "813",
+        "descriptor_id": 813
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "623a686c731676e42d5e34b9cf101f26b6c03bb27bbc3cfe8ad25ea51ac4e32a",
+      "approaches": [
+        [
+          257,
+          249,
+          -20
+        ]
+      ],
+      "state": {
+        "id": 24996,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 924,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "NATIVE_INVENTORY_GUARD",
+      "authority": "Exact native typed controls and reachable audited floor. The 1s beacon occupation uses its own running objective. The Temple chest grants only one authentic dependency item.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2177": "609cf36500d108cd86845c8b09e22df93db638c3b02af0f3de35aa644dadc647"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 814,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1022,
+            "clx": 66,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 1000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1042,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2178,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2427) and !IsAchievementObjectiveComplete(4818)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "-1_13",
+        "id": 24997,
+        "payload_hex": "02000000000b010000000d000001039cfffffff7000000fbffed0001010101000d0000000338313400000000000101",
+        "x": -9.0,
+        "y": 251.0,
+        "map_id": 924,
+        "z": -19.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "814",
+        "descriptor_id": 814
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "623a686c731676e42d5e34b9cf101f26b6c03bb27bbc3cfe8ad25ea51ac4e32a",
+      "approaches": [
+        [
+          -9,
+          250,
+          -20
+        ]
+      ],
+      "state": {
+        "id": 24997,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 924,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "NATIVE_INVENTORY_GUARD",
+      "authority": "Exact native typed controls and reachable audited floor. The 1s beacon occupation uses its own running objective. The Temple chest grants only one authentic dependency item.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2178": "e5cf4cfecabb4663b048d805a8e20ee9ae761a6c58c96aac915e8d1feb85e2ed"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 815,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1023,
+            "clx": 66,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 1000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1043,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2179,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2427) and !IsAchievementObjectiveComplete(4819)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "0_-1",
+        "id": 24998,
+        "payload_hex": "02000000000b010000000d000001039c00000002fffffffb000b0001010101000f0000000338313500000000000101",
+        "x": 2.0,
+        "y": -5.0,
+        "map_id": 924,
+        "z": 11.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "815",
+        "descriptor_id": 815
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "623a686c731676e42d5e34b9cf101f26b6c03bb27bbc3cfe8ad25ea51ac4e32a",
+      "approaches": [
+        [
+          2,
+          -4,
+          11
+        ]
+      ],
+      "state": {
+        "id": 24998,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 924,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "NATIVE_INVENTORY_GUARD",
+      "authority": "Exact native typed controls and reachable audited floor. The 1s beacon occupation uses its own running objective. The Temple chest grants only one authentic dependency item.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2179": "e1c8085ab8214d2f98fa6f9d819943f6616a892e939b000214dc6d0471922967"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 817,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1027,
+            "clx": 87,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1047,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2580,
+                    "effect_type": 1,
+                    "criterion": "not (IsAchievementRunning(2433) and GetItemQuantity(15855) <= 0)",
+                    "parameters": [
+                      "false"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2183,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(2433) and GetItemQuantity(15855) <= 0",
+                    "parameters": [
+                      "15855",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "0_-4",
+        "id": 25007,
+        "payload_hex": "02000000000b010000000d000001039e00000003ffffffb9ffe8000101010300000000000338313700000000000101",
+        "x": 3.0,
+        "y": -71.0,
+        "map_id": 926,
+        "z": -24.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "817",
+        "descriptor_id": 817
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "5aea6a1818202ad10e518ffd7c5b6f8244239baf39509bd709519f6106f60c85",
+      "approaches": [
+        [
+          3,
+          -70,
+          -24
+        ]
+      ],
+      "state": {
+        "id": 25007,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 926,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "NATIVE_INVENTORY_GUARD",
+      "authority": "Exact native typed controls and reachable audited floor. The 1s beacon occupation uses its own running objective. The Temple chest grants only one authentic dependency item.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    }
+  ]
+}

@@ -45,6 +45,54 @@ class NativeTimingTests(unittest.TestCase):
             "080010ffffffffffffffffff011a0608161003180120002800",
         )
 
+    def test_duration_one_area_born_in_owned_end_survives_this_boundary(self):
+        from wakfu_server.combat_effect_dispatch import EffectInvocation
+        from wakfu_server.combat_external_turn_recipient import (
+            owned_turn_recipient_scope,
+        )
+        from wakfu_server.combat_turn_events import TURN_BOUNDARY_POLICY
+
+        fight = self.off_play_clock_fixture()
+        provider = NativeEffectTimingProvider({})
+        effect = dict(
+            effect_class=315,
+            native_execution_mode=2,
+            native_definition_class="eVy",
+            native_timing_definition=dict(
+                ryE=1,
+                ryF=0,
+                ryH=0,
+                ryI=0,
+                clock_on_caster=True,
+                clock_on_target=False,
+                esr=True,
+                ryG=False,
+            ),
+        )
+        invocation = EffectInvocation(197409, 1, 11, None, (1, 0, 0))
+        active_timer = provider.stat(fight, None, effect, invocation).timer
+        self.assertEqual(active_timer, StateTimer(11, 1, "end"))
+        context = dict(
+            policy=TURN_BOUNDARY_POLICY,
+            actor_id=11,
+            turn_id=fight.turn_id,
+            phase="end",
+            event_id=1002,
+        )
+        with owned_turn_recipient_scope(fight, context):
+            timer = provider.stat(fight, None, effect, invocation).timer
+            other_clock = EffectInvocation(197409, 1, 22, None, (1, 0, 0))
+            self.assertEqual(
+                provider.stat(fight, None, effect, other_clock).timer,
+                StateTimer(22, 1, "end"),
+            )
+        self.assertEqual(timer, StateTimer(11, 2, "end"))
+        self.assertFalse(timer.expires_on(actor_id=11, round_number=1, phase="end"))
+        self.assertTrue(timer.expires_on(actor_id=11, round_number=2, phase="end"))
+        self.assertEqual(
+            provider.stat(fight, None, effect, invocation).timer, active_timer
+        )
+
     def test_real_state_context_uses_state_profile_clock_and_carrier_defaults(self):
         import json
         from wakfu_server.paths import DATA_ROOT

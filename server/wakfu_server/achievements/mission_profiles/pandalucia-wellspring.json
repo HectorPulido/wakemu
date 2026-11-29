@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "pandalucia-wellspring",
+  "evidence": [
+    "Native 4664 objective 9614 points to portal 1252/31856/4031. Its durable owned Dungeon154 admission on map 1254 credits the entry.",
+    "The actual final victory of Dungeon154 on map 1254 credits 4665 objective 9615. The original follow-up remains guarded by its recorded completion.",
+    "The dungeon-entry event also evaluates the original 4665 admission predicate, which requires level 141 and the two earned lure challenge objectives."
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-wellspring-entered",
+      "quest_id": 4664,
+      "objective_id": 9614,
+      "event": {"kind": "dungeon_entered", "reference": 154},
+      "count": "operation",
+      "maps": [1254]
+    },
+    {
+      "id": "pandalucia-wellspring-final-victory",
+      "quest_id": 4665,
+      "objective_id": 9615,
+      "event": {"kind": "dungeon_completed", "reference": 154},
+      "count": "operation",
+      "maps": [1254]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "pandalucia-wellspring-chapter-admission",
+      "quest_id": 4665,
+      "event": {"kind": "dungeon_entered", "reference": 154},
+      "maps": [1254]
+    }
+  ]
+}

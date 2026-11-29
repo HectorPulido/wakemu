@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "moon-nyl-journal-opening",
+  "evidence": [
+    "Installed native item 20429 is ordinary Nyl Crocodyl loot on original species 3968, 3969 and 3970 outside dungeons. Admission uses the owner's delivered loot receipt on public Moon 999 and the original real-level-178 requirement.",
+    "Moon Botan Ficus dialogue 3298/8629 recognises the held page while 2895 is running. The successor 2904 is a local ordered handoff after actual completion of 2895, consistent with the native quest and dialogue evidence."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "moon-nyl-2895-delivered-logbook-page",
+      "quest_id": 2895,
+      "event": {"kind": "combat_loot", "reference": 20429},
+      "maps": [999],
+      "instances": [0]
+    },
+    {
+      "id": "moon-nyl-2904-after-botan",
+      "quest_id": 2904,
+      "event": {"kind": "quest_completed", "reference": 2895},
+      "requires_completed": [2895]
+    },
+    {
+      "id": "moon-nyl-2904-retained-botan-handoff",
+      "quest_id": 2904,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [2895],
+      "minimum_level": 178,
+      "admission_evidence": "Keep the original real-level-178 requirement and the earned Botan handoff."
+    }
+  ]
+}

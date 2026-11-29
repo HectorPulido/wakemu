@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "id": "eliocalypse-chapter-two-branch-intake",
+  "bindings": [
+    {
+      "id": "chapter-two-4706-9785",
+      "quest_id": 4706,
+      "objective_id": 9785,
+      "event": {
+        "kind": "map_enter",
+        "reference": 922
+      },
+      "count": "operation",
+      "maps": [
+        922
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "chapter-two-4706-9786",
+      "quest_id": 4706,
+      "objective_id": 9786,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 2152
+      },
+      "count": "operation",
+      "maps": [
+        929
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "chapter-two-4704-9773",
+      "quest_id": 4704,
+      "objective_id": 9773,
+      "event": {
+        "kind": "map_enter",
+        "reference": 923
+      },
+      "count": "operation",
+      "maps": [
+        923
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "chapter-two-4704-9776",
+      "quest_id": 4704,
+      "objective_id": 9776,
+      "event": {
+        "kind": "map_enter",
+        "reference": 843
+      },
+      "count": "operation",
+      "maps": [
+        843
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "chapter-two-4705-9779",
+      "quest_id": 4705,
+      "objective_id": 9779,
+      "event": {
+        "kind": "map_enter",
+        "reference": 923
+      },
+      "count": "operation",
+      "maps": [
+        923
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "chapter-two-4705-9782",
+      "quest_id": 4705,
+      "objective_id": 9782,
+      "event": {
+        "kind": "map_enter",
+        "reference": 843
+      },
+      "count": "operation",
+      "maps": [
+        843
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "chapter-two-4704-after-4703",
+      "quest_id": 4704,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4703
+      }
+    },
+    {
+      "id": "chapter-two-4704-after-2430",
+      "quest_id": 4704,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2430
+      }
+    },
+    {
+      "id": "chapter-two-4704-after-2457",
+      "quest_id": 4704,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2457
+      }
+    },
+    {
+      "id": "chapter-two-4704-reconcile",
+      "quest_id": 4704,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 186,
+      "admission_evidence": "Reconcile only the exact installed earned story prerequisites on selected level-186 characters."
+    },
+    {
+      "id": "chapter-two-4705-after-4703",
+      "quest_id": 4705,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4703
+      }
+    },
+    {
+      "id": "chapter-two-4705-after-2429",
+      "quest_id": 4705,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2429
+      }
+    },
+    {
+      "id": "chapter-two-4705-after-2457",
+      "quest_id": 4705,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2457
+      }
+    },
+    {
+      "id": "chapter-two-4705-reconcile",
+      "quest_id": 4705,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 186,
+      "admission_evidence": "Reconcile only the exact installed earned story prerequisites on selected level-186 characters."
+    },
+    {
+      "id": "chapter-two-4706-after-4704",
+      "quest_id": 4706,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4704
+      }
+    },
+    {
+      "id": "chapter-two-4706-after-4705",
+      "quest_id": 4706,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4705
+      }
+    },
+    {
+      "id": "chapter-two-4706-reconcile",
+      "quest_id": 4706,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 186,
+      "admission_evidence": "Reconcile only the exact installed earned story prerequisites on selected level-186 characters."
+    }
+  ],
+  "evidence": [
+    "Real committed arrivals to Present, Srambad and Past support the objectives explicitly named as travel. Only native Observatory 922/25092/2152 qualifies its entrance.",
+    "The two native Xelorium choices remain mutually exclusive. Both require 2457. 4706 follows either completed version after the actual rescue."
+  ]
+}

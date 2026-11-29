@@ -1,0 +1,56 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "frigost-summit-confrontation-541",
+  "map_id": 541,
+  "provenance": "The same installed Frigost summit supports an original solo confrontation after the actual summit inspection. Its local chamber, entry join and boss placement are new server authoring. The native Count 2383 keeps its actual level, statistics, spells and AI. The original story source identifies a qualifying defeat, but does not recover the original room roster or entry script.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [],
+      "bounds": [
+        8,
+        7,
+        13,
+        12
+      ],
+      "z": 39,
+      "arena_seed": [
+        11,
+        10,
+        39
+      ],
+      "monsters": [
+        {
+          "reference": 2383,
+          "count": 1,
+          "role": "boss"
+        }
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "frigost-summit-count-2383",
+        "authority": "New private summit placement on installed native geometry; existing native 2383 combat untouched.",
+        "source_uri": "installed-frigost-summit-541-with-original-2383",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 2383,
+            "occurrence": 0,
+            "cell": [
+              9,
+              8,
+              39
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-frigost-summit-541-with-original-2383",
+              "sha256": "e4430742b21efe2733d5221ae1398dce862b941e34d22d4efa4fd10d6771953f"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

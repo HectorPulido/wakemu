@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-zinit-wild-shell-and-schnek",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-wild-shell-and-schnek.json",
+      "sha256": "5de38570fac6daca39308c90df7e1e8a3df04cc87632fd1584f04f1ff19360f7"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/zinit-wild-shell-and-schnek.json",
+      "sha256": "766c8e4a9356dd038b3268f17ac86162cb8aa2df68545c3e573fd505a9385749"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/zinit-wild-shell-cave-1138.configuration.json",
+      "sha256": "fe158c0a6ea4868358f631bc93cc9a6814a7993b8c3c2c7af803efa37e9a8fbc"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "nations-temple-heart",
+  "evidence": [
+    "Native level-45 quest 3012 follows earned 3011. Its private interception and two physical pool visits have their own mechanics."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "nations-temple-heart-after-3011",
+      "quest_id": 3012,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3011
+      },
+      "requires_completed": [
+        3011
+      ]
+    },
+    {
+      "id": "nations-temple-heart-on-ready",
+      "quest_id": 3012,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 45,
+      "requires_completed": [
+        3011
+      ],
+      "admission_evidence": "Resume the original level-45 temple continuation after earned 3011."
+    }
+  ]
+}

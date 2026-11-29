@@ -1,0 +1,83 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-zinit-summit-raid-wrath",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "f5c53fba16cba31326628b2441853deec075214ccf9c839f2b80d0372b352b83"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-summit-opening.json",
+      "sha256": "6db219548e1ac25593226560bffd1ca4bf6cd1b98b4f3d525ab417b86ef82696"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-summit-after-survey.json",
+      "sha256": "6fb295a824e1fd4028810ee13ef2b62b3b3a786b0dcbc33a452ae800ac15c3f2"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/zinit-summit-through-noxine.json",
+      "sha256": "32bf5ca715840620190cb040cddcbb1fe0d3922d722ce7d744e67dde60610622"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/zinit-summit-noxine-3684.v1.json",
+      "sha256": "01f864019fae715e8a43f728b6e8f5c31340e0248d4191e834b15f15ab04011d"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/zinit-sanctuary-129.v5.configuration.json",
+      "sha256": "490f988d5779bcdb78a877a2b836bbbfcdb3727ce3b98806eb94a037c11a1bf0"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-ogrest-final-confrontation.json",
+      "sha256": "06a0b91712284b67d182b5e42e4f725e8056a1561c69a87d5b4812335c655f58"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-ogrest-apprentice-and-wrath.json",
+      "sha256": "279d7d09f86d95ee2eb93969c641fd5cd3f6a06fa0e894f219cfb5c7a28592fc"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-summit-sadida-through-lair.json",
+      "sha256": "7cfd1dadebf9664d945a4dc5419dbdafeb311e6fbcb4d11b8d2541c194b6af74"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/zinit-summit-succession.json",
+      "sha256": "a28b66c005a15de664a1863ad672595b916ba88252c04969dfb0a2981699b9c9"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/achievements/mission_batches/zinit-summit-snowdrift.json",
+      "sha256": "63a7e1df9513cc94e48cfd2cc6471c8385e6b5ad387866ddfa8a043c08b4e8d4"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/zinit-krosmic-gobball-1147.configuration.json",
+      "sha256": "c69fbc1d89e712f980823a26e365c79a88a2e6d742b908d6fdf068be2a33d7aa"
+    },
+    {
+      "kind": "quest_resource",
+      "path": "wakfu_server/achievements/mission_batches/zinit-forgotten-dimension-crozolily.json",
+      "sha256": "02310264b0cf44a86a1b6e066223747425331841ee2d7ec79950170f93acfe23"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-ogrest-wrath-dungeons.json",
+      "sha256": "19c47a3f5ba0349c7a64595f6bb9bb97428a56e7cba5b49dd89e6539a7e75f65"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/zinit-ogrest-well-1147.configuration.json",
+      "sha256": "3b0f0cdd3f445cba1bcc7ca51bcec2ddcd90e340ebb97fb48d4e73808d9e4787"
+    }
+  ]
+}

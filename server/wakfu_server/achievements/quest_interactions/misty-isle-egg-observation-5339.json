@@ -1,0 +1,47 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1436,
+      "object_id": 35108,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -1,
+      "y": -11,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [-1, -12, 0, -2, -11, 0, 0, -11, 0],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 5339,
+      "objective_id": 11313,
+      "native_criterion": "IsAchievementRunning(5339)\r\nand IsAchievementObjectiveComplete(11307)\r\nand not IsAchievementObjectiveComplete(11313)",
+      "native_effect_reference": 3501,
+      "evidence": "Installed egg object with descriptor 1551, native action 0 and effect 3501. Scenario 2595 identifies the egg observation as objective 11313. The exact adjacent interaction supplies that checked observation without reconstructing its scene."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 1436,
+      "object_id": 35109,
+      "action_id": 0,
+      "parameter": 0,
+      "x": 1,
+      "y": -11,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [1, -12, 0, 0, -11, 0, 2, -11, 0],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 5339,
+      "objective_id": 11313,
+      "native_criterion": "IsAchievementRunning(5339)\r\nand IsAchievementObjectiveComplete(11307)\r\nand not IsAchievementObjectiveComplete(11313)",
+      "native_effect_reference": 3501,
+      "evidence": "Installed alternate egg with the same descriptor 1551, native action 0, effect 3501 and one shared objective 11313 receipt."
+    }
+  ]
+}

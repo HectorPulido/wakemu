@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "misty-isle-arrival",
+  "evidence": [
+    "Native quest 5332 opens at real level 230. Objective 11030 is the arrival on the Misty Isle. The existing Boat endpoint 35000 lands on public map 1401, and the Boat settlement validates the authenticated link and committed destination before emitting transport_entered."
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-native-boat-arrival",
+      "quest_id": 5332,
+      "objective_id": 11030,
+      "event": {"kind": "transport_entered", "reference": 35000},
+      "maps": [1401],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "misty-isle-admission-on-ready",
+      "quest_id": 5332,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 230,
+      "instances": [0],
+      "admission_evidence": "The native 5332 definition requires real level 230."
+    }
+  ]
+}

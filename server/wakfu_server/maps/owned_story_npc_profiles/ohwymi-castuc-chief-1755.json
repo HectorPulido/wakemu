@@ -1,0 +1,38 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "ohwymi-castuc-chief-1755",
+  "controller_id": "ohwymi-castuc-camp-800",
+  "policy_version": 1,
+  "map_id": 800,
+  "quest_id": 1755,
+  "requires": [
+    "camp-arrived"
+  ],
+  "npcs": [
+    {
+      "template_id": 5,
+      "reference_id": 2997,
+      "action_ids": [
+        519
+      ],
+      "action_criterion": "IsAchievementObjectiveComplete(3836)",
+      "dialogue_root": 2548,
+      "choice_id": 6141,
+      "choice_type": 5,
+      "objective_id": 3818,
+      "exit_choice_id": 6140,
+      "exit_criterion": "",
+      "x": -11,
+      "y": -11,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -12,
+        "y": -11,
+        "z": 0
+      },
+      "provenance": "Installed Chief 2997 and original action 519 preserve the exact 3836 guard. The accepted native 2548/6141 reply is only available while 1755 runs."
+    }
+  ]
+}

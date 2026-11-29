@@ -10,6 +10,47 @@ from wakfu_server.combat_geometry import reachable
 SCHEMA = "owned-story-encounters-v1"
 
 
+def passive_target(reference, native):
+    """Qualify a stationary native target with no combat actions."""
+    stats = native["statistics"]
+    return (
+        native["ref"] == reference
+        and not native["native_abilities"]
+        and all(stats.get(stat) == {"base": 0, "per_level": 0} for stat in ("AP", "MP"))
+        and stats.get("HP", {}).get("base", 0) > 0
+    )
+
+
+def passive_target_admission(configuration, order, reference, native):
+    topology = configuration["topology"]
+    targets = next(
+        (
+            row.get("passive_targets", ())
+            for row in topology.get("rooms", ())
+            if row["order"] == order
+        ),
+        (),
+    )
+    if reference not in targets:
+        return False
+    from wakfu_server import owned_story_controller
+
+    selected = owned_story_controller.policy(configuration)
+    if (
+        selected is None
+        or selected["maximum_members"] != 1
+        or not any(
+            step["kind"] == "room_victory"
+            and step["reference"] == order
+            and any(effect["kind"] == "quest_objective" for effect in step["effects"])
+            for step in selected["steps"]
+        )
+        or not passive_target(reference, native)
+    ):
+        raise ValueError("Passive story target lacks its native quest encounter")
+    return True
+
+
 def can_spawn(db, groups, instance_id, configuration, room):
     """A later formation waits for real owned door/puzzle/scene receipts."""
     from wakfu_server import owned_story_controller
@@ -40,6 +81,13 @@ def can_spawn(db, groups, instance_id, configuration, room):
         selected
     ):
         raise ValueError("Owned story spawn differs from its pinned profile")
+    if "resume_objectives" in selected and any(
+        step["kind"] == "room_victory"
+        and step["reference"] == room["order"]
+        and step["id"] in completed
+        for step in selected["steps"]
+    ):
+        return False
     return set(required) <= completed
 
 
@@ -111,8 +159,16 @@ def compile_rooms(document, *, geometry, exploration, monster):
                 "Story arenas overlap without sequential authority or leave native walking terrain"
             )
         native_roster, references = [], set()
+        targets = room.get("passive_targets", [])
+        if (
+            not isinstance(targets, list)
+            or any(type(identity) is not int or identity <= 0 for identity in targets)
+            or len(set(targets)) != len(targets)
+        ):
+            raise ValueError("Passive story targets must name distinct native actors")
         if not isinstance(room.get("monsters"), list) or not room["monsters"]:
             raise ValueError("Story room has no explicit original formation")
+        active_defender = False
         for entry in room["monsters"]:
             if (
                 type(entry) is not dict
@@ -138,12 +194,19 @@ def compile_rooms(document, *, geometry, exploration, monster):
             passive_ball = declared_actor(
                 room.get("encounter_scene"), entry["reference"], entry["count"], native
             )
+            passive_goal = entry["reference"] in targets
+            if passive_goal and not passive_target(entry["reference"], native):
+                raise ValueError("Passive story target differs from its native actor")
+            active_defender = active_defender or (
+                not passive_goal and bool(native["native_abilities"])
+            )
             if (
                 native["ref"] != entry["reference"]
                 or (
                     not native["native_abilities"]
                     and not passive_box
                     and not passive_ball
+                    and not passive_goal
                 )
                 or not 0 < native["min_level"] <= native["max_level"]
             ):
@@ -161,6 +224,8 @@ def compile_rooms(document, *, geometry, exploration, monster):
                 )
             )
             references.add(entry["reference"])
+        if targets and (not set(targets) < references or not active_defender):
+            raise ValueError("Passive story targets need an active native defender")
         if len(cells) < sum(row["count"] for row in native_roster) + 8:
             raise ValueError("Story arena has no safe ordinary placement capacity")
         compiled.append(
@@ -180,6 +245,8 @@ def compile_rooms(document, *, geometry, exploration, monster):
                 ),
             )
         )
+        if targets:
+            topology[-1]["passive_targets"] = list(targets)
         if room.get("encounter_scene") is not None:
             from copy import deepcopy
             from wakfu_server.combat_encounter_scene_policy import prepare_scene

@@ -1,0 +1,75 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "harebourg-vault-603",
+  "map_id": 603,
+  "maximum_members": 1,
+  "story_quest_id": 1423,
+  "provenance": "The installed map 603 object 19651 with descriptor 159, action 0 and effect 351 anchors the final private interaction. Its existing native QV approaches come from the same physical columns. The journal and native rewards settle once after the real action. State 2027 is not an item reward.",
+  "native_sources": {
+    "path": "harebourg-vault-603.native.v1.json",
+    "sha256": "3a1c6d7534df3e136e0b06a39c79740536e5cd641bbcde56b37d3508eab7d3b3"
+  },
+  "entry_effects": [
+    {
+      "kind": "information",
+      "text": "Follow the ramp to the vault chest. The entrance passage leads back outside."
+    }
+  ],
+  "allowed_item_transfers": [],
+  "sources": [
+    {
+      "id": 19651,
+      "position": [
+        0,
+        -17,
+        13
+      ],
+      "descriptor_id": 159,
+      "action": 0,
+      "duration_ms": 0,
+      "payload_sha256": "341ac7dc50f0ab3a187b3840f5577d64bbed1bddf7db5a9f0b2efb8c1751cbd2",
+      "approaches": [
+        [
+          0,
+          -16,
+          8
+        ],
+        [
+          -1,
+          -17,
+          8
+        ],
+        [
+          1,
+          -17,
+          8
+        ]
+      ]
+    }
+  ],
+  "trials": [
+    {
+      "id": "vault-chest",
+      "kind": "ordered_objects",
+      "requires": [],
+      "sources": [
+        19651
+      ],
+      "effects": {
+        "begin": [],
+        "failure": [],
+        "success": [
+          {
+            "kind": "quest_objective",
+            "quest_id": 1423,
+            "objective_id": 2615
+          },
+          {
+            "kind": "information",
+            "text": "The vault has been secured."
+          }
+        ]
+      }
+    }
+  ]
+}

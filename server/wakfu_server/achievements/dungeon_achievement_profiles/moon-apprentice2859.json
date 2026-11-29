@@ -1,0 +1,86 @@
+{
+  "id": "moon-apprentice2859",
+  "proof": {
+    "map_id": 1056,
+    "template_id": 114,
+    "minimum_rooms": 1,
+    "boss_references": [
+      3870
+    ],
+    "dungeon_definition_id": 111
+  },
+  "schema": "native-dungeon-achievement-v1",
+  "definition": {
+    "d": 2859,
+    "aHe": "GetRealLevel() >= 25 and IsAchievementComplete(2192)",
+    "aeV": 0,
+    "aqb": true,
+    "bwX": 2859,
+    "cjG": 389,
+    "cjH": true,
+    "cjI": "",
+    "cjJ": [
+      {
+        "d": 5757,
+        "ckb": true,
+        "ckc": "",
+        "ckd": [],
+        "cke": "",
+        "ckf": [
+          {
+            "d": 599,
+            "ckm": "GetAchievementVariable(\"nbBUFoulMoonKill\")>=1",
+            "ckn": [
+              532
+            ],
+            "native_class": "aJQ"
+          }
+        ],
+        "native_class": "aJN"
+      }
+    ],
+    "cjK": [
+      {
+        "d": 4439,
+        "aeV": 2,
+        "ckk": false,
+        "ckl": [
+          408
+        ],
+        "native_class": "aJP"
+      },
+      {
+        "d": 4438,
+        "aeV": 5,
+        "ckk": false,
+        "ckl": [
+          19796,
+          10
+        ],
+        "native_class": "aJP"
+      }
+    ],
+    "cjL": 0,
+    "cjM": false,
+    "cjN": false,
+    "cjO": false,
+    "cjP": 0,
+    "cjQ": 1,
+    "cjR": false,
+    "cjS": -1,
+    "cjT": 0,
+    "cjU": 0,
+    "cjV": false,
+    "cjW": false,
+    "cjX": 0,
+    "cjY": 0,
+    "cjZ": 0,
+    "cka": "",
+    "isVisible": true,
+    "getDuration": 0,
+    "native_class": "aJM"
+  },
+  "provenance": "Installed native boss 3870 grade 185, dungeon111/template114 and sole main room1056. The active normal route uses Moon999 object26474 destination2468, criteria unchanged. The exact original defeated boss roster and completed owned final credit variable532, objective5757 and the original once-only rewards. An authorized administrative win qualifies this simple result after exact native fight admission and remains tagged in the combat record. This rule grants no combat-mechanic or strategy credit. Level25 and completed2192 remain in native journal visibility aHe, separate from earning cjI.",
+  "objective_id": 5757,
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06"
+}

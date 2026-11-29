@@ -18,6 +18,69 @@ class NpcInitializationTests(unittest.TestCase):
     def actor(self):
         return Actor(-3, 1, (0, 0, 0), 10, 6, 3, 1, 5)
 
+    def test_sacrifices_initial_states_apply_only_to_the_bound_voyager(self):
+        import json
+        from pathlib import Path
+
+        from wakfu_server import combat_encounter_roles
+        from wakfu_server.combat_encounter_scene_policy import bind_scene, prepare_scene
+
+        source = Path(__file__).resolve().parents[1] / (
+            "wakfu_server/maps/owned_story_profiles/"
+            "sacrifices-summit-1304.configuration.v2.json"
+        )
+        document = json.loads(source.read_bytes())
+        (room,) = document["topology"]["rooms"]
+        raw = [6719, 1, 1, 6722, 1, 1]
+        catalog = {
+            "activation_policy": {
+                "schema": "native-npc-activation-v1",
+                "enabled_monsters": {
+                    "5252": {
+                        "min_level": 1,
+                        "max_level": 1,
+                        "initial_state_triples": raw,
+                        "spell_ids": [7150, 7151],
+                    },
+                },
+            },
+        }
+        actor = SimpleNamespace(controlled=False, effective_level=1)
+        voyager = {-70: {"id": -70, "ref": 5252}}
+        other = {-71: {"id": -71, "ref": 5252}}
+        fight = SimpleNamespace(
+            actors={-70: actor, -71: actor},
+            native_encounter_roles=combat_encounter_roles._ordinary(
+                1304, (5252,)
+            ).record(),
+        )
+        scene = prepare_scene(
+            room["encounter_scene"],
+            scope=dict(
+                map_id=1304,
+                route_key=document["route"]["key"],
+                room_order=1,
+                group_id=502,
+                instance_id=144115188075856999,
+                policy_version=document["version"],
+                evidence_hashes=document["evidence_hashes"],
+            ),
+            room_cells=room["cells"],
+        )
+        with patch(
+            "wakfu_server.combat_npc_attack.npc_spell_catalog", return_value=catalog
+        ):
+            _, _, native_plan = initial_plans(fight, voyager)[-70]
+            self.assertEqual([state.state_id for state in native_plan], [6719, 6722])
+
+            bind_scene(fight, {"native_encounter_scene": scene}, voyager)
+            _, applied_triples, bound_plan = initial_plans(fight, voyager)[-70]
+            self.assertEqual(applied_triples, (6722, 1, 1))
+            self.assertEqual([state.state_id for state in bound_plan], [6722])
+
+            _, _, other_plan = initial_plans(fight, other)[-71]
+            self.assertEqual([state.state_id for state in other_plan], [6719, 6722])
+
     def test_convoy_carrier_initial_state_orients_detached_constructor(self):
         from wakfu_server.combat_actor_snapshot import build_npc_snapshot
         from wakfu_server.combat_npc_initialization import initialize_ordinary_npcs

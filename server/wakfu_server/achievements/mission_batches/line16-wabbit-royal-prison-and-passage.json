@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line16-wabbit-royal-prison-and-passage",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/wabbit-royal-prison.json",
+      "sha256": "4afc04eb880039ef4503594ec199ca50746a53333785845b7f5dcc624c980174"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/wabbit-royal-secret-passage.json",
+      "sha256": "e9f20c016bb6ec65c1c44bbe362d49b4a85e543141a70199553bccd7d09fcbde"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/wabbit-royal-followups.json",
+      "sha256": "d839cfde9634433fdf4829c620c06e69eca566b2b52d6bbcd2da3f735c8f5180"
+    }
+  ]
+}

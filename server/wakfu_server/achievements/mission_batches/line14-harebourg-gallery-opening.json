@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line14-harebourg-gallery-opening",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/harebourg-gallery-continuation.json",
+      "sha256": "1c825b53fc98184c652a94db805c65cd4ada3fdb9865d67ffd69b59c090f8ad2"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/harebourg-ancient-gallery-entry.json",
+      "sha256": "ca5cdb061109416999bb046eea41a911af35bc35f7c32c738d7f758355063f09"
+    }
+  ]
+}

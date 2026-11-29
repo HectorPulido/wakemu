@@ -467,28 +467,51 @@ def binding(map_id, object_id):
     )
 
 
-def attachment(row, scope):
+def _inspection_active(store, map_id, character_id, object_id):
+    if store is None or character_id is None:
+        return False
+    from wakfu_server.achievements import interactive_missions
+
+    with store.connection() as db:
+        return interactive_missions.running_binding(
+            db,
+            {"map_id": map_id, "id": character_id},
+            struct.pack(">qHH", object_id, 0, 0),
+        )
+
+
+def attachment(row, scope, *, store=None):
     if scope.get("instance_id", 0) != 0:
         return None
     current = binding(scope.get("map_id"), row["id"])
     if current is None:
         return None
+    if _inspection_active(store, scope["map_id"], scope.get("character_id"), row["id"]):
+        return None  # Keep the original native inspection menu during its quest.
     from wakfu_server.seasonal_native_gateway import projected_attachment
 
     return projected_attachment(row, current)
 
 
-def activation(character, body):
+def activation(character, body, *, store=None):
     """Translate the one projected menu action to its original numeric index1."""
     if type(body) is not bytes or len(body) != 12:
         return None
     object_id, action_id, parameter = struct.unpack(">qHH", body)
     if not projection_required(character.get("map_id"), object_id):
         return None
-    if action_id != 0:
-        return None  # An original numeric action1 remains an ordinary request.
+    if action_id not in (0, 1):
+        return None
+    if action_id == 1 and (character.get("instance_id", 0) != 0 or parameter != 0):
+        return None  # The normal artifact request checks its original shape.
     if character.get("instance_id", 0) != 0 or parameter != 0:
         raise ValueError("Invalid projected exploration artifact activation")
+    if _inspection_active(store, character["map_id"], character.get("id"), object_id):
+        if action_id == 1:
+            raise ValueError("The artifact passage is unavailable during the survey")
+        return None
+    if action_id == 1:
+        return None  # An original numeric action1 remains an ordinary request.
     return struct.pack(">qHH", object_id, 1, 0)
 
 
@@ -558,6 +581,7 @@ def transition(
     source_allowed,
     position_allowed=None,
     blocked=False,
+    include_mission_packets=False,
 ):
     """Revalidate an admitted deferred action and its idle owner atomically.
 
@@ -591,7 +615,7 @@ def transition(
                     "Deferred exploration artifact action authority changed",
                     public_code="position" if key == "origin" else None,
                 )
-        return store.transition_map_in_transaction(
+        saved = store.transition_map_in_transaction(
             db,
             account_id,
             generation,
@@ -599,3 +623,20 @@ def transition(
             current["origin"],
             current["destination"],
         )
+        if not include_mission_packets:
+            return saved
+        from uuid import uuid4
+
+        from wakfu_server.achievements import mission_toolkit
+
+        packets = mission_toolkit.settle(
+            db,
+            store,
+            saved,
+            token=f"artifact:{uuid4().hex}",
+            kind="artifact_traversed",
+            reference=current["native_effect_reference"],
+        )
+        if packets:
+            saved = store.character(account_id, character_id, db)
+        return saved, packets

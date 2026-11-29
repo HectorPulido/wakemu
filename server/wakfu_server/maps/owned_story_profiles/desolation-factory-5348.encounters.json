@@ -1,0 +1,55 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "desolation-factory-5348",
+  "map_id": 1418,
+  "provenance": "Local owned factory trial on verified map 1418 floor, selected through an explicit attendant beside the installed D201 entrance. The installed 5650 actor and immutable combat data supply the encounter. Installed 2582/23240 identifies objective 11292 with the actor's appearance. The ordinary D201 route and roster are independent.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [],
+      "bounds": [
+        -53,
+        -6,
+        1,
+        12
+      ],
+      "z": 0,
+      "arena_seed": [
+        -33,
+        3,
+        0
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "desolation-factory-5348",
+        "authority": "authorized_wakemu_native_content_reconstruction",
+        "source_uri": "native:map1418/first-room-floor",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 5650,
+            "cell": [
+              -31,
+              3,
+              0
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "Measured local factory defender anchor on installed map 1418",
+              "sha256": "b911f07f2faa08d111e9fedf5bf708409588a329a85b5a179219cfcb58a42862"
+            }
+          }
+        ]
+      },
+      "monsters": [
+        {
+          "reference": 5650,
+          "count": 1,
+          "role": "boss"
+        }
+      ]
+    }
+  ]
+}

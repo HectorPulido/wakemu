@@ -4,11 +4,14 @@ Native resource/action metadata supplies duration, criteria and depletion. Exact
 placements and replenishment are explicit reviewed server reconstruction. Quest
 progress still comes only from the trusted committed action event.
 """
+
 from copy import deepcopy
 from hashlib import sha256
 import json
 
 from psycopg.types.json import Jsonb
+
+FINITE_SAMPLES = "owned_single_collection_per_position"
 
 
 def digest(value):
@@ -31,7 +34,7 @@ def validate(profile, definitions, geometry):
 
     if (
         type(profile) is not dict
-        or set(profile) - {"owned_story", "loot_tables"}
+        or set(profile) - {"owned_story", "loot_tables", "sample_exchange"}
         != {
             "schema",
             "id",
@@ -64,7 +67,27 @@ def validate(profile, definitions, geometry):
         or len(scope["native_sources_sha256"]) != 64
     ):
         raise ValueError("Quest resource lacks its original private owner source")
-    if profile["replenishment"] != "reviewed_immediate_after_native_depletion":
+    exchange = profile.get("sample_exchange")
+    if profile["replenishment"] == FINITE_SAMPLES:
+        from wakfu_server.quest_inventory import REFERENCES
+
+        if (
+            scope is None
+            or not isinstance(exchange, dict)
+            or set(exchange) != {"cost_reference", "product_reference", "evidence"}
+            or any(
+                type(exchange[key]) is not int or exchange[key] not in REFERENCES
+                for key in ("cost_reference", "product_reference")
+            )
+            or exchange["cost_reference"] == exchange["product_reference"]
+            or not isinstance(exchange["evidence"], str)
+            or not exchange["evidence"].strip()
+        ):
+            raise ValueError("Finite samples require an owned personal item exchange")
+    elif (
+        profile["replenishment"] != "reviewed_immediate_after_native_depletion"
+        or "sample_exchange" in profile
+    ):
         raise ValueError("Unsupported quest resource replenishment")
     if any(
         type(profile[k]) is not int or profile[k] <= 0
@@ -91,7 +114,10 @@ def validate(profile, definitions, geometry):
         raise ValueError("Quest resource actions are absent")
     actions = {}
     for row in profile["resource_actions"]:
-        if type(row) is not dict or set(row) - {"native_loot"} != {
+        if type(row) is not dict or set(row) - {
+            "native_loot",
+            "native_fixed_product",
+        } != {
             "resource_reference",
             "stage",
             "action_id",
@@ -129,15 +155,37 @@ def validate(profile, definitions, geometry):
             or digest(raw) != row["action_sha256"]
             or raw["profession_id"] != 0
             or raw["minimum_level"] != 0
-            or raw["item_reference"] != 0
-            or (raw["product_references"] != [] and "native_loot" not in row)
             or raw["raw_getters"]["cvH"] != 0
             or raw["raw_getters"]["cvF"] != 0
         ):
+            raise ValueError("Quest resource requires a native zero-cost depletion")
+        if "native_fixed_product" in row:
+            fixed = row["native_fixed_product"]
+            if (
+                exchange is not None
+                or "native_loot" in row
+                or not isinstance(fixed, dict)
+                or set(fixed) != {"reference", "quantity"}
+                or type(fixed["reference"]) is not int
+                or fixed["reference"] <= 0
+                or fixed["reference"] != raw["item_reference"]
+                or raw["product_references"] != [fixed["reference"]]
+                or type(fixed["quantity"]) is not int
+                or not 0 < fixed["quantity"] <= 32767
+                or fixed["quantity"] != raw["raw_getters"]["cvG"]
+            ):
+                raise ValueError(
+                    "Quest resource fixed product differs from its native action"
+                )
+        elif raw["item_reference"] or (
+            raw["product_references"] and "native_loot" not in row
+        ):
             raise ValueError(
-                "Quest resource requires a native productless zero-cost depletion"
+                "Quest resource product requires a qualified native source"
             )
         if "native_loot" in row:
+            if exchange is not None:
+                raise ValueError("An authored sample cannot use original loot as well")
             loot = row["native_loot"]
             tables = profile.get("loot_tables", {})
             table = (
@@ -197,6 +245,12 @@ def validate(profile, definitions, geometry):
     if any(tuple(row["approach"])[:2] in positions for row in profile["placements"]):
         raise ValueError("Quest resource blocks a pinned harvest approach")
     return deepcopy(profile)
+
+
+def _sample_key(profile, source):
+    """A character cannot collect a location twice by opening a new instance."""
+    position = ":".join(str(source[key]) for key in ("x", "y", "z"))
+    return f"quest-resource-sample:{profile['id']}:{profile['map_id']}:{position}"
 
 
 def install(db, store, profile, definitions, geometry):
@@ -280,6 +334,18 @@ def install(db, store, profile, definitions, geometry):
                     ],
                 ),
             )
+        if profile["replenishment"] == FINITE_SAMPLES:
+            collected = db.execute(
+                "SELECT 1 FROM character_achievement_events "
+                "WHERE character_id=%s AND event_key=%s",
+                (profile["owned_story"]["owner_id"], _sample_key(profile, slot)),
+            ).fetchone()
+            if collected is not None:
+                db.execute(
+                    "UPDATE quest_resource_slots SET enabled=FALSE WHERE resource_uid=%s",
+                    (slot["resource_uid"],),
+                )
+                continue
         restore_resource(db, slot, store.now(), spawn_flag="quest_resource_spawn")
     return len(profile["placements"])
 
@@ -405,10 +471,22 @@ def authorize(db, store, account, generation, character, resource, native_action
         )
     ):
         raise ValueError("Quest resource native prerequisite is not earned")
+    exchange = profile.get("sample_exchange")
+    if exchange is not None:
+        from wakfu_server.quest_inventory import quantity
+
+        if quantity(character, (exchange["cost_reference"],)) < 1:
+            raise ValueError("This sample needs an empty vial")
     return dict(
         kind="quest_resource_slot",
         destination_stage=0,
         resource_uid=resource["resource_uid"],
+        **({"sample_exchange": exchange} if exchange is not None else {}),
+        **(
+            {"native_fixed_product": action["native_fixed_product"]}
+            if "native_fixed_product" in action
+            else {}
+        ),
         **(
             {
                 "native_loot": action["native_loot"],
@@ -423,6 +501,41 @@ def authorize(db, store, account, generation, character, resource, native_action
 
 def products(store, db, account, generation, character, authorization):
     """Draw original quest-resource products inside the occupation transaction."""
+    fixed = authorization.get("native_fixed_product")
+    if fixed is not None:
+        from wakfu_server.item_action_delivery import grant_outputs
+
+        resolved = {fixed["reference"]: fixed["quantity"]}
+        result = grant_outputs(store, db, account, generation, character, resolved)
+        return dict(result, products=resolved)
+    exchange = authorization.get("sample_exchange")
+    if exchange is not None:
+        from wakfu_server.achievements import mission_toolkit
+        from wakfu_server.item_action_delivery import grant_outputs
+        from wakfu_server.native_generic_rewards import _payment
+
+        token = authorization.get("occupation_token")
+        if not isinstance(token, str) or not token:
+            raise ValueError("An authored sample requires its actual occupation token")
+        current, payment, _ = _payment(
+            db,
+            store,
+            character,
+            dict(group_cod=exchange["cost_reference"], group_coe=1),
+        )
+        resolved = {exchange["product_reference"]: 1}
+        result = grant_outputs(store, db, account, generation, current, resolved)
+        objectives = mission_toolkit.settle(
+            db,
+            store,
+            result["character"],
+            token=token,
+            kind="owned_sample_collected",
+            reference=exchange["product_reference"],
+        )
+        return dict(
+            result, packets=payment + result["packets"] + objectives, products=resolved
+        )
     if "native_loot" not in authorization:
         return None
     from wakfu_server.random_item_actions import draw_products, PrivateDraw
@@ -480,6 +593,22 @@ def apply(db, store, resource, token):
         "DELETE FROM resource_growth_decisions WHERE resource_uid=%s",
         (resource["resource_uid"],),
     )
+    profile = row["policy"]
+    if profile["replenishment"] == FINITE_SAMPLES:
+        from wakfu_server.achievements import storage
+
+        if not storage.record_event(
+            db,
+            profile["owned_story"]["owner_id"],
+            _sample_key(profile, row),
+            dict(occupation=token, resource_uid=row["resource_uid"]),
+        ):
+            raise ValueError("This sample has already been collected")
+        db.execute(
+            "UPDATE quest_resource_slots SET enabled=FALSE WHERE resource_uid=%s",
+            (resource["resource_uid"],),
+        )
+        return dict(resource, stage=0)
     # Preserve native depletion as the immediate World outcome. The established
     # outbox publishes a fresh full resource using the reviewed refill policy.
     if not restore_resource(db, row, store.now(), spawn_flag="quest_resource_spawn"):

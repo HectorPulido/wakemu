@@ -1,0 +1,59 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "misty-isle-swamp-guard-trial-1401",
+  "map_id": 1401,
+  "maximum_members": 1,
+  "provenance": "Original local guard trial using the existing Swamp floor and installed Bwork species. The installed quest challenge action and true ordinary combat receipts remain authoritative.",
+  "admission": {
+    "quest_id": 5345,
+    "objective_id": null,
+    "continuation_quest_id": 5345
+  },
+  "enforce_native_entry_criterion": true,
+  "native_sources": {
+    "path": "misty-isle-swamp-guard-trial-1401.native.json",
+    "sha256": "439da7e2257d89c93b1fe62fcc3ed40a7d33df2d1b4d904c752e0ed722a8354f"
+  },
+  "steps": [
+    {
+      "id": "guards-ready",
+      "kind": "world_ready",
+      "reference": 1401,
+      "requires": [],
+      "criterion": "IsAchievementRunning(5345) and IsAchievementComplete(5332) and GetRealLevel() >= 230 and not IsAchievementObjectiveComplete(11178)",
+      "effects": [],
+      "evidence": "Only the qualified accepting owner activates the local challenge."
+    },
+    {
+      "id": "guards-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "guards-ready"
+      ],
+      "criterion": "IsAchievementRunning(5345) and IsAchievementComplete(5332) and GetRealLevel() >= 230 and not IsAchievementObjectiveComplete(11178)",
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 5345,
+          "objective_id": 11178
+        }
+      ],
+      "evidence": "Require ordinary victory over the exact locally authored original guard roster."
+    }
+  ],
+  "terminal_returns": {
+    "schema": "owned-story-terminal-return-v1",
+    "room_order": 1,
+    "victory": {
+      "kind": "recorded_entry"
+    },
+    "defeat": {
+      "kind": "recorded_entry"
+    },
+    "evidence": "Both ordinary combat outcomes return the owner to the recorded public audience entrance.",
+    "abandon": {
+      "kind": "recorded_entry"
+    }
+  }
+}

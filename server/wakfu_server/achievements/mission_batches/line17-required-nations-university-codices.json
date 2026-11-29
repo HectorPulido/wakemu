@@ -1,0 +1,33 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-required-nations-university-codices",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/nations-university-codices.json",
+      "sha256": "31ca9a183f793c33550a50de9583d82ae74a97fda6f6df469f6a907ad370980d"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/nations-university-encyclopedia.json",
+      "sha256": "3b2c2ca09776505ecb53fb9adaebee3210deffa7504dee47336a8de553656c1a"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_object_trial_profiles/nations-university-amphitheater-1032.configuration.json",
+      "sha256": "179b8bc3f11d45a71f7fed52daa1f10118cb183df0b0446cf52766d86f895bf4"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-university-burning-library-1031.configuration.json",
+      "sha256": "b2bd484b4d7dd96bbae46557b32342136dad29d05df5126fd9f45f1c753a9bf9"
+    }
+  ]
+}

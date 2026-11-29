@@ -211,6 +211,51 @@ class SessionRoutingTests(unittest.TestCase):
         trace.finish.assert_called_once_with()
         self.assertIsNone(session.state.active_request)
 
+    def test_hammer_action_uses_owned_interaction_inside_its_instance(self):
+        for instance_id, route in (
+            (144115188075856198, "handle_world_interaction"),
+            (0, "handle_transport_travel"),
+        ):
+            with self.subTest(instance_id=instance_id):
+                body = struct.pack(">qHH", 28105, 0, 0)
+                session = session_fixture(
+                    opcode=12870,
+                    body=body,
+                    character=dict(id=7, map_id=1144, instance_id=instance_id),
+                    pending_combat_return=None,
+                    combat_session=None,
+                    pending_artifact_action=None,
+                    guild_chest_session=None,
+                    chest_opening=None,
+                    flora_ticket=None,
+                    environment_ticket=None,
+                    environment_seat=None,
+                    paid_container_ticket=None,
+                    selected=True,
+                    world_snapshot_pending=False,
+                )
+                session.runtime.COMBAT_TEST = False
+                session.runtime.STORE = Mock()
+                session.runtime.flush_positions = Mock()
+                session.committed_travel_holds_request = Mock(return_value=False)
+                session.command_recovery_holds_request = Mock(return_value=False)
+                session.deferred_native_combat_attachment = Mock(return_value=None)
+                session.deliver_rift_transition = Mock()
+                session.deliver_dungeon_transitions = Mock(return_value=None)
+                with (
+                    patch("wakfu_server.phoenix_points.recognizes", return_value=False),
+                    patch(
+                        "wakfu_server.seasonal_native_gateway.activation",
+                        return_value=None,
+                    ),
+                ):
+                    self.assertIs(session.prepare_request(), DispatchResult.FALLTHROUGH)
+                self.assertEqual(session.state.body, body)
+                self.assertEqual(
+                    session.state.artifact_action_request, instance_id == 0
+                )
+                self.assert_route(session, route)
+
     def test_zero_step_movement_continues_but_handshake_falls_through(self):
         session = session_fixture(opcode=13331, position={"x": 0, "y": 0, "z": 0})
         session.runtime.PLANTINGS = Mock()

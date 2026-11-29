@@ -11,7 +11,11 @@ import json
 import struct
 
 from wakfu_server import dungeon_instances, dungeon_transport, generic_transports
-from wakfu_server import owned_physical_entry, owned_story_controller
+from wakfu_server import (
+    desolation_factory_trial,
+    owned_physical_entry,
+    owned_story_controller,
+)
 
 _BASE = -4400000000000000
 _SPAN = 1 << 32
@@ -29,6 +33,10 @@ SOURCE_FILES = (
     (
         "kelba-lair-951.json",
         "4ce6aa1726f8a3da59196bfed48ac8a4dd40f730d74a4e14e95608398863d555",
+    ),
+    (
+        "desolation-factory-5348.json",
+        "a1027e221f22416fd9febd81a0f67f5863e45304e15724d8be7871acf39fada4",
     ),
 )
 
@@ -209,7 +217,9 @@ def _row(configuration):
         ),
         None,
     )
-    if destination is None or destination["criterion"] != route["criterion"]:
+    if route["key"] == desolation_factory_trial.ROUTE:
+        desolation_factory_trial.validate_route(route, destination)
+    elif destination is None or destination["criterion"] != route["criterion"]:
         raise ValueError("Physical entrance differs from its native destination")
     if not any(
         name in route["criterion"] for name in owned_physical_entry._MISSION_NAMES
@@ -383,7 +393,22 @@ def rows(db, store, character):
             # An optional offer cannot expose a newly installed route before
             # this World has loaded its normal transport registration.
             continue
-        if route is None or not owned_physical_entry.qualifies(store, route, db=db):
+        if route.offer_only:
+            from wakfu_server.dungeon_achievement_authority import queries_from_snapshot
+            from wakfu_server.dungeon_criteria import evaluate
+
+            authority = db.execute(
+                "SELECT snapshot FROM character_achievement_authority WHERE character_id=%s",
+                (character["id"],),
+            ).fetchone()
+            if authority is None or not evaluate(
+                store,
+                route.criterion,
+                character=character,
+                queries=queries_from_snapshot(authority["snapshot"]),
+            ):
+                continue
+        elif not owned_physical_entry.qualifies(store, route, db=db):
             continue
         if _declaration(config, source) is None:
             continue
@@ -403,9 +428,14 @@ def resolve(db, store, character, identity, action):
     if row is None or action not in row["action_ids"] or not placement(row):
         raise ValueError("Physical entrance offer is no longer available")
     proof = row["_physical_offer"]
-    resolved = dungeon_transport.resolve_route(
-        row["map_id"], proof["source_id"], proof["destination_id"]
-    )
+    route = dungeon_instances.route(proof["route_key"])
+    if route.offer_only:
+        source = generic_transports.source(row["map_id"], proof["source_id"])
+        resolved = desolation_factory_trial.resolve_offer(route, source)
+    else:
+        resolved = dungeon_transport.resolve_route(
+            row["map_id"], proof["source_id"], proof["destination_id"]
+        )
     if resolved is None or resolved["route"].key != proof["route_key"]:
         raise ValueError("Physical entrance route changed")
     return row, resolved

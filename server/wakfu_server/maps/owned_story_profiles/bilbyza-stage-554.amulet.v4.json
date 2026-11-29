@@ -1,0 +1,96 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "bilbyza-stage-554",
+  "map_id": 554,
+  "maximum_members": 1,
+  "provenance": "Wakemu original stage: a four-note floor challenge and two independently authored formations on the existing stage terrain. The ordinary room and quest settlement systems verify each result. The original show script is not used.",
+  "native_sources": {
+    "path": "bilbyza-stage-554.amulet.native.v4.json",
+    "sha256": "c160707ad0fef90eaeb8e32571a24af07d5b1d87920508ea7e3b804726aee501"
+  },
+  "admission": {
+    "quest_id": 1270,
+    "objective_id": null,
+    "continuation_quest_id": 1271
+  },
+  "initial_elements": [],
+  "steps": [
+    {
+      "id": "stage-entered",
+      "kind": "world_ready",
+      "reference": 554,
+      "requires": [],
+      "effects": [],
+      "evidence": "Owner enters through the existing paid lobby and its stage portal."
+    },
+    {
+      "id": "melody-cleared",
+      "kind": "trial_success",
+      "reference": 55401,
+      "requires": [
+        "stage-entered"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1270,
+          "objective_id": 2400
+        }
+      ],
+      "evidence": "Earned when the owner stops on each of the four Wakemu note pads in order."
+    },
+    {
+      "id": "challengers-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "melody-cleared"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1271,
+          "objective_id": 2401
+        }
+      ],
+      "evidence": "Reserved for the actual settled first formation in this owned stage."
+    },
+    {
+      "id": "finale-defeated",
+      "kind": "room_victory",
+      "reference": 2,
+      "requires": [
+        "challengers-defeated"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1272,
+          "objective_id": 2402
+        }
+      ],
+      "evidence": "Reserved for the actual settled finale formation after the first encounter."
+    },
+    {
+      "id": "amulet-attendant-escorted",
+      "kind": "npc_spoken",
+      "reference": 2502,
+      "requires": [
+        "stage-entered"
+      ],
+      "effects": [
+        {
+          "kind": "reviewed_npc_position",
+          "reference": 2502,
+          "quest_id": 3229,
+          "position": [
+            102,
+            0,
+            0
+          ]
+        }
+      ],
+      "evidence": "An active amulet quest owner explicitly asks the owned stage attendant for the storeroom. Only the existing chest can issue the artifact."
+    }
+  ]
+}

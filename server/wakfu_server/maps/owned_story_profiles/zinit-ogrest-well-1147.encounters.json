@@ -1,0 +1,85 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "zinit-ogrest-well-1147",
+  "map_id": 1147,
+  "provenance": "The original Well object, timed action and installed scene references admit a local owner-only challenge on verified native floor. The preliminary three-Gobball roster and encounter bounds are original local authoring. The original Aguabrial reference 1723 uses its normal installed combat.",
+  "sequential_arenas": true,
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "preliminary-admitted"
+      ],
+      "bounds": [
+        -4,
+        -52,
+        4,
+        -45
+      ],
+      "z": 0,
+      "arena_seed": [
+        0,
+        -51,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 4419,
+          "count": 3,
+          "role": "monster"
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "physical_room": 2,
+      "requires": [
+        "preliminary-victory"
+      ],
+      "bounds": [
+        -4,
+        -52,
+        4,
+        -28
+      ],
+      "z": 0,
+      "arena_seed": [
+        0,
+        -34,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 1723,
+          "count": 1,
+          "role": "boss"
+        }
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "zinit-ogrest-well-1147-dragon",
+        "authority": "The original Well object, timed action and installed scene references admit a local owner-only challenge on verified native floor. The preliminary three-Gobball roster and encounter bounds are original local authoring. The original Aguabrial reference 1723 uses its normal installed combat.",
+        "source_uri": "installed-native-well-1147-original-local-challenge",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 1723,
+            "occurrence": 0,
+            "cell": [
+              0,
+              -31,
+              0
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-native-well-1147-original-local-challenge",
+              "sha256": "320919f7da2f4288b650bd47aa5bae10bf19368c5b0d43cb5a8250644da532a8"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

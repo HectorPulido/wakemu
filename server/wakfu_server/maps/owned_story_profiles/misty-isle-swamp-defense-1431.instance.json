@@ -1,0 +1,47 @@
+{
+  "schema": "owned-story-instance-v1",
+  "version": 1,
+  "id": "misty-isle-swamp-defense-1431",
+  "map_id": 1431,
+  "entry": {
+    "kind": "native_npc_choice",
+    "map_id": 1431,
+    "reference_id": 5730,
+    "action_id": 1339,
+    "node_id": 6432,
+    "choice_id": 14310,
+    "position": [
+      -2,
+      -43,
+      0
+    ],
+    "interaction_anchor": [
+      -2,
+      -42,
+      0
+    ],
+    "interaction_range": 1,
+    "arrival": [
+      0,
+      0,
+      0
+    ],
+    "direction": 7,
+    "evidence": "Only the owner's accepted native preparation option starts the reviewed local defense."
+  },
+  "native_entry_criterion": "IsAchievementRunning(5346) and IsAchievementComplete(5332) and GetRealLevel() >= 231 and IsAchievementActive(5345) and IsAchievementObjectiveComplete(11180) and not (IsAchievementObjectiveComplete(11185) and IsAchievementObjectiveComplete(11186))",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 35040,
+      "destination_id": 4711
+    }
+  ],
+  "controller_file": "misty-isle-swamp-defense-1431.json",
+  "encounters_file": "misty-isle-swamp-defense-1431.encounters.json",
+  "exploration_file": "misty-isle-swamp-defense-1431.exploration.json",
+  "provenance": "Original local defense on the existing Bwork hut floor. Installed Nox and savanna species retain their native abilities and stats. The authored groups do not claim the opaque original scenario's server-side formation."
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1402,
+  "objects": [
+    {
+      "chunk": "0_0",
+      "id": 34818,
+      "payload_hex": "02000000000b010000000d000001057a0000000b0000000c000000010000010001000000043135333100000000000000",
+      "x": 11.0,
+      "y": 12.0,
+      "map_id": 1402,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    }
+  ],
+  "programs": {
+    "34818": {
+      "native_class": "aLl",
+      "descriptor_id": 1531,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1909,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1962,
+              "criterion": "IsAchievementRunning(5254) and IsAchievementObjectiveComplete(10845) and not IsAchievementObjectiveComplete(10846)",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 3450,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(5254)\r\nand IsAchievementObjectiveComplete(10845)\r\nand not IsAchievementObjectiveComplete(10846)",
+                  "parameters": [
+                    "false"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "loot_tables": {},
+  "scenario_events": [],
+  "scenes": {},
+  "provenance": "Original Wakemu checkpoint route from the installed rear gallery passage to a successful, source-qualified use of the installed spice container."
+}

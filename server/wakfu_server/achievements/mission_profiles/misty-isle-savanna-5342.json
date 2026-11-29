@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "misty-isle-savanna-5342",
+  "evidence": [
+    "The authored local research follow-up starts after the genuinely completed 5341 and uses the native 5342 admission requirements. Recovered native source does not establish a separate acceptance callback.",
+    "Jenry's original hut predicate specifies exact basket 31772×10, 31773×1 and 31830×10. Material debit, separate inspection at the reviewed nearby position, further briefing and final report use actual selected-owner local actions.",
+    "The existing misty-isle-side-receipts profile already produces 11276 from final D199 with the original Timó boss 5638. The report requires that earned outcome and issues the single Savanna artifact 32422 in the same transaction."
+  ],
+  "bindings": [
+    {
+      "id": "savanna-5342-materials",
+      "quest_id": 5342,
+      "objective_id": 11273,
+      "event": {"kind": "generic_action_completed", "reference": 11273},
+      "maps": [1420],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "savanna-5342-drawing",
+      "quest_id": 5342,
+      "objective_id": 11274,
+      "event": {"kind": "generic_action_completed", "reference": 11274},
+      "maps": [1420],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "savanna-5342-briefing",
+      "quest_id": 5342,
+      "objective_id": 11275,
+      "event": {"kind": "generic_action_completed", "reference": 11275},
+      "maps": [1420],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "savanna-5342-report",
+      "quest_id": 5342,
+      "objective_id": 11277,
+      "event": {"kind": "generic_action_completed", "reference": 11277},
+      "maps": [1420],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "savanna-5342-after-5341",
+      "quest_id": 5342,
+      "event": {"kind": "quest_completed", "reference": 5341},
+      "requires_completed": [5332, 5341]
+    },
+    {
+      "id": "savanna-5342-reselection",
+      "quest_id": 5342,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [5332, 5341],
+      "minimum_level": 230,
+      "instances": [0],
+      "admission_evidence": "Reconcile original 5342 level and 5332 prerequisite after the genuinely completed local 5341 handoff."
+    }
+  ]
+}

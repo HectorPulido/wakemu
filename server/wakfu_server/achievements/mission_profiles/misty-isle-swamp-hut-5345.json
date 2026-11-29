@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "misty-isle-swamp-hut-5345",
+  "evidence": [
+    "The original 1401/35039/4710 public door is the unique reviewed hut arrival at 1431 (0,0,0). The installed scenario 2590/23124 leads to its 23125 arrival boundary. This local adaptation records the visit on the authenticated native transition after the matriarch audience 11179.",
+    "The transaction debits the signed native hand-in costs from the player's own carried inventory. Native choices 6432/14292, 14294 and 14295 authorize three independent material handoffs after the hut visit.",
+    "The original final report boundary 6444/14309 waits for all three native hand-in objectives. The local !supplies actions use the reachable work area and the original quest settlement."
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-swamp-hut-arrival",
+      "quest_id": 5345,
+      "objective_id": 11180,
+      "event": {"kind": "transport_entered", "reference": 4710},
+      "count": "operation",
+      "maps": [1431],
+      "instances": [0]
+    },
+    {
+      "id": "misty-isle-swamp-hut-emblems",
+      "quest_id": 5345,
+      "objective_id": 11181,
+      "event": {"kind": "generic_action_completed", "reference": 11181},
+      "count": "operation",
+      "maps": [1431],
+      "instances": [0]
+    },
+    {
+      "id": "misty-isle-swamp-hut-statuette",
+      "quest_id": 5345,
+      "objective_id": 11182,
+      "event": {"kind": "generic_action_completed", "reference": 11182},
+      "count": "operation",
+      "maps": [1431],
+      "instances": [0]
+    },
+    {
+      "id": "misty-isle-swamp-hut-carminite",
+      "quest_id": 5345,
+      "objective_id": 11183,
+      "event": {"kind": "generic_action_completed", "reference": 11183},
+      "count": "operation",
+      "maps": [1431],
+      "instances": [0]
+    },
+    {
+      "id": "misty-isle-swamp-hut-report",
+      "quest_id": 5345,
+      "objective_id": 11184,
+      "event": {"kind": "generic_action_completed", "reference": 11184},
+      "count": "operation",
+      "maps": [1431],
+      "instances": [0]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

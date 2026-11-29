@@ -1,6 +1,20 @@
 """Public event transport criteria with reviewed year-round date windows."""
 
+from psycopg.types.json import Jsonb
+
+from wakfu_server.achievements import native_transport_objectives, storage
+
 from . import seasonal_access, transport_criteria
+
+_REUSABLE_PAID_ADMISSIONS = frozenset(
+    {(458, 18986, 1194, 553, 16834, 1)}  # The one-time Bilbyza show pass.
+)
+_STORY_PAID_ADMISSIONS = {
+    (507, 18284, 1142, 535, 16105, 1): (1025, (0, 0, 0), 1236, 2209, (1237, 1244)),
+    (1384, 19414, 1259, 601, 17435, 1): (1138, (0, 0, 9), 1419, 2609, ()),
+    (792, 21917, 1594, 815, 18193, 1): (1448, (-11, -43, 0), 1749, 3848, (1846,)),
+    (1390, 19891, 1370, 591, 17538, 1): (1249, (-6, 1, 0), 5168, 10646, (5169,)),
+}
 
 
 def evaluate(
@@ -12,7 +26,7 @@ def evaluate(
     achievement_complete=None,
     achievement_active=None,
     achievement_running=None,
-    objective_complete=None
+    objective_complete=None,
 ):
     expression = seasonal_access.open_event_calendar(
         expression, destination_map_id=destination_map_id
@@ -42,7 +56,15 @@ def evaluator(store, character):
 
 
 def transition(store, account_id, generation, character, route):
-    """Debit native public-entry items in the same fenced map transaction."""
+    """Return the committed character for callers outside world dispatch."""
+    saved, _ = transition_with_objectives(
+        store, account_id, generation, character, route
+    )
+    return saved
+
+
+def transition_with_objectives(store, account_id, generation, character, route):
+    """Settle payment, movement and native objectives in one transaction."""
     from .dungeon_entry_payment import consume
 
     price = route["item_payment"]
@@ -89,7 +111,82 @@ def transition(store, account_id, generation, character, route):
             is not True
         ):
             raise ValueError("Native teleporter access criterion is not met")
-        consume(db, (character["id"],), price["reference"], price["quantity"])
-        return store.transition_map_in_transaction(
+        admission = (
+            route.get("source_map"),
+            route.get("interactive_element_id"),
+            route.get("destination_id"),
+            route["destination"]["map_id"],
+            price["reference"],
+            price["quantity"],
+        )
+        should_debit = True
+        paid_story_receipt = None
+        if admission in _REUSABLE_PAID_ADMISSIONS:
+            # The account lock serializes admission with the account-item debit.
+            should_debit = (
+                db.execute(
+                    "INSERT INTO paid_public_transport_admissions "
+                    "(account_id,source_map_id,source_id,destination_id,destination_map_id,item_reference) "
+                    "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING 1",
+                    (account_id, *admission[:-1]),
+                ).fetchone()
+                is not None
+            )
+        elif admission in _STORY_PAID_ADMISSIONS:
+            definition, point, quest, objective, followups = _STORY_PAID_ADMISSIONS[
+                admission
+            ]
+            source_map, _, destination_id, destination_map, _, _ = admission
+            destination = route["destination"]
+            if (
+                route.get("native_definition_id") == definition
+                and current["map_id"] == source_map
+                and current.get("instance_id", 0) == destination.get("instance_id") == 0
+                and tuple(destination.get(axis) for axis in "xyz") == point
+                and owned_query("IsAchievementComplete", quest)
+                and owned_query("IsAchievementObjectiveComplete", objective)
+                and (
+                    not followups
+                    or any(
+                        owned_query("IsAchievementRunning", stage)
+                        for stage in followups
+                    )
+                )
+            ):
+                paid_story_receipt = f"paid-public-story:{definition}:{destination_id}"
+                should_debit = (
+                    db.execute(
+                        "SELECT 1 FROM character_achievement_events WHERE character_id=%s "
+                        "AND ((starts_with(event_key, %s) AND payload @> %s) "
+                        "OR (event_key=%s AND payload @> %s)) LIMIT 1",
+                        (
+                            current["id"],
+                            f"mission-toolkit:transport_entered:{destination_id}:",
+                            Jsonb(
+                                {
+                                    "kind": "transport_entered",
+                                    "map_id": destination_map,
+                                    "reference": destination_id,
+                                }
+                            ),
+                            paid_story_receipt,
+                            Jsonb({"source": list(admission)}),
+                        ),
+                    ).fetchone()
+                    is None
+                )
+        if should_debit:
+            consume(db, (character["id"],), price["reference"], price["quantity"])
+        saved = store.transition_map_in_transaction(
             db, account_id, generation, character["id"], character, route["destination"]
         )
+        if should_debit and paid_story_receipt is not None:
+            storage.record_event(
+                db, current["id"], paid_story_receipt, {"source": list(admission)}
+            )
+        packets = native_transport_objectives.on_transition(
+            db, store, current, saved, route
+        )
+        if packets:
+            saved = store.character(account_id, saved["id"], db)
+        return saved, packets

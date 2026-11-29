@@ -1,0 +1,22 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 920,
+  "objects": [],
+  "programs": {},
+  "native_scripts": {},
+  "scenario_id": 1844,
+  "scenario_events": [
+    14922,
+    14923,
+    14934,
+    14935,
+    14936,
+    14940,
+    15522
+  ],
+  "native_source_sha256": {
+    "scenario/1844.lua": "2467cac2b4d33b66aec5db9d602243625d38d87ff771791fd0cd74cc9b8b7400"
+  },
+  "loot_tables": {},
+  "teleporters": {}
+}

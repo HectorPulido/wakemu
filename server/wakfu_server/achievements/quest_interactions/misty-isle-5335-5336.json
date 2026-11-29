@@ -1,0 +1,113 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1401,
+      "object_id": 35060,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -12,
+      "y": -235,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -12,
+        -235,
+        0
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 5336,
+      "objective_id": 11263,
+      "native_criterion": "IsAchievementRunning(5336)\r\nand IsAchievementObjectiveComplete(11262)\r\nand not IsAchievementObjectiveComplete(11263)",
+      "native_effect_reference": 3457,
+      "evidence": "Native descriptor 1537 effect 3457 grants the exact scoped objective after 11262 at the original center-enabled object."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 1401,
+      "object_id": 35061,
+      "action_id": 0,
+      "parameter": 0,
+      "x": 56,
+      "y": -240,
+      "z": 16,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        56,
+        -240,
+        16
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 5336,
+      "objective_id": 11264,
+      "native_criterion": "IsAchievementRunning(5336)\r\nand IsAchievementObjectiveComplete(11262)\r\nand not IsAchievementObjectiveComplete(11264)",
+      "native_effect_reference": 3458,
+      "evidence": "Native descriptor 1538 effect 3458 grants the exact scoped objective after 11262 at the original center-enabled object."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 1401,
+      "object_id": 35062,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -12,
+      "y": -318,
+      "z": 28,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -12,
+        -318,
+        28
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 5336,
+      "objective_id": 11265,
+      "native_criterion": "IsAchievementRunning(5336)\r\nand IsAchievementObjectiveComplete(11262)\r\nand not IsAchievementObjectiveComplete(11265)",
+      "native_effect_reference": 3459,
+      "evidence": "Native descriptor 1539 effect 3459 grants the exact scoped objective after 11262 at the original center-enabled object."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 1401,
+      "object_id": 35086,
+      "action_id": 5,
+      "parameter": 0,
+      "x": -70,
+      "y": -206,
+      "z": 0,
+      "object_type": "PositionTrigger",
+      "max_distance": 1,
+      "approach_cells": [
+        -68,
+        -207,
+        0,
+        -68,
+        -206,
+        0,
+        -68,
+        -205,
+        0,
+        -68,
+        -204,
+        0
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 5335,
+      "objective_id": 11280,
+      "native_activation_source_sha256": "dcbeae0047f026ebede6da38a266044b96374caf81273fd5c126c3dd358ca368",
+      "evidence": "The installed temple entrance WALKON at the native journal site uses its literal four-cell polygon. The local opening acknowledgement still requires native 11279."
+    }
+  ]
+}

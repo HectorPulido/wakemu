@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "id": "misty-isle-canyon-opening",
+  "evidence": [
+    "A local expedition desk adjacent to journal marker 1401 (-125,-100,12) admits owners at real level 230 after completing 5332. The published native quest definition retains those requirements.",
+    "The original camp hand-ins at nodes 6782 through 6785 establish the four exact costs. The desk requires an actual inventory debit in the same transaction as each objective and an explicit report after all four.",
+    "The two installed northern dig inspections have their own separate public interaction bindings and must be performed after the report. The inspection must be filed beside a marker, and the closing report must be filed back at the camp after the native five-second excavation."
+  ],
+  "activations": [
+    {
+      "id": "misty-isle-5343-camp-offer",
+      "quest_id": 5343,
+      "event": {"kind": "generic_action_completed", "reference": 5343},
+      "maps": [1401],
+      "instances": [0],
+      "requires_completed": [5332]
+    }
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-5343-zircomets",
+      "quest_id": 5343,
+      "objective_id": 11062,
+      "event": {"kind": "generic_action_completed", "reference": 11062},
+      "maps": [1401],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-5343-primal-skins",
+      "quest_id": 5343,
+      "objective_id": 11074,
+      "event": {"kind": "generic_action_completed", "reference": 11074},
+      "maps": [1401],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-5343-primaniola",
+      "quest_id": 5343,
+      "objective_id": 11075,
+      "event": {"kind": "generic_action_completed", "reference": 11075},
+      "maps": [1401],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-5343-rozen",
+      "quest_id": 5343,
+      "objective_id": 11076,
+      "event": {"kind": "generic_action_completed", "reference": 11076},
+      "maps": [1401],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-5343-camp-report",
+      "quest_id": 5343,
+      "objective_id": 11303,
+      "event": {"kind": "generic_action_completed", "reference": 11303},
+      "maps": [1401],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-5343-northern-dig-report",
+      "quest_id": 5343,
+      "objective_id": 11340,
+      "event": {"kind": "generic_action_completed", "reference": 11340},
+      "maps": [1421],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-5343-closing-report",
+      "quest_id": 5343,
+      "objective_id": 11306,
+      "event": {"kind": "generic_action_completed", "reference": 11306},
+      "maps": [1401],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": []
+}

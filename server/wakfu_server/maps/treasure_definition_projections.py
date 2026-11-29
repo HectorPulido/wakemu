@@ -121,13 +121,14 @@ def project_snapshot_rows(store, map_id, rows):
     return rows
 
 
-def project_snapshot_bodies(store, map_id, bodies):
+def project_snapshot_bodies(store, map_id, bodies, *, character=None):
     """Project original cwJ13984 batches without importing the world catalog.
 
     This retains the original count/UID/i16-length grammar and batch ordering.
     The World caller uses it before its first native scene registration.
     """
     import struct
+    from wakfu_server import native_generic_reward_stages
 
     result = []
     for body in bodies:
@@ -152,6 +153,11 @@ def project_snapshot_bodies(store, map_id, bodies):
         if cursor != len(body):
             raise ValueError("Trailing native interactive snapshot bytes")
         projected = project_snapshot_rows(store, map_id, rows)
+        native_generic_reward_stages.project_snapshot_rows(store, character, projected)
+        if map_id in (926, 1035, 1289):
+            from wakfu_server.environment_doors import project_quest_snapshots
+
+            project_quest_snapshots(store, character, projected)
         encoded = bytearray(struct.pack(">h", len(projected)))
         for row in projected:
             payload = bytes.fromhex(row["payload_hex"])

@@ -1,0 +1,34 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "nations-aftermath-1117-milo",
+  "controller_id": "nations-aftermath-1117",
+  "map_id": 1117,
+  "policy_version": 1,
+  "quest_id": 3014,
+  "requires": ["ullu-scene-complete"],
+  "until": ["milo-aftermath-report"],
+  "npcs": [
+    {
+      "template_id": 2,
+      "reference_id": 4151,
+      "action_ids": [807],
+      "action_criterion": "",
+      "dialogue_root": 3774,
+      "native_opening_roots": [3774],
+      "native_map_guard": true,
+      "native_completed_quest": 3013,
+      "choice_id": 9442,
+      "choice_type": 8,
+      "objective_id": 6402,
+      "controller_choice_reference": 9442,
+      "graph": [[3774, 9442, 0]],
+      "x": -19,
+      "y": 12,
+      "z": -4,
+      "direction": 3,
+      "interaction_range": 2,
+      "interaction_anchor": {"x": -20, "y": 12, "z": -4},
+      "provenance": "Original Wakemu private placement on the floor facing the Heart entrance. The installed map 1117 greeting 3774 already requires completed 3013. Its original reply 9442 reports the aftermath after the accepted Ullu scene."
+    }
+  ]
+}

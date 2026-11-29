@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "id": "void-spiral-4962-opening",
+  "evidence": [
+    "Native objective10213 uses var732 over ten regional combat kills.",
+    "Two native wire 1 timed inspection receipts settle 10215 and 10216.",
+    "Actual completion of 4962 admits 4963, subject to real level 216."
+  ],
+  "bindings": [
+    {
+      "id": "void-spiral-10213",
+      "quest_id": 4962,
+      "objective_id": 10213,
+      "event": {
+        "kind": "scoped_monster_defeat",
+        "reference": 4962
+      },
+      "count": "quantity",
+      "maps": [
+        1309
+      ],
+      "instances": [
+        0
+      ],
+      "variable_id": 732
+    },
+    {
+      "id": "void-spiral-10215",
+      "quest_id": 4962,
+      "objective_id": 10215,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 33180
+      },
+      "count": "operation",
+      "maps": [
+        1309
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "void-spiral-10216",
+      "quest_id": 4962,
+      "objective_id": 10216,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 33181
+      },
+      "count": "operation",
+      "maps": [
+        1309
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "void-spiral-after-4962",
+      "quest_id": 4963,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4962
+      },
+      "requires_completed": [
+        4962
+      ]
+    },
+    {
+      "id": "void-spiral-ready-4963",
+      "quest_id": 4963,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 216,
+      "requires_completed": [
+        4962
+      ],
+      "admission_evidence": "Restore Part II admission only after the genuine Part I settlement.",
+      "instances": [
+        0
+      ]
+    }
+  ]
+}

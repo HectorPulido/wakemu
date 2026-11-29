@@ -279,7 +279,21 @@ def initialize_instance(db, session, *, groups, geometry, store=None):
             dungeon_entry_paths.select_unfought_path(db, run, source, requested)
             run, config = configuration_for_instance(db, session["instance_id"])
     plan = dungeon_runtime_config.plan_from_configuration(config)
-    dungeon_progression.initialize_run(db, run["instance_id"], run["party_id"], plan)
+    selected = config["topology"].get("owned_story_controller")
+    if not session.get("reused") and selected and "resume_objectives" in selected:
+        from wakfu_server.owned_story_resume import first_room
+
+        dungeon_progression.initialize_run(
+            db,
+            run["instance_id"],
+            run["party_id"],
+            plan,
+            first_room=first_room(db, selected, session["members"], len(plan.rooms)),
+        )
+    else:
+        dungeon_progression.initialize_run(
+            db, run["instance_id"], run["party_id"], plan
+        )
     if config["topology"].get("excavation_access"):
         from wakfu_server import dungeon_excavation_rules, dungeon_excavation_tools
 

@@ -1,0 +1,151 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "nations-mechamummy-palace-1084",
+  "map_id": 1084,
+  "maximum_members": 1,
+  "provenance": "Original Wakemu private Mechamummy challenge on the installed Palace route. Open three distinct native passage doors in traversal order, defeat the installed level-45 boss 4054 in the last room, then leave through its far portal. The near return has the same native target but cannot grant 6104.",
+  "admission": {
+    "quest_id": 2928,
+    "objective_id": null,
+    "continuation_quest_id": 2928
+  },
+  "enforce_native_entry_criterion": true,
+  "native_sources": {
+    "path": "nations-mechamummy-palace-1084.native.v1.json",
+    "sha256": "66ceabc1191818c572cf0fa12fadba5f019b6bf9f2694d4653eb028ca144da80"
+  },
+  "native_links": [
+    {
+      "source_id": 26828,
+      "destination_id": 2496,
+      "requires": [
+        "tutaur-kama-defeated"
+      ]
+    }
+  ],
+  "initial_elements": [
+    {
+      "kind": "element_state",
+      "object_id": 26829,
+      "state": 1,
+      "visible": true,
+      "usable": true,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 26830,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 26831,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "first-passage-open",
+      "kind": "interactive",
+      "reference": 26829,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 26829,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 26830,
+          "state": 1,
+          "visible": true,
+          "usable": true,
+          "blocks_movement": true
+        }
+      ],
+      "evidence": "Use the native OPEN action at this reachable, installed door."
+    },
+    {
+      "id": "second-passage-open",
+      "kind": "interactive",
+      "reference": 26830,
+      "requires": [
+        "first-passage-open"
+      ],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 26830,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 26831,
+          "state": 1,
+          "visible": true,
+          "usable": true,
+          "blocks_movement": true
+        }
+      ],
+      "evidence": "Use the native OPEN action at this reachable, installed door."
+    },
+    {
+      "id": "last-passage-open",
+      "kind": "interactive",
+      "reference": 26831,
+      "requires": [
+        "second-passage-open"
+      ],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 26831,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "Use the native OPEN action at this reachable, installed door."
+    },
+    {
+      "id": "tutaur-kama-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "last-passage-open"
+      ],
+      "effects": [],
+      "evidence": "Only the owned room's settled victory over the installed 4054 qualifies."
+    },
+    {
+      "id": "palace-cleared",
+      "kind": "native_travel",
+      "reference": 26828,
+      "requires": [
+        "tutaur-kama-defeated"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2928,
+          "objective_id": 6104
+        }
+      ],
+      "evidence": "The final native exit 26828 has a distinct placed identity from the near return 26827, even though both select 2496."
+    }
+  ]
+}

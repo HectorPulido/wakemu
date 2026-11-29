@@ -1,0 +1,880 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "enurado-voyager-chest-855",
+  "map_id": 855,
+  "maximum_members": 1,
+  "admission": {
+    "quest_id": 1996,
+    "objective_id": 4036,
+    "continuation_quest_id": 1997
+  },
+  "enforce_native_entry_criterion": true,
+  "interaction_approach_policy": "pinned_native_qv",
+  "native_sources": {
+    "path": "enurado-voyager-chest-855.native.v1.json",
+    "sha256": "abc77c74bcd3eb9c4ce8c2c4bfcb2a535607f6be1d2bc13267ea36bb2dd85615"
+  },
+  "provenance": "Original Wakemu owner-only three-room switching and extraction challenge using installed door cuts, local panels, the existing native key reward and literal native transport.",
+  "initial_elements": [
+    {
+      "kind": "element_state",
+      "object_id": 22477,
+      "state": 1,
+      "visible": true,
+      "usable": true,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 22478,
+      "state": 1,
+      "visible": true,
+      "usable": true,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 22791,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 22664,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 22792,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 22665,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 22772,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 22773,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 22774,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 22775,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 22776,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 22777,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 22778,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 22779,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 22780,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    }
+  ],
+  "native_links": [
+    {
+      "source_id": 22787,
+      "destination_id": 1787,
+      "requires": []
+    },
+    {
+      "source_id": 22782,
+      "destination_id": 1788,
+      "requires": []
+    },
+    {
+      "source_id": 22788,
+      "destination_id": 1790,
+      "requires": []
+    },
+    {
+      "source_id": 22783,
+      "destination_id": 1789,
+      "requires": []
+    },
+    {
+      "source_id": 22789,
+      "destination_id": 1791,
+      "requires": []
+    },
+    {
+      "source_id": 22784,
+      "destination_id": 1792,
+      "requires": []
+    },
+    {
+      "source_id": 22812,
+      "destination_id": 1795,
+      "requires": []
+    },
+    {
+      "source_id": 22790,
+      "destination_id": 1794,
+      "requires": [
+        "barrier-one",
+        "barrier-two",
+        "barrier-three"
+      ]
+    },
+    {
+      "source_id": 22786,
+      "destination_id": 1793,
+      "requires": []
+    },
+    {
+      "source_id": 23307,
+      "destination_id": 1840,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": [],
+      "requires_completed_quest": 1998
+    },
+    {
+      "source_id": 23308,
+      "destination_id": 1842,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": [],
+      "requires_completed_quest": 1998
+    },
+    {
+      "source_id": 23309,
+      "destination_id": 1844,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23310,
+      "destination_id": 1848,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": [
+        "barrier-one",
+        "barrier-two",
+        "barrier-three"
+      ]
+    },
+    {
+      "source_id": 23311,
+      "destination_id": 1849,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23312,
+      "destination_id": 1855,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23313,
+      "destination_id": 1850,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23314,
+      "destination_id": 1856,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23315,
+      "destination_id": 1866,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23316,
+      "destination_id": 1868,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23317,
+      "destination_id": 1865,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23318,
+      "destination_id": 1851,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23319,
+      "destination_id": 1874,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23320,
+      "destination_id": 1852,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23321,
+      "destination_id": 1869,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23322,
+      "destination_id": 1857,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23323,
+      "destination_id": 1853,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23324,
+      "destination_id": 1854,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23325,
+      "destination_id": 1860,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23326,
+      "destination_id": 1877,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23327,
+      "destination_id": 1859,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23328,
+      "destination_id": 1884,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23329,
+      "destination_id": 1858,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23330,
+      "destination_id": 1883,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23331,
+      "destination_id": 1885,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23332,
+      "destination_id": 1864,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23333,
+      "destination_id": 1870,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23334,
+      "destination_id": 1871,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23335,
+      "destination_id": 1882,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23336,
+      "destination_id": 1879,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23337,
+      "destination_id": 1862,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23338,
+      "destination_id": 1875,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23339,
+      "destination_id": 1876,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23340,
+      "destination_id": 1878,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23341,
+      "destination_id": 1867,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": [
+        "security-disabled"
+      ]
+    },
+    {
+      "source_id": 23342,
+      "destination_id": 1861,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23343,
+      "destination_id": 1863,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23344,
+      "destination_id": 1880,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23345,
+      "destination_id": 1873,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23346,
+      "destination_id": 1881,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    },
+    {
+      "source_id": 23347,
+      "destination_id": 1872,
+      "held_item": {
+        "reference": 18582,
+        "quantity": 1
+      },
+      "requires": []
+    }
+  ],
+  "steps": [
+    {
+      "id": "chest-arrived",
+      "kind": "world_ready",
+      "reference": 855,
+      "requires": [],
+      "effects": [],
+      "evidence": "Actual owned Generic entrance settles the sole access objective in the normal entry transaction."
+    },
+    {
+      "id": "first-landing-door",
+      "kind": "interactive",
+      "reference": 22477,
+      "requires": [
+        "chest-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 22477,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "Open the actual first landing door before approaching the second one."
+    },
+    {
+      "id": "first-floor-door",
+      "kind": "interactive",
+      "reference": 22478,
+      "requires": [
+        "first-landing-door"
+      ],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 22478,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "Open the actual door to the first barrier floor."
+    },
+    {
+      "id": "barrier-one",
+      "kind": "zone_trigger",
+      "reference": 22483,
+      "requires": [
+        "first-floor-door"
+      ],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 22772,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 22773,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 22774,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "quest_objective",
+          "quest_id": 1997,
+          "objective_id": 4038
+        }
+      ],
+      "evidence": "Stand on the original center trigger in this room after both gates were opened."
+    },
+    {
+      "id": "second-west-panel",
+      "kind": "interactive",
+      "reference": 22519,
+      "requires": [
+        "chest-arrived"
+      ],
+      "effects": [],
+      "evidence": "Operate the west panel from its exact installed eligible approach."
+    },
+    {
+      "id": "second-south-panel",
+      "kind": "interactive",
+      "reference": 22529,
+      "requires": [
+        "second-west-panel"
+      ],
+      "effects": [],
+      "evidence": "Operate the separated south panel after the west panel."
+    },
+    {
+      "id": "barrier-two",
+      "kind": "interactive",
+      "reference": 22539,
+      "requires": [
+        "second-south-panel"
+      ],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 22775,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 22776,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 22777,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "quest_objective",
+          "quest_id": 1997,
+          "objective_id": 4039
+        }
+      ],
+      "evidence": "Operate the east panel after the other two distinct stations."
+    },
+    {
+      "id": "third-lower-panel",
+      "kind": "interactive",
+      "reference": 22553,
+      "requires": [
+        "chest-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 22791,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 22664,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 22792,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "Use the ordinary adjacent lower panel to clear the installed lower row."
+    },
+    {
+      "id": "third-upper-panel",
+      "kind": "interactive",
+      "reference": 22805,
+      "requires": [
+        "third-lower-panel"
+      ],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 22665,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "Use the ordinary adjacent upper panel to open the upper hallway door."
+    },
+    {
+      "id": "barrier-three",
+      "kind": "zone_trigger",
+      "reference": 22688,
+      "requires": [
+        "third-upper-panel"
+      ],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 22778,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 22779,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 22780,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "quest_objective",
+          "quest_id": 1997,
+          "objective_id": 4040
+        }
+      ],
+      "evidence": "Stand at the actual upper center trigger only after both physical cuts."
+    },
+    {
+      "id": "key-chest-accessed",
+      "kind": "interactive",
+      "reference": 22693,
+      "requires": [
+        "barrier-three"
+      ],
+      "effects": [
+        {
+          "kind": "native_loot",
+          "source_id": 22693,
+          "effect_reference": 1077,
+          "table_id": 2432
+        }
+      ],
+      "evidence": "The separate installed key acts through its literal absence/level/quest guard and native loot table."
+    },
+    {
+      "id": "sealed-floor-crossed",
+      "kind": "native_travel",
+      "reference": 1848,
+      "requires": [
+        "barrier-one",
+        "barrier-two",
+        "barrier-three"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1998,
+          "objective_id": 4041
+        }
+      ],
+      "evidence": "Commit the exact key-held link at the far end of all three sealed door rows."
+    },
+    {
+      "id": "security-disabled",
+      "kind": "interactive",
+      "reference": 23191,
+      "requires": [
+        "sealed-floor-crossed"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1998,
+          "objective_id": 4042
+        }
+      ],
+      "evidence": "The original blank maze console is the local separately operated security panel."
+    },
+    {
+      "id": "extraction-floor-reached",
+      "kind": "native_travel",
+      "reference": 1867,
+      "requires": [
+        "security-disabled"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1998,
+          "objective_id": 4115
+        }
+      ],
+      "evidence": "The original key-held portal reaches a disconnected lower extraction floor after the actual security action."
+    }
+  ],
+  "recoverable_native_loot": [
+    22693
+  ]
+}

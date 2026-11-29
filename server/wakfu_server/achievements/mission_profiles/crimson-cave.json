@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "id": "crimson-cave",
+  "evidence": [
+    "An original cave survey uses the installed marker row and descriptor1601 on map1488. The owner must cross a marker from the entrance side and then activate the physical mechanism.",
+    "The native journal requires 11707 before 11708. This event records only 11708; the later audience and relic interaction remain independent."
+  ],
+  "bindings": [
+    {
+      "id": "crimson-5717-survey-mechanism",
+      "quest_id": 5717,
+      "objective_id": 11708,
+      "event": {"kind": "generic_action_completed", "reference": 36089},
+      "count": "operation",
+      "maps": [1488]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

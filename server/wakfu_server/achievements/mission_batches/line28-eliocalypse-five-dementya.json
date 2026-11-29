@@ -1,0 +1,33 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line28-eliocalypse-five-dementya",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "74915087009fb53e924aacd7e92b5ed0e11d832e365c244c42b73a909f6d1ef9"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/dementya-4987-opening.json",
+      "sha256": "ba23a36f67a818720787c0a0ae9f9c57d7b3d0eb7f3d7676d5d2993d28e431a5"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/dementya-4990.json",
+      "sha256": "8a7f4a431ca42f01e60ed945b9ebf44f2b6ea787edd1d57ae5ccbc1c5d9a690a"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/dementya-stele-1352.configuration.json",
+      "sha256": "114bb8726ffeca27def2337f7cb61c4e42308bca8e12c721f58f0cac3ab9e0fc"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/dementya-stele-1353.configuration.json",
+      "sha256": "f039e388e2c624a9d5fe172c0a81fe37ca40143c120fbb2330eac05629b0a770"
+    }
+  ]
+}

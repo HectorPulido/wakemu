@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "misty-isle-side-receipts",
+  "evidence": [
+    "The native public Egg Cavern entrance 1401/35098/4726 resolves to 1436(0,0,0) under its original 5339 gate. The existing attached producer validates the exact committed same-owner public origin and destination. Native scenario 2595 associates this arrival to 11296.",
+    "Only authenticated durable final victories count. Every locally installed immutable version of normal D197, D198, D199 and D200 has the exact original journal-required target in its final roster: 5626 in 1416, 5632 in 1415, 5638 in 1422, and 5644 in 1419 respectively. No current or retained version has a different boss on these routes.",
+    "The native journal prerequisites still gate each award. This receipt-only candidate does not activate side quests whose complete routes have not been integrated."
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-5339-egg-cavern-arrival",
+      "quest_id": 5339,
+      "objective_id": 11296,
+      "event": {"kind": "transport_entered", "reference": 4726},
+      "count": "operation",
+      "maps": [1436],
+      "instances": [0]
+    },
+    {
+      "id": "misty-isle-5340-dazzlosaurus",
+      "quest_id": 5340,
+      "objective_id": 11299,
+      "event": {"kind": "dungeon_completed", "reference": 197},
+      "count": "operation",
+      "maps": [1416]
+    },
+    {
+      "id": "misty-isle-5344-imagorila",
+      "quest_id": 5344,
+      "objective_id": 11310,
+      "event": {"kind": "dungeon_completed", "reference": 198},
+      "count": "operation",
+      "maps": [1415]
+    },
+    {
+      "id": "misty-isle-5342-timo",
+      "quest_id": 5342,
+      "objective_id": 11276,
+      "event": {"kind": "dungeon_completed", "reference": 199},
+      "count": "operation",
+      "maps": [1422]
+    },
+    {
+      "id": "misty-isle-5346-zulnara",
+      "quest_id": 5346,
+      "objective_id": 11189,
+      "event": {"kind": "dungeon_completed", "reference": 200},
+      "count": "operation",
+      "maps": [1419]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

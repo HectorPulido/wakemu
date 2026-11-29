@@ -101,6 +101,68 @@ class ModuloTests(unittest.TestCase):
             daily.select_for_character(db, FakeStore(), char, bag_session=self.bag)
             self.assertFalse(db.called)
 
+    def test_information_menu_explains_and_returns_without_accepting_a_mission(self):
+        nodes = {
+            node: {"id": node, "choices": [{"id": choice} for choice in choices]}
+            for node, choices in {
+                3972: (10098, 10023),
+                4009: (10099, 10100, 10110, 10101),
+                4010: (10104, 10105),
+                4011: (10106, 10107),
+                4012: (10108, 10109),
+            }.items()
+        }
+
+        class Store:
+            @contextmanager
+            def connection(self):
+                yield object()
+
+        store = Store()
+        with patch.object(mod, "enabled", return_value=True), patch.object(
+            mod, "_offers", return_value={}
+        ), patch.object(mod.recurring, "synchronize", return_value=[]), patch.object(
+            mod.storage, "load_locked", return_value={}
+        ), patch.object(
+            mod.npc_dialogue, "catalog", return_value={"node_index": nodes}
+        ), patch.object(
+            mod.storage, "record_event"
+        ) as event, patch.object(
+            mod.recurring, "accept_from_receipt"
+        ) as accept:
+            session, _ = mod.begin(
+                store,
+                7,
+                9,
+                self.character,
+                mod.ACTOR,
+                mod.ACTION,
+                bag_session=self.bag,
+                character_provider=lambda: self.character,
+            )
+            for node, choice, reply in (
+                (3972, 10098, 4009),
+                (4009, 10099, 4010),
+                (4010, 10104, 4009),
+                (4009, 10100, 4011),
+                (4011, 10106, 4009),
+                (4009, 10110, 4012),
+                (4012, 10108, 4009),
+                (4009, 10101, 0),
+            ):
+                result = mod.choose(
+                    store,
+                    7,
+                    9,
+                    self.character,
+                    session,
+                    struct.pack(">ii", node, choice),
+                    bag_session=self.bag,
+                )
+                self.assertEqual(result["packets"], [(12218, struct.pack(">i", reply))])
+            event.assert_not_called()
+            accept.assert_not_called()
+
     def test_native_offer_accepted_once_and_forged_choice_rejected(self):
         offer = dict(
             category_id=684, definition_id=100, version=1, utc_day=123, eligible=True

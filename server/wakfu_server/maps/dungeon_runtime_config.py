@@ -112,6 +112,10 @@ def prepare_configuration(
     from wakfu_server.dungeon_auto_edges import validate_auto_edges
 
     validate_auto_edges(topology)
+    if "native_side_detours" in topology:
+        from wakfu_server import dungeon_side_detours, generic_transports
+
+        dungeon_side_detours.validate(topology, native_source=generic_transports.source)
     for door in topology["doors"]:
         from wakfu_server import dungeon_native_flow
 
@@ -134,6 +138,13 @@ def prepare_configuration(
 
         dungeon_entry_paths.validate_policy(
             topology, native_source=generic_transports.source
+        )
+    if topology.get("native_same_context_entries") is not None:
+        from wakfu_server import dungeon_instances
+
+        dungeon_instances._derive_entry_aliases(
+            dungeon_instances._load_routes([route]),
+            [{"route": route, "topology": topology}],
         )
     if topology.get("resource_obstacles") is not None:
         from wakfu_server import dungeon_resource_obstacles
@@ -279,6 +290,12 @@ def require_monster_admission(config):
 
             if native_admission(
                 config, room["order"], monster["ref_id"], level, native
+            ):
+                continue
+            from wakfu_server import owned_story_encounters
+
+            if owned_story_encounters.passive_target_admission(
+                config, room["order"], monster["ref_id"], native
             ):
                 continue
             if identity not in checked:

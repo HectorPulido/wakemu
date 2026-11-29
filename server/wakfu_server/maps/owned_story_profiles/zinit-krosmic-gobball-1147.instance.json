@@ -1,0 +1,47 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "zinit-krosmic-gobball-1147",
+  "version": 1,
+  "map_id": 1147,
+  "provenance": "Original Wolfram4418/action892 native opening3988/10054 and acknowledgement3989/10056, actual Forgotten Dimension1147 combat marker7634's successor objective7643 and installed script2299/18969. The actual enemy and reward rows are installed; native-floor arena formation is a reviewed local owner association. The native 1147/28484/2872 escape remains available.",
+  "controller_file": "zinit-krosmic-gobball-1147.controller.json",
+  "encounters_file": "zinit-krosmic-gobball-1147.encounters.json",
+  "exploration_file": "zinit-krosmic-gobball-1147.exploration.json",
+  "entry": {
+    "kind": "native_npc_choice",
+    "map_id": 1147,
+    "reference_id": 4418,
+    "action_id": 892,
+    "node_id": 3989,
+    "choice_id": 10056,
+    "position": [
+      0,
+      -16,
+      0
+    ],
+    "interaction_anchor": [
+      0,
+      -15,
+      0
+    ],
+    "interaction_range": 1,
+    "arrival": [
+      0,
+      -15,
+      0
+    ],
+    "direction": 3,
+    "evidence": "Original Wolfram4418/action892 native opening3988/10054 and acknowledgement3989/10056, actual Forgotten Dimension1147 combat marker7634's successor objective7643 and installed script2299/18969. The actual enemy and reward rows are installed; native-floor arena formation is a reviewed local owner association. The native 1147/28484/2872 escape remains available."
+  },
+  "exit_sources": [
+    {
+      "source_id": 28484,
+      "destination_id": 2872
+    }
+  ],
+  "native_entry_criterion": "GetRealLevel() >= 186 and IsAchievementRunning(3688) and IsAchievementObjectiveComplete(7642) and not IsAchievementObjectiveComplete(7643)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  }
+}

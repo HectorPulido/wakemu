@@ -1,0 +1,34 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "harebourg-guard-697",
+  "map_id": 697,
+  "provenance": "Original Wakemu private vault approach on installed map 697. Three distinct floor releases open the lock and make the one original native guard 2647 available. Native stats and spells remain unchanged. Original exit 20090/1269 leads to the separate owned treasure room after the actual guard death.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "vault-lock-released"
+      ],
+      "bounds": [
+        -5,
+        -27,
+        5,
+        -18
+      ],
+      "z": 0,
+      "arena_seed": [
+        0,
+        -22,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 2647,
+          "count": 1,
+          "role": "monster"
+        }
+      ]
+    }
+  ]
+}

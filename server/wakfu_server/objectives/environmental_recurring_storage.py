@@ -10,8 +10,9 @@ from datetime import datetime, timezone
 from functools import lru_cache
 import struct
 
-from wakfu_server.achievements import storage, wire
+from wakfu_server.achievements import lifecycle, storage, wire
 from wakfu_server.achievements.service import _owner, drain_rewards
+from . import moon_weekly_prerequisite
 from .environmental_recurring_contracts import (
     HunterContract,
     NativeReward,
@@ -259,13 +260,13 @@ def _load(db, definition_id, version=None):
 def _remove_current(state, identity, objective_id):
     _positive(identity, "definition")
     _positive(objective_id, "objective")
-    from wakfu_server.achievements import lifecycle
-
     lifecycle.reset(state, identity)
     for key in ("running", "completed", "tracking"):
         state[key] = [i for i in state[key] if i != identity]
     state["objectives"] = [i for i in state["objectives"] if i != objective_id]
     state["completion_dates"].pop(str(identity), None)
+    if identity == moon_weekly_prerequisite.WEEKLY:
+        moon_weekly_prerequisite.project_progress(state)
 
 
 def synchronize(db, store, character):
@@ -510,8 +511,14 @@ def accept_from_receipt(db, store, character, definition_id, *, receipt_key):
     from wakfu_server.achievements.mission_progress import auto_track
 
     auto_track(after, definition_id)
+    definitions = None
+    if definition_id == moon_weekly_prerequisite.WEEKLY:
+        moon_weekly_prerequisite.project_progress(after)
+        definitions = lifecycle._native(db, [definition_id])
     storage.store(db, character["id"], after)
-    packets += wire.changes(character["id"], before, after, [], [], accepted_at)
+    packets += wire.changes(
+        character["id"], before, after, [], [], accepted_at, definitions=definitions
+    )
     return dict(
         applied=True, definition_id=definition_id, period=period, packets=packets
     )
@@ -603,6 +610,10 @@ def settle_combat(db, store, character, fight, event):
         ):
             continue
         contract_defeated = defeated
+        if identity == moon_weekly_prerequisite.WEEKLY:
+            contract_defeated = moon_weekly_prerequisite.route_targets(
+                db, event["completed_dungeon_id"], defeated, fight_id=fight.id
+            )
         if source["interpretation_policy"] in (MODULOX_POLICY, DAILY_NATIVE_POLICY):
             from .environmental_modulox_contracts import native_boss_targets
 
@@ -649,11 +660,15 @@ def settle_combat(db, store, character, fight, event):
                 credited.append(
                     dict(definition_id=identity, boss_reference=boss, fight_id=fight.id)
                 )
-        count = db.execute(
-            "SELECT COUNT(DISTINCT boss_reference)::integer AS total FROM recurring_hunter_victories "
-            "WHERE character_id=%s AND definition_id=%s AND period_index=%s",
-            (character["id"], identity, period),
-        ).fetchone()["total"]
+        if identity == moon_weekly_prerequisite.WEEKLY:
+            bosses = moon_weekly_prerequisite.active_bosses(db, character["id"], period)
+            count = moon_weekly_prerequisite.project_progress(after, bosses)
+        else:
+            count = db.execute(
+                "SELECT COUNT(DISTINCT boss_reference)::integer AS total FROM recurring_hunter_victories "
+                "WHERE character_id=%s AND definition_id=%s AND period_index=%s",
+                (character["id"], identity, period),
+            ).fetchone()["total"]
         if count < contract.required_distinct:
             continue
         db.execute(
@@ -695,9 +710,20 @@ def settle_combat(db, store, character, fight, event):
     if completed:
         after["recent"] = after["recent"][-255:]
         after["tracking"] = [i for i in after["tracking"] if i not in completed]
+    progress_changed = after["variables"] != before["variables"]
+    if completed or progress_changed:
+        definitions = None
+        if progress_changed:
+            definitions = lifecycle._native(db, [moon_weekly_prerequisite.WEEKLY])
         storage.store(db, character["id"], after)
         packets += wire.changes(
-            character["id"], before, after, objectives, completed, now_ms
+            character["id"],
+            before,
+            after,
+            objectives,
+            completed,
+            now_ms,
+            definitions=definitions,
         )
     packets += drain_rewards(db, store, character)
     return dict(packets=packets, completed=completed, credited=credited)

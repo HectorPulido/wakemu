@@ -1,0 +1,38 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "xelorium-explorancient-house-919-day",
+  "controller_id": "xelorium-explorancient-house-919",
+  "map_id": 919,
+  "policy_version": 1,
+  "quest_id": 2448,
+  "physical_visit": true,
+  "running_only": false,
+  "requires": [],
+  "until": [
+    "rest"
+  ],
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 3405,
+      "action_ids": [
+        654
+      ],
+      "action_type": 4,
+      "action_criterion": "",
+      "controller_reference": 3405,
+      "x": 4,
+      "y": -2,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": 3,
+        "y": -2,
+        "z": 0
+      },
+      "action_feedback": "Explorancient: Catch your breath here. When you are ready, use the bed to rest.",
+      "provenance": "Original local owned 919 house on installed surfaces. Retains the real house entrance, owned Explorancient action, native bed effect and two ordered fights. Local native-species formations and approach placement."
+    }
+  ]
+}

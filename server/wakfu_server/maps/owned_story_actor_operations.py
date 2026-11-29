@@ -164,18 +164,18 @@ def handle(session):
         if selected is None:
             raise ValueError("Native actor operation left its owned scene")
         row, operation = selected
+        from wakfu_server import owned_story_actor_healing as consumer
         from wakfu_server.combat_geometry import published_geometry
         from wakfu_server.npc_approach_target import approach_cells
 
         state.character = current
         row = dict(row, interaction_range=2)
         geometry = published_geometry(current["map_id"])
-        goals = approach_cells(geometry, row)
+        anchor = consumer.interaction_anchor(row, operation, geometry)
+        goals = {anchor} if anchor is not None else approach_cells(geometry, row)
         if session.approach_actor(goals.__contains__, geometry=geometry):
             return True
         if not npc_world.nearby(state.character, row):
             raise ValueError("Native actor operation is outside interaction range")
-        from wakfu_server import owned_story_actor_healing as consumer
-
         consumer.begin(session, row, operation)
     return True

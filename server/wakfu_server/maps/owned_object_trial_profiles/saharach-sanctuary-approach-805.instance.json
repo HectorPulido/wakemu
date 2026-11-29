@@ -1,0 +1,107 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "saharach-sanctuary-approach-805",
+  "version": 1,
+  "map_id": 805,
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "chunk": "0_6",
+      "id": 22165,
+      "payload_hex": "02000000000b010000000d000001031c0000000100000076ffe3000101010100040000000332373700000000000101",
+      "x": 1.0,
+      "y": 118.0,
+      "map_id": 796,
+      "z": -29.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "descriptor_id": 277,
+      "native_parameters": "277"
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 277,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 306,
+          "clx": 194,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 314,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 617,
+                  "effect_type": 1,
+                  "criterion": "!IsAchievementComplete(1765)",
+                  "parameters": [
+                    "false"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 618,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementComplete(1765)",
+                  "parameters": [
+                    "{1,0,0}",
+                    "805",
+                    "5"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 0,
+    "effect_reference": 618,
+    "approaches": [
+      [
+        1,
+        117,
+        -29
+      ]
+    ],
+    "phase_quests": [
+      1766,
+      1772,
+      1848
+    ],
+    "evidence": "Original Wakemu pursuit follows three physically reachable stops on the native outer temple floor before the actual paid portal at 21981. The route awards the native key once through quest 1766."
+  },
+  "native_entry_criterion": "IsAchievementComplete(1765)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 21984,
+      "destination_id": 1600
+    }
+  ],
+  "provenance": "Original Wakemu pursuit follows three physically reachable stops on the native outer temple floor before the actual paid portal at 21981. The route awards the native key once through quest 1766.",
+  "content_policy": "owned-object-trials-v1",
+  "trials_file": "saharach-sanctuary-approach-805.json",
+  "exploration_file": "saharach-sanctuary-approach-805.exploration.json",
+  "owned_transfers": [
+    {
+      "schema": "owned-quest-transfer-v1",
+      "source_id": 21981,
+      "destination_id": 1572,
+      "target_route_key": "quest-map-807-21981-1572"
+    }
+  ]
+}

@@ -41,7 +41,12 @@ def policy(selected):
                 )
             )
             or row.get("cause_kind", "native_kill")
-            not in ("native_kill", "native_damage")
+            not in (
+                "native_kill",
+                "native_damage",
+                "native_damage_or_kill",
+                "aguabrial_native_story",
+            )
             or not isinstance(row["evidence"], str)
             or not row["evidence"].strip()
             or row["room_order"] in seen
@@ -63,6 +68,14 @@ def policy(selected):
             raise ValueError(
                 "Story defeat requires exact distinct native effect identities"
             )
+        if row.get("cause_kind") == "aguabrial_native_story" and (
+            selected["id"] != "zinit-ogrest-well-1147"
+            or row["room_order"] != 2
+            or row["original_monster_reference"] != 1723
+            or references != [240347]
+            or row["minimum_actor_turn"] != 1
+        ):
+            raise ValueError("Aguabrial defeat lost its exact owned Well proof")
         seen.add(row["room_order"])
     return rows
 
@@ -97,10 +110,22 @@ def qualified(selected, fight, character_id, original_monsters, room_order):
     references = rule.get(
         "native_effect_references", [rule.get("native_effect_reference")]
     )
-    if rule.get("cause_kind", "native_kill") == "native_damage":
-        return _qualified_damage(
+    cause = rule.get("cause_kind", "native_kill")
+    if cause == "aguabrial_native_story":
+        from wakfu_server.combat_aguabrial_scene import earned_story_continuation
+
+        receipt = earned_story_continuation(fight)
+        return (
+            receipt is not None
+            and receipt["participant_id"] == character_id
+            and receipt["boss_actor_id"] == caster_id
+        )
+    if cause in ("native_damage", "native_damage_or_kill"):
+        damage = _qualified_damage(
             fight, events, rule, references, caster_id, character_id
         )
+        if damage or cause == "native_damage":
+            return damage
     for index, event in enumerate(events):
         if not (
             event.get("kind") == "kill_hp_minimum_update"

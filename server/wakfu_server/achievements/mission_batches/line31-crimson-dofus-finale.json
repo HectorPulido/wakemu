@@ -1,0 +1,53 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line31-crimson-dofus-finale",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 398,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "b8aac47e11fbf23d8ef73daae43d28a86709ec40214df92daa355818c3954407"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/crimson-5716-cave-ingress.json",
+      "sha256": "8a67aec1cad940ffe7308bd132c58fd71183e51ca7901cf385a9bcfb79ef4b3b"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/crimson-d139-aftermath.json",
+      "sha256": "a436d0ca0113b8021b43fb3314dd17ecf7c3177fad7cc19b8449f6e1732cdc64"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/crimson-5716-ruins.json",
+      "sha256": "92b03cca547507a2d562618666729b730ba97ae28e6f6f30423e8b908d051d7c"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/crimson-cave.json",
+      "sha256": "c1d41b74c5e697e880671131f7e93e975dc7ee6c395f7c76f4bdedc21fc54e52"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/crimson-5717-finale.json",
+      "sha256": "2b51349e53261bf1932aff84bc44efdfdbfb7652ef4101a80f5114b17402f580"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/crimson-5718-entry.json",
+      "sha256": "365104b0be93e93574152a46a722d5281b4e2fe92df2e99b342ade33d520cbc1"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/crimson-5718-qualified-dungeons.json",
+      "sha256": "1c1a4055d682f4d356b953c7fb7855c288551cc26b4e8828167091589e9ca89e"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/crimson-5718-finale.json",
+      "sha256": "239e25ccec0058e76c061c6bcf22e919010abaf02fe6781f38f783dc1fd28859"
+    }
+  ]
+}

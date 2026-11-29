@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "zinit-gravedigger-native-fourth-tear",
+  "evidence": [
+    "Only actual owned delivery of original combat item 21602 advances 6936. Its exact Gravedigger loot permission requires the active quest and all three completed memorials. The memorials themselves emit separate generic-item-acquired object IDs. The inventory event also honors an authenticated temporary-to-inventory claim after the player exits.",
+    "The true room victory records the encounter result with no direct objective effect. The native objective criterion independently requires the three memorial objectives before delivery can advance it."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-gravedigger-fourth-tear-delivery",
+      "quest_id": 3095,
+      "objective_id": 6936,
+      "event": {
+        "kind": "combat_loot",
+        "reference": 21602
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

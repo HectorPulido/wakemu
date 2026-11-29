@@ -538,6 +538,21 @@ class SocialSessionMixin:
         if local_command in ("!tasks", "!challenge", "!adventures"):
             self.execute_objectives_command(self.state.text)
             return DispatchResult.CONTINUE
+        if local_command == "!supplies":
+            from . import misty_isle_supplies_dispatch
+
+            misty_isle_supplies_dispatch.handle(self, self.state.text)
+            return DispatchResult.CONTINUE
+        if local_command == "!relics":
+            from . import misty_isle_temple_dispatch
+
+            misty_isle_temple_dispatch.handle(self, self.state.text)
+            return DispatchResult.CONTINUE
+        if local_command == "!assault":
+            from . import misty_isle_assault_dispatch
+
+            misty_isle_assault_dispatch.handle(self, self.state.text)
+            return DispatchResult.CONTINUE
         if local_command == "!nacion":
             from psycopg import Error as DatabaseError
 

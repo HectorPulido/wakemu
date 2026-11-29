@@ -137,13 +137,13 @@ def projected_attachment(row, current):
     )
 
 
-def attachment(row, scope):
+def attachment(row, scope, *, store=None):
     """Replace the first native attachment, keeping the original scene UID."""
     if scope.get("instance_id", 0) != 0:
         return None
     from wakfu_server import exploration_artifact_actions
 
-    artifact = exploration_artifact_actions.attachment(row, scope)
+    artifact = exploration_artifact_actions.attachment(row, scope, store=store)
     if artifact is not None:
         return artifact
     current = binding(scope.get("map_id"), row["id"])

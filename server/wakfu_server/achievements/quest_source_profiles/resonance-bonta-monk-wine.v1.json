@@ -1,0 +1,242 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Original native occupation and reviewed local journal result.",
+  "definitions": [
+    {
+      "d": 4700,
+      "aHe": "IsAchievementActive(4700)",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 1417,
+      "cjG": 792,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 131 and IsAchievementComplete(4699)",
+      "cjJ": [
+        {
+          "d": 9752,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9753,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9752)",
+          "ckd": [
+            {
+              "ckg": 9,
+              "ckh": -54,
+              "cki": -50,
+              "ckj": 1136,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9754,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9753)",
+          "ckd": [
+            {
+              "ckg": 9,
+              "ckh": -54,
+              "cki": -50,
+              "ckj": 1136,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9755,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9754)",
+          "ckd": [
+            {
+              "ckg": 60,
+              "ckh": -56,
+              "cki": 0,
+              "ckj": 323,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9756,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9755)",
+          "ckd": [
+            {
+              "ckg": -41,
+              "ckh": -27,
+              "cki": -50,
+              "ckj": 1136,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 8825,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            15070421
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": true,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 131,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 1,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "resonance-bonta-monk-wine",
+      "mode": "gather",
+      "quest_id": 4700,
+      "objective_id": 9755,
+      "native_definition_sha256": "fb78daac4dbc2d2c5cbcb234c28a9d785d5c7884a332720f6c87760ff6cfc346",
+      "source": {
+        "chunk": "3_-4",
+        "id": 32284,
+        "payload_hex": "02000000000b010000000d00000101430000003cffffffc8000000010101010005000000043134323700000000000101",
+        "x": 60.0,
+        "y": -56.0,
+        "map_id": 323,
+        "z": 0.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1427",
+        "descriptor_id": 1427
+      },
+      "approaches": [
+        [
+          60,
+          -57,
+          0
+        ],
+        [
+          61,
+          -56,
+          0
+        ]
+      ],
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1780,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3229,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4700)\r\nand IsAchievementObjectiveComplete(9754)\r\nand not IsAchievementObjectiveComplete(9755)",
+            "parameters": []
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1730,
+        "clx": 343,
+        "cod": 0,
+        "coe": 0,
+        "cof": true,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1780,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3229,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4700)\r\nand IsAchievementObjectiveComplete(9754)\r\nand not IsAchievementObjectiveComplete(9755)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1427,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1730,
+            "clx": 343,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1780,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3229,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4700)\r\nand IsAchievementObjectiveComplete(9754)\r\nand not IsAchievementObjectiveComplete(9755)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "evidence": "Exact installed Monk Island preparation object, guarded outcome 3229 and native 3000 ms occupation. Installed scenario 2405 event 20719 explicitly identifies the actual GenericActivable result as 4700/9755. Its client body is empty. The descriptor imposes no item operands."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "eliocalypse-chapter-two-headquarters-arrival",
+  "bindings": [
+    {
+      "id": "chapter-two-4704-9777-headquarters-arrival",
+      "quest_id": 4704,
+      "objective_id": 9777,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 1702
+      },
+      "count": "operation",
+      "maps": [
+        848
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "chapter-two-4705-9783-headquarters-arrival",
+      "quest_id": 4705,
+      "objective_id": 9783,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 1702
+      },
+      "count": "operation",
+      "maps": [
+        848
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [],
+  "evidence": [
+    "Both installed objective markers are the same 843/22441 native entrance. Only the committed 1702 crossing into public 848 settles arrival. The existing native entrance restriction and distinct subsequent rescue remain in force."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "owned-story-instance-v1",
+  "version": 1,
+  "id": "osamosa-throne-challenge-1287",
+  "map_id": 1287,
+  "entry": {
+    "map_id": 1285,
+    "object_id": 32604,
+    "destination_id": 4323
+  },
+  "native_entry_criterion": "IsAchievementRunning(4771) and IsAchievementObjectiveComplete(9898) and not IsAchievementObjectiveComplete(9899)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 32609,
+      "destination_id": 4321
+    }
+  ],
+  "controller_file": "osamosa-throne-challenge-1287.json",
+  "encounters_file": "osamosa-throne-challenge-1287.encounters.json",
+  "exploration_file": "osamosa-throne-challenge-1287.exploration.json",
+  "provenance": "An original local solo throne challenge uses the existing Osamosa route, walkable native data and the installed chapter rock creature. Source scene callbacks identify the combat boundary but do not award combat progress. The original monster combat data remains intact."
+}

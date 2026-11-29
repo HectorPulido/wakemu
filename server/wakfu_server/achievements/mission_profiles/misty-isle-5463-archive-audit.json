@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "id": "misty-isle-5463-archive-audit",
+  "evidence": [
+    "Installed console 1407/35165 descriptor 1575 action 2042 effect 3538 opens the archive phase after the owner's Milo briefing 11213. Owner-only archive checks locally retain the real level 230, prior inquiry 5462 and original data key 32341; there is no payment.",
+    "Eight original audit operations provide independent native objectives 11222–11229. The original report menu option IDs 14322–14329 supply evidence of separate checks. The local operation receipt uses its unique objective ID, not a claimed native conversation.",
+    "Reading the main 5334 archive uses its independently installed objective 11214 producer. The audit requires the native 5334 Active flag and neither awards 11214 nor generates an item."
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-5463-audit-11222",
+      "quest_id": 5463,
+      "objective_id": 11222,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11222
+      },
+      "count": "operation",
+      "maps": [
+        1407
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5463-audit-11223",
+      "quest_id": 5463,
+      "objective_id": 11223,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11223
+      },
+      "count": "operation",
+      "maps": [
+        1407
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5463-audit-11224",
+      "quest_id": 5463,
+      "objective_id": 11224,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11224
+      },
+      "count": "operation",
+      "maps": [
+        1407
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5463-audit-11225",
+      "quest_id": 5463,
+      "objective_id": 11225,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11225
+      },
+      "count": "operation",
+      "maps": [
+        1407
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5463-audit-11226",
+      "quest_id": 5463,
+      "objective_id": 11226,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11226
+      },
+      "count": "operation",
+      "maps": [
+        1407
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5463-audit-11227",
+      "quest_id": 5463,
+      "objective_id": 11227,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11227
+      },
+      "count": "operation",
+      "maps": [
+        1407
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5463-audit-11228",
+      "quest_id": 5463,
+      "objective_id": 11228,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11228
+      },
+      "count": "operation",
+      "maps": [
+        1407
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5463-audit-11229",
+      "quest_id": 5463,
+      "objective_id": 11229,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11229
+      },
+      "count": "operation",
+      "maps": [
+        1407
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "misty-isle-5463-admit-audit",
+      "quest_id": 5463,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 5463
+      },
+      "maps": [
+        1407
+      ],
+      "instances": [
+        0
+      ],
+      "requires_completed": [
+        5462
+      ],
+      "requires_objectives": [
+        11213
+      ]
+    }
+  ]
+}

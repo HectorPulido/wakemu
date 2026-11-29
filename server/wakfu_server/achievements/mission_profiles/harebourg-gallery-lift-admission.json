@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "harebourg-gallery-lift-admission",
+  "evidence": [
+    "Native definition 1493 requires completed 1419. An existing earned Gallery arrival admits the next chapter on ordinary reselection."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "harebourg-earned-gallery-elevator",
+      "quest_id": 1493,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1419
+      },
+      "requires_completed": [1419]
+    },
+    {
+      "id": "harebourg-retained-gallery-elevator",
+      "quest_id": 1493,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 102,
+      "requires_completed": [1419],
+      "admission_evidence": "The character already earned native Gallery arrival 1419 before the lift content was published."
+    }
+  ]
+}

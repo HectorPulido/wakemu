@@ -1,0 +1,50 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1119,
+      "object_id": 27581,
+      "action_id": 5,
+      "parameter": 0,
+      "x": -96,
+      "y": -1,
+      "z": 4,
+      "object_type": "PositionTrigger",
+      "max_distance": 1,
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 3094,
+      "objective_id": 6929,
+      "approach_cells": [
+        -96,
+        -4,
+        4,
+        -96,
+        -3,
+        4,
+        -96,
+        -2,
+        4,
+        -96,
+        -1,
+        4,
+        -96,
+        0,
+        4,
+        -96,
+        1,
+        4,
+        -96,
+        2,
+        4,
+        -96,
+        3,
+        5
+      ],
+      "native_activation_source_sha256": "ebf5e6dfa4e6800ab93bfb0954f248b48007a87395e5dc28ce319882bbb5f6fe",
+      "evidence": "Local reviewed continuation after the completed Amulet acknowledgement. Use the only installed cave WALKON strip between the surveyed pool and the actual exit to the Lower Slope. The eight exact source cells are attested and the account artifact is preserved."
+    }
+  ]
+}

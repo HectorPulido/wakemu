@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "zinit-chapter1-opening",
+  "evidence": [
+    "An authentic public arrival on beach 986 earns the native return objective. The previously discovered native Zaap 27537 has a literal arrival at (16,-12,4). Position persistence and arbitrary coordinate changes do not emit the transport producer.",
+    "The native story starts after the earned 3014 handoff and the real required level. The already running 3091 uses a qualified Ullu choice. Completing it admits 3092 without weakening the native eligibility predicate.",
+    "Crevasse portal 986/27532/2596, the owned Wild Beach presentation and the local Silo defense have separately authenticated producers."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-beach-return",
+      "quest_id": 3091,
+      "objective_id": 6439,
+      "event": {"kind": "map_enter", "reference": 986},
+      "maps": [986],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-return-after-astrub",
+      "quest_id": 3091,
+      "event": {"kind": "quest_completed", "reference": 3014},
+      "requires_completed": [3014]
+    },
+    {
+      "id": "zinit-return-on-ready",
+      "quest_id": 3091,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 45,
+      "requires_completed": [3014],
+      "admission_evidence": "The native definition requires real level 45 and the earned archaeology handoff 3014."
+    },
+    {
+      "id": "zinit-wild-beach-after-ullu",
+      "quest_id": 3092,
+      "event": {"kind": "quest_completed", "reference": 3091},
+      "requires_completed": [3091]
+    },
+    {
+      "id": "zinit-wild-beach-on-ready",
+      "quest_id": 3092,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 45,
+      "requires_completed": [3091],
+      "admission_evidence": "The native Wild Beach stage requires real level 45 and an earned return to Zinit."
+    }
+  ]
+}

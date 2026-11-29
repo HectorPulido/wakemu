@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "id": "zinit-lower-slope-3238-3243",
+  "evidence": [
+    "Only exact native forward Bow transit effect 2833 advances the native cliff crossing.",
+    "Ordinary kills of the two original Drheller breeds are scoped to the native open Slope or to genuine dungeon 124 membership.",
+    "Actual native completed dungeon 124 follows the individual breed receipts and includes the mandatory Rascal final boss.",
+    "Smooth Wall inspection and owner-only Ullu audience are independent outcomes."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-real-forward-bow-crossing",
+      "quest_id": 3239,
+      "objective_id": 6939,
+      "event": {
+        "kind": "artifact_traversed",
+        "reference": 2833
+      },
+      "count": "operation",
+      "maps": [
+        1120
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-public-young-drheller",
+      "quest_id": 3240,
+      "objective_id": 6777,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4223
+      },
+      "count": "operation",
+      "maps": [
+        1120
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-public-trained-drheller",
+      "quest_id": 3240,
+      "objective_id": 6778,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4222
+      },
+      "count": "operation",
+      "maps": [
+        1120
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-dungeon-young-drheller",
+      "quest_id": 3240,
+      "objective_id": 6777,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4223
+      },
+      "count": "operation",
+      "maps": [
+        1128
+      ],
+      "owned_route": "native_dungeon_124"
+    },
+    {
+      "id": "zinit-dungeon-trained-drheller",
+      "quest_id": 3240,
+      "objective_id": 6778,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4222
+      },
+      "count": "operation",
+      "maps": [
+        1128
+      ],
+      "owned_route": "native_dungeon_124"
+    },
+    {
+      "id": "zinit-rascal-final-victory",
+      "quest_id": 3240,
+      "objective_id": 6779,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 124
+      },
+      "count": "operation",
+      "maps": [
+        1128
+      ]
+    },
+    {
+      "id": "zinit-ullu-smooth-wall-audience",
+      "quest_id": 3241,
+      "objective_id": 6943,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 6943
+      },
+      "count": "operation",
+      "maps": [
+        1120
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-3238-quest-completed",
+      "quest_id": 3238,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3236
+      },
+      "requires_completed": [
+        3236
+      ]
+    },
+    {
+      "id": "zinit-3238-character-ready",
+      "quest_id": 3238,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3236
+      ],
+      "minimum_level": 115,
+      "admission_evidence": "Exact native real level 115 and earned predecessor 3236."
+    },
+    {
+      "id": "zinit-3239-quest-completed",
+      "quest_id": 3239,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3238
+      },
+      "requires_completed": [
+        3238
+      ]
+    },
+    {
+      "id": "zinit-3239-character-ready",
+      "quest_id": 3239,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3238
+      ],
+      "minimum_level": 120,
+      "admission_evidence": "Exact native real level 120 and earned predecessor 3238."
+    },
+    {
+      "id": "zinit-3240-quest-completed",
+      "quest_id": 3240,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3239
+      },
+      "requires_completed": [
+        3239
+      ]
+    },
+    {
+      "id": "zinit-3240-character-ready",
+      "quest_id": 3240,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3239
+      ],
+      "minimum_level": 120,
+      "admission_evidence": "Exact native real level 120 and earned predecessor 3239."
+    },
+    {
+      "id": "zinit-3241-quest-completed",
+      "quest_id": 3241,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3240
+      },
+      "requires_completed": [
+        3240
+      ]
+    },
+    {
+      "id": "zinit-3241-character-ready",
+      "quest_id": 3241,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3240
+      ],
+      "minimum_level": 126,
+      "admission_evidence": "Exact native real level 126 and earned predecessor 3240."
+    },
+    {
+      "id": "zinit-3243-quest-completed",
+      "quest_id": 3243,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3241
+      },
+      "requires_completed": [
+        3241
+      ]
+    },
+    {
+      "id": "zinit-3243-character-ready",
+      "quest_id": 3243,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3241
+      ],
+      "minimum_level": 126,
+      "admission_evidence": "Exact native real level 126 and earned predecessor 3241."
+    }
+  ]
+}

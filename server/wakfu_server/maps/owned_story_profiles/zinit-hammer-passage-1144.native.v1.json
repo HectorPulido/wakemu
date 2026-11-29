@@ -1,0 +1,207 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1144,
+  "objects": [
+    {
+      "chunk": "0_-1",
+      "id": 28105,
+      "payload_hex": "02000000000b010000000d000001047800000000fffffffb00000001010101000c000000043132363500000000000101",
+      "x": 0.0,
+      "y": -5.0,
+      "map_id": 1144,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "0_-1",
+      "id": 28106,
+      "payload_hex": "02000000000b010000000d000001047800000005fffffff9000000010101010003000000043132363500000000000101",
+      "x": 5.0,
+      "y": -7.0,
+      "map_id": 1144,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    }
+  ],
+  "interaction_approaches": {
+    "28105": [
+      [
+        0,
+        -4,
+        0
+      ],
+      [
+        0,
+        -6,
+        0
+      ]
+    ],
+    "28106": [
+      [
+        4,
+        -7,
+        0
+      ],
+      [
+        6,
+        -7,
+        0
+      ]
+    ]
+  },
+  "programs": {
+    "28105": {
+      "descriptor_id": 1265,
+      "groups": [
+        {
+          "id": 1524,
+          "clx": 342,
+          "cod": 22087,
+          "coe": 1,
+          "cof": false,
+          "cnd": 0,
+          "cog": 900,
+          "actions": [
+            {
+              "wire_action": 0,
+              "native_id": 1557,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "action_reference": 2947,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementActive(3616)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "28106": {
+      "descriptor_id": 1265,
+      "groups": [
+        {
+          "id": 1524,
+          "clx": 342,
+          "cod": 22087,
+          "coe": 1,
+          "cof": false,
+          "cnd": 0,
+          "cog": 900,
+          "actions": [
+            {
+              "wire_action": 0,
+              "native_id": 1557,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "action_reference": 2947,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementActive(3616)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenario_id": 2286,
+  "scenario_events": [
+    18776,
+    18771,
+    18772
+  ],
+  "scenes": {
+    "18776": {
+      "argument_count": 0,
+      "duration_ms": 11000,
+      "callback": 18777
+    }
+  },
+  "native_source_sha256": {
+    "scenario/2286.lua": "fb4b2c5427924a7b3d7392fa11692d5aade4bcb1097898dec9947bd5a6784517"
+  },
+  "teleporters": {
+    "27918": {
+      "map_id": 1144,
+      "id": 27918,
+      "x": 0.0,
+      "y": 1.0,
+      "z": 0.0,
+      "native_parameters": "2374",
+      "definition_id": 2374,
+      "destinations": [
+        {
+          "destination_id": 2621,
+          "map_id": 1122,
+          "x": 44,
+          "y": -51,
+          "z": 0,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "27919": {
+      "map_id": 1144,
+      "id": 27919,
+      "x": 9.0,
+      "y": -7.0,
+      "z": 0.0,
+      "native_parameters": "2376",
+      "definition_id": 2376,
+      "destinations": [
+        {
+          "destination_id": 2623,
+          "map_id": 1122,
+          "x": 57,
+          "y": -60,
+          "z": 0,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  },
+  "evidence": "Literal installed rock and portal sources plus the scenario's separate rock visual events. No scene or map recreation."
+}

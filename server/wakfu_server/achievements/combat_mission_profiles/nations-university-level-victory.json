@@ -1,0 +1,15 @@
+{
+  "schema": "combat_mission_bindings_v1",
+  "revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "bindings": [
+    {
+      "quest_id": 2715,
+      "objective_id": 5350,
+      "kind": "victory",
+      "minimum_level": 25,
+      "count": 1,
+      "acceptance": "explicit",
+      "evidence": "Objective 5350 requires a fresh PvE victory at real level 25 while 2715 is running. The native level 21 prerequisite admits the quest separately. Objective 5351 belongs to the university encounter and remains independent."
+    }
+  ]
+}

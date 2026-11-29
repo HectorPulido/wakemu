@@ -1,0 +1,409 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "provenance": "Two installed three-second owner inspections at the Sidimote houses.",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "d": 4696,
+      "aHe": "IsAchievementActive(4696)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 719,
+      "cjH": true,
+      "cjI": "IsAchievementRunning(4288) and IsAchievementObjectiveComplete(8937)",
+      "cjJ": [
+        {
+          "d": 9736,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [
+            {
+              "d": 723,
+              "ckm": "GetAchievementVariable(\"nbChafersKilled\") >= 5",
+              "ckn": [
+                716
+              ],
+              "native_class": "aJQ"
+            }
+          ],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9737,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9736)",
+          "ckd": [
+            {
+              "ckg": 69,
+              "ckh": -107,
+              "cki": -40,
+              "ckj": 1137,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9738,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9737)",
+          "ckd": [
+            {
+              "ckg": 92,
+              "ckh": -148,
+              "cki": -40,
+              "ckj": 1137,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9739,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9738)",
+          "ckd": [
+            {
+              "ckg": 26,
+              "ckh": -173,
+              "cki": 0,
+              "ckj": 1137,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9740,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9739)",
+          "ckd": [
+            {
+              "ckg": 30,
+              "ckh": -165,
+              "cki": 0,
+              "ckj": 1137,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 8812,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            581179
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 8813,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21003,
+            8
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 81,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 0,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "brakmar-4696-house-inspection-32167",
+      "quest_id": 4696,
+      "objective_id": 9737,
+      "mode": "gather",
+      "source": {
+        "x": 69.0,
+        "y": -107.0,
+        "z": -40.0,
+        "id": 32167,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "3_-6",
+        "map_id": 1137,
+        "payload_hex": "02000000000b010000000d000001047100000045ffffff95ffd80001010101000f000000043134323400000000000101",
+        "native_parameters": "1424",
+        "descriptor_id": 1424
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1424,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1726,
+            "clx": 305,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1776,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3225,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4696)\r\nand IsAchievementObjectiveComplete(9736)\r\nand not IsAchievementObjectiveComplete(9737)",
+                    "parameters": [
+                      "False"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1726,
+        "clx": 305,
+        "cod": 0,
+        "coe": 0,
+        "cof": true,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1776,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3225,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4696)\r\nand IsAchievementObjectiveComplete(9736)\r\nand not IsAchievementObjectiveComplete(9737)",
+                "parameters": [
+                  "False"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1776,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3225,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4696)\r\nand IsAchievementObjectiveComplete(9736)\r\nand not IsAchievementObjectiveComplete(9737)",
+            "parameters": [
+              "False"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          68,
+          -107,
+          -40
+        ],
+        [
+          69,
+          -108,
+          -40
+        ],
+        [
+          69,
+          -106,
+          -40
+        ],
+        [
+          70,
+          -107,
+          -40
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "1538c7c39b077b63513e18549a60e6d03a700d78f637b0a930c9f55d2f9b86d1",
+      "timing_basis": "The installed Generic action group has a three-second occupation.",
+      "evidence": "Exact installed object and Generic action match the native objective coordinate and predecessor."
+    },
+    {
+      "id": "brakmar-4696-house-inspection-32168",
+      "quest_id": 4696,
+      "objective_id": 9738,
+      "mode": "gather",
+      "source": {
+        "x": 92.0,
+        "y": -148.0,
+        "z": -40.0,
+        "id": 32168,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "5_-9",
+        "map_id": 1137,
+        "payload_hex": "02000000000b010000000d00000104710000005cffffff6cffd80001010101000f000000043134323500000000000101",
+        "native_parameters": "1425",
+        "descriptor_id": 1425
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1425,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1727,
+            "clx": 305,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1777,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3226,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4696)\r\nand IsAchievementObjectiveComplete(9737)\r\nand not IsAchievementObjectiveComplete(9738)",
+                    "parameters": [
+                      "False"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1727,
+        "clx": 305,
+        "cod": 0,
+        "coe": 0,
+        "cof": true,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1777,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3226,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4696)\r\nand IsAchievementObjectiveComplete(9737)\r\nand not IsAchievementObjectiveComplete(9738)",
+                "parameters": [
+                  "False"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1777,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3226,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4696)\r\nand IsAchievementObjectiveComplete(9737)\r\nand not IsAchievementObjectiveComplete(9738)",
+            "parameters": [
+              "False"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          91,
+          -148,
+          -40
+        ],
+        [
+          92,
+          -149,
+          -40
+        ],
+        [
+          92,
+          -147,
+          -40
+        ],
+        [
+          93,
+          -148,
+          -40
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "1538c7c39b077b63513e18549a60e6d03a700d78f637b0a930c9f55d2f9b86d1",
+      "timing_basis": "The installed Generic action group has a three-second occupation.",
+      "evidence": "Exact installed object and Generic action match the native objective coordinate and predecessor."
+    }
+  ]
+}

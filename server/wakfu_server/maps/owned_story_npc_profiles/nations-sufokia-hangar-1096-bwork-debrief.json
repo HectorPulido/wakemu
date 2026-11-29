@@ -1,0 +1,63 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "nations-sufokia-hangar-1096-bwork-debrief",
+  "controller_id": "nations-sufokia-hangar-1096",
+  "map_id": 1096,
+  "policy_version": 1,
+  "quest_id": 3010,
+  "requires": [
+    "hangar-arrived"
+  ],
+  "render_requires": [],
+  "requires_objectives": [
+    6320,
+    6321
+  ],
+  "until_objectives": [
+    6322
+  ],
+  "npcs": [
+    {
+      "template_id": 3,
+      "reference_id": 4176,
+      "action_ids": [
+        813
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3710,
+      "native_opening_roots": [
+        3710
+      ],
+      "choice_id": 9368,
+      "choice_type": 8,
+      "objective_id": 6322,
+      "controller_choice_reference": 9368,
+      "binding_node_id": 3710,
+      "graph": [
+        [
+          3710,
+          9368,
+          0
+        ]
+      ],
+      "x": -13,
+      "y": 14,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -12,
+        "y": 14,
+        "z": 0
+      },
+      "provenance": "Native actor action and existing dialogue choices on reviewed native hangar floor near the journal marker.",
+      "native_guard_path": [
+        [
+          3710,
+          9368,
+          0
+        ]
+      ]
+    }
+  ]
+}

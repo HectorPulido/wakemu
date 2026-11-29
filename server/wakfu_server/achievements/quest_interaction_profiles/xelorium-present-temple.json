@@ -1,0 +1,130 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 926,
+      "object_id": 24961,
+      "action_id": 0,
+      "parameter": 0,
+      "x": 86,
+      "y": -57,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        87,
+        -57,
+        0
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "quest_id": 2454,
+      "objective_id": 4857,
+      "script_id": 2152,
+      "native_effect_reference": 2152,
+      "native_criterion": "IsAchievementActive(2454)",
+      "evidence": "Original reviewed source, wire action, native effect gate and signed approach."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 926,
+      "object_id": 24962,
+      "action_id": 0,
+      "parameter": 0,
+      "x": 145,
+      "y": -77,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        146,
+        -77,
+        0
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "quest_id": 2454,
+      "objective_id": 4858,
+      "script_id": 2152,
+      "native_effect_reference": 2152,
+      "native_criterion": "IsAchievementActive(2454)",
+      "evidence": "Original reviewed source, wire action, native effect gate and signed approach."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 926,
+      "object_id": 24963,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -19,
+      "y": -85,
+      "z": -24,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -18,
+        -85,
+        -24
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "quest_id": 2454,
+      "objective_id": 4859,
+      "script_id": 2152,
+      "native_effect_reference": 2152,
+      "native_criterion": "IsAchievementActive(2454)",
+      "evidence": "Original reviewed source, wire action, native effect gate and signed approach."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 926,
+      "object_id": 24964,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -37,
+      "y": -85,
+      "z": -24,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -36,
+        -85,
+        -24
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "quest_id": 2454,
+      "objective_id": 4860,
+      "script_id": 2152,
+      "native_effect_reference": 2152,
+      "native_criterion": "IsAchievementActive(2454)",
+      "evidence": "Original reviewed source, wire action, native effect gate and signed approach."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 926,
+      "object_id": 25008,
+      "action_id": 0,
+      "parameter": 0,
+      "x": 3,
+      "y": -129,
+      "z": -44,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        3,
+        -128,
+        -44
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "quest_id": 2456,
+      "objective_id": 4862,
+      "script_id": 0,
+      "native_effect_reference": 3196,
+      "native_criterion": "IsAchievementRunning(2456)",
+      "evidence": "Original reviewed source, wire action, native effect gate and signed approach."
+    }
+  ]
+}

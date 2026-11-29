@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "pandalucia-plantala-timed-traps",
+  "evidence": [
+    "Exactly the three single-branch Plantala traps credit their own finished five-second native operation."
+  ],
+  "bindings": [
+    {
+      "id": "plantala-4663-9602-32069",
+      "quest_id": 4663,
+      "objective_id": 9602,
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32069
+      },
+      "count": "operation"
+    },
+    {
+      "id": "plantala-4663-9603-32070",
+      "quest_id": 4663,
+      "objective_id": 9603,
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32070
+      },
+      "count": "operation"
+    },
+    {
+      "id": "plantala-4663-9604-32071",
+      "quest_id": 4663,
+      "objective_id": 9604,
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ],
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32071
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

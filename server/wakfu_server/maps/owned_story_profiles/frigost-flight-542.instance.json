@@ -1,0 +1,21 @@
+{
+  "schema": "owned-story-instance-v1",
+  "content_policy": "owned-story-narrative-v1",
+  "id": "frigost-flight-542",
+  "version": 1,
+  "map_id": 542,
+  "entry": {
+    "map_id": 540,
+    "object_id": 18345,
+    "destination_id": 1150
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [],
+  "controller_file": "frigost-flight-542.json",
+  "exploration_file": "frigost-flight-542.exploration.json",
+  "provenance": "Original Wakemu flight leg. The actual 18345 hatch reaches the steering deck. An authenticated action on the existing flight control takes the owner to the existing summit. The destination and landing are locally authored."
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-required-nations-brakmar-experiment",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/nations-brakmar-relic-handoff.json",
+      "sha256": "09710c3895fad187c87b8e7471e01c4d8909705e1b008e75815f407b5596a570"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-brakmar-platforms-1082.configuration.json",
+      "sha256": "6b722ef1d243a7e93f0b8a68cf800d10c4a5e84a9cbc04db86d7588d5db2696a"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-mechamummy-palace-1084.configuration.json",
+      "sha256": "4a5f7f9970af3eb2dce9c4bf334f9f33b9291143b12af32cc05cbba360a57d00"
+    }
+  ]
+}

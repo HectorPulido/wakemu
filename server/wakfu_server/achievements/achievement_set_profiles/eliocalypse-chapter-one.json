@@ -1,0 +1,57 @@
+{
+  "schema": "native-achievement-completed-sets-v1",
+  "native_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "bindings": [
+    {
+      "achievement_id": 5501,
+      "objective_id": 11385,
+      "all_completed": [
+        4659,
+        4660,
+        4661,
+        4662
+      ],
+      "evidence": "Reviewed local aggregate inference from native objective 11385, the four category-787 main quests, and the native chapter-summary pattern. Published native metadata continues to determine visibility through 5165 and real level 126. Category-786 and categories 788 through 791 are independent regional content."
+    },
+    {
+      "achievement_id": 4675,
+      "objective_id": 9675,
+      "all_completed": [
+        4663,
+        4664,
+        4665
+      ],
+      "evidence": "The installed summary objective names this exact 3-part regional series. Require all three genuine completions and its preceding native talk."
+    },
+    {
+      "achievement_id": 4675,
+      "objective_id": 9676,
+      "all_completed": [
+        4666,
+        4667,
+        4668
+      ],
+      "evidence": "The installed summary objective names this exact 3-part regional series. Require all three genuine completions and its preceding native talk."
+    },
+    {
+      "achievement_id": 4675,
+      "objective_id": 9677,
+      "all_completed": [
+        4669,
+        4670,
+        4671
+      ],
+      "evidence": "The installed summary objective names this exact 3-part regional series. Require all three genuine completions and its preceding native talk."
+    },
+    {
+      "achievement_id": 4675,
+      "objective_id": 9678,
+      "all_completed": [
+        4672,
+        4673,
+        4674
+      ],
+      "evidence": "The installed summary objective names this exact 3-part regional series. Require all three genuine completions and its preceding native talk."
+    }
+  ]
+}

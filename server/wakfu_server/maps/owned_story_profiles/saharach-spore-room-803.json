@@ -1,0 +1,75 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "saharach-spore-room-803",
+  "map_id": 803,
+  "maximum_members": 1,
+  "provenance": "An original Wakemu care trail on the installed spore chamber floor, a separate owned hand-in, and an ordinary private defense against two native strains. The exit returns to the original surface entrance.",
+  "admission": {
+    "quest_id": 1762,
+    "objective_id": null,
+    "continuation_quest_id": 1763
+  },
+  "native_sources": {
+    "path": "saharach-spore-room-803.native.v1.json",
+    "sha256": "eb9b714ac2863a4640059c5b53e1a5aa40dbf9516700758e479cf8e67b0567fc"
+  },
+  "initial_elements": [],
+  "steps": [
+    {
+      "id": "spore-room-entered",
+      "kind": "world_ready",
+      "reference": 803,
+      "requires": [],
+      "effects": [],
+      "evidence": "Actual owner-scoped room arrival."
+    },
+    {
+      "id": "care-trail-tended",
+      "kind": "trial_success",
+      "reference": 1,
+      "requires": [
+        "spore-room-entered"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1762,
+          "objective_id": 3828
+        }
+      ],
+      "evidence": "The original Wakemu path is traversed in order."
+    },
+    {
+      "id": "inhibitor-returned",
+      "kind": "npc_spoken",
+      "reference": 2979,
+      "requires": [
+        "care-trail-tended"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1762,
+          "objective_id": 3856
+        }
+      ],
+      "evidence": "The native Fungi Master action accepts the cultivated sample."
+    },
+    {
+      "id": "spore-defense-won",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "inhibitor-returned"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1763,
+          "objective_id": 3829
+        }
+      ],
+      "evidence": "Only the settled ordinary fight against both native opponents qualifies."
+    }
+  ]
+}

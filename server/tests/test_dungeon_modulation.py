@@ -84,6 +84,17 @@ class DungeonModulationContextTests(unittest.TestCase):
             dungeon_modulation.capped_level(51, dict(competitive=False)), 51
         )
 
+    def test_above_band_native_ceiling_reads_and_retains_owned_build_level(self):
+        db = self.Database(
+            dict(
+                instance_id=91, competitive=True, competitive_max_level=245, revision=4
+            )
+        )
+        context = dungeon_modulation.load_context(db, dict(id=3, instance_id=91))
+        self.assertEqual(context["maximum_level"], 245)
+        self.assertEqual(dungeon_modulation.capped_level(231, context), 231)
+        self.assertEqual(dungeon_modulation.capped_level(245, context), 245)
+
 
 class DungeonAutomaticProfileTests(unittest.TestCase):
     def character(self):
@@ -147,6 +158,30 @@ class DungeonAutomaticProfileTests(unittest.TestCase):
             ),
             dungeon_modulation.DEFAULT_POLICY,
         )
+
+    def test_matching_current_level_build_retains_owned_sheet_and_aptitudes(self):
+        from wakfu_server.wire import proto_field
+
+        character = self.character()
+        owned = character["builds"][1]
+        owned["aptitudes"] = proto_field(24, 199).hex()
+        context = dict(
+            instance_id=91, competitive=True, maximum_level=245, selection_revision=3
+        )
+
+        projected = dungeon_modulation.project(
+            character, context, dungeon_modulation.DEFAULT_POLICY
+        )
+        self.assertEqual(projected["active_build_index"], 1)
+        self.assertEqual(projected["dungeon_modulation"]["stats"], {})
+        self.assertEqual(projected["builds"], {1: owned})
+
+        context["maximum_level"] = 185
+        capped = dungeon_modulation.project(
+            character, context, dungeon_modulation.DEFAULT_POLICY
+        )
+        self.assertEqual(capped["effective_level"], 185)
+        self.assertNotEqual(capped["active_build_index"], 1)
 
     def test_projection_preserves_owned_metadata_and_publishes_native_auto_sheet(self):
         import copy

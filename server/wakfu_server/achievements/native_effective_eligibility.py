@@ -11,6 +11,76 @@ import json
 from pathlib import Path
 
 
+_BILBYZA_INTRO_DEFINITION = (
+    "992d3ce467619b36356eae136b4fa2d54a2b21630868d6c7725bd6215681fb8e"
+)
+_OHWYMI_INTRO_DEFINITION = (
+    "a6fc82cf1b777af76d0f80b6b683a544fb78d1d21c9295887e38dac3dee3f4fc"
+)
+_BRAKMAR_PLATFORM_DEFINITION = (
+    "a6953cb814494c8a037b7b1335deed537e279fd6ddcddd47430dd33d706d4795"
+)
+_BRAKMAR_PLATFORM_PREREQUISITES = (
+    "IsAchievementObjectiveComplete(6065) && IsAchievementObjectiveComplete(6066)"
+)
+_SUFOKIA_TUNNEL_DEFINITION = (
+    "4ef24fcdfc5f9bb877cdeaffae7699cefcfb45e37a9e58081f81906d7a84bdaa"
+)
+_MISTY_ISLE_CANYON_DEFINITION = (
+    "0172a8cc0a9d753580740939bef08c34f9cbadafa59010f4c518dc5f9c7072aa"
+)
+
+
+def objective_criteria(definition, objective):
+    """Keep native objective gates with reviewed circular conditions repaired."""
+    start, completion = objective["ckc"], objective["cke"]
+    identity = (definition.get("d"), objective.get("d"))
+    if identity == (4722, 9824):
+        from .conversation import _digest
+
+        if (
+            _digest(definition)
+            != "6f059a9204b319495b2d53abdcd91a92a6dde551f1e388b391dc37f49a008fc7"
+            or start
+            or completion
+        ):
+            raise ValueError("Unqualified Sadida Kingdom arrival objective")
+        return start, "GetRealLevel() >= 81"
+    if identity not in ((2927, 6067), (2930, 6313), (5344, 11311)):
+        return start, completion
+    from .conversation import _digest
+
+    if identity == (5344, 11311):
+        if (
+            _digest(definition) != _MISTY_ISLE_CANYON_DEFINITION
+            or start != "IsAchievementObjectiveComplete(11311)"
+            or completion
+        ):
+            raise ValueError("Unqualified Misty Isle Canyon source examination")
+        return "IsAchievementObjectiveComplete(11310)", ""
+
+    if identity == (2930, 6313):
+        if (
+            _digest(definition) != _SUFOKIA_TUNNEL_DEFINITION
+            or start != "IsAchievementObjectiveComplete(6106)"
+            or completion != "IsAchievementObjectiveComplete(6313)"
+        ):
+            raise ValueError("Unqualified Sufokia tunnel objective")
+        return start, ""
+
+    if (
+        _digest(definition) != _BRAKMAR_PLATFORM_DEFINITION
+        or start
+        != "IsAchievementObjectiveComplete(6197) && !IsAchievementObjectiveComplete(6064)"
+        or completion
+        != f"{_BRAKMAR_PLATFORM_PREREQUISITES} && IsAchievementObjectiveComplete(6067)"
+    ):
+        raise ValueError("Unqualified Brakmar platform C objective")
+    # The qualified platform interaction supplies 6067 itself. Requiring that
+    # fact before inserting it would prevent the genuine interaction from settling.
+    return start, _BRAKMAR_PLATFORM_PREREQUISITES
+
+
 @lru_cache(maxsize=1)
 def _index():
     document = json.loads(
@@ -45,8 +115,9 @@ def criterion(definition):
     """Return the effective criterion without rewriting the native definition.
 
     An unknown or changed mercenary definition fails closed until its complete
-    rank index is reviewed. Non-mercenary definitions preserve cjI verbatim.
-    GetLevel requires the evaluator's explicit owned effective-level context.
+    rank index is reviewed. GetLevel requires the evaluator's explicit owned
+    effective-level context. The pinned Bilbyza introduction has a local
+    admission rule that keeps its two travel variants exclusive.
     """
     raw = definition["cjI"]
     if type(raw) is not str:
@@ -54,6 +125,28 @@ def criterion(definition):
     flag = definition.get("cjW", False)
     if type(flag) is not bool:
         raise ValueError("Invalid native mercenary flag")
+    if definition.get("d") == 1512:
+        from .conversation import _digest
+
+        if _digest(definition) != _BILBYZA_INTRO_DEFINITION:
+            raise ValueError("Unqualified Bilbyza introduction definition")
+        # The two installed travel offers require each other to be active.
+        # Locally 1512 is the new offer and 1510 remains valid history.
+        return (
+            raw.rstrip().removesuffix(" && IsAchievementActive(1510)")
+            + " && not IsAchievementComplete(1510) && not IsAchievementActive(1510)"
+        )
+    if definition.get("d") == 1845:
+        from .conversation import _digest
+
+        if _digest(definition) != _OHWYMI_INTRO_DEFINITION:
+            raise ValueError("Unqualified native Ohwymi introduction definition")
+        # Keep owners who already earned the legacy voyage or village opening
+        # on their existing continuation even after the old offer stops running.
+        return (
+            raw
+            + " and not IsAchievementComplete(1743) and not IsAchievementComplete(1744)"
+        )
     index = _index()
     if not flag:
         if definition.get("d") in index:

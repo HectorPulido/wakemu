@@ -2,9 +2,14 @@
 
 from copy import deepcopy
 
-from wakfu_server import owned_world_resource_trial, owned_world_tile_trial
+from wakfu_server import (
+    owned_world_barrel_trial,
+    owned_world_resource_trial,
+    owned_world_tile_trial,
+)
 
 KINDS = {
+    "barrel_push",
     "sliding_tiles",
     "resource_course",
     "light_course",
@@ -27,10 +32,14 @@ def validate(trial, sources):
 
         return owned_world_stealth_program.validate(trial)
     program = trial.get("program")
-    if trial["kind"] == "sliding_tiles":
-        owned_world_tile_trial.validate(program)
+    floor_programs = {
+        "sliding_tiles": owned_world_tile_trial,
+        "barrel_push": owned_world_barrel_trial,
+    }
+    if trial["kind"] in floor_programs:
+        floor_programs[trial["kind"]].validate(program)
         if trial.get("sources", []):
-            raise ValueError("Sliding tiles start from their actual empty native floor")
+            raise ValueError("Floor puzzles begin from the marked walking tile")
     else:
         owned_world_resource_trial.validate(program)
         if program["tick_boundary"] != "move":
@@ -60,11 +69,11 @@ def advance(trial, current, event):
         )
         return module.advance(trial, current, event)
     config = trial["program"]
-    module = (
-        owned_world_tile_trial
-        if trial["kind"] == "sliding_tiles"
-        else owned_world_resource_trial
-    )
+    module = {
+        "sliding_tiles": owned_world_tile_trial,
+        "barrel_push": owned_world_barrel_trial,
+        "resource_course": owned_world_resource_trial,
+    }[trial["kind"]]
     before = deepcopy(current)
     after = deepcopy(current)
     program = after.get("program")
@@ -163,6 +172,13 @@ def feedback(trial, current):
     program = current.get("program")
     if program is None:
         return []
+    if trial["kind"] == "barrel_push":
+        return [
+            dict(
+                kind="information",
+                text=owned_world_barrel_trial.feedback(trial["program"], program),
+            )
+        ]
     if trial["kind"] == "resource_course":
         instruction = {
             "outward": "Reach the chest",

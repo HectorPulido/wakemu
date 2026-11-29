@@ -1,0 +1,47 @@
+{
+  "schema": "owned-story-instance-v1",
+  "version": 1,
+  "id": "sacrifices-summit-1304",
+  "map_id": 1304,
+  "entry": {
+    "kind": "native_npc_choice",
+    "map_id": 1295,
+    "reference_id": 2077,
+    "action_id": 242,
+    "node_id": 1902,
+    "choice_id": 12341,
+    "position": [
+      -5,
+      -2,
+      -78
+    ],
+    "interaction_anchor": [
+      -4,
+      -2,
+      -78
+    ],
+    "interaction_range": 4,
+    "arrival": [
+      0,
+      0,
+      0
+    ],
+    "direction": 1,
+    "evidence": "Actual accepted private catapult reply at the existing Consulsurro."
+  },
+  "native_entry_criterion": "IsAchievementActive(4830) and IsAchievementObjectiveComplete(9997)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 32900,
+      "destination_id": 4440
+    }
+  ],
+  "controller_file": "sacrifices-summit-1304.json",
+  "encounters_file": "sacrifices-summit-1304.encounters.json",
+  "exploration_file": "sacrifices-summit-1304.exploration.json",
+  "provenance": "Local composition uses the existing Summit and exact installed Last Voyager. The authentic Consulsurro reply and time-stop action are retained. The actual original combat victory carries the objective at the native battle boundary."
+}

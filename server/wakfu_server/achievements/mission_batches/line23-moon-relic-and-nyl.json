@@ -1,0 +1,38 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line23-moon-relic-and-nyl",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/moon-relic-recipe.json",
+      "sha256": "bc93cffc6bd8bc95948879086cb96e7212296ce85281e68c08226f4709395759"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/moon-relic-recipe.json",
+      "sha256": "c5efad61e0c6126e5e4419116a5789af2e48818cd9bb93fa069b679513323ed6"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/moon-relic-stele-pairs.json",
+      "sha256": "3eae90f8a3d4d78b019b6bc8fea884d065ee2800e796709aab60440108ecaedd"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/moon-nyl-journal-opening.json",
+      "sha256": "aca3033ea6564609cd533bdd52e63dff184be76b3de4e3f19c41f7f3b6c34770"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/moon-nyl-journal-continuation.json",
+      "sha256": "03212eed31b783bae872d5cf5f120432bdc73dfc0f64f088e4af899e25a2ff7e"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "9d2b82004156b4935a69976c715a491a9ebb6aac9b973a34992ca30ce0bef545"
+    }
+  ]
+}

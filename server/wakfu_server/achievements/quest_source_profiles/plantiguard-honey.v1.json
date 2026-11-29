@@ -1,0 +1,558 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "provenance": "Native timed Plantiguard honey pot occupations.",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "aHe": "IsAchievementActive(4835)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 4835,
+      "cjG": 820,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 201",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [
+            {
+              "ckm": "GetAchievementVariable(\"nbPlantigardesKilled\") >= 10",
+              "ckn": [
+                727
+              ],
+              "d": 735,
+              "native_class": "aJQ"
+            }
+          ],
+          "d": 10067,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(10067)",
+          "ckd": [
+            {
+              "ckg": -251,
+              "ckh": 52,
+              "cki": -80,
+              "ckj": 1295,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 10060,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(10067)",
+          "ckd": [
+            {
+              "ckg": -232,
+              "ckh": -21,
+              "cki": -80,
+              "ckj": 1295,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 10061,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(10067)",
+          "ckd": [
+            {
+              "ckg": -233,
+              "ckh": -49,
+              "cki": -79,
+              "ckj": 1295,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 10062,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            113393630
+          ],
+          "d": 9123,
+          "native_class": "aJP"
+        },
+        {
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            27888,
+            8
+          ],
+          "d": 9124,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 201,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 0,
+      "cka": "",
+      "d": 4835,
+      "getDuration": 0,
+      "isVisible": true,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "plantiguard-honey-pot-32853",
+      "quest_id": 4835,
+      "objective_id": 10060,
+      "source": {
+        "chunk": "-14_2",
+        "id": 32853,
+        "payload_hex": "02000000000b010000000d000001050fffffff0500000034ffb000010101010005000000043134343900000000000000",
+        "x": -251.0,
+        "y": 52.0,
+        "map_id": 1295,
+        "z": -80.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "descriptor_id": 1449,
+        "native_parameters": "1449"
+      },
+      "approaches": [
+        [
+          -251,
+          51,
+          -80
+        ],
+        [
+          -250,
+          52,
+          -80
+        ]
+      ],
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1449,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1777,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1828,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3283,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10060)",
+                    "parameters": [
+                      "false"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3284,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10060)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1777,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 5000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1828,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3283,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10060)",
+                "parameters": [
+                  "false"
+                ]
+              },
+              {
+                "native_class": "aLm",
+                "action_reference": 3284,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10060)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1828,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3283,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10060)",
+            "parameters": [
+              "false"
+            ]
+          },
+          {
+            "native_class": "aLm",
+            "action_reference": 3284,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10060)",
+            "parameters": []
+          }
+        ]
+      },
+      "mode": "gather",
+      "roster": [],
+      "scenario": null,
+      "native_occupation_ms": 5000,
+      "native_definition_sha256": "b6bb114a01e6891c0b706ce1a393f7584c7fe6404a7bff5a4d5de24f9e133596",
+      "timing_basis": "The installed five-second native occupation must complete fully.",
+      "native_feedback": [
+        3283,
+        3284
+      ],
+      "evidence": "Original public honey pot, exact Qv approach, owner and distinct journal target."
+    },
+    {
+      "id": "plantiguard-honey-pot-32854",
+      "quest_id": 4835,
+      "objective_id": 10061,
+      "source": {
+        "chunk": "-13_-2",
+        "id": 32854,
+        "payload_hex": "02000000000b010000000d000001050fffffff18ffffffebffb000010101010001000000043134353000000000000000",
+        "x": -232.0,
+        "y": -21.0,
+        "map_id": 1295,
+        "z": -80.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "descriptor_id": 1450,
+        "native_parameters": "1450"
+      },
+      "approaches": [
+        [
+          -231,
+          -21,
+          -80
+        ]
+      ],
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1450,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1778,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1829,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3285,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10061)",
+                    "parameters": [
+                      "false"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3286,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10061)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1778,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 5000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1829,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3285,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10061)",
+                "parameters": [
+                  "false"
+                ]
+              },
+              {
+                "native_class": "aLm",
+                "action_reference": 3286,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10061)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1829,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3285,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10061)",
+            "parameters": [
+              "false"
+            ]
+          },
+          {
+            "native_class": "aLm",
+            "action_reference": 3286,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10061)",
+            "parameters": []
+          }
+        ]
+      },
+      "mode": "gather",
+      "roster": [],
+      "scenario": null,
+      "native_occupation_ms": 5000,
+      "native_definition_sha256": "b6bb114a01e6891c0b706ce1a393f7584c7fe6404a7bff5a4d5de24f9e133596",
+      "timing_basis": "The installed five-second native occupation must complete fully.",
+      "native_feedback": [
+        3285,
+        3286
+      ],
+      "evidence": "Original public honey pot, exact Qv approach, owner and distinct journal target."
+    },
+    {
+      "id": "plantiguard-honey-pot-32855",
+      "quest_id": 4835,
+      "objective_id": 10062,
+      "source": {
+        "chunk": "-13_-3",
+        "id": 32855,
+        "payload_hex": "02000000000b010000000d000001050fffffff17ffffffcfffb100010101010001000000043134353100000000000000",
+        "x": -233.0,
+        "y": -49.0,
+        "map_id": 1295,
+        "z": -79.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "descriptor_id": 1451,
+        "native_parameters": "1451"
+      },
+      "approaches": [
+        [
+          -232,
+          -49,
+          -79
+        ]
+      ],
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1451,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1779,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1830,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3287,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10062)",
+                    "parameters": [
+                      "false"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3288,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10062)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1779,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 5000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1830,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3287,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10062)",
+                "parameters": [
+                  "false"
+                ]
+              },
+              {
+                "native_class": "aLm",
+                "action_reference": 3288,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10062)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1830,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3287,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10062)",
+            "parameters": [
+              "false"
+            ]
+          },
+          {
+            "native_class": "aLm",
+            "action_reference": 3288,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4835)\r\nand IsAchievementObjectiveComplete(10067)\r\nand not IsAchievementObjectiveComplete(10062)",
+            "parameters": []
+          }
+        ]
+      },
+      "mode": "gather",
+      "roster": [],
+      "scenario": null,
+      "native_occupation_ms": 5000,
+      "native_definition_sha256": "b6bb114a01e6891c0b706ce1a393f7584c7fe6404a7bff5a4d5de24f9e133596",
+      "timing_basis": "The installed five-second native occupation must complete fully.",
+      "native_feedback": [
+        3287,
+        3288
+      ],
+      "evidence": "Original public honey pot, exact Qv approach, owner and distinct journal target."
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "moon-mercenary-2827-26426",
+  "version": 1,
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "x": -90.0,
+      "y": -151.0,
+      "z": -78.0,
+      "id": 26426,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "-5_-9",
+      "map_id": 999,
+      "payload_hex": "02000000000b010000000d00000103e7ffffffa6ffffff69ffb200010101010005000000043130323500000000000101",
+      "native_parameters": "1025",
+      "descriptor_id": 1025
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 1025,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1266,
+          "clx": 233,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 3000,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1297,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2534,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(2827)&& !IsAchievementObjectiveComplete(5709) and !IsHero()",
+                  "parameters": []
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2535,
+                  "effect_type": 10,
+                  "criterion": "IsAchievementRunning(2827)&& !IsAchievementObjectiveComplete(5709) and !IsHero()",
+                  "parameters": [
+                    "2106"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 0,
+    "effect_reference": 2534,
+    "approaches": [
+      [
+        -90,
+        -152,
+        -80
+      ],
+      [
+        -89,
+        -151,
+        -79
+      ]
+    ],
+    "evidence": "Local solo mercenary battle. The original object, owner criterion, timer and encounter reference 2106 are retained. The nearby private formation uses an unmodified existing species from this map's ordinary local population.",
+    "native_battle": {
+      "schema": "owned-native-generic-battle-v1",
+      "encounter_id": 2106,
+      "quest_id": 2827,
+      "objective_id": 5709
+    },
+    "scripted_trial": {
+      "schema": "owned-native-script-entry-v1",
+      "map_id": 999,
+      "arrival": [
+        -90,
+        -152,
+        -80
+      ],
+      "direction": 3,
+      "evidence": "Local solo mercenary battle. The original object, owner criterion, timer and encounter reference 2106 are retained. The nearby private formation uses an unmodified existing species from this map's ordinary local population."
+    }
+  },
+  "map_id": 999,
+  "native_entry_criterion": "IsAchievementRunning(2827)&& !IsAchievementObjectiveComplete(5709) and !IsHero()",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 26477,
+      "destination_id": 2438
+    }
+  ],
+  "controller_file": "moon-mercenary-2827-26426.json",
+  "encounters_file": "moon-mercenary-2827-26426.encounters.json",
+  "exploration_file": "moon-mercenary-2827-26426.exploration.json",
+  "provenance": "Local solo mercenary battle. The original object, owner criterion, timer and encounter reference 2106 are retained. The nearby private formation uses an unmodified existing species from this map's ordinary local population."
+}

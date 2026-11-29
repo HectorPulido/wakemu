@@ -518,6 +518,117 @@ class SourceQuestEncounterTests(unittest.TestCase):
                 )
         advance.assert_not_called()
 
+    def test_laboratory_operator_win_keeps_owner_scene_and_original_roster(self):
+        self.assert_ordinary_misty_source(
+            source.LABORATORY_HENCHMEN, 1407, 5334, 11210, (5715, 5716, 5717)
+        )
+
+    def test_bulak_operator_win_keeps_owner_scene_and_original_roster(self):
+        self.assert_ordinary_misty_source(
+            source.TEMPLE_BULAK, 1417, 5474, 11348, (5732,)
+        )
+
+    def assert_ordinary_misty_source(self, binding_id, scene, quest, objective, roster):
+        bindings = {row["id"]: row for row in source._all_bindings()}
+        binding = bindings[binding_id]
+        self.assertEqual(
+            (binding["quest_id"], binding["objective_id"]), (quest, objective)
+        )
+        character = dict(self.character, map_id=scene)
+        originals = [
+            dict(id=-111 - index, ref=reference)
+            for index, reference in enumerate(roster)
+        ]
+        payload = dict(
+            self.payload,
+            binding=binding["id"],
+            source_sha256=source._source_digest(binding),
+            group_key=[scene, 0, 333],
+            members=originals,
+        )
+        marker = dict(
+            kind="administrative_outcome",
+            command="!winfight",
+            account_id=character["account_id"],
+            character_id=character["id"],
+            winner=0,
+        )
+        fight = self.fight(death=False)
+        fight.events = [marker]
+        for member in originals[1:]:
+            enemy = deepcopy(fight.actors[-111])
+            enemy.id = member["id"]
+            fight.actors[enemy.id] = enemy
+        packet = (13832, struct.pack(">qi", character["id"], objective))
+
+        def receipts(members):
+            db = Mock()
+            db.execute.return_value.fetchone.side_effect = [
+                dict(payload=dict(payload, members=members)),
+                dict(members=members, status="defeated"),
+                dict(team=0, status="finished"),
+            ]
+            return db
+
+        admission_db = Mock()
+        admission_db.execute.return_value.fetchone.return_value = dict(payload=payload)
+        self.assertFalse(source.requires_normal_victory(admission_db, 7, fight.id))
+
+        with patch.object(source, "_advance", return_value=[packet]) as advance:
+            self.assertEqual(
+                source.settle(
+                    receipts(originals), object(), character, fight, originals
+                ),
+                [packet],
+            )
+            self.assertEqual(advance.call_args.args[3], binding)
+            self.assertEqual(
+                advance.call_args.kwargs["evidence"]["kind"],
+                "administrative_original_encounter_victory",
+            )
+            self.assertEqual(
+                advance.call_args.kwargs["evidence"]["original_actor_ids"],
+                sorted(member["id"] for member in originals),
+            )
+
+        foreign = deepcopy(fight)
+        foreign.events[0]["account_id"] += 1
+        wrong_owner = deepcopy(fight)
+        wrong_owner.actors[7].owner_id += 1
+        party = deepcopy(fight)
+        party.actors[8] = Actor(
+            8, 0, (2, 0, 0), 100, 6, 3, 10, 6, owner_id=3, controlled=True
+        )
+        wrong_roster = [dict(originals[0], ref=5716), *originals[1:]]
+        for candidate, owner, members, rejection in (
+            (foreign, character, originals, "real original enemy deaths"),
+            (wrong_owner, character, originals, None),
+            (party, character, originals, "original owner"),
+            (fight, dict(character, instance_id=19), originals, "original owner"),
+            (fight, character, wrong_roster, "reviewed native formation"),
+        ):
+            with self.subTest(rejection=rejection), patch.object(
+                source, "_advance"
+            ) as advance:
+                if rejection is None:
+                    self.assertEqual(
+                        source.settle(
+                            receipts(members), object(), owner, candidate, members
+                        ),
+                        [],
+                    )
+                else:
+                    with self.assertRaisesRegex(ValueError, rejection):
+                        source.settle(
+                            receipts(members), object(), owner, candidate, members
+                        )
+                advance.assert_not_called()
+
+    def test_misty_assault_nox_operator_win_keeps_exact_ordinary_source(self):
+        self.assert_ordinary_misty_source(
+            source.MISTY_ASSAULT_NOX, 1448, 5337, 11467, (5718,)
+        )
+
     def test_real_original_terminal_with_durable_group_reaches_shared_progress_once(
         self,
     ):

@@ -8,6 +8,51 @@ Finite clocks deliberately retain the existing unsupported-timeline rejection.
 from dataclasses import asdict, replace
 
 
+SACRIFICES_VOYAGER_START = "wakemu.sacrifices-4830-voyager-start-v1"
+_SACRIFICES_VOYAGER_ROUTE = "quest-npc-1304-2077-242-1902-12341"
+_SACRIFICES_VOYAGER_NATIVE_TRIPLES = (6719, 1, 1, 6722, 1, 1)
+
+
+def _sacrifices_voyager(fight, monsters):
+    scene = getattr(fight, "native_encounter_scene", None)
+    if scene is None or scene["descriptor"]["policy_id"] != SACRIFICES_VOYAGER_START:
+        return None
+
+    from .combat_encounter_scene_policy import frozen_scene
+
+    frozen_scene(fight)
+    scope = scene["scope"]
+    if (
+        (scope["route_key"], scope["map_id"], scope["room_order"])
+        != (_SACRIFICES_VOYAGER_ROUTE, 1304, 1)
+        or scope["instance_id"] <= 0
+        or scope["group_id"] <= 0
+        or scope["policy_version"] < 2
+        or not scope["evidence_hashes"]
+    ):
+        raise ValueError("Sacrifices Voyager start requires its pinned owned room")
+    bindings = scope["actor_bindings"]
+    if len(bindings) != 1 or (bindings[0]["ref"], bindings[0]["descriptor_level"]) != (
+        5252,
+        1,
+    ):
+        raise ValueError("Sacrifices Voyager start requires the original actor")
+    identity = bindings[0]["actor_id"]
+    # Other constructor calls may supply only a newly joined actor or summon.
+    if identity not in monsters:
+        return None
+    monster, actor = monsters[identity], fight.actors[identity]
+    if (
+        len(monsters) != 1
+        or monster["id"] != identity
+        or monster["ref"] != 5252
+        or actor.controlled
+        or actor.effective_level != 1
+    ):
+        raise ValueError("Sacrifices Voyager start requires the original actor")
+    return identity
+
+
 def native_fresh_ordinary_instance_authority(authority):
     """Actual fresh eGj constructor, before any POSITION/fE publication.
 
@@ -31,11 +76,15 @@ def native_fresh_ordinary_instance_authority(authority):
 def initial_plans(fight, monsters):
     if not monsters:
         return {}
+    from .combat_aguabrial_scene import peak_duel_initial_states
     from .combat_npc_attack import npc_spell_catalog
     from .combat_summon_initial_states import initial_state_plan
 
+    voyager = _sacrifices_voyager(fight, monsters)
     policy = npc_spell_catalog().get("activation_policy")
     if policy is None:
+        if voyager is not None:
+            raise ValueError("Sacrifices Voyager native activation is absent")
         return {}
     if policy.get("schema") != "native-npc-activation-v1":
         raise ValueError("Invalid NPC initialization activation policy")
@@ -44,6 +93,8 @@ def initial_plans(fight, monsters):
         actor = fight.actors[identity]
         row = policy["enabled_monsters"].get(str(monster["ref"]))
         if row is None:
+            if identity == voyager:
+                raise ValueError("Sacrifices Voyager native activation is absent")
             continue
         if (
             not isinstance(row, dict)
@@ -57,6 +108,8 @@ def initial_plans(fight, monsters):
             or not 1 <= actor.effective_level <= 32767
         ):
             raise ValueError("Invalid ordinary NPC constructor level")
+        if identity == voyager and row.get("spell_ids") != [7150, 7151]:
+            raise ValueError("Sacrifices Voyager native spell book changed")
         if row.get("spell_ids") == []:
             from .combat_npc_event_controller import event_controller_record
 
@@ -66,6 +119,11 @@ def initial_plans(fight, monsters):
             ):
                 continue
         raw = row.get("initial_state_triples", [])
+        raw = peak_duel_initial_states(fight, identity, monster["ref"], raw)
+        if identity == voyager:
+            if tuple(raw) != _SACRIFICES_VOYAGER_NATIVE_TRIPLES:
+                raise ValueError("Sacrifices Voyager native starting states changed")
+            raw = raw[3:]
         plan = initial_state_plan(raw, actor.effective_level)
         if plan:
             result[identity] = (monster["ref"], tuple(raw), plan)

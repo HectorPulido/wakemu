@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "frigost-freezz-handoff",
+  "evidence": [
+    "Only actual completed manuscript quest 1236 may activate native quest 1237."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "frigost-earned-1236-1237",
+      "quest_id": 1237,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1236
+      },
+      "requires_completed": [
+        1236
+      ]
+    },
+    {
+      "id": "frigost-recover-earned-1237",
+      "quest_id": 1237,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1236
+      ],
+      "minimum_level": 100,
+      "admission_evidence": "Natural existing manuscript completion admits the next published chapter on reselect."
+    }
+  ]
+}

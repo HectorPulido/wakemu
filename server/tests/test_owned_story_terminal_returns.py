@@ -39,6 +39,7 @@ class OwnedStoryTerminalReturnTests(unittest.TestCase):
 
         character = dict(id=7, account_id=2, instance_id=123, map_id=718)
         db = Mock()
+        db.execute.return_value.fetchone.return_value = None
         store = Mock()
         with patch(
             "wakfu_server.owned_story_controller.recognizes_instance", return_value=True
@@ -46,7 +47,17 @@ class OwnedStoryTerminalReturnTests(unittest.TestCase):
             "wakfu_server.owned_story_controller._scope", return_value=(selected, set())
         ):
             self.assertIsNone(returns.pending(db, store, character))
-            db.execute.assert_not_called()
+            query, arguments = db.execute.call_args.args
+            self.assertIn("r.status='defeat'", query)
+            self.assertEqual(
+                arguments,
+                (
+                    character["id"],
+                    character["instance_id"],
+                    declaration["defeat_room_orders"],
+                ),
+            )
+            db.execute.reset_mock()
             with patch(
                 "wakfu_server.owned_story_controller._scope",
                 return_value=(selected, {"corridor-escaped"}),
@@ -54,11 +65,71 @@ class OwnedStoryTerminalReturnTests(unittest.TestCase):
                 self.assertEqual(returns.pending(db, store, character), target)
         db.execute.assert_not_called()
 
-    def fixture(self, *, victory=True, phase="finished", roster=None, marker=True):
-        selected = dict(SCHOOL)
+    def test_pool_return_needs_both_objectives_and_its_own_victory_receipt(self):
+        selected = {
+            "id": "temple-pool",
+            "admission": {"quest_id": 3012},
+            "steps": [{"id": "pool-won", "kind": "room_victory", "reference": 1}],
+        }
+        terminal = {
+            "room_order": 1,
+            "quest_completion": {
+                "quest_id": 3012,
+                "after_step": "pool-won",
+                "requires_objectives": [6340, 6341],
+                "objectives": [6342, 6339],
+            },
+        }
+        character = {"id": 7, "instance_id": 123}
+        db, store = Mock(), Mock()
+        with (
+            patch.object(returns.storage, "load_locked") as load,
+            patch(
+                "wakfu_server.achievements.owned_quest_encounters._advance",
+                side_effect=[[6342], [6339]],
+            ) as advance,
+        ):
+            for objectives in ([6340], [6341]):
+                load.return_value = {"running": [3012], "objectives": objectives}
+                self.assertEqual(
+                    returns.settle_return_objectives(
+                        db, store, character, selected, {"pool-won"}, terminal
+                    ),
+                    [],
+                )
+            load.return_value = {"running": [3012], "objectives": [6340, 6341]}
+            self.assertEqual(
+                returns.settle_return_objectives(
+                    db, store, character, selected, set(), terminal
+                ),
+                [],
+            )
+            advance.assert_not_called()
+            self.assertEqual(
+                returns.settle_return_objectives(
+                    db, store, character, selected, {"pool-won"}, terminal
+                ),
+                [6342, 6339],
+            )
+            self.assertEqual(
+                [call.args[4] for call in advance.call_args_list], [6342, 6339]
+            )
+
+    def fixture(
+        self,
+        *,
+        victory=True,
+        phase="finished",
+        roster=None,
+        marker=True,
+        policy=SCHOOL,
+        reference=3927,
+    ):
+        selected = dict(policy)
+        map_id = selected["map_id"]
         if not marker:
             selected.pop("terminal_returns")
-        original = [dict(id=-11, ref=3927, instance_id=123)]
+        original = [dict(id=-11, ref=reference, instance_id=123)]
         fight = SimpleNamespace(
             id=71,
             phase=phase,
@@ -79,7 +150,7 @@ class OwnedStoryTerminalReturnTests(unittest.TestCase):
             status="victory" if victory else "defeat",
             result={"victory": victory},
         )
-        members = roster if roster is not None else [dict(id=-11, ref=3927)]
+        members = roster if roster is not None else [dict(id=-11, ref=reference)]
 
         class Cursor:
             def __init__(self, row):
@@ -95,21 +166,21 @@ class OwnedStoryTerminalReturnTests(unittest.TestCase):
             def execute(self, query, args=()):
                 self.calls.append((query, args))
                 if "SELECT map_id,instance_id FROM characters" in query:
-                    return Cursor(dict(map_id=1030, instance_id=123))
+                    return Cursor(dict(map_id=map_id, instance_id=123))
                 if "FROM dungeon_room_encounters e" in query:
                     return Cursor(encounter)
                 if "FROM dungeon_room_spawn_receipts r" in query:
-                    return Cursor(dict(members=members, asset_map_id=1030))
+                    return Cursor(dict(members=members, asset_map_id=map_id))
                 raise AssertionError(query)
 
         db = DB()
         store = Mock()
         store.character.return_value = dict(
-            id=7, account_id=2, map_id=1030, instance_id=123, x=127, y=-18, z=0
+            id=7, account_id=2, map_id=map_id, instance_id=123, x=127, y=-18, z=0
         )
         configuration = dict(
             compiled_plan={
-                "rooms": [dict(order=1, monsters=[dict(ref_id=3927, count=1)])]
+                "rooms": [dict(order=1, monsters=[dict(ref_id=reference, count=1)])]
             }
         )
         return db, store, fight, [participant], original, selected, configuration
@@ -200,6 +271,67 @@ class OwnedStoryTerminalReturnTests(unittest.TestCase):
                 self.assertEqual(args[2], "owned-story-terminal-return:123:71")
                 self.assertEqual(args[3]["victory"], victory)
                 self.assertEqual(args[3]["original_actor_ids"], [-11])
+
+    def test_frigost_defeat_requires_real_player_death_after_doby_confirmation(self):
+        policy = json.loads(
+            (
+                ROOT
+                / "wakfu_server/maps/owned_story_profiles/frigost-freezz-536.controller.json"
+            ).read_text()
+        )
+        for death, withdrawn, confirmed in (
+            (True, False, True),
+            (False, False, True),
+            (True, True, True),
+            (True, False, False),
+        ):
+            with self.subTest(death=death, withdrawn=withdrawn, confirmed=confirmed):
+                (
+                    db,
+                    store,
+                    fight,
+                    participants,
+                    original,
+                    selected,
+                    config,
+                ) = self.fixture(victory=False, policy=policy, reference=2427)
+                fight.actors[7].hp = 0
+                if death:
+                    fight.events.append(dict(kind="death", actor_id=7))
+                participants[0]["withdrawn"] = withdrawn
+                with patch(
+                    "wakfu_server.dungeon_runtime.configuration_for_instance",
+                    return_value=(None, config),
+                ), patch(
+                    "wakfu_server.owned_story_controller.recognizes_instance",
+                    return_value=True,
+                ), patch(
+                    "wakfu_server.owned_story_controller.policy", return_value=selected
+                ), patch(
+                    "wakfu_server.owned_story_controller._scope",
+                    return_value=(
+                        selected,
+                        {"manuscript-read", "doby-confirmed-ready"}
+                        if confirmed
+                        else {"manuscript-read"},
+                    ),
+                ), patch(
+                    "wakfu_server.achievements.storage.record_event", return_value=True
+                ), patch(
+                    "wakfu_server.achievements.storage.load_locked",
+                    return_value=dict(
+                        running=[1237], completed=[1236], objectives=[2209, 2225, 2210]
+                    ),
+                ), patch(
+                    "wakfu_server.owned_story_controller._settle",
+                    return_value=dict(packets=[]),
+                ) as settle, patch(
+                    "wakfu_server.achievements.mission_toolkit.settle", return_value=[]
+                ):
+                    returns.stage(db, store, fight, participants, original)
+                self.assertEqual(
+                    settle.call_count, int(death and not withdrawn and confirmed)
+                )
 
     def test_marked_operator_win_stages_without_fabricated_deaths_and_rejects_foreign_marker(
         self,

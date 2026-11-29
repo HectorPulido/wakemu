@@ -1,0 +1,563 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 864,
+  "objects": [
+    {
+      "chunk": "-1_-1",
+      "id": 22462,
+      "payload_hex": "02000000000b010000000d0000010360fffffffeffffffff00000001010103ffff000ffffffffeffffffff0000fffffffe00000000000000000000ffffffff000000000002ffffffff000000000001ffffffff00000000000000000001000000000002000000000000ffffffff000000000000fffffffe000000010000ffffffff000000010000000000010000000100000000000000000000000000000001000000000000ffffffffffffffff000000000002000000010000000000000000000000",
+      "x": -2.0,
+      "y": -1.0,
+      "map_id": 864,
+      "z": 0.0,
+      "auto": false,
+      "type": "ZoneTrigger"
+    },
+    {
+      "chunk": "0_-1",
+      "id": 22475,
+      "payload_hex": "02000000000b010000000d000001036000000000ffffffff000000010101010000000100000000ffffffff00000004313538360000003baf0001",
+      "x": 0.0,
+      "y": -1.0,
+      "map_id": 864,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    },
+    {
+      "chunk": "0_0",
+      "id": 22460,
+      "payload_hex": "02000000000b010000000d0000010360000000020000000200000001010103ffff00140000000200000002000000000002ffffffff0000000000030000000200000000000200000000000000000003ffffffff000000000003000000010000000000020000000100000000000300000000000000000002000000030000000000030000000300000000000100000003000000000000000000030000ffffffff000000030000fffffffe000000030000000000020000000400000000000100000004000000000000000000040000fffffffe000000040000fffffffd00000003000000000003fffffffe0000000000000000000000",
+      "x": 2.0,
+      "y": 2.0,
+      "map_id": 864,
+      "z": 0.0,
+      "auto": false,
+      "type": "ZoneTrigger"
+    },
+    {
+      "chunk": "1_-2",
+      "id": 22476,
+      "payload_hex": "02000000000b010000000d00000103600000001cffffffe3fffc0001010101000000010000001cffffffe3fffc0004313538370000003baf0001",
+      "x": 28.0,
+      "y": -29.0,
+      "map_id": 864,
+      "z": -4.0,
+      "auto": false,
+      "type": "Teleporter"
+    },
+    {
+      "chunk": "1_-2",
+      "id": 22457,
+      "payload_hex": "02000000000b010000000d000001036000000019ffffffe3fffc000101010100010000000334313300000000000101",
+      "x": 25.0,
+      "y": -29.0,
+      "map_id": 864,
+      "z": -4.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "7_-1",
+      "id": 22454,
+      "payload_hex": "02000000000b010000000d00000103600000008cfffffff70000000101010300010000000334303500000000000101",
+      "x": 140.0,
+      "y": -9.0,
+      "map_id": 864,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "7_-1",
+      "id": 22453,
+      "payload_hex": "02000000000b010000000d00000103600000008cfffffffb0003000101010100080000000334303400000000000101",
+      "x": 140.0,
+      "y": -5.0,
+      "map_id": 864,
+      "z": 3.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "7_-1",
+      "id": 22458,
+      "payload_hex": "02000000000b010000000d00000103600000008bfffffffb0003000100010100080000000334303800000000000101",
+      "x": 139.0,
+      "y": -5.0,
+      "map_id": 864,
+      "z": 3.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "7_-8",
+      "id": 22474,
+      "payload_hex": "02000000000b010000000d00000103600000008effffff7600000001010101000000010000008effffff7600000004313538350000003baf0001",
+      "x": 142.0,
+      "y": -138.0,
+      "map_id": 864,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    },
+    {
+      "chunk": "7_-9",
+      "id": 22455,
+      "payload_hex": "02000000000b010000000d00000103600000008bffffff6a0000000101010100010000000334303600000000000101",
+      "x": 139.0,
+      "y": -150.0,
+      "map_id": 864,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "7_-9",
+      "id": 22456,
+      "payload_hex": "02000000000b010000000d00000103600000008effffff670000000101010300010000000334303700000000000101",
+      "x": 142.0,
+      "y": -153.0,
+      "map_id": 864,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "7_0",
+      "id": 22402,
+      "payload_hex": "02000000000b010000000d00000103600000008c0000000900000001010101000000010000008c00000009000000043135363300000000000000",
+      "x": 140.0,
+      "y": 9.0,
+      "map_id": 864,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "interaction_approaches": {
+    "22453": [
+      [
+        140,
+        -4,
+        0
+      ]
+    ],
+    "22454": [
+      [
+        140,
+        -8,
+        0
+      ]
+    ],
+    "22455": [
+      [
+        140,
+        -150,
+        0
+      ]
+    ],
+    "22457": [
+      [
+        26,
+        -29,
+        -4
+      ]
+    ],
+    "22458": [
+      [
+        139,
+        -4,
+        0
+      ]
+    ]
+  },
+  "marker_states": {
+    "2939": {
+      "state_id": 2939,
+      "maximum_level": 1,
+      "duration_base": -1,
+      "realtime_duration_base": -1000,
+      "skip_turn_timer": true,
+      "marker_effect_id": 116189,
+      "marker_generic": 400,
+      "marker_parameters": [],
+      "source_sha256": "46dbc67c1da4162bd03871d92c4075ab01d0da3c9e35deab0a28bbf9340c7411"
+    },
+    "2941": {
+      "state_id": 2941,
+      "maximum_level": 1,
+      "duration_base": -1,
+      "realtime_duration_base": -1000,
+      "skip_turn_timer": true,
+      "marker_effect_id": 116203,
+      "marker_generic": 400,
+      "marker_parameters": [],
+      "source_sha256": "e3ab0a797ae3d981e7ea8302d808c4b93a75b512003873d425632f4341259a91"
+    },
+    "2946": {
+      "state_id": 2946,
+      "maximum_level": 1,
+      "duration_base": -1,
+      "realtime_duration_base": -1000,
+      "skip_turn_timer": true,
+      "marker_effect_id": 116237,
+      "marker_generic": 400,
+      "marker_parameters": [],
+      "source_sha256": "02ede3652e7847fb5456e5399fa9329076d00344488867f6cca4f97c751b52eb"
+    }
+  },
+  "programs": {
+    "22453": {
+      "native_class": "aLl",
+      "descriptor_id": 404,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 436,
+          "clx": 231,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 445,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1055,
+                  "effect_type": 1,
+                  "criterion": "",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "22454": {
+      "native_class": "aLl",
+      "descriptor_id": 405,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 437,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 446,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1056,
+                  "effect_type": 1,
+                  "criterion": "!HasState(2939)&&!HasState(2940)",
+                  "parameters": []
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1057,
+                  "effect_type": 3,
+                  "criterion": "HasState(2939)||HasState(2940)",
+                  "parameters": [
+                    "{142,-139,0}",
+                    "864",
+                    "7"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "22455": {
+      "native_class": "aLl",
+      "descriptor_id": 406,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 438,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 447,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1058,
+                  "effect_type": 1,
+                  "criterion": "!HasState(2941)",
+                  "parameters": []
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1059,
+                  "effect_type": 3,
+                  "criterion": "HasState(2941)",
+                  "parameters": [
+                    "{27,-29,-4}",
+                    "864",
+                    "7"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "22456": {
+      "native_class": "aLl",
+      "descriptor_id": 407,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 439,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 448,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1060,
+                  "effect_type": 1,
+                  "criterion": "!HasState(2940)",
+                  "parameters": []
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1065,
+                  "effect_type": 1,
+                  "criterion": "HasState(2940) && HasState(2946)",
+                  "parameters": []
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1061,
+                  "effect_type": 3,
+                  "criterion": "HasState(2940) && !HasState(2946)",
+                  "parameters": [
+                    "{0,0,0}",
+                    "864",
+                    "7"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "22457": {
+      "native_class": "aLl",
+      "descriptor_id": 413,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 445,
+          "clx": 231,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 454,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1072,
+                  "effect_type": 1,
+                  "criterion": "",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "22458": {
+      "native_class": "aLl",
+      "descriptor_id": 408,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 440,
+          "clx": 264,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 449,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1063,
+                  "effect_type": 1,
+                  "criterion": "HasState(2946)",
+                  "parameters": []
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1208,
+                  "effect_type": 1,
+                  "criterion": "!HasState(2946,\"caster\")",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "teleporters": {
+    "22476": {
+      "map_id": 864,
+      "id": 22476,
+      "x": 28.0,
+      "y": -29.0,
+      "z": -4.0,
+      "native_parameters": "1587",
+      "definition_id": 1587,
+      "destinations": [
+        {
+          "destination_id": 1733,
+          "map_id": 864,
+          "x": 142,
+          "y": -150,
+          "z": 0,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "22474": {
+      "map_id": 864,
+      "id": 22474,
+      "x": 142.0,
+      "y": -138.0,
+      "z": 0.0,
+      "native_parameters": "1585",
+      "definition_id": 1585,
+      "destinations": [
+        {
+          "destination_id": 1731,
+          "map_id": 864,
+          "x": 140,
+          "y": -8,
+          "z": 0,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  },
+  "native_scripts": {
+    "1056": {
+      "present": true,
+      "sha256": "af7fc5c4790c9ba72406cecc6010d74b7f4d8eb2fdc41dd66b954f3089fbfd81"
+    },
+    "1058": {
+      "present": true,
+      "sha256": "96e85b5726d0a6f372cbac4510308327ad9f961c3383ba81c9f168da6c97ec17"
+    },
+    "1060": {
+      "present": true,
+      "sha256": "2cfe8b0f6787bc312a96ae8fe5db6e5921cd04fff6123b52f6b23f8148ed28a4"
+    },
+    "1063": {
+      "present": true,
+      "sha256": "ca9cc18e580a5c447f1b4d99ada5c7d122e7fe9824b826f8cfeba5ecfe63696a"
+    },
+    "1065": {
+      "present": true,
+      "sha256": "937db7d3511c03a91dd51bd0dfb3246255eb59c02e4e91dffcf0af6319a1f2ca"
+    },
+    "1072": {
+      "present": true,
+      "sha256": "9ed0f8e60bdc0ed31c0523d27dba7c858c86ef9860ee8900557ab5a8205a2bfd"
+    }
+  }
+}

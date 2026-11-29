@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "id": "citadel-of-horror-4984-opening",
+  "evidence": [
+    "Native counter738 requires ten original defeated ordinary Horridemons.",
+    "The native chapel portal alone supplies 10252 after the original exterior report.",
+    "Actual Part I completion admits Part II without crediting the chapel fight."
+  ],
+  "bindings": [
+    {
+      "id": "citadel-of-horror-10250",
+      "quest_id": 4984,
+      "objective_id": 10250,
+      "event": {
+        "kind": "scoped_monster_defeat",
+        "reference": 4984
+      },
+      "count": "quantity",
+      "maps": [
+        1326
+      ],
+      "instances": [
+        0
+      ],
+      "variable_id": 738
+    },
+    {
+      "id": "citadel-of-horror-10252",
+      "quest_id": 4984,
+      "objective_id": 10252,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 4473
+      },
+      "count": "operation",
+      "maps": [
+        1349
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "citadel-of-horror-after-4984",
+      "quest_id": 4985,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4984
+      },
+      "requires_completed": [
+        4984
+      ]
+    },
+    {
+      "id": "citadel-of-horror-reselect-4985",
+      "quest_id": 4985,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 216,
+      "requires_completed": [
+        4984
+      ],
+      "admission_evidence": "Restore Part II only after the committed native Part I settlement.",
+      "instances": [
+        0
+      ]
+    }
+  ]
+}

@@ -16,6 +16,11 @@ TRIGGER_CELL = (0, 1, 0)
 CAPTURED_POSITIONS = frozenset((TRIGGER_CELL, (-1, 1, 0)))
 DESTINATION = dict(map_id=527, instance_id=0, x=7, y=156, z=0)
 EVENT_KEY = "astrub-house-exit:11509"
+ARRIVAL_ACHIEVEMENT_ID = 5165
+ARRIVAL_OBJECTIVE_ID = 10636
+ARRIVAL_DEFINITION_SHA256 = (
+    "a5b1cf1d188c155fa4e23808ceac2e17f511d2f6c00ed50e9229dd092fb16c19"
+)
 
 
 def handles_activation(character, body):
@@ -65,6 +70,82 @@ def _route():
         direction=3,
         destination=dict(DESTINATION),
     )
+
+
+def _receipt_payload(character_id):
+    return dict(
+        kind="captured_astrub_house_exit",
+        character_id=character_id,
+        quest_id=QUEST_ID,
+        objective_id=OBJECTIVE_ID,
+        element_id=ELEMENT_ID,
+        source_map=MAP_ID,
+        destination=dict(DESTINATION),
+    )
+
+
+def settle_arrival_achievement(db, store, character):
+    """Settle the hidden arrival marker from this owner's committed house exit."""
+    from wakfu_server.achievements import (
+        earned_achievement_links,
+        mission_dependencies,
+        storage,
+    )
+    from wakfu_server.achievements.conversation import _digest
+
+    character_id = character["id"]
+    before = storage.load_locked(db, character_id)
+    if (
+        ARRIVAL_ACHIEVEMENT_ID in before["completed"]
+        or OBJECTIVE_ID not in before["objectives"]
+        or (QUEST_ID not in before["running"] and QUEST_ID not in before["completed"])
+    ):
+        return []
+
+    receipt = db.execute(
+        "SELECT payload FROM character_achievement_events "
+        "WHERE character_id=%s AND event_key=%s",
+        (character_id, EVENT_KEY),
+    ).fetchone()
+    if receipt is None or receipt["payload"] != _receipt_payload(character_id):
+        return []
+
+    row = db.execute(
+        "SELECT data->'native' AS definition FROM native_quest_metadata_definitions "
+        "WHERE revision="
+        "(SELECT revision FROM native_quest_metadata_releases ORDER BY imported_at DESC LIMIT 1) "
+        "AND definition_id=%s",
+        (ARRIVAL_ACHIEVEMENT_ID,),
+    ).fetchone()
+    definition = None if row is None else row["definition"]
+    if (
+        not isinstance(definition, dict)
+        or _digest(definition) != ARRIVAL_DEFINITION_SHA256
+    ):
+        return []
+
+    now_ms = int(store.now().timestamp() * 1000)
+    planned = earned_achievement_links.plan(
+        before,
+        definition,
+        ARRIVAL_OBJECTIVE_ID,
+        character=character,
+        store=store,
+        now_ms=now_ms,
+    )
+    if not planned[3]:
+        return []
+    result = mission_dependencies.settle(
+        db,
+        store,
+        character,
+        before,
+        planned,
+        {ARRIVAL_ACHIEVEMENT_ID: definition},
+        (),
+        now_ms=now_ms,
+    )
+    return result["packets"]
 
 
 def begin(store, account_id, generation, character, body, *, approved_positions=()):
@@ -123,15 +204,7 @@ def begin(store, account_id, generation, character, body, *, approved_positions=
             db,
             current["id"],
             EVENT_KEY,
-            dict(
-                kind="captured_astrub_house_exit",
-                character_id=current["id"],
-                quest_id=QUEST_ID,
-                objective_id=OBJECTIVE_ID,
-                element_id=ELEMENT_ID,
-                source_map=MAP_ID,
-                destination=route["destination"],
-            ),
+            _receipt_payload(current["id"]),
         ):
             raise ValueError(
                 "Astrub house exit receipt already exists without progress"
@@ -154,4 +227,9 @@ def begin(store, account_id, generation, character, body, *, approved_positions=
             current,
             route["destination"],
         )
-    return dict(character=saved, packets=tuple(outcome["packets"]), route=route)
+        arrival_packets = settle_arrival_achievement(db, store, saved)
+    return dict(
+        character=saved,
+        packets=(*outcome["packets"], *arrival_packets),
+        route=route,
+    )

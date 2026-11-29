@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line31-crimson-dofus-opening",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 398,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "18483003dc2e8cd7bbd9eafd74f33eb7a7a0c838a53a7a3d8063ba16cda48173"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/crimson-dofus-opening.json",
+      "sha256": "e0736d11d20af589bcc91763306ff7e5fcde080cee1054024be25081df25ab5f"
+    }
+  ]
+}

@@ -90,6 +90,7 @@ def fake_atomic_artifact_transition(
     source_allowed,
     position_allowed=None,
     blocked=False,
+    include_mission_packets=False,
 ):
     """Keep resolver/plan comparisons live; replace only transactional I/O."""
     store.events.append(("atomic_transition", account_id, generation, character_id))
@@ -120,9 +121,10 @@ def fake_atomic_artifact_transition(
     ):
         if current[key] != expected_plan.get(key):
             raise ValueError("Deferred exploration artifact action authority changed")
-    return store.transition_map(
+    saved = store.transition_map(
         account_id, generation, character_id, actual, current["destination"]
     )
+    return (saved, []) if include_mission_packets else saved
 
 
 def _dispatcher_helper_harness(state, events, clock):

@@ -1,11 +1,11 @@
-import json
 import unittest
-from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 from wakfu_server.combat_collision_resource import NativeCollisionResourceExecutor
 from wakfu_server.combat_resource_loss_handler import NativeResourceLossHandler
 from wakfu_server.combat_stat_handler import StatExecutionContext
 from wakfu_server import native_catalog
+from wakfu_server.paths import DATA_ROOT
 
 
 def actor(uid, ap=6):
@@ -27,11 +27,7 @@ def actor(uid, ap=6):
 
 class CollisionResourceTests(unittest.TestCase):
     def setUp(self):
-        self.definition = json.loads(
-            native_catalog.read_text(
-                Path(__file__).parents[1] / "protocol/collision-effect.json"
-            )
-        )
+        self.definition = native_catalog.load(DATA_ROOT / "collision-effect.json")
         self.fight = SimpleNamespace(
             id=100,
             phase="active",
@@ -138,6 +134,85 @@ class CollisionResourceTests(unittest.TestCase):
         self.assertEqual(self.phases, [])
         self.assertEqual(self.packets, [])
 
+    def _register_ogrest_glyph(self):
+        from wakfu_server.combat_effect_area import native_effect_areas
+        from wakfu_server.combat_effect_area_geometry import registered_area_cells
+
+        definition = native_effect_areas()["1233"]
+        self.assertEqual(
+            (definition["type"], definition["native_class"]), ("GLYPH", "bcT")
+        )
+        uid, position = 2260, (2, -18, 38)
+        self.fight.native_effect_areas = {
+            uid: dict(
+                uid=uid,
+                reference=1233,
+                cell=position,
+                direction=3,
+                native_cells_xy=registered_area_cells(definition, position, 3),
+                native_area_contract="faY",
+                native_type_id=definition["native_type_id"],
+                native_running_effect_manager=False,
+                owner_id=7,
+            )
+        }
+        return uid
+
+    def test_ogrest_glyph_collision_keeps_actual_caster_and_zero_willpower(self):
+        from wakfu_server.combat_resource_loss import resolve_resource_loss
+        from wakfu_server.wire import proto_field, proto_fields
+
+        uid = self._register_ogrest_glyph()
+        self.fight.actors[7].effect_stats[86] = 80
+        source_facts = []
+
+        def context(effect, invocation):
+            source_facts.append((effect["reference"], invocation.caster_id))
+            return StatExecutionContext(
+                True, True, None, False, proto_field(8, 411), None
+            )
+
+        self.handler.context = context
+        with patch(
+            "wakfu_server.combat_resource_loss_handler.resolve_resource_loss",
+            wraps=resolve_resource_loss,
+        ) as calculation:
+            self.assertTrue(self.executor(uid, -7))
+
+        self.assertEqual(calculation.call_args.kwargs["caster_willpower"], 0)
+        self.assertEqual(source_facts, [(-13, uid)])
+        self.assertEqual(self.phases, [1, 2, 3, 4])
+        self.assertEqual(self.fight.actors[-7].ap, 5)
+        self.assertNotIn(uid, self.fight.actors)
+        self.assertEqual(self.fight.actors[7].effect_stats[86], 80)
+        self.assertEqual(len(self.packets), 1)
+        opcode, packet = self.packets[0]
+        self.assertEqual(opcode, 12613)
+        fields = {tag >> 3: value for tag, value in proto_fields(packet[19:])}
+        self.assertEqual(fields[6], uid)
+        self.assertEqual(fields[4], 1)
+        self.assertEqual(
+            {tag >> 3: value for tag, value in proto_fields(fields[11])},
+            {1: 411, 2: 0, 5: 1},
+        )
+
+    def test_ogrest_glyph_collision_retains_only_the_selected_removed_caster(self):
+        from wakfu_server.combat_state_managers import selected_area_pv_scope
+
+        uid = self._register_ogrest_glyph()
+        with selected_area_pv_scope(self.fight, (uid,)):
+            self.fight.native_effect_areas.pop(uid)
+            self.assertTrue(self.executor(uid, -7))
+            with self.assertRaisesRegex(
+                ValueError, "Missing actual native collision PV"
+            ):
+                self.executor(uid + 1, -7)
+        with self.assertRaisesRegex(ValueError, "Missing actual native collision PV"):
+            self.executor(uid, -7)
+        self.assertEqual(self.fight.actors[-7].ap, 5)
+        self.assertEqual(self.phases, [1, 2, 3, 4])
+        self.assertEqual(len(self.packets), 1)
+
     def test_preparation_failure_releases_fresh_runner(self):
         self.handler.context = lambda *a: StatExecutionContext(
             True, False, None, False, b"", None
@@ -167,11 +242,7 @@ class CollisionSourceTests(unittest.TestCase):
         from wakfu_server.combat_effect_dispatch import EffectInvocation
 
         self.authority = NativeCollisionSourceAuthority.from_native_catalog()
-        self.effect = json.loads(
-            native_catalog.read_text(
-                Path(__file__).parents[1] / "protocol/collision-effect.json"
-            )
-        )
+        self.effect = native_catalog.load(DATA_ROOT / "collision-effect.json")
         self.inv = EffectInvocation(
             -13,
             0,

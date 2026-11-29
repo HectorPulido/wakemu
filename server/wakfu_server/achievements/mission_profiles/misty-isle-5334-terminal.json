@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "misty-isle-5334-terminal",
+  "evidence": [
+    "After the owner reads the original Heart archive console, Milo action 1336 admits the last acknowledgment at the same public laboratory placement. Installed root 6376 and choice 14220 establish the completed 11214 and pending 11215 guard. The local spoken text is original.",
+    "Only this authenticated audience supplies 11215. Native mission completion grants rewards 10236 and 10237. Quest 5335 retains its separate completed-5334 admission source."
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-milo-spoken-11215",
+      "quest_id": 5334,
+      "objective_id": 11215,
+      "event": {"kind": "npc_spoken", "reference": 11215},
+      "count": "operation",
+      "maps": [1407],
+      "instances": [0]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

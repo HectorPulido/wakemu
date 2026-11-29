@@ -1,0 +1,143 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 602,
+  "scenario_events": [],
+  "scenes": {},
+  "event_signatures": {},
+  "objects": [
+    {
+      "chunk": "0_-5",
+      "id": 19714,
+      "payload_hex": "02000000000b010000000d000001025a00000006ffffffb500000001010103ffff000500000007ffffffb5000000000005ffffffb5000000000006ffffffb5000000000008ffffffb5000000000009ffffffb50000000000000000000000",
+      "x": 6.0,
+      "y": -75.0,
+      "map_id": 602,
+      "z": 0.0,
+      "auto": false,
+      "type": "ZoneTrigger"
+    },
+    {
+      "chunk": "0_-5",
+      "id": 20146,
+      "payload_hex": "02000000000b010000000d000001025a00000005ffffffa60004000101010101590000000331393000000000000101",
+      "x": 5.0,
+      "y": -90.0,
+      "map_id": 602,
+      "z": 4.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "0_-6",
+      "id": 20088,
+      "payload_hex": "02000000000b010000000d000001025a00000006ffffffa50000000101000100080000000331383500000000000101",
+      "x": 6.0,
+      "y": -91.0,
+      "map_id": 602,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    }
+  ],
+  "programs": {
+    "20146": {
+      "native_class": "aLl",
+      "descriptor_id": 190,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 212,
+          "clx": 83,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 212,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 411,
+                  "effect_type": 1,
+                  "criterion": "",
+                  "parameters": [
+                    "false"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "20088": {
+      "native_class": "aLl",
+      "descriptor_id": 185,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 206,
+          "clx": 242,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 206,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 399,
+                  "effect_type": 1,
+                  "criterion": "!HasState(1986)",
+                  "parameters": [
+                    "false"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 400,
+                  "effect_type": 3,
+                  "criterion": "HasState(1986)",
+                  "parameters": [
+                    "{0,0,0}",
+                    "697",
+                    "7"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "interaction_approaches": {
+    "20146": [
+      [
+        5,
+        -89,
+        0
+      ]
+    ],
+    "20088": [
+      [
+        6,
+        -90,
+        0
+      ]
+    ]
+  }
+}

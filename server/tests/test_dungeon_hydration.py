@@ -5,7 +5,8 @@ import unittest
 from contextlib import nullcontext
 from unittest.mock import Mock, patch
 
-from wakfu_server.maps.dungeon_hydration import prepare_transition
+from wakfu_server import dungeon_hydration, owned_story_npcs
+from wakfu_server.dungeon_hydration import prepare_transition
 
 
 class DungeonHydrationTests(unittest.TestCase):
@@ -29,8 +30,10 @@ class DungeonHydrationTests(unittest.TestCase):
         self.store = Mock()
         self.store.current_session.return_value = True
         self.store.character.return_value = self.character
+        self.db = Mock()
+        self.store.connection.return_value = nullcontext(self.db)
 
-    @patch("wakfu_server.maps.dungeon_hydration.dungeon_context.for_instance")
+    @patch("wakfu_server.dungeon_hydration.dungeon_context.for_instance")
     def test_pinned_context_and_native_asset_are_prepared(self, context):
         context.return_value = dict(difficulty_level=2)
         plan = prepare_transition(self.store, 9, "generation", 7, self.event)
@@ -43,20 +46,45 @@ class DungeonHydrationTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from(">q", plan.packets[1][1], 30)[0], 1086)
         self.assertIsNot(plan.character, self.character)
 
+    def test_native_entry_loads_both_owner_npcs_after_the_destination(self):
+        self.character["map_id"] = self.event["destination_map_id"] = 935
+        actor_ids = [
+            owned_story_npcs.actor_id(self.character["instance_id"], template)
+            for template in (1, 2)
+        ]
+        spawns = [(12608, struct.pack(">q", actor)) for actor in actor_ids]
+        bootstrap = [(13256, b"context"), (13974, b"map"), (12318, b"pose")]
+        with (
+            patch.object(dungeon_hydration.dungeon_context, "for_instance"),
+            patch.object(
+                dungeon_hydration.native_transports,
+                "bootstrap",
+                return_value=bootstrap,
+            ),
+            patch.object(
+                owned_story_npcs, "spawn_packets", return_value=spawns
+            ) as publish,
+        ):
+            plan = prepare_transition(self.store, 9, "generation", 7, self.event)
+        self.assertEqual(plan.packets, tuple(bootstrap + spawns))
+        publish.assert_called_once_with(
+            self.db, self.store, self.character, context_bootstrap=True
+        )
+
     def test_stale_generation_is_rejected_before_reading_character(self):
         self.store.current_session.return_value = False
         with self.assertRaisesRegex(ValueError, "Stale"):
             prepare_transition(self.store, 9, "generation", 7, self.event)
         self.store.character.assert_not_called()
 
-    @patch("wakfu_server.maps.dungeon_hydration.dungeon_context.for_instance")
+    @patch("wakfu_server.dungeon_hydration.dungeon_context.for_instance")
     def test_superseded_destination_is_rejected_before_context(self, context):
         self.event["destination_x"] = 99
         with self.assertRaisesRegex(ValueError, "destination changed"):
             prepare_transition(self.store, 9, "generation", 7, self.event)
         context.assert_not_called()
 
-    @patch("wakfu_server.maps.dungeon_hydration.dungeon_context.for_instance")
+    @patch("wakfu_server.dungeon_hydration.dungeon_context.for_instance")
     def test_missing_policy_does_not_produce_partial_plan(self, context):
         context.side_effect = ValueError("Policy not configured")
         with self.assertRaisesRegex(ValueError, "Policy"):
@@ -66,10 +94,10 @@ class DungeonHydrationTests(unittest.TestCase):
         self.character["dungeon_modulation"] = None
         self.store.connection.return_value = nullcontext(Mock())
         with patch(
-            "wakfu_server.maps.dungeon_hydration.dungeon_context.for_instance",
+            "wakfu_server.dungeon_hydration.dungeon_context.for_instance",
             return_value={"difficulty_level": 1},
         ), patch(
-            "wakfu_server.maps.dungeon_hydration.native_transports.bootstrap",
+            "wakfu_server.dungeon_hydration.native_transports.bootstrap",
             return_value=((13256, b"context"), (13974, b"map"), (12318, b"actor")),
         ), patch(
             "wakfu_server.characters.dungeon_modulation_publication.owned_hero_role",
@@ -116,7 +144,7 @@ class DungeonHydrationTests(unittest.TestCase):
             "wakfu_server.characters.dungeon_modulation_publication.packets",
             return_value=((13811, b"selection"),),
         ) as publish, patch(
-            "wakfu_server.maps.dungeon_hydration.native_transports.bootstrap",
+            "wakfu_server.dungeon_hydration.native_transports.bootstrap",
             return_value=((13256, b"context"), (13974, b"map"), (12318, b"actor")),
         ):
             plan = prepare_transition(
@@ -135,10 +163,10 @@ class DungeonHydrationTests(unittest.TestCase):
         bootstrap = ((13256, b"context"), (13974, b"map"), (12318, b"actor"))
         self.store.connection.return_value = nullcontext(Mock())
         with patch(
-            "wakfu_server.maps.dungeon_hydration.dungeon_context.for_instance",
+            "wakfu_server.dungeon_hydration.dungeon_context.for_instance",
             return_value={"difficulty_level": 2},
         ), patch(
-            "wakfu_server.maps.dungeon_hydration.native_transports.bootstrap",
+            "wakfu_server.dungeon_hydration.native_transports.bootstrap",
             return_value=bootstrap,
         ), patch(
             "wakfu_server.characters.dungeon_modulation_publication.owned_hero_role",

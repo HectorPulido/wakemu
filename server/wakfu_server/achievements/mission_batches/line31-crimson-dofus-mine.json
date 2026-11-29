@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line31-crimson-dofus-mine",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 398,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "1e0ea1d10154c94a865b8916b6f94accaec67841027d992eafbec433efae5832"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/crimson-dofus-mine-arrival.json",
+      "sha256": "29050abd55cbbf139c2d729fb76a2beeb0de105682dc8a7c81b73b941230b171"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/crimson-5713-mine-flags.json",
+      "sha256": "1215bd292662652b84be3be9b6278150d88c0f8314eee74ac7a9aceace140bfa"
+    }
+  ]
+}

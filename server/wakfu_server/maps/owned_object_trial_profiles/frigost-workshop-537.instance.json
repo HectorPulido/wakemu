@@ -1,0 +1,24 @@
+{
+  "schema": "owned-story-instance-v1",
+  "content_policy": "owned-object-trials-v1",
+  "id": "frigost-workshop-537",
+  "version": 1,
+  "map_id": 537,
+  "entry": {
+    "map_id": 508,
+    "object_id": 18349,
+    "destination_id": 1144
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 16126,
+    "quantity": 1
+  },
+  "exit_sources": [
+    18341,
+    18340
+  ],
+  "controller_file": "frigost-workshop-537.json",
+  "exploration_file": "frigost-workshop-537.exploration.json",
+  "provenance": "Original Wakemu workshop calibration. Existing floor geometry and source objects provide a paid workshop entrance, a free castle return, and the boarding passage. The calibration checkpoints and text are locally authored."
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1261,
+  "objects": [
+    {
+      "chunk": "0_0",
+      "id": 31965,
+      "payload_hex": "02000000000b010000000d00000104ed00000000000000000000000101010100000001000000000000000000000004333837380000003baf0000",
+      "x": 0.0,
+      "y": 0.0,
+      "map_id": 1261,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "programs": {},
+  "scenario_id": 2382,
+  "native_source_sha256": {
+    "scenario/2382.lua": "0da84299c0c0ed51b552f6aa1a2c9ad985fa1670dc4c7e357b78217a8f4c2379"
+  }
+}

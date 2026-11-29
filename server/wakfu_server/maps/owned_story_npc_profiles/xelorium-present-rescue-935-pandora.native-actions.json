@@ -1,0 +1,19 @@
+{
+  "schema": "owned-story-native-npc-actions-v1",
+  "provenance": "Original scenario1943 branch input 15511 (pandora) and map935 aMb speaker 3403 action 661. Reuse its direct interact without replaying the rescue cutscene.",
+  "speakers": [
+    {
+      "ref": 3403,
+      "min_level": 100,
+      "max_level": 200,
+      "visual_id": 163503082,
+      "actions": [
+        {
+          "id": 661,
+          "type": 1,
+          "criteria": "GetInstanceId() == 935 || GetInstanceId() == 920 || GetInstanceId() == 919"
+        }
+      ]
+    }
+  ]
+}

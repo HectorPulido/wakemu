@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "xelorium-past-rift-walking",
+  "evidence": [
+    "Original local two-step rift around the unreachable native marker floor.",
+    "The selected accepted predecessor/threshold is walkable in both installed maps."
+  ],
+  "bindings": [
+    {
+      "id": "xelorium-past-2451-4853",
+      "quest_id": 2451,
+      "objective_id": 4853,
+      "event": {
+        "kind": "world_walk_checkpoint",
+        "reference": 24514853
+      },
+      "count": "operation",
+      "maps": [
+        922
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "xelorium-past-2452-4854",
+      "quest_id": 2452,
+      "objective_id": 4854,
+      "event": {
+        "kind": "world_walk_checkpoint",
+        "reference": 24524854
+      },
+      "count": "operation",
+      "maps": [
+        922
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

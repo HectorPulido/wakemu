@@ -1,0 +1,201 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "nations-heart-1102",
+  "map_id": 1102,
+  "maximum_members": 1,
+  "provenance": "Wakemu private Heart journey on the installed 1102 terrain. The authentic doors and two installed stopping regions separate the staged battles. Installed native creature prototypes keep their abilities unchanged. Local placements and the short direct Ocarina handoff are authored for this visit. The native back door is always available; the native late portal sends the owner into the separately installed 1117 aftermath only after the handoff.",
+  "admission": {
+    "quest_id": 3013,
+    "objective_id": null,
+    "continuation_quest_id": 3014
+  },
+  "optional_private_entry": {
+    "quest_id": 3013,
+    "completed_objective_id": 6342
+  },
+  "native_sources": {
+    "path": "nations-heart-1102.native.v1.json",
+    "sha256": "1fc8707248d7f3eedbf8dc10b30849b05f1cb65a4761acfb6ea92b88c2cd6d5e"
+  },
+  "initial_elements": [
+    {
+      "kind": "element_state",
+      "object_id": 27377,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 27378,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 27379,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    }
+  ],
+  "native_links": [
+    {
+      "source_id": 27381,
+      "destination_id": 2590,
+      "requires": []
+    },
+    {
+      "source_id": 27402,
+      "destination_id": 2591,
+      "requires": [
+        "ocarina-received"
+      ],
+      "requires_completed_quest": 3013
+    }
+  ],
+  "steps": [
+    {
+      "id": "heart-entered",
+      "kind": "world_ready",
+      "reference": 1102,
+      "requires": [],
+      "effects": [],
+      "evidence": "Wakemu private Heart journey on the installed 1102 terrain. The authentic doors and two installed stopping regions separate the staged battles. Installed native creature prototypes keep their abilities unchanged. Local placements and the short direct Ocarina handoff are authored for this visit. The native back door is always available; the native late portal sends the owner into the separately installed 1117 aftermath only after the handoff."
+    },
+    {
+      "id": "heart-guards-won",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "heart-entered"
+      ],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 27377,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 27378,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "Wakemu private Heart journey on the installed 1102 terrain. The authentic doors and two installed stopping regions separate the staged battles. Installed native creature prototypes keep their abilities unchanged. Local placements and the short direct Ocarina handoff are authored for this visit. The native back door is always available; the native late portal sends the owner into the separately installed 1117 aftermath only after the handoff."
+    },
+    {
+      "id": "missile-chamber-entered",
+      "kind": "trial_success",
+      "reference": 1,
+      "requires": [
+        "heart-guards-won"
+      ],
+      "effects": [],
+      "evidence": "Wakemu private Heart journey on the installed 1102 terrain. The authentic doors and two installed stopping regions separate the staged battles. Installed native creature prototypes keep their abilities unchanged. Local placements and the short direct Ocarina handoff are authored for this visit. The native back door is always available; the native late portal sends the owner into the separately installed 1117 aftermath only after the handoff."
+    },
+    {
+      "id": "missile-defeated",
+      "kind": "room_victory",
+      "reference": 2,
+      "requires": [
+        "missile-chamber-entered"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3013,
+          "objective_id": 6400
+        },
+        {
+          "kind": "element_state",
+          "object_id": 27379,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "Wakemu private Heart journey on the installed 1102 terrain. The authentic doors and two installed stopping regions separate the staged battles. Installed native creature prototypes keep their abilities unchanged. Local placements and the short direct Ocarina handoff are authored for this visit. The native back door is always available; the native late portal sends the owner into the separately installed 1117 aftermath only after the handoff."
+    },
+    {
+      "id": "gankr-caught",
+      "kind": "trial_success",
+      "reference": 2,
+      "requires": [
+        "missile-defeated"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3013,
+          "objective_id": 6401
+        }
+      ],
+      "evidence": "Original scenario 2203 event 19888 identifies the room-three arrival. The actual native stopping region 27428 proves it."
+    },
+    {
+      "id": "gankr-defeated",
+      "kind": "room_victory",
+      "reference": 3,
+      "requires": [
+        "gankr-caught"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3013,
+          "objective_id": 6345
+        },
+        {
+          "kind": "quest_objective",
+          "quest_id": 3013,
+          "objective_id": 6344
+        }
+      ],
+      "evidence": "Wakemu private Heart journey on the installed 1102 terrain. The authentic doors and two installed stopping regions separate the staged battles. Installed native creature prototypes keep their abilities unchanged. Local placements and the short direct Ocarina handoff are authored for this visit. The native back door is always available; the native late portal sends the owner into the separately installed 1117 aftermath only after the handoff."
+    },
+    {
+      "id": "avatar-defeated",
+      "kind": "room_victory",
+      "reference": 4,
+      "requires": [
+        "gankr-defeated"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3013,
+          "objective_id": 6346
+        }
+      ],
+      "evidence": "Wakemu private Heart journey on the installed 1102 terrain. The authentic doors and two installed stopping regions separate the staged battles. Installed native creature prototypes keep their abilities unchanged. Local placements and the short direct Ocarina handoff are authored for this visit. The native back door is always available; the native late portal sends the owner into the separately installed 1117 aftermath only after the handoff."
+    },
+    {
+      "id": "ocarina-received",
+      "kind": "npc_spoken",
+      "reference": 4141,
+      "requires": [
+        "avatar-defeated"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3013,
+          "objective_id": 6347
+        }
+      ],
+      "evidence": "Installed 2203/18035 depicts Mimi handing over the Ocarina. The native Mimi action 801 performs that handoff directly in the owner’s settled chamber."
+    }
+  ]
+}

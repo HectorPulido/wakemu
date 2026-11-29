@@ -1,0 +1,50 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "misty-isle-desolation-excavators-1438",
+  "map_id": 1438,
+  "maximum_members": 1,
+  "provenance": "Reviewed local owned rescue encounter through the literal excavation entrance. The roster uses admitted installed factory-machine references. Each eligible player has a separate visit. The public cave remains available outside this journal phase.",
+  "admission": {
+    "quest_id": 5347,
+    "objective_id": null,
+    "continuation_quest_id": 5347
+  },
+  "native_sources": {
+    "path": "misty-isle-desolation-excavators-1438.native.json",
+    "sha256": "639f365cca2ea49ddcece11f044c2303a384169efc3c7a1abe332de04cb457b0"
+  },
+  "optional_private_entry": {
+    "quest_id": 5347,
+    "completed_objective_id": 11314
+  },
+  "steps": [
+    {
+      "id": "excavator-machines-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 5347,
+          "objective_id": 11282
+        }
+      ],
+      "evidence": "A winning result for the confirmed owner's installed machine formation."
+    }
+  ],
+  "terminal_returns": {
+    "schema": "owned-story-step-return-v1",
+    "after_steps": [
+      "excavator-machines-defeated"
+    ],
+    "source_map_id": 1438,
+    "source_id": 35088,
+    "destination_id": 4723,
+    "source_sha256": "235160a0b90ccc02485b8071af817eb3ea57a50d8c87da24531b7850eab28f89",
+    "defeat_room_orders": [
+      1
+    ],
+    "evidence": "Preserve the installed outer excavation return."
+  }
+}

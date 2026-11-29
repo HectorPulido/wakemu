@@ -1,0 +1,159 @@
+{
+  "id": "zinit-summit-after-survey",
+  "version": 1,
+  "evidence": [
+    "Exact native Warrior4210 and Dregger4208 both occur in the existing public summit encounter area and native Sanctuary 129 map1132. Ordinary accredited victories count their exact breeds.",
+    "The original final-room Ancient Egg4400 grants Bulia Powder22796 on its authenticated final dungeon victory while 3683 is running and both breed objectives are earned. Its native acknowledgement consumes the real loot.",
+    "Native 3684 owner admission starts after completed3683, through ordinary level-gated completion or character selection."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-summit-dreggon-warrior",
+      "quest_id": 3683,
+      "objective_id": 7617,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4210
+      },
+      "maps": [
+        1124
+      ],
+      "count": "operation",
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-summit-dreggon-warrior-sanctuary",
+      "quest_id": 3683,
+      "objective_id": 7617,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4210
+      },
+      "maps": [
+        1132
+      ],
+      "count": "operation",
+      "owned_route": "native_dungeon_129"
+    },
+    {
+      "id": "zinit-summit-dregger",
+      "quest_id": 3683,
+      "objective_id": 7618,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4208
+      },
+      "maps": [
+        1124
+      ],
+      "count": "operation",
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-summit-dregger-sanctuary",
+      "quest_id": 3683,
+      "objective_id": 7618,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4208
+      },
+      "maps": [
+        1132
+      ],
+      "count": "operation",
+      "owned_route": "native_dungeon_129"
+    },
+    {
+      "id": "zinit-summit-bulia-powder-delivered",
+      "quest_id": 3683,
+      "objective_id": 7619,
+      "event": {
+        "kind": "combat_loot",
+        "reference": 22796
+      },
+      "maps": [
+        1132
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-bulia-powder-after-actual-summit-survey",
+      "quest_id": 3683,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3682
+      },
+      "requires_completed": [
+        3682
+      ]
+    },
+    {
+      "id": "zinit-bulia-powder-resume-earned-summit-survey",
+      "quest_id": 3683,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 186,
+      "admission_evidence": "Retained native 3682 completion admits 3683 at level 186.",
+      "requires_completed": [
+        3682
+      ]
+    },
+    {
+      "id": "zinit-noxine-after-bulia-powder",
+      "quest_id": 3684,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3683
+      },
+      "requires_completed": [
+        3683
+      ]
+    },
+    {
+      "id": "zinit-noxine-resume-after-bulia-powder",
+      "quest_id": 3684,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3683
+      ],
+      "minimum_level": 186,
+      "admission_evidence": "The original real-level and predecessor condition admit a retained owner."
+    },
+    {
+      "id": "zinit-sadida-journey-after-noxine",
+      "quest_id": 3685,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3684
+      },
+      "requires_completed": [
+        3684
+      ]
+    },
+    {
+      "id": "zinit-sadida-journey-resume-after-noxine",
+      "quest_id": 3685,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 186,
+      "requires_completed": [
+        3684
+      ],
+      "admission_evidence": "The original real-level gate and retained Noxine completion admit the next journey."
+    }
+  ]
+}

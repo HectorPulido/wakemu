@@ -241,6 +241,741 @@
         "native_source_sha256": "dbb24188ee05cb3908af0a43bb04f576777c898af93f076394fe71c4b33cb905"
       },
       "evidence": "Reviewed reconstruction: actual native720/21060 descriptor243/group270/wire0 invokes original script491 with literal false. Original server491 and storeroom formation were not recovered; source-to-private720 arrival and five-actor formation are explicitly reviewed. Original2812 twice and2816/2817/2818 once retain unchanged statistics and native100% quantity-one Mobbit17829 drops. Existing renewable owned pools require actual running1640, unfinished3086 and fewer than ten owned Mobbits. Entrance grants no objective; only real loot claims count variable371 and actual Cook5619 debits ten. The normal original20444/1418 exit remains available. No original scenario or captured placements are claimed."
+    },
+    {
+      "id": "zinit-kralaboss-mollusky-egg-v1",
+      "quest_id": 3220,
+      "map_id": 466,
+      "monster_reference": 4240,
+      "item_reference": 21600,
+      "native_row_sha256": "495318f449d72b9980b35dfa58398bcf5ee3b86d9cea46df3a6273a1b05e5627",
+      "consumer": {
+        "kind": "native_dialogue_payment",
+        "reference_id": 4271,
+        "action_id": 834,
+        "node_id": 3806,
+        "choice_id": 9649,
+        "objective_id": 6732,
+        "quantity": 1,
+        "native_source_sha256": "f946bd883e21f963d1ce0fb955ee1315b5879e9041a51561c26bb21d19f04409"
+      },
+      "dungeon_final": {
+        "route_key": "native_dungeon_34",
+        "definition_id": 34,
+        "template_id": 56,
+        "required_objectives": [
+          6728,
+          6729,
+          6730
+        ],
+        "loot_objective_id": 6731
+      },
+      "evidence": "The installed Kralaboss 4240 owns the native guaranteed quantity-one 21600 complex row. Its original eligibility expression is unrecovered. This reviewed scope authorizes the native loot row for an active 3220 member after the initial dialogue and both original species objectives, on genuine victory against the pinned final main-room boss of native dungeon 34 on map 466. The ordinary drop delivery provides the egg, and the native type-8 Mishell choice requests it."
+    },
+    {
+      "id": "zinit-royal-selachii-egg-v1",
+      "quest_id": 3222,
+      "map_id": 467,
+      "monster_reference": 4244,
+      "item_reference": 21694,
+      "native_row_sha256": "c8444ccfc543f90ee4c60c6e0613a0cb4092c4962d6ef06dc5ad400a08383958",
+      "consumer": {
+        "kind": "native_dialogue_payment",
+        "reference_id": 4271,
+        "action_id": 834,
+        "node_id": 3809,
+        "choice_id": 9659,
+        "objective_id": 6737,
+        "quantity": 1,
+        "native_source_sha256": "2ce50a45366d1a7a863a593f4599671ef928d6388cba5dcdecc0da19c02b26b6"
+      },
+      "dungeon_final": {
+        "route_key": "native_dungeon_41",
+        "definition_id": 41,
+        "template_id": 39,
+        "required_objectives": [
+          6734,
+          6735
+        ],
+        "loot_objective_id": 6736
+      },
+      "evidence": "Installed Royal Selachii 4244 owns the unique guaranteed quantity-one 21694 complex row. Reviewed eligibility uses an active 3222 owned member, earned Hammer and Spear objectives, and genuine victory in the pinned final main room of native dungeon 41. Ordinary inventory delivery supplies the egg. The installed Mishell type-8 choice requests one genuine egg."
+    },
+    {
+      "id": "nations-sufokia-3010-native-mimilk",
+      "quest_id": 3010,
+      "map_id": 493,
+      "monster_reference": 4758,
+      "item_reference": 20802,
+      "native_row_sha256": "9a4f2f0b0372206199f7f4adc8cfb78a9271abb7d8d07a1c6543d32509264e6f",
+      "consumer": {
+        "kind": "native_dialogue_payment",
+        "reference_id": 4170,
+        "action_id": 809,
+        "node_id": 3723,
+        "choice_id": 9386,
+        "objective_id": 6324,
+        "quantity": 1,
+        "native_source_sha256": "9738e10158c837ef83c1d98b218ff38d2cadc1a685df8cf0988c7baae4c24fad",
+        "reviewed_owner_profile": "nations-sufokia-hangar-1096-nautilor-fare"
+      },
+      "dungeon_final": {
+        "route_key": "native_dungeon_137",
+        "definition_id": 137,
+        "template_id": 140,
+        "required_objectives": [
+          6354
+        ],
+        "loot_objective_id": 6355,
+        "effective_levels": [
+          36,
+          50
+        ]
+      },
+      "evidence": "Installed aKU definition 137 has minimum level 36 and is in the installed level-50 combat band. Exact native Royal Moogrr 4758 drop 20802 remains subject to normal chance, original final room, authoritative effective level and actual owned inventory delivery. The missing server-only condition and item hand-in are reviewed Wakemu joins."
+    },
+    {
+      "id": "zinit-queen-schnek-egg-v1",
+      "quest_id": 3093,
+      "map_id": 1126,
+      "monster_reference": 4251,
+      "item_reference": 21699,
+      "native_row_sha256": "95c2a6742fe711401ab477ab6c07e78d645f7b144409bda9f2ba8e011fd20e0c",
+      "consumer": {
+        "kind": "native_dialogue_payment",
+        "reference_id": 4305,
+        "action_id": 848,
+        "node_id": 3844,
+        "choice_id": 9720,
+        "objective_id": 6923,
+        "quantity": 1,
+        "native_source_sha256": "9dc6d3b2faac007d9e55d297b9390c277a3133208b620c26cdcab8a31d9ad777"
+      },
+      "dungeon_final": {
+        "route_key": "native_dungeon_122",
+        "definition_id": 122,
+        "template_id": 125,
+        "required_objectives": [
+          6919,
+          6920,
+          6921
+        ],
+        "loot_objective_id": 6922
+      },
+      "evidence": "Exact installed Queen Schnek 4251 guaranteed complex item 21699 row, after earned Wand crossing and both original species. Use the existing native final main-room authority and real Mishell item payment without importing monster mechanics."
+    },
+    {
+      "id": "zinit-gravedigger-fourth-tear-v1",
+      "quest_id": 3095,
+      "map_id": 1140,
+      "monster_reference": 4308,
+      "item_reference": 21602,
+      "native_row_sha256": "5a613061f6a1482734a8fa2f250cad1d1b0c02005740dd89ac808eb4906a2da8",
+      "consumer": {
+        "kind": "native_dialogue_payment",
+        "reference_id": 4273,
+        "action_id": 851,
+        "node_id": 3850,
+        "choice_id": 9731,
+        "objective_id": 6937,
+        "quantity": 4,
+        "native_source_sha256": "a1e5e9268e669390cf3678106f1597df0b223ef0e013198512983f4d11f67033",
+        "reviewed_public_payment": {
+          "actor_id": -2251799934994433,
+          "map_id": 1120,
+          "opening_node_id": 3849,
+          "opening_choice_id": 9729,
+          "opening_source_sha256": "2fba0e705046802d6ef148d6141628787d2171ed26f4bd911059d0ae17f0178f",
+          "guard_sha256": "45e85da82f5b41b877696a9e931a3683ee61682e56724596e987013f2bfea07b"
+        }
+      },
+      "dungeon_final": {
+        "route_key": "quest-map-1140-27673-2608",
+        "definition_id": 1001140,
+        "template_id": 1001140,
+        "owned_story": "zinit-gravedigger-1140",
+        "required_objectives": [
+          6933,
+          6934,
+          6935
+        ],
+        "loot_objective_id": 6936
+      },
+      "evidence": "Installed native Gravedigger 4308 guarantees one Tear 21602. Actual ordinary solo victory in the distinct native 1140 arena and all three earlier memorials qualify the immutable native row. The original Otomai exchange is explicitly reviewed as four held Tears."
+    },
+    {
+      "id": "zinit-lower-slope-four-tears-v1",
+      "quest_id": 3235,
+      "map_id": 1127,
+      "monster_reference": 4231,
+      "item_reference": 21602,
+      "native_row_sha256": "1754d2be944e3cf3d6c8972e4413b2ed2fd49298d40afcf30d96f0a2e4f21c1a",
+      "consumer": {
+        "kind": "native_dialogue_payment",
+        "reference_id": 4273,
+        "action_id": 851,
+        "node_id": 3856,
+        "choice_id": 9740,
+        "objective_id": 6767,
+        "quantity": 4,
+        "native_source_sha256": "7430253574ebc8a4b57ffc695b3647893cb70af617742f8023ccfc8119dd82b3",
+        "reviewed_public_payment": {
+          "actor_id": -2251799934994433,
+          "map_id": 1120,
+          "opening_node_id": 3849,
+          "opening_choice_id": 9739,
+          "opening_source_sha256": "2fba0e705046802d6ef148d6141628787d2171ed26f4bd911059d0ae17f0178f",
+          "guard_sha256": "2456f312d6c46d11871e2e0bc0293c99adbd3e0f51a89739725bd8c7aa74ade4"
+        }
+      },
+      "dungeon_final": {
+        "route_key": "native_dungeon_123",
+        "definition_id": 123,
+        "template_id": 126,
+        "required_objectives": [
+          6763,
+          6764,
+          6765
+        ],
+        "loot_objective_id": 6766
+      },
+      "evidence": "Installed boss 4231 has an exact four-Tear complex drop. Use the real final Dungeon 123 boss, active 3235, the three native prerequisites and exact published Otomai payment."
+    },
+    {
+      "id": "zinit-badgwitch-left-eye-v1",
+      "quest_id": 3617,
+      "map_id": 1130,
+      "monster_reference": 4318,
+      "item_reference": 22492,
+      "native_row_sha256": "378159a0f914be0e930be64356faac13c023547fc7d0faabc9ddb171b9230c22",
+      "consumer": {
+        "kind": "native_dialogue_payment",
+        "reference_id": 4278,
+        "action_id": 878,
+        "node_id": 3946,
+        "choice_id": 9950,
+        "objective_id": 7427,
+        "quantity": 1,
+        "native_source_sha256": "b77c1f5f81a204d2e63a015ab2ac5b934c43a33bf0f1bb2612d252b3a76cd5f5",
+        "reviewed_public_payment": {
+          "actor_id": -2251799934993617,
+          "map_id": 1122,
+          "opening_node_id": 3947,
+          "opening_choice_id": 9953,
+          "opening_source_sha256": "a5ca7407f17eba41ea8cd7b19bf457e3e03f8a5dd563ad8e1d71bfa7f52e8abc",
+          "guard_sha256": "1f08137fb524c4a785baa757ecb870cbf8697b3876360069b1c97e3fe92cdcc5"
+        }
+      },
+      "dungeon_final": {
+        "route_key": "native_dungeon_126",
+        "definition_id": 126,
+        "template_id": 129,
+        "required_objectives": [
+          7423,
+          7424,
+          7425
+        ],
+        "loot_objective_id": 7426
+      },
+      "evidence": "Native Badgwitch final roster and complex left-eye drop require earned 7423–7425, a genuine owner victory, and the exact separately paid second-slope Kali hand-in."
+    },
+    {
+      "id": "zinit-sorhon-sacred-basalt-v1",
+      "quest_id": 3619,
+      "map_id": 1131,
+      "monster_reference": 4327,
+      "item_reference": 22132,
+      "native_row_sha256": "dd9e3e1942781734a7da498478d553ecd7b24d7620e41ea75ae2ad399a33658b",
+      "consumer": {
+        "kind": "native_dialogue_payment",
+        "reference_id": 4339,
+        "action_id": 879,
+        "node_id": 3959,
+        "choice_id": 9972,
+        "objective_id": 7443,
+        "quantity": 1,
+        "native_source_sha256": "b86f23079768c24feb62fdd0da72a2e5c649e39fdf0e1a085904af8bffb864c4",
+        "reviewed_public_payment": {
+          "actor_id": -2251799934993618,
+          "map_id": 1123,
+          "opening_node_id": 3956,
+          "opening_choice_id": 9976,
+          "opening_source_sha256": "8349360ef4b836efa67122ab4a66409d52d506f1c20ceddf2892fd6148921e56",
+          "guard_sha256": "99ee5e0dd9232408f7d4d944a0a9b951ea953e7d9efd4c3857fe7dcdcf6adc15"
+        }
+      },
+      "dungeon_final": {
+        "route_key": "native_dungeon_127",
+        "definition_id": 127,
+        "template_id": 130,
+        "required_objectives": [
+          7439
+        ],
+        "loot_objective_id": 7442
+      },
+      "evidence": "Original guaranteed ten-unit complex boss reward shares the material with the two distinct surfaces. Qualify only the exact native final after 7439 and the real separately paid one-unit debrief."
+    },
+    {
+      "id": "zinit-sanctuary-ancient-egg-v1",
+      "quest_id": 3683,
+      "map_id": 1132,
+      "monster_reference": 4400,
+      "item_reference": 22796,
+      "native_row_sha256": "54b1cb66880fc6e52a0cf4b900308d2a5713c01ac3b758509240986cbca1818b",
+      "consumer": {
+        "kind": "native_dialogue_payment",
+        "reference_id": 4273,
+        "action_id": 851,
+        "node_id": 3969,
+        "choice_id": 10012,
+        "objective_id": 7620,
+        "quantity": 1,
+        "native_source_sha256": "62bdad5c559866a3b896f5b2197d76fc01ec1c9040d4495d52c1b193572b7c72"
+      },
+      "dungeon_final": {
+        "route_key": "native_dungeon_129",
+        "definition_id": 129,
+        "template_id": 132,
+        "required_objectives": [
+          7617,
+          7618
+        ],
+        "loot_objective_id": 7619
+      },
+      "evidence": "The authenticated native final roster starts with Ancient Egg4400. Its guaranteed native Bulia Powder row is pinned to eligible owners and the actual original Otomai payment."
+    },
+    {
+      "id": "zinit-3694-silver-vapor-v1",
+      "quest_id": 3694,
+      "map_id": 1124,
+      "monster_reference": 4259,
+      "item_reference": 22797,
+      "native_row_sha256": "3b6b7cfe036dac55a8bb52be4b26e1a7c172b6cc41cf36d416433066062e8b03",
+      "consumer": {
+        "kind": "native_dialogue_payment",
+        "reference_id": 4273,
+        "action_id": 851,
+        "node_id": 3997,
+        "choice_id": 10071,
+        "objective_id": 7659,
+        "quantity": 1,
+        "reviewed_public_payment": {
+          "actor_id": -2251799934924590,
+          "map_id": 1124,
+          "opening_node_id": 3966,
+          "opening_choice_id": 10072,
+          "opening_source_sha256": "039df2575c9f70c864eb3ebb8721a1ea83f79e5f5f5af7b4dd894e35b955d5c1",
+          "guard_sha256": "47e81d14425366b0858aeaafe2d39c54a74fbf9e4d5c0d77a91ad5b93f364ddb",
+          "basket": [
+            22797,
+            23754,
+            22798
+          ]
+        },
+        "native_source_sha256": "3d42e992fa3300b68a61bef5ab72400f0720757bad3241ae329787a1a7325220"
+      },
+      "evidence": "Installed native complex loot row, authentic original-source victory and active staged quest. Native chance and quantity are unchanged. The public dialogue consumes all three distinct vapor references.",
+      "public_group": {
+        "required_objectives": [
+          7655
+        ],
+        "loot_objective_id": 7656
+      }
+    },
+    {
+      "id": "zinit-3694-chrome-vapor-v1",
+      "quest_id": 3694,
+      "map_id": 1124,
+      "monster_reference": 4258,
+      "item_reference": 23754,
+      "native_row_sha256": "d549cc98eff3850cbcef245fa2ec99d4527354fab7fdcada8ab821db782a384f",
+      "consumer": {
+        "kind": "native_dialogue_payment",
+        "reference_id": 4273,
+        "action_id": 851,
+        "node_id": 3997,
+        "choice_id": 10071,
+        "objective_id": 7659,
+        "quantity": 1,
+        "reviewed_public_payment": {
+          "actor_id": -2251799934924590,
+          "map_id": 1124,
+          "opening_node_id": 3966,
+          "opening_choice_id": 10072,
+          "opening_source_sha256": "039df2575c9f70c864eb3ebb8721a1ea83f79e5f5f5af7b4dd894e35b955d5c1",
+          "guard_sha256": "47e81d14425366b0858aeaafe2d39c54a74fbf9e4d5c0d77a91ad5b93f364ddb",
+          "basket": [
+            22797,
+            23754,
+            22798
+          ]
+        },
+        "native_source_sha256": "3d42e992fa3300b68a61bef5ab72400f0720757bad3241ae329787a1a7325220"
+      },
+      "evidence": "Installed native complex loot row, authentic original-source victory and active staged quest. Native chance and quantity are unchanged. The public dialogue consumes all three distinct vapor references.",
+      "public_group": {
+        "required_objectives": [
+          7655
+        ],
+        "loot_objective_id": 7657
+      }
+    },
+    {
+      "id": "zinit-3694-golden-vapor-v1",
+      "quest_id": 3694,
+      "map_id": 1133,
+      "monster_reference": 4260,
+      "item_reference": 22798,
+      "native_row_sha256": "4bbb5aadcd1859a6e676d98b692f1ca3e61b1ae30f0e4bd8c520a3a0d991a9fc",
+      "consumer": {
+        "kind": "native_dialogue_payment",
+        "reference_id": 4273,
+        "action_id": 851,
+        "node_id": 3997,
+        "choice_id": 10071,
+        "objective_id": 7659,
+        "quantity": 1,
+        "reviewed_public_payment": {
+          "actor_id": -2251799934924590,
+          "map_id": 1124,
+          "opening_node_id": 3966,
+          "opening_choice_id": 10072,
+          "opening_source_sha256": "039df2575c9f70c864eb3ebb8721a1ea83f79e5f5f5af7b4dd894e35b955d5c1",
+          "guard_sha256": "47e81d14425366b0858aeaafe2d39c54a74fbf9e4d5c0d77a91ad5b93f364ddb",
+          "basket": [
+            22797,
+            23754,
+            22798
+          ]
+        },
+        "native_source_sha256": "3d42e992fa3300b68a61bef5ab72400f0720757bad3241ae329787a1a7325220"
+      },
+      "evidence": "Installed native complex loot row, authentic original-source victory and active staged quest. Native chance and quantity are unchanged. The public dialogue consumes all three distinct vapor references.",
+      "dungeon_final": {
+        "route_key": "native_dungeon_128",
+        "definition_id": 128,
+        "template_id": 131,
+        "required_objectives": [
+          7656,
+          7657
+        ],
+        "loot_objective_id": 7658
+      }
+    },
+    {
+      "id": "zinit-keldwa-4269-22121-v1",
+      "quest_id": 3375,
+      "map_id": 1120,
+      "monster_reference": 4269,
+      "item_reference": 22121,
+      "native_row_sha256": "f845feb00daef986d592dd85e8e114669b22980b671914f66601e6bcc73c5544",
+      "consumer": {
+        "kind": "native_loot_objective",
+        "objective_id": 7108
+      },
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 7108,
+        "source_scope": {
+          "kind": "archmonster",
+          "scenario_id": -1045,
+          "region_id": 80601
+        }
+      },
+      "evidence": "Literal native complex row, real Lower Slope birth or invasion membership and delivered 3375 item binding."
+    },
+    {
+      "id": "zinit-keldwa-4292-22122-v1",
+      "quest_id": 3375,
+      "map_id": 1120,
+      "monster_reference": 4292,
+      "item_reference": 22122,
+      "native_row_sha256": "7545ca25773b86953ac6a9df9387bf383cc9f0f71a1dc3c310af5bbea376a7a7",
+      "consumer": {
+        "kind": "native_loot_objective",
+        "objective_id": 7109
+      },
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 7109,
+        "source_scope": {
+          "kind": "invasion",
+          "scenario_id": -1052,
+          "region_id": 79401
+        }
+      },
+      "evidence": "Literal native complex row, real Lower Slope birth or invasion membership and delivered 3375 item binding."
+    },
+    {
+      "id": "zinit-keldwa-4293-22122-v1",
+      "quest_id": 3375,
+      "map_id": 1120,
+      "monster_reference": 4293,
+      "item_reference": 22122,
+      "native_row_sha256": "7545ca25773b86953ac6a9df9387bf383cc9f0f71a1dc3c310af5bbea376a7a7",
+      "consumer": {
+        "kind": "native_loot_objective",
+        "objective_id": 7109
+      },
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 7109,
+        "source_scope": {
+          "kind": "invasion",
+          "scenario_id": -1052,
+          "region_id": 79401
+        }
+      },
+      "evidence": "Literal native complex row, real Lower Slope birth or invasion membership and delivered 3375 item binding."
+    },
+    {
+      "id": "zinit-keldwa-4296-22122-v1",
+      "quest_id": 3375,
+      "map_id": 1120,
+      "monster_reference": 4296,
+      "item_reference": 22122,
+      "native_row_sha256": "7545ca25773b86953ac6a9df9387bf383cc9f0f71a1dc3c310af5bbea376a7a7",
+      "consumer": {
+        "kind": "native_loot_objective",
+        "objective_id": 7109
+      },
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 7109,
+        "source_scope": {
+          "kind": "invasion",
+          "scenario_id": -1053,
+          "region_id": 80601
+        }
+      },
+      "evidence": "Literal native complex row, real Lower Slope birth or invasion membership and delivered 3375 item binding."
+    },
+    {
+      "id": "zinit-keldwa-4297-22122-v1",
+      "quest_id": 3375,
+      "map_id": 1120,
+      "monster_reference": 4297,
+      "item_reference": 22122,
+      "native_row_sha256": "7545ca25773b86953ac6a9df9387bf383cc9f0f71a1dc3c310af5bbea376a7a7",
+      "consumer": {
+        "kind": "native_loot_objective",
+        "objective_id": 7109
+      },
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 7109,
+        "source_scope": {
+          "kind": "invasion",
+          "scenario_id": -1053,
+          "region_id": 80601
+        }
+      },
+      "evidence": "Literal native complex row, real Lower Slope birth or invasion membership and delivered 3375 item binding."
+    },
+    {
+      "id": "moon-nyl-3971-page-20435-v1",
+      "quest_id": 2907,
+      "map_id": 1054,
+      "monster_reference": 3971,
+      "item_reference": 20435,
+      "native_row_sha256": "1b28f6993e7285a152beb5ab08a21f63c6832dcdc5a897dd82857a8741075a43",
+      "consumer": {
+        "kind": "nyl_journal_assembly",
+        "action_id": 8066
+      },
+      "dungeon_final": {
+        "route_key": "native_dungeon_110",
+        "definition_id": 110,
+        "template_id": 113,
+        "required_objectives": [],
+        "loot_objective_id": 5912
+      },
+      "evidence": "Original complex Nyl page consumed by native journal part 3. Reviewed eligibility requires running 2907 and genuine original victory against the final boss of native dungeon 110/template 113. Preserve the catalog roll and normal inventory delivery."
+    },
+    {
+      "id": "moon-nyl-3971-page-20436-v1",
+      "quest_id": 2907,
+      "map_id": 1054,
+      "monster_reference": 3971,
+      "item_reference": 20436,
+      "native_row_sha256": "36457aabe5a7098566410605e8a8fc6a981d8287acf1cfec93449b435ee2ec6e",
+      "consumer": {
+        "kind": "nyl_journal_assembly",
+        "action_id": 8067
+      },
+      "dungeon_final": {
+        "route_key": "native_dungeon_110",
+        "definition_id": 110,
+        "template_id": 113,
+        "required_objectives": [],
+        "loot_objective_id": 5912
+      },
+      "evidence": "Original complex Nyl page consumed by native journal part 3. Reviewed eligibility requires running 2907 and genuine original victory against the final boss of native dungeon 110/template 113. Preserve the catalog roll and normal inventory delivery."
+    },
+    {
+      "id": "moon-nyl-3971-page-20437-v1",
+      "quest_id": 2907,
+      "map_id": 1054,
+      "monster_reference": 3971,
+      "item_reference": 20437,
+      "native_row_sha256": "2d2c4d883eb33d62a852c6486f7a58916d568e0a9a33192767bbf55ce6386ccd",
+      "consumer": {
+        "kind": "nyl_journal_assembly",
+        "action_id": 8068
+      },
+      "dungeon_final": {
+        "route_key": "native_dungeon_110",
+        "definition_id": 110,
+        "template_id": 113,
+        "required_objectives": [],
+        "loot_objective_id": 5912
+      },
+      "evidence": "Original complex Nyl page consumed by native journal part 3. Reviewed eligibility requires running 2907 and genuine original victory against the final boss of native dungeon 110/template 113. Preserve the catalog roll and normal inventory delivery."
+    },
+    {
+      "id": "moon-nyl-3971-page-20438-v1",
+      "quest_id": 2907,
+      "map_id": 1054,
+      "monster_reference": 3971,
+      "item_reference": 20438,
+      "native_row_sha256": "bdfb9415d8b5554ae2cda35adcb58bfaa0f4bb6763689588fc2a08c0df56ac9e",
+      "consumer": {
+        "kind": "nyl_journal_assembly",
+        "action_id": 8069
+      },
+      "dungeon_final": {
+        "route_key": "native_dungeon_110",
+        "definition_id": 110,
+        "template_id": 113,
+        "required_objectives": [],
+        "loot_objective_id": 5912
+      },
+      "evidence": "Original complex Nyl page consumed by native journal part 3. Reviewed eligibility requires running 2907 and genuine original victory against the final boss of native dungeon 110/template 113. Preserve the catalog roll and normal inventory delivery."
+    },
+    {
+      "id": "moon-nyl-3971-page-20439-v1",
+      "quest_id": 2907,
+      "map_id": 1054,
+      "monster_reference": 3971,
+      "item_reference": 20439,
+      "native_row_sha256": "e98b61d75d0692be4d62ec7230dc9dbf90266cbdb7790adc62dd2f9b4ef7245b",
+      "consumer": {
+        "kind": "nyl_journal_assembly",
+        "action_id": 8070
+      },
+      "dungeon_final": {
+        "route_key": "native_dungeon_110",
+        "definition_id": 110,
+        "template_id": 113,
+        "required_objectives": [],
+        "loot_objective_id": 5912
+      },
+      "evidence": "Original complex Nyl page consumed by native journal part 3. Reviewed eligibility requires running 2907 and genuine original victory against the final boss of native dungeon 110/template 113. Preserve the catalog roll and normal inventory delivery."
+    },
+    {
+      "id": "moon-nyl-3972-page-20435-v1",
+      "quest_id": 2907,
+      "map_id": 999,
+      "monster_reference": 3972,
+      "item_reference": 20435,
+      "native_row_sha256": "7178c108ff5b4c5be6957fc9830a9adf37efd46273a67916a93c3e8aa2981128",
+      "consumer": {
+        "kind": "nyl_journal_assembly",
+        "action_id": 8066
+      },
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 5912,
+        "source_scope": {
+          "kind": "archmonster_habitat",
+          "region_id": 82201
+        }
+      },
+      "evidence": "Original complex Nyl page consumed by native journal part 3. Reviewed eligibility requires running 2907 and genuine original victory against the published native archmonster in Moon habitat 999/82201. Preserve the catalog roll and normal inventory delivery."
+    },
+    {
+      "id": "moon-nyl-3972-page-20436-v1",
+      "quest_id": 2907,
+      "map_id": 999,
+      "monster_reference": 3972,
+      "item_reference": 20436,
+      "native_row_sha256": "ae994bf45346a0dd7112c9057dc68266d7e2bc4e5a8ede1c7da51f447a1b48a8",
+      "consumer": {
+        "kind": "nyl_journal_assembly",
+        "action_id": 8067
+      },
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 5912,
+        "source_scope": {
+          "kind": "archmonster_habitat",
+          "region_id": 82201
+        }
+      },
+      "evidence": "Original complex Nyl page consumed by native journal part 3. Reviewed eligibility requires running 2907 and genuine original victory against the published native archmonster in Moon habitat 999/82201. Preserve the catalog roll and normal inventory delivery."
+    },
+    {
+      "id": "moon-nyl-3972-page-20437-v1",
+      "quest_id": 2907,
+      "map_id": 999,
+      "monster_reference": 3972,
+      "item_reference": 20437,
+      "native_row_sha256": "aa739e5a275d025915e6e241975e8748e9fb548b399675a483910c227fdf1278",
+      "consumer": {
+        "kind": "nyl_journal_assembly",
+        "action_id": 8068
+      },
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 5912,
+        "source_scope": {
+          "kind": "archmonster_habitat",
+          "region_id": 82201
+        }
+      },
+      "evidence": "Original complex Nyl page consumed by native journal part 3. Reviewed eligibility requires running 2907 and genuine original victory against the published native archmonster in Moon habitat 999/82201. Preserve the catalog roll and normal inventory delivery."
+    },
+    {
+      "id": "moon-nyl-3972-page-20438-v1",
+      "quest_id": 2907,
+      "map_id": 999,
+      "monster_reference": 3972,
+      "item_reference": 20438,
+      "native_row_sha256": "d964a5a9367fe18f889bf5cb4cc9883b9b6165652bcad549f612a5e329dcc699",
+      "consumer": {
+        "kind": "nyl_journal_assembly",
+        "action_id": 8069
+      },
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 5912,
+        "source_scope": {
+          "kind": "archmonster_habitat",
+          "region_id": 82201
+        }
+      },
+      "evidence": "Original complex Nyl page consumed by native journal part 3. Reviewed eligibility requires running 2907 and genuine original victory against the published native archmonster in Moon habitat 999/82201. Preserve the catalog roll and normal inventory delivery."
+    },
+    {
+      "id": "moon-nyl-3972-page-20439-v1",
+      "quest_id": 2907,
+      "map_id": 999,
+      "monster_reference": 3972,
+      "item_reference": 20439,
+      "native_row_sha256": "c53e0e5e596ce283290558fd4295be3455b6ea51e20697f538b2afc163fa5b4c",
+      "consumer": {
+        "kind": "nyl_journal_assembly",
+        "action_id": 8070
+      },
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 5912,
+        "source_scope": {
+          "kind": "archmonster_habitat",
+          "region_id": 82201
+        }
+      },
+      "evidence": "Original complex Nyl page consumed by native journal part 3. Reviewed eligibility requires running 2907 and genuine original victory against the published native archmonster in Moon habitat 999/82201. Preserve the catalog roll and normal inventory delivery."
     }
   ]
 }

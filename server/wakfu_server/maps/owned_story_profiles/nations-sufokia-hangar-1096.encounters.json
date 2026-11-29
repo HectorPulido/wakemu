@@ -1,0 +1,37 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "nations-sufokia-hangar-1096-encounter",
+  "map_id": 1096,
+  "provenance": "Original Wakemu hangar route on the installed floor with native 27301/2573 arrival, NPC branches, native payment, an original Riktus dock encounter using unchanged existing level-45 species, and the installed Nemotilus boarding action. The authored encounter is not a reconstruction of the original encounter formation, cinematic or ship layout.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "fleebagh-boarded"
+      ],
+      "bounds": [
+        -15,
+        18,
+        -5,
+        29
+      ],
+      "z": 0,
+      "arena_seed": [
+        -8,
+        24,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 4158,
+          "count": 1
+        },
+        {
+          "reference": 4160,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "wabbit-royal-temple-622",
+  "map_id": 622,
+  "provenance": "An original Wakemu walk from the installed bow chest to a distinct local guardian formation uses verified native floor. The installed entrance, bow effect, guardian combat definition, Wa dialogue, and return are preserved.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "temple-passage-opened"
+      ],
+      "bounds": [
+        -20,
+        -34,
+        -10,
+        -24
+      ],
+      "z": 0,
+      "arena_seed": [
+        -15,
+        -28,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 2661,
+          "count": 1,
+          "role": "monster"
+        }
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "wabbit-royal-temple-guardian",
+        "authority": "An original Wakemu walk from the installed bow chest to a distinct local guardian formation uses verified native floor. The installed entrance, bow effect, guardian combat definition, Wa dialogue, and return are preserved.",
+        "source_uri": "installed-wabbit-map-622-floor",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 2661,
+            "occurrence": 0,
+            "cell": [
+              -13,
+              -29,
+              0
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-wabbit-map-622-floor",
+              "sha256": "808eb33651c27c87100e2425d1dd281034fe3096518029d8a35b12b197688838"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

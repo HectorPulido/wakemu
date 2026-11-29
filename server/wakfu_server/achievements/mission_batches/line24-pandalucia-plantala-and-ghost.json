@@ -1,0 +1,58 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line24-pandalucia-plantala-and-ghost",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/pandalucia-first-plantala-trap.json",
+      "sha256": "0aa88da8d8c9af676472186bc9b1381d26a9e58e3d5f7672b2357d1071e4ed7f"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-first-plantala-trap.json",
+      "sha256": "a8574e7ca50013b62237a307da816c409acb1cfe367e19714a8d6503779252a6"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/pandalucia-plantala-lure.v1.json",
+      "sha256": "3865687362d3b0dc31af03d3a1b3285a839680e0a58902e442cd7b501c1afa6b"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-wellspring.json",
+      "sha256": "64cc5f38de95bd1fc9fcd56b8f7a12fefbb0d5d472c6e0fc0aafce9c3dfd6755"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-tomb-and-summary.json",
+      "sha256": "5830e9c7ec440e461bcff0f0ede84b0b9df900aefc14c7dad61bf20802679087"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "3e532b24fdbbfd0309bf76cf31fbfc37d98d39a34536f7c203ec9f688eed89d6"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/pandalucia-ghost-inspections.json",
+      "sha256": "0a1b7ea8e8564b9f03d7c5d8128e8e0b01d02932af887618381eb925df46b393"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/pandalucia-ghost-capture.json",
+      "sha256": "c327e5b9d0c56fa083d3e91f4b570cd8c38ea778c849efcd982ca2c3ab9b9ba0"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/pandalucia-ghost-capture.json",
+      "sha256": "37d3b7fc283f50cbb18076b0e7de9dd12fe1985946d2a90907c3db3df4b82c29"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/pandalucia-ghost-ambush.v1.json",
+      "sha256": "67379e072e9479d7d8bdbfe98c91f5b3825e37c9fe3ae53ae6533ec913dc6e71"
+    }
+  ]
+}

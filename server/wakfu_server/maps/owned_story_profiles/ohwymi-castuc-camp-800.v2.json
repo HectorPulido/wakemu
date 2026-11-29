@@ -1,0 +1,279 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "ohwymi-castuc-camp-800",
+  "map_id": 800,
+  "maximum_members": 1,
+  "provenance": "An original Wakemu relay challenge uses the existing camp, native spokes and local species. Only the campaign owner can visit the authored scene.",
+  "admission": {
+    "quest_id": 1752,
+    "objective_id": 3807,
+    "continuation_quest_id": 1753
+  },
+  "native_sources": {
+    "path": "ohwymi-castuc-camp-800.native.v1.json",
+    "sha256": "4339ef47cf9822c370a3f0e888a51b941974344b74769346952e11fca5210517"
+  },
+  "initial_elements": [],
+  "steps": [
+    {
+      "id": "camp-arrived",
+      "kind": "world_ready",
+      "reference": 800,
+      "requires": [],
+      "effects": [],
+      "evidence": "The ordinary ready event follows the committed solo camp arrival."
+    },
+    {
+      "id": "chief-greeting-sent",
+      "kind": "emote_performed",
+      "reference": 20001,
+      "requires": [
+        "camp-arrived"
+      ],
+      "effects": [],
+      "evidence": "The native greeting is performed facing the scoped herald on the exact adjacent floor."
+    },
+    {
+      "id": "west-relay-dispatched",
+      "kind": "native_travel",
+      "reference": 21715,
+      "requires": [
+        "chief-greeting-sent"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1753,
+          "objective_id": 3814
+        }
+      ],
+      "evidence": "An authenticated native portal carries the prepared relay dispatch to this spoke."
+    },
+    {
+      "id": "west-relay-signaled",
+      "kind": "emote_performed",
+      "reference": 20033,
+      "requires": [
+        "west-relay-dispatched"
+      ],
+      "effects": [],
+      "evidence": "The owner signals to the actual scoped representative from its marked adjacent floor."
+    },
+    {
+      "id": "west-relay-returned",
+      "kind": "native_travel",
+      "reference": 21716,
+      "requires": [
+        "west-relay-signaled"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1754,
+          "objective_id": 3815
+        }
+      ],
+      "evidence": "The matching native return seals the earlier face-to-actor signal. The native objective criteria retain the spoke order."
+    },
+    {
+      "id": "north-relay-dispatched",
+      "kind": "native_travel",
+      "reference": 21714,
+      "requires": [
+        "west-relay-returned"
+      ],
+      "effects": [],
+      "evidence": "An authenticated native portal carries the prepared relay dispatch to this spoke."
+    },
+    {
+      "id": "north-relay-signaled",
+      "kind": "emote_performed",
+      "reference": 20003,
+      "requires": [
+        "north-relay-dispatched"
+      ],
+      "effects": [],
+      "evidence": "The owner signals to the actual scoped representative from its marked adjacent floor."
+    },
+    {
+      "id": "north-relay-returned",
+      "kind": "native_travel",
+      "reference": 21717,
+      "requires": [
+        "north-relay-signaled"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1754,
+          "objective_id": 3816
+        }
+      ],
+      "evidence": "The matching native return seals the earlier face-to-actor signal. The native objective criteria retain the spoke order."
+    },
+    {
+      "id": "east-relay-dispatched",
+      "kind": "native_travel",
+      "reference": 21713,
+      "requires": [
+        "north-relay-returned"
+      ],
+      "effects": [],
+      "evidence": "An authenticated native portal carries the prepared relay dispatch to this spoke."
+    },
+    {
+      "id": "east-relay-signaled",
+      "kind": "emote_performed",
+      "reference": 20010,
+      "requires": [
+        "east-relay-dispatched"
+      ],
+      "effects": [],
+      "evidence": "The owner signals to the actual scoped representative from its marked adjacent floor."
+    },
+    {
+      "id": "east-relay-returned",
+      "kind": "native_travel",
+      "reference": 21718,
+      "requires": [
+        "east-relay-signaled"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1754,
+          "objective_id": 3817
+        }
+      ],
+      "evidence": "The matching native return seals the earlier face-to-actor signal. The native objective criteria retain the spoke order."
+    },
+    {
+      "id": "chief-audience-confirmed",
+      "kind": "emote_performed",
+      "reference": 20025,
+      "requires": [
+        "camp-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1755,
+          "objective_id": 3836
+        }
+      ],
+      "evidence": "The herald acknowledges the owner only while the native diplomacy follow-up is running. The original Chief talk action now accepts the native objective prerequisite."
+    }
+  ],
+  "emote_triggers": [
+    {
+      "reference": 20001,
+      "actor_role": "camp-herald",
+      "positions": [
+        [
+          -16,
+          -8,
+          0
+        ]
+      ],
+      "evidence": "Wave to the herald before dispatching the first relay."
+    },
+    {
+      "reference": 20033,
+      "actor_role": "castupod",
+      "positions": [
+        [
+          128,
+          -11,
+          0
+        ]
+      ],
+      "evidence": "Only the appropriate actual native emote beside the scoped representative qualifies."
+    },
+    {
+      "reference": 20003,
+      "actor_role": "pampastuc",
+      "positions": [
+        [
+          128,
+          -84,
+          0
+        ]
+      ],
+      "evidence": "Only the appropriate actual native emote beside the scoped representative qualifies."
+    },
+    {
+      "reference": 20010,
+      "actor_role": "saguaro",
+      "positions": [
+        [
+          54,
+          -85,
+          0
+        ]
+      ],
+      "evidence": "Only the appropriate actual native emote beside the scoped representative qualifies."
+    },
+    {
+      "reference": 20025,
+      "actor_role": "camp-herald",
+      "positions": [
+        [
+          -16,
+          -8,
+          0
+        ]
+      ],
+      "evidence": "Affirm at the herald after all three mission objectives have already been earned."
+    }
+  ],
+  "native_links": [
+    {
+      "source_id": 21715,
+      "destination_id": 1516,
+      "requires": [
+        "chief-greeting-sent"
+      ]
+    },
+    {
+      "source_id": 21716,
+      "destination_id": 1521,
+      "requires": [
+        "west-relay-signaled"
+      ]
+    },
+    {
+      "source_id": 21714,
+      "destination_id": 1517,
+      "requires": [
+        "west-relay-returned"
+      ]
+    },
+    {
+      "source_id": 21717,
+      "destination_id": 1520,
+      "requires": [
+        "north-relay-signaled"
+      ]
+    },
+    {
+      "source_id": 21713,
+      "destination_id": 1518,
+      "requires": [
+        "north-relay-returned"
+      ]
+    },
+    {
+      "source_id": 21718,
+      "destination_id": 1519,
+      "requires": [
+        "east-relay-signaled"
+      ]
+    }
+  ],
+  "entry_emote_lesson": [
+    1752,
+    1753,
+    1754,
+    1755
+  ]
+}

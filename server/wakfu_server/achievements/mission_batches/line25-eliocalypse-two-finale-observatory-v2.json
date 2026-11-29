@@ -1,0 +1,13 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line25-eliocalypse-two-finale-observatory-v2",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/eliocalypse-two-harebourg-929.configuration.v2.json",
+      "sha256": "f892338cc6e5d82a8095c4540d2cb70d2f6f42c1641817ad0d83bbfa22238de4"
+    }
+  ]
+}

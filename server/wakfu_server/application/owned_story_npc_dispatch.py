@@ -92,7 +92,9 @@ def handle(session):
                     )
                 # Direct native actions can auto-complete an already-seen
                 # scene and move its owner. Use the normal registry/CAS path.
-                owned_story_dispatch.publish(session, result)
+                owned_story_dispatch.publish(
+                    session, result, npc_reference=row.get("controller_reference")
+                )
                 return True
         session.publish_settled_quest_packets(packets)
         if state.opcode == 12058 and result.get("story_confirmed", False):

@@ -1,0 +1,122 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "zinit-vessel-1121-ullu-past-archive",
+  "controller_id": "zinit-vessel-1121",
+  "map_id": 1121,
+  "policy_version": 2,
+  "quest_id": 3608,
+  "requires": [
+    "past-door-open-seen"
+  ],
+  "running_only": true,
+  "physical_visit": false,
+  "npcs": [
+    {
+      "template_id": 2,
+      "reference_id": 4275,
+      "action_ids": [
+        865
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3893,
+      "native_opening_roots": [
+        3893
+      ],
+      "choice_id": 9874,
+      "choice_type": 8,
+      "objective_id": 7521,
+      "controller_choice_reference": 9874,
+      "binding_node_id": 3908,
+      "graph": [
+        [
+          3893,
+          9873,
+          3909
+        ],
+        [
+          3909,
+          9876,
+          3911
+        ],
+        [
+          3911,
+          9878,
+          3912
+        ],
+        [
+          3912,
+          9879,
+          3913
+        ],
+        [
+          3913,
+          9880,
+          3914
+        ],
+        [
+          3914,
+          9881,
+          3908
+        ],
+        [
+          3908,
+          9874,
+          0
+        ],
+        [
+          3893,
+          9856,
+          0
+        ]
+      ],
+      "native_guard_path": [
+        [
+          3893,
+          9873,
+          3909
+        ],
+        [
+          3909,
+          9876,
+          3911
+        ],
+        [
+          3911,
+          9878,
+          3912
+        ],
+        [
+          3912,
+          9879,
+          3913
+        ],
+        [
+          3913,
+          9880,
+          3914
+        ],
+        [
+          3914,
+          9881,
+          3908
+        ],
+        [
+          3908,
+          9874,
+          0
+        ]
+      ],
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": 230,
+        "y": -66,
+        "z": 0
+      },
+      "provenance": "Reviewed local joins of installed dialogue choices on existing vessel terrain.",
+      "x": 231,
+      "y": -66,
+      "z": 0
+    }
+  ]
+}

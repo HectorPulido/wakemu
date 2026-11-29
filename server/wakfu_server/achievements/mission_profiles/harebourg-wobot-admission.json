@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "harebourg-wobot-admission",
+  "evidence": [
+    "Native 1422 requires real level 102 and completed excavation 1492. Calibration and the exact owned escape transfer settle its objective separately."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "harebourg-wobot-after-excavation",
+      "quest_id": 1422,
+      "event": {"kind": "quest_completed", "reference": 1492},
+      "requires_completed": [1492]
+    },
+    {
+      "id": "harebourg-wobot-on-ready",
+      "quest_id": 1422,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [1492],
+      "minimum_level": 102,
+      "admission_evidence": "Normal selection after earning the excavation objective resumes the Wobot escape."
+    }
+  ]
+}

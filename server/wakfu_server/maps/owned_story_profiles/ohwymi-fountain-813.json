@@ -1,0 +1,42 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "ohwymi-fountain-813",
+  "map_id": 813,
+  "maximum_members": 1,
+  "provenance": "Original Wakemu fountain survey. The literal free entrance from the craggy passage opens an owned visit. The player must walk to the existing spring zone to earn a separate approach receipt. The regular free passage exit is available at any stage.",
+  "admission": {
+    "quest_id": 1846,
+    "objective_id": null,
+    "continuation_quest_id": 1847
+  },
+  "native_sources": {
+    "path": "ohwymi-fountain-813.native.v1.json",
+    "sha256": "8486feec11a14e772e85e554f5c9cdca6e4f121a9fdde8e853a6448597c6fec3"
+  },
+  "steps": [
+    {
+      "id": "fountain-survey-arrived",
+      "kind": "world_ready",
+      "reference": 813,
+      "requires": [],
+      "effects": [],
+      "evidence": "A regular ready event attests this character\u2019s actual owned destination."
+    },
+    {
+      "id": "fountain-survey-approach",
+      "kind": "zone_trigger",
+      "reference": 21914,
+      "requires": [
+        "fountain-survey-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1846,
+          "objective_id": 3844
+        }
+      ],
+      "evidence": "The server accepts only a committed movement cell inside the original spring zone. Entering the passage or the room alone gives no approach credit."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "misty-isle-swamp-finale-5346",
+  "evidence": [
+    "Zulnara's introduction and claim are local explicit actions on the installed dungeon floor. The introduction requires an owned first room after 11187.",
+    "The retained native Dungeon 200 victory producer owns 11189. The orb claim requires the selected member's receipt of the completed final encounter and writes personal quest inventory 32423 in the same transaction as 11190.",
+    "The final hut report requires the owner's claim receipt, completes 5346 and uses its native reward pipeline. The orb remains in personal quest inventory for the existing 5333 generator."
+  ],
+  "activations": [],
+  "links": [],
+  "bindings": [
+    {
+      "id": "misty-isle-swamp-zulnara-introduction",
+      "quest_id": 5346,
+      "objective_id": 11188,
+      "event": {"kind": "generic_action_completed", "reference": 11188},
+      "maps": [1419],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-swamp-zulnara-orb",
+      "quest_id": 5346,
+      "objective_id": 11190,
+      "event": {"kind": "generic_action_completed", "reference": 11190},
+      "maps": [1419],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-swamp-final-hut-report",
+      "quest_id": 5346,
+      "objective_id": 11191,
+      "event": {"kind": "generic_action_completed", "reference": 11191},
+      "maps": [1431],
+      "instances": [0],
+      "count": "operation"
+    }
+  ]
+}

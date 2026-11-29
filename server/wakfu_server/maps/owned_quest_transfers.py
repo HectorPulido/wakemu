@@ -21,20 +21,23 @@ _REQUEST = struct.Struct(">qiBi")
 _SCHEMA = "owned-quest-transfer-v1"
 
 
-def source_policy(configuration):
-    """Recognize existing settled encounters or explicitly typed world trials."""
+def source_policy(configuration, *, body=None):
+    """Recognize the exact story link before settling a hybrid world's trial."""
     selected = owned_quest_encounters.policy(configuration)
     if selected is not None:
         return "encounter", selected
     from wakfu_server import owned_object_trials
+    from wakfu_server import owned_story_controller, owned_story_native_links
 
-    selected = owned_object_trials.policy(configuration)
-    if selected is not None:
-        return "object_trial", selected
-    from wakfu_server import owned_story_controller
-
-    selected = owned_story_controller.policy(configuration)
-    return ("story", selected) if selected is not None else (None, None)
+    trial = owned_object_trials.policy(configuration)
+    story = owned_story_controller.policy(configuration)
+    if story is not None and (
+        trial is None
+        or body is not None
+        and owned_story_native_links.selected_link(story, body) is not None
+    ):
+        return "story", story
+    return ("object_trial", trial) if trial is not None else (None, None)
 
 
 def selection(topology, body):
@@ -158,7 +161,7 @@ def transfer(
         declared = selection(configuration["topology"], body)
         if declared is None:
             return None
-        source_kind, policy = source_policy(configuration)
+        source_kind, policy = source_policy(configuration, body=body)
         if policy is None:
             raise ValueError("Quest transfer requires an owned source policy")
         # Freeze the same party lock as departure and admission. A social party
@@ -184,7 +187,11 @@ def transfer(
 
             owned_object_trials._scope(db, store, character)
         elif source_kind == "story":
-            from wakfu_server import owned_story_controller, owned_story_native_links
+            from wakfu_server import (
+                owned_noncombat_context,
+                owned_story_controller,
+                owned_story_native_links,
+            )
 
             selected, completed = owned_story_controller._scope(db, store, character)
             link = owned_story_native_links.selected_link(selected, body)
@@ -192,9 +199,15 @@ def transfer(
                 raise ValueError(
                     "Story transfer requires its earned native link frontier"
                 )
+        roomless = source_kind == "object_trial" or (
+            source_kind == "story"
+            and configuration["topology"].get("policy")
+            == owned_noncombat_context.NARRATIVE
+            and owned_noncombat_context.selected(configuration["topology"]) is not None
+        )
         settled = (
             progress is None
-            if source_kind == "object_trial"
+            if roomless
             else progress is not None and progress["status"] == "completed"
         )
         if (

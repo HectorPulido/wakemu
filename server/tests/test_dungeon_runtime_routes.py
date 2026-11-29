@@ -1,14 +1,18 @@
 from contextlib import contextmanager
 import copy
 from dataclasses import asdict
+import json
+from pathlib import Path
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
-from wakfu_server import dungeon_instances
+from wakfu_server import dungeon_instances, owned_object_trials
 
 
 def native_route_payload(route):
     payload = asdict(route)
+    payload.pop("context_route_key")
+    payload.pop("optional_private_phase")
     if payload.get("native_template_id") is None:
         payload.pop("native_template_id", None)
     return payload
@@ -21,6 +25,7 @@ class RuntimeRouteTests(unittest.TestCase):
         self.row = None
         self.store = Mock()
         self.store.connection = self.connection
+        self.active = []
         self.native = native_route_payload(
             dungeon_instances._load_routes()["jalato_normal"]
         )
@@ -29,6 +34,7 @@ class RuntimeRouteTests(unittest.TestCase):
     def connection(self):
         db = Mock()
         db.execute.return_value.fetchone.return_value = self.row
+        db.execute.return_value.fetchall.return_value = self.active
         yield db
 
     def install(self, routes):
@@ -66,6 +72,52 @@ class RuntimeRouteTests(unittest.TestCase):
     def test_duplicate_native_entrance_rejected(self):
         with self.assertRaisesRegex(RuntimeError, "Duplicate dungeon native entrance"):
             self.install([self.native, dict(self.native, key="other")])
+
+    def test_optional_private_trial_preserves_explicit_native_gate(self):
+        source = (
+            Path(__file__).resolve().parents[1]
+            / "wakfu_server/maps/owned_object_trial_profiles"
+            / "enurado-attic-863.configuration.json"
+        )
+        configuration = json.loads(source.read_text())
+        key = configuration["route"]["key"]
+        self.active = [{"route_key": key, "policy_version": 1}]
+        with patch(
+            "wakfu_server.dungeon_runtime_config.pinned_configuration",
+            return_value=configuration,
+        ):
+            dungeon_instances.load_runtime_routes(self.store)
+            route = dungeon_instances.route_for_entry(843, 22394, 1700)
+            self.assertEqual(route.key, key)
+            self.assertEqual(route.optional_private_phase, (1985, 4008))
+            self.assertEqual(route.criterion, configuration["route"]["criterion"])
+            configuration["topology"]["owned_object_trials"].pop(
+                "enforce_native_entry_criterion"
+            )
+            with self.assertRaisesRegex(ValueError, "Optional private entry"):
+                dungeon_instances.load_runtime_routes(self.store)
+            self.assertIs(dungeon_instances.route(key), route)
+
+    def test_direct_story_configuration_registers_its_trial_map(self):
+        source = (
+            Path(__file__).resolve().parents[1]
+            / "wakfu_server/maps/owned_story_profiles"
+            / "pandora-trophy-defense-842.configuration.json"
+        )
+        configuration = json.loads(source.read_text())
+        self.active = [
+            {"route_key": configuration["route"]["key"], "policy_version": 1}
+        ]
+        with patch.object(owned_object_trials, "_RUNTIME_MAPS", frozenset()), patch(
+            "wakfu_server.dungeon_runtime_config.pinned_configuration",
+            return_value=configuration,
+        ):
+            self.addCleanup(owned_object_trials.trial_maps.cache_clear)
+            owned_object_trials.trial_maps.cache_clear()
+            self.assertNotIn(842, owned_object_trials.trial_maps())
+            dungeon_instances.load_runtime_routes(self.store)
+            self.assertIn(842, owned_object_trials.trial_maps())
+            self.assertNotIn(840, owned_object_trials.trial_maps())
 
     def test_malformed_and_empty_installed_setting_fail_closed(self):
         for value in [

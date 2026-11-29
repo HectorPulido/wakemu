@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "eliocalypse-4750-astrub-gobball",
+  "evidence": [
+    "Native objective 9865 requires earned Mishell objective 9864 and a Gobball fight in Astrub. The original callback is not recovered. The reviewed local producer is an actual owned public Astrub victory with original native breed1 (Gobball), verified by the existing combat settlement. Other similarly named breeds, summons and private encounters do not qualify. Installed scenario2422/event20943 then uses visual100200001 for the ordinary Gobball and visual100201520 for the distinct later guardian."
+  ],
+  "bindings": [
+    {
+      "id": "4750-original-astrub-gobball",
+      "quest_id": 4750,
+      "objective_id": 9865,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 1
+      },
+      "count": "operation",
+      "maps": [
+        527
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

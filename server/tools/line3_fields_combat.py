@@ -156,7 +156,8 @@ def play_existing(
     *,
     resume_existing=False,
     timeout=600,
-    priority_breed=None
+    priority_breed=None,
+    step_movement=False,
 ):
     from tools.line2_rank23_native_tls_probe import (
         Rank23NativeRun,
@@ -315,15 +316,25 @@ def play_existing(
         if hero["mp"] <= 0 or not path:
             runner.end_turn()
             continue
+        steps = path[: hero["mp"]]
+        segments = [[cell] for cell in steps] if step_movement else [steps]
         try:
-            runner.action(
-                12161,
-                struct.pack(">q", hero["id"])
-                + b"".join(struct.pack(">iih", *cell) for cell in path[: hero["mp"]]),
-                label="native Fields firing-position movement",
-            )
+            for segment in segments:
+                runner.action(
+                    12161,
+                    struct.pack(">q", hero["id"])
+                    + b"".join(struct.pack(">iih", *cell) for cell in segment),
+                    label="native Fields firing-position movement",
+                )
         except AssertionError as error:
-            if "Empty path or insufficient AP/MP for combat movement" not in str(error):
+            if not (
+                "Empty path or insufficient AP/MP for combat movement" in str(error)
+                or (
+                    step_movement
+                    and "Action rejected native Fields firing-position movement"
+                    in str(error)
+                )
+            ):
                 raise
             movement_blocked = True
             probe.receipt.setdefault("native_movement_rejections", []).append(
@@ -331,7 +342,7 @@ def play_existing(
                     fight_id=fight_id,
                     turn=current_turn,
                     position=list(here),
-                    requested_path=[list(cell) for cell in path[: hero["mp"]]],
+                    requested_path=[list(cell) for cell in steps],
                     reason=str(error),
                 )
             )

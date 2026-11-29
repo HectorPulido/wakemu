@@ -1,0 +1,46 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 802,
+  "objects": [],
+  "scenario_events": [],
+  "scenes": {},
+  "event_signatures": {},
+  "teleporters": {
+    "22025": {
+      "map_id": 802,
+      "id": 22025,
+      "x": 0.0,
+      "y": 0.0,
+      "z": -5.0,
+      "native_parameters": "1377",
+      "definition_id": 1377,
+      "destinations": [
+        {
+          "destination_id": 1523,
+          "map_id": 792,
+          "x": -36,
+          "y": -151,
+          "z": -79,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            -79
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  }
+}

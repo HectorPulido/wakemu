@@ -175,8 +175,52 @@ def near_trace(character):
     )
 
 
+def _trace_spawn_fact(actor_id, owner):
+    return {
+        "kind": "reconstructed_ruel_phorreur_spawn_v1",
+        "actor_id": actor_id,
+        "reference": PHORREUR,
+        "owner": owner,
+    }
+
+
+def trace_candidate(key, members):
+    return (
+        key[:2] == (TRACE[0], 0)
+        and len(members) == 1
+        and members[0].get("ref") == PHORREUR
+        and type(members[0].get("id")) is int
+        and members[0]["id"] < 0
+    )
+
+
+def trace_group_owners(db, groups):
+    """Resolve private visibility using the same receipts as quest settlement."""
+    candidates = {
+        f"ruel-phorreur:{-group['members'][0]['id']}": group
+        for group in groups
+        if trace_candidate(tuple(group["key"]), group["members"])
+    }
+    if not candidates:
+        return {}
+    rows = db.execute(
+        "SELECT character_id,event_key,payload FROM character_achievement_events "
+        "WHERE event_key=ANY(%s)",
+        (list(candidates),),
+    ).fetchall()
+    owners = {}
+    for row in rows:
+        group = candidates[row["event_key"]]
+        owner = row["character_id"]
+        if row["payload"] != _trace_spawn_fact(group["members"][0]["id"], owner):
+            raise ValueError("Invalid Ruel encounter ownership receipt")
+        if owners.setdefault(tuple(group["key"]), owner) != owner:
+            raise ValueError("Conflicting Ruel encounter owners")
+    return owners
+
+
 def spawn_trace_fight(store, groups, account_id, generation, character):
-    """Spawn an owned, retryable encounter after a validated movement."""
+    """Spawn an owned, retryable encounter after a validated observation."""
     if not near_trace(character):
         return None
     from wakfu_server.monsters import owned_instance
@@ -184,41 +228,17 @@ def spawn_trace_fight(store, groups, account_id, generation, character):
     from wakfu_server.combat_terrain import published_geometry
     from wakfu_server.combat_monster_world import spawn_group
 
-    origin = tuple(character[k] for k in ("x", "y", "z"))
     geometry = published_geometry(TRACE[0])
-    available = groups.available(TRACE[0], 0)
-    occupied = {
-        tuple(m[k] for k in ("x", "y", "z"))
-        for group in available
-        for m in group["members"]
-    }
-    available_keys = [
-        f"ruel-phorreur:{-m['id']}"
-        for group in available
-        for m in group["members"]
-        if m["ref"] == PHORREUR and m["id"] < 0
-    ]
-    candidates = [
-        cell for cell in geometry.outgoing.get(origin, ()) if cell not in occupied
-    ]
-    if not candidates:
-        return None
-    group_id = secrets.randbits(62) + 1
-    cell = candidates[0]
     with store.connection() as db:
         db.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,))
         store.lock_character(db, account_id, generation, character["id"], selected=True)
         current = store.character(account_id, character["id"], db)
         _owner(db, current)
         state = storage.load_locked(db, character["id"])
-        if 3972 not in state["running"] or 8452 in state["objectives"]:
-            return None
         if (
-            available_keys
-            and db.execute(
-                "SELECT 1 FROM character_achievement_events WHERE character_id=%s AND event_key = ANY(%s) LIMIT 1",
-                (character["id"], available_keys),
-            ).fetchone()
+            not near_trace(current)
+            or 3972 not in state["running"]
+            or 8452 in state["objectives"]
         ):
             return None
         policy = db.execute(
@@ -226,6 +246,28 @@ def spawn_trace_fight(store, groups, account_id, generation, character):
         ).fetchone()
         if not policy or not policy["value"].get("enabled"):
             return None
+        available = groups.available(TRACE[0], 0)
+        owners = trace_group_owners(db, available)
+        if current["id"] in owners.values():
+            return None
+        occupied = {
+            tuple(member[k] for k in ("x", "y", "z"))
+            for group in available
+            if tuple(group["key"]) not in owners
+            for member in group["members"]
+        }
+        origin = tuple(current[k] for k in ("x", "y", "z"))
+        cell = next(
+            (
+                cell
+                for cell in geometry.outgoing.get(origin, ())
+                if cell not in occupied
+            ),
+            None,
+        )
+        if cell is None:
+            return None
+        group_id = secrets.randbits(62) + 1
         actor_id = -allocate_block(db, 1)
         monster = owned_instance(
             PHORREUR,
@@ -237,13 +279,12 @@ def spawn_trace_fight(store, groups, account_id, generation, character):
             y=cell[1],
             z=cell[2],
         )
-        fact = {
-            "kind": "reconstructed_ruel_phorreur_spawn_v1",
-            "actor_id": actor_id,
-            "reference": PHORREUR,
-            "owner": character["id"],
-        }
-        storage.record_event(db, character["id"], f"ruel-phorreur:{-actor_id}", fact)
+        storage.record_event(
+            db,
+            current["id"],
+            f"ruel-phorreur:{-actor_id}",
+            _trace_spawn_fact(actor_id, current["id"]),
+        )
         groups.register_transaction(db, TRACE[0], 0, group_id, [monster])
     return (12608, spawn_group([monster], group_id=group_id))
 
@@ -261,12 +302,7 @@ def settle_trace_fight(db, store, character, event):
             "SELECT payload FROM character_achievement_events WHERE character_id=%s AND event_key=%s",
             (character["id"], f"ruel-phorreur:{-actor_id}"),
         ).fetchone()
-        if row and row["payload"] == {
-            "kind": "reconstructed_ruel_phorreur_spawn_v1",
-            "actor_id": actor_id,
-            "reference": PHORREUR,
-            "owner": character["id"],
-        }:
+        if row and row["payload"] == _trace_spawn_fact(actor_id, character["id"]):
             break
     else:
         return []

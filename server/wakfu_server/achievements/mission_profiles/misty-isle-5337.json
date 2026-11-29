@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "id": "misty-isle-5337-nox-assault",
+  "evidence": [
+    "Native 5337 requires genuinely completed 5336. An inherited review threshold of real level 230 is used only for reselect recovery.",
+    "Episode briefing, audience and regrouping are original local actions at the installed HQ and theater. The combat step requires a separate real owner-bound Nox fight. The final station also requires the original arena exit receipt."
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-assault-11465",
+      "quest_id": 5337,
+      "objective_id": 11465,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11465
+      },
+      "maps": [
+        1423
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-assault-11466",
+      "quest_id": 5337,
+      "objective_id": 11466,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11466
+      },
+      "maps": [
+        1448
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-assault-11468",
+      "quest_id": 5337,
+      "objective_id": 11468,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11468
+      },
+      "maps": [
+        1423
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "misty-isle-assault-after-5336",
+      "quest_id": 5337,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5336
+      },
+      "requires_completed": [
+        5336
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-assault-reselect",
+      "quest_id": 5337,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 230,
+      "requires_completed": [
+        5336
+      ],
+      "instances": [
+        0
+      ],
+      "admission_evidence": "A genuine predecessor sequence already required native real level 230 on 5333."
+    }
+  ]
+}

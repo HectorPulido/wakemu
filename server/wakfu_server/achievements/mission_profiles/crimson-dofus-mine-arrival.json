@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "crimson-dofus-mine-arrival",
+  "evidence": [
+    "The committed native mine entrance 1136/29947/destination3402 arrives in public 1209 at (8,16,-19) and qualifies objective 11690 for the active 5713 owner.",
+    "Objective 11693 comes from the original local aftermath audience in the exact D149 visit after a durable final victory by the selected player. The victory by itself does not credit the interrogation."
+  ],
+  "bindings": [
+    {
+      "id": "crimson-dofus-enter-mine",
+      "quest_id": 5713,
+      "objective_id": 11690,
+      "event": {"kind": "transport_entered", "reference": 3402},
+      "count": "operation",
+      "maps": [1209],
+      "instances": [0]
+    },
+    {
+      "id": "crimson-dofus-javeho-aftermath",
+      "quest_id": 5713,
+      "objective_id": 11693,
+      "event": {"kind": "npc_spoken", "reference": 11693},
+      "count": "operation",
+      "maps": [456]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

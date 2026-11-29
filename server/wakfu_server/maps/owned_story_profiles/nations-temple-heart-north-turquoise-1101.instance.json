@@ -1,0 +1,21 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "nations-temple-heart-north-turquoise-1101",
+  "version": 1,
+  "map_id": 1101,
+  "entry": {
+    "map_id": 1100,
+    "object_id": 27333,
+    "destination_id": 2587
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [],
+  "controller_file": "nations-temple-heart-north-turquoise-1101.json",
+  "encounters_file": "nations-temple-heart-north-turquoise-1101.encounters.json",
+  "exploration_file": "nations-temple-heart-1101.exploration.json",
+  "provenance": "Original Wakemu single-guard trial on a separate native 1101 pool floor. Native scenario declarations 2199 identify two distinct victory receipts and separate returns. The north/south journal association and recorded portal return are explicit local bindings."
+}

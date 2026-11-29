@@ -1,0 +1,33 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-assault-epilogue",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 396,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-5337.json",
+      "sha256": "caf01d731179c04ee182bb7832bef708c9752fc781213c074091104ed1c87f37"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/misty-isle-5337-nox.v1.json",
+      "sha256": "07f49ab2aea90369380e1fc62ac0724bdbfddf62828a5627ddd46dc9de3ef01d"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-final-secret.json",
+      "sha256": "38959ff9be68d8028e6aa852880456377125e60c9fc2122f0904bcc06d7b45d7"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-5463-archive-audit.json",
+      "sha256": "cc4dd67ac8c5e513b6b4b9795f3bace93ba90fac2babd7c2bb9dcfed34056d7a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-ebony.json",
+      "sha256": "e2c5690c0ae486e34de40437b7ffac89b91c78d5e93fd989b06acaf300a89b4b"
+    }
+  ]
+}

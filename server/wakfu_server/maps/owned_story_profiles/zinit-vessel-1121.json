@@ -1,0 +1,169 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "zinit-vessel-1121",
+  "map_id": 1121,
+  "maximum_members": 1,
+  "admission": {
+    "quest_id": 3244,
+    "objective_id": 7498,
+    "continuation_quest_id": 3604
+  },
+  "native_sources": {
+    "path": "zinit-vessel-1121.native.v1.json",
+    "sha256": "e7bfa04274c3721e86d1c01387e5e6590a728c140e1b75f29602c3b493ec7ec9"
+  },
+  "provenance": "Reviewed local vessel story using the installed artifact entrance, Screen Room trigger, Ullu actor and guarded conversation, Cryo Room portals, capsule and door. The two solo encounter formations are authored for Wakemu using ordinary existing species, levels, abilities and native terrain. No original cinematic or undocumented server-side formation is reproduced.",
+  "enforce_native_entry_criterion": true,
+  "interaction_approach_policy": "pinned_native_qv",
+  "initial_elements": [],
+  "steps": [
+    {
+      "id": "vessel-loaded",
+      "kind": "world_ready",
+      "reference": 1121,
+      "requires": [],
+      "effects": [],
+      "evidence": "The leased owner committed the actual artifact boarding and entered vessel map 1121. Admission alone owns 7498."
+    },
+    {
+      "id": "screen-arrived",
+      "kind": "zone_trigger",
+      "reference": 28014,
+      "requires": [
+        "vessel-loaded"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3244,
+          "objective_id": 7499
+        }
+      ],
+      "evidence": "End a committed walk in the installed Screen Room PositionTrigger 28014 rather than at the vessel entrance."
+    },
+    {
+      "id": "screen-encounter-won",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "screen-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3244,
+          "objective_id": 7500
+        }
+      ],
+      "evidence": "The private first group uses existing ordinary species and credits only a verified victory."
+    },
+    {
+      "id": "ullu-debrief",
+      "kind": "npc_spoken",
+      "reference": 9850,
+      "requires": [
+        "screen-encounter-won"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3244,
+          "objective_id": 7501
+        }
+      ],
+      "evidence": "Only Ullu action 864, native guarded 3892/9849 and accepted 3894/9850 settle the Screen Room debrief."
+    },
+    {
+      "id": "cryo-arrived",
+      "kind": "native_travel",
+      "reference": 2642,
+      "requires": [
+        "screen-encounter-won"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3604,
+          "objective_id": 7381
+        }
+      ],
+      "evidence": "Native 28026/2642 places the owned character at (-17,-184,0), inside the verified original Cryo PositionTrigger 28043. The preceding portal requires earned 3244."
+    },
+    {
+      "id": "cryo-capsule-inspected",
+      "kind": "interactive",
+      "reference": 28030,
+      "requires": [
+        "cryo-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3604,
+          "objective_id": 7382
+        }
+      ],
+      "evidence": "Exact installed capsule descriptor 1240, wire 0 and physical action approach. Its original running and order criteria agree with this frontier."
+    },
+    {
+      "id": "cryo-encounter-won",
+      "kind": "room_victory",
+      "reference": 2,
+      "requires": [
+        "cryo-capsule-inspected"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3604,
+          "objective_id": 7383
+        }
+      ],
+      "evidence": "The private Cryo Group uses existing ordinary species. Its genuine room victory unlocks the door inspection."
+    },
+    {
+      "id": "cryo-door-inspected",
+      "kind": "interactive",
+      "reference": 28031,
+      "requires": [
+        "cryo-encounter-won"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3604,
+          "objective_id": 7384
+        }
+      ],
+      "evidence": "Exact installed blocked door descriptor 1241, wire 0 and physical approach following the actual victory."
+    }
+  ],
+  "native_links": [
+    {
+      "source_id": 28016,
+      "destination_id": 2635,
+      "requires": [
+        "screen-encounter-won"
+      ],
+      "requires_completed_quest": 3244
+    },
+    {
+      "source_id": 28026,
+      "destination_id": 2642,
+      "requires": [
+        "screen-encounter-won"
+      ],
+      "requires_completed_quest": 3244
+    },
+    {
+      "source_id": 28027,
+      "destination_id": 2650,
+      "requires": []
+    },
+    {
+      "source_id": 28017,
+      "destination_id": 2640,
+      "requires": []
+    }
+  ]
+}

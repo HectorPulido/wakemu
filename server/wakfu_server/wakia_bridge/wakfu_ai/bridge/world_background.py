@@ -43,11 +43,22 @@ def admission(shared):
 
 class BackgroundTurn:
     def __init__(
-        self, shared, adapter, session, runner, store, viewer, monsters, diagnostics
+        self,
+        shared,
+        adapter,
+        session,
+        runner,
+        store,
+        viewer,
+        monsters,
+        diagnostics,
+        *,
+        native_runner_authority=None,
     ):
         self.shared, self.adapter, self.session = shared, adapter, session
         self.queued_at = time.monotonic()
         self.runner, self.store = runner, store
+        self.native_runner_authority = native_runner_authority
         self.viewer, self.monsters = deepcopy((viewer, monsters))
         self.diagnostics = diagnostics
         self.owner = (session.account_id, session.generation, session.character_id)
@@ -112,6 +123,7 @@ class BackgroundTurn:
                 expected_turn=(self.actor_id, self.turn_id),
                 expected_sequence=self.sequence,
                 started_at=started_at,
+                native_runner_authority=self.native_runner_authority,
             ):
                 self.diagnostics.put(
                     self.owner,
@@ -162,7 +174,8 @@ def schedule(
     monsters,
     diagnostics,
     *,
-    expected_turn=None
+    expected_turn=None,
+    native_runner_authority=None,
 ):
     from wakfu_server.combat_background_work import NATIVE_WORK
 
@@ -195,7 +208,15 @@ def schedule(
         if getattr(shared, "native_ai_turn_claim", None) is not None:
             return "duplicate"
         job = BackgroundTurn(
-            shared, adapter, session, runner, store, viewer, monsters, diagnostics
+            shared,
+            adapter,
+            session,
+            runner,
+            store,
+            viewer,
+            monsters,
+            diagnostics,
+            native_runner_authority=native_runner_authority,
         )
         # The shared identity fences recycled IDs and limits even stale work
         # from a previous actor/turn to one outstanding job for this encounter.

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "misty-isle-puzzle",
+  "evidence": [
+    "Native mission 5333 starts at real level 230. The local original sliding board uses the published public floor near trigger 35170. The server emits its checkpoint only on an exact solved permutation produced by committed owned movement."
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-sliding-board-solved",
+      "quest_id": 5333,
+      "objective_id": 11267,
+      "event": {"kind": "world_walk_checkpoint", "reference": 35170},
+      "maps": [1401],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "misty-isle-puzzle-on-ready",
+      "quest_id": 5333,
+      "event": {"kind": "character_ready", "reference": 0},
+      "maps": [1401],
+      "instances": [0],
+      "minimum_level": 230,
+      "admission_evidence": "The original 5333 definition requires real level 230. The board is in public Misty Isle."
+    },
+    {
+      "id": "misty-isle-puzzle-on-native-arrival",
+      "quest_id": 5333,
+      "event": {"kind": "transport_entered", "reference": 35000},
+      "maps": [1401],
+      "instances": [0]
+    }
+  ]
+}

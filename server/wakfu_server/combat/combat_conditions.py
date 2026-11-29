@@ -296,6 +296,7 @@ class ConditionContext:
     )
     is_hero_query: object = None  # eNT/eII.n selected fighter + fkJ primary map.
     enemy_line_of_sight_query: object = None  # eMs actual enemy IN_PLAY/fcr.
+    line_of_sight_to_enemy_query: object = None  # eMt caster to opposing IN_PLAY.
     has_been_raised_query: object = None  # eMc/eGj.frH actual eGz.pHO.
     ai_has_cast_spell_query: object = None  # eIu actual ffc.fZk()->ffb.TY.
     active_cosmetic_id_query: object = None  # eJi eSU/eSP selected cosmetic id.
@@ -1968,6 +1969,7 @@ def evaluate_condition(
                     "IsControlledByAI",
                     "HasBeenRaisedByEffect",
                     "HasLineOfSightFromEnemy",
+                    "HasLineOfSightToEnemy",
                     "HasValidPathToTarget",
                     "HasSurroundingCellWithOwnSummon",
                     "IsOnSpecificEffectArea",
@@ -2045,6 +2047,15 @@ def evaluate_condition(
                 ):
                     raise UnknownCondition(
                         "Native free-surrounding predicate requires literal booleans"
+                    )
+                return
+            if name == "HasLineOfSightToEnemy":
+                if len(args) > 1 or any(
+                    not isinstance(arg, ast.Constant) or type(arg.value) is not bool
+                    for arg in args
+                ):
+                    raise UnknownCondition(
+                        "Native HasLineOfSightToEnemy accepts one optional literal boolean"
                     )
                 return
             if name in (
@@ -3035,6 +3046,18 @@ def evaluate_condition(
                 result = context.enemy_line_of_sight_query(node.args[0].value)
                 if type(result) is not bool:
                     raise ValueError("Missing native enemy LOS boolean")
+                return result
+            except ValueError as error:
+                raise UnknownCondition(str(error)) from error
+        if name == "HasLineOfSightToEnemy":
+            if not callable(context.line_of_sight_to_enemy_query):
+                raise UnknownCondition("Missing native outbound enemy LOS authority")
+            try:
+                result = context.line_of_sight_to_enemy_query(
+                    node.args[0].value if node.args else False
+                )
+                if type(result) is not bool:
+                    raise ValueError("Missing native outbound enemy LOS boolean")
                 return result
             except ValueError as error:
                 raise UnknownCondition(str(error)) from error

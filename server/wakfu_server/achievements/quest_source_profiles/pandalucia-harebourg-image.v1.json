@@ -1,0 +1,293 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Original owner-only confrontation using the level-appropriate installed Harebourg Image in the authentic house trigger area.",
+  "definitions": [
+    {
+      "aHe": "IsAchievementActive(4662)",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 1417,
+      "cjG": 787,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 126 and IsAchievementObjectiveComplete(9588)",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -62,
+              "ckh": -233,
+              "cki": 63,
+              "ckj": 1252,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9590,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9590)",
+          "ckd": [
+            {
+              "ckg": -5,
+              "ckh": -184,
+              "cki": 20,
+              "ckj": 1252,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9597,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9597)",
+          "ckd": [
+            {
+              "ckg": -49,
+              "ckh": -205,
+              "cki": 60,
+              "ckj": 1252,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9598,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9598)",
+          "ckd": [
+            {
+              "ckg": -23,
+              "ckh": -17,
+              "cki": -72,
+              "ckj": 1252,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9682,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9682)",
+          "ckd": [
+            {
+              "ckg": 6,
+              "ckh": -134,
+              "cki": 14,
+              "ckj": 321,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 9599,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            40230285
+          ],
+          "d": 8747,
+          "native_class": "aJP"
+        },
+        {
+          "aeV": 11,
+          "ckk": false,
+          "ckl": [
+            30000
+          ],
+          "d": 8748,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 126,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 3,
+      "cka": "",
+      "d": 4662,
+      "getDuration": 0,
+      "isVisible": true,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-harebourg-image-4662",
+      "source": {
+        "chunk": "-4_-12",
+        "id": 32120,
+        "payload_hex": "02000000000b010000000d00000104e4ffffffc2ffffff2f003c000100010100000015ffffffbdffffff25003cffffffbeffffff26003cffffffbeffffff27003cffffffcfffffff32003cffffffcfffffff33003cffffffcfffffff34003cffffffceffffff34003cffffffceffffff32003cffffffceffffff33003cffffffcdffffff32003cffffffcdffffff34003cffffffcdffffff33003cffffffcfffffff31003cffffffcdffffff31003cffffffceffffff31003cffffffceffffff35003cffffffcdffffff35003cffffffbdffffff26003cffffffbfffffff26003cffffffbfffffff27003cffffffbeffffff28003c000000000000000000",
+        "x": -62.0,
+        "y": -209.0,
+        "map_id": 1252,
+        "z": 60.0,
+        "auto": false,
+        "type": "PositionTrigger"
+      },
+      "mode": "encounter",
+      "quest_id": 4662,
+      "objective_id": 9598,
+      "native_definition_sha256": "4c75633d969c4e88d09485856edc711217f9945789ee788fc313ed5896e652d7",
+      "native_occupation_ms": 0,
+      "approaches": [],
+      "activation_cells": [
+        [
+          -67,
+          -219,
+          60
+        ],
+        [
+          -66,
+          -218,
+          60
+        ],
+        [
+          -66,
+          -217,
+          60
+        ],
+        [
+          -49,
+          -206,
+          60
+        ],
+        [
+          -49,
+          -205,
+          60
+        ],
+        [
+          -49,
+          -204,
+          60
+        ],
+        [
+          -50,
+          -204,
+          60
+        ],
+        [
+          -50,
+          -206,
+          60
+        ],
+        [
+          -50,
+          -205,
+          60
+        ],
+        [
+          -51,
+          -206,
+          60
+        ],
+        [
+          -51,
+          -204,
+          60
+        ],
+        [
+          -51,
+          -205,
+          60
+        ],
+        [
+          -49,
+          -207,
+          60
+        ],
+        [
+          -51,
+          -207,
+          60
+        ],
+        [
+          -50,
+          -207,
+          60
+        ],
+        [
+          -50,
+          -203,
+          60
+        ],
+        [
+          -51,
+          -203,
+          60
+        ],
+        [
+          -67,
+          -218,
+          60
+        ],
+        [
+          -65,
+          -218,
+          60
+        ],
+        [
+          -65,
+          -217,
+          60
+        ],
+        [
+          -66,
+          -216,
+          60
+        ]
+      ],
+      "scenario": null,
+      "action": {
+        "native_class": "nativePositionTrigger",
+        "wire_action": 5,
+        "parameter": 0,
+        "effects": [],
+        "criterion": "IsAchievementRunning(4662) and IsAchievementObjectiveComplete(9597) and not IsAchievementObjectiveComplete(9598)"
+      },
+      "ordinary_position_encounter": {
+        "native_scenario": 2379,
+        "native_event": 20474,
+        "script_sha256": "0af9ac297b0181ed27bee4e54cec6213186b68f9068134b9421d6ca230655202",
+        "evidence": "The installed empty server-event body is paired with the prior cinematic that explicitly follows a victory."
+      },
+      "roster": [
+        {
+          "reference": 4480,
+          "count": 1
+        }
+      ],
+      "evidence": "Authored personal contest on the original house marker using the native level128–133 Harebourg Image and its unchanged four spells. Only genuine room settlement can earn the confrontation objective."
+    }
+  ]
+}

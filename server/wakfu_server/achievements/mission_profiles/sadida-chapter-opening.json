@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "sadida-chapter-opening",
+  "evidence": [
+    "Native 4699 opens at real level131 after the same owner completes 4662. Character selection recovers the opening for already eligible characters."
+  ],
+  "bindings": [
+    {
+      "id": "sadida-ruel-debrief",
+      "quest_id": 4699,
+      "objective_id": 9748,
+      "event": {
+        "kind": "dialogue",
+        "reference": 11638
+      },
+      "count": "operation",
+      "maps": [
+        527
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "sadida-4699-after-pandalucia",
+      "quest_id": 4699,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4662
+      }
+    },
+    {
+      "id": "sadida-4699-character-ready",
+      "quest_id": 4699,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "instances": [
+        0
+      ],
+      "minimum_level": 131,
+      "admission_evidence": "Recover the same native admission at ordinary public character ready."
+    }
+  ]
+}

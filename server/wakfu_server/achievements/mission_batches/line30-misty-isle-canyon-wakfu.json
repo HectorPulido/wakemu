@@ -1,0 +1,13 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-canyon-wakfu",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 396,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-canyon-wakfu-5344.json",
+      "sha256": "9d8a2a19b8b0fcf0332fd204255ab9516bd4e1b8aebefbb92a10584512c8ef48"
+    }
+  ]
+}

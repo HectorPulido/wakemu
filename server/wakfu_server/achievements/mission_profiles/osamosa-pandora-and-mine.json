@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "id": "osamosa-pandora-and-mine",
+  "evidence": [
+    "Pandora's accepted assignment offers both original chapter children. Only their actual completions satisfy 9896 and 9897.",
+    "The original 32615/4317 arrival enters Mine 1288. Native 756/2117 mining award event 21071 increments counter 719 after the genuine dolls objective, with no product grant."
+  ],
+  "bindings": [
+    {
+      "id": "osamosa-mine-arrival",
+      "quest_id": 4772,
+      "objective_id": 9902,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 4317
+      },
+      "count": "operation",
+      "maps": [
+        1288
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "osamosa-mine-four-ore",
+      "quest_id": 4772,
+      "objective_id": 9905,
+      "variable_id": 719,
+      "event": {
+        "kind": "resource_action_completed",
+        "reference": 2117
+      },
+      "count": "operation",
+      "maps": [
+        1288
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [
+    {
+      "parent_quest_id": 4771,
+      "objective_id": 9896,
+      "child_quest_id": 4772
+    },
+    {
+      "parent_quest_id": 4771,
+      "objective_id": 9897,
+      "child_quest_id": 4773
+    }
+  ],
+  "activations": [
+    {
+      "id": "osamosa-pandora-after-arrival",
+      "quest_id": 4771,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4750
+      }
+    },
+    {
+      "id": "osamosa-pandora-on-reselect",
+      "quest_id": 4771,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        4750
+      ],
+      "minimum_level": 200,
+      "admission_evidence": "Recover only the original level-200 successor on owners who earned the chapter entrance."
+    },
+    {
+      "id": "osamosa-mine-after-pandora",
+      "quest_id": 4772,
+      "event": {
+        "kind": "dialogue",
+        "reference": 11874
+      },
+      "maps": [
+        1276
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "id": "pandora-temple-continuation",
+  "evidence": [
+    "The committed public Temple of Scriptures destination 1717 leads to map 839.",
+    "The authenticated Temple ledger inspection follows the committed arrival. The owner's research request is available after the complete Temple investigation.",
+    "The installed level-140 journal links 1954, 1955, 1957 and 1963 in order.",
+    "The native objective 3972 requires ten qualified defeats on variable 398."
+  ],
+  "bindings": [
+    {
+      "id": "pandora-temple-arrival",
+      "quest_id": 1954,
+      "objective_id": 3967,
+      "event": {"kind": "transport_entered", "reference": 1717},
+      "count": "operation",
+      "maps": [839],
+      "instances": [0]
+    },
+    {
+      "id": "pandora-temple-ledger",
+      "quest_id": 1954,
+      "objective_id": 3968,
+      "event": {"kind": "generic_action_completed", "reference": 195403968},
+      "count": "operation",
+      "maps": [839],
+      "instances": [0]
+    },
+    {
+      "id": "pandora-temple-research-request",
+      "quest_id": 1955,
+      "objective_id": 3970,
+      "event": {"kind": "npc_spoken", "reference": 3970},
+      "count": "operation",
+      "maps": [839],
+      "instances": [0]
+    },
+    {
+      "id": "pandora-wakfu-real-graded-enemies",
+      "quest_id": 1957,
+      "objective_id": 3972,
+      "event": {"kind": "graded_monster_defeat", "reference": 1957},
+      "count": "quantity",
+      "variable_id": 398
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "pandora-1955-after-temple",
+      "quest_id": 1955,
+      "requires_completed": [1954],
+      "event": {"kind": "quest_completed", "reference": 1954}
+    },
+    {
+      "id": "pandora-1955-resume-after-temple",
+      "quest_id": 1955,
+      "requires_completed": [1954],
+      "minimum_level": 140,
+      "event": {"kind": "character_ready", "reference": 0},
+      "admission_evidence": "Installed 1955 requires completed 1954 and real level 140."
+    },
+    {
+      "id": "pandora-1957-after-research",
+      "quest_id": 1957,
+      "requires_completed": [1955],
+      "event": {"kind": "quest_completed", "reference": 1955}
+    },
+    {
+      "id": "pandora-1957-resume-after-research",
+      "quest_id": 1957,
+      "requires_completed": [1955],
+      "minimum_level": 140,
+      "event": {"kind": "character_ready", "reference": 0},
+      "admission_evidence": "Installed 1957 requires completed 1955 and real level 140."
+    },
+    {
+      "id": "pandora-1963-after-harvest",
+      "quest_id": 1963,
+      "requires_completed": [1957],
+      "event": {"kind": "quest_completed", "reference": 1957}
+    },
+    {
+      "id": "pandora-1963-resume-after-harvest",
+      "quest_id": 1963,
+      "requires_completed": [1957],
+      "minimum_level": 140,
+      "event": {"kind": "character_ready", "reference": 0},
+      "admission_evidence": "Installed 1963 requires completed 1957 and real level 140."
+    }
+  ]
+}

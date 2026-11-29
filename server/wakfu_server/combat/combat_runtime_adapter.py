@@ -350,9 +350,21 @@ class NativeServerRuntimeAdapter:
             ("castercontroller", controller_id),
         ]
         selected_trigger = getattr(invocation, "native_trigger_context", None)
+        exposure_target = None
+        if selected_trigger is None and getattr(invocation, "reference", None) in (
+            217198,
+            188141,
+        ):
+            from .combat_sanctuary_exposure import exposure_start_participant
+
+            participant = exposure_start_participant(preview, invocation)
+            if participant == invocation.caster_id:
+                exposure_target = participant
         for role in ("caster", "target"):
             if selected_trigger is None:
-                selected_identities.append(("triggering" + role, None))
+                selected_identities.append(
+                    ("triggering" + role, exposure_target if role == "target" else None)
+                )
             elif role + "_id" in selected_trigger:
                 selected_identities.append(
                     (
@@ -651,8 +663,12 @@ class NativeServerRuntimeAdapter:
         )
         trigger_source = getattr(invocation, "native_trigger_context", None)
         for role in ("caster", "target"):
-            if trigger_source is None or (
-                role + "_id" in trigger_source and trigger_source[role + "_id"] is None
+            if "triggering" + role not in aliases and (
+                trigger_source is None
+                or (
+                    role + "_id" in trigger_source
+                    and trigger_source[role + "_id"] is None
+                )
             ):
                 null_aliases.add("triggering" + role)
 
@@ -2253,6 +2269,23 @@ class NativeServerRuntimeAdapter:
                 ),
             )
 
+        def line_of_sight_to_enemy_query(aligned):
+            from .combat_enemy_condition_los import enemy_condition_los_to
+
+            return enemy_condition_los_to(
+                preview,
+                self.actor_authority,
+                caster_id=invocation.caster_id,
+                target_position=(
+                    invocation.cell
+                    if native_cell_argument
+                    else target.position
+                    if target is not None
+                    else None
+                ),
+                aligned=aligned,
+            )
+
         def has_been_raised_query(selector):
             from .combat_restore_strategy import has_been_raised_by_effect
 
@@ -2475,6 +2508,7 @@ class NativeServerRuntimeAdapter:
             ),
             is_hero_query=is_hero_query,
             enemy_line_of_sight_query=enemy_line_of_sight_query,
+            line_of_sight_to_enemy_query=line_of_sight_to_enemy_query,
             has_been_raised_query=has_been_raised_query,
             ai_has_cast_spell_query=ai_has_cast_spell_query,
             world_property_now_ms=wall_time_ns("runtime_adapter.world_property.wall_ns")

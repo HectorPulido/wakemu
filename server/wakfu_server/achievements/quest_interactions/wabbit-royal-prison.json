@@ -1,0 +1,32 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 604,
+      "object_id": 19934,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -3,
+      "y": -22,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -3,
+        -21,
+        0,
+        -3,
+        -23,
+        0
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "quest_id": 5167,
+      "objective_id": 10640,
+      "native_criterion": "IsAchievementRunning(5167)\r\nand IsAchievementObjectiveComplete(10639)\r\nand not IsAchievementObjectiveComplete(10640)",
+      "native_effect_reference": 370,
+      "evidence": "Map 604 object 19934 uses installed generic descriptor 171, group 192 and wire action 0. Its guarded effect 370 and scenario 2561 event 22655 identify Django's interrogation. The interaction credits the owner at one of the native adjacent floor cells."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "content_policy": "owned-story-narrative-v1",
+  "controller_file": "nations-aftermath-1117.json",
+  "entry": {
+    "destination_id": 2591,
+    "map_id": 1102,
+    "object_id": 27402
+  },
+  "exit_sources": [
+    {
+      "destination_id": 2580,
+      "source_id": 27320
+    },
+    {
+      "destination_id": 2589,
+      "source_id": 27382
+    }
+  ],
+  "exploration_file": "nations-aftermath-1117.exploration.json",
+  "id": "nations-aftermath-1117",
+  "map_id": 1117,
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "quantity": 0,
+    "reference": 0
+  },
+  "provenance": "Wakemu's private aftermath starts at the installed western return from the Heart. Ullu offers the installed scene to the owner and Milo's separate installed choice is enabled after the accepted scene callback.",
+  "schema": "owned-story-instance-v1",
+  "version": 1
+}

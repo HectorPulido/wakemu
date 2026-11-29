@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "id": "dementya-4987-opening",
+  "evidence": [
+    "Native counter739 requires ten original defeated ordinary Streyes.",
+    "The native first stele portal alone supplies 10262 after the original exterior report.",
+    "Actual Part I completion admits Part II without crediting the stele fight."
+  ],
+  "bindings": [
+    {
+      "id": "dementya-10260",
+      "quest_id": 4987,
+      "objective_id": 10260,
+      "event": {
+        "kind": "scoped_monster_defeat",
+        "reference": 4987
+      },
+      "count": "quantity",
+      "maps": [
+        1333
+      ],
+      "instances": [
+        0
+      ],
+      "variable_id": 739
+    },
+    {
+      "id": "dementya-10262",
+      "quest_id": 4987,
+      "objective_id": 10262,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 4477
+      },
+      "count": "operation",
+      "maps": [
+        1352
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "dementya-after-4987",
+      "quest_id": 4989,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4987
+      },
+      "requires_completed": [
+        4987
+      ]
+    },
+    {
+      "id": "dementya-reselect-4989",
+      "quest_id": 4989,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 216,
+      "requires_completed": [
+        4987
+      ],
+      "admission_evidence": "Restore Part II only after the committed native Part I settlement."
+    }
+  ]
+}

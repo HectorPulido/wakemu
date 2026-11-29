@@ -40,18 +40,39 @@ def ordinary_npc_appearances(fight, shared):
     ):
         raise ValueError("Reconnect lacks the claimed NPC group identity")
     from wakfu_server.monsters import owned_instance
+    from .combat_encounter_roles import roles_from_record
+    from .combat_encounter_scene_helpers import helper_initial_team
     from .combat_monster_world import spawn_group
 
     members = []
+    roles = None
     for actor in actors:
         original = monsters[actor.id]
         if (
             original.get("id") != actor.id
             or original.get("map_id") != shared.map_id
             or original.get("instance_id") != shared.instance_id
-            or original.get("team") != actor.team
         ):
             raise ValueError("Reconnect NPC identity differs from its owned group")
+        if original.get("team") != actor.team:
+            # The owned group keeps its source side. A frozen constructor can
+            # assign the same NPC to a different encounter side.
+            if roles is None:
+                record = getattr(fight, "native_encounter_roles", None)
+                if record is None:
+                    raise ValueError(
+                        "Reconnect NPC identity differs from its owned group"
+                    )
+                roles = roles_from_record(
+                    record,
+                    map_id=shared.map_id,
+                    monster_references=[member["ref"] for member in monsters.values()],
+                )
+            helper_team = helper_initial_team(fight, actor.id)
+            source_team = 0 if helper_team == roles.player_team else 1
+            fight_team = roles.npc_team if helper_team is None else helper_team
+            if (original.get("team"), actor.team) != (source_team, fight_team):
+                raise ValueError("Reconnect NPC identity differs from its owned group")
         members.append(
             owned_instance(
                 original["ref"],

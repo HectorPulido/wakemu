@@ -1,0 +1,114 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "nations-sufokia-hangar-1096-nautilor-fare",
+  "controller_id": "nations-sufokia-hangar-1096",
+  "map_id": 1096,
+  "policy_version": 1,
+  "quest_id": 3010,
+  "requires": [
+    "hangar-arrived"
+  ],
+  "render_requires": [],
+  "requires_objectives": [
+    6355
+  ],
+  "until_objectives": [
+    6324
+  ],
+  "npcs": [
+    {
+      "template_id": 4,
+      "reference_id": 4170,
+      "action_ids": [
+        809
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3720,
+      "native_opening_roots": [
+        3720
+      ],
+      "choice_id": 9386,
+      "choice_type": 7,
+      "objective_id": 6324,
+      "controller_choice_reference": 9386,
+      "binding_node_id": 3723,
+      "graph": [
+        [
+          3720,
+          9383,
+          3721
+        ],
+        [
+          3721,
+          9384,
+          3722
+        ],
+        [
+          3722,
+          9385,
+          3723
+        ],
+        [
+          3723,
+          9386,
+          0
+        ]
+      ],
+      "x": -24,
+      "y": 1,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -24,
+        "y": 0,
+        "z": 0
+      },
+      "provenance": "Native actor action and existing dialogue choices on reviewed native hangar floor near the journal marker.",
+      "reviewed_item_payment": [
+        {
+          "reference": 20802,
+          "quantity": 1,
+          "consume": true
+        },
+        {
+          "reference": 19661,
+          "quantity": 1,
+          "consume": false
+        },
+        {
+          "reference": 19662,
+          "quantity": 1,
+          "consume": false
+        },
+        {
+          "reference": 19663,
+          "quantity": 1,
+          "consume": false
+        }
+      ],
+      "native_guard_path": [
+        [
+          3720,
+          9383,
+          3721
+        ],
+        [
+          3721,
+          9384,
+          3722
+        ],
+        [
+          3722,
+          9385,
+          3723
+        ],
+        [
+          3723,
+          9386,
+          0
+        ]
+      ]
+    }
+  ]
+}

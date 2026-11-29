@@ -1,0 +1,28 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "nations-university-burning-library-1031",
+  "version": 1,
+  "map_id": 1031,
+  "entry": {
+    "map_id": 1030,
+    "object_id": 25673,
+    "destination_id": 2337
+  },
+  "native_entry_criterion": "IsAchievementRunning(2756) or IsAchievementRunning(2757)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 25667,
+      "destination_id": 2304
+    }
+  ],
+  "controller_file": "nations-university-burning-library-1031.json",
+  "exploration_file": "nations-university-burning-library-1031.exploration.json",
+  "provenance": "An original Wakemu investigation and defense on the installed burning-library floor. The entrance is the native locked library door. Inspecting three sections exposes the theft and unlocks the private Cult defense. The two species use their installed levels, stats and spells; placement and challenge progression are local.",
+  "encounters_file": "nations-university-burning-library-1031.encounters.json",
+  "object_trials": "nations-university-burning-library-1031-investigation",
+  "trials_file": "nations-university-burning-library-1031.trials.json"
+}

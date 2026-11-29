@@ -22,6 +22,7 @@
       "reference_id": 2099,
       "controller_reference": 2099,
       "controller_target_id": 1,
+      "action_feedback": "Prisoner: I can stand. Give me a moment and I'll make for the passage.",
       "action_ids": [
         252
       ],
@@ -44,6 +45,7 @@
       "reference_id": 2099,
       "controller_reference": 2099,
       "controller_target_id": 2,
+      "action_feedback": "Prisoner: I'll follow the wall back to the way out. Thank you.",
       "action_ids": [
         252
       ],
@@ -66,6 +68,7 @@
       "reference_id": 2099,
       "controller_reference": 2099,
       "controller_target_id": 3,
+      "action_feedback": "Prisoner: I heard the lock turn and thought the guard was coming back. I'll get out while the door's open.",
       "action_ids": [
         252
       ],
@@ -88,6 +91,7 @@
       "reference_id": 2099,
       "controller_reference": 2099,
       "controller_target_id": 4,
+      "action_feedback": "Prisoner: I'll keep my voice down until I'm out of the prison.",
       "action_ids": [
         252
       ],

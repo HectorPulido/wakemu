@@ -10,6 +10,23 @@ from uuid import uuid4
 
 POLICY = "reviewed-missing-server-supply-v1"
 FIELD = "reviewed_item_grants"
+REPLACEMENT_CYCLE = "reviewed-supply-replacement:"
+FIELDS = {
+    "id",
+    "policy",
+    "reference_id",
+    "action_id",
+    "map_id",
+    "node_id",
+    "choice_id",
+    "quest_id",
+    "item_reference",
+    "quantity",
+    "required_completed",
+    "blocked_objectives",
+    "native_source_sha256",
+    "evidence",
+}
 
 
 def validate(document, native):
@@ -21,29 +38,17 @@ def validate(document, native):
     seen = set()
     placements = document.get("placements", [])
     for row in rows:
-        if not isinstance(row, dict) or set(row) != {
-            "id",
-            "policy",
-            "reference_id",
-            "action_id",
-            "map_id",
-            "node_id",
-            "choice_id",
-            "quest_id",
-            "item_reference",
-            "quantity",
-            "required_completed",
-            "blocked_objectives",
-            "native_source_sha256",
-            "evidence",
+        if not isinstance(row, dict) or not FIELDS <= set(row) <= FIELDS | {
+            "once_per_character"
         }:
             raise ValueError("Malformed reviewed NPC supply declaration")
         if (
             row["policy"] != POLICY
             or not isinstance(row["id"], str)
-            or not row["id"]
+            or not 0 < len(row["id"]) <= 160
             or row["id"] in seen
             or not row["evidence"]
+            or type(row.get("once_per_character", False)) is not bool
             or any(
                 type(row[k]) is not int or row[k] <= 0
                 for k in (
@@ -111,21 +116,24 @@ def quantity(character, reference):
     return total
 
 
-def eligible(row, character, state):
+def eligible(row, character, state, *, instance_id=0):
     return (
         character["map_id"] == row["map_id"]
-        and character.get("instance_id", 0) == 0
+        and character.get("instance_id", 0) == instance_id
         and row["quest_id"] in state["running"]
         and row["quest_id"] not in state["completed"]
         and set(row["required_completed"]) <= set(state["completed"])
         and not set(row["blocked_objectives"]) & set(state["objectives"])
-        and quantity(character, row["item_reference"]) == 0
+        and (
+            row.get("once_per_character")
+            or quantity(character, row["item_reference"]) == 0
+        )
     )
 
 
-def settle(db, store, character, document, actor, *, node_id, choice_id):
+def settle(db, store, character, document, actor, *, node_id, choice_id, instance_id=0):
     """Call only AFTER this exact source's real session choice was accepted."""
-    from . import rewards, storage
+    from . import rewards, service, storage
 
     rows = [
         row
@@ -140,14 +148,8 @@ def settle(db, store, character, document, actor, *, node_id, choice_id):
     state = storage.load_locked(db, current["id"])
     packets = []
     for row in rows:
-        if not eligible(row, current, state):
+        if not eligible(row, current, state, instance_id=instance_id):
             continue
-        packets.extend(
-            rewards._item(db, store, current, row["item_reference"], row["quantity"])
-        )
-        # Missing-only recovery is intentional after a legitimate native cost
-        # consumes a supply. Each accepted new choice gets its own receipt;
-        # the owner lock and reloaded holdings make duplicates inert.
         fact = dict(
             policy=POLICY,
             contract=row["id"],
@@ -158,9 +160,51 @@ def settle(db, store, character, document, actor, *, node_id, choice_id):
             quantity=row["quantity"],
             native_source_sha256=row["native_source_sha256"],
         )
-        if not storage.record_event(
-            db, current["id"], "npc-supply:" + row["id"] + ":" + uuid4().hex, fact
+        event_key = "npc-supply:" + row["id"] + ":"
+        entitlement = {"aeV": 5, "ckl": [row["item_reference"], row["quantity"]]}
+        if row.get("once_per_character"):
+            if not storage.record_event(db, current["id"], event_key + "once", fact):
+                continue
+            storage.enqueue_reward(
+                db,
+                current["id"],
+                row["quest_id"],
+                "reviewed-supply",
+                row["id"],
+                entitlement,
+            )
+            # Both the native choice and the pending supply survive a full bag.
+            packets.extend(service.drain_rewards(db, store, current))
+        elif any(
+            pending["achievement_id"] == row["quest_id"]
+            and pending["cycle_key"].startswith(REPLACEMENT_CYCLE)
+            and (
+                pending["reward_key"] == row["id"]
+                or pending["payload"]["ckl"][:1] == [row["item_reference"]]
+            )
+            for pending in storage.pending_rewards(db, current["id"])
         ):
-            raise ValueError("Reviewed NPC supply receipt conflicts")
+            packets.extend(service.drain_rewards(db, store, current))
+        else:
+            token = uuid4().hex
+            try:
+                with db.transaction():
+                    granted = rewards._item(
+                        db, store, current, row["item_reference"], row["quantity"]
+                    )
+            except rewards.RewardCapacity:
+                storage.enqueue_reward(
+                    db,
+                    current["id"],
+                    row["quest_id"],
+                    REPLACEMENT_CYCLE + token,
+                    row["id"],
+                    entitlement,
+                )
+            else:
+                packets.extend(granted)
+            # The existing missing-only rules still allow genuine reacquisition.
+            if not storage.record_event(db, current["id"], event_key + token, fact):
+                raise ValueError("Reviewed NPC supply receipt conflicts")
         current = store.character(character["account_id"], character["id"], db)
     return packets

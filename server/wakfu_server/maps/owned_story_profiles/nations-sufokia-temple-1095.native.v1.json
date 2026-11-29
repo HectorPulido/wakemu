@@ -1,0 +1,268 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1095,
+  "objects": [
+    {
+      "chunk": "-2_-1",
+      "id": 27264,
+      "payload_hex": "02000000000b010000000d0000010447ffffffeaffffffff0000000101000100000000000000000000000101",
+      "x": -22.0,
+      "y": -1.0,
+      "map_id": 1095,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-2_0",
+      "id": 27265,
+      "payload_hex": "02000000000b010000000d0000010447ffffffea000000000000000101000100000000000000000000000101",
+      "x": -22.0,
+      "y": 0.0,
+      "map_id": 1095,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-2_0",
+      "id": 27266,
+      "payload_hex": "02000000000b010000000d0000010447ffffffea000000010000000101000100000000000000000000000101",
+      "x": -22.0,
+      "y": 1.0,
+      "map_id": 1095,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-3_-1",
+      "id": 27267,
+      "payload_hex": "02000000000b010000000d0000010447ffffffdbfffffff40008000101000100000000000000000000000101",
+      "x": -37.0,
+      "y": -12.0,
+      "map_id": 1095,
+      "z": 8.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-3_-1",
+      "id": 27268,
+      "payload_hex": "02000000000b010000000d0000010447ffffffdbfffffff50008000101000100000000000000000000000101",
+      "x": -37.0,
+      "y": -11.0,
+      "map_id": 1095,
+      "z": 8.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-3_-1",
+      "id": 27269,
+      "payload_hex": "02000000000b010000000d0000010447ffffffdbfffffff60008000101000100000000000000000000000101",
+      "x": -37.0,
+      "y": -10.0,
+      "map_id": 1095,
+      "z": 8.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-3_0",
+      "id": 27270,
+      "payload_hex": "02000000000b010000000d0000010447ffffffdb00000009fff8000201000100000000000000000000000101",
+      "x": -37.0,
+      "y": 9.0,
+      "map_id": 1095,
+      "z": -8.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-3_0",
+      "id": 27271,
+      "payload_hex": "02000000000b010000000d0000010447ffffffdb0000000afff8000201000100000000000000000000000101",
+      "x": -37.0,
+      "y": 10.0,
+      "map_id": 1095,
+      "z": -8.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-3_0",
+      "id": 27272,
+      "payload_hex": "02000000000b010000000d0000010447ffffffdb0000000bfff8000201000100000000000000000000000101",
+      "x": -37.0,
+      "y": 11.0,
+      "map_id": 1095,
+      "z": -8.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-3_-1",
+      "id": 27273,
+      "payload_hex": "02000000000b010000000d0000010447ffffffd1ffffffff0000000201000100000000000000000000000101",
+      "x": -47.0,
+      "y": -1.0,
+      "map_id": 1095,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-3_0",
+      "id": 27274,
+      "payload_hex": "02000000000b010000000d0000010447ffffffd1000000000000000201000100000000000000000000000101",
+      "x": -47.0,
+      "y": 0.0,
+      "map_id": 1095,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-3_0",
+      "id": 27275,
+      "payload_hex": "02000000000b010000000d0000010447ffffffd1000000010000000201000100000000000000000000000101",
+      "x": -47.0,
+      "y": 1.0,
+      "map_id": 1095,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-4_-1",
+      "id": 27276,
+      "payload_hex": "02000000000b010000000d0000010447ffffffbfffffffff0000000201000100000000000000000000000101",
+      "x": -65.0,
+      "y": -1.0,
+      "map_id": 1095,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-4_0",
+      "id": 27277,
+      "payload_hex": "02000000000b010000000d0000010447ffffffbf000000000000000201000100000000000000000000000101",
+      "x": -65.0,
+      "y": 0.0,
+      "map_id": 1095,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-4_0",
+      "id": 27278,
+      "payload_hex": "02000000000b010000000d0000010447ffffffbf000000010000000201000100000000000000000000000101",
+      "x": -65.0,
+      "y": 1.0,
+      "map_id": 1095,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "0_0",
+      "id": 27298,
+      "payload_hex": "02000000000b010000000d000001044700000001000000000000000101010100000001000000010000000000000004323333300000003baf0001",
+      "x": 1.0,
+      "y": 0.0,
+      "map_id": 1095,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    },
+    {
+      "chunk": "-5_0",
+      "id": 27408,
+      "payload_hex": "02000000000b010000000d0000010447ffffffb6000000000000000100000100000001ffffffb60000000000000004323334380000003baf0001",
+      "x": -74.0,
+      "y": 0.0,
+      "map_id": 1095,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "teleporters": {
+    "27298": {
+      "map_id": 1095,
+      "id": 27298,
+      "x": 1.0,
+      "y": 0.0,
+      "z": 0.0,
+      "native_parameters": "2330",
+      "definition_id": 2330,
+      "destinations": [
+        {
+          "destination_id": 2570,
+          "map_id": 1003,
+          "x": -8,
+          "y": -165,
+          "z": -15,
+          "direction": 1,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            -15
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "27408": {
+      "map_id": 1095,
+      "id": 27408,
+      "x": -74.0,
+      "y": 0.0,
+      "z": 0.0,
+      "native_parameters": "2348",
+      "definition_id": 2348,
+      "destinations": [
+        {
+          "destination_id": 2593,
+          "map_id": 1003,
+          "x": -6,
+          "y": -181,
+          "z": 0,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  },
+  "evidence": "These installed gates and literal free transfers are reused by the original two-release temple challenge. No installed scenario is replayed."
+}

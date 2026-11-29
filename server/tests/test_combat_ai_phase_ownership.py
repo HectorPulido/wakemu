@@ -98,6 +98,20 @@ class ScriptedPhaseOwnershipTests(unittest.TestCase):
             ],
         )
 
+    def test_active_compatible_binding_changes_only_the_qualified_revision(self):
+        import json
+
+        callbacks.deliberate_spells(self.fight, self.owned, self.monsters)
+        baseline = json.loads(self.qualified.call_args.args[0])
+        self.row["compatible_revision"] = "c" * 64
+
+        with patch("wakfu_server.native_catalog.release", return_value="c" * 64):
+            callbacks.deliberate_spells(self.fight, self.owned, self.monsters)
+
+        raw, revision = self.qualified.call_args.args
+        self.assertEqual(json.loads(raw), dict(baseline, native_revision="c" * 64))
+        self.assertEqual(revision, "c" * 64)
+
     def test_different_map_and_original_ground_or_neo_forms_do_not_inherit_policy(self):
         for reference, map_id in ((1988, 959), (1989, 363), (5798, 363), (5825, 363)):
             with self.subTest(reference=reference, map_id=map_id):

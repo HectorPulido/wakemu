@@ -9,6 +9,137 @@ from wakfu_server.environment_interactions import _guard, _position
 from wakfu_server.inventory_items import _lease
 
 
+_STADIUM_MAP = 1035
+_STADIUM_SURVEY = 2768
+_STADIUM_ROUTE_DOORS = {
+    26256: (-23, -15, 0),
+    26257: (-23, -51, 0),
+    26281: (-26, -129, -23),
+}
+_NATIVE_CLOSED_DOOR = "01020000000602000101000001010000000000"
+_XELORIUM_TEMPLE_MAP = 926
+_XELORIUM_TEMPLE_QUEST = 2431
+_XELORIUM_LIGHT_CLOSED_DOOR = "01020000000602000101000000010000000000"
+_XELORIUM_PASSAGE_DOORS = {
+    25013: (0, -53, -24),
+    25014: (1, -53, -24),
+    25015: (2, -53, -24),
+    24934: (-4, -48, -24),
+    24935: (-4, -47, -24),
+    24936: (-4, -46, -24),
+    24924: (-24, -86, -24),
+    24925: (-24, -87, -24),
+    24926: (-24, -88, -24),
+    24927: (125, -72, 0),
+    24928: (126, -72, 0),
+    24929: (127, -72, 0),
+}
+
+_OSAMOSA_ANTECHAMBER_MAP = 1289
+_OSAMOSA_ENTRANCE_QUEST = 4750
+_OSAMOSA_PASSAGE_DOORS = {32614: (1, -9, 0)}
+_OSAMOSA_LOCKED_DOOR = "01020000000602000101010001010000000000"
+_OSAMOSA_EXIT = 32594
+_OSAMOSA_HIDDEN_EXIT = "01020000000602000100010000000000000000"
+
+
+def _is_public_stadium(character):
+    return (
+        character is not None
+        and character["map_id"] == _STADIUM_MAP
+        and character.get("instance_id", 0) == 0
+    )
+
+
+def _has_quest_passage(store, character, quest_id):
+    with store.connection() as db:
+        return (
+            db.execute(
+                "SELECT 1 FROM character_achievement_progress WHERE character_id=%s "
+                "AND (state->'running' @> jsonb_build_array(%s::integer) "
+                "OR state->'completed' @> jsonb_build_array(%s::integer))",
+                (character["id"], quest_id, quest_id),
+            ).fetchone()
+            is not None
+        )
+
+
+def _stadium_survey_open(store, character):
+    return _has_quest_passage(store, character, _STADIUM_SURVEY)
+
+
+def _passage_open(store, character, quest_id):
+    if quest_id == _OSAMOSA_ENTRANCE_QUEST:
+        with store.connection() as db:
+            return (
+                db.execute(
+                    "SELECT 1 FROM character_achievement_progress WHERE character_id=%s "
+                    "AND state->'completed' @> jsonb_build_array(%s::integer)",
+                    (character["id"], quest_id),
+                ).fetchone()
+                is not None
+            )
+    if quest_id == _STADIUM_SURVEY:
+        return _stadium_survey_open(store, character)
+    return _has_quest_passage(store, character, quest_id)
+
+
+def _passage(character):
+    if _is_public_stadium(character):
+        return _STADIUM_SURVEY, _STADIUM_ROUTE_DOORS, {_NATIVE_CLOSED_DOOR}
+    if (
+        character is not None
+        and character["map_id"] == _XELORIUM_TEMPLE_MAP
+        and character.get("instance_id", 0) == 0
+    ):
+        return (
+            _XELORIUM_TEMPLE_QUEST,
+            _XELORIUM_PASSAGE_DOORS,
+            {
+                _NATIVE_CLOSED_DOOR,
+                _XELORIUM_LIGHT_CLOSED_DOOR,
+            },
+        )
+    if (
+        character is not None
+        and character["map_id"] == _OSAMOSA_ANTECHAMBER_MAP
+        and character.get("instance_id", 0) == 0
+    ):
+        return _OSAMOSA_ENTRANCE_QUEST, _OSAMOSA_PASSAGE_DOORS, {_OSAMOSA_LOCKED_DOOR}
+    return None
+
+
+def project_quest_snapshots(store, character, rows):
+    """Open only an eligible public story's required original passage."""
+    passage = _passage(character)
+    if passage is None:
+        return
+    quest_id, doors, closed_payloads = passage
+    gates = [
+        row
+        for row in rows
+        if row["id"] in doors and row["payload_hex"] in closed_payloads
+    ]
+    exits = [
+        row
+        for row in rows
+        if quest_id == _OSAMOSA_ENTRANCE_QUEST
+        and row["id"] == _OSAMOSA_EXIT
+        and row["payload_hex"] == _OSAMOSA_HIDDEN_EXIT
+    ]
+    if not (gates or exits) or not _passage_open(store, character, quest_id):
+        return
+    from wakfu_server.dungeon_object_states import physical_door_payload, state_payload
+
+    opened = physical_door_payload(opened=True).hex()
+    for row in gates:
+        row["payload_hex"] = opened
+    if exits:
+        visible = state_payload(visible=True, usable=True, state_id=1).hex()
+        for row in exits:
+            row["payload_hex"] = visible
+
+
 def request(body):
     if type(body) is not bytes or len(body) != 12:
         raise ValueError("Invalid native door request")
@@ -158,6 +289,11 @@ def validate_movement(store, character, movement):
     intermediate cell on the same floor.
     """
     blocked = blocked_cells(store, character["map_id"], character.get("instance_id", 0))
+    passage = _passage(character)
+    if passage is not None:
+        quest_id, doors, _ = passage
+        if not _passage_open(store, character, quest_id):
+            blocked = blocked.union(doors.values())
     from wakfu_server.spatial_native import get_spatial
 
     return tuple(

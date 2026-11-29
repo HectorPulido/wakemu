@@ -1,0 +1,109 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "harebourg-gallery-defense-601",
+  "version": 1,
+  "map_id": 601,
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "chunk": "-1_-1",
+      "id": 19712,
+      "payload_hex": "02000000000b010000000d0000010259ffffffeffffffffe0002000101010100080000000331363000000000000101",
+      "x": -17.0,
+      "y": -2.0,
+      "map_id": 601,
+      "z": 2.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "descriptor_id": 160,
+      "native_parameters": "160"
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 160,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 180,
+          "clx": 131,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 180,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 354,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementComplete(1420)",
+                  "parameters": [
+                    "{0,-1,1}",
+                    "602",
+                    "3"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 352,
+                  "effect_type": 1,
+                  "criterion": "!IsAchievementActive(1420) or !IsAchievementComplete(1420) or IsAchievementRunning(1420)",
+                  "parameters": [
+                    "false"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 0,
+    "effect_reference": 352,
+    "phase_quests": [
+      1493,
+      1420
+    ],
+    "approaches": [
+      [
+        -17,
+        -1,
+        1
+      ]
+    ],
+    "scripted_trial": {
+      "schema": "owned-native-script-entry-v1",
+      "map_id": 601,
+      "arrival": [
+        -14,
+        1,
+        0
+      ],
+      "direction": 3,
+      "evidence": "Original Wakemu defense on the installed Old Gallery. The authored lift arrival and three defender placements reuse validated native floor. The original level-102 actors retain normal spells and combat behavior."
+    },
+    "evidence": "Original Wakemu defense on the installed Old Gallery. The authored lift arrival and three defender placements reuse validated native floor. The original level-102 actors retain normal spells and combat behavior."
+  },
+  "native_entry_criterion": "!IsAchievementActive(1420) or !IsAchievementComplete(1420) or IsAchievementRunning(1420)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 19416,
+      "destination_id": 1260
+    }
+  ],
+  "controller_file": "harebourg-gallery-defense-601.json",
+  "encounters_file": "harebourg-gallery-defense-601.encounters.json",
+  "exploration_file": "harebourg-gallery-defense-601.exploration.json",
+  "provenance": "Original Wakemu defense on the installed Old Gallery. The authored lift arrival and three defender placements reuse validated native floor. The original level-102 actors retain normal spells and combat behavior."
+}

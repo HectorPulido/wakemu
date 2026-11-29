@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "nations-sufokia-hangar-3010-mimilk",
+  "evidence": [
+    "Actual ordinary combat item20802 from native Royal Pasturizer4758 final kill and correct effective bracket. Real owner inventory delivery, including a later normal temporary-loot claim, is the only objective producer."
+  ],
+  "bindings": [
+    {
+      "id": "nations-sufokia-hangar-mimilk-delivered",
+      "quest_id": 3010,
+      "objective_id": 6355,
+      "event": {
+        "kind": "combat_loot",
+        "reference": 20802
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

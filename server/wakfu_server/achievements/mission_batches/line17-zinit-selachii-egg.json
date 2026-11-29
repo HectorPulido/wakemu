@@ -1,0 +1,13 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-zinit-selachii-egg",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-selachii-egg.json",
+      "sha256": "4dcf6efbf84cc38c2ee0ea0062e68b5b10df6edc21e9678dad269344efcf5556"
+    }
+  ]
+}

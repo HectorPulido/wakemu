@@ -1,0 +1,75 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "bilbyza-stage-554",
+  "map_id": 554,
+  "maximum_members": 1,
+  "provenance": "Wakemu original stage: a four-note floor challenge and two independently authored formations on the existing stage terrain. The ordinary room and quest settlement systems verify each result. The original show script is not used.",
+  "native_sources": {
+    "path": "bilbyza-stage-554.native.v1.json",
+    "sha256": "682be257caa380c62ee0cfe91be4e0117361c60068fa92a331cb4a02b56f88df"
+  },
+  "admission": {
+    "quest_id": 1270,
+    "objective_id": null,
+    "continuation_quest_id": 1271
+  },
+  "initial_elements": [],
+  "steps": [
+    {
+      "id": "stage-entered",
+      "kind": "world_ready",
+      "reference": 554,
+      "requires": [],
+      "effects": [],
+      "evidence": "Owner enters through the existing paid lobby and its stage portal."
+    },
+    {
+      "id": "melody-cleared",
+      "kind": "trial_success",
+      "reference": 55401,
+      "requires": [
+        "stage-entered"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1270,
+          "objective_id": 2400
+        }
+      ],
+      "evidence": "Earned when the owner stops on each of the four Wakemu note pads in order."
+    },
+    {
+      "id": "challengers-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "melody-cleared"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1271,
+          "objective_id": 2401
+        }
+      ],
+      "evidence": "Reserved for the actual settled first formation in this owned stage."
+    },
+    {
+      "id": "finale-defeated",
+      "kind": "room_victory",
+      "reference": 2,
+      "requires": [
+        "challengers-defeated"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1272,
+          "objective_id": 2402
+        }
+      ],
+      "evidence": "Reserved for the actual settled finale formation after the first encounter."
+    }
+  ]
+}

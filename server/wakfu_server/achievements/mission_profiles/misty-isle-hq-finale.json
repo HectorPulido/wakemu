@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "misty-isle-hq-finale",
+  "evidence": [
+    "Native 5332 requires all three deposited supply lists before 11249, then sequentially requires 11249 for 11250 and 11250 for 11251. The final three journal markers point to the same installed headquarters entrance.",
+    "The headquarters desk accepts explicit owner actions to file the supply report, review the expedition plan and hand over the reviewed report. These actions run near the authentic public arrival and retain the native requirements and terminal rewards."
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-hq-supply-report",
+      "quest_id": 5332,
+      "objective_id": 11249,
+      "event": {"kind": "generic_action_completed", "reference": 11249},
+      "maps": [1423],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-hq-plan-review",
+      "quest_id": 5332,
+      "objective_id": 11250,
+      "event": {"kind": "generic_action_completed", "reference": 11250},
+      "maps": [1423],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-hq-expedition-handoff",
+      "quest_id": 5332,
+      "objective_id": 11251,
+      "event": {"kind": "generic_action_completed", "reference": 11251},
+      "maps": [1423],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

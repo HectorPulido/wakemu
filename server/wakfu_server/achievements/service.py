@@ -193,8 +193,22 @@ def settle(db, store, character, fight, original_monsters):
                 fight.id,
             )
     if fresh:
-        from . import mission_toolkit
+        from . import enurado_combat_charge, mission_toolkit, pandora_combat_charge
 
+        if getattr(fight, "rift_wave_state", None) is not None:
+            from . import rift_missions
+
+            packets.extend(rift_missions.won(db, store, character, fight))
+        packets.extend(
+            enurado_combat_charge.settle(
+                db, store, character, fight, original_monsters, before
+            )
+        )
+        packets.extend(
+            pandora_combat_charge.settle(
+                db, store, character, fight, original_monsters, before
+            )
+        )
         try:
             with db.transaction():
                 packets.extend(
@@ -224,10 +238,22 @@ def settle(db, store, character, fight, original_monsters):
                             reference=event["completed_dungeon_id"],
                         )
                     )
-                    from . import native_dungeon_achievements
+                    from . import moon_relic_steles, native_dungeon_achievements
 
                     packets.extend(
-                        native_dungeon_achievements.settle(db, store, character, event)
+                        native_dungeon_achievements.settle(
+                            db, store, character, event, fight=fight
+                        )
+                    )
+                    packets.extend(
+                        moon_relic_steles.settle(db, store, character, fight, event)
+                    )
+                    from wakfu_server import dungeon_aguabrial_intervention
+
+                    packets.extend(
+                        dungeon_aguabrial_intervention.settle(
+                            db, store, character, fight, event
+                        )
                     )
         except Exception:
             import logging
@@ -237,6 +263,78 @@ def settle(db, store, character, fight, original_monsters):
                 character["id"],
                 fight.id,
             )
+    if fresh and event["completed_dungeon_id"] in (47, 143, 147):
+        from . import pandalucia_dungeon_wins
+
+        try:
+            with db.transaction():
+                pandalucia_packets = pandalucia_dungeon_wins.settle(
+                    db, store, character, fight, event, before
+                )
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).exception(
+                "Pandalucia dungeon journal failed for character %s fight %s",
+                character["id"],
+                fight.id,
+            )
+        else:
+            packets.extend(pandalucia_packets)
+    if fresh and event["completed_dungeon_id"] is not None:
+        from . import ogrest_wrath_dungeons
+
+        try:
+            with db.transaction():
+                wrath_packets = ogrest_wrath_dungeons.settle(
+                    db, store, character, fight, event, before
+                )
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).exception(
+                "Wrath dungeon journal failed for character %s fight %s",
+                character["id"],
+                fight.id,
+            )
+        else:
+            packets.extend(wrath_packets)
+    if fresh and event["completed_dungeon_id"] in (139, 144, 149, 153):
+        from . import crimson_dungeon_wins
+
+        try:
+            with db.transaction():
+                crimson_packets = crimson_dungeon_wins.settle(
+                    db, store, character, fight, event, before
+                )
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).exception(
+                "Crimson dungeon journal failed for character %s fight %s",
+                character["id"],
+                fight.id,
+            )
+        else:
+            packets.extend(crimson_packets)
+    if fresh and event["completed_dungeon_id"] in (197, 198, 199, 200, 201, 203):
+        from wakfu_server import misty_isle_ebony
+
+        try:
+            with db.transaction():
+                ebony_packets = misty_isle_ebony.settle(
+                    db, store, character, fight, event, before
+                )
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).exception(
+                "Misty Isle Ebony dungeon journal failed for character %s fight %s",
+                character["id"],
+                fight.id,
+            )
+        else:
+            packets.extend(ebony_packets)
     if fresh:
         from .ruel_story import settle_trace_fight
 
@@ -330,6 +428,23 @@ def settle(db, store, character, fight, original_monsters):
         else:
             packets.extend(accepted_packets)
             packets.extend(recurring["packets"])
+            from wakfu_server.objectives import moon_weekly_prerequisite
+
+            if moon_weekly_prerequisite.WEEKLY in recurring["completed"]:
+                try:
+                    with db.transaction():
+                        followup = moon_weekly_prerequisite.reconcile(
+                            db, store, character
+                        )
+                except Exception:
+                    import logging
+
+                    logging.getLogger(__name__).exception(
+                        "Moon weekly prerequisite settlement failed for character %s",
+                        character["id"],
+                    )
+                else:
+                    packets.extend(followup)
     packets.extend(drain_rewards(db, store, character))
     if 5144 in before["running"]:
         # The fight reward or an achievement reward may have raised the real

@@ -1492,6 +1492,7 @@ class CombatActionsMixin:
     def handle_fight_direction(self):
         from wakfu_server.combat_orientation import apply as orient_actor
         from wakfu_server.combat_abandon import placement_runtime
+        from wakfu_server.position_buffer import PositionOwnerBusy
 
         self.state.placement_runtime = placement_runtime
 
@@ -1513,24 +1514,17 @@ class CombatActionsMixin:
                     self.state.message_id,
                     self.state.payload,
                 )
-            self.checkpoint_fight()
-            # Combat keeps its sequenced action. World observers need
-            # the distinct ctz event and persisted world snapshot.
             self.state.actor_id, self.state._ = struct.unpack(">qB", self.state.body)
-            if self.state.actor_id == self.state.character["id"]:
-                from wakfu_server.world_orientation import (
-                    save as save_orientation,
-                )
+            try:
+                if self.state.actor_id == self.state.character["id"]:
+                    from wakfu_server.world_orientation import save as save_orientation
 
-                self.state.save_orientation = save_orientation
-
-                try:
                     self.runtime.POSITIONS.flush(
                         account_id=self.state.account_id,
                         generation=self.state.generation,
                         character_id=self.state.actor_id,
                     )
-                    self.state.changed = self.state.save_orientation(
+                    changed = save_orientation(
                         self.runtime.STORE,
                         self.state.account_id,
                         self.state.generation,
@@ -1538,7 +1532,7 @@ class CombatActionsMixin:
                         oriented["direction"],
                     )
                     self.state.character = dict(
-                        self.state.character, direction=self.state.changed["direction"]
+                        self.state.character, direction=changed["direction"]
                     )
                     self.runtime.POSITIONS.attach(
                         self.state.account_id,
@@ -1548,15 +1542,19 @@ class CombatActionsMixin:
                     self.runtime.WORLD.update(
                         self.state.generation,
                         self.state.character,
-                        *self.state.changed["packet"],
+                        *changed["packet"],
                         include_sender=False,
                     )
-                except ValueError as error:
-                    self.runtime.record(
-                        event="world_orientation_rejected",
-                        actor_id=self.state.actor_id,
-                        reason=str(error),
-                    )
+            except (ValueError, PositionOwnerBusy) as error:
+                self.runtime.record(
+                    event="world_orientation_rejected",
+                    actor_id=self.state.actor_id,
+                    reason=str(error),
+                )
+            finally:
+                # The async checkpoint also locks the selected session row.
+                # Queue it after the separate world position update releases it.
+                self.checkpoint_fight()
             self.runtime.record(
                 event="combat_orientation",
                 actor_id=self.state.character["id"],

@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "id": "pandalucia-field-investigations",
+  "evidence": [
+    "Six installed five-second public field actions settle the owner's original listening and soil objectives after their native predecessor guards."
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-field-investigation-32105",
+      "quest_id": 4666,
+      "objective_id": 9622,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32105
+      },
+      "count": "operation",
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "pandalucia-field-investigation-32106",
+      "quest_id": 4666,
+      "objective_id": 9623,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32106
+      },
+      "count": "operation",
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "pandalucia-field-investigation-32107",
+      "quest_id": 4666,
+      "objective_id": 9624,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32107
+      },
+      "count": "operation",
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "pandalucia-field-investigation-32109",
+      "quest_id": 4669,
+      "objective_id": 9644,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32109
+      },
+      "count": "operation",
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "pandalucia-field-investigation-32110",
+      "quest_id": 4669,
+      "objective_id": 9645,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32110
+      },
+      "count": "operation",
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "pandalucia-field-investigation-32111",
+      "quest_id": 4669,
+      "objective_id": 9646,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32111
+      },
+      "count": "operation",
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

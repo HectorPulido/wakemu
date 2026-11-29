@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-egg-cavern",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-egg-cavern-local.json",
+      "sha256": "976859d818e079653029e83183941a1080ec9b73a5cd938bd268b8ad0921b1da"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/misty-isle-egg-observation-5339.json",
+      "sha256": "dad922fb6cc638f96eb474c2196e6913d59cc09b0548b35f9482b7e44d605bf2"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-dazzlosaurus-admission.json",
+      "sha256": "597bd76de82c36f4f1dab7ae9f824895b7072db67906426ea83d8568bae7bbb7"
+    }
+  ]
+}

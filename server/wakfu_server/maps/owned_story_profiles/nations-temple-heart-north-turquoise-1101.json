@@ -1,0 +1,75 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "nations-temple-heart-north-turquoise-1101",
+  "map_id": 1101,
+  "maximum_members": 1,
+  "admission": {
+    "quest_id": 3012,
+    "objective_id": null,
+    "continuation_quest_id": 3012
+  },
+  "enforce_native_entry_criterion": true,
+  "native_sources": {
+    "path": "nations-temple-heart-north-turquoise-1101.native.v1.json",
+    "sha256": "938a3484655194310010a68bbfaab93e6b58e8b3f7a6d0cbf0d303961ea75d43"
+  },
+  "steps": [
+    {
+      "id": "pool-won",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3012,
+          "objective_id": 6341
+        }
+      ],
+      "evidence": "Original Wakemu single-guard trial on a separate native 1101 pool floor. Native scenario declarations 2199 identify two distinct victory receipts and separate returns. The north/south journal association and recorded portal return are explicit local bindings."
+    }
+  ],
+  "victory_qualification": [
+    {
+      "kind": "native_death",
+      "room_order": 1,
+      "original_monster_reference": 4165,
+      "evidence": "Original Wakemu single-guard trial on a separate native 1101 pool floor. Native scenario declarations 2199 identify two distinct victory receipts and separate returns. The north/south journal association and recorded portal return are explicit local bindings."
+    }
+  ],
+  "provenance": "Original Wakemu single-guard trial on a separate native 1101 pool floor. Native scenario declarations 2199 identify two distinct victory receipts and separate returns. The north/south journal association and recorded portal return are explicit local bindings.",
+  "optional_private_entry": {
+    "quest_id": 3012,
+    "completed_objective_id": 6336
+  },
+  "terminal_returns": {
+    "schema": "owned-story-terminal-return-v1",
+    "room_order": 1,
+    "victory": {
+      "source_map_id": 1100,
+      "source_id": 27333,
+      "source_sha256": "c68690265a4032dafaba40a52cc6d9351dad3024046c26bbf57296f4ca3924fd",
+      "position": [
+        -6,
+        7,
+        -4
+      ]
+    },
+    "defeat": {
+      "kind": "qualified_entry_portal"
+    },
+    "quest_completion": {
+      "quest_id": 3012,
+      "after_step": "pool-won",
+      "requires_objectives": [
+        6340,
+        6341
+      ],
+      "objectives": [
+        6342,
+        6339
+      ]
+    },
+    "evidence": "On victory or defeat return through the exact bound pool entrance. The final two journal objectives unlock on the completed return after the two distinct pools were earned."
+  }
+}

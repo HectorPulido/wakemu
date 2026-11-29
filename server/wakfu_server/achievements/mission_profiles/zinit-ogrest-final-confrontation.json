@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "zinit-ogrest-final-confrontation",
+  "evidence": [
+    "The installed native condition for 3873 requires real level 186 and completed 3696. Its only objective 8193 observes a qualified surviving participant after the existing Ogrest native terminal exit with a team score of at least 1500000."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-final-after-summit",
+      "quest_id": 3873,
+      "event": {"kind": "quest_completed", "reference": 3696},
+      "requires_completed": [3696]
+    },
+    {
+      "id": "zinit-final-after-summit-on-ready",
+      "quest_id": 3873,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [3696],
+      "minimum_level": 186,
+      "admission_evidence": "An owner who already earned the summit objective can continue by ordinary character selection."
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Native Lower Slope WALKON polygon and installed dedicated-henchman handoff stub. The missing destination and formation are reconstructed as one owner-private ordinary encounter on the connected installed floor.",
+  "definitions": [
+    {
+      "d": 3239,
+      "aHe": "IsAchievementActive(3239)",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 306,
+      "cjG": 449,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 120 and IsAchievementComplete(3238)",
+      "cjJ": [
+        {
+          "d": 6939,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -95,
+              "ckh": -8,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 6940,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(6939)",
+          "ckd": [
+            {
+              "ckg": -95,
+              "ckh": -8,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 6941,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(6940)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5479,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            59940000
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 7256,
+          "aeV": 11,
+          "ckk": false,
+          "ckl": [
+            2500
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 120,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 5,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": true,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 20,
+      "cka": "ach.449",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "zinit-lower-slope-henchman-3239",
+      "source": {
+        "chunk": "-6_-1",
+        "id": 27684,
+        "payload_hex": "02000000000b010000000d0000010460ffffffa1fffffff80000000101010100000009ffffffa2fffffffc0000ffffffa2fffffff50000ffffffa2fffffff90000ffffffa2fffffff80000ffffffa2fffffffb0000ffffffa2fffffff40000ffffffa2fffffff60000ffffffa2fffffff70000ffffffa2fffffffa0000000000000000000000",
+        "x": -95.0,
+        "y": -8.0,
+        "map_id": 1120,
+        "z": 0.0,
+        "auto": false,
+        "type": "PositionTrigger"
+      },
+      "mode": "encounter",
+      "quest_id": 3239,
+      "objective_id": 6940,
+      "native_definition_sha256": "eb943b307e25b89e917973034378faf3ff38266f1db2d195360448e4188d9b31",
+      "native_occupation_ms": 0,
+      "approaches": [],
+      "activation_cells": [
+        [
+          -94,
+          -4,
+          0
+        ],
+        [
+          -94,
+          -11,
+          0
+        ],
+        [
+          -94,
+          -7,
+          0
+        ],
+        [
+          -94,
+          -8,
+          0
+        ],
+        [
+          -94,
+          -5,
+          0
+        ],
+        [
+          -94,
+          -12,
+          0
+        ],
+        [
+          -94,
+          -10,
+          0
+        ],
+        [
+          -94,
+          -9,
+          0
+        ],
+        [
+          -94,
+          -6,
+          0
+        ]
+      ],
+      "scenario": null,
+      "action": {
+        "native_class": "nativePositionTrigger",
+        "wire_action": 5,
+        "parameter": 0,
+        "effects": [],
+        "criterion": "IsAchievementRunning(3239) and IsAchievementObjectiveComplete(6939) and not IsAchievementObjectiveComplete(6940)"
+      },
+      "ordinary_position_encounter": {
+        "native_scenario": 2243,
+        "native_event": 18403,
+        "script_sha256": "5d79c831e09aa17e513a3c51d00222791319f73fd02de32eaac2ace587139143",
+        "evidence": "Installed event is an empty dedicated-server handoff stub. Use real ordinary owner-bound combat without sending a false cinematic or claiming original instance/formation."
+      },
+      "roster": [
+        {
+          "reference": 4214,
+          "count": 1
+        }
+      ],
+      "evidence": "Local minimal one-enemy encounter uses original regular Berserkermana 4214 from actual Kali henchman family 872 and its unchanged native level, stats and spells. Original formation and destination were not recovered."
+    }
+  ]
+}

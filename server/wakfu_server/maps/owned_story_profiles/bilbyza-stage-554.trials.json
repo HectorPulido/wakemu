@@ -1,0 +1,82 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "bilbyza-stage-554-trials",
+  "map_id": 554,
+  "maximum_members": 1,
+  "story_quest_id": 1270,
+  "native_sources": {
+    "path": "bilbyza-stage-554.native.v1.json",
+    "sha256": "682be257caa380c62ee0cfe91be4e0117361c60068fa92a331cb4a02b56f88df"
+  },
+  "provenance": "Wakemu original stage: a four-note floor challenge and two independently authored formations on the existing stage terrain. The ordinary room and quest settlement systems verify each result. The original show script is not used.",
+  "entry_effects": [
+    {
+      "kind": "information",
+      "text": "Face the sound console from the entrance. Stop on the four adjoining raised tiles in this order: beyond it, left of it, nearest the entrance, right of it."
+    }
+  ],
+  "allowed_item_transfers": [],
+  "sources": [],
+  "trials": [
+    {
+      "id": "floor-notes",
+      "kind": "ordered_checkpoints",
+      "requires": [],
+      "requires_story_steps": [
+        "stage-entered"
+      ],
+      "checkpoints": [
+        [
+          -4,
+          0,
+          2
+        ],
+        [
+          -5,
+          -1,
+          2
+        ],
+        [
+          -6,
+          0,
+          2
+        ],
+        [
+          -5,
+          1,
+          2
+        ]
+      ],
+      "checkpoint_effects": [
+        {
+          "kind": "information",
+          "text": [
+            {
+              "fact": "index"
+            },
+            "/4 notes played."
+          ]
+        }
+      ],
+      "effects": {
+        "begin": [],
+        "failure": [
+          {
+            "kind": "information",
+            "text": "That note broke the sequence. Face the sound console from the entrance. Stop on the four adjoining raised tiles in this order: beyond it, left of it, nearest the entrance, right of it."
+          }
+        ],
+        "success": [
+          {
+            "kind": "story_event",
+            "reference": 55401
+          },
+          {
+            "kind": "information",
+            "text": "Sequence complete. The stage challengers are ready."
+          }
+        ]
+      }
+    }
+  ]
+}

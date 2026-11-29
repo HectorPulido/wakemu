@@ -1,0 +1,154 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Original local security gate on an installed idle temple control.",
+  "definitions": [
+    {
+      "d": 2455,
+      "aHe": "IsAchievementActive(2455)",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 2425,
+      "cjG": 338,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 160 and IsAchievementComplete(2454)",
+      "cjJ": [
+        {
+          "d": 4861,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 3947,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            114500000
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 160,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 9,
+      "cka": "ach.215",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "xel-present-box-security-2455",
+      "source": {
+        "x": 0.0,
+        "y": -88.0,
+        "z": -22.0,
+        "id": 24956,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_-5",
+        "map_id": 926,
+        "payload_hex": "02000000000b010000000d000001039e00000000ffffffa8ffea0001010103000f0000000331363500000000000101",
+        "native_parameters": "165",
+        "descriptor_id": 165
+      },
+      "mode": "encounter",
+      "quest_id": 2455,
+      "objective_id": 4861,
+      "native_definition_sha256": "acee38e94eff38504ad81a1348355662ae6e7d7c3238ef0b54dd569d6775350c",
+      "approaches": [
+        [
+          0,
+          -89,
+          -23
+        ]
+      ],
+      "native_occupation_ms": 0,
+      "scenario": null,
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 185,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": []
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 185,
+        "clx": 87,
+        "cod": 0,
+        "coe": 0,
+        "cof": true,
+        "cnd": 0,
+        "cog": 0,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 185,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": []
+          }
+        ]
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 165,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 185,
+            "clx": 87,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 185,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": []
+              }
+            ]
+          }
+        ]
+      },
+      "ordinary_interaction_encounter": {
+        "criterion": "IsAchievementRunning(2455) and IsAchievementComplete(2454) and not IsAchievementObjectiveComplete(4861)",
+        "evidence": "Idle installed control provides the physical start for a new local ordinary challenge."
+      },
+      "roster": [
+        {
+          "reference": 3519,
+          "count": 1
+        }
+      ],
+      "evidence": "The box security objective names Mega-Krosmo. Ordinary real owner-bound victory against installed breed 3519 earns the distinct objective."
+    }
+  ]
+}

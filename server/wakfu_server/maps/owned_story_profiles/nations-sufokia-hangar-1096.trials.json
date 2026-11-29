@@ -1,0 +1,84 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "nations-sufokia-hangar-1096-ladder-inspection",
+  "map_id": 1096,
+  "maximum_members": 1,
+  "story_quest_id": 3010,
+  "provenance": "Original Wakemu dry inspection near the existing ladder. Pool1103 has no installed usable return surface; the normal hangar visit remains the success context.",
+  "native_sources": {
+    "path": "nations-sufokia-hangar-1096.native.v1.json",
+    "sha256": "30effd2090c2799f19d42d491f97f27f5d2e90a21d19f52918b023011ad4097b"
+  },
+  "sources": [],
+  "allowed_item_transfers": [],
+  "entry_effects": [],
+  "trials": [
+    {
+      "id": "hangar-diving-inspection",
+      "kind": "ordered_checkpoints",
+      "requires": [],
+      "requires_story_steps": [
+        "ladder-exam-started"
+      ],
+      "sources": [],
+      "checkpoints": [
+        [
+          -11,
+          15,
+          0
+        ],
+        [
+          -15,
+          14,
+          0
+        ],
+        [
+          -18,
+          13,
+          0
+        ],
+        [
+          -8,
+          13,
+          0
+        ],
+        [
+          -10,
+          15,
+          0
+        ]
+      ],
+      "checkpoint_effects": [
+        {
+          "kind": "information",
+          "text": [
+            "Diving inspection checkpoint ",
+            {
+              "fact": "index"
+            },
+            " of 5. Route: (-11,15), (-15,14), (-18,13), (-8,13), (-10,15)."
+          ]
+        }
+      ],
+      "effects": {
+        "begin": [],
+        "success": [
+          {
+            "kind": "story_event",
+            "reference": 1
+          },
+          {
+            "kind": "information",
+            "text": "Inspection passed. Return to the captain beside the ladder."
+          }
+        ],
+        "failure": [
+          {
+            "kind": "information",
+            "text": "Inspection restarted. Walk to the ladder, then visit the checkpoints in order."
+          }
+        ]
+      }
+    }
+  ]
+}

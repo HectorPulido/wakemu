@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "kingdom-of-despair-4952",
+  "evidence": [
+    "Objective 10198 follows the actual native book grant from object 33237.",
+    "Objective 10199 follows the original committed public portal 33234/4483."
+  ],
+  "bindings": [
+    {
+      "id": "despair-10198",
+      "quest_id": 4952,
+      "objective_id": 10198,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 33237
+      },
+      "count": "operation",
+      "maps": [
+        1350
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "despair-10199",
+      "quest_id": 4952,
+      "objective_id": 10199,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 4483
+      },
+      "count": "operation",
+      "maps": [
+        1351
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

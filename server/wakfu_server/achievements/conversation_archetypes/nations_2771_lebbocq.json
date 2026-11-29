@@ -1,0 +1,72 @@
+{
+  "schema": "native-story-conversations-v1",
+  "evidence": "Connect the installed Lebbocq actor and introduction to native 2771. The journal marker defines the local placement, with the walkable east approach verified against installed floor data. The first offered choice requires the earned level-35 victory.",
+  "speakers": [
+    {
+      "actor_id": -2251799934992771,
+      "action_id": 764,
+      "quest_ids": [2771],
+      "native_marker": {
+        "quest_id": 2771,
+        "objective_id": 5581
+      },
+      "placement": {
+        "row": {
+          "actor_id": -2251799934992771,
+          "reference_id": 4041,
+          "map_id": 1137,
+          "instance_id": 0,
+          "x": 22,
+          "y": -132,
+          "z": 7,
+          "direction": 3,
+          "dialogue_root": 3554,
+          "action_ids": [764],
+          "interaction_range": 1,
+          "enabled": true,
+          "provenance": "wakemu.qualified-quest-conversation.v1: reviewed waypoint-derived placement for installed Lebbocq and native action 764."
+        },
+        "quest_id": 2771,
+        "activation_policy": "already_running",
+        "interaction_anchor": {
+          "x": 23,
+          "y": -132,
+          "z": 7
+        },
+        "interaction_anchor_evidence": "The installed Sm6 floor reaches the east approach in 20 steps from the factory gate approach at (20,-143,0).",
+        "graph": []
+      },
+      "running_roots": {
+        "2771": 3554
+      },
+      "objectives": [
+        {
+          "quest_id": 2771,
+          "objective_id": 5581,
+          "node_id": 3560,
+          "choice_id": 8936,
+          "archetype": "talk",
+          "native_guard_path": [
+            [3554, 8922, 3556],
+            [3556, 8931, 3557],
+            [3557, 8932, 3558],
+            [3558, 8933, 3559],
+            [3559, 8934, 3560],
+            [3560, 8936, 0]
+          ],
+          "remaining_objective": true,
+          "required_objectives": [5580]
+        }
+      ],
+      "graph": [
+        [3554, 8922, 3556],
+        [3556, 8931, 3557],
+        [3557, 8932, 3558],
+        [3558, 8933, 3559],
+        [3559, 8934, 3560],
+        [3560, 8936, 0],
+        [3560, 8937, 0]
+      ]
+    }
+  ]
+}

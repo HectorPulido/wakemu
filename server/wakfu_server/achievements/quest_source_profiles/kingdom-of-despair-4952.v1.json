@@ -1,0 +1,375 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "aHe": "",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 4911,
+      "cjG": 847,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 216",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 44,
+              "ckh": -106,
+              "cki": 0,
+              "ckj": 1305,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 10197,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(10197)",
+          "ckd": [
+            {
+              "ckg": 44,
+              "ckh": -106,
+              "cki": 0,
+              "ckj": 1305,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 10198,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(10198)",
+          "ckd": [
+            {
+              "ckg": -8,
+              "ckh": -93,
+              "cki": 0,
+              "ckj": 1305,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 10199,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(10199)",
+          "ckd": [
+            {
+              "ckg": -8,
+              "ckh": -93,
+              "cki": 0,
+              "ckj": 1305,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 10200,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(10200)",
+          "ckd": [
+            {
+              "ckg": 20,
+              "ckh": -72,
+              "cki": 2,
+              "ckj": 1305,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 10268,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            29023,
+            8
+          ],
+          "d": 9272,
+          "native_class": "aJP"
+        },
+        {
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            160060606
+          ],
+          "d": 9271,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 201,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 2,
+      "cka": "",
+      "d": 4952,
+      "getDuration": 0,
+      "isVisible": true,
+      "native_class": "aJM"
+    }
+  ],
+  "provenance": "Installed crypt and meeting sources with reviewed original local formations.",
+  "bindings": [
+    {
+      "quest_id": 4952,
+      "native_definition_sha256": "8b6ee24b74fabacc2429a795e0bdf8d0629252ef0ef680c17705e127c228b60a",
+      "mode": "encounter",
+      "id": "despair-4952-crypt-chest",
+      "objective_id": 10197,
+      "source": {
+        "chunk": "-2_-1",
+        "id": 33237,
+        "payload_hex": "02000000000b010000000d0000010546ffffffe8ffffffff000400010101010001000000043134363900000000000101",
+        "x": -24.0,
+        "y": -1.0,
+        "map_id": 1350,
+        "z": 4.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "descriptor_id": 1469
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1469,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1813,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1864,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3329,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4952)\r\nand not IsAchievementObjectiveComplete(10197)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "native_class": "aLo",
+            "id": 1814,
+            "clx": 206,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 1,
+                "native_id": 1865,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3330,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementActive(4952)\r\nand IsAchievementObjectiveComplete(10197)",
+                    "parameters": [
+                      "29436",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1813,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 5000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1864,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3329,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4952)\r\nand not IsAchievementObjectiveComplete(10197)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1864,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3329,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4952)\r\nand not IsAchievementObjectiveComplete(10197)",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -24,
+          -2,
+          4
+        ],
+        [
+          -24,
+          0,
+          4
+        ]
+      ],
+      "native_occupation_ms": 5000,
+      "native_feedback": [
+        3329
+      ],
+      "scenario": null,
+      "roster": [
+        {
+          "reference": 5274,
+          "count": 1
+        },
+        {
+          "reference": 5275,
+          "count": 1
+        }
+      ],
+      "evidence": "Installed scenario 2488 hooks 21648 and 21649; roster is an original local formation of unchanged regional species. Scenario SHA-256 679d06b62797833c765dee69fc4ed6b32fc5667620d8652c3a11523882e9783b"
+    },
+    {
+      "quest_id": 4952,
+      "native_definition_sha256": "8b6ee24b74fabacc2429a795e0bdf8d0629252ef0ef680c17705e127c228b60a",
+      "mode": "encounter",
+      "id": "despair-4952-meeting",
+      "objective_id": 10200,
+      "source": {
+        "chunk": "-1_-1",
+        "id": 33239,
+        "payload_hex": "02000000000b010000000d0000010547fffffffefffffffa0002000101010100000003fffffffffffffffb000000000000fffffffb000000000001fffffffb0000000000000000000000",
+        "x": -2.0,
+        "y": -6.0,
+        "map_id": 1351,
+        "z": 2.0,
+        "auto": false,
+        "type": "PositionTrigger"
+      },
+      "action": {
+        "wire_action": 5,
+        "parameter": 0,
+        "criterion": "IsAchievementRunning(4952) and IsAchievementObjectiveComplete(10199)",
+        "effects": []
+      },
+      "approaches": [],
+      "activation_cells": [
+        [
+          -1,
+          -5,
+          0
+        ],
+        [
+          0,
+          -5,
+          0
+        ],
+        [
+          1,
+          -5,
+          0
+        ]
+      ],
+      "native_occupation_ms": 0,
+      "scenario": {
+        "id": 2489,
+        "begin_event": 21653,
+        "win_event": 21654,
+        "opening": {
+          "event": 21652,
+          "duration_ms": 64000,
+          "owner_position": [
+            -1,
+            -20,
+            0
+          ],
+          "script_sha256": "b6e631fa15e6bd8389872de9e35f1f1804e7df9f796e1f91b33c97dba642091e"
+        }
+      },
+      "roster": [
+        {
+          "reference": 5274,
+          "count": 1
+        },
+        {
+          "reference": 5275,
+          "count": 1
+        },
+        {
+          "reference": 5276,
+          "count": 1
+        }
+      ],
+      "evidence": "The installed introduction displays these three regional species. The owner-only local fight uses their unchanged native forms."
+    }
+  ]
+}

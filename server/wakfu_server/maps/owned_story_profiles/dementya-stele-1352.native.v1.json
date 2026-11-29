@@ -1,0 +1,124 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1352,
+  "objects": [
+    {
+      "x": 0.0,
+      "y": 1.0,
+      "z": 0.0,
+      "id": 33228,
+      "auto": false,
+      "type": "Teleporter",
+      "chunk": "0_0",
+      "map_id": 1352,
+      "payload_hex": "02000000000b010000000d000001054800000000000000010000000101010100000001000000000000000100000004343139360000003baf0000"
+    },
+    {
+      "x": -1.0,
+      "y": -19.0,
+      "z": 0.0,
+      "id": 33241,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "-1_-2",
+      "map_id": 1352,
+      "payload_hex": "02000000000b010000000d0000010548ffffffffffffffed00000001010103000d000000043134373000000000000101"
+    }
+  ],
+  "programs": {
+    "33241": {
+      "native_class": "aLl",
+      "descriptor_id": 1470,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1815,
+          "clx": 83,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1866,
+              "criterion": "IsAchievementRunning(4989)\r\nand not IsAchievementObjectiveComplete(10269)\r\nand not IsHero()",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 3331,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(4989)\r\nand not IsAchievementObjectiveComplete(10269)\r\nand not IsHero()",
+                  "parameters": [
+                    "false"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1817,
+          "clx": 83,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 1,
+              "native_id": 1868,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 3334,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementActive(4989)\r\nand IsAchievementObjectiveComplete(10269)",
+                  "parameters": [
+                    "false"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "interaction_approaches": {
+    "33241": [
+      [
+        -1,
+        -18,
+        0
+      ],
+      [
+        0,
+        -19,
+        0
+      ],
+      [
+        -2,
+        -19,
+        0
+      ]
+    ]
+  },
+  "native_scripts": {
+    "3334": {
+      "present": true,
+      "sha256": "1c151ad5b67a7a0a5d8d749491262ea7a64ddccfad026389dbdc1d53a9c90004"
+    }
+  },
+  "scenario_events": [],
+  "presentations": [],
+  "provenance": "Original local owner-only Streye challenge on the installed floor. The unchanged native monster and exact native stele choice are used, with no recreated scene."
+}

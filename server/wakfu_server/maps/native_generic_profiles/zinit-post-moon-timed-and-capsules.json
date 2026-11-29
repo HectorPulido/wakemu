@@ -1,0 +1,666 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1271,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1530,
+            "clx": 343,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1563,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2954,
+                    "effect_type": 12,
+                    "criterion": "GetInstanceId() == 1122 and IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7428) and not IsAchievementObjectiveComplete(7429)",
+                    "parameters": [
+                      "22131",
+                      "1"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2955,
+                    "effect_type": 12,
+                    "criterion": "GetInstanceId() == 1120 and IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7428) and not IsAchievementObjectiveComplete(7430)",
+                    "parameters": [
+                      "22131",
+                      "1"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2956,
+                    "effect_type": 12,
+                    "criterion": "GetInstanceId() == 1119 and IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7428) and not IsAchievementObjectiveComplete(7431)",
+                    "parameters": [
+                      "22131",
+                      "1"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2957,
+                    "effect_type": 12,
+                    "criterion": "GetInstanceId() == 1118 and IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7428) and not IsAchievementObjectiveComplete(7432)",
+                    "parameters": [
+                      "22131",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "2_-4",
+        "id": 28114,
+        "payload_hex": "02000000000b010000000d000001046200000026ffffffbf003200010101010007000000043132373100000068e90101",
+        "x": 38.0,
+        "y": -65.0,
+        "map_id": 1122,
+        "z": 50.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1271",
+        "descriptor_id": 1271
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "652fb00a5b38cfc2a90a4ca969f9b8c4086bfcdc2e3d5934f385402bd4335552",
+      "geometry_sha256": "6b91840ebea4b7b009b810bfdc52f9d54b5a936633fb39094958a7cb6c23f05c",
+      "approaches": [
+        [
+          38,
+          -66,
+          50
+        ],
+        [
+          37,
+          -65,
+          50
+        ],
+        [
+          39,
+          -65,
+          50
+        ]
+      ],
+      "state": {
+        "id": 28114,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1122,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Installed descriptor 1271 grants an actual capsule from only the exact map branch after the owner has inspected the Dor'Mor passage. The matching physical source and committed item acquisition own each objective.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1271,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1530,
+            "clx": 343,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1563,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2954,
+                    "effect_type": 12,
+                    "criterion": "GetInstanceId() == 1122 and IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7428) and not IsAchievementObjectiveComplete(7429)",
+                    "parameters": [
+                      "22131",
+                      "1"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2955,
+                    "effect_type": 12,
+                    "criterion": "GetInstanceId() == 1120 and IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7428) and not IsAchievementObjectiveComplete(7430)",
+                    "parameters": [
+                      "22131",
+                      "1"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2956,
+                    "effect_type": 12,
+                    "criterion": "GetInstanceId() == 1119 and IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7428) and not IsAchievementObjectiveComplete(7431)",
+                    "parameters": [
+                      "22131",
+                      "1"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2957,
+                    "effect_type": 12,
+                    "criterion": "GetInstanceId() == 1118 and IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7428) and not IsAchievementObjectiveComplete(7432)",
+                    "parameters": [
+                      "22131",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "-4_-1",
+        "id": 28115,
+        "payload_hex": "02000000000b010000000d0000010460ffffffb8fffffff1000000010101010001000000043132373100000068e90101",
+        "x": -72.0,
+        "y": -15.0,
+        "map_id": 1120,
+        "z": 0.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1271",
+        "descriptor_id": 1271
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "652fb00a5b38cfc2a90a4ca969f9b8c4086bfcdc2e3d5934f385402bd4335552",
+      "geometry_sha256": "18779a92da22f0c7a08c17c92af644ee39f2acbe01fa6a3a2d807a50ab4d65ef",
+      "approaches": [
+        [
+          -71,
+          -15,
+          0
+        ]
+      ],
+      "state": {
+        "id": 28115,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1120,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Installed descriptor 1271 grants an actual capsule from only the exact map branch after the owner has inspected the Dor'Mor passage. The matching physical source and committed item acquisition own each objective.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1271,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1530,
+            "clx": 343,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1563,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2954,
+                    "effect_type": 12,
+                    "criterion": "GetInstanceId() == 1122 and IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7428) and not IsAchievementObjectiveComplete(7429)",
+                    "parameters": [
+                      "22131",
+                      "1"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2955,
+                    "effect_type": 12,
+                    "criterion": "GetInstanceId() == 1120 and IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7428) and not IsAchievementObjectiveComplete(7430)",
+                    "parameters": [
+                      "22131",
+                      "1"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2956,
+                    "effect_type": 12,
+                    "criterion": "GetInstanceId() == 1119 and IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7428) and not IsAchievementObjectiveComplete(7431)",
+                    "parameters": [
+                      "22131",
+                      "1"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2957,
+                    "effect_type": 12,
+                    "criterion": "GetInstanceId() == 1118 and IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7428) and not IsAchievementObjectiveComplete(7432)",
+                    "parameters": [
+                      "22131",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "-3_1",
+        "id": 28117,
+        "payload_hex": "02000000000b010000000d000001045fffffffcd0000001b00100001010101000d000000043132373100000068e90101",
+        "x": -51.0,
+        "y": 27.0,
+        "map_id": 1119,
+        "z": 16.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1271",
+        "descriptor_id": 1271
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "652fb00a5b38cfc2a90a4ca969f9b8c4086bfcdc2e3d5934f385402bd4335552",
+      "geometry_sha256": "5545a9d292a57af9ccaa669bfbc5efe09a54dbaf47afc918cdf22c77ba33bd0f",
+      "approaches": [
+        [
+          -51,
+          28,
+          16
+        ],
+        [
+          -51,
+          26,
+          16
+        ],
+        [
+          -50,
+          27,
+          16
+        ]
+      ],
+      "state": {
+        "id": 28117,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1119,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Installed descriptor 1271 grants an actual capsule from only the exact map branch after the owner has inspected the Dor'Mor passage. The matching physical source and committed item acquisition own each objective.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1271,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1530,
+            "clx": 343,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1563,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2954,
+                    "effect_type": 12,
+                    "criterion": "GetInstanceId() == 1122 and IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7428) and not IsAchievementObjectiveComplete(7429)",
+                    "parameters": [
+                      "22131",
+                      "1"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2955,
+                    "effect_type": 12,
+                    "criterion": "GetInstanceId() == 1120 and IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7428) and not IsAchievementObjectiveComplete(7430)",
+                    "parameters": [
+                      "22131",
+                      "1"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2956,
+                    "effect_type": 12,
+                    "criterion": "GetInstanceId() == 1119 and IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7428) and not IsAchievementObjectiveComplete(7431)",
+                    "parameters": [
+                      "22131",
+                      "1"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2957,
+                    "effect_type": 12,
+                    "criterion": "GetInstanceId() == 1118 and IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7428) and not IsAchievementObjectiveComplete(7432)",
+                    "parameters": [
+                      "22131",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "0_-7",
+        "id": 28118,
+        "payload_hex": "02000000000b010000000d000001045e00000005ffffff8c000a0001010101000d000000043132373100000068e90101",
+        "x": 5.0,
+        "y": -116.0,
+        "map_id": 1118,
+        "z": 10.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1271",
+        "descriptor_id": 1271
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "652fb00a5b38cfc2a90a4ca969f9b8c4086bfcdc2e3d5934f385402bd4335552",
+      "geometry_sha256": "39889e0ef6ece519c0971897a0be87764bc88abf2b4e56dc2a32482e8903607d",
+      "approaches": [
+        [
+          5,
+          -115,
+          10
+        ],
+        [
+          5,
+          -117,
+          10
+        ],
+        [
+          6,
+          -116,
+          10
+        ]
+      ],
+      "state": {
+        "id": 28118,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1118,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Installed descriptor 1271 grants an actual capsule from only the exact map branch after the owner has inspected the Dor'Mor passage. The matching physical source and committed item acquisition own each objective.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1270,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1529,
+            "clx": 12,
+            "cod": 22131,
+            "coe": 4,
+            "cof": true,
+            "cnd": 0,
+            "cog": 10000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1562,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2953,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(3618) and IsAchievementObjectiveComplete(7429) and IsAchievementObjectiveComplete(7430) and IsAchievementObjectiveComplete(7431) and IsAchievementObjectiveComplete(7432) and not IsAchievementObjectiveComplete(7433)",
+                    "parameters": [
+                      "22129",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "4_-2",
+        "id": 28112,
+        "payload_hex": "02000000000b010000000d000001046200000058ffffffdeffce00010101010008000000043132373000000000000101",
+        "x": 88.0,
+        "y": -34.0,
+        "map_id": 1122,
+        "z": -50.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "descriptor_id": 1270,
+        "native_parameters": "1270"
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "652fb00a5b38cfc2a90a4ca969f9b8c4086bfcdc2e3d5934f385402bd4335552",
+      "geometry_sha256": "6b91840ebea4b7b009b810bfdc52f9d54b5a936633fb39094958a7cb6c23f05c",
+      "approaches": [
+        [
+          88,
+          -33,
+          -50
+        ]
+      ],
+      "state": {
+        "id": 28112,
+        "map_id": 1122,
+        "type": "GenericActivableInteractiveElement",
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Exact installed 10-second cooling bench debits four real 22131 capsules and gives one 22129 Cooling Kit after all four distinct acquired sources.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1272,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1534,
+            "clx": 23,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1570,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2958,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(3619) and not IsAchievementObjectiveComplete(7437)",
+                    "parameters": [
+                      "22132",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "-4_2",
+        "id": 28120,
+        "payload_hex": "02000000000b010000000d0000010463ffffffbd00000024001500010101010001000000043132373200000000000101",
+        "x": -67.0,
+        "y": 36.0,
+        "map_id": 1123,
+        "z": 21.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1272",
+        "descriptor_id": 1272
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "652fb00a5b38cfc2a90a4ca969f9b8c4086bfcdc2e3d5934f385402bd4335552",
+      "geometry_sha256": "1141e2389224a82d8ea673f119a3d9c62d109fc1c7a19a635a01d056673bb1ad",
+      "approaches": [
+        [
+          -66,
+          36,
+          20
+        ]
+      ],
+      "state": {
+        "id": 28120,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1123,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Original three-second Sacred Basalt collection from the exact isolated source. The real one-item award is accepted only for the active owner and its pending distinct objective.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1273,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1535,
+            "clx": 23,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1571,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2959,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(3619) and not IsAchievementObjectiveComplete(7438)",
+                    "parameters": [
+                      "22132",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "-4_-2",
+        "id": 28121,
+        "payload_hex": "02000000000b010000000d0000010463ffffffbbffffffe5000200010101010004000000043132373300000000000101",
+        "x": -69.0,
+        "y": -27.0,
+        "map_id": 1123,
+        "z": 2.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "native_parameters": "1273",
+        "descriptor_id": 1273
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "652fb00a5b38cfc2a90a4ca969f9b8c4086bfcdc2e3d5934f385402bd4335552",
+      "geometry_sha256": "1141e2389224a82d8ea673f119a3d9c62d109fc1c7a19a635a01d056673bb1ad",
+      "approaches": [
+        [
+          -69,
+          -28,
+          0
+        ]
+      ],
+      "state": {
+        "id": 28121,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1123,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Original three-second Sacred Basalt collection from the exact isolated source. The real one-item award is accepted only for the active owner and its pending distinct objective.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    }
+  ]
+}

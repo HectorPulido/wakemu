@@ -1,0 +1,27 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "nations-university-amphitheater-1032",
+  "version": 1,
+  "map_id": 1032,
+  "entry": {
+    "map_id": 1030,
+    "object_id": 25668,
+    "destination_id": 2305
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 25676,
+      "destination_id": 2311
+    }
+  ],
+  "controller_file": "nations-university-amphitheater-1032.json",
+  "exploration_file": "nations-university-amphitheater-1032.exploration.json",
+  "provenance": "An original Wakemu archive-ordering exercise at an installed University desk. Opening the real desk starts the practice; the three correct, individually selected reading stations earn the Compendium. The return uses the existing hall door and changes no neighboring university routes.",
+  "content_policy": "owned-object-trials-v1",
+  "trials_file": "nations-university-amphitheater-1032.json"
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-canyon-expedition",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-canyon-opening.json",
+      "sha256": "4e64e4738cf4c6f2a6144a23c252a0f9c0d72e11129d82ebac12e3d94ce7adf6"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/misty-isle-canyon-dig-5343.json",
+      "sha256": "d275f37392e3572d0ee18d3378d88ca47ba794ec7aadc3f12daa297a83e448eb"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/misty-isle-canyon-5343.v1.json",
+      "sha256": "f55b8340ffa18fbed9c253f5778a972f627b1e0c86bdbb5705c16f31cb8c00c8"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-primount-admission.json",
+      "sha256": "89a2190cc06f37677a72c54e79945e7cab1d471ed208cd7f581a3caaab0a05c8"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "crimson-d139-aftermath",
+  "evidence": [
+    "Original Amnesiac report delivered through a normal talk action available only to the selected winner of the completed D139/template142 final. The installed scenario1298/24466 identifies the interrogation outcome."
+  ],
+  "bindings": [
+    {
+      "id": "crimson-5716-elite-riktus-report",
+      "quest_id": 5716,
+      "objective_id": 11704,
+      "event": {"kind": "npc_spoken", "reference": 11704},
+      "count": "operation",
+      "maps": [301]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

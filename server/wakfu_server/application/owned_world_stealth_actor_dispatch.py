@@ -196,7 +196,9 @@ def handle_attack(session):
             character = runtime.STORE.character(state.account_id, current["id"], db)
             packets = list(result["packets"])
             packets.extend(
-                render(selected, trials._load_state(db, character, selected), character)
+                owned_object_trial_dispatch.projection(
+                    db, runtime.STORE, character, selected
+                )
             )
         owned_object_trial_dispatch._publish(session, character, packets)
     return True

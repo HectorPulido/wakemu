@@ -9,6 +9,19 @@ STEP_SCHEMA = "owned-story-step-return-v1"
 
 
 def _step_destination(selected, value):
+    if value.get("destination") == {"kind": "recorded_entry"}:
+        steps = value.get("after_steps")
+        if (
+            set(value) != {"schema", "after_steps", "destination", "evidence"}
+            or not isinstance(steps, list)
+            or not steps
+            or any(type(step) is not str for step in steps)
+            or len(set(steps)) != len(steps)
+            or not set(steps) <= {row["id"] for row in selected["steps"]}
+            or not value["evidence"]
+        ):
+            raise ValueError("Malformed owned recorded-entry step return")
+        return None
     if (
         not {
             "schema",
@@ -128,16 +141,49 @@ def policy(selected):
         return value
     if (
         not isinstance(value, dict)
-        or set(value) != {"schema", "room_order", "victory", "defeat", "evidence"}
+        or not {"schema", "room_order", "victory", "defeat", "evidence"} <= value.keys()
+        or value.keys()
+        - {
+            "schema",
+            "room_order",
+            "victory",
+            "defeat",
+            "evidence",
+            "quest_completion",
+            "abandon",
+        }
         or value["schema"] != SCHEMA
         or type(value["room_order"]) is not int
         or value["room_order"] <= 0
         or not value["evidence"]
-        or value["defeat"] != {"kind": "recorded_entry"}
+        or not isinstance(value["defeat"], dict)
     ):
         raise ValueError("Malformed owned terminal return declaration")
+    if "quest_completion" in value:
+        _quest_completion(selected, value)
     target = value["victory"]
+    if "abandon" in value and (
+        value["abandon"] != {"kind": "recorded_entry"}
+        or value["defeat"] != {"kind": "recorded_entry"}
+        or target != {"kind": "recorded_entry"}
+        or selected.get("maximum_members") != 1
+    ):
+        raise ValueError(
+            "Owned abandon return requires a single-owner recorded-entry policy"
+        )
+    from wakfu_server import xelorium_ambush_exit
+
+    if isinstance(target, dict) and target.get("kind") == xelorium_ambush_exit.KIND:
+        xelorium_ambush_exit.validate(selected, value)
+        return value
+    if value["defeat"] not in (
+        {"kind": "recorded_entry"},
+        {"kind": "qualified_entry_portal"},
+    ):
+        raise ValueError("Malformed owned defeat return")
     if target == {"kind": "recorded_entry"}:
+        if value["defeat"] != target:
+            raise ValueError("Owned terminal defeat lacks its qualified entry portal")
         return value
     if (
         not isinstance(target, dict)
@@ -156,19 +202,91 @@ def policy(selected):
     from wakfu_server.dungeon_runtime_config import canonical_hash
 
     source = generic_transports.source(target["source_map_id"], target["source_id"])
-    if (
-        source is None
-        or canonical_hash(source) != target["source_sha256"]
-        or target["position"]
-        not in [
+    approaches = (
+        []
+        if source is None
+        else [
             [p[k] for k in ("x", "y", "z")]
             for p in source.get("approach_positions", ())
         ]
+    )
+    if source is not None and source.get("approach_mask") == 0:
+        approaches = [[int(source[k]) for k in ("x", "y", "z")]]
+    if (
+        source is None
+        or canonical_hash(source) != target["source_sha256"]
+        or target["position"] not in approaches
         or tuple(target["position"])
         not in published_geometry(target["source_map_id"]).cells
     ):
         raise ValueError("Owned terminal return lost its native exterior approach")
     return value
+
+
+def _quest_completion(selected, terminal):
+    declaration = terminal["quest_completion"]
+    if (
+        not isinstance(declaration, dict)
+        or set(declaration)
+        != {"quest_id", "after_step", "requires_objectives", "objectives"}
+        or type(declaration["quest_id"]) is not int
+        or declaration["quest_id"] <= 0
+        or declaration["quest_id"] != selected["admission"]["quest_id"]
+        or not any(
+            step["kind"] == "room_victory"
+            and step["id"] == declaration["after_step"]
+            and step["reference"] == terminal["room_order"]
+            for step in selected["steps"]
+        )
+    ):
+        raise ValueError("Owned terminal quest completion lacks its original room")
+    for key in ("requires_objectives", "objectives"):
+        identities = declaration[key]
+        if (
+            not isinstance(identities, list)
+            or not identities
+            or any(
+                type(identity) is not int or identity <= 0 for identity in identities
+            )
+            or len(set(identities)) != len(identities)
+        ):
+            raise ValueError(
+                "Owned terminal quest completion lacks explicit objectives"
+            )
+    if set(declaration["requires_objectives"]) & set(declaration["objectives"]):
+        raise ValueError("Owned terminal quest completion cannot qualify itself")
+    return declaration
+
+
+def settle_return_objectives(db, store, character, selected, completed, terminal):
+    """Credit declared objectives inside the actual post-fight departure."""
+    if "quest_completion" not in terminal:
+        return []
+    declaration = _quest_completion(selected, terminal)
+    if declaration["after_step"] not in completed:
+        return []
+    state = storage.load_locked(db, character["id"])
+    identity = declaration["quest_id"]
+    if identity not in state["running"] or not set(
+        declaration["requires_objectives"]
+    ) <= set(state["objectives"]):
+        return []
+    from wakfu_server.achievements.owned_quest_encounters import _advance
+
+    packets = []
+    for objective in declaration["objectives"]:
+        packets.extend(
+            _advance(
+                db,
+                store,
+                character,
+                {"quest_id": identity},
+                objective,
+                f"owned-story-return:{selected['id']}:{character['instance_id']}:{objective}",
+                dict(policy=selected["id"], instance_id=character["instance_id"]),
+            )
+        )
+    return packets
 
 
 def _key(instance_id, fight_id):
@@ -213,13 +331,24 @@ def stage(db, store, fight, participants, original_monsters):
             (fight.id, character["instance_id"], character_id, account_id),
         ).fetchone()
         if declaration["schema"] == STEP_SCHEMA:
-            if (
-                row is None
-                or row["room_order"] not in declaration.get("defeat_room_orders", ())
-                or row["player_team"] == fight.winner
-            ):
+            if row is None or row["player_team"] == fight.winner:
                 continue
             declared_order = row["room_order"]
+            failure = declared_order in declaration.get("defeat_room_orders", ())
+            # A causal defeat can start the scene required by the terminal
+            # step. Track it without treating it as an immediate failure exit.
+            required = set(declaration["after_steps"])
+            for step in reversed(selected["steps"]):
+                if step["id"] in required:
+                    required.update(step["requires"])
+            story_defeat = any(
+                step["id"] in required
+                and step["kind"] == "room_defeat"
+                and step["reference"] == declared_order
+                for step in selected["steps"]
+            )
+            if not failure and not story_defeat:
+                continue
         else:
             declared_order = declaration["room_order"]
         if (
@@ -337,7 +466,7 @@ def stage(db, store, fight, participants, original_monsters):
             )
         ):
             raise ValueError("Owned terminal victory lacks original native deaths")
-        storage.record_event(
+        recorded = storage.record_event(
             db,
             character_id,
             _key(character["instance_id"], fight.id),
@@ -368,6 +497,16 @@ def stage(db, store, fight, participants, original_monsters):
         ):
             from wakfu_server.achievements import mission_toolkit
             from wakfu_server import owned_story_mechanics
+
+            if recorded and selected["id"] == "huppermage-night-1020":
+                from wakfu_server.ecology_feedback import information
+
+                packets_by_owner.setdefault(account_id, []).append(
+                    information(
+                        "The masked attackers defeated you. Return to the dormitory "
+                        "and defeat them before reporting to the registrar."
+                    )
+                )
 
             if any(
                 step["kind"] == "room_defeat" and step["reference"] == row["room_order"]
@@ -426,6 +565,53 @@ def stage(db, store, fight, participants, original_monsters):
     return packets_by_owner
 
 
+def _acknowledged_abandon(db, character, declaration):
+    """Select only the latest bound room fight with the owner's real native ACK."""
+    if declaration.get("abandon") != {"kind": "recorded_entry"}:
+        return None
+    row = db.execute(
+        "SELECT e.fight_id,e.status AS encounter_status,f.status AS fight_status,"
+        "h.abandon_return_acknowledged_at "
+        "FROM dungeon_room_encounters e JOIN combat_fights f ON f.id=e.fight_id "
+        "JOIN combat_fight_participants p ON p.fight_id=e.fight_id "
+        "LEFT JOIN fight_health_exits h ON h.fight_id=e.fight_id "
+        "AND h.character_id=p.character_id AND h.generation=p.session_generation "
+        "AND h.reason='abort' "
+        "WHERE e.instance_id=%s AND e.room_order=%s AND e.encounter_scope='main' "
+        "AND f.fight_kind='pve' AND p.character_id=%s AND p.account_id=%s "
+        "AND p.team=e.player_team ORDER BY e.fight_id DESC LIMIT 1",
+        (
+            character["instance_id"],
+            declaration["room_order"],
+            character["id"],
+            character["account_id"],
+        ),
+    ).fetchone()
+    if (
+        row is not None
+        and row["fight_status"] == "aborted"
+        and row["encounter_status"] in ("active", "aborted")
+        and row["abandon_return_acknowledged_at"] is not None
+    ):
+        return row["fight_id"]
+    return None
+
+
+def _recorded_terminal_destination(db, character):
+    from wakfu_server.dungeon_recovery import _recorded_exterior
+
+    run = db.execute(
+        "SELECT * FROM dungeon_instances WHERE instance_id=%s",
+        (character["instance_id"],),
+    ).fetchone()
+    destination = (
+        None if run is None else _recorded_exterior(db, character["account_id"], run)
+    )
+    if destination is None:
+        raise ValueError("Owned terminal return lacks its original public entry")
+    return destination
+
+
 def pending(db, store, character):
     from wakfu_server import owned_story_controller as controller
 
@@ -442,8 +628,11 @@ def pending(db, store, character):
             and _step_failure(db, character, selected, declaration) is None
         ):
             return None
-        if declaration["source_map_id"] == selected["map_id"]:
-            if steps_complete:
+        if (
+            declaration.get("destination") == {"kind": "recorded_entry"}
+            or declaration["source_map_id"] == selected["map_id"]
+        ):
+            if steps_complete and "destination" not in declaration:
                 return _step_destination(selected, declaration)
             run = db.execute(
                 "SELECT * FROM dungeon_instances WHERE instance_id=%s",
@@ -457,9 +646,7 @@ def pending(db, store, character):
                 else _recorded_exterior(db, character["account_id"], run)
             )
             if destination is None:
-                raise ValueError(
-                    "Owned failed step return lacks its original public entry"
-                )
+                raise ValueError("Owned step return lacks its original public entry")
             return destination
         run = db.execute(
             "SELECT entry_map_id,entry_object_id FROM dungeon_instances WHERE instance_id=%s",
@@ -479,7 +666,9 @@ def pending(db, store, character):
         (character["id"], character["instance_id"], declaration["room_order"]),
     ).fetchone()
     if row is None:
-        return None
+        if _acknowledged_abandon(db, character, declaration) is None:
+            return None
+        return _recorded_terminal_destination(db, character)
     proof = row["payload"]
     if (
         proof.get("kind") != SCHEMA
@@ -488,22 +677,34 @@ def pending(db, store, character):
         or type(proof.get("victory")) is not bool
     ):
         raise ValueError("Owned terminal return receipt changed")
-    if proof["victory"] and declaration["victory"] != {"kind": "recorded_entry"}:
+    from wakfu_server import xelorium_ambush_exit
+
+    if declaration["victory"].get("kind") == xelorium_ambush_exit.KIND:
+        return xelorium_ambush_exit.destination(
+            db, selected, declaration, character, proof["victory"]
+        )
+    portal_return = declaration["defeat"] == {"kind": "qualified_entry_portal"}
+    if (proof["victory"] or portal_return) and declaration["victory"] != {
+        "kind": "recorded_entry"
+    }:
         target = declaration["victory"]
+        if portal_return:
+            anchor = db.execute(
+                "SELECT entry_map_id,entry_object_id FROM dungeon_instances WHERE instance_id=%s",
+                (character["instance_id"],),
+            ).fetchone()
+            if anchor is None or (
+                anchor["entry_map_id"],
+                anchor["entry_object_id"],
+            ) != (target["source_map_id"], target["source_id"]):
+                raise ValueError(
+                    "Owned terminal portal differs from its actual entrance"
+                )
         return dict(
             map_id=target["source_map_id"],
             **dict(zip(("x", "y", "z"), target["position"])),
         )
-    run = db.execute(
-        "SELECT * FROM dungeon_instances WHERE instance_id=%s",
-        (character["instance_id"],),
-    ).fetchone()
-    from wakfu_server.dungeon_recovery import _recorded_exterior
-
-    destination = _recorded_exterior(db, character["account_id"], run)
-    if destination is None:
-        raise ValueError("Owned terminal return lacks its original public entry")
-    return destination
+    return _recorded_terminal_destination(db, character)
 
 
 def _step_failure(db, character, selected, declaration):
@@ -577,6 +778,7 @@ def poll(session):
         return False
     from wakfu_server import dungeon_exit
 
+    return_packets = []
     with runtime.POSITIONS.account_barrier(state.account_id):
         runtime.flush_positions(
             account_id=state.account_id,
@@ -588,6 +790,25 @@ def poll(session):
             current = pending(db, runtime.STORE, character)
             if current is None:
                 raise ValueError("Owned terminal return no longer owns this member")
+            abandoned = _acknowledged_abandon(db, character, declaration)
+            if abandoned is not None:
+                from wakfu_server.dungeon_fight_binding import abort_room_encounter
+
+                abort_room_encounter(db, abandoned)
+            elif "quest_completion" in declaration:
+                selected, completed = controller._scope(
+                    db, runtime.STORE, character, check_position=False
+                )
+                return_packets.extend(
+                    settle_return_objectives(
+                        db,
+                        runtime.STORE,
+                        character,
+                        selected,
+                        completed,
+                        policy(selected),
+                    )
+                )
             return current
 
         dungeon_exit._leave(
@@ -602,7 +823,9 @@ def poll(session):
         runtime.POSITIONS.rebind_selected(
             state.account_id, state.generation, state.character["id"]
         )
-    if loss_packets:
-        runtime.send_batch(state.connection, state.service, loss_packets)
+    if loss_packets or return_packets:
+        runtime.send_batch(
+            state.connection, state.service, loss_packets + return_packets
+        )
     session.deliver_dungeon_transitions(before_action=True)
     return True

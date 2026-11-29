@@ -6,6 +6,8 @@ The installed4979 opening marks all phases complete; replace that manager only
 inside the exact reconstructed normal4378 scene. Never mutate actor HP or a
 state ledger directly, and never publish these events to unrelated encounters.
 """
+from dataclasses import replace
+
 from .combat_event_replay import NativeExternalEvent
 from .combat_effect_dispatch import EffectInvocation
 from .combat_ogrest_scene_layout import OGREST_LAYOUT_POLICY
@@ -17,6 +19,7 @@ PURPLE = 4982
 SCORE_TABLES = 18
 TERMINAL_TABLES = (19, 20)
 ORIGINAL_GROUPS = frozenset((235832, 235821, 235829, 235865, 235828))
+OCHRE_TURN_LISTENERS = {238484: (1001, 4), 238493: (1002, 2)}
 
 
 def _state_level(actor, reference):
@@ -82,6 +85,179 @@ def _publish_phase(dispatcher, boss, event_id):
             )
         )
     return tuple(outcomes)
+
+
+def _turquoise_phase_boss(fight, boss_id, *, tables_since_start):
+    phase = getattr(fight, "native_ogrest_phase_context", None)
+    layout = getattr(fight, "native_encounter_scene_layout", None)
+    table = getattr(fight, "native_timeline_round", None)
+    if (
+        fight.phase != "active"
+        or not isinstance(layout, dict)
+        or layout.get("policy") != OGREST_LAYOUT_POLICY
+        or layout.get("map_id") != 1156
+        or not isinstance(phase, dict)
+        or phase.get("policy") != POLICY
+        or phase.get("reference") != 4378
+        or phase.get("boss_id") != boss_id
+        or phase.get("current_phase") != 4983
+        or type(table) is not int
+        or phase.get("phase_start_table") != table - tables_since_start
+        or fight.current is not fight.actors.get(boss_id)
+    ):
+        return None
+    return fight.current
+
+
+def permits_turquoise_inversion_population(dispatcher, effect, invocation):
+    """Let the original 2171 child select challengers from the raid."""
+    if invocation.reference != 237924:
+        return False
+    activation = dispatcher._active_activation
+    if activation is None or dispatcher._active_ancestors != (237923, 237924):
+        return False
+    parent, source, _, _ = activation
+    if (
+        parent.reference != 237923
+        or not isinstance(source, NativeExternalEvent)
+        or source.event_ids != (2171,)
+        or source.channel not in (3, 30, 31)
+    ):
+        return False
+    fight = dispatcher.native_retention.fight
+    boss_id = source.manager_actor_id
+    boss = _turquoise_phase_boss(fight, boss_id, tables_since_start=0)
+    if (
+        boss is None
+        or parent.caster_id != boss_id
+        or parent.target_id != boss_id
+        or invocation.caster_id != boss_id
+        or invocation.target_id != boss_id
+        or invocation.state_uid != parent.state_uid
+        or invocation.native_explicit_target is not True
+        or invocation.wakemu_fresh_child_selection is not True
+        or invocation.native_preselected_target is not False
+        or invocation.native_trigger_context is not None
+    ):
+        return False
+    if (
+        effect.get("effect_class") != 330
+        or effect.get("area_class") != "anA"
+        or effect.get("criteria") != 'IsChallenger("target")'
+        or effect.get("native_target_selector")
+        != {"class": "fcE", "mask": (1 << 47) | 8192}
+        or effect.get("parameter_count") != 1
+        or tuple(effect.get("parameters", ())) != (0.0, 0.0)
+        or tuple(effect.get("children", ())) != (237936,)
+    ):
+        raise ValueError("Native Ogrest Inversion population descriptor changed")
+    return any(
+        state.uid == parent.state_uid
+        and state.reference == 4983
+        and state.caster_id == boss_id
+        and state.target_id == boss_id
+        and 237923 in state.effect_ids
+        for state in boss.state_ledger.entries
+    )
+
+
+def permits_turquoise_exit_population(dispatcher, effect, invocation):
+    """Resolve the ghost population in the outgoing Turquoise spell."""
+    if (
+        invocation.reference != 238608
+        or dispatcher._active_ancestors != (238606, 238608)
+        or dispatcher._active_activation is not None
+    ):
+        return False
+    fight = dispatcher.native_retention.fight
+    boss = _turquoise_phase_boss(fight, invocation.caster_id, tables_since_start=3)
+    if (
+        boss is None
+        or getattr(fight, "native_active_spell_id", None) != 6183
+        or invocation.target_id != boss.id
+        or invocation.native_explicit_target is not True
+        or invocation.wakemu_fresh_child_selection is not True
+        or invocation.native_preselected_target is not False
+        or invocation.native_trigger_context is not None
+        or not any(
+            state.reference == 4983
+            and state.caster_id == boss.id
+            and state.target_id == boss.id
+            and 235307 in state.effect_ids
+            for state in boss.state_ledger.entries
+        )
+    ):
+        return False
+    if (
+        effect.get("effect_class") != 330
+        or effect.get("area_class") != "anA"
+        or effect.get("area_native") != "empty"
+        or effect.get("criteria") != 'IsBreedId("target", 4528)'
+        or effect.get("native_target_selector") != {"class": "fcE", "mask": 1 << 47}
+        or effect.get("parameter_count") != 1
+        or tuple(effect.get("parameters", ())) != (0.0, 0.0)
+        or tuple(effect.get("children", ())) != (238609,)
+    ):
+        raise ValueError("Native Ogrest Turquoise exit ghost descriptor changed")
+    return True
+
+
+def ochre_turn_challenger(fight, invocation):
+    """Use the actual owned turn participant for Ochre's two listeners."""
+    rule = OCHRE_TURN_LISTENERS.get(invocation.reference)
+    boundary = invocation.native_turn_boundary_context
+    if (
+        rule is None
+        or boundary is None
+        or invocation.native_trigger_context is not None
+    ):
+        return None
+    layout = getattr(fight, "native_encounter_scene_layout", None) or {}
+    phase = getattr(fight, "native_ogrest_phase_context", None) or {}
+    boss = fight.actors.get(invocation.caster_id)
+    if (
+        fight.phase != "active"
+        or layout.get("policy") != OGREST_LAYOUT_POLICY
+        or layout.get("map_id") != 1156
+        or phase.get("policy") != POLICY
+        or phase.get("reference") != 4378
+        or phase.get("boss_id") != invocation.caster_id
+        or phase.get("current_phase") != 4981
+        or boundary.get("event_id") != rule[0]
+        or boss is None
+        or not any(
+            state.reference == 4981
+            and state.uid == invocation.state_uid
+            and state.caster_id == boss.id
+            and state.target_id == boss.id
+            and invocation.reference in state.effect_ids
+            for state in boss.state_ledger.entries
+        )
+    ):
+        return None
+    from .combat_external_turn_recipient import qualified_boundary_actor
+
+    actor = qualified_boundary_actor(fight, turn_context=boundary)
+    return actor if actor.team != boss.team else None
+
+
+def bind_ochre_turn_recipient(fight, invocation, source, definition):
+    """Land the START marker on its original source-caster selector."""
+    rule = OCHRE_TURN_LISTENERS.get(invocation.reference)
+    if (
+        rule is None
+        or source.event_ids != (rule[0],)
+        or source.channel != 61
+        or source.manager_actor_id != invocation.caster_id
+        or definition.get("event_caster_code") != 2
+        or definition.get("event_target_code") != rule[1]
+        or rule[1] != 4
+    ):
+        return invocation
+    actor = ochre_turn_challenger(fight, invocation)
+    if actor is None:
+        return invocation
+    return replace(invocation, target_id=actor.id, cell=actor.position)
 
 
 def _verify_active_phase(boss):

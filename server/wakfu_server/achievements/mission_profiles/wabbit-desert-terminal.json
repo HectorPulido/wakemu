@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "id": "wabbit-desert-terminal",
+  "evidence": [
+    "The installed objective description identifies the Wa Wabbit's Castle as native dungeon 72. Its genuine final victory provides objective 10774.",
+    "Native objective 10770 explicitly names completion of 5254. The pyramid remains a separately tracked quest, available only while 5186 runs. Its completion supplies the parent objective through the mission dependency producer.",
+    "The later Wabbit story uses each earned predecessor to admit the next quest, while retaining the native real-level and running-quest conditions.",
+    "Original court visit progression uses the committed public palace door 1384/34668/4576. Each objective remains separately gated by its installed active quest, objectives, and previously earned invitations or royal proposal. The distinct royal proposal uses private route 4652 and never receives public entrance credit."
+  ],
+  "bindings": [
+    {
+      "id": "wabbit-castle-final-result",
+      "quest_id": 5187,
+      "objective_id": 10774,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 72
+      },
+      "count": "operation"
+    },
+    {
+      "id": "wabbit-request-audience-native-palace-door",
+      "quest_id": 5187,
+      "objective_id": 10773,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 4576
+      },
+      "maps": [
+        1393
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "wabbit-attend-council-native-palace-door",
+      "quest_id": 5187,
+      "objective_id": 10777,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 4576
+      },
+      "maps": [
+        1393
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "wabbit-return-to-council-native-palace-door",
+      "quest_id": 5188,
+      "objective_id": 10783,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 4576
+      },
+      "maps": [
+        1393
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [
+    {
+      "parent_quest_id": 5186,
+      "objective_id": 10770,
+      "child_quest_id": 5254
+    }
+  ],
+  "activations": [
+    {
+      "id": "wabbit-remedy-after-secrets",
+      "quest_id": 5186,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5185
+      },
+      "requires_completed": [
+        5185
+      ]
+    },
+    {
+      "id": "wabbit-remedy-resume",
+      "quest_id": 5186,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        5185
+      ],
+      "minimum_level": 141,
+      "admission_evidence": "A retained Patwick laboratory debrief resumes the native remedy quest."
+    },
+    {
+      "id": "wabbit-council-after-remedy",
+      "quest_id": 5187,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5186
+      },
+      "requires_completed": [
+        5186
+      ]
+    },
+    {
+      "id": "wabbit-council-resume",
+      "quest_id": 5187,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        5186
+      ],
+      "minimum_level": 141,
+      "admission_evidence": "The finished spice remedy allows the requested audience with the Wa."
+    },
+    {
+      "id": "wabbit-compact-after-council",
+      "quest_id": 5188,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5187
+      },
+      "requires_completed": [
+        5187
+      ]
+    },
+    {
+      "id": "wabbit-compact-resume",
+      "quest_id": 5188,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        5187
+      ],
+      "minimum_level": 141,
+      "admission_evidence": "An earned council conclusion opens Patwick's final hand-in and escort."
+    }
+  ]
+}

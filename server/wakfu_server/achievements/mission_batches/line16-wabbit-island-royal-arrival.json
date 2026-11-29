@@ -1,0 +1,13 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line16-wabbit-island-royal-arrival",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/wabbit-island-royal-arrival.json",
+      "sha256": "f7c8acad6536e35008538457ec83bbc0d021a24edc7e2ecb6e88b7d23493caf3"
+    }
+  ]
+}

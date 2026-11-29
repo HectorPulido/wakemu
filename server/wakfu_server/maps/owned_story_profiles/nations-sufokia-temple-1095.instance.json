@@ -1,0 +1,37 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "nations-sufokia-temple-1095",
+  "version": 1,
+  "map_id": 1095,
+  "entry": {
+    "map_id": 1003,
+    "object_id": 27296,
+    "destination_id": 2569
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 27298,
+      "destination_id": 2570
+    },
+    {
+      "source_id": 27408,
+      "destination_id": 2593
+    }
+  ],
+  "controller_file": "nations-sufokia-temple-1095.json",
+  "encounters_file": "nations-sufokia-temple-1095.encounters.json",
+  "exploration_file": "nations-sufokia-temple-1095.exploration.json",
+  "provenance": "Original local gate challenge with an ordinary owner-scoped encounter. Uses the installed temple terrain, native door objects, level-45 monster reference and free native exits.",
+  "native_entry_aliases": [
+    {
+      "map_id": 1003,
+      "object_id": 27318,
+      "destination_id": 2569
+    }
+  ]
+}

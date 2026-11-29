@@ -1,0 +1,33 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line28-eliocalypse-five-void-spiral",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "74915087009fb53e924aacd7e92b5ed0e11d832e365c244c42b73a909f6d1ef9"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/achievements/mission_batches/void-spiral-4962.native-generic.json",
+      "sha256": "933c961034c97c15da6b76db393a872b8d59d8fa6becfad436034ab7408eadba"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/void-spiral-4962.json",
+      "sha256": "4f82c40543077ce607f7b8b738ec9794d10104c0a4af2c45f28c1d42f6cd8407"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/void-spiral-4963.v1.json",
+      "sha256": "944085199b3eb0ef4b0f72f12e0f5195ffe356a2ea431958be53dea6bb7b9ef0"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/void-spiral-4964.json",
+      "sha256": "91a12557b0f3ce668e47d50a397df50cb7c2b8cc9b4cbb8c41ed2bab8895e89b"
+    }
+  ]
+}

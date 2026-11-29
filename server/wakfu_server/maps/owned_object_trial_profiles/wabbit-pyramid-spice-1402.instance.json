@@ -1,0 +1,26 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "wabbit-pyramid-spice-1402",
+  "version": 1,
+  "map_id": 1402,
+  "entry": {
+    "map_id": 1393,
+    "object_id": 34775,
+    "destination_id": 4644
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 34777,
+      "destination_id": 4645
+    }
+  ],
+  "content_policy": "owned-object-trials-v1",
+  "trials_file": "wabbit-pyramid-spice-1402.json",
+  "exploration_file": "wabbit-pyramid-approach-1402.exploration.json",
+  "provenance": "Original Wakemu checkpoint route from the installed rear gallery passage to a successful, source-qualified use of the installed spice container."
+}

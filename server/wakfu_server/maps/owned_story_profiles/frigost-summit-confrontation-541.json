@@ -1,0 +1,66 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "frigost-summit-confrontation-541",
+  "map_id": 541,
+  "maximum_members": 1,
+  "admission": {
+    "quest_id": 1249,
+    "objective_id": null,
+    "continuation_quest_id": 1249
+  },
+  "provenance": "The same installed Frigost summit supports an original solo confrontation after the actual summit inspection. Its local chamber, entry join and boss placement are new server authoring. The native Count 2383 keeps its actual level, statistics, spells and AI. The original story source identifies a qualifying defeat, but does not recover the original room roster or entry script.",
+  "native_sources": {
+    "path": "frigost-summit-confrontation-541.native.v1.json",
+    "sha256": "169368448b29c651713d03e9efc91595338238e56e32c6e4d962261cc45c5e53"
+  },
+  "initial_elements": [],
+  "terminal_returns": {
+    "schema": "owned-story-terminal-return-v1",
+    "room_order": 1,
+    "victory": {
+      "kind": "recorded_entry"
+    },
+    "defeat": {
+      "kind": "recorded_entry"
+    },
+    "evidence": "Both normal outcomes return to the authenticated summit entry. Only a qualifying defeat earns the quest objective."
+  },
+  "defeat_qualification": [
+    {
+      "room_order": 1,
+      "original_monster_reference": 2383,
+      "native_effect_references": [
+        89786,
+        89789,
+        89792,
+        89794,
+        89796,
+        89797,
+        89798,
+        89799,
+        89800,
+        89802,
+        89804
+      ],
+      "cause_kind": "native_damage_or_kill",
+      "minimum_actor_turn": 1,
+      "evidence": "Original scoped challenge accepts actual death dealt by the exact native Count2383 spellbook. Spell3582 has class28 lethal effect89804, while spells3578–3581 supply the listed direct native damage effects. The original finisher schedule is unavailable."
+    }
+  ],
+  "steps": [
+    {
+      "id": "summit-confrontation-defeat",
+      "kind": "room_defeat",
+      "reference": 1,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 1249,
+          "objective_id": 2316
+        }
+      ],
+      "evidence": "A real terminal defeat from the exact original Count's native damage or finisher advances this owned confrontation. Victory, abandonment and unrelated damage leave it incomplete."
+    }
+  ]
+}

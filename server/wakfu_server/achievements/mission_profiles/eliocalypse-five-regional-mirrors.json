@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "eliocalypse-five-regional-mirrors",
+  "evidence": [
+    "Installed 4995 objectives 10299 through 10303 name the five regional quest chains and each requires 10298. Each mirror observes the terminal quest of its named chain on the same character."
+  ],
+  "bindings": [],
+  "links": [
+    {
+      "parent_quest_id": 4995,
+      "objective_id": 10299,
+      "child_quest_id": 4953
+    },
+    {
+      "parent_quest_id": 4995,
+      "objective_id": 10300,
+      "child_quest_id": 4964
+    },
+    {
+      "parent_quest_id": 4995,
+      "objective_id": 10301,
+      "child_quest_id": 4986
+    },
+    {
+      "parent_quest_id": 4995,
+      "objective_id": 10302,
+      "child_quest_id": 4990
+    },
+    {
+      "parent_quest_id": 4995,
+      "objective_id": 10303,
+      "child_quest_id": 4993
+    }
+  ],
+  "activations": [
+    {
+      "id": "eliocalypse-five-regional-mirrors-character-ready",
+      "quest_id": 4995,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [4830],
+      "requires_objectives": [10298],
+      "minimum_level": 215,
+      "admission_evidence": "The native quest requires level 215 and completed 4830. The 10298 requirement limits selection recovery to the regional stage already earned."
+    }
+  ]
+}

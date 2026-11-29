@@ -1,0 +1,52 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "nations-nemotilus-seabed-1099",
+  "map_id": 1099,
+  "maximum_members": 1,
+  "provenance": "Original Wakemu shipboard defense and seabed challenge on the existing connected Nemotilus terrain. The installed source flags, travel coordinates, native actors, journal prerequisites and rewards retain their original behavior.",
+  "admission": {
+    "quest_id": 3011,
+    "objective_id": null,
+    "continuation_quest_id": 3011
+  },
+  "steps": [
+    {
+      "id": "seabed-arrived",
+      "kind": "world_ready",
+      "reference": 1099,
+      "requires": [],
+      "effects": [],
+      "evidence": "The owner arrived on the first seabed strip through the original hatch."
+    },
+    {
+      "id": "nekark-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "seabed-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3011,
+          "objective_id": 6334
+        }
+      ],
+      "evidence": "The actual private challenge requires a settled victory over the installed roster."
+    }
+  ],
+  "native_sources": {
+    "path": "nations-nemotilus-seabed-1099.native.v1.json",
+    "sha256": "7a117eac8954d474167860bf8a7e15439b044d5593316e29b1cba3ef811e425d"
+  },
+  "terminal_returns": {
+    "schema": "owned-story-step-return-v1",
+    "after_steps": [
+      "nekark-defeated"
+    ],
+    "destination": {
+      "kind": "recorded_entry"
+    },
+    "evidence": "Return through the durable recorded hatch pose after the exact first seabed victory."
+  }
+}

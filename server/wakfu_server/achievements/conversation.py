@@ -209,6 +209,23 @@ def settle(
     event_key = f"native-quest-conversation:{binding.quest_id}:{binding.objective_id}"
     if not storage.record_event(db, character["id"], event_key, fact):
         raise ValueError("Quest conversation receipt is missing its progress")
+    definitions = {definition["d"]: definition}
+    planned = (after, intents, objectives, completed)
+    if (
+        binding.quest_id,
+        binding.objective_id,
+        binding.reference_id,
+        binding.action_id,
+        node_id,
+        choice_id,
+    ) == (5714, 11698, 1548, 127, 7273, 15502):
+        from . import crimson_guard_copy
+
+        definitions.update(
+            crimson_guard_copy.add_reward(
+                db, store, character, before, planned, fact, now_ms=now_ms
+            )
+        )
     from . import mission_dependencies
 
     outcome = mission_dependencies.settle(
@@ -216,8 +233,8 @@ def settle(
         store,
         character,
         before,
-        (after, intents, objectives, completed),
-        {definition["d"]: definition},
+        planned,
+        definitions,
         (),
         now_ms=now_ms,
     )

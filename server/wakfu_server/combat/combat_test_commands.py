@@ -1,11 +1,11 @@
 """Explicit operator outcomes, settled by the ordinary combat lifecycle."""
 from copy import deepcopy
 
-from wakfu_server.combat_shared import Transition
-
 
 def finish(fight, runtime, *, account_id, character_id, win):
     """Prepare an isolated terminal state without changing decks or memberships."""
+    from wakfu_server.combat_shared import Transition
+
     if type(win) is not bool:
         raise ValueError("Invalid requested combat outcome")
     if fight is None or fight.phase not in ("placement", "active", "finished"):

@@ -1,0 +1,246 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1408,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1710,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1760,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3208,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4663)\r\nand IsAchievementObjectiveComplete(9600)\r\nand not IsAchievementObjectiveComplete(9602)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "3_-5",
+        "id": 32069,
+        "payload_hex": "02000000000b010000000d00000104e400000039ffffffabffb00001010101000e000000043134303800000000000000",
+        "x": 57.0,
+        "y": -85.0,
+        "map_id": 1252,
+        "z": -80.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "descriptor_id": 1408,
+        "native_parameters": "1408"
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "e8505f479b51a1bc3b31df39cef2ce63441bdba37ebaf4fbd12e15e658194967",
+      "approaches": [
+        [
+          57,
+          -84,
+          -80
+        ],
+        [
+          57,
+          -86,
+          -80
+        ],
+        [
+          56,
+          -85,
+          -80
+        ]
+      ],
+      "state": {
+        "id": 32069,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1252,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "NATIVE_INVENTORY_GUARD",
+      "authority": "Installed five-second action 0 and qualified original approach. The correctly completed occupation emits only the corresponding placed-trap objective.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3208": "079c3707e6fd2f90ea2952f04595585b6290dbd82971040eaae5704d602d1415"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1409,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1711,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1761,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3209,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4663)\r\nand IsAchievementObjectiveComplete(9600)\r\nand not IsAchievementObjectiveComplete(9603)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "2_-3",
+        "id": 32070,
+        "payload_hex": "02000000000b010000000d00000104e400000031ffffffceffb000010101010005000000043134303900000000000000",
+        "x": 49.0,
+        "y": -50.0,
+        "map_id": 1252,
+        "z": -80.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "descriptor_id": 1409,
+        "native_parameters": "1409"
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "e8505f479b51a1bc3b31df39cef2ce63441bdba37ebaf4fbd12e15e658194967",
+      "approaches": [
+        [
+          49,
+          -51,
+          -80
+        ],
+        [
+          50,
+          -50,
+          -80
+        ]
+      ],
+      "state": {
+        "id": 32070,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1252,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "NATIVE_INVENTORY_GUARD",
+      "authority": "Installed five-second action 0 and qualified original approach. The correctly completed occupation emits only the corresponding placed-trap objective.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3209": "b0767a6844914a37626ae01ba1cfd5fc21f5884a6519aee89cb6e721173ae2ea"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1410,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1712,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1762,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3210,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4663)\r\nand IsAchievementObjectiveComplete(9600)\r\nand not IsAchievementObjectiveComplete(9604)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "2_-1",
+        "id": 32071,
+        "payload_hex": "02000000000b010000000d00000104e400000035fffffff5ffb00001010101000e000000043134313000000000000000",
+        "x": 53.0,
+        "y": -11.0,
+        "map_id": 1252,
+        "z": -80.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "descriptor_id": 1410,
+        "native_parameters": "1410"
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "e8505f479b51a1bc3b31df39cef2ce63441bdba37ebaf4fbd12e15e658194967",
+      "approaches": [
+        [
+          53,
+          -10,
+          -80
+        ],
+        [
+          53,
+          -12,
+          -80
+        ],
+        [
+          52,
+          -11,
+          -80
+        ]
+      ],
+      "state": {
+        "id": 32071,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1252,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "NATIVE_INVENTORY_GUARD",
+      "authority": "Installed five-second action 0 and qualified original approach. The correctly completed occupation emits only the corresponding placed-trap objective.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3210": "06667dafd65f7d1d3497488c54068d672b44d3e2646eadb4609a2beec5812116"
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "saharach-tavern-799",
+  "version": 1,
+  "map_id": 799,
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "chunk": "-3_-5",
+      "id": 21935,
+      "payload_hex": "02000000000b010000000d0000010318ffffffdaffffffa8ffb1000101010100080000000332353700000000000101",
+      "x": -38.0,
+      "y": -88.0,
+      "map_id": 792,
+      "z": -79.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "native_parameters": "257",
+      "descriptor_id": 257
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 257,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 284,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 292,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 546,
+                  "effect_type": 1,
+                  "criterion": "!IsAchievementComplete(1744)",
+                  "parameters": [
+                    "false"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 547,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementComplete(1744)",
+                  "parameters": [
+                    "{0,0,0}",
+                    "799",
+                    "7"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 0,
+    "effect_reference": 547,
+    "approaches": [
+      [
+        -38,
+        -87,
+        -80
+      ]
+    ],
+    "phase_quests": [
+      1745,
+      1746,
+      1747,
+      1748,
+      1749
+    ],
+    "evidence": "Installed tavern descriptor 257 action 0 uses effect 547 only on completed1744 and retains the exact map799 landing."
+  },
+  "native_entry_criterion": "IsAchievementComplete(1744)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 21705,
+      "destination_id": 1513
+    }
+  ],
+  "object_trials": "saharach-tavern-799-greeting",
+  "controller_file": "saharach-tavern-799.json",
+  "encounters_file": "saharach-tavern-799.encounters.json",
+  "exploration_file": "saharach-tavern-799.exploration.json",
+  "provenance": "An original Wakemu first conversation and private defense use the installed tavern, survivor prototype and legal terrain. The native tavern portal and exterior return retain the installed source geometry."
+}

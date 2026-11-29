@@ -1,0 +1,13 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line28-eliocalypse-five-pact",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/eliocalypse-five-pact.v1.json",
+      "sha256": "9993b8bc319c9318eccb4f2157a1858b4e9955fbee351c44aeb619d176b72d6e"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "admission": {
+    "continuation_quest_id": 5169,
+    "objective_id": 10641,
+    "quest_id": 5168
+  },
+  "id": "wabbit-royal-burrow-589",
+  "map_id": 589,
+  "maximum_members": 1,
+  "native_links": [
+    {
+      "destination_id": 1352,
+      "requires": [
+        "burrow-arrived"
+      ],
+      "source_id": 19762
+    },
+    {
+      "destination_id": 1353,
+      "requires": [
+        "burrow-arrived"
+      ],
+      "source_id": 19763
+    }
+  ],
+  "native_sources": {
+    "path": "wabbit-royal-burrow-589.native.v1.json",
+    "sha256": "ba5eb28a78e212beef89320de6a65bea7c446c02cf08c7af2c52e3997352929a"
+  },
+  "provenance": "The installed burrow entrance uses public object 19985, descriptor 178 and literal effect 383. The original descent and exterior return are distinct portals.",
+  "schema": "owned-story-controller-v1",
+  "steps": [
+    {
+      "effects": [],
+      "evidence": "Only the committed owned native entrance discovers the burrow.",
+      "id": "burrow-arrived",
+      "kind": "world_ready",
+      "reference": 589,
+      "requires": []
+    }
+  ]
+}

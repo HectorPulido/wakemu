@@ -34,6 +34,7 @@ KINDS = frozenset(
         "mercenary_board",
         "source_quest",
         "native_generic",
+        "quest_resource",
         "quest_chest_supply",
         "encounter_roles",
     )
@@ -158,6 +159,35 @@ def _publish_entry(db, entry):
         from tools.publish_native_generic_rewards import install
 
         return install(db, document)
+    if entry["kind"] == "quest_resource":
+        from datetime import UTC, datetime
+        from types import SimpleNamespace
+        from wakfu_server import quest_resource_slots
+
+        if (
+            type(document) is not dict
+            or set(document) != {"schema", "profile", "geometry"}
+            or document["schema"] != "quest-resource-publication-v1"
+            or not isinstance(document["profile"], dict)
+            or "owned_story" in document["profile"]
+        ):
+            raise ValueError(
+                "Mission resource publication requires a public native profile"
+            )
+        profile = document["profile"]
+        row = db.execute(
+            "SELECT data FROM native_quest_metadata_definitions "
+            "WHERE revision=%s AND definition_id=%s",
+            (entry["native_revision"], profile["quest_id"]),
+        ).fetchone()
+        if row is None:
+            raise ValueError("Mission resource requires its native quest definition")
+        store = SimpleNamespace(now=lambda: datetime.now(UTC))
+        return dict(
+            slots=quest_resource_slots.install(
+                db, store, profile, [row["data"]["native"]], document["geometry"]
+            )
+        )
     if entry["kind"] == "combat":
         from tools.install_combat_mission_bindings import install
 

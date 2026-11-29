@@ -1,0 +1,26 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "saharach-spore-spring-east-804",
+  "version": 1,
+  "map_id": 804,
+  "entry": {
+    "map_id": 796,
+    "object_id": 21738,
+    "destination_id": 1530
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 18190,
+    "quantity": 1
+  },
+  "exit_sources": [
+    {
+      "source_id": 21745,
+      "destination_id": 1531
+    }
+  ],
+  "provenance": "An owner-scoped interaction at the native spring object and reachable ramp. The one existing Inhibitor reward serves as the reusable carried tool across all three springs.",
+  "content_policy": "owned-object-trials-v1",
+  "trials_file": "saharach-spore-spring-east-804.json",
+  "exploration_file": "saharach-spore-springs-804.exploration.json"
+}

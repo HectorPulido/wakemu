@@ -5,12 +5,17 @@ handler on a transaction preview; its outbox is emitted only after the whole
 spell succeeds. Unsupported modes/flags fail before changing any resources.
 """
 
+from contextlib import nullcontext
 from dataclasses import dataclass, replace
 from .combat_vitality_execution import (
     plan_damage_consumption,
     apply_damage_consumption,
 )
-from .combat_runner_target import bind_runner_target, runner_target_invocation
+from .combat_runner_target import (
+    bind_runner_target,
+    runner_target_invocation,
+    samarilion_damage_scope,
+)
 from .combat_damage_parameters import (
     interpret_damage_parameters,
     interpret_damage_flags,
@@ -422,10 +427,24 @@ class NativeDamageHandler:
             or invocation.native_running_uid is not None
             or type(invocation.base_uid) is not int
             or invocation.base_uid <= 0
-            or not isinstance(invocation.native_trigger_context, dict)
             or clone_uid in self.prepared
         ):
             raise ValueError("Missing audited subscribed eXt clone authority")
+        if not isinstance(invocation.native_trigger_context, dict):
+            # An owned end-turn notification has no native source runner.
+            # Require the exact context installed during live publication.
+            boundary = invocation.native_turn_boundary_context
+            if (
+                invocation.native_trigger_context is not None
+                or invocation.native_cast_boundary_context is not None
+                or invocation.native_movement_boundary_context is not None
+                or not isinstance(boundary, dict)
+                or boundary.get("event_id") != 1002
+            ):
+                raise ValueError("Missing audited subscribed eXt clone authority")
+            from .combat_external_turn_recipient import qualified_boundary_actor
+
+            qualified_boundary_actor(self.fight, turn_context=boundary)
         listener = getattr(self.fight, "native_owned_group_effects", {}).get(
             invocation.base_uid
         )
@@ -475,19 +494,55 @@ class NativeDamageHandler:
                     self, effect, invocation, context, interpreted, runner, modifier
                 )
         if self.event_lifecycle is not None:
-            self.event_lifecycle.phase(
-                effect,
-                invocation,
-                uid=uid,
-                final_modifier=modifier,
-                runner_modifier=runner,
-                value=amount,
-                channel=2,
-                blocked=False if context is None else context.blocked,
-                localization=(
-                    "FRONT" if context is None else context.localization or "FRONT"
-                ),
-            )
+            link_scope = nullcontext()
+            target = self.fight.actors.get(invocation.target_id)
+            if (
+                target is not None
+                and target.hp == 1
+                and context is not None
+                and context.container_type == 11
+                and invocation.native_trigger_context is None
+                and invocation.native_value_scope is None
+                and any(
+                    state.reference == 4663 for state in target.state_ledger.entries
+                )
+            ):
+
+                def recalculate(redirected):
+                    nonlocal context, interpreted
+                    result = self._calculate(
+                        effect,
+                        redirected,
+                        additional_final=0 if modifier is None else modifier.value,
+                        runner=runner,
+                    )
+                    next_context, next_interpreted, value = result
+                    if next_context is None or value is None:
+                        raise ValueError(
+                            "Qualified linked damage needs ordinary eXt calculation"
+                        )
+                    # This scoped direct cast has no eVz calculation callback.
+                    # _calculate then applies the original eVt transfer.
+                    runner.set_calculated(value)
+                    context, interpreted = next_context, next_interpreted
+
+                link_scope = samarilion_damage_scope(
+                    self.fight, invocation, runner, recalculate
+                )
+            with link_scope:
+                self.event_lifecycle.phase(
+                    effect,
+                    invocation,
+                    uid=uid,
+                    final_modifier=modifier,
+                    runner_modifier=runner,
+                    value=amount,
+                    channel=2,
+                    blocked=False if context is None else context.blocked,
+                    localization=(
+                        "FRONT" if context is None else context.localization or "FRONT"
+                    ),
+                )
         amount = runner.value
         invocation = runner_target_invocation(runner, invocation)
         if interpreted.get("native_no_resources"):

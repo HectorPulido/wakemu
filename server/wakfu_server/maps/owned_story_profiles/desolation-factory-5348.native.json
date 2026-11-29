@@ -1,0 +1,14 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1418,
+  "objects": [],
+  "programs": {},
+  "scenario_id": 2582,
+  "scenario_events": [
+    23240
+  ],
+  "native_source_sha256": {
+    "scenario/2582.lua": "152b8bdef1e45274e6ee7b65be3e078501543cf06fff748684a7631e109fe2b9"
+  },
+  "evidence": "Source 23240 documents the private defender-appearance journal event. No client script is replayed."
+}

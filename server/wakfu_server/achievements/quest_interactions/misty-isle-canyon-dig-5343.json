@@ -1,0 +1,47 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1421,
+      "object_id": 35153,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -1,
+      "y": -22,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [-1, -21, 0],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 5343,
+      "objective_id": 11304,
+      "native_criterion": "IsAchievementRunning(5343)\r\nand not IsAchievementObjectiveComplete(11304)",
+      "native_effect_reference": 3514,
+      "evidence": "Installed excavation descriptor 1558, group 1971, wire action 0 and effect 3514. The native journal independently requires the camp report 11303. Selected cardinal floor is reachable from the reciprocal dig entrance."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 1421,
+      "object_id": 35154,
+      "action_id": 0,
+      "parameter": 0,
+      "x": 0,
+      "y": -18,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [1, -18, 0],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 5343,
+      "objective_id": 11304,
+      "native_criterion": "IsAchievementRunning(5343)\r\nand not IsAchievementObjectiveComplete(11304)",
+      "native_effect_reference": 3515,
+      "evidence": "Installed excavation descriptor 1559, group 1972, wire action 0 and effect 3515. This alternate inspection uses the same 11304 objective and verified cardinal approach from the dig entrance."
+    }
+  ]
+}

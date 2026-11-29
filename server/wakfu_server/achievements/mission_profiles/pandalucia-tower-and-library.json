@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "pandalucia-tower-and-library",
+  "evidence": [
+    "The committed native Karz Tower entry 508/18036/1083 opens dungeon definition 10, template 13 and map 516. The installed dungeon entry adapter settles 9582 from its owned durable transition.",
+    "Only the exact native Tower member can settle the right book after its three-second operation at 31934."
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-4661-tower-arrival",
+      "quest_id": 4661,
+      "objective_id": 9582,
+      "event": {
+        "kind": "dungeon_entered",
+        "reference": 10
+      },
+      "maps": [
+        516
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "pandalucia-4661-plantala-book",
+      "quest_id": 4661,
+      "objective_id": 9583,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 31934
+      },
+      "maps": [
+        516
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

@@ -1,10 +1,21 @@
-from wakfu_server.company_authority import CompanySnapshot
+import json
 import struct
 import unittest
 import uuid
 
+from psycopg.types.json import Jsonb
 from postgres_case import PostgresCase
 from wakfu_server.characters import hero_wire, nation_state, social
+from wakfu_server.company_authority import CompanySnapshot
+
+
+ALLEGIANCE_DEFINITION = json.loads(
+    '{"aHe":"False","aeV":2,"aqb":true,"bwX":2,"cjG":98,"cjH":false,"cjI":"",'
+    '"cjJ":[{"ckb":false,"ckc":"","ckd":[],"cke":"","ckf":[],"d":4332,"native_class":"aJN"}],'
+    '"cjK":[],"cjL":0,"cjM":false,"cjN":false,"cjO":false,"cjP":35,"cjQ":1,"cjR":false,'
+    '"cjS":-1,"cjT":0,"cjU":0,"cjV":false,"cjW":false,"cjX":0,"cjY":0,"cjZ":6,"cka":"",'
+    '"d":2192,"getDuration":0,"isVisible":false,"native_class":"aJM"}'
+)
 
 
 class NationCodecTests(unittest.TestCase):
@@ -82,13 +93,59 @@ class NationPersistenceTests(PostgresCase):
         ]
         first = self.store.create_character(account, "NationAlpha")
         sibling = self.store.create_character(account, "NationBravo")
+        previous_citizen = self.store.create_character(account, "NationCharlie")
         generation = self.store.begin_session(account, ttl=10000)
+        self.store.select_character(account, generation, previous_citizen["id"])
+        nation_state.enroll(
+            self.store,
+            account,
+            generation,
+            previous_citizen["id"],
+            struct.pack(">i", 32) + bytes(2),
+        )
+        with self.store.connection() as db:
+            db.execute(
+                "INSERT INTO native_quest_metadata_releases"
+                "(revision,source_sha256,source_export,definition_count) "
+                "VALUES(%s,%s,%s,1)",
+                (
+                    nation_state.ALLEGIANCE_REVISION,
+                    Jsonb({}),
+                    b"test native definition",
+                ),
+            )
+            db.execute(
+                "INSERT INTO native_quest_metadata_definitions(revision,definition_id,data) "
+                "VALUES(%s,2192,%s)",
+                (
+                    nation_state.ALLEGIANCE_REVISION,
+                    Jsonb({"native": dict(ALLEGIANCE_DEFINITION, cjI="False")}),
+                ),
+            )
         self.store.select_character(account, generation, first["id"])
         self.assertEqual(
             nation_state.open_selection(self.store, account, generation, first["id"]),
-            nation_state.selection_packet({}),
+            nation_state.selection_packet({32: 1}),
         )
-        enrolled = nation_state.enroll(
+        with self.assertRaisesRegex(ValueError, "Unqualified native allegiance"):
+            nation_state.enroll(
+                self.store,
+                account,
+                generation,
+                first["id"],
+                struct.pack(">i", 30) + bytes(2),
+            )
+        self.assertEqual(self.store.character(account, first["id"])["nation_id"], 0)
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE native_quest_metadata_definitions SET data=%s WHERE revision=%s "
+                "AND definition_id=2192",
+                (
+                    Jsonb({"native": ALLEGIANCE_DEFINITION}),
+                    nation_state.ALLEGIANCE_REVISION,
+                ),
+            )
+        enrolled, packets = nation_state.enroll_with_progress(
             self.store,
             account,
             generation,
@@ -96,6 +153,12 @@ class NationPersistenceTests(PostgresCase):
             struct.pack(">i", 30) + bytes(2),
         )
         self.assertEqual(enrolled["nation_id"], 30)
+        self.assertIn((13832, struct.pack(">qi", first["id"], 4332)), packets)
+        completion_packets = [body for opcode, body in packets if opcode == 13422]
+        self.assertEqual(len(completion_packets), 1)
+        self.assertEqual(
+            struct.unpack_from(">qi", completion_packets[0]), (first["id"], 2192)
+        )
         with self.assertRaises(ValueError):
             nation_state.open_selection(self.store, account, generation, first["id"])
         self.assertEqual(self.reopen().character(account, first["id"])["nation_id"], 30)
@@ -124,7 +187,7 @@ class NationPersistenceTests(PostgresCase):
         self.store.select_character(account, generation, sibling["id"])
         self.assertEqual(
             nation_state.open_selection(self.store, account, generation, sibling["id"]),
-            nation_state.selection_packet({30: 1}),
+            nation_state.selection_packet({30: 1, 32: 1}),
         )
         with self.assertRaises(ValueError):
             nation_state.open_selection(self.store, account, "stale", sibling["id"])
@@ -135,4 +198,36 @@ class NationPersistenceTests(PostgresCase):
                 "stale",
                 first["id"],
                 struct.pack(">i", 32) + bytes(2),
+            )
+        self.store.select_character(account, generation, previous_citizen["id"])
+        with self.store.connection() as db:
+            first_state, sibling_state, previous_state = tuple(
+                db.execute(
+                    "SELECT snapshot FROM character_achievement_authority WHERE character_id=%s",
+                    (character_id,),
+                ).fetchone()["snapshot"]
+                for character_id in (first["id"], sibling["id"], previous_citizen["id"])
+            )
+            self.assertIn(4332, first_state["objectives"])
+            self.assertIn(2192, first_state["completed"])
+            self.assertNotIn(4332, sibling_state["objectives"])
+            self.assertNotIn(2192, sibling_state["completed"])
+            self.assertNotIn(4332, previous_state["objectives"])
+            self.assertNotIn(2192, previous_state["completed"])
+            self.assertEqual(
+                db.execute(
+                    "SELECT character_id,payload FROM character_achievement_events "
+                    "WHERE event_key='nation-enrollment:2192'"
+                ).fetchall(),
+                [
+                    {
+                        "character_id": first["id"],
+                        "payload": dict(
+                            previous_nation_id=0,
+                            nation_id=30,
+                            achievement_id=2192,
+                            objective_id=4332,
+                        ),
+                    }
+                ],
             )

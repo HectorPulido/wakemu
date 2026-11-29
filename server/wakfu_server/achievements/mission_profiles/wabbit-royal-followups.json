@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "wabbit-royal-followups",
+  "evidence": [
+    "The installed quest requirements link 5167, 5168 and 5169 in order at real level 120.",
+    "The exact island entrance at (-254, -264, 29) uses native destination 4583. A walk into another tunnel entrance does not settle this stage."
+  ],
+  "bindings": [
+    {
+      "id": "wabbit-royal-tunnel-entrance",
+      "quest_id": 5169,
+      "objective_id": 10646,
+      "event": {"kind": "transport_entered", "reference": 4583},
+      "maps": [1390],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "wabbit-royal-burrow-after-passage",
+      "quest_id": 5168,
+      "event": {"kind": "quest_completed", "reference": 5167},
+      "requires_completed": [5167]
+    },
+    {
+      "id": "wabbit-royal-burrow-on-ready",
+      "quest_id": 5168,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 120,
+      "requires_completed": [5167],
+      "admission_evidence": "Returning characters can resume after their original island passage."
+    },
+    {
+      "id": "wabbit-royal-temple-after-burrow",
+      "quest_id": 5169,
+      "event": {"kind": "quest_completed", "reference": 5168},
+      "requires_completed": [5168]
+    },
+    {
+      "id": "wabbit-royal-temple-on-ready",
+      "quest_id": 5169,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 120,
+      "requires_completed": [5168],
+      "admission_evidence": "Returning characters can resume after their original burrow mission."
+    }
+  ]
+}

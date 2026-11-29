@@ -150,6 +150,10 @@ def _lock_owned_scope(db, resource):
 def _authorize_owned_action(
     store, db, account_id, generation, character, resource, rule
 ):
+    from wakfu_server import misty_isle_fruit_harvest
+
+    if rule["action_id"] == misty_isle_fruit_harvest.ACTION:
+        return misty_isle_fruit_harvest.authorize(db, store, character, resource, rule)
     if rule["profession_id"] == 0:
         from wakfu_server import quest_resource_slots
 
@@ -588,6 +592,12 @@ def complete(store, ticket, body, *, location_context=None, on_dungeon_unlocked=
             environmental_action is not None
             and environmental_action.get("kind") == "quest_resource_slot"
         )
+        from wakfu_server import misty_isle_fruit_harvest
+
+        fruit_action = (
+            environmental_action is not None
+            and environmental_action.get("kind") == misty_isle_fruit_harvest.KIND
+        )
         dungeon_group = None
         consumed = []
         quest_products = {}
@@ -618,6 +628,15 @@ def complete(store, ticket, body, *, location_context=None, on_dungeon_unlocked=
                 packets.extend(drawn["packets"])
                 character = drawn["character"]
                 quest_products = drawn["products"]
+        elif fruit_action:
+            from .harvest_inventory import grant
+
+            # This quest action collects exactly one fruit and leaves the tree
+            # at the same stage without restarting its ordinary growth cycle.
+            event = dict(resource)
+            item_reference, quantity, quantity_percent = rule["item_reference"], 1, 0
+            product = grant(db, character, item_reference, quantity)
+            packets.extend(product["packets"])
         elif environmental_action is not None:
             from wakfu_server.objectives.environmental_resource_population import retire
 
@@ -715,6 +734,12 @@ def complete(store, ticket, body, *, location_context=None, on_dungeon_unlocked=
         )
         from wakfu_server.achievements import mission_toolkit
 
+        if fruit_action:
+            packets.extend(
+                misty_isle_fruit_harvest.settle(
+                    db, store, character, resource, token=token, outcome=outcome
+                )
+            )
         packets.extend(
             mission_toolkit.settle(
                 db,
@@ -764,20 +789,24 @@ def complete(store, ticket, body, *, location_context=None, on_dungeon_unlocked=
                     quantity=amount,
                 )
             )
-        from wakfu_server.objectives.environmental_gameplay import committed_resource
+        environmental_updates = ()
+        if not fruit_action:
+            from wakfu_server.objectives.environmental_gameplay import (
+                committed_resource,
+            )
 
-        environmental_updates = committed_resource(
-            db,
-            account_id=account,
-            character_id=actor,
-            token=token,
-            resource=dict(resource),
-            region_id=(
-                environmental_action["region_id"]
-                if environmental_action is not None and not quest_action
-                else None
-            ),
-        )
+            environmental_updates = committed_resource(
+                db,
+                account_id=account,
+                character_id=actor,
+                token=token,
+                resource=dict(resource),
+                region_id=(
+                    environmental_action["region_id"]
+                    if environmental_action is not None and not quest_action
+                    else None
+                ),
+            )
     return dict(
         applied=True,
         packets=packets,

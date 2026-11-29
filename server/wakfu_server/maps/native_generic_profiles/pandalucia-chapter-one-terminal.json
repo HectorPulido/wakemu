@@ -1,0 +1,94 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1422,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1724,
+            "clx": 47,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1774,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3223,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4659)\r\nand IsAchievementObjectiveComplete(9588)\r\nand not IsAchievementObjectiveComplete(9589)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "chunk": "3_-4",
+        "id": 32122,
+        "payload_hex": "02000000000b010000000d00000104e400000043ffffffb8ffb00001010101000f000000043134323200000000000000",
+        "x": 67.0,
+        "y": -72.0,
+        "map_id": 1252,
+        "z": -80.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "descriptor_id": 1422,
+        "native_parameters": "1422"
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "e8505f479b51a1bc3b31df39cef2ce63441bdba37ebaf4fbd12e15e658194967",
+      "approaches": [
+        [
+          67,
+          -71,
+          -80
+        ],
+        [
+          67,
+          -73,
+          -80
+        ],
+        [
+          66,
+          -72,
+          -80
+        ],
+        [
+          68,
+          -72,
+          -80
+        ]
+      ],
+      "state": {
+        "id": 32122,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1252,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "NATIVE_INVENTORY_GUARD",
+      "authority": "Installed object 32122 occupies the native objective 9589 marker. The exact five-second original action and script 3223 use the active 4659 guard, require 9588 and recheck that 9589 remains unfinished.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3223": "f40d02e8836bd5ca384623fd7a873a8cc6d96023df87e16aac03b126de87e782"
+      }
+    }
+  ]
+}

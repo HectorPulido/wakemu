@@ -1,0 +1,50 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 804,
+  "provenance": "An owner-scoped interaction at the native spring object and reachable ramp. The one existing Inhibitor reward serves as the reusable carried tool across all three springs.",
+  "objects": [
+    {
+      "chunk": "7_-1",
+      "id": 21942,
+      "payload_hex": "02000000000b010000000d000001032400000088fffffff700000001010101000f0000000332363000000000000101",
+      "x": 136.0,
+      "y": -9.0,
+      "map_id": 804,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "descriptor_id": 260
+    }
+  ],
+  "programs": {
+    "21942": {
+      "native_class": "aLl",
+      "descriptor_id": 260,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 287,
+          "clx": 256,
+          "cod": 18190,
+          "coe": 1,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 295,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenario_events": [],
+  "scenes": {},
+  "event_signatures": {}
+}

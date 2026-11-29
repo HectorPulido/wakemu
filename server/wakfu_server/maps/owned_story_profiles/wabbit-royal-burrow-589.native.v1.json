@@ -1,0 +1,89 @@
+{
+  "event_signatures": {},
+  "map_id": 589,
+  "objects": [],
+  "provenance": "The installed burrow entrance uses public object 19985, descriptor 178 and literal effect 383. The original descent and exterior return are distinct portals.",
+  "scenario_events": [],
+  "scenes": {},
+  "schema": "owned-story-native-sources-v1",
+  "teleporters": {
+    "19762": {
+      "approach_blocks_center": false,
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_positions": [],
+      "definition_id": 1231,
+      "destinations": [
+        {
+          "arrival_heights": [
+            8
+          ],
+          "cof": true,
+          "criterion": "",
+          "cvd": true,
+          "cyW": 0,
+          "cyX": 0,
+          "cyY": true,
+          "cyZ": -1,
+          "destination_id": 1352,
+          "direction": 3,
+          "display_reference": 0,
+          "item_reference": 0,
+          "map_id": 1384,
+          "native_altitude_walkable": true,
+          "x": -311,
+          "y": -189,
+          "z": 8
+        }
+      ],
+      "id": 19762,
+      "map_id": 589,
+      "native_parameters": "1231",
+      "x": 0.0,
+      "y": 1.0,
+      "z": 1.0
+    },
+    "19763": {
+      "approach_blocks_center": false,
+      "approach_mask": 8,
+      "approach_orientation": 1,
+      "approach_positions": [
+        {
+          "x": -1,
+          "y": -26,
+          "z": -7
+        }
+      ],
+      "definition_id": 1232,
+      "destinations": [
+        {
+          "arrival_heights": [
+            0
+          ],
+          "cof": true,
+          "criterion": "",
+          "cvd": true,
+          "cyW": 0,
+          "cyX": 0,
+          "cyY": true,
+          "cyZ": -1,
+          "destination_id": 1353,
+          "direction": 3,
+          "display_reference": 242,
+          "item_reference": 0,
+          "map_id": 592,
+          "native_altitude_walkable": true,
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      ],
+      "id": 19763,
+      "map_id": 589,
+      "native_parameters": "1232",
+      "x": -1.0,
+      "y": -27.0,
+      "z": -7.0
+    }
+  }
+}

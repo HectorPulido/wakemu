@@ -2,7 +2,12 @@ import copy
 import unittest
 from unittest.mock import patch
 
-from wakfu_server.achievements import conversation, mission_progress
+from wakfu_server.achievements import (
+    conversation,
+    mission_progress,
+    mission_toolkit_planner,
+    native_effective_eligibility,
+)
 
 
 class MissionProgressTests(unittest.TestCase):
@@ -126,6 +131,138 @@ class MissionProgressTests(unittest.TestCase):
                 store=object(),
                 now_ms=100,
             )
+
+
+class BrakmarPlatformProgressTests(unittest.TestCase):
+    def test_platform_c_requires_platforms_a_and_b_and_the_earned_office_report(self):
+        objective = {
+            "d": 6067,
+            "ckc": "IsAchievementObjectiveComplete(6197) && !IsAchievementObjectiveComplete(6064)",
+            "cke": (
+                "IsAchievementObjectiveComplete(6065) && IsAchievementObjectiveComplete(6066)"
+                " && IsAchievementObjectiveComplete(6067)"
+            ),
+        }
+        definition = {
+            "d": 2927,
+            "native_class": "aJM",
+            "aqb": False,
+            "cjI": "IsAchievementComplete(2771)",
+            "cjJ": [objective, {"d": 6064}],
+            "cjK": [],
+        }
+        state = dict(
+            variables={},
+            running=[2927],
+            completed=[2771],
+            tracking=[2927],
+            recent=[],
+            completion_dates={},
+        )
+        context = dict(character={"id": 5, "account_id": 6}, store=None, now_ms=100)
+        with patch.object(
+            native_effective_eligibility,
+            "_BRAKMAR_PLATFORM_DEFINITION",
+            conversation._digest(definition),
+        ):
+            for flags in (
+                [6065, 6066],
+                [6197, 6065],
+                [6197, 6066],
+                [6197, 6065, 6066, 6064],
+            ):
+                with self.subTest(flags=flags):
+                    before = dict(state, objectives=flags)
+                    self.assertFalse(
+                        mission_toolkit_planner._eligible(
+                            before, definition, objective, **context
+                        )
+                    )
+                    with self.assertRaises(
+                        mission_progress.ObjectivePrerequisiteUnavailable
+                    ):
+                        mission_progress.advance_objective(
+                            before, definition, 6067, **context
+                        )
+            before = dict(state, objectives=[6197, 6065, 6066])
+            self.assertTrue(
+                mission_toolkit_planner._eligible(
+                    before, definition, objective, **context
+                )
+            )
+            after, _, added, completed = mission_progress.advance_objective(
+                before, definition, 6067, **context
+            )
+            self.assertEqual([6067], added)
+            self.assertEqual([], completed)
+            self.assertIn(6067, after["objectives"])
+            self.assertNotIn(6067, before["objectives"])
+
+            changed = dict(objective, cke="")
+            corrupted = dict(definition, cjJ=[changed, {"d": 6064}])
+            self.assertFalse(
+                mission_toolkit_planner._eligible(
+                    before, definition, changed, **context
+                )
+            )
+            self.assertFalse(
+                mission_toolkit_planner._eligible(before, corrupted, changed, **context)
+            )
+            with self.assertRaisesRegex(ValueError, "Unqualified Brakmar platform"):
+                mission_progress.advance_objective(before, corrupted, 6067, **context)
+
+            other_quest = dict(definition, d=9001)
+            self.assertFalse(
+                mission_toolkit_planner._eligible(
+                    before, other_quest, objective, **context
+                )
+            )
+
+
+class SufokiaTunnelProgressTests(unittest.TestCase):
+    def test_tunnel_completion_keeps_the_earned_temple_victory_guard(self):
+        objective = {
+            "d": 6313,
+            "ckc": "IsAchievementObjectiveComplete(6106)",
+            "cke": "IsAchievementObjectiveComplete(6313)",
+        }
+        definition = {
+            "d": 2930,
+            "native_class": "aJM",
+            "aqb": False,
+            "cjI": "IsAchievementComplete(2929)",
+            "cjJ": [objective],
+            "cjK": [],
+        }
+        state = dict(
+            variables={},
+            running=[2930],
+            completed=[2929],
+            objectives=[],
+            tracking=[2930],
+            recent=[],
+            completion_dates={},
+        )
+        context = dict(character={"id": 5, "account_id": 6}, store=None, now_ms=100)
+        with patch.object(
+            native_effective_eligibility,
+            "_SUFOKIA_TUNNEL_DEFINITION",
+            conversation._digest(definition),
+        ):
+            with self.assertRaises(mission_progress.ObjectivePrerequisiteUnavailable):
+                mission_progress.advance_objective(state, definition, 6313, **context)
+            before = dict(state, objectives=[6106])
+            after, _, added, completed = mission_progress.advance_objective(
+                before, definition, 6313, **context
+            )
+            self.assertEqual(([6313], [2930]), (added, completed))
+            self.assertEqual(
+                (after, [], [], []),
+                mission_progress.advance_objective(after, definition, 6313, **context),
+            )
+            altered = dict(definition, cjJ=[dict(objective, cke="")])
+            with self.assertRaisesRegex(ValueError, "Unqualified Sufokia tunnel"):
+                mission_progress.advance_objective(before, altered, 6313, **context)
 
 
 if __name__ == "__main__":

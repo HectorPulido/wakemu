@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "harebourg-ancient-gallery-entry",
+  "evidence": [
+    "Native quest 1419 objective 2609 requires entering the Ancient Gallery. Installed native teleporter 1384/19414, definition 1138, consumes one Ancient Gallery Key 17435 and arrives on map 601 at (0,0,9) via destination 1259. The existing travel transaction validates and commits the native endpoint before emitting transport_entered."
+  ],
+  "bindings": [
+    {
+      "id": "harebourg-paid-ancient-gallery-arrival",
+      "quest_id": 1419,
+      "objective_id": 2609,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 1259
+      },
+      "maps": [601],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

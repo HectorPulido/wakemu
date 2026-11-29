@@ -1,0 +1,26 @@
+{
+  "controller_file": "wabbit-royal-burrow-592.json",
+  "encounters_file": "wabbit-royal-burrow-592.encounters.json",
+  "entry": {
+    "destination_id": 1353,
+    "map_id": 589,
+    "object_id": 19763
+  },
+  "exit_sources": [
+    {
+      "destination_id": 1372,
+      "source_id": 19896
+    }
+  ],
+  "exploration_file": "wabbit-royal-burrow-592.exploration.json",
+  "id": "wabbit-royal-burrow-592",
+  "map_id": 592,
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "quantity": 0,
+    "reference": 0
+  },
+  "provenance": "Original Wakemu solo formation and sampling using the installed burrow, native rebel combat, the existing Wa dialogue and ten physical fungal samples. The private roster and sampling positions are authored local gameplay.",
+  "schema": "owned-story-instance-v1",
+  "version": 1
+}

@@ -1,0 +1,139 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "frigost-airship-540",
+  "map_id": 540,
+  "maximum_members": 1,
+  "story_quest_id": 1131,
+  "native_sources": {
+    "path": "frigost-airship-540.native.v1.json",
+    "sha256": "ceadcd71797fd375bd1994dd45e6052b06895f6848bbaa3efea9de22c7a7b851"
+  },
+  "provenance": "Original Wakemu airship calibration using its existing deck geometry, literal entry and both exits. Pressure check and bridge navigation order are locally authored.",
+  "entry_effects": [
+    {
+      "kind": "quest_objective",
+      "quest_id": 1131,
+      "objective_id": 2071
+    },
+    {
+      "kind": "information",
+      "text": "Stop beside the feed valve (13, 2), the pressure dial (12, 1), then the deck relay (14, 3)."
+    }
+  ],
+  "allowed_item_transfers": [],
+  "sources": [],
+  "travel_requirements": {
+    "18345": [
+      "record-bridge"
+    ]
+  },
+  "trials": [
+    {
+      "id": "route-engine-pressure",
+      "kind": "ordered_checkpoints",
+      "requires": [],
+      "sources": [],
+      "checkpoints": [
+        [
+          13,
+          2,
+          1
+        ],
+        [
+          12,
+          1,
+          1
+        ],
+        [
+          14,
+          3,
+          1
+        ]
+      ],
+      "checkpoint_effects": [
+        {
+          "kind": "information",
+          "text": [
+            "Stations reached: ",
+            {
+              "fact": "index"
+            },
+            "/3."
+          ]
+        }
+      ],
+      "effects": {
+        "begin": [],
+        "failure": [
+          {
+            "kind": "information",
+            "text": "Calibration reset. Stop beside the feed valve (13, 2), the pressure dial (12, 1), then the deck relay (14, 3)."
+          }
+        ],
+        "success": [
+          {
+            "kind": "quest_objective",
+            "quest_id": 1131,
+            "objective_id": 2299
+          },
+          {
+            "kind": "information",
+            "text": "Walk the center aisle. Stop at (11, 15), then the bridge console (11, 16). The inner hatch is ready once you reach the bridge."
+          }
+        ]
+      }
+    },
+    {
+      "id": "record-bridge",
+      "kind": "ordered_checkpoints",
+      "requires": [
+        "route-engine-pressure"
+      ],
+      "sources": [],
+      "checkpoints": [
+        [
+          11,
+          15,
+          1
+        ],
+        [
+          11,
+          16,
+          1
+        ]
+      ],
+      "checkpoint_effects": [
+        {
+          "kind": "information",
+          "text": [
+            "Stations reached: ",
+            {
+              "fact": "index"
+            },
+            "/2."
+          ]
+        }
+      ],
+      "effects": {
+        "begin": [],
+        "failure": [
+          {
+            "kind": "information",
+            "text": "Calibration reset. Walk the center aisle. Stop at (11, 15), then the bridge console (11, 16). The inner hatch is ready once you reach the bridge."
+          }
+        ],
+        "success": [
+          {
+            "kind": "quest_objective",
+            "quest_id": 1143,
+            "objective_id": 2233
+          },
+          {
+            "kind": "information",
+            "text": "The bridge is ready. Take the inner hatch."
+          }
+        ]
+      }
+    }
+  ]
+}

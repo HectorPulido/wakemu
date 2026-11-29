@@ -1,0 +1,61 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1401,
+      "object_id": 35130,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -1,
+      "y": -285,
+      "z": 16,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -1,
+        -284,
+        16,
+        0,
+        -285,
+        16
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 5347,
+      "objective_id": 11285,
+      "native_criterion": "IsAchievementRunning(5347)\r\nand IsAchievementObjectiveComplete(11284)\r\nand not IsAchievementObjectiveComplete(11285)",
+      "native_effect_reference": 3506,
+      "evidence": "Installed train descriptor 1552 identifies the actual action, journal gate, and payment. Existing quest-interaction settlement applies the original item debit and exact objective."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 1401,
+      "object_id": 35130,
+      "action_id": 1,
+      "parameter": 0,
+      "x": -1,
+      "y": -285,
+      "z": 16,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -1,
+        -284,
+        16,
+        0,
+        -285,
+        16
+      ],
+      "required_item": 31793,
+      "required_quantity": 5,
+      "script_id": 0,
+      "quest_id": 5347,
+      "objective_id": 11286,
+      "native_criterion": "IsAchievementRunning(5347)\r\nand IsAchievementObjectiveComplete(11285)\r\nand not IsAchievementObjectiveComplete(11286)",
+      "native_effect_reference": 3507,
+      "evidence": "Installed train descriptor 1552 identifies the actual action, journal gate, and payment. Existing quest-interaction settlement applies the original item debit and exact objective."
+    }
+  ]
+}

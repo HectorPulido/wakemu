@@ -1,5 +1,6 @@
 """Original artifact programs produce owned, deferred travel plans only."""
 import copy
+from contextlib import nullcontext
 import json
 from pathlib import Path
 import re
@@ -34,8 +35,53 @@ class ExplorationArtifactActionTests(unittest.TestCase):
             instance_id=0,
             **position,
             account_quest_items=[],
-            exploration_secrets=dict(account_item_refs=exploration_secrets.ITEM_REFS)
+            exploration_secrets=dict(account_item_refs=exploration_secrets.ITEM_REFS),
         )
+
+    def test_camp_objective_uses_only_the_committed_inward_effect(self):
+        from wakfu_server.achievements import mission_toolkit
+        from wakfu_server.achievements.mission_toolkit_contract import matches
+
+        profile_path = (
+            Path(actions.__file__).parents[1]
+            / "achievements/mission_profiles/zinit-wild-camp.json"
+        )
+        binding = json.loads(profile_path.read_text())["bindings"][0]
+        for origin, effect_id in ((3, 2787), (1, 2789)):
+            with self.subTest(origin=origin):
+                row = actions.source(1118, 27540)
+                actor = dict(self.actor(row), x=origin)
+                request = struct.pack(">qHH", 27540, 0, 0)
+                plan = actions.resolve(actor, request, source_allowed=lambda *_: True)
+                self.assertEqual(plan["native_effect_reference"], effect_id)
+                saved = dict(actor, **plan["destination"])
+                store, db = Mock(), Mock()
+                store.transition_map_in_transaction.return_value = saved
+                with (
+                    patch.object(
+                        actions, "_locked_owner", return_value=nullcontext((db, actor))
+                    ),
+                    patch.object(mission_toolkit, "settle", return_value=[]) as settle,
+                ):
+                    self.assertEqual(
+                        actions.transition(
+                            store,
+                            7,
+                            "lease",
+                            90,
+                            request,
+                            expected_plan=plan,
+                            source_allowed=lambda *_: True,
+                            include_mission_packets=True,
+                        ),
+                        (saved, []),
+                    )
+                store.transition_map_in_transaction.assert_called_once()
+                self.assertEqual(settle.call_args.args[2], saved)
+                event = {
+                    key: settle.call_args.kwargs[key] for key in ("kind", "reference")
+                }
+                self.assertEqual(matches(binding, event, saved), origin == 3)
 
     def branches(self):
         for row in actions.sources():
@@ -119,7 +165,7 @@ class ExplorationArtifactActionTests(unittest.TestCase):
                         dict(
                             map_id=int(effect["parameters"][1]),
                             instance_id=0,
-                            **dict(zip(("x", "y", "z"), coordinates))
+                            **dict(zip(("x", "y", "z"), coordinates)),
                         ),
                     )
                     self.assertEqual(plan["direction"], int(effect["parameters"][2]))
@@ -351,7 +397,7 @@ class ExplorationArtifactActionTests(unittest.TestCase):
                             request,
                             source_allowed=lambda *_: True,
                             position_allowed=lambda *_: True,
-                            **options
+                            **options,
                         )
                     self.assertEqual(current, before)
             for source_row, _, native_action, native_effect in self.branches():
@@ -499,3 +545,35 @@ class ExplorationArtifactActionTests(unittest.TestCase):
         for invalid in (dict(actor, instance_id=4),):
             with self.assertRaises(ValueError):
                 actions.activation(invalid, struct.pack(">qHH", 27550, 0, 0))
+
+    def test_varita_keeps_original_wire_zero_for_the_selected_survey_owner(self):
+        from wakfu_server import seasonal_native_gateway, world_static
+
+        row = next(r for r in world_static.objects(1118) if r["id"] == 27550)
+        actor = self.actor(actions.source(1118, 27550))
+        scope = dict(actor, character_id=actor["id"])
+        inspect = struct.pack(">qHH", 27550, 0, 0)
+        enter = struct.pack(">qHH", 27550, 1, 0)
+        db = Mock()
+        store = Mock()
+        store.connection.return_value = nullcontext(db)
+
+        with patch(
+            "wakfu_server.achievements.interactive_missions.running_binding"
+        ) as active:
+            active.return_value = True
+            self.assertIsNone(
+                seasonal_native_gateway.attachment(row, scope, store=store)
+            )
+            self.assertIsNone(actions.activation(actor, inspect, store=store))
+            self.assertFalse(actions.recognizes(actor, inspect))
+            with self.assertRaisesRegex(ValueError, "during the survey"):
+                actions.activation(actor, enter, store=store)
+            active.assert_called_with(db, {"map_id": 1118, "id": actor["id"]}, inspect)
+
+            active.return_value = False
+            self.assertEqual(actions.activation(actor, inspect, store=store), enter)
+            self.assertIsNone(actions.activation(actor, enter, store=store))
+            self.assertIsNotNone(
+                seasonal_native_gateway.attachment(row, scope, store=store)
+            )

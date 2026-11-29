@@ -1,0 +1,33 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line28-eliocalypse-five-route-of-dead",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "74915087009fb53e924aacd7e92b5ed0e11d832e365c244c42b73a909f6d1ef9"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/route-of-dead-4991-opening.json",
+      "sha256": "fb3b5719cc71c19d4a950aacfbfe59feda775ce6076e8d1f59a59b83f738c65e"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/route-of-dead-4993.json",
+      "sha256": "d7d276410f8e8cc1be1390c05b8ccfdda0de14f01c28ffe0b5234efe0c657b87"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/shukrute-kardrak-1354.configuration.json",
+      "sha256": "91b33dca2904ed66123b403c665d84efdb6cffb3c063ff98c9d56af74e9f8cae"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/shukrute-kabahal-tomb-1355.configuration.json",
+      "sha256": "4ac2c982782063cbcd3f324489c29c5fccc80b96e83299999932267132ced95f"
+    }
+  ]
+}

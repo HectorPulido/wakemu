@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "misty-isle-unlucky-journal-5475",
+  "evidence": [
+    "Native hidden 5475 requires real level 230 and two distinct observations. The reviewed local exploration uses the installed skeleton 35134 in temple 1417 and the installed wall 35153 in northern dig 1421.",
+    "The local secondary examination is explicit and separate from the ordinary story action on either object. Native metadata grants the actual journal item 32406 once."
+  ],
+  "activations": [
+    {
+      "id": "misty-isle-5475-start-skeleton",
+      "quest_id": 5475,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 35134
+      },
+      "maps": [
+        1417
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5475-start-wall",
+      "quest_id": 5475,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 35153
+      },
+      "maps": [
+        1421
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "bindings": [
+    {
+      "id": "misty-isle-5475-inspect-skeleton",
+      "quest_id": 5475,
+      "objective_id": 11338,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 35134
+      },
+      "maps": [
+        1417
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "misty-isle-5475-inspect-wall",
+      "quest_id": 5475,
+      "objective_id": 11339,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 35153
+      },
+      "maps": [
+        1421
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "admission": {
+    "continuation_quest_id": 2928,
+    "objective_id": null,
+    "quest_id": 2927
+  },
+  "enforce_native_entry_criterion": true,
+  "id": "nations-brakmar-platforms-1082",
+  "interaction_approach_policy": "pinned_native_qv",
+  "map_id": 1082,
+  "maximum_members": 1,
+  "native_links": [
+    {
+      "destination_id": 2501,
+      "requires": [
+        "experiment-entered"
+      ],
+      "source_id": 26839
+    },
+    {
+      "destination_id": 2502,
+      "requires": [
+        "platform-c"
+      ],
+      "requires_completed_quest": 2927,
+      "source_id": 26840
+    }
+  ],
+  "native_sources": {
+    "path": "nations-brakmar-platforms-1082.native.v1.json",
+    "sha256": "4add45ea12aaea9b23ecfe02ccb213982b8fbf4fa661c655d47e4936c8049ba2"
+  },
+  "optional_private_entry": {
+    "completed_objective_id": 6197,
+    "quest_id": 2927
+  },
+  "provenance": "Original Wakemu three-control experiment on installed factory floor. Three separate native controls attest the three journal platforms. The third control requires the other two. Both original passages retain their literal endpoints.",
+  "schema": "owned-story-controller-v1",
+  "steps": [
+    {
+      "effects": [],
+      "evidence": "Original Wakemu three-control experiment on installed factory floor. Three separate native controls attest the three journal platforms. The third control requires the other two. Both original passages retain their literal endpoints.",
+      "id": "experiment-entered",
+      "kind": "world_ready",
+      "reference": 1082,
+      "requires": []
+    },
+    {
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "objective_id": 6065,
+          "quest_id": 2927
+        }
+      ],
+      "evidence": "Original Wakemu three-control experiment on installed factory floor. Three separate native controls attest the three journal platforms. The third control requires the other two. Both original passages retain their literal endpoints.",
+      "id": "platform-a",
+      "kind": "interactive",
+      "reference": 26858,
+      "requires": [
+        "experiment-entered"
+      ]
+    },
+    {
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "objective_id": 6066,
+          "quest_id": 2927
+        }
+      ],
+      "evidence": "Original Wakemu three-control experiment on installed factory floor. Three separate native controls attest the three journal platforms. The third control requires the other two. Both original passages retain their literal endpoints.",
+      "id": "platform-b",
+      "kind": "interactive",
+      "reference": 26915,
+      "requires": [
+        "experiment-entered"
+      ]
+    },
+    {
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "objective_id": 6067,
+          "quest_id": 2927
+        },
+        {
+          "kind": "quest_objective",
+          "objective_id": 6064,
+          "quest_id": 2927
+        }
+      ],
+      "evidence": "Original Wakemu three-control experiment on installed factory floor. Three separate native controls attest the three journal platforms. The third control requires the other two. Both original passages retain their literal endpoints.",
+      "id": "platform-c",
+      "kind": "interactive",
+      "reference": 26914,
+      "requires": [
+        "platform-a",
+        "platform-b"
+      ]
+    }
+  ]
+}

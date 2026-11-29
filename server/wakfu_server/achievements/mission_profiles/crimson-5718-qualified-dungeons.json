@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "id": "crimson-5718-qualified-dungeons",
+  "links": [],
+  "bindings": [
+    {
+      "id": "crimson-dungeon-149",
+      "quest_id": 5718,
+      "objective_id": 11712,
+      "event": {
+        "kind": "crimson_qualified_dungeon_completed",
+        "reference": 149
+      },
+      "count": "operation",
+      "maps": [
+        456
+      ]
+    },
+    {
+      "id": "crimson-dungeon-144",
+      "quest_id": 5718,
+      "objective_id": 11713,
+      "event": {
+        "kind": "crimson_qualified_dungeon_completed",
+        "reference": 144
+      },
+      "count": "operation",
+      "maps": [
+        1250
+      ]
+    },
+    {
+      "id": "crimson-dungeon-153",
+      "quest_id": 5718,
+      "objective_id": 11714,
+      "event": {
+        "kind": "crimson_qualified_dungeon_completed",
+        "reference": 153
+      },
+      "count": "operation",
+      "maps": [
+        963
+      ]
+    },
+    {
+      "id": "crimson-dungeon-139",
+      "quest_id": 5718,
+      "objective_id": 11715,
+      "event": {
+        "kind": "crimson_qualified_dungeon_completed",
+        "reference": 139
+      },
+      "count": "operation",
+      "maps": [
+        301
+      ]
+    }
+  ],
+  "evidence": [
+    "Installed quest 5718 objectives 11712–11715 each require the named original dungeon at level and Stasis 5 or higher. Each installed difficulty definition starts at native level 156, producing the effective level 170 ceiling. Only a completed owned final-room combat with its immutable difficulty snapshot may emit this event."
+  ],
+  "activations": []
+}

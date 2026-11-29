@@ -1,0 +1,27 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "nations-sufokia-hangar-1096",
+  "map_id": 1096,
+  "version": 1,
+  "entry": {
+    "map_id": 1135,
+    "object_id": 27301,
+    "destination_id": 2573
+  },
+  "native_entry_criterion": "IsAchievementRunning(3010) and !IsAchievementComplete(3010)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 27300,
+      "destination_id": 2574
+    }
+  ],
+  "controller_file": "nations-sufokia-hangar-1096.json",
+  "exploration_file": "nations-sufokia-hangar-1096.exploration.json",
+  "encounters_file": "nations-sufokia-hangar-1096.encounters.json",
+  "object_trials": "nations-sufokia-hangar-1096-ladder-inspection",
+  "provenance": "Original Wakemu hangar route on the installed floor with native 27301/2573 arrival, NPC branches, native payment, an original Riktus dock encounter using unchanged existing level-45 species, and the installed Nemotilus boarding action. The authored encounter is not a reconstruction of the original encounter formation, cinematic or ship layout."
+}

@@ -1,0 +1,93 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line17-required-nations-nemotilus-and-heart",
+  "minimum_schema": 388,
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ed2feda022f1ba58c751c3353fb58184fe8a727684dda04378eb82bd525be66a"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-sufokia-hangar-1096.configuration.json",
+      "sha256": "56471c42a0f57171d690dc88c6bf98a89ff3763981603efd0e3ee5b0192de087"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/nations-sufokia-hangar-3010-mimilk.json",
+      "sha256": "1068145038ee43d6993af6fe0dff6d756d207e3fef3db30e5aa19a82d93f315d"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/nations-nemotilus-3011-activation.json",
+      "sha256": "5c74cc1d846319c3db749030827d2a8316cc2dfe95f52b4d495793eba354355a"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-nemotilus-1098-boarding.configuration.json",
+      "sha256": "04def3a5275ee09d6d2ab64b8038229492294e5ebdff60378a6cd78d10da03d1"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-nemotilus-1098.configuration.json",
+      "sha256": "73ca76d482da7c8044195c6abd4b52c1047382d3db6ea816e14e013246b17c83"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-nemotilus-merkator-1099.configuration.json",
+      "sha256": "d2bbe1aaa696bf24591480893ae784d39268b5710a0d46ef96327140cb384f00"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-nemotilus-seabed-1099.configuration.json",
+      "sha256": "ade086a643e8d83d8042940e29f5b8bfebb7e2807bea90b4318bc984261497dc"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-temple-heart-interception-1100-hatch.configuration.json",
+      "sha256": "134a284fe521a0e89c7ee28ded7587a18f20d52fba49bde498aeaabcdebe62c1"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/nations-temple-heart.json",
+      "sha256": "4b9e0f23e1109ec4203b8e030d821afc96714ecb0f0297c0582de0ac286216ae"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-temple-heart-interception-1100.configuration.json",
+      "sha256": "341479c63ad94f91b1bec011916d53f5ce26b09c4864b396597571a10748111f"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-temple-heart-north-turquoise-1101.configuration.json",
+      "sha256": "36fd21e1774f54c530c15d699f31cf2dc53d963c77a835fac675f00080a608a1"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-temple-heart-south-azure-1101.configuration.json",
+      "sha256": "960775515aacf64434b113c1653ee168610b964c6c8fd1db435592152994b388"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/nations-heart-3013.json",
+      "sha256": "8fe941a4544a9ba7839061ef927f2ae45d3fe23eccdc9328ddeb07a16181645c"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-heart-1102.configuration.json",
+      "sha256": "80e2ec594ec694dddbc11a3ad59ad07bc607a8ba1826a60781edbc758ecfedd1"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/nations-sufokia-aftermath.json",
+      "sha256": "42c8f7dc4ca304b53e184a9a1316d0c9912596b4c39796425d395fe75e6a53b2"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/nations-aftermath-1117.configuration.json",
+      "sha256": "389ef0c10715618f5048453761ae68c27ae92b1da05aeea2301800fdf2bcb400"
+    }
+  ]
+}

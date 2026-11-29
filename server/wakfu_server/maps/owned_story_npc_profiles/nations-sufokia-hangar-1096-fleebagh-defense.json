@@ -1,0 +1,62 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "nations-sufokia-hangar-1096-fleebagh-defense",
+  "controller_id": "nations-sufokia-hangar-1096",
+  "map_id": 1096,
+  "policy_version": 1,
+  "quest_id": 3010,
+  "requires": [
+    "hangar-arrived"
+  ],
+  "render_requires": [],
+  "requires_objectives": [
+    6317
+  ],
+  "until_objectives": [
+    6318
+  ],
+  "npcs": [
+    {
+      "template_id": 2,
+      "reference_id": 4180,
+      "action_ids": [
+        812
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3727,
+      "native_opening_roots": [
+        3727
+      ],
+      "choice_id": 9393,
+      "choice_type": 7,
+      "objective_id": 6318,
+      "controller_choice_reference": 9393,
+      "binding_node_id": 3727,
+      "graph": [
+        [
+          3727,
+          9393,
+          0
+        ]
+      ],
+      "x": -8,
+      "y": 26,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -8,
+        "y": 25,
+        "z": 0
+      },
+      "provenance": "Native actor action and existing dialogue choices on reviewed native hangar floor near the journal marker.",
+      "native_guard_path": [
+        [
+          3727,
+          9393,
+          0
+        ]
+      ]
+    }
+  ]
+}

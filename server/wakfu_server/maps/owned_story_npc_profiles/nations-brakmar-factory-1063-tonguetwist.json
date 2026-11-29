@@ -1,0 +1,65 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "nations-brakmar-factory-1063-tonguetwist",
+  "controller_id": "nations-brakmar-factory-1063",
+  "map_id": 1063,
+  "policy_version": 1,
+  "quest_id": 2771,
+  "requires": [
+    "skrapur-guidance"
+  ],
+  "until": [
+    "tonguetwist-guidance"
+  ],
+  "npcs": [
+    {
+      "template_id": 4,
+      "reference_id": 4044,
+      "action_ids": [
+        767
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3520,
+      "choice_id": 8971,
+      "choice_type": 8,
+      "objective_id": 6040,
+      "binding_node_id": 3563,
+      "controller_choice_reference": 8971,
+      "graph": [
+        [
+          3520,
+          8809,
+          3563
+        ],
+        [
+          3563,
+          8971,
+          0
+        ]
+      ],
+      "native_guard_path": [
+        [
+          3520,
+          8809,
+          3563
+        ],
+        [
+          3563,
+          8971,
+          0
+        ]
+      ],
+      "x": -45,
+      "y": 9,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -46,
+        "y": 9,
+        "z": 0
+      },
+      "provenance": "Reviewed local floor placement for the installed actor. The native objective marker identifies the vicinity; the reachable local approach and actor occupy adjacent cells joined by the installed movement graph."
+    }
+  ]
+}

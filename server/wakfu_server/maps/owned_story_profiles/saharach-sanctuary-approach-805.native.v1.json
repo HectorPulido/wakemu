@@ -1,0 +1,63 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 805,
+  "provenance": "Original Wakemu pursuit follows three physically reachable stops on the native outer temple floor before the actual paid portal at 21981. The route awards the native key once through quest 1766.",
+  "objects": [
+    {
+      "chunk": "-2_-2",
+      "id": 22301,
+      "payload_hex": "02000000000b010000000d0000010325ffffffdeffffffe40010000101010100080000000333383300000000000101",
+      "x": -34.0,
+      "y": -28.0,
+      "map_id": 805,
+      "z": 16.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "descriptor_id": 383
+    }
+  ],
+  "programs": {
+    "22301": {
+      "native_class": "aLl",
+      "descriptor_id": 383,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 413,
+          "clx": 66,
+          "cod": 18301,
+          "coe": 1,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 421,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1012,
+                  "effect_type": 3,
+                  "criterion": "",
+                  "parameters": [
+                    "{0,52,-12}",
+                    "807",
+                    "7",
+                    "200"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenario_events": [],
+  "scenes": {},
+  "event_signatures": {}
+}

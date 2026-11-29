@@ -1,0 +1,21 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "eliocalypse-two-harebourg-1274",
+  "map_id": 1274,
+  "version": 1,
+  "entry": {
+    "map_id": 929,
+    "object_id": 32285,
+    "destination_id": 4197
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [],
+  "controller_file": "eliocalypse-two-harebourg-1274.json",
+  "encounters_file": "eliocalypse-two-harebourg-1274.encounters.json",
+  "exploration_file": "eliocalypse-two-harebourg-1274.exploration.json",
+  "provenance": "Original Wakemu solo encounters on the installed Observatory floors. The first room uses the installed admitted projection, and the second uses the already admitted level-200 original actor. Both retain their native abilities, level bounds and initial states."
+}

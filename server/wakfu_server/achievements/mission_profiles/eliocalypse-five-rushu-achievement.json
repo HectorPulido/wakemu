@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "eliocalypse-five-rushu-achievement",
+  "evidence": [
+    "Installed objective 10349 names Rushu: Apprentice Is Master, exact achievement 4932. The same character must earn it and complete the preceding dialogue objective 10348."
+  ],
+  "bindings": [],
+  "links": [
+    {
+      "parent_quest_id": 4996,
+      "objective_id": 10349,
+      "child_quest_id": 4932
+    }
+  ],
+  "activations": [
+    {
+      "id": "eliocalypse-five-rushu-achievement-character-ready",
+      "quest_id": 4996,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [4994],
+      "requires_objectives": [10348],
+      "minimum_level": 216,
+      "admission_evidence": "The original 4996 level and predecessor still apply. Selection reconciles only after the original Rushu dialogue objective has been earned."
+    }
+  ]
+}

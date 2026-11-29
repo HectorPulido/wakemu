@@ -1,0 +1,190 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "The installed 1448 cube landmark and the original normal Nox species qualify a new owner-private arena challenge.",
+  "definitions": [
+    {
+      "d": 5337,
+      "aHe": "IsAchievementActive(5337)",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 5336,
+      "cjG": 896,
+      "cjH": true,
+      "cjI": "IsAchievementComplete(5336)",
+      "cjJ": [
+        {
+          "d": 11465,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 39,
+              "ckh": -174,
+              "cki": -12,
+              "ckj": 1401,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11466,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11465)",
+          "ckd": [
+            {
+              "ckg": 39,
+              "ckh": -174,
+              "cki": -12,
+              "ckj": 1401,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11467,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11466)",
+          "ckd": [
+            {
+              "ckg": 39,
+              "ckh": -174,
+              "cki": -12,
+              "ckj": 1401,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11468,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11467)",
+          "ckd": [
+            {
+              "ckg": 39,
+              "ckh": -174,
+              "cki": -12,
+              "ckj": 1401,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 10337,
+          "aeV": 2,
+          "ckk": false,
+          "ckl": [
+            880
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 10338,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            410102827
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 10339,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            32303,
+            10
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 10340,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            32366,
+            1,
+            4
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 231,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 3,
+      "cka": "ach.896.5337",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-5337-nox",
+      "source": {
+        "chunk": "9_9",
+        "id": 35256,
+        "payload_hex": "02000000000b010000000d00000105a8000000b0000000ab000000010101010000000000046e756c6c00000000000101",
+        "x": 176.0,
+        "y": 171.0,
+        "map_id": 1448,
+        "z": 0.0,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement"
+      },
+      "mode": "encounter",
+      "quest_id": 5337,
+      "objective_id": 11467,
+      "native_definition_sha256": "6bdf61a187797a2334a1f9594648f93bb723dc728e61262d5e84d3de07faac27",
+      "native_occupation_ms": 0,
+      "approaches": [
+        [
+          176,
+          172,
+          0
+        ]
+      ],
+      "scenario": null,
+      "action": {
+        "criterion": "IsAchievementRunning(5337) and IsAchievementObjectiveComplete(11466) and not IsAchievementObjectiveComplete(11467) and not IsHero()",
+        "effects": []
+      },
+      "reviewed_scene_encounter": {
+        "evidence": "Object 35256 has an installed null descriptor. The cube is a known landmark only. An explicit original challenge at its legal approach reaches the native Nox actor 5718 with unchanged ordinary combat and no replayed scene."
+      },
+      "roster": [
+        {
+          "reference": 5718,
+          "count": 1
+        }
+      ],
+      "evidence": "Native theater map 1448 and journal 11467 use the story Nox form, distinct from D203. A genuine same-owner durable victory is the only producer."
+    }
+  ]
+}

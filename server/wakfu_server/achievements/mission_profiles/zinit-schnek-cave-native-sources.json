@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "id": "zinit-schnek-cave-native-sources",
+  "evidence": [
+    "The two native species objectives use genuine settled 4248 and 4246 deaths after the earned Wand traversal. Public Cave 1119 and the exact original Schnekymosis Cavern native_dungeon_122 are qualified habitats.",
+    "The Queen egg objective uses actual ordinary owned loot delivery of native item 21699, including a later normal claim from fight loot. Both species must already be earned at the final drop decision. The Cave Mishell type-eight branch pays the one egg separately.",
+    "Native 3229 admission remains gated by earned 3093 and real level 81. The final actual held Amulet 21599 acknowledgement retains the artifact."
+  ],
+  "bindings": [
+    {
+      "id": "schnek-4248-public",
+      "quest_id": 3093,
+      "objective_id": 6920,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4248
+      },
+      "count": "operation",
+      "maps": [
+        1119
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "schnek-4248-dungeon",
+      "quest_id": 3093,
+      "objective_id": 6920,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4248
+      },
+      "count": "operation",
+      "maps": [
+        1126
+      ],
+      "owned_route": "native_dungeon_122"
+    },
+    {
+      "id": "schnek-4246-public",
+      "quest_id": 3093,
+      "objective_id": 6921,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4246
+      },
+      "count": "operation",
+      "maps": [
+        1119
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "schnek-4246-dungeon",
+      "quest_id": 3093,
+      "objective_id": 6921,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 4246
+      },
+      "count": "operation",
+      "maps": [
+        1126
+      ],
+      "owned_route": "native_dungeon_122"
+    },
+    {
+      "id": "schnek-queen-egg-delivered",
+      "quest_id": 3093,
+      "objective_id": 6922,
+      "event": {
+        "kind": "combat_loot",
+        "reference": 21699
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "schnek-amulet-after-cave",
+      "quest_id": 3229,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3093
+      },
+      "requires_completed": [
+        3093
+      ]
+    },
+    {
+      "id": "schnek-amulet-on-ready",
+      "quest_id": 3229,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 81,
+      "requires_completed": [
+        3093
+      ],
+      "admission_evidence": "Match native real level 81 and earned 3093 completion on character selection."
+    }
+  ]
+}

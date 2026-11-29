@@ -1,0 +1,13 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "xelorium-ambush-920-area-v2",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 389,
+  "entries": [
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/xelorium-ambush-920.v2.configuration.json",
+      "sha256": "5839b2e5a797fd5f0e743e55f9297abbafcaf0de5f5cdfcbebf22bac67e59858"
+    }
+  ]
+}

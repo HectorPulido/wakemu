@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line31-crimson-dofus-kelba-middle",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 398,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "556a8c617667ca5263299e0a1a6fc3b0aba52ec83d23ccbae51fdc37c894e1c2"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/crimson-dofus-kelba-middle.json",
+      "sha256": "b1edc90500b4cbf8bc39496b08136b189359c84bb3ed7e78d4c94f8955d1abd9"
+    }
+  ]
+}

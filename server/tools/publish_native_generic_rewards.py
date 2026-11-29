@@ -14,6 +14,7 @@ from pathlib import Path
 
 SCHEMA = "native-generic-reward-batch-v1"
 APPROACH = "wakemu.reconstructed-cardinal-native-walkable.v1"
+_PANDALUCIA_LISTENING_SOURCES = {(32105, 1411), (32106, 1412), (32107, 1413)}
 PROGRAM_FIELDS = (
     "policy_id",
     "version",
@@ -141,15 +142,111 @@ def _records(entry):
             "Native generic object lacks its exact single original program"
         )
     group = program["groups"][0]
-    if group.get("native_class") != "aLo" or len(group.get("actions", ())) != 1:
-        raise ValueError("Native generic publication requires one original action")
+    snowdrift = native_generic_rewards.weighted_snowdrift(
+        source["map_id"], source["id"], program["descriptor_id"]
+    )
+    from wakfu_server import amakna_weeding_sources, pandalucia_library
+
+    library = pandalucia_library.is_source(
+        source["map_id"], source["id"], program["descriptor_id"]
+    )
+    if group.get("native_class") != "aLo" or len(group.get("actions", ())) != (
+        len(pandalucia_library.LANES) if library else 2 if snowdrift else 1
+    ):
+        raise ValueError(
+            "Native generic publication requires its original action lanes"
+        )
     action = group["actions"][0]
+    despair_book = native_generic_rewards.despair_book_lane(
+        source["map_id"], source["id"], program["descriptor_id"]
+    )
+    void_pillar = native_generic_rewards.void_pillar_action(
+        source["map_id"], source["id"], program["descriptor_id"]
+    )
+    native_effects = (
+        pandalucia_library.action_lanes(group) if library else action["effects"]
+    )
+    expected_weight = (
+        pandalucia_library.LANES[0][1] if library else (50.0 if snowdrift else 1.0)
+    )
+    if snowdrift:
+        success, miss = group["actions"]
+        criterion = (
+            "IsAchievementRunning(3695) and IsAchievementObjectiveComplete(7660) "
+            "and not IsAchievementObjectiveComplete(7661)"
+        )
+        for lane, wire, native_id, effect_id, effect_type, parameters in (
+            (success, 0, 1577, 2966, 12, ["22799", "1"]),
+            (miss, 1, 1604, 2993, 1, []),
+        ):
+            if lane != {
+                "native_class": "aLn",
+                "wire_action": wire,
+                "native_id": native_id,
+                "criterion": "",
+                "raw_cob": 50.0,
+                "effects": [
+                    {
+                        "native_class": "aLm",
+                        "action_reference": effect_id,
+                        "effect_type": effect_type,
+                        "criterion": criterion,
+                        "parameters": parameters,
+                    }
+                ],
+            }:
+                raise ValueError("Native weighted snowdrift lane changed")
+        if entry.get("script_sources", {}).get("2993") is not None:
+            raise ValueError("Weighted snowdrift miss has no installed client callback")
+    if despair_book and (
+        group["id"] != 1814
+        or group["clx"] != 206
+        or group["cog"] != 0
+        or (group["cod"], group["coe"], group["cof"]) != (0, 0, False)
+        or entry["lifecycle_mode"] != "ONCE_PER_CHARACTER_RECONSTRUCTED"
+        or action["native_id"] != 1865
+        or action["criterion"] != ""
+        or native_effects
+        != [
+            {
+                "native_class": "aLm",
+                "action_reference": 3330,
+                "effect_type": 12,
+                "criterion": "IsAchievementActive(4952)\r\nand IsAchievementObjectiveComplete(10197)",
+                "parameters": ["29436", "1"],
+            }
+        ]
+    ):
+        raise ValueError("Despair book publication lost its second original action")
+    if void_pillar:
+        group_id, action_id, pillar = void_pillar
+        if (
+            group["id"] != group_id
+            or action["native_id"] != action_id
+            or action["criterion"]
+            or any(effect["criterion"] != pillar.criterion for effect in native_effects)
+        ):
+            raise ValueError(
+                "Void Spiral pillar publication lost its original inspection lane"
+            )
     if (
         action.get("native_class") != "aLn"
-        or action.get("wire_action") != 0
-        or action.get("raw_cob") != 1.0
+        or action.get("wire_action") != int(bool(despair_book or void_pillar))
+        or action.get("raw_cob") != expected_weight
         or group.get("cnd") != 0
-        or group.get("cog") != 0
+        or (
+            group.get("cog") != 0
+            and not native_generic_rewards.timed_fixed_source(
+                source["map_id"],
+                source["id"],
+                group["cog"],
+                [
+                    (e["action_reference"], e["effect_type"], e["parameters"])
+                    for e in native_effects
+                ],
+                payment=(group["cod"], group["coe"], group["cof"]),
+            )
+        )
     ):
         raise ValueError("Unsupported timed or probabilistic native generic action")
     if entry["lifecycle_mode"] not in (
@@ -201,7 +298,7 @@ def _records(entry):
         external[binding["effect_reference"]] = binding
     unused_external = set(external)
     effects, tables = [], {}
-    for index, raw in enumerate(action["effects"]):
+    for index, raw in enumerate(native_effects):
         kind, parameters = raw["effect_type"], raw["parameters"]
         if (
             raw.get("native_class") != "aLm"
@@ -224,7 +321,12 @@ def _records(entry):
             loot_source_sha256=None,
         )
         if kind == 1:
-            if parameters not in ([], ["false"], ["true"]):
+            sample = amakna_weeding_sources.source(source["map_id"], source["id"])
+            exact_sample = (
+                sample is not None
+                and (raw["action_reference"], kind, tuple(parameters)) in sample.effects
+            )
+            if parameters not in ([], ["false"], ["true"]) and not exact_sample:
                 raise ValueError("Unknown original script binding parameters")
             jar = (
                 Path(__file__).resolve().parents[2]
@@ -243,6 +345,10 @@ def _records(entry):
                         "External quest callback must retain its absent native client script and exact criterion"
                     )
                 unused_external.remove(raw["action_reference"])
+            elif script is None and native_generic_rewards.silent_native_script(
+                source["map_id"], source["id"], raw["action_reference"], parameters
+            ):
+                pass
             elif (
                 script is None
                 or not script.strip()
@@ -279,10 +385,8 @@ def _records(entry):
                 loot_list_id=reference, loot_source_sha256=original["source_sha256"]
             )
         if kind != 1 and rule["lifecycle_mode"] == "NATIVE_INVENTORY_GUARD":
-            qualified = (
-                kind == 12
-                and effect["criterion"]
-                == f"GetItemQuantity({effect['item_reference']}) <= 0"
+            qualified = kind == 12 and native_generic_rewards._positive_inventory_guard(
+                effect["criterion"], effect["item_reference"]
             )
             if kind == 4:
                 if sum(row["effect_type"] != 1 for row in action["effects"]) != 1:
@@ -302,6 +406,18 @@ def _records(entry):
     if not effects or len({r["effect_reference"] for r in effects}) != len(effects):
         raise ValueError("Native generic program needs distinct original effects")
     points = entry["approaches"]
+    center_only = (
+        source["map_id"] == 1252
+        and (source["id"], program["descriptor_id"]) in _PANDALUCIA_LISTENING_SOURCES
+    )
+    if center_only and (
+        group["cog"] != 5000
+        or bytes.fromhex(source["payload_hex"])[31:33] != b"\x01\x00"
+    ):
+        raise ValueError(
+            "Pandalucia listening approach requires its original center mask"
+        )
+    allowed_distances = (0,) if center_only else (1, 2)
     if (
         not isinstance(points, list)
         or not points
@@ -309,8 +425,9 @@ def _records(entry):
             not isinstance(p, list)
             or len(p) != 3
             or any(type(v) is not int for v in p)
-            or abs(p[0] - source["x"]) + abs(p[1] - source["y"]) not in (1, 2)
-            or abs(p[2] - source["z"]) > 4
+            or abs(p[0] - source["x"]) + abs(p[1] - source["y"])
+            not in allowed_distances
+            or abs(p[2] - source["z"]) > (0 if center_only else 4)
             for p in points
         )
         or len(set(map(tuple, points))) != len(points)

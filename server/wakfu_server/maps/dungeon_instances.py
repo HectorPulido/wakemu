@@ -30,6 +30,8 @@ class EntryRoute:
     criterion: str
     native_template_id: int | None = None
     context_route_key: str | None = None
+    offer_only: bool = False
+    optional_private_phase: tuple[int, int | tuple[int, ...]] | None = None
 
 
 # These are catalog identities, not permission to enter. The native
@@ -61,7 +63,13 @@ def _load_routes(rows=None):
         "native_template_id",
         "native_localization_key",
     }
+    from wakfu_server import desolation_factory_trial
+
     for raw in rows:
+        factory_offer = (
+            isinstance(raw, dict)
+            and raw.get("registration_policy") == desolation_factory_trial.REGISTRATION
+        )
         generic_choice = (
             isinstance(raw, dict)
             and raw.get("registration_policy") == "native_generic_choice"
@@ -74,6 +82,7 @@ def _load_routes(rows=None):
             "local_legacy_map_registry",
             "native_npc_choice",
             "native_generic_choice",
+            desolation_factory_trial.REGISTRATION,
         )
         if not isinstance(raw, dict) or set(raw) != (
             required
@@ -101,9 +110,10 @@ def _load_routes(rows=None):
         if raw["key"] in result:
             raise RuntimeError("Duplicate dungeon entry route key")
         entrance = (raw["entry_map_id"], raw["entry_object_id"], raw["destination_id"])
-        if entrance in entrances:
-            raise RuntimeError("Duplicate dungeon native entrance")
-        entrances.add(entrance)
+        if not factory_offer:
+            if entrance in entrances:
+                raise RuntimeError("Duplicate dungeon native entrance")
+            entrances.add(entrance)
         if npc_choice or generic_choice:
             if generic_choice:
                 from wakfu_server.owned_story_generic_entry import validate_route
@@ -129,6 +139,14 @@ def _load_routes(rows=None):
                 None,
             )
         )
+        if factory_offer:
+            desolation_factory_trial.validate_route(raw, destination)
+            result[raw["key"]] = EntryRoute(
+                **{field: raw[field] for field in required},
+                native_template_id=raw["native_template_id"],
+                offer_only=True,
+            )
+            continue
         if (
             destination is None
             or destination["map_id"] != raw["start_map_id"]
@@ -169,13 +187,18 @@ def _derive_entry_aliases(configured, configurations, *, native_rows=None):
     entrances = {
         (r.entry_map_id, r.entry_object_id, r.destination_id): r
         for r in result.values()
+        if not r.offer_only
     }
     for configuration in configurations:
         topology = configuration["topology"]
         policy = topology.get("entry_path_policy")
-        if policy is None:
+        same_context = topology.get("native_same_context_entries")
+        if policy is None and same_context is None:
             continue
-        if policy.get("policy") != "native-entry-discriminated-encounter-paths-v1":
+        if policy is not None and (
+            same_context is not None
+            or policy.get("policy") != "native-entry-discriminated-encounter-paths-v1"
+        ):
             raise RuntimeError("Unknown native dungeon entry-path policy")
         canonical = result.get(configuration["route"]["key"])
         if canonical is None or canonical.context_route_key is not None:
@@ -195,29 +218,44 @@ def _derive_entry_aliases(configured, configurations, *, native_rows=None):
                 )
         if topology.get("asset_map_id") != canonical.start_map_id:
             raise RuntimeError("Native entry aliases contradict their asset map")
-        paths = policy.get("paths")
-        entries = policy.get("entry_sources")
-        if (
-            not isinstance(paths, list)
-            or not paths
-            or any(
-                not isinstance(p, dict)
-                or not isinstance(p.get("key"), str)
-                or not p["key"]
-                for p in paths
+        entry_fields = {"map_id", "source_id", "destination_id"}
+        if policy is None:
+            if canonical.offer_only or not canonical.key.startswith("native_dungeon_"):
+                raise RuntimeError(
+                    "Native same-context entry requires an ordinary dungeon"
+                )
+            entries = same_context
+            original = sources[canonical.entry_map_id, canonical.entry_object_id]
+            original_destination = next(
+                row
+                for row in original["destinations"]
+                if row["destination_id"] == canonical.destination_id
             )
-            or len({p["key"] for p in paths}) != len(paths)
-            or not isinstance(entries, list)
-            or not entries
-        ):
-            raise RuntimeError("Native entry aliases lack reviewed paths and entrances")
-        path_keys = {p["key"] for p in paths}
+        else:
+            paths = policy.get("paths")
+            entries = policy.get("entry_sources")
+            if (
+                not isinstance(paths, list)
+                or not paths
+                or any(
+                    not isinstance(p, dict)
+                    or not isinstance(p.get("key"), str)
+                    or not p["key"]
+                    for p in paths
+                )
+                or len({p["key"] for p in paths}) != len(paths)
+            ):
+                raise RuntimeError("Native entry aliases lack reviewed paths")
+            path_keys = {p["key"] for p in paths}
+            entry_fields.add("path")
+        if not isinstance(entries, list) or not entries:
+            raise RuntimeError("Native entry aliases lack reviewed entrances")
         seen = set()
         for entry in entries:
             if (
                 not isinstance(entry, dict)
-                or set(entry) != {"map_id", "source_id", "destination_id", "path"}
-                or entry["path"] not in path_keys
+                or set(entry) != entry_fields
+                or (policy is not None and entry["path"] not in path_keys)
                 or any(
                     type(entry[k]) is not int or entry[k] <= 0
                     for k in ("map_id", "source_id", "destination_id")
@@ -248,6 +286,12 @@ def _derive_entry_aliases(configured, configurations, *, native_rows=None):
                 raise RuntimeError(
                     "Native entry alias no longer matches its source catalog"
                 )
+            if policy is None and (
+                source["definition_id"] != original["definition_id"]
+                or matches[0] != original_destination
+                or matches[0].get("native_altitude_walkable") is not True
+            ):
+                raise RuntimeError("Native same-context entry changes its destination")
             previous = entrances.get(identity)
             if previous is not None:
                 if canonical_context_key(previous) != canonical.key:
@@ -317,6 +361,81 @@ def load_runtime_routes(store):
 
     prepared = merge_runtime_routes(prepared, configurations)
     prepared = _derive_entry_aliases(prepared, configurations)
+    from wakfu_server import owned_object_trials, owned_story_controller
+
+    for configuration in configurations:
+        topology = configuration["topology"]
+        trials = topology.get("owned_object_trials") or {}
+        story = topology.get("owned_story_controller") or {}
+        trial_phase = owned_object_trials.optional_entry_phase(trials)
+        story_phase = owned_story_controller.optional_entry_phase(story)
+        if trial_phase is not None and story_phase is not None:
+            raise ValueError("Conflicting optional private entry phases")
+        phase = trial_phase or story_phase
+        if phase is not None:
+            from wakfu_server.owned_story_generic_entry import (
+                allows_optional_phase,
+            )
+
+            key = configuration["route"]["key"]
+            current = prepared[key]
+            expected_policy = (
+                owned_object_trials.SCHEMA
+                if trial_phase is not None
+                else owned_story_controller.SCHEMA
+            )
+            controller = trials if trial_phase is not None else story
+            literal = key.startswith("quest-map-") and (
+                not current.criterion
+                or controller.get("enforce_native_entry_criterion") is True
+            )
+            generic = key.startswith("quest-generic-") and allows_optional_phase(
+                configuration["route"].get("native_generic_entry"), phase
+            )
+            narrative = (
+                literal
+                and story_phase is not None
+                and story.get("enforce_native_entry_criterion") is True
+                and topology["policy"] == "owned-story-narrative-v1"
+            )
+            if not (literal or generic) or (
+                topology["policy"] != expected_policy and not narrative
+            ):
+                raise ValueError(
+                    "Optional private entry requires its free native route"
+                )
+            prepared[key] = replace(current, optional_private_phase=phase)
+        if "native_story_entry_aliases" in topology:
+            if story_phase is None or topology.get("entry_path_policy") is not None:
+                raise ValueError(
+                    "Owned story aliases lack their single optional context"
+                )
+            from wakfu_server import generic_transports, owned_story_configuration
+
+            aliases = owned_story_configuration.native_entry_aliases(
+                configuration["route"],
+                topology["native_story_entry_aliases"],
+                native_source=generic_transports.source,
+            )
+            for entry_map, entry_id, destination in aliases:
+                if any(
+                    (route.entry_map_id, route.entry_object_id, route.destination_id)
+                    == (entry_map, entry_id, destination)
+                    for route in prepared.values()
+                ):
+                    raise ValueError(
+                        "Owned story entrance already has a configured route"
+                    )
+                alias_key = f"{key}@entry:{entry_map}:{entry_id}:{destination}"
+                prepared[alias_key] = replace(
+                    prepared[key],
+                    key=alias_key,
+                    entry_map_id=entry_map,
+                    entry_object_id=entry_id,
+                    destination_id=destination,
+                    context_route_key=key,
+                )
+    owned_object_trials.register_runtime_maps(configurations)
     _ROUTES = prepared
     return tuple(prepared.values())
 
@@ -333,6 +452,46 @@ def route(key):
     return configured[key]
 
 
+def _optional_story_alias_reentry(db, instance, route):
+    if route.optional_private_phase is None:
+        return False
+    from wakfu_server import generic_transports, owned_story_configuration
+    from wakfu_server.dungeon_runtime_config import pinned_configuration
+
+    configuration = pinned_configuration(
+        db, instance["context_route_key"], instance["context_policy_version"]
+    )
+    aliases = configuration["topology"].get("native_story_entry_aliases")
+    if aliases is None:
+        return False
+    canonical = configuration["route"]
+    admitted = set(
+        owned_story_configuration.native_entry_aliases(
+            canonical, aliases, native_source=generic_transports.source
+        )
+    )
+    admitted.add(
+        (
+            canonical["entry_map_id"],
+            canonical["entry_object_id"],
+            canonical["destination_id"],
+        )
+    )
+    return (
+        (route.entry_map_id, route.entry_object_id, route.destination_id) in admitted
+        and (
+            instance["entry_map_id"],
+            instance["entry_object_id"],
+            instance["entry_destination_id"],
+        )
+        in admitted
+        and all(
+            getattr(route, key) == instance[key] == canonical[key]
+            for key in ("definition_id", "template_id", "start_map_id")
+        )
+    )
+
+
 def has_entry_aliases(configured):
     key = canonical_context_key(configured)
     return any(row.context_route_key == key for row in _ROUTES.values())
@@ -342,7 +501,8 @@ def route_for_entry(entry_map_id, entry_object_id, destination_id):
     """Resolve an exact server-configured native route identity."""
     for configured in _ROUTES.values():
         if (
-            configured.entry_map_id == entry_map_id
+            not configured.offer_only
+            and configured.entry_map_id == entry_map_id
             and configured.entry_object_id == entry_object_id
             and configured.destination_id == destination_id
         ):
@@ -354,7 +514,9 @@ def entry_object_ids(map_id):
     """Snapshot the installed registry's exterior entrance identities."""
     configured = _ROUTES
     return frozenset(
-        row.entry_object_id for row in configured.values() if row.entry_map_id == map_id
+        row.entry_object_id
+        for row in configured.values()
+        if not row.offer_only and row.entry_map_id == map_id
     )
 
 
@@ -363,7 +525,9 @@ def routes_for_object(map_id, object_id):
     return tuple(
         row
         for row in _ROUTES.values()
-        if row.entry_map_id == map_id and row.entry_object_id == object_id
+        if not row.offer_only
+        and row.entry_map_id == map_id
+        and row.entry_object_id == object_id
     )
 
 
@@ -580,9 +744,10 @@ def create_or_reuse(
 
                 requested_entry_path = pinned_reentry_path(db, existing, selected_route)
                 if expected != actual and requested_entry_path is None:
-                    raise ValueError(
-                        "Party already owns a different active dungeon session"
-                    )
+                    if not _optional_story_alias_reentry(db, existing, selected_route):
+                        raise ValueError(
+                            "Party already owns a different active dungeon session"
+                        )
             if existing["context_route_key"] != canonical_context_key(selected_route):
                 raise ValueError(
                     "Active dungeon session has no matching pinned context policy"

@@ -42,7 +42,7 @@ class WakIADispatchSafetyTests(unittest.TestCase):
     def test_routing_error_reaches_turn_boundary_without_retry(self):
         runtime = self.runtime()
 
-        def execute(runtime, context, runner):
+        def execute(runtime, context, runner, **_kwargs):
             yield from runner(runtime)
 
         with patch.object(
@@ -81,7 +81,7 @@ class WakIADispatchSafetyTests(unittest.TestCase):
             "scopes": [],
         }
 
-        def execute(runtime, _context, runner):
+        def execute(runtime, _context, runner, **_kwargs):
             yield from runner(runtime, shared_adapter=adapter, session=session)
 
         def coordinated(runtime, adapter, session, runner, **kwargs):
@@ -111,7 +111,7 @@ class WakIADispatchSafetyTests(unittest.TestCase):
     def test_missing_selected_legacy_sdk_fails_at_safe_turn_boundary(self):
         runtime = self.runtime()
 
-        def execute(runtime, context, runner):
+        def execute(runtime, context, runner, **_kwargs):
             yield from runner(runtime)
 
         with patch.object(

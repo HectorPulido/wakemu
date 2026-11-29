@@ -1,0 +1,76 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 837,
+  "objects": [
+    {
+      "chunk": "-2_-1",
+      "id": 22461,
+      "payload_hex": "02000000000b010000000d0000010345ffffffeafffffff2001c000101010300010000000334313000000000000101",
+      "x": -22.0,
+      "y": -14.0,
+      "map_id": 837,
+      "z": 28.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "native_parameters": "410",
+      "descriptor_id": 410
+    },
+    {
+      "chunk": "0_-1",
+      "id": 22459,
+      "payload_hex": "02000000000b010000000d000001034500000002ffffffff0000000101010100030000000334303900000000000101",
+      "x": 2.0,
+      "y": -1.0,
+      "map_id": 837,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "native_parameters": "409",
+      "descriptor_id": 409
+    }
+  ],
+  "programs": {
+    "22459": {
+      "native_class": "aLl",
+      "descriptor_id": 409,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 441,
+          "clx": 66,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 450,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 1064,
+                  "effect_type": 3,
+                  "criterion": "",
+                  "parameters": [
+                    "{-10,2,5}",
+                    "839",
+                    "1"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "loot_tables": {},
+  "scenario_events": [],
+  "native_scripts": {},
+  "teleporters": {}
+}

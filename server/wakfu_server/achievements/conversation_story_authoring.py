@@ -301,6 +301,15 @@ def extend(
                     )
                 if not existing:
                     entries.append(deepcopy(admission))
+        for reply in reviewed.get("node_criteria", []):
+            replies = placement.setdefault("node_criteria", [])
+            existing = [
+                entry for entry in replies if entry["node_id"] == reply["node_id"]
+            ]
+            if existing and existing != [reply]:
+                raise ValueError("Story reconstruction would replace a reply predicate")
+            if not existing:
+                replies.append(deepcopy(reply))
         for identity, guard in reviewed.get("opening_quest_criteria", {}).items():
             guards = placement.setdefault("opening_quest_criteria", {})
             if identity in guards and guards[identity] != guard:

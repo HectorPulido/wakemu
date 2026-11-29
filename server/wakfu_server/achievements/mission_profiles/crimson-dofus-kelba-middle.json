@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "crimson-dofus-kelba-middle",
+  "evidence": [
+    "Native 5714 requires an actual original D144 Remington victory for 11723. Current route native_dungeon_144 has template147/map1250 and final boss2018. Subsequent dialogue remains a distinct objective.",
+    "Native objective11702 requires speaking to the Old Amnesiac after the normal dungeon clear. Map963 node7300, exit choice7309/15547 and scenario2769/24458 identify the aftermath scene. The original local spoken handoff uses the selected winner from that same completed D153/template156 visit.",
+    "The same owner moves to 5715 and 5716 only after each actual previous quest completes."
+  ],
+  "bindings": [
+    {
+      "id": "crimson-5714-remington-victory",
+      "quest_id": 5714,
+      "objective_id": 11723,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 144
+      },
+      "count": "operation",
+      "maps": [
+        1250
+      ]
+    },
+    {
+      "id": "crimson-5715-amnesiac-aftermath",
+      "quest_id": 5715,
+      "objective_id": 11702,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 11702
+      },
+      "count": "operation",
+      "maps": [
+        963
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "crimson-5715-after-5714",
+      "quest_id": 5715,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5714
+      },
+      "requires_completed": [
+        5714
+      ]
+    },
+    {
+      "id": "crimson-5716-after-5715",
+      "quest_id": 5716,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5715
+      },
+      "requires_completed": [
+        5715
+      ]
+    }
+  ]
+}

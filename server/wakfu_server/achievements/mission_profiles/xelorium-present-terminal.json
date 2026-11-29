@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "id": "xel-present-sandglass-finale",
+  "evidence": [
+    "Each exact native stage requires earned prior progress and real level 160."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "xel-present-2454-after-2433",
+      "quest_id": 2454,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2433
+      },
+      "requires_completed": [
+        2433
+      ]
+    },
+    {
+      "id": "xel-present-2454-on-ready",
+      "quest_id": 2454,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "requires_completed": [
+        2433
+      ],
+      "admission_evidence": "Exact installed real level 160 and previously earned predecessor."
+    },
+    {
+      "id": "xel-present-2455-after-2454",
+      "quest_id": 2455,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2454
+      },
+      "requires_completed": [
+        2454
+      ]
+    },
+    {
+      "id": "xel-present-2455-on-ready",
+      "quest_id": 2455,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "requires_completed": [
+        2454
+      ],
+      "admission_evidence": "Exact installed real level 160 and previously earned predecessor."
+    },
+    {
+      "id": "xel-present-2456-after-2455",
+      "quest_id": 2456,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2455
+      },
+      "requires_completed": [
+        2455
+      ]
+    },
+    {
+      "id": "xel-present-2456-on-ready",
+      "quest_id": 2456,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "requires_completed": [
+        2455
+      ],
+      "admission_evidence": "Exact installed real level 160 and previously earned predecessor."
+    },
+    {
+      "id": "xel-present-2457-after-2456",
+      "quest_id": 2457,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2456
+      },
+      "requires_completed": [
+        2456
+      ]
+    },
+    {
+      "id": "xel-present-2457-on-ready",
+      "quest_id": 2457,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 160,
+      "requires_completed": [
+        2456
+      ],
+      "admission_evidence": "Exact installed real level 160 and previously earned predecessor."
+    }
+  ]
+}

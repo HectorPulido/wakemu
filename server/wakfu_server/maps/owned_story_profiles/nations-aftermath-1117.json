@@ -1,0 +1,96 @@
+{
+  "admission": {
+    "continuation_quest_id": 3091,
+    "objective_id": null,
+    "quest_id": 3014
+  },
+  "id": "nations-aftermath-1117",
+  "map_id": 1117,
+  "maximum_members": 1,
+  "native_links": [
+    {
+      "destination_id": 2580,
+      "requires": [
+        "aftermath-entered"
+      ],
+      "source_id": 27320
+    },
+    {
+      "destination_id": 2589,
+      "requires": [
+        "aftermath-entered"
+      ],
+      "source_id": 27382
+    }
+  ],
+  "native_sources": {
+    "path": "nations-aftermath-1117.native.v1.json",
+    "sha256": "ea62c8d4d7782f261232d554028b1c3984abd3d90f830975a5794c32d61fe8a3"
+  },
+  "provenance": "Wakemu's private aftermath starts at the installed western return from the Heart. Ullu offers the installed scene to the owner and Milo's separate installed choice is enabled after the accepted scene callback.",
+  "schema": "owned-story-controller-v1",
+  "steps": [
+    {
+      "effects": [],
+      "evidence": "The committed late Heart return discovers the private stage.",
+      "id": "aftermath-entered",
+      "kind": "world_ready",
+      "reference": 1117,
+      "requires": []
+    },
+    {
+      "effects": [
+        {
+          "arguments": [
+            "owner"
+          ],
+          "event": 18153,
+          "kind": "scenario_event",
+          "scenario": 2215
+        }
+      ],
+      "evidence": "The owner invokes Ullu's installed scene through a distinct owned placement.",
+      "id": "ullu-scene-offered",
+      "kind": "npc_spoken",
+      "reference": 4276,
+      "requires": [
+        "aftermath-entered"
+      ]
+    },
+    {
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "objective_id": 6348,
+          "quest_id": 3014
+        },
+        {
+          "kind": "context_refresh"
+        }
+      ],
+      "evidence": "The exact authenticated scene callback completes the Ullu objective and refreshes the scene.",
+      "id": "ullu-scene-complete",
+      "kind": "scenario_complete",
+      "reference": 18153,
+      "requires": [
+        "ullu-scene-offered"
+      ]
+    },
+    {
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "objective_id": 6402,
+          "quest_id": 3014
+        }
+      ],
+      "evidence": "Accept the installed Milo reply at the separately visible owner placement.",
+      "id": "milo-aftermath-report",
+      "kind": "npc_spoken",
+      "reference": 9442,
+      "requires": [
+        "ullu-scene-complete"
+      ]
+    }
+  ]
+}

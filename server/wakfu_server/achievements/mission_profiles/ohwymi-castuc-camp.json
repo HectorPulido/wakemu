@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "id": "ohwymi-castuc-camp",
+  "evidence": [
+    "The distinct owned travel, actor signals and native reply settle their respective objectives. The quest tracker preserves real level 115 and each original predecessor."
+  ],
+  "bindings": [
+    {
+      "id": "ohwymi-chief-accepted-audience",
+      "quest_id": 1755,
+      "objective_id": 3818,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 3818
+      },
+      "maps": [
+        800
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "ohwymi-earned-1751-1752",
+      "quest_id": 1752,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1751
+      },
+      "requires_completed": [
+        1751
+      ]
+    },
+    {
+      "id": "ohwymi-retained-1751-1752",
+      "quest_id": 1752,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1751
+      ],
+      "minimum_level": 115,
+      "admission_evidence": "Normal character selection resumes only the chapter whose actual native predecessor is already complete."
+    },
+    {
+      "id": "ohwymi-earned-1752-1753",
+      "quest_id": 1753,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1752
+      },
+      "requires_completed": [
+        1752
+      ]
+    },
+    {
+      "id": "ohwymi-retained-1752-1753",
+      "quest_id": 1753,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1752
+      ],
+      "minimum_level": 115,
+      "admission_evidence": "Normal character selection resumes only the chapter whose actual native predecessor is already complete."
+    },
+    {
+      "id": "ohwymi-earned-1753-1754",
+      "quest_id": 1754,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1753
+      },
+      "requires_completed": [
+        1753
+      ]
+    },
+    {
+      "id": "ohwymi-retained-1753-1754",
+      "quest_id": 1754,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1753
+      ],
+      "minimum_level": 115,
+      "admission_evidence": "Normal character selection resumes only the chapter whose actual native predecessor is already complete."
+    },
+    {
+      "id": "ohwymi-earned-1754-1755",
+      "quest_id": 1755,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1754
+      },
+      "requires_completed": [
+        1754
+      ]
+    },
+    {
+      "id": "ohwymi-retained-1754-1755",
+      "quest_id": 1755,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1754
+      ],
+      "minimum_level": 115,
+      "admission_evidence": "Normal character selection resumes only the chapter whose actual native predecessor is already complete."
+    },
+    {
+      "id": "ohwymi-earned-1755-1756",
+      "quest_id": 1756,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1755
+      },
+      "requires_completed": [
+        1755
+      ]
+    },
+    {
+      "id": "ohwymi-retained-1755-1756",
+      "quest_id": 1756,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1755
+      ],
+      "minimum_level": 115,
+      "admission_evidence": "Normal character selection resumes only the chapter whose actual native predecessor is already complete."
+    }
+  ]
+}

@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from .combat_effect_area_queries import _rows
 from .combat_area_affiliation import area_affiliation
 from .combat_area_authority import area_guards
+from .combat_summon_initialization import registered_or_detached_actor
 
 
 @dataclass(frozen=True)
@@ -64,7 +65,7 @@ def _targets(fight, rows):
             if row.get("native_area_contract") == "fbd"
             else None
         )
-        owner = fight.actors.get(row["owner_id"])
+        owner = registered_or_detached_actor(fight, row["owner_id"])
         if owner is None and row["owner_id"] is not None:
             from .combat_state_managers import registered_area_pv
 

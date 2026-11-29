@@ -1,0 +1,306 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "nations-sufokia-temple-1095",
+  "map_id": 1095,
+  "maximum_members": 1,
+  "provenance": "Original local gate challenge with an ordinary owner-scoped encounter. Uses the installed temple terrain, native door objects, level-45 monster reference and free native exits.",
+  "admission": {
+    "quest_id": 2930,
+    "objective_id": null,
+    "continuation_quest_id": 3010
+  },
+  "optional_private_entry": {
+    "quest_id": 2930,
+    "completed_objective_id": 6310
+  },
+  "native_sources": {
+    "path": "nations-sufokia-temple-1095.native.v1.json",
+    "sha256": "cfa4ce01687c31c23aad827ff39eb103b146144c50d4b95ebea3140cae755f4a"
+  },
+  "initial_elements": [
+    {
+      "kind": "element_state",
+      "object_id": 27264,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 27265,
+      "state": 1,
+      "visible": true,
+      "usable": true,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 27266,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 27273,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 27274,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 27275,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 27267,
+      "state": 0,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": false
+    },
+    {
+      "kind": "element_state",
+      "object_id": 27268,
+      "state": 0,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": false
+    },
+    {
+      "kind": "element_state",
+      "object_id": 27269,
+      "state": 0,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": false
+    },
+    {
+      "kind": "element_state",
+      "object_id": 27270,
+      "state": 0,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": false
+    },
+    {
+      "kind": "element_state",
+      "object_id": 27271,
+      "state": 0,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": false
+    },
+    {
+      "kind": "element_state",
+      "object_id": 27272,
+      "state": 0,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": false
+    },
+    {
+      "kind": "element_state",
+      "object_id": 27276,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 27277,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    },
+    {
+      "kind": "element_state",
+      "object_id": 27278,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "release-entry-gate",
+      "kind": "interactive",
+      "reference": 27265,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 27264,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 27265,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 27266,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 27273,
+          "state": 1,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": true
+        },
+        {
+          "kind": "element_state",
+          "object_id": 27274,
+          "state": 1,
+          "visible": true,
+          "usable": true,
+          "blocks_movement": true
+        },
+        {
+          "kind": "element_state",
+          "object_id": 27275,
+          "state": 1,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": true
+        }
+      ],
+      "evidence": "The reachable center door releases the first bank and activates the second center door."
+    },
+    {
+      "id": "release-inner-gate",
+      "kind": "interactive",
+      "reference": 27274,
+      "requires": [
+        "release-entry-gate"
+      ],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 27273,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 27274,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 27275,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "quest_objective",
+          "quest_id": 2930,
+          "objective_id": 6311
+        }
+      ],
+      "evidence": "Only operating the second reachable center door after releasing the entry bank clears the temple obstruction."
+    },
+    {
+      "id": "defeat-temple-creature",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "release-inner-gate"
+      ],
+      "effects": [
+        {
+          "kind": "element_state",
+          "object_id": 27276,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 27277,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 27278,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        },
+        {
+          "kind": "quest_objective",
+          "quest_id": 2930,
+          "objective_id": 6106
+        }
+      ],
+      "evidence": "Victory over the original level-45 creature alone opens the flooded tunnel."
+    },
+    {
+      "id": "cross-flooded-tunnel",
+      "kind": "native_travel",
+      "reference": 2593,
+      "requires": [
+        "defeat-temple-creature"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2930,
+          "objective_id": 6313
+        }
+      ],
+      "evidence": "Only the committed tunnel transition from installed source 27408 records the final objective."
+    }
+  ],
+  "native_links": [
+    {
+      "source_id": 27408,
+      "destination_id": 2593,
+      "requires": [
+        "defeat-temple-creature"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "nations-brakmar-factory-return-1080",
+  "version": 1,
+  "map_id": 1080,
+  "content_policy": "owned-story-narrative-v1",
+  "entry": {
+    "kind": "native_generic_choice",
+    "source": {
+      "x": -63.0,
+      "y": 1.0,
+      "z": 0.0,
+      "id": 26780,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "-4_0",
+      "map_id": 1063,
+      "payload_hex": "02000000000b010000000d0000010427ffffffc100000001000000010101010001000000043130363700000000000101",
+      "native_parameters": "1067",
+      "descriptor_id": 1067
+    },
+    "program": {
+      "native_class": "aLl",
+      "descriptor_id": 1067,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1320,
+          "clx": 318,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1353,
+              "criterion": "(IsAchievementObjectiveComplete(6037) and IsAchievementComplete(2771)) or (IsAchievementRunning(4702) and IsAchievementObjectiveComplete(9764))",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2637,
+                  "effect_type": 3,
+                  "criterion": "(IsAchievementObjectiveComplete(6037) and IsAchievementComplete(2771)) or (IsAchievementRunning(4702) and IsAchievementObjectiveComplete(9764))",
+                  "parameters": [
+                    "{0,0,0}",
+                    "1081",
+                    "1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1313,
+          "clx": 316,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 1,
+              "native_id": 1346,
+              "criterion": "IsAchievementObjectiveComplete(6037) && ((!IsAchievementObjectiveComplete(6045) and !IsAchievementComplete(2771)) or IsAchievementRunning(2962))",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2618,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementObjectiveComplete(6037) && ((!IsAchievementObjectiveComplete(6045) and !IsAchievementComplete(2771)) or IsAchievementRunning(2962))",
+                  "parameters": [
+                    "{-155,-87,0}",
+                    "1063",
+                    "5"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "native_class": "aLo",
+          "id": 1319,
+          "clx": 317,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 2,
+              "native_id": 1352,
+              "criterion": "IsAchievementObjectiveComplete(6037) && IsAchievementObjectiveComplete(6045) and !IsAchievementComplete(2771)",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2633,
+                  "effect_type": 3,
+                  "criterion": "IsAchievementObjectiveComplete(6037) && IsAchievementObjectiveComplete(6045) and !IsAchievementComplete(2771)",
+                  "parameters": [
+                    "{0,0,0}",
+                    "1080",
+                    "5"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wire_action": 2,
+    "effect_reference": 2633,
+    "approaches": [
+      [
+        -62,
+        1,
+        0
+      ]
+    ],
+    "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+  },
+  "native_entry_criterion": "IsAchievementObjectiveComplete(6037) && IsAchievementObjectiveComplete(6045) and !IsAchievementComplete(2771)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 26859,
+      "destination_id": 2512
+    },
+    {
+      "source_id": 26864,
+      "destination_id": 2516
+    }
+  ],
+  "controller_file": "nations-brakmar-factory-return-1080.json",
+  "exploration_file": "nations-brakmar-factory-return-1080.exploration.json",
+  "provenance": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+}

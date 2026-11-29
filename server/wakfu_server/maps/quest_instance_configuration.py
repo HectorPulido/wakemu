@@ -114,8 +114,28 @@ def merge_runtime_routes(routes, configurations):
                 raise ValueError(
                     "Quest route conflicts with an installed route identity"
                 )
-            if any(
-                (row.entry_map_id, row.entry_object_id, row.destination_id) == identity
+            if selected.offer_only:
+                from wakfu_server import desolation_factory_trial
+
+                public = result.get(desolation_factory_trial.PUBLIC_ROUTE)
+                if (
+                    public is None
+                    or public.offer_only
+                    or (
+                        public.entry_map_id,
+                        public.entry_object_id,
+                        public.destination_id,
+                    )
+                    != identity
+                    or public.start_map_id != selected.start_map_id
+                ):
+                    raise ValueError(
+                        "Factory trial requires its unchanged public dungeon route"
+                    )
+            elif any(
+                not row.offer_only
+                and (row.entry_map_id, row.entry_object_id, row.destination_id)
+                == identity
                 and row != selected
                 for row in result.values()
             ):

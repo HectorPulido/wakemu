@@ -69,19 +69,16 @@ class NativeResourceLossHandler:
         )
         area_source = None
         if source is None:
-            from .combat_state_managers import registered_area_pv
+            from .combat_state_managers import registered_area_pv, retained_area_pv_row
 
             area_source = registered_area_pv(self.fight, invocation.caster_id)
-            row = getattr(self.fight, "native_effect_areas", {}).get(
-                invocation.caster_id
-            )
-            if (
-                area_source is None
-                or not isinstance(row, dict)
-                or row.get("native_area_contract") != "faP"
+            row = retained_area_pv_row(self.fight, invocation.caster_id)
+            contract = row.get("native_area_contract") if row is not None else None
+            if area_source is None or not (
+                contract == "faP" or (contract == "faY" and invocation.reference == -13)
             ):
                 raise ValueError("Missing native eVZ source PA presence authority")
-            # faP inherits faV.a(PC)=false. eVZ.C queries that presence before
+            # faP and faY inherit faV.a(PC)=false. eVZ.C checks that presence before
             # reading shF; the actual area supplies zero, never owner stats.
             source = area_source
         if source is None or target is None:

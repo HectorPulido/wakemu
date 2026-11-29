@@ -1,0 +1,30 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1119,
+      "object_id": 27579,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -74,
+      "y": 3,
+      "z": 3,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -74,
+        2,
+        3
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 3093,
+      "objective_id": 6924,
+      "native_effect_reference": 2814,
+      "native_criterion": "IsAchievementRunning(3093) and IsAchievementObjectiveComplete(6923) and not IsAchievementObjectiveComplete(6924)",
+      "evidence": "Exact original Cave pool source 27579 and observation effect 2814. Retain original guard and use the adjacent native walking surface after the separate egg exchange."
+    }
+  ]
+}

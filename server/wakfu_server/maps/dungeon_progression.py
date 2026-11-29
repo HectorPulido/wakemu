@@ -2,7 +2,9 @@
 import json
 
 
-def initialize_run(db, instance_id, party_id, plan):
+def initialize_run(db, instance_id, party_id, plan, *, first_room=1):
+    if type(first_room) is not int or not 1 <= first_room <= len(plan.rooms):
+        raise ValueError("Dungeon initial room is outside its frozen roster")
     if not plan.roster_ready:
         raise ValueError("Dungeon roster is not ready")
     instance = db.execute(
@@ -34,9 +36,9 @@ def initialize_run(db, instance_id, party_id, plan):
         ]
     )
     db.execute(
-        "INSERT INTO dungeon_room_runs(instance_id,party_id,catalog_hash,rooms) "
-        "VALUES(%s,%s,%s,%s::jsonb) ON CONFLICT(instance_id) DO NOTHING",
-        (instance_id, party_id, plan.document_sha256, rooms),
+        "INSERT INTO dungeon_room_runs(instance_id,party_id,catalog_hash,rooms,current_room) "
+        "VALUES(%s,%s,%s,%s::jsonb,%s) ON CONFLICT(instance_id) DO NOTHING",
+        (instance_id, party_id, plan.document_sha256, rooms, first_room),
     )
     row = db.execute(
         "SELECT * FROM dungeon_room_runs WHERE instance_id=%s", (instance_id,)

@@ -15,6 +15,118 @@ from wakfu_server.application import source_quest_encounter_dispatch
 
 
 class OwnedStoryGenericEntryTimingTests(unittest.TestCase):
+    def test_due_operation_resolves_the_route_for_the_selected_owner(self):
+        ticket = self.ticket()
+        ticket["due_ms"] = int(self.now.timestamp() * 1000)
+        state = SimpleNamespace(quest_source_ticket=ticket, character=self.character)
+        app = SimpleNamespace(state=state, runtime=SimpleNamespace(STORE=self.store))
+        with (
+            patch.object(entry, "configuration", return_value=self.selected) as resolve,
+            patch.object(dispatch, "_transition") as transition,
+        ):
+            self.assertTrue(dispatch.poll(app))
+        resolve.assert_called_once_with(
+            self.db, 700, 7001, store=self.store, character=self.character
+        )
+        transition.assert_called_once_with(
+            app, self.selected, self.body, operation_ticket=ticket
+        )
+        self.assertIsNone(state.quest_source_ticket)
+
+    def test_authored_exit_only_awards_arrival_after_committed_landing(self):
+        from wakfu_server import owned_story_generic_return
+
+        character = dict(self.character, map_id=542, instance_id=900)
+        target = dict(map_id=541, x=6, y=10, z=39)
+        arrival = dict(quest_id=1143, objective_id=2234, requires=[2233])
+        selected = dict(
+            declaration={"arrival_objective": arrival},
+            source={"id": 18659},
+            target=target,
+        )
+        ticket = dict(
+            operation_kind=owned_story_generic_return.OPERATION,
+            body_hex=struct.pack(">qHH", 18659, 0, 0).hex(),
+            token="flight",
+        )
+        with (
+            patch.object(
+                owned_story_generic_return,
+                "_context",
+                return_value=(character, {"route": {"key": "flight"}}, selected),
+            ),
+            patch.object(entry, "require_operation"),
+            patch("wakfu_server.dungeon_exit._leave", side_effect=lambda *a, **kw: {}),
+            patch("wakfu_server.achievements.storage.record_event"),
+            patch(
+                "wakfu_server.achievements.storage.load_locked",
+                return_value={"running": [1143], "objectives": [2233]},
+            ) as journal,
+            patch(
+                "wakfu_server.achievements.owned_quest_encounters._advance",
+                return_value=[(13312, b"settled")],
+            ) as advance,
+        ):
+            self.store.character.side_effect = None
+            self.store.character.return_value = dict(character, **target, instance_id=0)
+            result = owned_story_generic_return.complete_operation(
+                self.store, 7, "lease-3", character, ticket, loaded=True, blocked=False
+            )
+            self.assertEqual(result["mission_packets"], [(13312, b"settled")])
+            self.assertEqual(advance.call_args.args[3:5], (arrival, 2234))
+            advance.reset_mock()
+
+            journal.return_value["objectives"] = []
+            result = owned_story_generic_return.complete_operation(
+                self.store, 7, "lease-3", character, ticket, loaded=True, blocked=False
+            )
+            self.assertNotIn("mission_packets", result)
+            advance.assert_not_called()
+
+            self.store.character.return_value = dict(character, instance_id=0)
+            with self.assertRaisesRegex(ValueError, "did not physically reach"):
+                owned_story_generic_return.complete_operation(
+                    self.store,
+                    7,
+                    "lease-3",
+                    character,
+                    ticket,
+                    loaded=True,
+                    blocked=False,
+                )
+            advance.assert_not_called()
+
+    def test_one_public_source_defers_to_its_running_inspection_before_entry(self):
+        body = struct.pack(">qHH", 18388, 0, 0)
+        character = {"id": 91, "map_id": 541, "instance_id": 0}
+        db = Mock()
+        store = Mock()
+        store.connection.return_value = nullcontext(db)
+        app = SimpleNamespace(
+            state=SimpleNamespace(body=body, character=character),
+            runtime=SimpleNamespace(STORE=store),
+        )
+        fake_runtime = SimpleNamespace()
+        with (
+            patch.dict(sys.modules, {"wakfu_server.dungeon_runtime": fake_runtime}),
+            patch.object(entry, "configuration", return_value={"route": {}}),
+            patch(
+                "wakfu_server.achievements.interactive_missions.running_binding",
+                side_effect=(True, False),
+            ) as running,
+            patch.object(
+                entry,
+                "validate_route",
+                return_value=(None, {"cog": 0}, {"wire_action": 0}, None, None, None),
+            ),
+            patch.object(dispatch, "_transition", return_value=True) as enter,
+        ):
+            self.assertFalse(dispatch.handle(app))
+            enter.assert_not_called()
+            self.assertTrue(dispatch.handle(app))
+        running.assert_called_with(db, character, body)
+        enter.assert_called_once_with(app, {"route": {}}, body, owned=False)
+
     def test_owned_return_handle_queues_real_return_operation_without_transfer(self):
         state = SimpleNamespace(
             body=struct.pack(">qHH", 25482, 1, 0),
@@ -37,16 +149,15 @@ class OwnedStoryGenericEntryTimingTests(unittest.TestCase):
         fake_runtime = SimpleNamespace(
             configuration_for_instance=Mock(return_value=("night", {}))
         )
-        with patch.dict(
-            sys.modules, {"wakfu_server.dungeon_runtime": fake_runtime}
-        ), patch(
-            "wakfu_server.owned_story_generic_return.selection", return_value={}
-        ), patch(
-            "wakfu_server.owned_story_generic_return.begin_operation",
-            return_value={"due_ms": 3000},
-        ) as begin, patch(
-            "wakfu_server.owned_story_generic_transfer.selection"
-        ) as transfer:
+        with (
+            patch.dict(sys.modules, {"wakfu_server.dungeon_runtime": fake_runtime}),
+            patch("wakfu_server.owned_story_generic_return.selection", return_value={}),
+            patch(
+                "wakfu_server.owned_story_generic_return.begin_operation",
+                return_value={"due_ms": 3000},
+            ) as begin,
+            patch("wakfu_server.owned_story_generic_transfer.selection") as transfer,
+        ):
             self.assertTrue(dispatch.handle(app))
         self.assertEqual(state.quest_source_ticket, {"due_ms": 3000})
         begin.assert_called_once()
@@ -108,17 +219,18 @@ class OwnedStoryGenericEntryTimingTests(unittest.TestCase):
             ),
         }
         enter = stubs["wakfu_server.dungeon_transport"].enter_resolved
-        with patch("wakfu_server.paid_containers._leased_owner") as lease, patch.dict(
-            sys.modules, stubs
-        ), patch.object(entry, "configuration", self.configuration), patch.object(
-            entry,
-            "validate_route",
-            return_value=(self.source, self.group, self.action, {}, {}, 0),
-        ), patch.object(
-            storage, "load_locked", return_value={}
-        ), patch.object(
-            storage, "record_event", return_value=True
-        ) as record:
+        with (
+            patch("wakfu_server.paid_containers._leased_owner") as lease,
+            patch.dict(sys.modules, stubs),
+            patch.object(entry, "configuration", self.configuration),
+            patch.object(
+                entry,
+                "validate_route",
+                return_value=(self.source, self.group, self.action, {}, {}, 0),
+            ),
+            patch.object(storage, "load_locked", return_value={}),
+            patch.object(storage, "record_event", return_value=True) as record,
+        ):
             result = entry.begin_operation(
                 self.store,
                 7,
@@ -181,8 +293,9 @@ class OwnedStoryGenericEntryTimingTests(unittest.TestCase):
                 ("position", dict(ticket["position"], x=99)),
             ):
                 altered = dict(ticket, **{key: value})
-                with self.subTest(key=key), self.assertRaisesRegex(
-                    ValueError, "due original operation"
+                with (
+                    self.subTest(key=key),
+                    self.assertRaisesRegex(ValueError, "due original operation"),
                 ):
                     entry.require_operation(
                         self.db,
@@ -287,23 +400,23 @@ class OwnedStoryGenericEntryTimingTests(unittest.TestCase):
                 complete_owned_item_quantity=costs
             ),
         }
-        with patch.dict(sys.modules, stubs), patch.object(
-            entry, "configuration", self.configuration
-        ), patch.object(
-            entry,
-            "validate_route",
-            return_value=(
-                self.source,
-                self.group,
-                self.action,
-                {"action_reference": 701},
-                {"map_id": 701, "x": 9, "y": 9, "z": 0},
-                2,
+        with (
+            patch.dict(sys.modules, stubs),
+            patch.object(entry, "configuration", self.configuration),
+            patch.object(
+                entry,
+                "validate_route",
+                return_value=(
+                    self.source,
+                    self.group,
+                    self.action,
+                    {"action_reference": 701},
+                    {"map_id": 701, "x": 9, "y": 9, "z": 0},
+                    2,
+                ),
             ),
-        ), patch.object(
-            storage, "load_locked", return_value={}
-        ), patch.object(
-            storage, "record_event"
+            patch.object(storage, "load_locked", return_value={}),
+            patch.object(storage, "record_event"),
         ):
             result = entry.enter(
                 self.store,
@@ -366,18 +479,21 @@ class OwnedStoryGenericEntryTimingTests(unittest.TestCase):
             initialize_instance=Mock(), entry_destination=Mock(return_value={})
         )
         fake_terrain = SimpleNamespace(map_geometry=Mock(return_value=701))
-        with patch.object(entry, "configuration", self.configuration), patch(
-            "wakfu_server.dungeon_position_barrier.run_party_entry",
-            side_effect=run_barrier,
-        ), patch.dict(
-            sys.modules,
-            {
-                "wakfu_server.dungeon_runtime": fake_runtime,
-                "wakfu_server.combat_terrain": fake_terrain,
-            },
-        ), patch.object(
-            entry, "enter", return_value={"source_packets": []}
-        ) as enter:
+        with (
+            patch.object(entry, "configuration", self.configuration),
+            patch(
+                "wakfu_server.dungeon_position_barrier.run_party_entry",
+                side_effect=run_barrier,
+            ),
+            patch.dict(
+                sys.modules,
+                {
+                    "wakfu_server.dungeon_runtime": fake_runtime,
+                    "wakfu_server.combat_terrain": fake_terrain,
+                },
+            ),
+            patch.object(entry, "enter", return_value={"source_packets": []}) as enter,
+        ):
             self.assertFalse(dispatch.poll(app))
             enter.assert_not_called()
             with patch.object(
@@ -401,15 +517,18 @@ class OwnedStoryGenericEntryTimingTests(unittest.TestCase):
 
         # A native zero occupation follows the legacy immediate transition path.
         self.group["cog"] = 0
-        with patch.object(entry, "configuration", self.configuration), patch.object(
-            entry,
-            "validate_route",
-            return_value=(self.source, self.group, self.action, {}, {}, 0),
-        ), patch.dict(
-            sys.modules, {"wakfu_server.dungeon_runtime": SimpleNamespace()}
-        ), patch.object(
-            dispatch, "_transition", return_value=True
-        ) as transition:
+        with (
+            patch.object(entry, "configuration", self.configuration),
+            patch.object(
+                entry,
+                "validate_route",
+                return_value=(self.source, self.group, self.action, {}, {}, 0),
+            ),
+            patch.dict(
+                sys.modules, {"wakfu_server.dungeon_runtime": SimpleNamespace()}
+            ),
+            patch.object(dispatch, "_transition", return_value=True) as transition,
+        ):
             state.quest_source_ticket = None
             self.assertTrue(dispatch.handle(app))
         transition.assert_called_once_with(app, self.selected, self.body, owned=False)
@@ -437,13 +556,17 @@ class OwnedStoryGenericEntryTimingTests(unittest.TestCase):
             deliver_dungeon_transitions=Mock(),
         )
         returned = {"character": {"id": 91, "map_id": 88}}
-        with patch.object(entry, "configuration", self.configuration), patch(
-            "wakfu_server.owned_story_generic_return.complete_operation",
-            return_value=returned,
-        ) as complete, patch(
-            "wakfu_server.dungeon_position_barrier.run_account_exit",
-            side_effect=lambda *_a, transition, **_kw: transition(),
-        ) as exit_fence:
+        with (
+            patch.object(entry, "configuration", self.configuration),
+            patch(
+                "wakfu_server.owned_story_generic_return.complete_operation",
+                return_value=returned,
+            ) as complete,
+            patch(
+                "wakfu_server.dungeon_position_barrier.run_account_exit",
+                side_effect=lambda *_a, transition, **_kw: transition(),
+            ) as exit_fence,
+        ):
             self.store.now.return_value = self.now
             self.assertFalse(source_quest_encounter_dispatch.poll(app))
             complete.assert_not_called()

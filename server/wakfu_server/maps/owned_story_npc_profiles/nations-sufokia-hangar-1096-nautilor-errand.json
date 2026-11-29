@@ -1,0 +1,97 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "nations-sufokia-hangar-1096-nautilor-errand",
+  "controller_id": "nations-sufokia-hangar-1096",
+  "map_id": 1096,
+  "policy_version": 1,
+  "quest_id": 3010,
+  "requires": [
+    "hangar-arrived"
+  ],
+  "render_requires": [],
+  "requires_objectives": [
+    6319
+  ],
+  "until_objectives": [
+    6354
+  ],
+  "npcs": [
+    {
+      "template_id": 4,
+      "reference_id": 4170,
+      "action_ids": [
+        809
+      ],
+      "action_criterion": "",
+      "dialogue_root": 3715,
+      "native_opening_roots": [
+        3715
+      ],
+      "choice_id": 9381,
+      "choice_type": 8,
+      "objective_id": 6354,
+      "controller_choice_reference": 9381,
+      "binding_node_id": 3718,
+      "graph": [
+        [
+          3715,
+          9378,
+          3716
+        ],
+        [
+          3716,
+          9379,
+          3717
+        ],
+        [
+          3717,
+          9380,
+          3718
+        ],
+        [
+          3718,
+          9381,
+          0
+        ],
+        [
+          3715,
+          9392,
+          0
+        ]
+      ],
+      "x": -24,
+      "y": 1,
+      "z": 0,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -24,
+        "y": 0,
+        "z": 0
+      },
+      "provenance": "Native actor action and existing dialogue choices on reviewed native hangar floor near the journal marker.",
+      "native_guard_path": [
+        [
+          3715,
+          9378,
+          3716
+        ],
+        [
+          3716,
+          9379,
+          3717
+        ],
+        [
+          3717,
+          9380,
+          3718
+        ],
+        [
+          3718,
+          9381,
+          0
+        ]
+      ]
+    }
+  ]
+}

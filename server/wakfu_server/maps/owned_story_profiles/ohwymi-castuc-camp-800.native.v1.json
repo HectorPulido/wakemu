@@ -1,0 +1,294 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 800,
+  "provenance": "An original Wakemu relay challenge uses the existing camp, native spokes and local species. Only the campaign owner can visit the authored scene.",
+  "objects": [],
+  "teleporters": {
+    "21715": {
+      "map_id": 800,
+      "id": 21715,
+      "x": -12.0,
+      "y": -15.0,
+      "z": 0.0,
+      "native_parameters": "1370",
+      "definition_id": 1370,
+      "destinations": [
+        {
+          "destination_id": 1516,
+          "map_id": 800,
+          "x": 128,
+          "y": -8,
+          "z": 0,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "21716": {
+      "map_id": 800,
+      "id": 21716,
+      "x": 128.0,
+      "y": -7.0,
+      "z": 0.0,
+      "native_parameters": "1375",
+      "definition_id": 1375,
+      "destinations": [
+        {
+          "destination_id": 1521,
+          "map_id": 800,
+          "x": -12,
+          "y": -14,
+          "z": 0,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "21714": {
+      "map_id": 800,
+      "id": 21714,
+      "x": 0.0,
+      "y": -17.0,
+      "z": 0.0,
+      "native_parameters": "1371",
+      "definition_id": 1371,
+      "destinations": [
+        {
+          "destination_id": 1517,
+          "map_id": 800,
+          "x": 128,
+          "y": -81,
+          "z": 0,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "21717": {
+      "map_id": 800,
+      "id": 21717,
+      "x": 128.0,
+      "y": -80.0,
+      "z": 0.0,
+      "native_parameters": "1374",
+      "definition_id": 1374,
+      "destinations": [
+        {
+          "destination_id": 1520,
+          "map_id": 800,
+          "x": 0,
+          "y": -16,
+          "z": 0,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "21713": {
+      "map_id": 800,
+      "id": 21713,
+      "x": 8.0,
+      "y": -14.0,
+      "z": 0.0,
+      "native_parameters": "1372",
+      "definition_id": 1372,
+      "destinations": [
+        {
+          "destination_id": 1518,
+          "map_id": 800,
+          "x": 54,
+          "y": -82,
+          "z": 0,
+          "direction": 7,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    },
+    "21718": {
+      "map_id": 800,
+      "id": 21718,
+      "x": 54.0,
+      "y": -81.0,
+      "z": 0.0,
+      "native_parameters": "1373",
+      "definition_id": 1373,
+      "destinations": [
+        {
+          "destination_id": 1519,
+          "map_id": 800,
+          "x": 8,
+          "y": -13,
+          "z": 0,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  },
+  "scene_actors": [
+    {
+      "slot": 1,
+      "role": "camp-herald",
+      "reference": 3032,
+      "level": 121,
+      "position": [
+        -15,
+        -8,
+        0
+      ],
+      "direction": 3,
+      "requires": [
+        "camp-arrived"
+      ],
+      "until": [],
+      "native_prototype_sha256": "2e4020a1081f24a126c3f1ccef1445543b3f1457e192aee735b66535e978b3b9"
+    },
+    {
+      "slot": 2,
+      "role": "castupod",
+      "reference": 3017,
+      "level": 115,
+      "position": [
+        128,
+        -12,
+        0
+      ],
+      "direction": 3,
+      "requires": [
+        "west-relay-dispatched"
+      ],
+      "until": [],
+      "native_prototype_sha256": "c8b75cfeadfd9e65a430c9f15e8d7fc210a41952269ca9099a3e037d8305f4dd"
+    },
+    {
+      "slot": 3,
+      "role": "pampastuc",
+      "reference": 3019,
+      "level": 115,
+      "position": [
+        128,
+        -85,
+        0
+      ],
+      "direction": 3,
+      "requires": [
+        "north-relay-dispatched"
+      ],
+      "until": [],
+      "native_prototype_sha256": "44056114ba18b9f411c49c1350b179e98f411888a6c0349f6a058f3df2f67461"
+    },
+    {
+      "slot": 4,
+      "role": "saguaro",
+      "reference": 3020,
+      "level": 115,
+      "position": [
+        54,
+        -86,
+        0
+      ],
+      "direction": 3,
+      "requires": [
+        "east-relay-dispatched"
+      ],
+      "until": [],
+      "native_prototype_sha256": "772428acd3b5504b61cb3ee032686894f7a5b1134ee604a22f395b50f3ea4a70"
+    }
+  ]
+}

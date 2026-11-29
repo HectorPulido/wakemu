@@ -1,0 +1,39 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "eliocalypse-two-harebourg-929",
+  "map_id": 929,
+  "provenance": "Original Wakemu Observatory rematch on the installed native floor. The admitted Count projection faces the owner alongside one existing Xelorium automaton. Both retain unmodified native combat data.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "arrived"
+      ],
+      "bounds": [
+        -5,
+        -9,
+        4,
+        0
+      ],
+      "z": 0,
+      "arena_seed": [
+        2,
+        -4,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 4480,
+          "count": 1,
+          "role": "boss"
+        },
+        {
+          "reference": 3515,
+          "count": 1,
+          "role": "monster"
+        }
+      ]
+    }
+  ]
+}

@@ -7,6 +7,23 @@ from .dispatch_result import DispatchResult
 
 
 class ProtocolSessionMixin:
+    def refresh_world_interaction_position(self):
+        """Use the selected lease's committed position for nearby world actions."""
+        character = self.state.character
+        entry = self.runtime.POSITIONS.entry_state(
+            (self.state.account_id, self.state.generation, character["id"])
+        )
+        if entry is None:
+            return
+        current = entry["current"]
+        if (current["map_id"], current["instance_id"]) != (
+            character["map_id"],
+            character["instance_id"],
+        ):
+            return
+        self.state.position = {axis: current[axis] for axis in ("x", "y", "z")}
+        character.update(self.state.position, direction=current["direction"])
+
     def handle_handshake(self):
         self.runtime.send(
             self.state.connection,
@@ -346,6 +363,13 @@ class ProtocolSessionMixin:
                     generation=self.state.generation,
                     character_id=self.state.character["id"],
                 )
+                if (
+                    self.state.opcode in (12058, 12296, 12535, 13222)
+                    and self.state.fight is None
+                    and self.state.bag_session is None
+                    and self.state.ranch_session is None
+                ):
+                    self.refresh_world_interaction_position()
             except self.state.PositionOwnerBusy:
                 # Reject this action before any mutation; another
                 # writer retains the dirty authoritative position.
@@ -411,7 +435,8 @@ class ProtocolSessionMixin:
             self.state.exploration_artifact_actions = exploration_artifact_actions
             from wakfu_server.seasonal_native_gateway import activation
 
-            self.state.artifact_action_request = (
+            public_world = self.state.character.get("instance_id", 0) == 0
+            self.state.artifact_action_request = public_world and (
                 self.state.exploration_artifact_actions.recognizes(
                     self.state.character, self.state.body
                 )
@@ -424,16 +449,17 @@ class ProtocolSessionMixin:
                 )
             )
             try:
-                artifact_body = self.state.exploration_artifact_actions.activation(
-                    self.state.character, self.state.body
-                )
-                if artifact_body is not None:
-                    self.state.body = artifact_body
-                self.state.artifact_action_request = (
-                    self.state.exploration_artifact_actions.recognizes(
-                        self.state.character, self.state.body
+                if public_world:
+                    artifact_body = self.state.exploration_artifact_actions.activation(
+                        self.state.character, self.state.body, store=self.runtime.STORE
                     )
-                )
+                    if artifact_body is not None:
+                        self.state.body = artifact_body
+                    self.state.artifact_action_request = (
+                        self.state.exploration_artifact_actions.recognizes(
+                            self.state.character, self.state.body
+                        )
+                    )
                 gateway = activation(self.state.character, self.state.body)
             except ValueError as error:
                 self.runtime.record(

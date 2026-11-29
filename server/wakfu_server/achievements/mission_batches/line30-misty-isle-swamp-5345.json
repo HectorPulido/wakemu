@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-swamp-5345",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 396,
+  "entries": [
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/misty-isle-swamp-guard-trial-1401.configuration.json",
+      "sha256": "ea94eaf54222cf242142ddf2872ef88adeecee2f6238f7c77c36ccbc69e18edf"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "75fd266c9b337762758b70a7cf15218882ee4721ea384dd380c6fc2d8b029ca6"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-swamp-bwork-audience.json",
+      "sha256": "98ba87292e33a72cee7a5fa9e0bc38417b6690c0f1eb719278bc1f8158ce5286"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-swamp-hut-5345.json",
+      "sha256": "6bc50b1e1788fe0bb2f7fa1cc0fbe94811c9d99e3f0ea24057b53acd9b10b8ac"
+    }
+  ]
+}

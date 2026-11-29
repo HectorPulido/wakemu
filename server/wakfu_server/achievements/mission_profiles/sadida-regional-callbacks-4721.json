@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "sadida-regional-callbacks-4721",
+  "evidence": [
+    "The exact original type-one guard action 1130 and resident action 1129 pass the authenticated native conversation opening and owner prerequisite 9811 before emitting their respective spoken events."
+  ],
+  "bindings": [
+    {
+      "id": "sadida-4721-guard-9812",
+      "quest_id": 4721,
+      "objective_id": 9812,
+      "event": {"kind": "npc_spoken", "reference": 9812},
+      "maps": [1264],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "sadida-4721-resident-9813",
+      "quest_id": 4721,
+      "objective_id": 9813,
+      "event": {"kind": "npc_spoken", "reference": 9813},
+      "maps": [1264],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

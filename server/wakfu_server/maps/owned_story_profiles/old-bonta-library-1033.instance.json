@@ -1,0 +1,38 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "old-bonta-library-1033",
+  "version": 1,
+  "map_id": 1033,
+  "entry": {
+    "map_id": 1017,
+    "object_id": 26318,
+    "destination_id": 2380
+  },
+  "native_entry_criterion": "IsAchievementActive(2759) or IsAchievementComplete(2759)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 26311,
+      "destination_id": 2383
+    },
+    {
+      "source_id": 26228,
+      "destination_id": 2369
+    }
+  ],
+  "owned_transfers": [
+    {
+      "schema": "owned-quest-transfer-v1",
+      "source_id": 26228,
+      "destination_id": 2369,
+      "target_route_key": "quest-map-1034-26228-2369"
+    }
+  ],
+  "controller_file": "old-bonta-library-1033.json",
+  "encounters_file": "old-bonta-library-1033.encounters.json",
+  "exploration_file": "old-bonta-library-1033.exploration.json",
+  "provenance": "Preserve the installed terrace, aquatic destination and library trigger. The local puzzle uses two physical shelves as index and guarded volume, with the latter at the native quest marker. Two native Mimiclopedias guard the volume in an owner-only fight. Real victory earns the installed quest reward."
+}

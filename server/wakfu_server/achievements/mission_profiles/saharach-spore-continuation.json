@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "saharach-spore-continuation",
+  "evidence": [
+    "The private Fungi Master action uses the installed 2979/535 actor and 2587/6212 native conversation. Its accepted terminal settles 1764 only after the genuine defense.",
+    "Care, sample hand-in, combat, the owner-held Inhibitor and the three source-specific springs, and sanctuary approach receipts are separate producers. The native journal requirements gate each successor."
+  ],
+  "bindings": [
+    {
+      "id": "saharach-fungi-master-after-defense",
+      "quest_id": 1764,
+      "objective_id": 3830,
+      "event": {"kind": "npc_spoken", "reference": 3830},
+      "maps": [803],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "saharach-defense-after-delivery",
+      "quest_id": 1763,
+      "event": {"kind": "quest_completed", "reference": 1762},
+      "requires_completed": [1762]
+    },
+    {
+      "id": "saharach-master-after-defense",
+      "quest_id": 1764,
+      "event": {"kind": "quest_completed", "reference": 1763},
+      "requires_completed": [1763]
+    },
+    {
+      "id": "saharach-springs-after-master",
+      "quest_id": 1765,
+      "event": {"kind": "quest_completed", "reference": 1764},
+      "requires_completed": [1764]
+    },
+    {
+      "id": "saharach-approach-after-springs",
+      "quest_id": 1766,
+      "event": {"kind": "quest_completed", "reference": 1765},
+      "requires_completed": [1765]
+    },
+    {
+      "id": "saharach-enter-after-approach",
+      "quest_id": 1772,
+      "event": {"kind": "quest_completed", "reference": 1766},
+      "requires_completed": [1766]
+    }
+  ]
+}

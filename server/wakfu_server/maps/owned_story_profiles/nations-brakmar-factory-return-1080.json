@@ -1,0 +1,59 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "nations-brakmar-factory-return-1080",
+  "map_id": 1080,
+  "maximum_members": 1,
+  "provenance": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches.",
+  "native_sources": {
+    "path": "nations-brakmar-factory-return-1080.native.v1.json",
+    "sha256": "15727139956f1328d67f3e0167ac04dff6fc0c7fd4f0bd190783fd099c2ebcb1"
+  },
+  "initial_elements": [],
+  "enforce_native_entry_criterion": true,
+  "admission": {
+    "quest_id": 2771,
+    "objective_id": null,
+    "continuation_quest_id": 2771
+  },
+  "native_links": [
+    {
+      "source_id": 26859,
+      "destination_id": 2512,
+      "requires": [
+        "factory-floor-arrived"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "factory-floor-arrived",
+      "kind": "world_ready",
+      "reference": 1080,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2771,
+          "objective_id": 6042
+        }
+      ],
+      "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+    },
+    {
+      "id": "factory-office-door",
+      "kind": "native_travel",
+      "reference": 2512,
+      "requires": [
+        "factory-floor-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2771,
+          "objective_id": 6046
+        }
+      ],
+      "evidence": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+    }
+  ]
+}

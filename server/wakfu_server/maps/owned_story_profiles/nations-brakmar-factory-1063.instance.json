@@ -1,0 +1,26 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "nations-brakmar-factory-1063",
+  "version": 1,
+  "map_id": 1063,
+  "content_policy": "owned-story-narrative-v1",
+  "entry": {
+    "map_id": 1137,
+    "object_id": 26832,
+    "destination_id": 2494
+  },
+  "native_entry_criterion": "(IsAchievementObjectiveComplete(5581) or IsAchievementRunning(4702))",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 26835,
+      "destination_id": 2495
+    }
+  ],
+  "controller_file": "nations-brakmar-factory-1063.json",
+  "exploration_file": "nations-brakmar-factory-1063.exploration.json",
+  "provenance": "A private Wakemu story visit on the installed Brakmar factory maps. The airlocks preserve their original physical action, position, gate and destination. The ordinary exterior route remains available for native non-story branches."
+}

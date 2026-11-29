@@ -91,6 +91,118 @@ class FakeStore:
         return "2099-01-01T00:00:00Z"
 
 
+class StadiumDoorTests(unittest.TestCase):
+    def test_stadium_gate_projection_and_movement_share_owner_eligibility(self):
+        from wakfu_server.dungeon_object_states import physical_door_payload
+
+        character = {"id": 7, "map_id": 1035, "instance_id": 0}
+        gate = {"id": 26256, "payload_hex": doors._NATIVE_CLOSED_DOOR}
+        unrelated = dict(gate, id=26282)
+        movement = {"end_position": {"x": -23, "y": -15, "z": 0}}
+        native = Mock()
+        native.call.return_value = ()
+        with patch.object(doors, "blocked_cells", return_value=frozenset()), patch(
+            "wakfu_server.spatial_native.get_spatial", return_value=native
+        ), patch.object(doors, "_stadium_survey_open", return_value=False) as eligible:
+            rows = [dict(gate), dict(unrelated)]
+            doors.project_quest_snapshots(None, character, rows)
+            self.assertEqual(rows, [gate, unrelated])
+            doors.validate_movement(None, character, movement)
+            self.assertIn((-23, -15, 0), native.call.call_args.kwargs["blocked"])
+
+            eligible.return_value = True
+            doors.project_quest_snapshots(None, character, rows)
+            self.assertEqual(
+                rows[0]["payload_hex"], physical_door_payload(opened=True).hex()
+            )
+            self.assertEqual(rows[1], unrelated)
+            doors.validate_movement(None, character, movement)
+            self.assertEqual(native.call.call_args.kwargs["blocked"], [])
+
+            eligible.reset_mock()
+            private = dict(character, instance_id=100)
+            rows = [dict(gate)]
+            doors.project_quest_snapshots(None, private, rows)
+            doors.validate_movement(None, private, movement)
+            self.assertEqual(rows, [gate])
+            self.assertEqual(native.call.call_args.kwargs["blocked"], [])
+            eligible.assert_not_called()
+
+
+class OsamosaPassageTests(unittest.TestCase):
+    def test_completed_owner_can_see_and_walk_through_native_exit(self):
+        from wakfu_server.dungeon_object_states import (
+            physical_door_payload,
+            state_payload,
+        )
+        from wakfu_server.treasure_definition_projections import project_snapshot_bodies
+        from wakfu_server.world_static import dynamic_state
+
+        class OwnerProgress:
+            def __init__(self, completed):
+                self.completed = completed
+
+            def execute(self, sql, args):
+                assert "state->'completed'" in sql and "state->'running'" not in sql
+                assert args == (45, 4750)
+                return self
+
+            def fetchone(self):
+                return (1,) if self.completed else None
+
+        blocked = dict(
+            start_position=dict(x=1, y=-8, z=0), steps=[dict(dx=0, dy=-1, dz=0)]
+        )
+        door_id, exit_id, return_id = 32614, 32594, 32592
+        ids = (door_id, exit_id, return_id)
+        baseline = tuple(dynamic_state(1289, identity) for identity in ids)
+
+        def frame(payloads):
+            return struct.pack(">h", len(ids)) + b"".join(
+                struct.pack(">qh", identity, len(payload)) + payload
+                for identity, payload in zip(ids, payloads)
+            )
+
+        expected = frame(
+            (
+                physical_door_payload(opened=True),
+                state_payload(visible=True, usable=True, state_id=1),
+                baseline[-1],
+            )
+        )
+        original = frame(baseline)
+        owner = dict(id=45, map_id=1289, instance_id=0)
+        with patch.object(doors, "_states", return_value=()), patch(
+            "wakfu_server.treasure_definition_projections.project_snapshot_rows",
+            side_effect=lambda _store, _map, rows: rows,
+        ):
+            incomplete = FakeStore(OwnerProgress(completed=False))
+            self.assertEqual(
+                project_snapshot_bodies(incomplete, 1289, [original], character=owner),
+                (original,),
+            )
+            with self.assertRaisesRegex(ValueError, "crosses"):
+                doors.validate_movement(incomplete, owner, blocked)
+
+            complete = FakeStore(OwnerProgress(completed=True))
+            for snapshot in (original, expected):
+                self.assertEqual(
+                    project_snapshot_bodies(
+                        complete, 1289, [snapshot], character=owner
+                    ),
+                    (expected,),
+                )
+            self.assertEqual(
+                doors.validate_movement(complete, owner, blocked), (1, -9, 0)
+            )
+
+            private = dict(owner, instance_id=10)
+            self.assertEqual(
+                project_snapshot_bodies(complete, 1289, [original], character=private),
+                (original,),
+            )
+
+
 class EnvironmentDoorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -180,7 +180,7 @@ class OwnedStoryRegistryPostgresTests(PostgresCase):
                     for _, body in packets
                     if struct.unpack_from(">q", body)[0] == 23400
                 )
-                self.assertEqual(struct.unpack_from(">h", gate_payload, 7)[0], 0)
+                self.assertEqual(struct.unpack_from(">h", gate_payload, 7)[0], 2)
                 self.assertEqual((gate_payload[12], gate_payload[13]), (0, 0))
                 before = deepcopy(self.store.character(account, actor["id"], db))
 

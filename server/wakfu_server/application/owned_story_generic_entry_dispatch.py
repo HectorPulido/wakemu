@@ -31,6 +31,10 @@ def _transition(app, selected, body, *, owned=False, operation_ticket=None):
         else:
             target_entry = entry.enter
         extra = {} if owned else {"operation_ticket": operation_ticket}
+        if not owned and selected["route"].get("native_generic_entry", {}).get(
+            "phase_quests"
+        ):
+            extra["expected_phase_route"] = selected["route"]["key"]
         return target_entry(
             runtime.STORE,
             state.account_id,
@@ -59,6 +63,7 @@ def _transition(app, selected, body, *, owned=False, operation_ticket=None):
     )
     if result.get("source_packets"):
         runtime.send_batch(state.connection, state.service, result["source_packets"])
+    app.queue_dungeon_entry_missions(result)
     if operation_ticket is not None:
         state.quest_source_ticket = None
     app.deliver_dungeon_transitions(before_action=True)
@@ -112,7 +117,21 @@ def handle(app):
                 is None
             ):
                 return False
-        selected = entry.configuration(db, state.character["map_id"], object_id)
+        selected = entry.configuration(
+            db,
+            state.character["map_id"],
+            object_id,
+            store=runtime.STORE,
+            character=state.character,
+            wire_action=requested_action,
+        )
+        if selected is not None and not owned:
+            from wakfu_server.achievements import interactive_missions
+
+            if selected["route"].get("native_generic_entry", {}).get("private_source"):
+                raise ValueError("Native destination requires its owned source handoff")
+            if interactive_missions.running_binding(db, state.character, state.body):
+                return False
     if selected is None:
         if owned:
             raise ValueError(
@@ -150,13 +169,36 @@ def handle(app):
     return _transition(app, selected, state.body, owned=owned)
 
 
+def deliver_native_reward(app, result, object_id):
+    state, runtime = app.state, app.runtime
+    state.character = result["character"]
+    for packet in (*result["visual_packets"], *result["packets"]):
+        runtime.send(state.connection, state.service, *packet)
+    if result["notification_key"]:
+        from wakfu_server.achievements.service import acknowledge_notifications
+
+        with runtime.STORE.connection() as db:
+            acknowledge_notifications(db, state.character, [result["notification_key"]])
+    runtime.record(
+        event="native_generic_reward_claim",
+        actor_id=state.character["id"],
+        object_id=object_id,
+        replay=result["replay"],
+    )
+
+
 def poll(app):
     """Reuse the source-operation clock, then enter through normal travel fences."""
     from wakfu_server import owned_story_generic_entry as entry
 
     state, runtime = app.state, app.runtime
     ticket = getattr(state, "quest_source_ticket", None)
-    if not isinstance(ticket, dict) or ticket.get("schema") != entry.OPERATION_SCHEMA:
+    from wakfu_server import native_generic_rewards
+
+    if not isinstance(ticket, dict) or ticket.get("schema") not in (
+        entry.OPERATION_SCHEMA,
+        native_generic_rewards.OPERATION_SCHEMA,
+    ):
         return False
     if time.monotonic() < getattr(state, "quest_source_poll_after", 0):
         return False
@@ -166,11 +208,33 @@ def poll(app):
     from psycopg_pool import PoolTimeout
 
     try:
+        if ticket["schema"] == native_generic_rewards.OPERATION_SCHEMA:
+            with runtime.POSITIONS.account_barrier(state.account_id):
+                runtime.flush_positions(
+                    account_id=state.account_id,
+                    generation=state.generation,
+                    character_id=state.character["id"],
+                )
+                result = native_generic_rewards.claim(
+                    runtime.STORE,
+                    state.account_id,
+                    state.generation,
+                    state.character,
+                    bytes.fromhex(ticket["body_hex"]),
+                    loaded=state.loaded,
+                    blocked=app.environment_blocked(allow_source=True)
+                    or state.environment_ticket is not None,
+                    operation_ticket=ticket,
+                )
+            state.quest_source_ticket = None
+            object_id, _, _ = struct.unpack(">qHH", bytes.fromhex(ticket["body_hex"]))
+            deliver_native_reward(app, result, object_id)
+            return True
         if ticket.get("operation_kind") == "owned_generic_return":
             from wakfu_server import owned_story_generic_return
             from wakfu_server import dungeon_position_barrier
 
-            dungeon_position_barrier.run_account_exit(
+            result = dungeon_position_barrier.run_account_exit(
                 runtime.STORE,
                 runtime.POSITIONS,
                 state.account_id,
@@ -188,11 +252,20 @@ def poll(app):
             )
             state.quest_source_ticket = None
             app.deliver_dungeon_transitions(before_action=True)
+            if result and result.get("mission_packets"):
+                app.publish_settled_quest_packets(result["mission_packets"])
             return True
         body = bytes.fromhex(ticket["body_hex"])
-        object_id = struct.unpack(">qHH", body)[0]
+        object_id, requested_action, _ = struct.unpack(">qHH", body)
         with runtime.STORE.connection() as db:
-            selected = entry.configuration(db, state.character["map_id"], object_id)
+            selected = entry.configuration(
+                db,
+                state.character["map_id"],
+                object_id,
+                store=runtime.STORE,
+                character=state.character,
+                wire_action=requested_action,
+            )
         if selected is None:
             raise ValueError("Timed generic destination publication is unavailable")
         _transition(app, selected, body, operation_ticket=ticket)

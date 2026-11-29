@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "bilbyza-stage-ending",
+  "evidence": [
+    "The stage is an original Wakemu challenge. Each mission is admitted by the previous earned completion and settled by its owned challenge or encounter, never by admission."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "bilbyza-stage-1269-1270",
+      "quest_id": 1270,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1269
+      },
+      "requires_completed": [
+        1269
+      ]
+    },
+    {
+      "id": "bilbyza-stage-ready-after-1269",
+      "quest_id": 1270,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "maps": [
+        458,
+        553
+      ],
+      "instances": [
+        0
+      ],
+      "requires_completed": [
+        1269
+      ],
+      "minimum_level": 85,
+      "admission_evidence": "Reconnect on the island or in the lobby after the earned King handoff."
+    },
+    {
+      "id": "bilbyza-stage-1270-1271",
+      "quest_id": 1271,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1270
+      },
+      "requires_completed": [
+        1270
+      ]
+    },
+    {
+      "id": "bilbyza-stage-1271-1272",
+      "quest_id": 1272,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1271
+      },
+      "requires_completed": [
+        1271
+      ]
+    }
+  ]
+}

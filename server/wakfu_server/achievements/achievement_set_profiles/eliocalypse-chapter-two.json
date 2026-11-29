@@ -1,0 +1,18 @@
+{
+  "schema": "native-achievement-completed-sets-v1",
+  "native_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "bindings": [
+    {
+      "achievement_id": 5502,
+      "objective_id": 11386,
+      "all_completed": [
+        4699,
+        4700,
+        4702,
+        4703,
+        4706
+      ],
+      "evidence": "Reviewed aggregate from native 11386 and the category-792 chapter spine. The native 4706 admission requires either genuinely completed branch 4704 or 4705. Keep 5165 and level186 in native display metadata, independent of earning as in Chapter 1; category797 regional quests remain separate."
+    }
+  ]
+}

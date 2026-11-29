@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "moon-nyl-journal-continuation",
+  "evidence": [
+    "The installed category 500 journal identifies these consecutive stages and requires real level 178.",
+    "Reviewed local sequence opens each stage after the previous quest completes. Objective credit remains with the qualified producer for each stage."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "nyl-2907-after-page-request",
+      "quest_id": 2907,
+      "requires_completed": [2904],
+      "event": {"kind": "quest_completed", "reference": 2904}
+    },
+    {
+      "id": "nyl-2908-after-journal-parts",
+      "quest_id": 2908,
+      "requires_completed": [2907],
+      "event": {"kind": "quest_completed", "reference": 2907}
+    },
+    {
+      "id": "nyl-2909-after-journal-review",
+      "quest_id": 2909,
+      "requires_completed": [2908],
+      "event": {"kind": "quest_completed", "reference": 2908}
+    },
+    {
+      "id": "nyl-2910-after-binding",
+      "quest_id": 2910,
+      "requires_completed": [2909],
+      "event": {"kind": "quest_completed", "reference": 2909}
+    }
+  ]
+}

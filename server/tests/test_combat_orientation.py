@@ -3,11 +3,15 @@ import os
 import struct
 import unittest
 from source_view import WorldSourcePath as Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
+from wakfu_server.application.dispatch_result import DispatchResult
+from wakfu_server.application.session_combat_actions import CombatActionsMixin
 from wakfu_server.combat_orientation import apply, decode_request, response
 from wakfu_server.combat_runtime_messages import RuntimeMessages
 from wakfu_server.combat_state import Actor, Fight
+from wakfu_server.position_buffer import PositionOwnerBusy
 
 
 def extracted_session_orientation(namespace):
@@ -125,6 +129,62 @@ class OrientationTests(unittest.TestCase):
         actors.append(npc)
         fight = Fight(3, actors, cells, {0: team_zero_cells, 1: {npc.position}})
         return RuntimeMessages(fight), pc
+
+    def test_fight_direction_checkpoints_after_the_world_mirror(self):
+        for busy in (False, True):
+            with self.subTest(busy=busy):
+                fight_messages, actor = self.runtime()
+                events = []
+
+                def attach(*_args):
+                    events.append("attach")
+                    if busy:
+                        raise PositionOwnerBusy("selected session row busy")
+
+                session = CombatActionsMixin()
+                session.state = SimpleNamespace(
+                    fight=fight_messages.fight,
+                    fight_messages=fight_messages,
+                    account_id=9,
+                    character={"id": actor.id},
+                    generation="generation",
+                    body=struct.pack(">qB", actor.id, 3),
+                    connection=object(),
+                    service="world",
+                )
+                session.runtime = SimpleNamespace(
+                    POSITIONS=SimpleNamespace(
+                        flush=lambda **_: events.append("flush"), attach=attach
+                    ),
+                    STORE=object(),
+                    WORLD=SimpleNamespace(
+                        update=lambda *_, **_kwargs: events.append("world")
+                    ),
+                    send=lambda *args: events.append(args[2]),
+                    record=lambda **entry: events.append(entry["event"]),
+                )
+                session.checkpoint_fight = lambda: events.append("checkpoint")
+                with patch(
+                    "wakfu_server.world_orientation.save",
+                    return_value={"direction": 3, "packet": (12401, b"")},
+                ):
+                    result = session.handle_fight_direction()
+
+                self.assertIs(result, DispatchResult.FALLTHROUGH)
+                self.assertEqual(actor.direction, 3)
+                mirror = "world_orientation_rejected" if busy else "world"
+                self.assertEqual(
+                    events,
+                    [
+                        13494,
+                        13420,
+                        "flush",
+                        "attach",
+                        mirror,
+                        "checkpoint",
+                        "combat_orientation",
+                    ],
+                )
 
     def test_all_cardinals_during_placement_cost_no_ap_mp_and_need_no_ack(self):
         runtime, actor = self.runtime()

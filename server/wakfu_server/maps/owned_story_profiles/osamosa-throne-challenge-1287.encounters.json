@@ -1,0 +1,34 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "osamosa-throne-challenge-1287",
+  "map_id": 1287,
+  "provenance": "An original local solo throne challenge uses the existing Osamosa route, walkable native data and the installed chapter rock creature. Source scene callbacks identify the combat boundary but do not award combat progress. The original monster combat data remains intact.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "throne-arrived"
+      ],
+      "bounds": [
+        -8,
+        -21,
+        8,
+        -5
+      ],
+      "z": 0,
+      "arena_seed": [
+        0,
+        -15,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 5214,
+          "count": 1,
+          "role": "boss"
+        }
+      ]
+    }
+  ]
+}

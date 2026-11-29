@@ -1,0 +1,41 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "xelorium-present-rescue-935-chad",
+  "controller_id": "xelorium-present-rescue-935",
+  "policy_version": 1,
+  "map_id": 935,
+  "quest_id": 2429,
+  "running_only": true,
+  "requires": [],
+  "until": [
+    "rescue-chad"
+  ],
+  "native_action_source": {
+    "path": "xelorium-present-rescue-935-chad.native-actions.json",
+    "sha256": "42671c4410616d80f3b4a62b15d25c167daddb17612828df6c5f35cdf67e5267"
+  },
+  "npcs": [
+    {
+      "template_id": 1,
+      "reference_id": 3404,
+      "action_ids": [
+        662
+      ],
+      "action_type": 1,
+      "action_criterion": "GetInstanceId() == 935 || GetInstanceId() == 920 || GetInstanceId() == 919",
+      "controller_reference": 3404,
+      "x": -18,
+      "y": -19,
+      "z": -25,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {
+        "x": -19,
+        "y": -19,
+        "z": -25
+      },
+      "action_feedback": "Chad: You found me. Let's get out of here before the way to the Temple closes.",
+      "provenance": "Original scenario1943 branch input 15512 (chad) and map935 aMb speaker 3404 action 662. Reuse its direct interact without replaying the rescue cutscene."
+    }
+  ]
+}

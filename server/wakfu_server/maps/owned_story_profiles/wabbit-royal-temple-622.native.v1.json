@@ -1,0 +1,115 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 622,
+  "objects": [
+    {
+      "chunk": "-1_-3",
+      "id": 20060,
+      "payload_hex": "02000000000b010000000d000001026effffffefffffffd20003000101010100010000000331383100000016d20101",
+      "x": -17.0,
+      "y": -46.0,
+      "map_id": 622,
+      "z": 3.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    }
+  ],
+  "scenario_events": [],
+  "scenes": {},
+  "programs": {
+    "20060": {
+      "native_class": "aLl",
+      "descriptor_id": 181,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 202,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 202,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 393,
+                  "effect_type": 1,
+                  "criterion": "GetItemQuantity(17496) > 0",
+                  "parameters": [
+                    "false"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 3443,
+                  "effect_type": 12,
+                  "criterion": "GetItemQuantity(17496) <= 0",
+                  "parameters": [
+                    "17496",
+                    "1"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "interaction_approaches": {
+    "20060": [
+      [
+        -16,
+        -46,
+        3
+      ]
+    ]
+  },
+  "teleporters": {
+    "20059": {
+      "map_id": 622,
+      "id": 20059,
+      "x": -10.0,
+      "y": -1.0,
+      "z": 0.0,
+      "native_parameters": "1257",
+      "definition_id": 1257,
+      "destinations": [
+        {
+          "destination_id": 1378,
+          "map_id": 591,
+          "x": -23,
+          "y": -12,
+          "z": 0,
+          "direction": 3,
+          "criterion": "",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": false,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            0
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  },
+  "provenance": "An original Wakemu walk from the installed bow chest to a distinct local guardian formation uses verified native floor. The installed entrance, bow effect, guardian combat definition, Wa dialogue, and return are preserved."
+}

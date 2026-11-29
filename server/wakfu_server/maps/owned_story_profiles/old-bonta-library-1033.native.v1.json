@@ -1,0 +1,176 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1033,
+  "objects": [
+    {
+      "chunk": "-2_1",
+      "id": 26300,
+      "payload_hex": "02000000000b010000000d0000010409ffffffdf0000001affe40001010103ffff0016ffffffe00000001bffe4ffffffe00000001affe4ffffffe10000001bffe4ffffffe10000001affe4ffffffe20000001affe4ffffffe200000019ffe4ffffffe300000019ffe4ffffffe400000019ffe4ffffffe30000001affe4ffffffe40000001affe4ffffffe40000001bffe4ffffffe30000001bffe4ffffffe20000001bffe4ffffffc400000018ffe4ffffffc500000018ffe4ffffffc600000018ffe4ffffffc600000019ffe4ffffffc60000001affe4ffffffc50000001affe4ffffffc40000001affe4ffffffc400000019ffe4ffffffc500000019ffe4000000000000000000",
+      "x": -33.0,
+      "y": 26.0,
+      "map_id": 1033,
+      "z": -28.0,
+      "auto": false,
+      "type": "ZoneTrigger"
+    },
+    {
+      "chunk": "-3_1",
+      "id": 26305,
+      "payload_hex": "02000000000b010000000d0000010409ffffffd600000016ffe400010101030001000000043130313100000000000101",
+      "x": -42.0,
+      "y": 22.0,
+      "map_id": 1033,
+      "z": -28.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "-3_1",
+      "id": 26303,
+      "payload_hex": "02000000000b010000000d0000010409ffffffd400000015ffe400010101010008000000043130313000000000000101",
+      "x": -44.0,
+      "y": 21.0,
+      "map_id": 1033,
+      "z": -28.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "0_0",
+      "id": 26311,
+      "payload_hex": "02000000000b010000000d00000104090000000500000007000000010101010008000000043231353400000000000000",
+      "x": 5.0,
+      "y": 7.0,
+      "map_id": 1033,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    },
+    {
+      "chunk": "-4_0",
+      "id": 26228,
+      "payload_hex": "02000000000b010000000d0000010409ffffffc40000000b000c000101010100000001ffffffc40000000b000c0004323134300000003baf0001",
+      "x": -60.0,
+      "y": 11.0,
+      "map_id": 1033,
+      "z": 12.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "scenario_events": [],
+  "loot_tables": {},
+  "native_scripts": {},
+  "programs": {
+    "26305": {
+      "native_class": "aLl",
+      "descriptor_id": 1011,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1252,
+          "clx": 86,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 5000,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1283,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2515,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(2761) or IsAchievementRunning(2762)",
+                  "parameters": [
+                    "false"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "26303": {
+      "native_class": "aLl",
+      "descriptor_id": 1010,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1251,
+          "clx": 86,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 5000,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1282,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 2513,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(2761) or IsAchievementRunning(2762)",
+                  "parameters": [
+                    "false"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "teleporters": {
+    "26228": {
+      "map_id": 1033,
+      "id": 26228,
+      "x": -60.0,
+      "y": 11.0,
+      "z": 12.0,
+      "native_parameters": "2140",
+      "definition_id": 2140,
+      "destinations": [
+        {
+          "destination_id": 2369,
+          "map_id": 1034,
+          "x": 1,
+          "y": 0,
+          "z": -4,
+          "direction": 7,
+          "criterion": "IsAchievementComplete(2762)",
+          "display_reference": 0,
+          "cyZ": -1,
+          "item_reference": 0,
+          "cof": true,
+          "cvd": true,
+          "cyY": true,
+          "cyW": 0,
+          "cyX": 0,
+          "arrival_heights": [
+            -4
+          ],
+          "native_altitude_walkable": true
+        }
+      ],
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_blocks_center": false,
+      "approach_positions": []
+    }
+  }
+}

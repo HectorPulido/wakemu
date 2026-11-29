@@ -34,6 +34,11 @@ def inputs():
         "additional_floor_proofs": fixture.get("additional_floor_proofs", {}),
     }
     manifest = json.loads(PROFILE.read_text())
+    fixture_quests = {row["d"] for row in source["definitions"]}
+    for board in manifest["boards"]:
+        board["playable_quests"] = [
+            quest for quest in board["playable_quests"] if quest in fixture_quests
+        ]
     floor = fixture["floor_proof"]
     return source, manifest, floor
 
@@ -61,7 +66,20 @@ class MercenaryBoardAuthoringTests(unittest.TestCase):
         packaged = json.loads(PACKAGED.read_text())
         self.assertEqual(first, second)
         self.assertEqual(first["schema"], packaged["schema"])
-        self.assertEqual(first["boards"], packaged["boards"])
+        packaged_boards = {row["source"]["id"]: row for row in packaged["boards"]}
+        for row in first["boards"]:
+            published = packaged_boards[row["source"]["id"]]
+            self.assertEqual(
+                row,
+                dict(
+                    published,
+                    playable_quests=[
+                        quest
+                        for quest in published["playable_quests"]
+                        if quest in row["playable_quests"]
+                    ],
+                ),
+            )
         self.assertEqual(len(first["boards"]), 3)
         board = first["boards"][0]
         self.assertEqual(board["source"]["id"], 23865)

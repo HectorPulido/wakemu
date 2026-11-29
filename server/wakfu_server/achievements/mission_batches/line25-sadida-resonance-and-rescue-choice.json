@@ -1,0 +1,43 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line25-sadida-resonance-and-rescue-choice",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ced0787774ee69ff4e7272d3aede759b3977175c1a66cca61f90e4aff658bb69"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/sadida-sylargh.v1.json",
+      "sha256": "5956f99fa6ba858e2efe24c74508e78fe53e62b660c4227d7bb79aead404caef"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/resonance-bonta-monk-wine.v1.json",
+      "sha256": "f927004c095ead29c351221ddbf4b39dd4ed49d90a086b1e0f17b1bd713b0034"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/resonance-brakmar-defense.v1.json",
+      "sha256": "c8e3c843addd835cd77cb80b20e13c05e5025e976788942d93f74f76a04fb2b3"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/resonance-verified-scene-results.json",
+      "sha256": "7b4b6fbdfd62dd25a6c878607ed32d735a9d4f5b572821ef5e7c4ede0ae5daec"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/resonance-brakmar-guard-hq.json",
+      "sha256": "1ab4c8e52e54d994ad862ba2fabe9aca82ca26f4fde94b73d213eecea8d65c2c"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/xelorium-present-opening.v2.json",
+      "sha256": "4940eb19b59761d7eb30213710267ee7264f7129305c83c660f69f6aa2396a76"
+    }
+  ]
+}

@@ -27,6 +27,10 @@ VERIFIED_WIRED_PRODUCERS = {
     "dungeon_completed": "achievements/service.py fresh validated final-room completion; completed_dungeon_id reference, fight:<id> receipt",
 }
 SCOPED_WIRED_PRODUCERS = {
+    "artifact_traversed": "maps/exploration_artifact_actions.py exact authenticated native traversal effect after committed public arrival",
+    "boat_departure": "achievements/native_transport_objectives.py exact committed Boat link and destination endpoint, evaluated at the authenticated origin",
+    "character_ready": "achievements/mission_character_events.py authenticated selected character with authoritative level and position",
+    "map_departure": "maps/mission_transport.py authenticated movement toward the event's destination map in the fenced transaction",
     "transport_entered": "achievements/native_transport_objectives.py authentic committed native public source/destination, or maps/owned_story_native_links.py pinned owned native endpoint; administrative travel and map visits do not qualify",
     "npc_spoken": "achievements/npc_spoken_missions.py accepted qualified native NPC opening, or maps/owned_story_npcs.py accepted pinned owned NPC acknowledgement; exact actor/action/owner and active objective declarations required",
     "map_enter": "storage/store.py character creation and maps/mission_transport.py real map/instance transitions only",
@@ -88,8 +92,15 @@ def referenced_quest_ids(profile):
         if isinstance(row, dict) and type(row.get("quest_id")) is int:
             identities.add(row["quest_id"])
     for row in profile.get("activations", ()):
-        if isinstance(row, dict) and type(row.get("quest_id")) is int:
+        if not isinstance(row, dict):
+            continue
+        if type(row.get("quest_id")) is int:
             identities.add(row["quest_id"])
+        requires_completed = row.get("requires_completed")
+        if isinstance(requires_completed, list):
+            identities.update(
+                identity for identity in requires_completed if type(identity) is int
+            )
     for row in profile.get("links", ()):
         if not isinstance(row, dict):
             continue

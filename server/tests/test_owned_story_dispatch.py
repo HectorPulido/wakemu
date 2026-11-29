@@ -22,6 +22,83 @@ PROFILE = (
 
 
 class OwnedStoryDispatchTests(unittest.TestCase):
+    def test_literal_prison_door_requires_native_open_victory_and_key(self):
+        from wakfu_server import world_static
+        from wakfu_server.achievements import storage
+
+        profiles = PROFILE.parent
+        selected = json.loads((profiles / "whisper-prison-1299.json").read_text())
+        native = json.loads(
+            (profiles / "whisper-prison-1299.native.v1.json").read_text()
+        )
+        character = dict(
+            id=7,
+            account_id=3,
+            map_id=1299,
+            instance_id=99,
+            x=-15,
+            y=0,
+            z=0,
+            inventory_items=[],
+        )
+        completed = {"prison-arrival"}
+        db = object()
+        store = SimpleNamespace(
+            connection=lambda: nullcontext(db),
+            character=lambda *_: character,
+            now=lambda: datetime(2026, 11, 17, tzinfo=timezone.utc),
+        )
+
+        def activate(action):
+            return owned_story_dispatch.interact(
+                store,
+                3,
+                "lease",
+                character,
+                struct.pack(">qHH", 16328, action, 0),
+                loaded=True,
+                blocked=False,
+            )
+
+        with (
+            patch("wakfu_server.paid_containers._leased_owner"),
+            patch("wakfu_server.environment_interactions._guard"),
+            patch("wakfu_server.simple_item_actions._idle"),
+            patch.object(
+                owned_story_controller, "_scope", return_value=(selected, completed)
+            ),
+            patch.object(owned_story_controller, "pending_scene", return_value=None),
+            patch.object(world_static, "objects", return_value=native["objects"]),
+            patch.object(owned_story_mechanics, "sources", return_value=native),
+            patch.object(storage, "record_event", return_value=True) as receipt,
+        ):
+            result = activate(17)
+            self.assertFalse(result["applied"])
+            self.assertEqual(
+                result["packets"],
+                [
+                    (13411, struct.pack(">BiiB", 0, 11274, 1450, 0)),
+                ],
+            )
+
+            character["quest_items"] = [
+                dict(character_id=7, reference=14553, quantity=1)
+            ]
+            with self.assertRaisesRegex(ValueError, "Complete the current room"):
+                activate(17)
+            receipt.assert_not_called()
+
+            completed.add("prison-general-victory")
+            with self.assertRaises(ValueError):
+                activate(18)
+            self.assertTrue(activate(17)["applied"])
+            receipt.assert_called_once()
+            self.assertEqual(
+                receipt.call_args.args[2],
+                "owned-story:whisper-prison-1299:99:prison-door-open",
+            )
+            self.assertEqual(character["quest_items"][0]["quantity"], 1)
+
     def test_school_dresser_uses_verified_clue_descriptor_and_qualifies_room_start(
         self,
     ):
@@ -63,6 +140,7 @@ class OwnedStoryDispatchTests(unittest.TestCase):
                 owned_story_controller,
                 "_scope",
                 side_effect=[
+                    (selected, set()),
                     (selected, set()),
                     (selected, set()),
                     (selected, completed),

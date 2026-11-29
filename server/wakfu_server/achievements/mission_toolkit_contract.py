@@ -12,31 +12,48 @@ from . import counter_missions
 EVENT_KINDS = frozenset(
     (
         "character_ready",
+        "boat_departure",
         "emote_performed",
         "party_pad_completed",
         "owned_dungeon_boss_completed",
         "owned_room_defeat",
+        "owned_trial_entered",
         "monster_harvest",
         "resource_harvest",
         "resource_action_completed",
+        "owned_sample_collected",
         "item_action_completed",
         "planting",
         "monster_defeat",
         "scoped_monster_defeat",
+        "graded_monster_defeat",
         "craft_completed",
         "transport_registered",
         "transport_interacted",
         "transport_entered",
+        "world_walk_checkpoint",
+        "environmental_completed",
+        "artifact_traversed",
         "item_delivery",
         "combat_loot",
         "chest_loot",
         "generic_item_acquired",
+        "generic_action_completed",
         "dialogue",
         "npc_spoken",
         "map_enter",
         "map_departure",
         "quest_completed",
         "dungeon_completed",
+        "moon_relic_stele_pair_completed",
+        "aguabrial_intervention_final",
+        "ogrest_wrath_dungeon_completed",
+        "pandalucia_qualified_dungeon_completed",
+        "sadida_qualified_dungeon_completed",
+        "crimson_qualified_dungeon_completed",
+        "dungeon_entered",
+        "rift_entered",
+        "rift_won",
         "scenario_completed",
         "quest_item_read",
     )
@@ -122,10 +139,27 @@ def _event(row):
         if type(row.get("reference")) is not int or row["reference"] != 0:
             raise ValueError("Character-ready requires its canonical reference zero")
     elif (
-        row["kind"] in ("combat_loot", "chest_loot", "generic_item_acquired")
+        row["kind"]
+        in (
+            "combat_loot",
+            "chest_loot",
+            "generic_item_acquired",
+            "generic_action_completed",
+        )
         and "reference" not in row
     ):
         raise ValueError("Acquired loot requires its actual native item reference")
+    elif row["kind"] in (
+        "moon_relic_stele_pair_completed",
+        "aguabrial_intervention_final",
+        "ogrest_wrath_dungeon_completed",
+        "pandalucia_qualified_dungeon_completed",
+        "sadida_qualified_dungeon_completed",
+        "crimson_qualified_dungeon_completed",
+    ):
+        _positive(row.get("reference"), "qualified dungeon reference")
+    elif row["kind"] == "environmental_completed":
+        _positive(row.get("reference"), "environmental region reference")
     elif "reference" in row:
         _positive(row["reference"], "event reference")
 
@@ -162,6 +196,12 @@ def overlapping(left, right):
         and first["reference"] != second["reference"]
     ):
         return False
+    if (
+        "owned_route" in left
+        and "owned_route" in right
+        and left["owned_route"] != right["owned_route"]
+    ):
+        return False
     for scope in ("maps", "instances"):
         if (
             scope in left
@@ -193,7 +233,14 @@ def validate(profile, definitions):
         _keys(
             row,
             ("id", "quest_id", "objective_id", "event", "count"),
-            ("variable_id", "maps", "instances", "count_threshold"),
+            (
+                "variable_id",
+                "maps",
+                "instances",
+                "count_threshold",
+                "owned_route",
+                "minimum_level",
+            ),
         )
         _label(row["id"], "binding id")
         if row["id"] in ids:
@@ -203,6 +250,16 @@ def validate(profile, definitions):
         _event(row["event"])
         if row["event"]["kind"] == "character_ready":
             raise ValueError("Character-ready is activation-only")
+        if "minimum_level" in row and (
+            row["event"]["kind"] != "transport_entered"
+            or type(row["minimum_level"]) is not int
+            or not 1 <= row["minimum_level"] <= 32767
+        ):
+            raise ValueError("Invalid real-level threshold for a transport objective")
+        if "owned_route" in row:
+            if row["event"]["kind"] != "monster_defeat":
+                raise ValueError("Owned route scope requires a monster defeat event")
+            _label(row["owned_route"], "owned route")
         _scope(row)
         if row["count"] not in ("operation", "quantity"):
             raise ValueError("Unsupported mission toolkit count policy")
@@ -285,6 +342,7 @@ def validate(profile, definitions):
                 "maps",
                 "instances",
                 "requires_completed",
+                "requires_objectives",
                 "minimum_level",
                 "admission_evidence",
             ),
@@ -316,6 +374,13 @@ def validate(profile, definitions):
             _quest(by_id, identity, visible=False)
         if len(set(requirements)) != len(requirements):
             raise ValueError("Duplicate toolkit activation requirement")
+        objectives = row.get("requires_objectives", [])
+        if not isinstance(objectives, list):
+            raise ValueError("Invalid toolkit activation objective requirements")
+        for identity in objectives:
+            _positive(identity, "activation objective requirement")
+        if len(set(objectives)) != len(objectives):
+            raise ValueError("Duplicate toolkit activation objective requirement")
     return deepcopy(profile)
 
 
@@ -341,6 +406,17 @@ def matches(declaration, event, character):
             or (
                 type(character.get("instance_id")) is int
                 and character["instance_id"] in declaration["instances"]
+            )
+        )
+        and (
+            "owned_route" not in declaration
+            or declaration["owned_route"] == character.get("mission_combat_owned_route")
+        )
+        and (
+            "minimum_level" not in declaration
+            or (
+                type(character.get("level")) is int
+                and character["level"] >= declaration["minimum_level"]
             )
         )
     )

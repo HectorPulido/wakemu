@@ -23,18 +23,54 @@ def selection(configuration, body):
     for row in rows:
         if (
             not isinstance(row, dict)
-            or set(row) != {"schema", "entry", "requires", "evidence"}
+            or not {"schema", "entry", "requires", "evidence"} <= set(row)
+            or set(row)
+            - {
+                "schema",
+                "entry",
+                "requires",
+                "evidence",
+                "arrival_objective",
+                "native_arrival_event",
+            }
             or row["schema"] != KIND
             or not row["evidence"]
+            or not isinstance(row["entry"], dict)
             or not isinstance(row["requires"], list)
             or not set(row["requires"]) <= {step["id"] for step in selected["steps"]}
         ):
             raise ValueError("Generic return lacks its finite native declaration")
+        arrival = row.get("arrival_objective")
+        emit_arrival = row.get("native_arrival_event", False)
+        if emit_arrival is not False and (
+            emit_arrival is not True or arrival is not None
+        ):
+            raise ValueError("Only literal native returns can emit an arrival event")
+        if arrival is not None and (
+            not isinstance(arrival, dict)
+            or set(arrival) != {"quest_id", "objective_id", "requires"}
+            or type(arrival["objective_id"]) is not int
+            or arrival["objective_id"] <= 0
+            or type(arrival["quest_id"]) is not int
+            or arrival["quest_id"] != selected["admission"]["quest_id"]
+            or not isinstance(arrival["requires"], list)
+            or not arrival["requires"]
+            or any(
+                type(identity) is not int or identity <= 0
+                for identity in arrival["requires"]
+            )
+            or arrival["objective_id"] in arrival["requires"]
+        ):
+            raise ValueError("Authored return lacks its finite arrival objective")
         source, group, action, effect, target, direction = entry.validate_entry(
-            row["entry"]
+            row["entry"],
+            authored_exit=arrival is not None,
+            literal_return=arrival is None,
         )
         if (
-            source["map_id"] != selected["map_id"]
+            emit_arrival
+            and effect["effect_type"] != 3
+            or source["map_id"] != selected["map_id"]
             or target["map_id"] == selected["map_id"]
             or group["cod"]
             or group["coe"]
@@ -144,7 +180,10 @@ def _context(db, store, account_id, generation, location, body):
             criterion,
             character=character,
             queries=queries,
-            bypass_mission_prerequisites=True,
+            bypass_mission_prerequisites=(
+                "native_branch" not in selected["declaration"]["entry"]
+                and controller.get("enforce_native_entry_criterion") is not True
+            ),
         ):
             raise ValueError("Native generic return world or item condition failed")
     return character, configuration, selected
@@ -220,6 +259,54 @@ def complete_operation(
             destination_for=lambda *_: selected["target"],
             _db=db,
         )
+        arrival = selected["declaration"].get("arrival_objective")
+        if arrival is not None:
+            from wakfu_server.achievements.owned_quest_encounters import _advance
+
+            saved = store.character(account_id, character["id"], db)
+            if saved.get("instance_id") or any(
+                saved[key] != selected["target"][key]
+                for key in ("map_id", "x", "y", "z")
+            ):
+                raise ValueError(
+                    "Authored return did not physically reach its destination"
+                )
+            journal = storage.load_locked(db, saved["id"])
+            if arrival["quest_id"] in journal["running"] and set(
+                arrival["requires"]
+            ) <= set(journal["objectives"]):
+                result["mission_packets"] = _advance(
+                    db,
+                    store,
+                    saved,
+                    arrival,
+                    arrival["objective_id"],
+                    f"owned-script-arrival:{character['instance_id']}:{selected['source']['id']}",
+                    dict(
+                        source_object=selected["source"]["id"],
+                        source_instance=character["instance_id"],
+                        destination=selected["target"],
+                    ),
+                )
+        if selected["declaration"].get("native_arrival_event"):
+            from wakfu_server.achievements import mission_toolkit
+
+            saved = store.character(account_id, character["id"], db)
+            if saved.get("instance_id") or any(
+                saved[key] != selected["target"][key]
+                for key in ("map_id", "x", "y", "z")
+            ):
+                raise ValueError(
+                    "Native return did not physically reach its destination"
+                )
+            result["mission_packets"] = mission_toolkit.settle(
+                db,
+                store,
+                saved,
+                f"native-generic-arrival:{ticket['token']}",
+                "transport_entered",
+                selected["effect"]["action_reference"],
+            )
         storage.record_event(
             db,
             character["id"],

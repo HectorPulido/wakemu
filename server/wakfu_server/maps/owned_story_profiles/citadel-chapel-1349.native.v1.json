@@ -1,0 +1,20 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1349,
+  "objects": [
+    {
+      "x": 1.0,
+      "y": 0.0,
+      "z": 0.0,
+      "id": 33201,
+      "auto": false,
+      "type": "Teleporter",
+      "chunk": "0_0",
+      "map_id": 1349,
+      "payload_hex": "02000000000b010000000d000001054500000001000000000000000101010100000001000000010000000000000004343139320000003baf0000"
+    }
+  ],
+  "scenario_events": [],
+  "presentations": [],
+  "provenance": "An original local solo encounter on the installed floor, with unchanged native combat. Native portals and the recorded story entry source remain intact."
+}

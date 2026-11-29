@@ -1,0 +1,47 @@
+{
+  "schema": "owned-story-instance-v1",
+  "version": 1,
+  "id": "eliocalypse-aguabrial-peak-1303",
+  "map_id": 1303,
+  "entry": {
+    "kind": "native_npc_choice",
+    "map_id": 1124,
+    "reference_id": 4273,
+    "action_id": 851,
+    "node_id": 3966,
+    "choice_id": 12197,
+    "position": [
+      -2,
+      -57,
+      24
+    ],
+    "interaction_anchor": [
+      -2,
+      -56,
+      24
+    ],
+    "interaction_range": 1,
+    "arrival": [
+      0,
+      0,
+      0
+    ],
+    "direction": 7,
+    "evidence": "Original dialogue criterion and native floor. The source server portal edge is a local reconstruction."
+  },
+  "native_entry_criterion": "IsAchievementRunning(4829)\r\nand IsAchievementObjectiveComplete(9985)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    {
+      "source_id": 32886,
+      "destination_id": 4438
+    }
+  ],
+  "controller_file": "eliocalypse-aguabrial-peak-1303.json",
+  "encounters_file": "eliocalypse-aguabrial-peak-1303.encounters.json",
+  "exploration_file": "eliocalypse-aguabrial-peak-1303.exploration.json",
+  "provenance": "The installed Peak has the native abyss trigger and public Summit exit. The local owned entry connects the exact eligible Otomai choice to that terrain. Original Aguabrial1723, real victory and installed 2453 melody are retained."
+}

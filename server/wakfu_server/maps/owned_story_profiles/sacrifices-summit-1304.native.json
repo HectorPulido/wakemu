@@ -1,0 +1,62 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1304,
+  "objects": [
+    {
+      "chunk": "-1_0",
+      "id": 32884,
+      "payload_hex": "02000000000b010000000d0000010518fffffff200000001000100010100010001000000043134353500000000000101",
+      "x": -14.0,
+      "y": 1.0,
+      "map_id": 1304,
+      "z": 1.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    }
+  ],
+  "programs": {
+    "32884": {
+      "native_class": "aLl",
+      "descriptor_id": 1455,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1783,
+          "clx": 319,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1834,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 3292,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(4830)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "interaction_approaches": {
+    "32884": [
+      [
+        -13,
+        1,
+        0
+      ]
+    ]
+  }
+}

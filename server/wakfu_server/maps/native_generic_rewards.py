@@ -5,6 +5,7 @@ under the owner lock on every action; only explicitly reconstructed once rules
 use a permanent marker. A new action after consumption may reacquire an item.
 """
 
+from dataclasses import dataclass
 import hashlib
 import json
 import secrets
@@ -15,6 +16,47 @@ import re
 import math
 
 from psycopg.types.json import Jsonb
+from wakfu_server import (
+    amakna_weeding_sources,
+    pandalucia_ghost_capture,
+    pandalucia_library,
+    pandalucia_plantala_trap,
+)
+
+
+_EARNED_ARTIFACT_REWARDS = {
+    (325, 27553, 1146): (2795, 21598),
+    (554, 27669, 1163): (2819, 21599),
+}
+
+
+def _reward_inventory_view(character, rule):
+    """Use actually owned inventory when awarding these original artifacts."""
+    expected = _EARNED_ARTIFACT_REWARDS.get(
+        (rule["map_id"], rule["object_id"], rule.get("descriptor_id"))
+    )
+    projection = character.get("exploration_secrets")
+    if expected is None or not projection:
+        return character
+    effect_id, item_id = expected
+    if not any(
+        effect["effect_reference"] == effect_id
+        and effect["effect_type"] == 12
+        and effect["item_reference"] == item_id
+        for effect in rule["effects"]
+    ):
+        return character
+    # The independent travel projection never satisfies this chest's quantity
+    # guard. The normal evaluator still reads the persisted account quest bag.
+    projected_items = tuple(
+        reference
+        for reference in projection["account_item_refs"]
+        if reference != item_id
+    )
+    return dict(
+        character,
+        exploration_secrets=dict(projection, account_item_refs=projected_items),
+    )
 
 
 def _inventory_loot_leaf(db, effect):
@@ -110,6 +152,16 @@ def external_quest_scripts(db, rule, *, map_id, object_id):
     return result
 
 
+def weighted_snowdrift(map_id, object_id, descriptor_id):
+    """The only supported paired native snow-search program."""
+    return (map_id, object_id, descriptor_id) == (1124, 28532, 1279)
+
+
+def despair_book_lane(map_id, object_id, descriptor_id):
+    """The book is the crypt chest's second original action."""
+    return (map_id, object_id, descriptor_id) == (1350, 33237, 1469)
+
+
 def _rule(db, map_id, object_id):
     row = db.execute(
         "SELECT p.*,l.* FROM native_generic_reward_locations l "
@@ -134,13 +186,34 @@ def _rule(db, map_id, object_id):
             (rule["policy_id"],),
         ).fetchall()
     ]
+    snowdrift = weighted_snowdrift(map_id, object_id, rule["descriptor_id"])
+    library = pandalucia_library.is_source(map_id, object_id, rule["descriptor_id"])
+    expected_weight = (
+        pandalucia_library.LANES[0][1] if library else (50 if snowdrift else 1)
+    )
     if (
         rule["sealed"] is not True
         or not rule["authority"]
         or not rule["approaches"]
         or rule["lifecycle_mode"]
         not in ("NATIVE_INVENTORY_GUARD", "ONCE_PER_CHARACTER_RECONSTRUCTED")
-        or rule["raw_cob"] != 1
+        or rule["raw_cob"] != expected_weight
+        or library
+        and (
+            rule["wire_action"] != 0
+            or rule["group_cog"] != pandalucia_library.DURATION_MS
+            or rule["action_criterion"]
+            or any(effect["criterion"] for effect in rule["effects"])
+        )
+        or snowdrift
+        and (
+            rule["wire_action"] != 0
+            or [
+                (e["effect_reference"], e["effect_type"], e["parameters"])
+                for e in rule["effects"]
+            ]
+            != [(2966, 12, ["22799", "1"])]
+        )
         or rule["group_cnd"] != 0
         or any(
             type(rule[k]) is not int or rule[k] < 0 for k in ("group_cod", "group_coe")
@@ -152,6 +225,31 @@ def _rule(db, map_id, object_id):
         or not rule["effects"]
     ):
         raise ValueError("Unqualified native generic reward program")
+    if despair_book_lane(map_id, object_id, rule["descriptor_id"]) and (
+        rule["wire_action"] != 1
+        or rule["native_action_id"] != 1865
+        or rule["group_id"] != 1814
+        or rule["group_cog"] != 0
+        or rule["action_criterion"] != ""
+        or rule["lifecycle_mode"] != "ONCE_PER_CHARACTER_RECONSTRUCTED"
+        or [
+            (e["effect_reference"], e["effect_type"], e["criterion"], e["parameters"])
+            for e in rule["effects"]
+        ]
+        != [
+            (
+                3330,
+                12,
+                "IsAchievementActive(4952)\r\nand IsAchievementObjectiveComplete(10197)",
+                ["29436", "1"],
+            )
+        ]
+    ):
+        raise ValueError("Despair book lost its exact native post-victory lane")
+    if map_id == 1309 and object_id in _VOID_PILLARS:
+        pillar = void_pillar_action(map_id, object_id, rule["descriptor_id"])
+        if pillar is None or (rule["group_id"], rule["native_action_id"]) != pillar[:2]:
+            raise ValueError("Void Spiral pillar lost its original inspection lane")
     for effect in rule["effects"]:
         kind = effect["effect_type"]
         if (
@@ -177,10 +275,8 @@ def _rule(db, map_id, object_id):
         ):
             raise ValueError("Native loot reward differs from its original table")
         if kind != 1 and rule["lifecycle_mode"] == "NATIVE_INVENTORY_GUARD":
-            qualified = (
-                kind == 12
-                and effect["criterion"]
-                == f"GetItemQuantity({effect['item_reference']}) <= 0"
+            qualified = kind == 12 and _positive_inventory_guard(
+                effect["criterion"], effect["item_reference"]
             )
             if kind == 4:
                 if sum(row["effect_type"] != 1 for row in rule["effects"]) != 1:
@@ -304,40 +400,506 @@ def _payment(db, store, character, rule):
     return after, packets, [dict(row) for row in rows]
 
 
-def claim(
-    store, account_id, generation, character, body, *, loaded=False, blocked=False
-):
+OPERATION_SCHEMA = "native-generic-reward-operation-v1"
+_TIMED_MEMORIALS = {27670: (2820, 6933), 27671: (2821, 6934), 27672: (2822, 6935)}
+
+
+_TIMED_PRESENT_BEACONS = {
+    24996: (2177, 4817),
+    24997: (2178, 4818),
+    24998: (2179, 4819),
+}
+
+
+@dataclass(frozen=True)
+class _TimedQuestAction:
+    effect_reference: int
+    parameters: tuple[str, ...]
+    quest_id: int
+    objective_id: int
+    prerequisite: int
+    second_visual_reference: int | None = None
+    wire_action: int = 0
+
+    @property
+    def effects(self):
+        effects = [(self.effect_reference, 1, list(self.parameters))]
+        if self.second_visual_reference is not None:
+            effects.append((self.second_visual_reference, 1, []))
+        return effects
+
+    @property
+    def criterion(self):
+        return (
+            f"IsAchievementRunning({self.quest_id})\r\n"
+            f"and IsAchievementObjectiveComplete({self.prerequisite})\r\n"
+            f"and not IsAchievementObjectiveComplete({self.objective_id})"
+        )
+
+
+_TIMED_PANDALUCIA_ACTIONS = {
+    32068: _TimedQuestAction(3207, (), 4663, 9601, 9600),
+    32069: _TimedQuestAction(3208, (), 4663, 9602, 9600),
+    32070: _TimedQuestAction(3209, (), 4663, 9603, 9600),
+    32071: _TimedQuestAction(3210, (), 4663, 9604, 9600),
+    32105: _TimedQuestAction(3212, ("false",), 4666, 9622, 9618),
+    32106: _TimedQuestAction(3213, ("false",), 4666, 9623, 9622),
+    32107: _TimedQuestAction(3214, ("false",), 4666, 9624, 9623),
+    32109: _TimedQuestAction(3215, ("false",), 4669, 9644, 9643),
+    32110: _TimedQuestAction(3216, ("false",), 4669, 9645, 9644),
+    32111: _TimedQuestAction(3217, ("false",), 4669, 9646, 9645),
+    32118: _TimedQuestAction(3222, (), 4673, 9664, 9663),
+    32122: _TimedQuestAction(3223, ("true",), 4659, 9589, 9588),
+}
+_TIMED_CANYON_ACTIONS = {
+    32112: _TimedQuestAction(3218, ("false",), 4671, 9656, 9651),
+    32113: _TimedQuestAction(3219, ("false",), 4671, 9653, 9656),
+    32114: _TimedQuestAction(3220, ("false",), 4671, 9654, 9653),
+    32115: _TimedQuestAction(3221, ("false",), 4671, 9655, 9654),
+}
+
+
+_TIMED_PINGWIN_STELES = {
+    32867: _TimedQuestAction(3290, ("false",), 4838, 10073, 10084),
+    32868: _TimedQuestAction(3291, ("false",), 4838, 10074, 10084),
+}
+
+
+_VOID_PILLARS = {
+    33180: (
+        1466,
+        1810,
+        1861,
+        _TimedQuestAction(3325, ("false",), 4962, 10215, 10213, 3326, 1),
+    ),
+    33181: (
+        1467,
+        1809,
+        1860,
+        _TimedQuestAction(3323, ("false",), 4962, 10216, 10213, 3324, 1),
+    ),
+}
+
+
+def void_pillar_action(map_id, object_id, descriptor_id):
+    if map_id == 1309:
+        pillar = _VOID_PILLARS.get(object_id)
+        if pillar is not None and descriptor_id == pillar[0]:
+            return pillar[1:]
+    return None
+
+
+def _timed_quest_action(map_id, object_id):
+    if map_id == 1309 and object_id in _VOID_PILLARS:
+        return _VOID_PILLARS[object_id][3]
+    if map_id == 1252:
+        return _TIMED_PANDALUCIA_ACTIONS.get(object_id)
+    if map_id == 1257:
+        return _TIMED_CANYON_ACTIONS.get(object_id)
+    if map_id == 1297:
+        return _TIMED_PINGWIN_STELES.get(object_id)
+    return None
+
+
+@dataclass(frozen=True)
+class _TimedFixedReward:
+    duration_ms: int
+    effect_reference: int
+    item_reference: int
+    quest_id: int
+    objective_id: int
+    requires_objectives: tuple[int, ...] = ()
+    payment: tuple[int, int, bool] = (0, 0, False)
+
+
+_TIMED_STAGE_REWARDS = {
+    (1122, 28107): _TimedFixedReward(1000, 2948, 22130, 3614, 7552),
+    (1122, 28108): _TimedFixedReward(1000, 2949, 22130, 3614, 7553),
+    (1122, 28109): _TimedFixedReward(1000, 2950, 22130, 3614, 7554),
+    (1122, 28110): _TimedFixedReward(1000, 2951, 22130, 3614, 7555),
+    (1122, 28112): _TimedFixedReward(
+        10000,
+        2953,
+        22129,
+        3618,
+        7433,
+        requires_objectives=(7429, 7430, 7431, 7432),
+        payment=(22131, 4, True),
+    ),
+    (1123, 28120): _TimedFixedReward(3000, 2958, 22132, 3619, 7437),
+    (1123, 28121): _TimedFixedReward(3000, 2959, 22132, 3619, 7438),
+}
+
+
+_SADIDA_SKELETON = _TimedQuestAction(3230, (), 4722, 9819, 9818)
+
+
+def _sadida_skeleton(map_id, object_id):
+    return (map_id, object_id) == (826, 32292)
+
+
+def silent_native_script(map_id, object_id, effect_reference, parameters):
+    """These exact script references settle without a client Lua effect."""
+    return (
+        (map_id, object_id, effect_reference, parameters)
+        == (926, 25007, 2580, ["false"])
+        or (
+            _sadida_skeleton(map_id, object_id)
+            and (effect_reference, parameters) == (3230, [])
+        )
+        or pandalucia_ghost_capture.is_callback(
+            map_id, object_id, effect_reference, parameters
+        )
+    )
+
+
+def timed_fixed_source(map_id, object_id, duration, effects, *, payment=(0, 0, False)):
+    """Admit exact native occupations, including their deterministic payment."""
+    sample = amakna_weeding_sources.source(map_id, object_id)
+    if sample is not None:
+        return sample.matches_timing(duration, effects, payment)
+    if _sadida_skeleton(map_id, object_id):
+        return (
+            duration == 3000 and payment == (0, 0, True) and effects == [(3230, 1, [])]
+        )
+    if pandalucia_library.is_source(map_id, object_id):
+        return (
+            duration == pandalucia_library.DURATION_MS
+            and payment == (0, 0, False)
+            and effects == pandalucia_library.EFFECTS
+        )
+    if pandalucia_plantala_trap.is_source(map_id, object_id):
+        return pandalucia_plantala_trap.matches_timing(duration, effects, payment)
+    action = _timed_quest_action(map_id, object_id)
+    if action is not None:
+        return (
+            duration == 5000 and payment == (0, 0, False) and effects == action.effects
+        )
+    stage = _TIMED_STAGE_REWARDS.get((map_id, object_id))
+    if stage is not None:
+        return (
+            duration == stage.duration_ms
+            and effects
+            == [(stage.effect_reference, 12, [str(stage.item_reference), "1"])]
+            and payment == stage.payment
+        )
+    if payment[:2] != (0, 0):
+        return False
+    if map_id == 924:
+        beacon = _TIMED_PRESENT_BEACONS.get(object_id)
+        return (
+            beacon is not None and duration == 1000 and effects == [(beacon[0], 1, [])]
+        )
+    pair = _TIMED_MEMORIALS.get(object_id)
+    return (
+        map_id == 507
+        and duration == 2000
+        and pair is not None
+        and effects == [(pair[0], 12, ["21602", "1"])]
+    )
+
+
+def _timed(rule):
+    duration = rule.get("group_cog", 0)
+    sample = amakna_weeding_sources.source(rule["map_id"], rule["object_id"])
+    if sample is not None:
+        sample.validate(rule)
+        return duration
+    if _sadida_skeleton(rule["map_id"], rule["object_id"]) and (
+        duration != 3000
+        or rule["descriptor_id"] != 1428
+        or rule["wire_action"] != 0
+        or rule["action_criterion"]
+        or [effect["criterion"] for effect in rule["effects"]]
+        != [_SADIDA_SKELETON.criterion]
+    ):
+        raise ValueError(
+            "Sadida skeleton occupation differs from its native quest stage"
+        )
+    action = _timed_quest_action(rule["map_id"], rule["object_id"])
+    if pandalucia_plantala_trap.is_source(rule["map_id"], rule["object_id"]):
+        pandalucia_plantala_trap.validate_rule(rule)
+    elif action is not None:
+        if (
+            duration != 5000
+            or rule["wire_action"] != action.wire_action
+            or rule["action_criterion"]
+            or any(
+                effect["criterion"] != action.criterion for effect in rule["effects"]
+            )
+        ):
+            raise ValueError("Timed interaction differs from its native quest stage")
+    if duration and not timed_fixed_source(
+        rule["map_id"],
+        rule["object_id"],
+        duration,
+        [
+            (effect["effect_reference"], effect["effect_type"], effect["parameters"])
+            for effect in rule["effects"]
+        ],
+        payment=(rule["group_cod"], rule["group_coe"], rule.get("group_cof", False)),
+    ):
+        raise ValueError("Unsupported native timed reward source")
+    return duration
+
+
+def _operation_identity(rule, character, account_id, generation, body):
+    return dict(
+        schema=OPERATION_SCHEMA,
+        owner=character["id"],
+        account=account_id,
+        generation=str(generation),
+        body_hex=body.hex(),
+        rule_digest=_digest(rule),
+        position=[character[key] for key in ("map_id", "instance_id", "x", "y", "z")],
+    )
+
+
+def _completed_canyon_member(db, character, generation):
+    """Qualify the current member's own finished Canyon victory before either action edge."""
+    instance = character["instance_id"]
+    if type(instance) is not int or instance <= 0:
+        return False
+    # The generic target already locks the selected lease, account and owner.
+    # Match owned dialogue's non-blocking instance/member lock order.
+    return (
+        db.execute(
+            "SELECT 1 FROM dungeon_instances i "
+            "JOIN dungeon_instance_members m USING (instance_id,party_id) "
+            "JOIN dungeon_room_runs r USING (instance_id,party_id) "
+            "JOIN dungeon_room_encounters e ON e.instance_id=i.instance_id "
+            "AND e.room_order=r.current_room AND e.result_revision=r.revision "
+            "JOIN combat_fights f ON f.id=e.fight_id "
+            "JOIN combat_fight_participants p ON p.fight_id=e.fight_id "
+            "AND p.character_id=m.character_id AND p.team=e.player_team "
+            "WHERE i.instance_id=%s AND m.character_id=%s AND p.account_id=%s "
+            "AND m.session_generation=%s AND i.status='active' AND m.status='active' "
+            "AND i.context_route_key='native_dungeon_156' "
+            "AND (i.definition_id,i.template_id,i.start_map_id)=(156,159,1257) "
+            "AND (i.entry_map_id,i.entry_object_id,i.entry_destination_id)=(1252,31867,4035) "
+            "AND r.status='completed' AND r.current_room=jsonb_array_length(r.rooms) "
+            "AND e.encounter_scope='main' AND e.status='victory' AND f.status='finished' "
+            'AND e.result @> \'{"victory":true,"completed":true}\'::jsonb '
+            "FOR SHARE OF i,m NOWAIT",
+            (instance, character["id"], character["account_id"], generation),
+        ).fetchone()
+        is not None
+    )
+
+
+def _timed_stage_ready(db, character, object_id, generation):
+    from wakfu_server.achievements import storage
+
+    state = storage.load_locked(db, character["id"])
+    if _sadida_skeleton(character["map_id"], object_id):
+        if (
+            character["instance_id"] != 0
+            or _SADIDA_SKELETON.quest_id not in state["running"]
+            or _SADIDA_SKELETON.prerequisite not in state["objectives"]
+            or _SADIDA_SKELETON.objective_id in state["objectives"]
+        ):
+            raise ValueError(
+                "Skeleton inspection requires your own unfinished Sadida objective"
+            )
+        return
+    sample = amakna_weeding_sources.source(character["map_id"], object_id)
+    if sample is not None:
+        sample.require_ready(character, state)
+        return
+    if pandalucia_library.is_source(character["map_id"], object_id):
+        if not pandalucia_library.ready(
+            state
+        ) or not pandalucia_library.active_tower_member(db, character, generation):
+            raise ValueError(
+                "Library search requires your own unfinished tower objective"
+            )
+        return
+    action = _timed_quest_action(character["map_id"], object_id)
+    if action is not None:
+        valid_scene = (
+            _completed_canyon_member(db, character, generation)
+            if character["map_id"] == 1257
+            else character["instance_id"] == 0
+        )
+        if (
+            not valid_scene
+            or action.quest_id not in state["running"]
+            or action.prerequisite not in state["objectives"]
+            or action.objective_id in state["objectives"]
+        ):
+            raise ValueError(
+                "This interaction requires your own unfinished quest stage"
+            )
+        return
+    stage = _TIMED_STAGE_REWARDS.get((character["map_id"], object_id))
+    if stage is not None:
+        objectives = set(state["objectives"])
+        if (
+            character["instance_id"] != 0
+            or stage.quest_id not in state["running"]
+            or not set(stage.requires_objectives) <= objectives
+            or stage.objective_id in objectives
+        ):
+            raise ValueError("This occupation requires your own unfinished quest stage")
+        reference, quantity, _consumes = stage.payment
+        if reference:
+            from wakfu_server.combat_inventory_date_conditions import (
+                complete_owned_item_quantity,
+            )
+
+            if complete_owned_item_quantity(character, (reference,)) < quantity:
+                raise ValueError("This operation requires its complete native payment")
+        return
+    if character["map_id"] == 924:
+        objective = _TIMED_PRESENT_BEACONS[object_id][1]
+        if (
+            character["instance_id"] != 0
+            or 2427 not in state["running"]
+            or objective in state["objectives"]
+        ):
+            raise ValueError("The beacon requires your own unfinished quest")
+        return
+    objective = _TIMED_MEMORIALS[object_id][1]
+    if (
+        character["instance_id"] != 0
+        or 3095 not in state["running"]
+        or 6932 not in state["objectives"]
+        or objective in state["objectives"]
+    ):
+        raise ValueError(
+            "The memorial requires your own unfinished quest after village arrival"
+        )
+
+
+def begin_operation(store, account_id, generation, character, body, *, loaded, blocked):
+    """Pin the authenticated source, pose, and original occupation deadline."""
+    from wakfu_server.achievements import storage
+
+    if not loaded or blocked:
+        raise ValueError("Timed native reward requires a loaded idle session")
+    with store.connection() as db:
+        actual, rule, object_id = _target(
+            store, db, account_id, generation, character, body
+        )
+        duration = _timed(rule)
+        if not duration:
+            raise ValueError("Native reward has no timed occupation")
+        _timed_stage_ready(db, actual, object_id, generation)
+        ticket = _operation_identity(rule, actual, account_id, generation, body)
+        ticket.update(
+            token=uuid.uuid4().hex,
+            due_ms=int(store.now().timestamp() * 1000) + duration,
+        )
+        if not storage.record_event(
+            db, actual["id"], "native-generic-reward-start:" + ticket["token"], ticket
+        ):
+            raise ValueError("Timed native reward reservation collided")
+        return ticket
+
+
+def _settle_operation(db, store, character, account_id, generation, body, rule, ticket):
+    from wakfu_server.achievements import storage
+
+    expected = _operation_identity(rule, character, account_id, generation, body)
+    if (
+        not isinstance(ticket, dict)
+        or any(ticket.get(key) != value for key, value in expected.items())
+        or type(ticket.get("token")) is not str
+        or len(ticket["token"]) != 32
+        or type(ticket.get("due_ms")) is not int
+        or int(store.now().timestamp() * 1000) < ticket["due_ms"]
+    ):
+        raise ValueError("Native reward requires its own completed original occupation")
+    saved = db.execute(
+        "SELECT payload FROM character_achievement_events WHERE character_id=%s AND event_key=%s",
+        (character["id"], "native-generic-reward-start:" + ticket["token"]),
+    ).fetchone()
+    if saved is None or saved["payload"] != ticket:
+        raise ValueError("Native reward occupation receipt changed")
+    _timed_stage_ready(db, character, rule["object_id"], generation)
+    if not storage.record_event(
+        db, character["id"], "native-generic-reward-finish:" + ticket["token"], expected
+    ):
+        raise ValueError("Native reward occupation was already completed")
+
+
+def _target(store, db, account_id, generation, character, body):
     from wakfu_server.paid_containers import _leased_owner
     from wakfu_server.simple_item_actions import _idle
-    from wakfu_server.dungeon_criteria import evaluate
-    from wakfu_server.achievements import chest_scripts, rewards, storage
 
-    if type(body) is not bytes or len(body) != 12 or not loaded or blocked:
+    if type(body) is not bytes or len(body) != 12:
         raise ValueError("Generic reward requires its authenticated loaded action")
     object_id, action, parameter = struct.unpack(">qHH", body)
     if parameter != 0:
         raise ValueError("Unsupported native generic action parameter")
-    with store.connection() as db:
-        _leased_owner(store, db, account_id, generation, character)
-        rule = _rule(db, character["map_id"], object_id)
-        if rule is None or action != rule["wire_action"]:
-            raise ValueError("Unknown native generic reward action")
-        actual = store.character(account_id, character["id"], db)
-        if (
-            any(
-                actual.get(k, 0) != character.get(k, 0)
-                for k in ("map_id", "instance_id", "x", "y", "z")
+    _leased_owner(store, db, account_id, generation, character)
+    rule = _rule(db, character["map_id"], object_id)
+    if rule is None or (
+        action != rule["wire_action"]
+        and not (
+            action == 1
+            and weighted_snowdrift(
+                character["map_id"], object_id, rule["descriptor_id"]
             )
-            or [actual[k] for k in ("x", "y", "z")] not in rule["approaches"]
-        ):
-            raise ValueError("Generic reward requires its owned current approach")
-        _idle(db, actual["id"], store.now())
-        if db.execute(
-            "SELECT 1 FROM environment_interaction_tickets WHERE character_id=%s AND state='active'",
-            (actual["id"],),
-        ).fetchone():
-            raise ValueError("Another native occupation is active")
-        _source(rule)
+        )
+        and not (
+            action < len(pandalucia_library.LANES)
+            and pandalucia_library.is_source(
+                character["map_id"], object_id, rule["descriptor_id"]
+            )
+        )
+    ):
+        raise ValueError("Unknown native generic reward action")
+    actual = store.character(account_id, character["id"], db)
+    from wakfu_server import native_generic_reward_stages
+
+    stage = native_generic_reward_stages.quest_for(actual["map_id"], object_id)
+    if stage is not None and not native_generic_reward_stages.active(db, actual, stage):
+        raise ValueError("This object is unavailable during your current quest")
+    if (
+        any(
+            actual.get(k, 0) != character.get(k, 0)
+            for k in ("map_id", "instance_id", "x", "y", "z")
+        )
+        or [actual[k] for k in ("x", "y", "z")] not in rule["approaches"]
+    ):
+        raise ValueError("Generic reward requires its owned current approach")
+    _idle(db, actual["id"], store.now())
+    if db.execute(
+        "SELECT 1 FROM environment_interaction_tickets WHERE character_id=%s AND state='active'",
+        (actual["id"],),
+    ).fetchone():
+        raise ValueError("Another native occupation is active")
+    _source(rule)
+    return actual, rule, object_id
+
+
+def claim(
+    store,
+    account_id,
+    generation,
+    character,
+    body,
+    *,
+    loaded=False,
+    blocked=False,
+    operation_ticket=None,
+):
+    from wakfu_server.dungeon_criteria import evaluate
+    from wakfu_server.achievements import chest_scripts, rewards, storage
+
+    if not loaded or blocked:
+        raise ValueError("Generic reward requires its authenticated loaded action")
+    with store.connection() as db:
+        actual, rule, object_id = _target(
+            store, db, account_id, generation, character, body
+        )
+        if _timed(rule):
+            _settle_operation(
+                db, store, actual, account_id, generation, body, rule, operation_ticket
+            )
+        elif amakna_weeding_sources.source(actual["map_id"], object_id) is not None:
+            _timed_stage_ready(db, actual, object_id, generation)
         before = actual
         now_ms = int(store.now().timestamp() * 1000)
         queries = None
@@ -353,25 +915,47 @@ def claim(
                 queries = queries_from_state(
                     storage.load_locked(db, actual["id"]), now_ms=now_ms
                 )
-            # Same eKE view as native dungeon access: bags + personal QUEST +
-            # effective ACCOUNT_QUEST, including existing artifact projection.
             return evaluate(
-                store, expression, character=actual, now_ms=now_ms, queries=queries
+                store,
+                expression,
+                character=_reward_inventory_view(actual, rule),
+                now_ms=now_ms,
+                queries=queries,
             )
 
         if not allowed(rule["action_criterion"]):
             raise ValueError("Native generic action criterion failed")
+        if despair_book_lane(actual["map_id"], object_id, rule["descriptor_id"]) and (
+            actual.get("instance_id", 0) != 0
+            or not allowed(
+                "IsAchievementRunning(4952) and not IsAchievementObjectiveComplete(10198)"
+            )
+        ):
+            raise ValueError("Despair book requires its running unfinished objective")
         server_scripts = external_quest_scripts(
             db, rule, map_id=actual["map_id"], object_id=object_id
         )
+        library = pandalucia_library.is_source(
+            actual["map_id"], object_id, rule["descriptor_id"]
+        )
+        lane = struct.unpack(">qHH", body)[1] if library else None
+        visual_effects = [rule["effects"][lane]] if library else rule["effects"]
+        if pandalucia_plantala_trap.is_source(actual["map_id"], object_id):
+            visual_effects = pandalucia_plantala_trap.placement_visual(rule)
         visual = chest_scripts.packets(
             dict(
                 rule,
                 scripts=[
                     dict(effect, effect_criterion=effect["criterion"])
-                    for effect in rule["effects"]
+                    for effect in visual_effects
                     if effect["effect_type"] == 1
                     and effect["effect_reference"] not in server_scripts
+                    and not silent_native_script(
+                        actual["map_id"],
+                        object_id,
+                        effect["effect_reference"],
+                        effect["parameters"],
+                    )
                 ],
             ),
             actual["id"],
@@ -385,8 +969,25 @@ def claim(
         ballot_scope = dungeon_optional_votes.reward_scope(
             db, actual, rule, generation=generation
         )
+        capture = pandalucia_ghost_capture.is_source(actual["map_id"], object_id)
+        capture_products = (
+            pandalucia_ghost_capture.products(
+                db, actual, rule, operation_ticket, generation=generation
+            )
+            if capture
+            else None
+        )
         for effect in rule["effects"]:
-            if effect["effect_type"] == 1 or not allowed(effect["criterion"]):
+            if (
+                effect["effect_type"] == 1
+                and not capture
+                or not allowed(effect["criterion"])
+            ):
+                continue
+            if (
+                weighted_snowdrift(actual["map_id"], object_id, rule["descriptor_id"])
+                and secrets.randbelow(100) >= 50
+            ):
                 continue
             previous = None
             if ballot_scope is not None:
@@ -412,7 +1013,9 @@ def claim(
                 actual, payment_packets, consumed = _payment(db, store, actual, rule)
                 packets.extend(payment_packets)
                 paid = True
-            products = _products(db, effect, allowed=allowed)
+            products = (
+                capture_products if capture else _products(db, effect, allowed=allowed)
+            )
             for reference, quantity in sorted(products.items()):
                 packets.extend(rewards._item(db, store, actual, reference, quantity))
                 grants.append(
@@ -472,6 +1075,35 @@ def claim(
                     "generic_item_acquired",
                     object_id,
                     quantity=sum(grant["quantity"] for grant in grants),
+                )
+            )
+        if capture:
+            pandalucia_ghost_capture.confirm_credit(db, actual)
+        completed_visual = (
+            before["map_id"] == 924
+            and object_id in _TIMED_PRESENT_BEACONS
+            or _timed_quest_action(before["map_id"], object_id) is not None
+            or library
+            and lane == pandalucia_library.CORRECT_LANE
+            or before["map_id"] == amakna_weeding_sources.MAP_ID
+            and object_id == amakna_weeding_sources.GROUND_INSPECTION
+        )
+        completed_skeleton = (
+            _sadida_skeleton(before["map_id"], object_id)
+            and operation_ticket is not None
+            and allowed(_SADIDA_SKELETON.criterion)
+        )
+        if (completed_visual and visual) or completed_skeleton:
+            from wakfu_server.achievements import mission_toolkit
+
+            packets.extend(
+                mission_toolkit.settle(
+                    db,
+                    store,
+                    actual,
+                    f"generic-action-completed:{token}",
+                    "generic_action_completed",
+                    object_id,
                 )
             )
         key = None

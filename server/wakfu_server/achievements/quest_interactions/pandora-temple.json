@@ -1,0 +1,30 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 839,
+      "object_id": 22339,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -10,
+      "y": 6,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -9,
+        6,
+        0
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 1963,
+      "objective_id": 3982,
+      "native_criterion": "IsAchievementRunning(1963)&&!IsAchievementObjectiveComplete(3982)",
+      "native_effect_reference": 1024,
+      "evidence": "Installed portal panel 839/22339 uses descriptor 388, group 420, native action 428, wire 0 and effect 1024. Its sole native QV approach is (-9,6,0), connected to the real Temple arrival. Only the owner at that cell receives the panel objective."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line30-misty-isle-resonances-and-dungeon-receipts",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/misty-isle-side-receipts.json",
+      "sha256": "1a496386a7eee5aff77631930e04b2d17bf4e2bc0dbceb82ebae9d278e474db2"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/misty-isle-resonances-5333.json",
+      "sha256": "15bc626cf2ecfb03a8bb653693fa585761f7998e6db3c1e488a0162456486049"
+    }
+  ]
+}

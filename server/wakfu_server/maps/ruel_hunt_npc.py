@@ -8,6 +8,7 @@ import struct
 from wakfu_server import npc_dialogue, npc_world
 from wakfu_server.achievements import (
     mission_progress,
+    mission_toolkit,
     rewards,
     ruel_hunts,
     storage,
@@ -20,6 +21,32 @@ REFERENCE = 4573
 ACTION = 930
 MAP = 527
 POSITION = (-22, 2, 0)
+BOUNTY_HUNTER_INFORMATION = {
+    (4141, 13932): 6210,
+    (6210, 13933): 6211,
+    (6211, 13934): 6212,
+    (6212, 13935): 6213,
+    (6213, 13936): 6214,
+    (6214, 13937): 6215,
+    (6215, 13930): 0,
+}
+
+SADIDA_INQUIRY = {
+    4099: 11639,
+    4141: 11651,
+    4142: 11663,
+    4146: 11665,
+    4150: 11664,
+}
+SADIDA_REPLY = (4733, 11638)
+
+
+def _sadida_inquiry_available(state):
+    return (
+        4699 in state["running"]
+        and 9747 in state["objectives"]
+        and 9748 not in state["objectives"]
+    )
 
 
 def _enabled(db):
@@ -113,6 +140,11 @@ def begin(
         root, graph = 4142, {(4142, 10342): 4143, (4143, 10343): 4150, (4150, 10351): 0}
     else:
         root, graph = 4141, {(4141, 10341): 0}
+    if root == 4141:
+        graph.update(BOUNTY_HUNTER_INFORMATION)
+    if root in SADIDA_INQUIRY and _sadida_inquiry_available(state):
+        graph[(root, SADIDA_INQUIRY[root])] = SADIDA_REPLY[0]
+        graph[SADIDA_REPLY] = 0
     allowed_nodes = (
         {root} | {node for node, _ in graph} | {node for node in graph.values() if node}
     )
@@ -152,9 +184,24 @@ def choose(store, account_id, generation, character, session, body):
             _owner(db, current)
             if not _enabled(db) or not npc_world.nearby(current, placement()):
                 raise ValueError("Ruel está fuera de alcance")
+            edge = request["node_id"], request["choice_id"]
+            if (
+                SADIDA_INQUIRY.get(edge[0]) == edge[1] or edge == SADIDA_REPLY
+            ) and not _sadida_inquiry_available(storage.load_locked(db, current["id"])):
+                raise ValueError("Ruel's Pandalucia inquiry is unavailable")
             packet = session.choose(**request)
             packets = []
-            edge = request["node_id"], request["choice_id"]
+            if edge == SADIDA_REPLY:
+                packets.extend(
+                    mission_toolkit.settle(
+                        db,
+                        store,
+                        current,
+                        token="ruel-sadida-inquiry",
+                        kind="dialogue",
+                        reference=SADIDA_REPLY[1],
+                    )
+                )
             if edge in ((4143, 10343), (4150, 10351), (4144, 10344)):
                 before = storage.load_locked(db, current["id"])
                 after = deepcopy(before)

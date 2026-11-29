@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "id": "pandalucia-tomb-and-regional-summary",
+  "evidence": [
+    "The ordinary Tomb final sources 9670. Genuine ghost ambush objective 9667 is the unchanged gate for 4674. Four exact public NPC audiences qualify the independent regional summary talks."
+  ],
+  "bindings": [
+    {
+      "id": "pandalucia-tomb-completed-157",
+      "quest_id": 4674,
+      "objective_id": 9670,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 157
+      },
+      "maps": [
+        1255
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "pandalucia-regional-talk-9671",
+      "quest_id": 4675,
+      "objective_id": 9671,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 9671
+      },
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "pandalucia-regional-talk-9672",
+      "quest_id": 4675,
+      "objective_id": 9672,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 9672
+      },
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "pandalucia-regional-talk-9673",
+      "quest_id": 4675,
+      "objective_id": 9673,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 9673
+      },
+      "maps": [
+        1253
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "pandalucia-regional-talk-9674",
+      "quest_id": 4675,
+      "objective_id": 9674,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 9674
+      },
+      "maps": [
+        1252
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "pandalucia-4674-resume-after-ambush",
+      "quest_id": 4674,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 186,
+      "instances": [
+        0
+      ],
+      "admission_evidence": "The original level 186 and durably earned 9667 prerequisites are checked at normal selection."
+    }
+  ]
+}

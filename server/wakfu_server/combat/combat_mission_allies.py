@@ -10,7 +10,18 @@ from dataclasses import dataclass
 POLICY = "wakemu.astrub.cat-story.native-ally.v1"
 VOYAGE_POLICY = "wakemu.zinit.voyage.native-ally.v1"
 BOVIS_POLICY = "wakemu.bovis-lair.native-ally.v1"
+FRIGOST_FREEZZ_POLICY = "wakemu.frigost-freezz.native-ally.v1"
 DECLARATIONS = {
+    FRIGOST_FREEZZ_POLICY: {
+        "mission": 1237,
+        "map_id": 536,
+        "rooms": {1: (2427,)},
+        "helpers": (("doby", 2421, 100, "player", "self"),),
+        "facts": (
+            "Original native Doby 2421 level100 uses spell3590",
+            "Native quest Freezz 2427 owns count-dependent chafer summons",
+        ),
+    },
     BOVIS_POLICY: {
         "mission": 2711,
         "map_id": 1002,

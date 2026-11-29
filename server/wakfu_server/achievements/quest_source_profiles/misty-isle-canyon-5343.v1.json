@@ -1,0 +1,351 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "provenance": "Installed northern dig descriptor 1558 with exact non-consuming good pick possession and five-second operation at wire action 1.",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "d": 5343,
+      "aHe": "IsAchievementActive(5343)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 5343,
+      "cjG": 898,
+      "cjH": true,
+      "cjI": "IsAchievementComplete(5332)\r\nand GetRealLevel() >= 230",
+      "cjJ": [
+        {
+          "d": 11062,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -125,
+              "ckh": -100,
+              "cki": 12,
+              "ckj": 1401,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11074,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -125,
+              "ckh": -100,
+              "cki": 12,
+              "ckj": 1401,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11075,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -125,
+              "ckh": -100,
+              "cki": 12,
+              "ckj": 1401,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11076,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -137,
+              "ckh": -154,
+              "cki": 12,
+              "ckj": 1401,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11303,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11062) and\r\nIsAchievementObjectiveComplete(11074) and\r\nIsAchievementObjectiveComplete(11075) and\r\nIsAchievementObjectiveComplete(11076)",
+          "ckd": [
+            {
+              "ckg": -125,
+              "ckh": -100,
+              "cki": 12,
+              "ckj": 1401,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11304,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11303)",
+          "ckd": [
+            {
+              "ckg": -137,
+              "ckh": -154,
+              "cki": 12,
+              "ckj": 1401,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11340,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11304)",
+          "ckd": [
+            {
+              "ckg": -137,
+              "ckh": -154,
+              "cki": 12,
+              "ckj": 1401,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11305,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11340)",
+          "ckd": [
+            {
+              "ckg": -137,
+              "ckh": -154,
+              "cki": 12,
+              "ckj": 1401,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11306,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11305)",
+          "ckd": [
+            {
+              "ckg": -125,
+              "ckh": -100,
+              "cki": 12,
+              "ckj": 1401,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 10218,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            615154241
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 10219,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            32303,
+            10
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 231,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 0,
+      "cka": "ach.895",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-5343-northern-dig-excavation",
+      "mode": "gather",
+      "quest_id": 5343,
+      "objective_id": 11305,
+      "native_definition_sha256": "e3d55aa38d749a84a149bef6b918a6aae0009741f5410776ae29cd59b7cf23c7",
+      "source": {
+        "x": -1.0,
+        "y": -22.0,
+        "z": 0.0,
+        "id": 35153,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-2",
+        "map_id": 1421,
+        "payload_hex": "02000000000b010000000d000001058dffffffffffffffea000000010101030001000000043135353800000000000101",
+        "native_parameters": "1558",
+        "descriptor_id": 1558
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1558,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1971,
+            "clx": 203,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 2024,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3514,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(5343)\r\nand not IsAchievementObjectiveComplete(11304)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "native_class": "aLo",
+            "id": 1973,
+            "clx": 23,
+            "cod": 10611,
+            "coe": 1,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 1,
+                "native_id": 2026,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3516,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(5343)\r\nand IsAchievementObjectiveComplete(11340)\r\nand not IsAchievementObjectiveComplete(11305)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1973,
+        "clx": 23,
+        "cod": 10611,
+        "coe": 1,
+        "cof": false,
+        "cnd": 0,
+        "cog": 5000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 1,
+            "native_id": 2026,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3516,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(5343)\r\nand IsAchievementObjectiveComplete(11340)\r\nand not IsAchievementObjectiveComplete(11305)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 1,
+        "native_id": 2026,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3516,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(5343)\r\nand IsAchievementObjectiveComplete(11340)\r\nand not IsAchievementObjectiveComplete(11305)",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -1,
+          -21,
+          0
+        ]
+      ],
+      "native_occupation_ms": 5000,
+      "roster": [],
+      "scenario": null,
+      "evidence": "Installed map 1421 object 35153, descriptor 1558 group 1973 action 2026 effect 3516; requires own report 11340 and possession of one good pick 10611 throughout this five-second occupation. Its separate action 0 keeps the original inspection."
+    }
+  ]
+}

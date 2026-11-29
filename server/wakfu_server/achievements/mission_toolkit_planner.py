@@ -34,8 +34,7 @@ def _eligible(state, definition, objective, *, character, store, now_ms):
             )
             for criterion in (
                 native_effective_eligibility.criterion(definition),
-                objective["ckc"],
-                objective["cke"],
+                *native_effective_eligibility.objective_criteria(definition, objective),
             )
         )
     except (ValueError, NotImplementedError, KeyError):
@@ -49,14 +48,11 @@ def _activate(state, definitions, declarations, events, *, character, store, now
     changed = False
     for row in declarations:
         identity = row["quest_id"]
-        if (
-            row["event"]["kind"] == "character_ready"
-            and character["level"] < row["minimum_level"]
-        ):
-            continue
         if identity in state["running"] or identity in state["completed"]:
             continue
         if not set(row.get("requires_completed", ())) <= set(state["completed"]):
+            continue
+        if not set(row.get("requires_objectives", ())) <= set(state["objectives"]):
             continue
         if not any(matches(row, event, character) for event in events):
             continue

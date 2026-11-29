@@ -1,0 +1,32 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 537,
+  "objects": [
+    {
+      "x": -8.0,
+      "y": 3.0,
+      "z": 0.0,
+      "id": 18340,
+      "auto": false,
+      "type": "Teleporter",
+      "chunk": "-1_0",
+      "map_id": 537,
+      "payload_hex": "02000000000b010000000d0000010219fffffff8000000030000000100000100000002fffffff8000000030000fffffff4fffffff5000000043130333000000000000000"
+    },
+    {
+      "x": 1.0,
+      "y": 0.0,
+      "z": 0.0,
+      "id": 18341,
+      "auto": false,
+      "type": "Teleporter",
+      "chunk": "0_0",
+      "map_id": 537,
+      "payload_hex": "02000000000b010000000d0000010219000000010000000000000001010101000000010000000100000000000000043130323900000000000000"
+    }
+  ],
+  "programs": {},
+  "scenario_events": [],
+  "scenes": {},
+  "event_signatures": {}
+}

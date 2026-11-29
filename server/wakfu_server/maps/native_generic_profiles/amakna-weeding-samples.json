@@ -1,0 +1,437 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1374,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1670,
+            "clx": 203,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1712,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3136,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4268)\r\nand IsAchievementRunning(4269)\r\nand IsAchievementObjectiveComplete(8839)\r\nand not IsAchievementObjectiveComplete(8840)",
+                    "parameters": [
+                      "False"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 146.0,
+        "y": -24.0,
+        "z": 0.0,
+        "id": 30700,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "8_-2",
+        "map_id": 1134,
+        "payload_hex": "02000000000b010000000d000001046e00000092ffffffe800000001010101000f000000043133373400000000000000",
+        "native_parameters": "1374",
+        "descriptor_id": 1374
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "da77996301aace4f1e01cf071d838ae8ce31abb05607aaa1563b69c8e3e17c00",
+      "approaches": [
+        [
+          146,
+          -23,
+          0
+        ],
+        [
+          146,
+          -25,
+          0
+        ],
+        [
+          145,
+          -24,
+          0
+        ],
+        [
+          147,
+          -24,
+          0
+        ]
+      ],
+      "state": {
+        "id": 30700,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1134,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The exact installed object and effects require both running contracts and the original journal stage. Matching source, native floor and uninterrupted occupation authorize the result.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3136": "6aa48b180944c6f1df199b72c381514c4a7c1d930e49f4af8abd7c43f88e5372"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1375,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1671,
+            "clx": 343,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 2000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1713,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3144,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(4268)\r\nand IsAchievementRunning(4269)\r\nand IsAchievementObjectiveComplete(8840)\r\nand not IsAchievementObjectiveComplete(8841)",
+                    "parameters": [
+                      "26335",
+                      "1"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3137,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4268)\r\nand IsAchievementRunning(4269)\r\nand IsAchievementObjectiveComplete(8840)\r\nand not IsAchievementObjectiveComplete(8841)",
+                    "parameters": [
+                      "False"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 166.0,
+        "y": 8.0,
+        "z": 0.0,
+        "id": 30701,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "9_0",
+        "map_id": 1134,
+        "payload_hex": "02000000000b010000000d000001046e000000a60000000800000001010101000f000000043133373500000000000000",
+        "native_parameters": "1375",
+        "descriptor_id": 1375
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "da77996301aace4f1e01cf071d838ae8ce31abb05607aaa1563b69c8e3e17c00",
+      "approaches": [
+        [
+          166,
+          9,
+          0
+        ],
+        [
+          165,
+          8,
+          0
+        ],
+        [
+          167,
+          8,
+          0
+        ]
+      ],
+      "state": {
+        "id": 30701,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1134,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The exact installed object and effects require both running contracts and the original journal stage. Matching source, native floor and uninterrupted occupation authorize the result.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3137": "a4f105a4dce58a3b5490a06edc82cdafbe07e19f6a8808ea686c511de5b1d8b6"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1379,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1675,
+            "clx": 19,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1717,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3141,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(4268)\r\nand IsAchievementRunning(4270)\r\nand not IsAchievementObjectiveComplete(8845)",
+                    "parameters": [
+                      "26336",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 79.0,
+        "y": -35.0,
+        "z": 0.0,
+        "id": 30862,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "4_-2",
+        "map_id": 1134,
+        "payload_hex": "02000000000b010000000d000001046e0000004fffffffdd00000001010101000d000000043133373900000000000101",
+        "native_parameters": "1379",
+        "descriptor_id": 1379
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "da77996301aace4f1e01cf071d838ae8ce31abb05607aaa1563b69c8e3e17c00",
+      "approaches": [
+        [
+          79,
+          -34,
+          0
+        ],
+        [
+          79,
+          -36,
+          0
+        ],
+        [
+          80,
+          -35,
+          0
+        ]
+      ],
+      "state": {
+        "id": 30862,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1134,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The exact installed object and effects require both running contracts and the original journal stage. Matching source, native floor and uninterrupted occupation authorize the result.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1380,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1676,
+            "clx": 19,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1718,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3142,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(4268)\r\nand IsAchievementRunning(4270)\r\nand not IsAchievementObjectiveComplete(8846)",
+                    "parameters": [
+                      "26336",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -21.0,
+        "y": 41.0,
+        "z": -9.0,
+        "id": 30864,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-2_2",
+        "map_id": 1134,
+        "payload_hex": "02000000000b010000000d000001046effffffeb00000029fff70001010103000d000000043133383000000000000101",
+        "native_parameters": "1380",
+        "descriptor_id": 1380
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "da77996301aace4f1e01cf071d838ae8ce31abb05607aaa1563b69c8e3e17c00",
+      "approaches": [
+        [
+          -22,
+          41,
+          -9
+        ],
+        [
+          -20,
+          41,
+          -9
+        ],
+        [
+          -21,
+          42,
+          -9
+        ]
+      ],
+      "state": {
+        "id": 30864,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1134,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The exact installed object and effects require both running contracts and the original journal stage. Matching source, native floor and uninterrupted occupation authorize the result.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1381,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1677,
+            "clx": 19,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1719,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3143,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(4268)\r\nand IsAchievementRunning(4270)\r\nand not IsAchievementObjectiveComplete(8847)",
+                    "parameters": [
+                      "26336",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 147.0,
+        "y": -6.0,
+        "z": 0.0,
+        "id": 30863,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "8_-1",
+        "map_id": 1134,
+        "payload_hex": "02000000000b010000000d000001046e00000093fffffffa00000001010101000d000000043133383100000000000101",
+        "native_parameters": "1381",
+        "descriptor_id": 1381
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "da77996301aace4f1e01cf071d838ae8ce31abb05607aaa1563b69c8e3e17c00",
+      "approaches": [
+        [
+          147,
+          -5,
+          0
+        ],
+        [
+          147,
+          -7,
+          0
+        ],
+        [
+          148,
+          -6,
+          0
+        ]
+      ],
+      "state": {
+        "id": 30863,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1134,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The exact installed object and effects require both running contracts and the original journal stage. Matching source, native floor and uninterrupted occupation authorize the result.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "id": "zinit-wild-camp",
+  "evidence": [
+    "Physical Scepter effect 2787 moves from the exterior at x=3 to the separated interior camp at x=1. The reverse 2789 remains real travel without journal credit.",
+    "Native progression is 3223 → 3224 → 3222 → 3226 → 3227. The 3226 accepted Mishell acknowledgment separately enforces genuine completed Kelba 2556."
+  ],
+  "bindings": [
+    {
+      "id": "wild-camp-scepter-entry",
+      "quest_id": 3224,
+      "objective_id": 6741,
+      "event": {
+        "kind": "artifact_traversed",
+        "reference": 2787
+      },
+      "maps": [
+        1118
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "zinit-camp-3224-after-3223-earned",
+      "quest_id": 3224,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3223
+      },
+      "requires_completed": [
+        3223
+      ]
+    },
+    {
+      "id": "zinit-camp-3224-after-3223-recovery",
+      "quest_id": 3224,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3223
+      ],
+      "minimum_level": 51,
+      "admission_evidence": "Recover native admission after earned 3223 and real level 51."
+    },
+    {
+      "id": "zinit-camp-3222-after-3224-earned",
+      "quest_id": 3222,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3224
+      },
+      "requires_completed": [
+        3224
+      ]
+    },
+    {
+      "id": "zinit-camp-3222-after-3224-recovery",
+      "quest_id": 3222,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3224
+      ],
+      "minimum_level": 45,
+      "admission_evidence": "Recover native admission after earned 3224 and real level 45."
+    },
+    {
+      "id": "zinit-camp-3226-after-3222-earned",
+      "quest_id": 3226,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3222
+      },
+      "requires_completed": [
+        3222
+      ]
+    },
+    {
+      "id": "zinit-camp-3226-after-3222-recovery",
+      "quest_id": 3226,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3222
+      ],
+      "minimum_level": 51,
+      "admission_evidence": "Recover native admission after earned 3222 and real level 51."
+    },
+    {
+      "id": "zinit-camp-3227-after-3226-earned",
+      "quest_id": 3227,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3226
+      },
+      "requires_completed": [
+        3226
+      ]
+    },
+    {
+      "id": "zinit-camp-3227-after-3226-recovery",
+      "quest_id": 3227,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        3226
+      ],
+      "minimum_level": 65,
+      "admission_evidence": "Recover native admission after earned 3226 and real level 65."
+    }
+  ]
+}

@@ -105,6 +105,11 @@
           3217,
           7994,
           0
+        ],
+        [
+          2767,
+          6675,
+          0
         ]
       ],
       "running_roots": {
@@ -492,6 +497,11 @@
           3277,
           8078,
           0
+        ],
+        [
+          3225,
+          8077,
+          0
         ]
       ]
     },
@@ -799,6 +809,21 @@
           "z": 0
         },
         "interaction_anchor_evidence": "Reviewed adjacent actual native527 ground and connectededges in zinit-preparation-npc-floors.json. Preserve originalmarkerheight evenwhereactorpinisraised; actualflooranchorcontrolsinteraction.",
+        "running_roots": {
+          "2676": 2437
+        },
+        "running_root_branches": {
+          "2676": [
+            {
+              "root": 4131,
+              "criterion": "IsAchievementObjectiveComplete(8330) and not IsAchievementObjectiveComplete(8335)"
+            },
+            {
+              "root": 2437,
+              "criterion": "not IsAchievementObjectiveComplete(8330) or IsAchievementObjectiveComplete(8335)"
+            }
+          ]
+        },
         "graph": []
       },
       "objectives": [
@@ -814,12 +839,57 @@
         [
           2437,
           10322,
-          0
+          4131
+        ],
+        [
+          4131,
+          10318,
+          2437
         ],
         [
           2437,
           5911,
           0
+        ],
+        [
+          2437,
+          5912,
+          2438
+        ],
+        [
+          2438,
+          5914,
+          2439
+        ],
+        [
+          2438,
+          5915,
+          2440
+        ],
+        [
+          2438,
+          5918,
+          2446
+        ],
+        [
+          2438,
+          5913,
+          2437
+        ],
+        [
+          2439,
+          5922,
+          2438
+        ],
+        [
+          2440,
+          5923,
+          2438
+        ],
+        [
+          2446,
+          5930,
+          2438
         ]
       ]
     },

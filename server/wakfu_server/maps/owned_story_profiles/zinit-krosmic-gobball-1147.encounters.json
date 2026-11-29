@@ -1,0 +1,31 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "zinit-krosmic-gobball-1147-native-fight",
+  "map_id": 1147,
+  "provenance": "Original Wolfram4418/action892 native opening3988/10054 and acknowledgement3989/10056, actual Forgotten Dimension1147 combat marker7634's successor objective7643 and installed script2299/18969. The actual enemy and reward rows are installed; native-floor arena formation is a reviewed local owner association. The native 1147/28484/2872 escape remains available.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [],
+      "bounds": [
+        -6,
+        -16,
+        6,
+        -6
+      ],
+      "z": 0,
+      "arena_seed": [
+        0,
+        -11,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 4419,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

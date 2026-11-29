@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "bilbyza-earned-totem-followups",
+  "evidence": [
+    "The existing King dialogue settles 1266 and 1269. Advance only from durable completion of the immediately preceding quest.",
+    "Objective 2398 accepts the earned completion of either existing dimension branch, 1471 or 1472. The original branch eligibility requires completed 1267. Branch selection and terminal outcome belong to their actual producers, not to the parent links.",
+    "After the King awards the invitation for 1269, 1270 guides the player to the existing Bilbyza and Show entrances. Invitation delivery never credits the quiz objective."
+  ],
+  "bindings": [],
+  "links": [
+    {
+      "parent_quest_id": 1268,
+      "objective_id": 2398,
+      "child_quest_id": 1471
+    },
+    {
+      "parent_quest_id": 1268,
+      "objective_id": 2398,
+      "child_quest_id": 1472
+    }
+  ],
+  "activations": [
+    {
+      "id": "bilbyza-earned-king-to-totem",
+      "quest_id": 1267,
+      "event": {"kind": "quest_completed", "reference": 1266},
+      "requires_completed": [1266]
+    },
+    {
+      "id": "bilbyza-earned-totem-to-dimension",
+      "quest_id": 1268,
+      "event": {"kind": "quest_completed", "reference": 1267},
+      "requires_completed": [1267]
+    },
+    {
+      "id": "bilbyza-earned-dimension-to-king",
+      "quest_id": 1269,
+      "event": {"kind": "quest_completed", "reference": 1268},
+      "requires_completed": [1268]
+    },
+    {
+      "id": "bilbyza-earned-invitation-to-music-quiz",
+      "quest_id": 1270,
+      "event": {"kind": "quest_completed", "reference": 1269},
+      "requires_completed": [1269]
+    }
+  ]
+}

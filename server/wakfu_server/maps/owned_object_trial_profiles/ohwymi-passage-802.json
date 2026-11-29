@@ -1,0 +1,77 @@
+{
+  "schema": "owned-object-trials-v1",
+  "id": "ohwymi-passage-802",
+  "map_id": 802,
+  "maximum_members": 1,
+  "native_sources": {
+    "path": "ohwymi-passage-802.native.v1.json",
+    "sha256": "057f4e2395ae083035bd94db78c1b9302b254ec5dbfa603ed5670f642a480e24"
+  },
+  "story_quest_id": 1760,
+  "provenance": "The native cemetery opening leads to the actual private passage. Three locally authored survey stops use the ordinary authenticated walk; the original free return remains available.",
+  "entry_effects": [
+    {
+      "kind": "information",
+      "text": "Follow the passage and stop at (-14, 1), (-40, -1), then (-50, 19)."
+    }
+  ],
+  "allowed_item_transfers": [],
+  "sources": [],
+  "trials": [
+    {
+      "id": "survey-the-descent",
+      "kind": "ordered_checkpoints",
+      "requires": [],
+      "sources": [],
+      "checkpoints": [
+        [
+          -14,
+          1,
+          -17
+        ],
+        [
+          -40,
+          -1,
+          -25
+        ],
+        [
+          -50,
+          19,
+          -34
+        ]
+      ],
+      "checkpoint_effects": [
+        {
+          "kind": "information",
+          "text": [
+            "Survey stops: ",
+            {
+              "fact": "index"
+            },
+            "/3."
+          ]
+        }
+      ],
+      "effects": {
+        "begin": [],
+        "failure": [
+          {
+            "kind": "information",
+            "text": "Follow the passage and stop at (-14, 1), (-40, -1), then (-50, 19)."
+          }
+        ],
+        "success": [
+          {
+            "kind": "quest_objective",
+            "quest_id": 1760,
+            "objective_id": 3826
+          },
+          {
+            "kind": "information",
+            "text": "Use the return door, then the lower opening in the cemetery."
+          }
+        ]
+      }
+    }
+  ]
+}

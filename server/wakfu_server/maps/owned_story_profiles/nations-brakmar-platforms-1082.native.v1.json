@@ -1,0 +1,280 @@
+{
+  "interaction_approaches": {
+    "26858": [
+      [
+        8,
+        -7,
+        -4
+      ],
+      [
+        7,
+        -6,
+        -4
+      ]
+    ],
+    "26914": [
+      [
+        16,
+        -2,
+        -4
+      ],
+      [
+        16,
+        -4,
+        -4
+      ],
+      [
+        17,
+        -3,
+        -4
+      ]
+    ],
+    "26915": [
+      [
+        16,
+        -7,
+        -4
+      ],
+      [
+        17,
+        -8,
+        -4
+      ],
+      [
+        17,
+        -6,
+        -4
+      ]
+    ]
+  },
+  "map_id": 1082,
+  "objects": [
+    {
+      "auto": false,
+      "chunk": "0_-1",
+      "descriptor_id": 1072,
+      "id": 26858,
+      "map_id": 1082,
+      "native_parameters": "1072",
+      "payload_hex": "02000000000b010000000d000001043a00000007fffffff9fffc00010100010009000000043130373200000068e90101",
+      "type": "GenericActivableInteractiveElement",
+      "x": 7.0,
+      "y": -7.0,
+      "z": -4.0
+    },
+    {
+      "auto": false,
+      "chunk": "0_-1",
+      "descriptor_id": 1072,
+      "id": 26915,
+      "map_id": 1082,
+      "native_parameters": "1072",
+      "payload_hex": "02000000000b010000000d000001043a00000011fffffff9fffc0001010001000e000000043130373200000000000101",
+      "type": "GenericActivableInteractiveElement",
+      "x": 17.0,
+      "y": -7.0,
+      "z": -4.0
+    },
+    {
+      "auto": false,
+      "chunk": "0_-1",
+      "descriptor_id": 1072,
+      "id": 26914,
+      "map_id": 1082,
+      "native_parameters": "1072",
+      "payload_hex": "02000000000b010000000d000001043a00000010fffffffdfffc00010100030007000000043130373200000000000101",
+      "type": "GenericActivableInteractiveElement",
+      "x": 16.0,
+      "y": -3.0,
+      "z": -4.0
+    }
+  ],
+  "programs": {
+    "26858": {
+      "descriptor_id": 1072,
+      "groups": [
+        {
+          "actions": [
+            {
+              "criterion": "",
+              "effects": [
+                {
+                  "action_reference": 2629,
+                  "criterion": "",
+                  "effect_type": 1,
+                  "native_class": "aLm",
+                  "parameters": []
+                }
+              ],
+              "native_class": "aLn",
+              "native_id": 1351,
+              "raw_cob": 1.0,
+              "wire_action": 0
+            }
+          ],
+          "clx": 66,
+          "cnd": 0,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cog": 0,
+          "id": 1318,
+          "native_class": "aLo"
+        }
+      ],
+      "native_class": "aLl"
+    },
+    "26914": {
+      "descriptor_id": 1072,
+      "groups": [
+        {
+          "actions": [
+            {
+              "criterion": "",
+              "effects": [
+                {
+                  "action_reference": 2629,
+                  "criterion": "",
+                  "effect_type": 1,
+                  "native_class": "aLm",
+                  "parameters": []
+                }
+              ],
+              "native_class": "aLn",
+              "native_id": 1351,
+              "raw_cob": 1.0,
+              "wire_action": 0
+            }
+          ],
+          "clx": 66,
+          "cnd": 0,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cog": 0,
+          "id": 1318,
+          "native_class": "aLo"
+        }
+      ],
+      "native_class": "aLl"
+    },
+    "26915": {
+      "descriptor_id": 1072,
+      "groups": [
+        {
+          "actions": [
+            {
+              "criterion": "",
+              "effects": [
+                {
+                  "action_reference": 2629,
+                  "criterion": "",
+                  "effect_type": 1,
+                  "native_class": "aLm",
+                  "parameters": []
+                }
+              ],
+              "native_class": "aLn",
+              "native_id": 1351,
+              "raw_cob": 1.0,
+              "wire_action": 0
+            }
+          ],
+          "clx": 66,
+          "cnd": 0,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cog": 0,
+          "id": 1318,
+          "native_class": "aLo"
+        }
+      ],
+      "native_class": "aLl"
+    }
+  },
+  "provenance": "Original Wakemu three-control experiment on installed factory floor. Three separate native controls attest the three journal platforms. The third control requires the other two. Both original passages retain their literal endpoints.",
+  "scenario_events": [],
+  "scenes": {},
+  "schema": "owned-story-native-sources-v1",
+  "teleporters": {
+    "26839": {
+      "approach_blocks_center": false,
+      "approach_mask": 0,
+      "approach_orientation": 1,
+      "approach_positions": [],
+      "definition_id": 2264,
+      "destinations": [
+        {
+          "arrival_heights": [
+            0
+          ],
+          "cof": true,
+          "criterion": "",
+          "cvd": true,
+          "cyW": 0,
+          "cyX": 0,
+          "cyY": true,
+          "cyZ": -1,
+          "destination_id": 2501,
+          "direction": 3,
+          "display_reference": 0,
+          "item_reference": 0,
+          "map_id": 1081,
+          "native_altitude_walkable": true,
+          "x": 5,
+          "y": -3,
+          "z": 0
+        }
+      ],
+      "id": 26839,
+      "map_id": 1082,
+      "native_parameters": "2264",
+      "x": 0.0,
+      "y": 1.0,
+      "z": 0.0
+    },
+    "26840": {
+      "approach_blocks_center": false,
+      "approach_mask": 1,
+      "approach_orientation": 3,
+      "approach_positions": [
+        {
+          "x": 14,
+          "y": -14,
+          "z": -4
+        }
+      ],
+      "definition_id": 2265,
+      "destinations": [
+        {
+          "arrival_heights": [
+            0
+          ],
+          "cof": false,
+          "criterion": "IsAchievementComplete(2927)",
+          "cvd": true,
+          "cyW": 0,
+          "cyX": 0,
+          "cyY": true,
+          "cyZ": -1,
+          "destination_id": 2502,
+          "direction": 7,
+          "display_reference": 194,
+          "item_reference": 0,
+          "map_id": 1083,
+          "native_altitude_walkable": true,
+          "x": -1,
+          "y": 0,
+          "z": 0
+        }
+      ],
+      "id": 26840,
+      "map_id": 1082,
+      "native_parameters": "2265",
+      "x": 14.0,
+      "y": -15.0,
+      "z": -4.0
+    }
+  }
+}

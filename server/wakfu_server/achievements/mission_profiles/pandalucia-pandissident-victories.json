@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "pandalucia-pandissident-victories",
+  "evidence": [
+    "Native 4667 objective 9635 requires ten qualifying Pandissident defeats through achievement variable 714. The existing regional world producer verifies defeated original members of an authenticated group in Pandalucia's Pandissident Village. Native quest admission requires level 171 and earned objective 9623.",
+    "The original 4668 admission follows 9635 at real level 171. The separate 9636 hand-in to Chiv still closes 4667."
+  ],
+  "bindings": [
+    {
+      "id": "pandissident-village-defeats",
+      "quest_id": 4667,
+      "objective_id": 9635,
+      "event": {"kind": "scoped_monster_defeat", "reference": 4667},
+      "maps": [1252],
+      "instances": [0],
+      "variable_id": 714,
+      "count": "quantity"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "forbidden-city-after-pandissident-defeats",
+      "quest_id": 4668,
+      "event": {"kind": "scoped_monster_defeat", "reference": 4667},
+      "maps": [1252],
+      "instances": [0]
+    },
+    {
+      "id": "forbidden-city-recover-earned-admission",
+      "quest_id": 4668,
+      "event": {"kind": "character_ready", "reference": 0},
+      "instances": [0],
+      "minimum_level": 171,
+      "admission_evidence": "Original 4668 qualification requires the durable information objective 9635 and real level 171. Reconnect restores admission for players who already earned 9635."
+    }
+  ]
+}

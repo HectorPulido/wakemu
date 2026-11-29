@@ -1,5 +1,4 @@
 {
-  "schema": "reviewed-native-mercenary-boards-v1",
   "boards": [
     {
       "source": {
@@ -12,67 +11,69 @@
         "chunk": "1_2",
         "map_id": 527,
         "payload_hex": "02000000000b010000000d000001020f000000120000002e000d000101010300110000000335303800000000000101",
-        "native_parameters": "508",
-        "descriptor_id": 508
+        "descriptor_id": 508,
+        "native_parameters": "508"
       },
+      "category": 237,
       "native_group": {
-        "native_class": "aLo",
         "id": 977,
         "clx": 285,
+        "cnd": 0,
         "cod": 0,
         "coe": 0,
         "cof": false,
-        "cnd": 0,
         "cog": 0,
         "actions": [
           {
-            "native_class": "aLn",
-            "wire_action": 0,
-            "native_id": 997,
-            "criterion": "",
-            "raw_cob": 1.0,
             "effects": [
               {
-                "native_class": "aLm",
-                "action_reference": 2133,
-                "effect_type": 11,
                 "criterion": "GetRealLevel() >= 6",
                 "parameters": [
                   "237"
-                ]
+                ],
+                "effect_type": 11,
+                "native_class": "aLm",
+                "action_reference": 2133
               }
-            ]
+            ],
+            "raw_cob": 1.0,
+            "criterion": "",
+            "native_id": 997,
+            "wire_action": 0,
+            "native_class": "aLn"
           }
-        ]
+        ],
+        "native_class": "aLo"
       },
       "native_action": {
-        "native_class": "aLn",
-        "wire_action": 0,
-        "native_id": 997,
-        "criterion": "",
-        "raw_cob": 1.0,
         "effects": [
           {
-            "native_class": "aLm",
-            "action_reference": 2133,
-            "effect_type": 11,
             "criterion": "GetRealLevel() >= 6",
             "parameters": [
               "237"
-            ]
+            ],
+            "effect_type": 11,
+            "native_class": "aLm",
+            "action_reference": 2133
           }
-        ]
+        ],
+        "raw_cob": 1.0,
+        "criterion": "",
+        "native_id": 997,
+        "wire_action": 0,
+        "native_class": "aLn"
       },
       "native_effect": {
-        "native_class": "aLm",
-        "action_reference": 2133,
-        "effect_type": 11,
         "criterion": "GetRealLevel() >= 6",
         "parameters": [
           "237"
-        ]
+        ],
+        "effect_type": 11,
+        "native_class": "aLm",
+        "action_reference": 2133
       },
-      "category": 237,
+      "anchor_evidence": "Reviewed native527 floor at18,45,0 with bidirectional exterior edges in original geometry0bfbbc314349dd929561c9a93dd65fed6c3d52a78a886cbabb28515893394cb0. Native interactive pin18,46,13 is preserved as a decorative elevation; player position is checked against this adjacent actual floor.",
+      "geometry_sha256": "0bfbbc314349dd929561c9a93dd65fed6c3d52a78a886cbabb28515893394cb0",
       "playable_quests": [
         2135,
         2140
@@ -81,9 +82,7 @@
         "x": 18,
         "y": 45,
         "z": 0
-      },
-      "anchor_evidence": "Reviewed native527 floor at18,45,0 with bidirectional exterior edges in original geometry0bfbbc314349dd929561c9a93dd65fed6c3d52a78a886cbabb28515893394cb0. Native interactive pin18,46,13 is preserved as a decorative elevation; player position is checked against this adjacent actual floor.",
-      "geometry_sha256": "0bfbbc314349dd929561c9a93dd65fed6c3d52a78a886cbabb28515893394cb0"
+      }
     },
     {
       "source": {
@@ -96,67 +95,69 @@
         "chunk": "0_2",
         "map_id": 527,
         "payload_hex": "02000000000b010000000d000001020f000000100000002e000d000101010300110000000335343400000000000101",
-        "native_parameters": "544",
-        "descriptor_id": 544
+        "descriptor_id": 544,
+        "native_parameters": "544"
       },
+      "category": 238,
       "native_group": {
-        "native_class": "aLo",
         "id": 1014,
         "clx": 285,
+        "cnd": 0,
         "cod": 0,
         "coe": 0,
         "cof": false,
-        "cnd": 0,
         "cog": 0,
         "actions": [
           {
-            "native_class": "aLn",
-            "wire_action": 0,
-            "native_id": 1034,
-            "criterion": "",
-            "raw_cob": 1.0,
             "effects": [
               {
-                "native_class": "aLm",
-                "action_reference": 2170,
-                "effect_type": 11,
                 "criterion": "GetRealLevel() >= 6",
                 "parameters": [
                   "238"
-                ]
+                ],
+                "effect_type": 11,
+                "native_class": "aLm",
+                "action_reference": 2170
               }
-            ]
+            ],
+            "raw_cob": 1.0,
+            "criterion": "",
+            "native_id": 1034,
+            "wire_action": 0,
+            "native_class": "aLn"
           }
-        ]
+        ],
+        "native_class": "aLo"
       },
       "native_action": {
-        "native_class": "aLn",
-        "wire_action": 0,
-        "native_id": 1034,
-        "criterion": "",
-        "raw_cob": 1.0,
         "effects": [
           {
-            "native_class": "aLm",
-            "action_reference": 2170,
-            "effect_type": 11,
             "criterion": "GetRealLevel() >= 6",
             "parameters": [
               "238"
-            ]
+            ],
+            "effect_type": 11,
+            "native_class": "aLm",
+            "action_reference": 2170
           }
-        ]
+        ],
+        "raw_cob": 1.0,
+        "criterion": "",
+        "native_id": 1034,
+        "wire_action": 0,
+        "native_class": "aLn"
       },
       "native_effect": {
-        "native_class": "aLm",
-        "action_reference": 2170,
-        "effect_type": 11,
         "criterion": "GetRealLevel() >= 6",
         "parameters": [
           "238"
-        ]
+        ],
+        "effect_type": 11,
+        "native_class": "aLm",
+        "action_reference": 2170
       },
-      "category": 238,
+      "anchor_evidence": "Reviewed native527 connected floor16,45,0 with bidirectional exterior edges in original geometry0bfbbc314349dd929561c9a93dd65fed6c3d52a78a886cbabb28515893394cb0. Original decorative sprite16,46,13 remains unchanged; player range/height use this actual adjacent floor.",
+      "geometry_sha256": "0bfbbc314349dd929561c9a93dd65fed6c3d52a78a886cbabb28515893394cb0",
       "playable_quests": [
         2138,
         2143,
@@ -168,9 +169,7 @@
         "x": 16,
         "y": 45,
         "z": 0
-      },
-      "anchor_evidence": "Reviewed native527 connected floor16,45,0 with bidirectional exterior edges in original geometry0bfbbc314349dd929561c9a93dd65fed6c3d52a78a886cbabb28515893394cb0. Original decorative sprite16,46,13 remains unchanged; player range/height use this actual adjacent floor.",
-      "geometry_sha256": "0bfbbc314349dd929561c9a93dd65fed6c3d52a78a886cbabb28515893394cb0"
+      }
     },
     {
       "source": {
@@ -183,67 +182,69 @@
         "chunk": "-2_0",
         "map_id": 546,
         "payload_hex": "02000000000b010000000d0000010222ffffffec0000000d000d000101010300010000000335323100000000000101",
-        "native_parameters": "521",
-        "descriptor_id": 521
+        "descriptor_id": 521,
+        "native_parameters": "521"
       },
+      "category": 239,
       "native_group": {
-        "native_class": "aLo",
         "id": 1015,
         "clx": 285,
+        "cnd": 0,
         "cod": 0,
         "coe": 0,
         "cof": false,
-        "cnd": 0,
         "cog": 0,
         "actions": [
           {
-            "native_class": "aLn",
-            "wire_action": 0,
-            "native_id": 1035,
-            "criterion": "",
-            "raw_cob": 1.0,
             "effects": [
               {
-                "native_class": "aLm",
-                "action_reference": 2171,
-                "effect_type": 11,
                 "criterion": "GetRealLevel() >= 6",
                 "parameters": [
                   "239"
-                ]
+                ],
+                "effect_type": 11,
+                "native_class": "aLm",
+                "action_reference": 2171
               }
-            ]
+            ],
+            "raw_cob": 1.0,
+            "criterion": "",
+            "native_id": 1035,
+            "wire_action": 0,
+            "native_class": "aLn"
           }
-        ]
+        ],
+        "native_class": "aLo"
       },
       "native_action": {
-        "native_class": "aLn",
-        "wire_action": 0,
-        "native_id": 1035,
-        "criterion": "",
-        "raw_cob": 1.0,
         "effects": [
           {
-            "native_class": "aLm",
-            "action_reference": 2171,
-            "effect_type": 11,
             "criterion": "GetRealLevel() >= 6",
             "parameters": [
               "239"
-            ]
+            ],
+            "effect_type": 11,
+            "native_class": "aLm",
+            "action_reference": 2171
           }
-        ]
+        ],
+        "raw_cob": 1.0,
+        "criterion": "",
+        "native_id": 1035,
+        "wire_action": 0,
+        "native_class": "aLn"
       },
       "native_effect": {
-        "native_class": "aLm",
-        "action_reference": 2171,
-        "effect_type": 11,
         "criterion": "GetRealLevel() >= 6",
         "parameters": [
           "239"
-        ]
+        ],
+        "effect_type": 11,
+        "native_class": "aLm",
+        "action_reference": 2171
       },
-      "category": 239,
+      "anchor_evidence": "Reviewed actual native546 floor-20,14,0 andbidirectionaledge to-21,14,0, geometry14329d080c48f16bd01c01296016695fd20bcd55a5c54bcbd726f5bcbc16d25d. Nativeelevatedsprite-20,13,13 ispreserved; actualfloor controlsownedrange. Highercontracts retainallnative lower-rank prerequisites;2149 genuinearcade isnotimplementedorofferedbythispublication.",
+      "geometry_sha256": "14329d080c48f16bd01c01296016695fd20bcd55a5c54bcbd726f5bcbc16d25d",
       "playable_quests": [
         2139,
         2147,
@@ -255,13 +256,859 @@
         "x": -20,
         "y": 14,
         "z": 0
+      }
+    },
+    {
+      "source": {
+        "x": -87.0,
+        "y": -69.0,
+        "z": -37.0,
+        "id": 26468,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-5_-4",
+        "map_id": 999,
+        "payload_hex": "02000000000b010000000d00000103e7ffffffa9ffffffbbffdb00010101030011000000043130313300000000000101",
+        "descriptor_id": 1013,
+        "native_parameters": "1013"
       },
-      "anchor_evidence": "Reviewed actual native546 floor-20,14,0 andbidirectionaledge to-21,14,0, geometry14329d080c48f16bd01c01296016695fd20bcd55a5c54bcbd726f5bcbc16d25d. Nativeelevatedsprite-20,13,13 ispreserved; actualfloor controlsownedrange. Highercontracts retainallnative lower-rank prerequisites;2149 genuinearcade isnotimplementedorofferedbythispublication.",
-      "geometry_sha256": "14329d080c48f16bd01c01296016695fd20bcd55a5c54bcbd726f5bcbc16d25d"
+      "category": 385,
+      "native_group": {
+        "id": 1254,
+        "clx": 285,
+        "cnd": 0,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cog": 0,
+        "actions": [
+          {
+            "effects": [
+              {
+                "criterion": "GetRealLevel() >= 171",
+                "parameters": [
+                  "385"
+                ],
+                "effect_type": 11,
+                "native_class": "aLm",
+                "action_reference": 2519
+              }
+            ],
+            "raw_cob": 1.0,
+            "criterion": "",
+            "native_id": 1285,
+            "wire_action": 0,
+            "native_class": "aLn"
+          }
+        ],
+        "native_class": "aLo"
+      },
+      "native_action": {
+        "effects": [
+          {
+            "criterion": "GetRealLevel() >= 171",
+            "parameters": [
+              "385"
+            ],
+            "effect_type": 11,
+            "native_class": "aLm",
+            "action_reference": 2519
+          }
+        ],
+        "raw_cob": 1.0,
+        "criterion": "",
+        "native_id": 1285,
+        "wire_action": 0,
+        "native_class": "aLn"
+      },
+      "native_effect": {
+        "criterion": "GetRealLevel() >= 171",
+        "parameters": [
+          "385"
+        ],
+        "effect_type": 11,
+        "native_class": "aLm",
+        "action_reference": 2519
+      },
+      "anchor_evidence": "Actual native map 999 board 26468, adjacent approved Sm6 floor (-87, -68, -50), reachable in 121 steps from the Moon pier. The decorative interactive altitude remains in the native source.",
+      "geometry_sha256": "766f9d316eb942a154f473aaed9ff1851a2dc225e3021e655f99d098f17d7fd1",
+      "playable_quests": [
+        2823,
+        2824,
+        2825,
+        2827,
+        2828
+      ],
+      "interaction_anchor": {
+        "x": -87,
+        "y": -68,
+        "z": -50
+      }
+    },
+    {
+      "source": {
+        "x": -89.0,
+        "y": -69.0,
+        "z": -37.0,
+        "id": 26430,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-5_-4",
+        "map_id": 999,
+        "payload_hex": "02000000000b010000000d00000103e7ffffffa7ffffffbbffdb00010101030031000000043130323600000000000101",
+        "descriptor_id": 1026,
+        "native_parameters": "1026"
+      },
+      "category": 386,
+      "native_group": {
+        "id": 1267,
+        "clx": 285,
+        "cnd": 0,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cog": 0,
+        "actions": [
+          {
+            "effects": [
+              {
+                "criterion": "GetRealLevel() >= 171",
+                "parameters": [
+                  "386"
+                ],
+                "effect_type": 11,
+                "native_class": "aLm",
+                "action_reference": 2536
+              }
+            ],
+            "raw_cob": 1.0,
+            "criterion": "",
+            "native_id": 1298,
+            "wire_action": 0,
+            "native_class": "aLn"
+          }
+        ],
+        "native_class": "aLo"
+      },
+      "native_action": {
+        "effects": [
+          {
+            "criterion": "GetRealLevel() >= 171",
+            "parameters": [
+              "386"
+            ],
+            "effect_type": 11,
+            "native_class": "aLm",
+            "action_reference": 2536
+          }
+        ],
+        "raw_cob": 1.0,
+        "criterion": "",
+        "native_id": 1298,
+        "wire_action": 0,
+        "native_class": "aLn"
+      },
+      "native_effect": {
+        "criterion": "GetRealLevel() >= 171",
+        "parameters": [
+          "386"
+        ],
+        "effect_type": 11,
+        "native_class": "aLm",
+        "action_reference": 2536
+      },
+      "anchor_evidence": "Actual native map 999 board 26430, adjacent approved Sm6 floor (-89, -68, -50), reachable in 123 steps from the Moon pier. The decorative interactive altitude remains in the native source.",
+      "geometry_sha256": "766f9d316eb942a154f473aaed9ff1851a2dc225e3021e655f99d098f17d7fd1",
+      "playable_quests": [
+        2830,
+        2831,
+        2832,
+        2833,
+        2829
+      ],
+      "interaction_anchor": {
+        "x": -89,
+        "y": -68,
+        "z": -50
+      }
+    },
+    {
+      "source": {
+        "x": -69.0,
+        "y": -22.0,
+        "z": 13.0,
+        "id": 27823,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-4_-2",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffffbbffffffea000d00010101030011000000043131373200000000000101",
+        "native_parameters": "1172",
+        "descriptor_id": 1172
+      },
+      "native_group": {
+        "native_class": "aLo",
+        "id": 1428,
+        "clx": 285,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 0,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1461,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2834,
+                "effect_type": 11,
+                "criterion": "GetRealLevel() >= 111",
+                "parameters": [
+                  "539"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "native_action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1461,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2834,
+            "effect_type": 11,
+            "criterion": "GetRealLevel() >= 111",
+            "parameters": [
+              "539"
+            ]
+          }
+        ]
+      },
+      "native_effect": {
+        "native_class": "aLm",
+        "action_reference": 2834,
+        "effect_type": 11,
+        "criterion": "GetRealLevel() >= 111",
+        "parameters": [
+          "539"
+        ]
+      },
+      "category": 539,
+      "playable_quests": [
+        3322,
+        3323,
+        3324,
+        3325,
+        3326
+      ],
+      "interaction_anchor": {
+        "x": -69,
+        "y": -21,
+        "z": 0
+      },
+      "anchor_evidence": "Literal native qv cardinal offset and reciprocal installed 1120 walking floor.",
+      "geometry_sha256": "18779a92da22f0c7a08c17c92af644ee39f2acbe01fa6a3a2d807a50ab4d65ef"
+    },
+    {
+      "source": {
+        "x": -67.0,
+        "y": -22.0,
+        "z": 13.0,
+        "id": 27822,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-4_-2",
+        "map_id": 1120,
+        "payload_hex": "02000000000b010000000d0000010460ffffffbdffffffea000d00010101030011000000043131373300000000000101",
+        "native_parameters": "1173",
+        "descriptor_id": 1173
+      },
+      "native_group": {
+        "native_class": "aLo",
+        "id": 1429,
+        "clx": 285,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 0,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1462,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2835,
+                "effect_type": 11,
+                "criterion": "GetRealLevel() >= 126",
+                "parameters": [
+                  "540"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "native_action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1462,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2835,
+            "effect_type": 11,
+            "criterion": "GetRealLevel() >= 126",
+            "parameters": [
+              "540"
+            ]
+          }
+        ]
+      },
+      "native_effect": {
+        "native_class": "aLm",
+        "action_reference": 2835,
+        "effect_type": 11,
+        "criterion": "GetRealLevel() >= 126",
+        "parameters": [
+          "540"
+        ]
+      },
+      "category": 540,
+      "playable_quests": [
+        3327,
+        3328,
+        3329,
+        3330,
+        3331
+      ],
+      "interaction_anchor": {
+        "x": -67,
+        "y": -21,
+        "z": 0
+      },
+      "anchor_evidence": "Literal native qv cardinal offset and reciprocal installed 1120 walking floor.",
+      "geometry_sha256": "18779a92da22f0c7a08c17c92af644ee39f2acbe01fa6a3a2d807a50ab4d65ef"
+    },
+    {
+      "source": {
+        "x": 59.0,
+        "y": -14.0,
+        "z": 12.0,
+        "id": 30097,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "3_-1",
+        "map_id": 1134,
+        "payload_hex": "02000000000b010000000d000001046e0000003bfffffff2000c00010101030011000000043133363600000000000101",
+        "native_parameters": "1366",
+        "descriptor_id": 1366
+      },
+      "native_group": {
+        "native_class": "aLo",
+        "id": 1659,
+        "clx": 373,
+        "cod": 0,
+        "coe": 0,
+        "cof": true,
+        "cnd": 0,
+        "cog": 0,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1700,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3113,
+                "effect_type": 11,
+                "criterion": "GetRealLevel() >= 36",
+                "parameters": [
+                  "706"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "native_action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1700,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3113,
+            "effect_type": 11,
+            "criterion": "GetRealLevel() >= 36",
+            "parameters": [
+              "706"
+            ]
+          }
+        ]
+      },
+      "native_effect": {
+        "native_class": "aLm",
+        "action_reference": 3113,
+        "effect_type": 11,
+        "criterion": "GetRealLevel() >= 36",
+        "parameters": [
+          "706"
+        ]
+      },
+      "category": 706,
+      "playable_quests": [
+        4268
+      ],
+      "interaction_anchor": {
+        "x": 58,
+        "y": -13,
+        "z": 1
+      },
+      "anchor_evidence": "Native object direction and mask project onto this connected physical SN floor.",
+      "geometry_sha256": "da77996301aace4f1e01cf071d838ae8ce31abb05607aaa1563b69c8e3e17c00"
+    },
+    {
+      "source": {
+        "x": 61.0,
+        "y": -14.0,
+        "z": 12.0,
+        "id": 31078,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "3_-1",
+        "map_id": 1134,
+        "payload_hex": "02000000000b010000000d000001046e0000003dfffffff2000c00010101030011000000043133363600000000000101",
+        "native_parameters": "1366",
+        "descriptor_id": 1366
+      },
+      "native_group": {
+        "native_class": "aLo",
+        "id": 1659,
+        "clx": 373,
+        "cod": 0,
+        "coe": 0,
+        "cof": true,
+        "cnd": 0,
+        "cog": 0,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1700,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3113,
+                "effect_type": 11,
+                "criterion": "GetRealLevel() >= 36",
+                "parameters": [
+                  "706"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "native_action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1700,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3113,
+            "effect_type": 11,
+            "criterion": "GetRealLevel() >= 36",
+            "parameters": [
+              "706"
+            ]
+          }
+        ]
+      },
+      "native_effect": {
+        "native_class": "aLm",
+        "action_reference": 3113,
+        "effect_type": 11,
+        "criterion": "GetRealLevel() >= 36",
+        "parameters": [
+          "706"
+        ]
+      },
+      "category": 706,
+      "playable_quests": [
+        4268
+      ],
+      "interaction_anchor": {
+        "x": 60,
+        "y": -13,
+        "z": -1
+      },
+      "anchor_evidence": "Native object direction and mask project onto this connected physical SN floor.",
+      "geometry_sha256": "da77996301aace4f1e01cf071d838ae8ce31abb05607aaa1563b69c8e3e17c00"
+    },
+    {
+      "source": {
+        "x": 2.0,
+        "y": 53.0,
+        "z": -54.0,
+        "id": 31080,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_2",
+        "map_id": 1136,
+        "payload_hex": "02000000000b010000000d00000104700000000200000035ffca00010101030011000000043133393100000000000101",
+        "native_parameters": "1391",
+        "descriptor_id": 1391
+      },
+      "native_group": {
+        "native_class": "aLo",
+        "id": 1688,
+        "clx": 379,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 0,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 1,
+            "native_id": 1730,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3155,
+                "effect_type": 11,
+                "criterion": "GetRealLevel() >= 126",
+                "parameters": [
+                  "725"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "native_action": {
+        "native_class": "aLn",
+        "wire_action": 1,
+        "native_id": 1730,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3155,
+            "effect_type": 11,
+            "criterion": "GetRealLevel() >= 126",
+            "parameters": [
+              "725"
+            ]
+          }
+        ]
+      },
+      "native_effect": {
+        "native_class": "aLm",
+        "action_reference": 3155,
+        "effect_type": 11,
+        "criterion": "GetRealLevel() >= 126",
+        "parameters": [
+          "725"
+        ]
+      },
+      "category": 725,
+      "playable_quests": [
+        4283
+      ],
+      "interaction_anchor": {
+        "x": 2,
+        "y": 52,
+        "z": -50
+      },
+      "anchor_evidence": "Connected original upper promenade floor directly south of the public board.",
+      "geometry_sha256": "46f1a384abe236081221e4c6d53b24b1c25dfb4520f31f8e2f0ab93b4eb547d4"
+    },
+    {
+      "source": {
+        "x": 4.0,
+        "y": 53.0,
+        "z": -54.0,
+        "id": 31081,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_2",
+        "map_id": 1136,
+        "payload_hex": "02000000000b010000000d00000104700000000400000035ffca00010101030011000000043133393100000000000101",
+        "native_parameters": "1391",
+        "descriptor_id": 1391
+      },
+      "native_group": {
+        "native_class": "aLo",
+        "id": 1688,
+        "clx": 379,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 0,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 1,
+            "native_id": 1730,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3155,
+                "effect_type": 11,
+                "criterion": "GetRealLevel() >= 126",
+                "parameters": [
+                  "725"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "native_action": {
+        "native_class": "aLn",
+        "wire_action": 1,
+        "native_id": 1730,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3155,
+            "effect_type": 11,
+            "criterion": "GetRealLevel() >= 126",
+            "parameters": [
+              "725"
+            ]
+          }
+        ]
+      },
+      "native_effect": {
+        "native_class": "aLm",
+        "action_reference": 3155,
+        "effect_type": 11,
+        "criterion": "GetRealLevel() >= 126",
+        "parameters": [
+          "725"
+        ]
+      },
+      "category": 725,
+      "playable_quests": [
+        4283
+      ],
+      "interaction_anchor": {
+        "x": 4,
+        "y": 52,
+        "z": -50
+      },
+      "anchor_evidence": "Connected original upper promenade floor directly south of the public board.",
+      "geometry_sha256": "46f1a384abe236081221e4c6d53b24b1c25dfb4520f31f8e2f0ab93b4eb547d4"
+    },
+    {
+      "source": {
+        "x": -19.0,
+        "y": -55.0,
+        "z": -27.0,
+        "id": 31082,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-2_-4",
+        "map_id": 1137,
+        "payload_hex": "02000000000b010000000d0000010471ffffffedffffffc9ffe500010101030011000000043133393200000000000101",
+        "native_parameters": "1392",
+        "descriptor_id": 1392
+      },
+      "native_group": {
+        "native_class": "aLo",
+        "id": 1690,
+        "clx": 380,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 0,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1732,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3157,
+                "effect_type": 11,
+                "criterion": "GetRealLevel() >= 81",
+                "parameters": [
+                  "728"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "native_action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1732,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3157,
+            "effect_type": 11,
+            "criterion": "GetRealLevel() >= 81",
+            "parameters": [
+              "728"
+            ]
+          }
+        ]
+      },
+      "native_effect": {
+        "native_class": "aLm",
+        "action_reference": 3157,
+        "effect_type": 11,
+        "criterion": "GetRealLevel() >= 81",
+        "parameters": [
+          "728"
+        ]
+      },
+      "category": 728,
+      "playable_quests": [
+        4288
+      ],
+      "interaction_anchor": {
+        "x": -19,
+        "y": -54,
+        "z": -38
+      },
+      "anchor_evidence": "Native Brakmar board 31082 on 1137; connected interaction floor (-19, -54, -38) is present in the signed map and native exploration topology.",
+      "geometry_sha256": "b6e19042a19d74b2a71a5c58b3e6f56d5f6d9d93a8e2f20c8cd999f8196caf28"
+    },
+    {
+      "source": {
+        "x": -17.0,
+        "y": -55.0,
+        "z": -27.0,
+        "id": 31083,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-4",
+        "map_id": 1137,
+        "payload_hex": "02000000000b010000000d0000010471ffffffefffffffc9ffe500010101030011000000043133393200000000000101",
+        "native_parameters": "1392",
+        "descriptor_id": 1392
+      },
+      "native_group": {
+        "native_class": "aLo",
+        "id": 1690,
+        "clx": 380,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 0,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1732,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3157,
+                "effect_type": 11,
+                "criterion": "GetRealLevel() >= 81",
+                "parameters": [
+                  "728"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "native_action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1732,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3157,
+            "effect_type": 11,
+            "criterion": "GetRealLevel() >= 81",
+            "parameters": [
+              "728"
+            ]
+          }
+        ]
+      },
+      "native_effect": {
+        "native_class": "aLm",
+        "action_reference": 3157,
+        "effect_type": 11,
+        "criterion": "GetRealLevel() >= 81",
+        "parameters": [
+          "728"
+        ]
+      },
+      "category": 728,
+      "playable_quests": [
+        4288
+      ],
+      "interaction_anchor": {
+        "x": -17,
+        "y": -54,
+        "z": -40
+      },
+      "anchor_evidence": "Native Brakmar board 31083 on 1137; connected interaction floor (-17, -54, -40) is present in the signed map and native exploration topology.",
+      "geometry_sha256": "b6e19042a19d74b2a71a5c58b3e6f56d5f6d9d93a8e2f20c8cd999f8196caf28"
     }
   ],
+  "schema": "reviewed-native-mercenary-boards-v1",
   "definitions": [
     {
+      "d": 2135,
       "aHe": "IsAchievementActive(2135)",
       "aeV": 3,
       "aqb": false,
@@ -271,42 +1118,42 @@
       "cjI": "",
       "cjJ": [
         {
+          "d": 4228,
           "ckb": true,
           "ckc": "",
           "ckd": [],
           "cke": "",
           "ckf": [
             {
+              "d": 810,
               "ckm": "GetAchievementVariable(\"nbChachasKilled\") >= 3",
               "ckn": [
                 828
               ],
-              "d": 810,
               "native_class": "aJQ"
             }
           ],
-          "d": 4228,
           "native_class": "aJN"
         }
       ],
       "cjK": [
         {
+          "d": 3680,
           "aeV": 6,
           "ckk": false,
           "ckl": [
             7671
           ],
-          "d": 3680,
           "native_class": "aJP"
         },
         {
+          "d": 4649,
           "aeV": 5,
           "ckk": false,
           "ckl": [
             12686,
             20
           ],
-          "d": 4649,
           "native_class": "aJP"
         }
       ],
@@ -326,9 +1173,8 @@
       "cjY": 1,
       "cjZ": 0,
       "cka": "",
-      "d": 2135,
-      "getDuration": 0,
       "isVisible": true,
+      "getDuration": 0,
       "native_class": "aJM"
     },
     {
@@ -452,6 +1298,7 @@
       "native_class": "aJM"
     },
     {
+      "d": 2138,
       "aHe": "IsAchievementActive(2138)",
       "aeV": 3,
       "aqb": false,
@@ -461,6 +1308,7 @@
       "cjI": "",
       "cjJ": [
         {
+          "d": 4230,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -474,37 +1322,36 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4230,
           "native_class": "aJN"
         }
       ],
       "cjK": [
         {
+          "d": 3701,
           "aeV": 6,
           "ckk": false,
           "ckl": [
             8565
           ],
-          "d": 3701,
           "native_class": "aJP"
         },
         {
+          "d": 4658,
           "aeV": 5,
           "ckk": false,
           "ckl": [
             12686,
             20
           ],
-          "d": 4658,
           "native_class": "aJP"
         },
         {
+          "d": 7198,
           "aeV": 11,
           "ckk": false,
           "ckl": [
             1500
           ],
-          "d": 7198,
           "native_class": "aJP"
         }
       ],
@@ -524,12 +1371,12 @@
       "cjY": 3,
       "cjZ": 4,
       "cka": "ach.238",
-      "d": 2138,
-      "getDuration": 0,
       "isVisible": true,
+      "getDuration": 0,
       "native_class": "aJM"
     },
     {
+      "d": 2143,
       "aHe": "IsAchievementActive(2143)",
       "aeV": 3,
       "aqb": false,
@@ -539,6 +1386,7 @@
       "cjI": "",
       "cjJ": [
         {
+          "d": 4242,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -552,10 +1400,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4242,
           "native_class": "aJN"
         },
         {
+          "d": 4243,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -569,10 +1417,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4243,
           "native_class": "aJN"
         },
         {
+          "d": 4244,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -586,10 +1434,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4244,
           "native_class": "aJN"
         },
         {
+          "d": 4245,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -603,28 +1451,27 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4245,
           "native_class": "aJN"
         }
       ],
       "cjK": [
         {
+          "d": 3690,
           "aeV": 6,
           "ckk": false,
           "ckl": [
             7671
           ],
-          "d": 3690,
           "native_class": "aJP"
         },
         {
+          "d": 4654,
           "aeV": 5,
           "ckk": false,
           "ckl": [
             12686,
             4
           ],
-          "d": 4654,
           "native_class": "aJP"
         }
       ],
@@ -644,12 +1491,12 @@
       "cjY": 1,
       "cjZ": 0,
       "cka": "ach.238",
-      "d": 2143,
-      "getDuration": 0,
       "isVisible": true,
+      "getDuration": 0,
       "native_class": "aJM"
     },
     {
+      "d": 2144,
       "aHe": "IsAchievementActive(2144)",
       "aeV": 3,
       "aqb": false,
@@ -659,6 +1506,7 @@
       "cjI": "",
       "cjJ": [
         {
+          "d": 4246,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -672,10 +1520,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4246,
           "native_class": "aJN"
         },
         {
+          "d": 4247,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -689,10 +1537,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4247,
           "native_class": "aJN"
         },
         {
+          "d": 4248,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -706,10 +1554,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4248,
           "native_class": "aJN"
         },
         {
+          "d": 4249,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -723,28 +1571,27 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4249,
           "native_class": "aJN"
         }
       ],
       "cjK": [
         {
+          "d": 3691,
           "aeV": 6,
           "ckk": false,
           "ckl": [
             7671
           ],
-          "d": 3691,
           "native_class": "aJP"
         },
         {
+          "d": 4655,
           "aeV": 5,
           "ckk": false,
           "ckl": [
             12686,
             4
           ],
-          "d": 4655,
           "native_class": "aJP"
         }
       ],
@@ -764,12 +1611,12 @@
       "cjY": 1,
       "cjZ": 1,
       "cka": "ach.238",
-      "d": 2144,
-      "getDuration": 0,
       "isVisible": true,
+      "getDuration": 0,
       "native_class": "aJM"
     },
     {
+      "d": 2145,
       "aHe": "IsAchievementActive(2145)",
       "aeV": 3,
       "aqb": false,
@@ -779,6 +1626,7 @@
       "cjI": "",
       "cjJ": [
         {
+          "d": 4250,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -792,28 +1640,27 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4250,
           "native_class": "aJN"
         }
       ],
       "cjK": [
         {
+          "d": 3703,
           "aeV": 6,
           "ckk": false,
           "ckl": [
             7671
           ],
-          "d": 3703,
           "native_class": "aJP"
         },
         {
+          "d": 4656,
           "aeV": 5,
           "ckk": false,
           "ckl": [
             12686,
             8
           ],
-          "d": 4656,
           "native_class": "aJP"
         }
       ],
@@ -833,12 +1680,12 @@
       "cjY": 2,
       "cjZ": 2,
       "cka": "ach.238",
-      "d": 2145,
-      "getDuration": 0,
       "isVisible": true,
+      "getDuration": 0,
       "native_class": "aJM"
     },
     {
+      "d": 2146,
       "aHe": "IsAchievementActive(2146)",
       "aeV": 3,
       "aqb": false,
@@ -848,6 +1695,7 @@
       "cjI": "",
       "cjJ": [
         {
+          "d": 4251,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -861,10 +1709,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4251,
           "native_class": "aJN"
         },
         {
+          "d": 4252,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -878,10 +1726,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4252,
           "native_class": "aJN"
         },
         {
+          "d": 4253,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -895,10 +1743,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4253,
           "native_class": "aJN"
         },
         {
+          "d": 4254,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -912,10 +1760,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4254,
           "native_class": "aJN"
         },
         {
+          "d": 4255,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -929,10 +1777,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4255,
           "native_class": "aJN"
         },
         {
+          "d": 4256,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -946,28 +1794,27 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4256,
           "native_class": "aJN"
         }
       ],
       "cjK": [
         {
+          "d": 3702,
           "aeV": 6,
           "ckk": false,
           "ckl": [
             7671
           ],
-          "d": 3702,
           "native_class": "aJP"
         },
         {
+          "d": 4657,
           "aeV": 5,
           "ckk": false,
           "ckl": [
             12686,
             8
           ],
-          "d": 4657,
           "native_class": "aJP"
         }
       ],
@@ -987,12 +1834,12 @@
       "cjY": 2,
       "cjZ": 3,
       "cka": "ach.238",
-      "d": 2146,
-      "getDuration": 0,
       "isVisible": true,
+      "getDuration": 0,
       "native_class": "aJM"
     },
     {
+      "d": 2139,
       "aHe": "IsAchievementActive(2139)",
       "aeV": 3,
       "aqb": false,
@@ -1002,6 +1849,7 @@
       "cjI": "",
       "cjJ": [
         {
+          "d": 4231,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -1015,37 +1863,36 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4231,
           "native_class": "aJN"
         }
       ],
       "cjK": [
         {
+          "d": 3699,
           "aeV": 6,
           "ckk": false,
           "ckl": [
             8565
           ],
-          "d": 3699,
           "native_class": "aJP"
         },
         {
+          "d": 4663,
           "aeV": 5,
           "ckk": false,
           "ckl": [
             12686,
             20
           ],
-          "d": 4663,
           "native_class": "aJP"
         },
         {
+          "d": 7197,
           "aeV": 11,
           "ckk": false,
           "ckl": [
             1500
           ],
-          "d": 7197,
           "native_class": "aJP"
         }
       ],
@@ -1065,12 +1912,12 @@
       "cjY": 3,
       "cjZ": 4,
       "cka": "ach.239",
-      "d": 2139,
-      "getDuration": 0,
       "isVisible": true,
+      "getDuration": 0,
       "native_class": "aJM"
     },
     {
+      "d": 2147,
       "aHe": "IsAchievementActive(2147)",
       "aeV": 3,
       "aqb": false,
@@ -1080,6 +1927,7 @@
       "cjI": "",
       "cjJ": [
         {
+          "d": 4368,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -1093,10 +1941,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4368,
           "native_class": "aJN"
         },
         {
+          "d": 4258,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -1110,10 +1958,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4258,
           "native_class": "aJN"
         },
         {
+          "d": 4259,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -1127,10 +1975,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4259,
           "native_class": "aJN"
         },
         {
+          "d": 4260,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -1144,28 +1992,27 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4260,
           "native_class": "aJN"
         }
       ],
       "cjK": [
         {
+          "d": 3724,
           "aeV": 6,
           "ckk": false,
           "ckl": [
             7671
           ],
-          "d": 3724,
           "native_class": "aJP"
         },
         {
+          "d": 4659,
           "aeV": 5,
           "ckk": false,
           "ckl": [
             12686,
             4
           ],
-          "d": 4659,
           "native_class": "aJP"
         }
       ],
@@ -1185,9 +2032,8 @@
       "cjY": 1,
       "cjZ": 0,
       "cka": "ach.239",
-      "d": 2147,
-      "getDuration": 0,
       "isVisible": true,
+      "getDuration": 0,
       "native_class": "aJM"
     },
     {
@@ -1260,6 +2106,7 @@
       "native_class": "aJM"
     },
     {
+      "d": 2150,
       "aHe": "IsAchievementActive(2150)",
       "aeV": 3,
       "aqb": false,
@@ -1269,6 +2116,7 @@
       "cjI": "",
       "cjJ": [
         {
+          "d": 4682,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -1282,28 +2130,27 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4682,
           "native_class": "aJN"
         }
       ],
       "cjK": [
         {
+          "d": 3725,
           "aeV": 6,
           "ckk": false,
           "ckl": [
             7671
           ],
-          "d": 3725,
           "native_class": "aJP"
         },
         {
+          "d": 4661,
           "aeV": 5,
           "ckk": false,
           "ckl": [
             12686,
             8
           ],
-          "d": 4661,
           "native_class": "aJP"
         }
       ],
@@ -1323,12 +2170,12 @@
       "cjY": 2,
       "cjZ": 2,
       "cka": "ach.239",
-      "d": 2150,
-      "getDuration": 0,
       "isVisible": true,
+      "getDuration": 0,
       "native_class": "aJM"
     },
     {
+      "d": 2151,
       "aHe": "IsAchievementActive(2151)",
       "aeV": 3,
       "aqb": false,
@@ -1338,6 +2185,7 @@
       "cjI": "",
       "cjJ": [
         {
+          "d": 4265,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -1351,10 +2199,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4265,
           "native_class": "aJN"
         },
         {
+          "d": 4266,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -1368,10 +2216,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4266,
           "native_class": "aJN"
         },
         {
+          "d": 4267,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -1385,10 +2233,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4267,
           "native_class": "aJN"
         },
         {
+          "d": 4268,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -1402,10 +2250,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4268,
           "native_class": "aJN"
         },
         {
+          "d": 4269,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -1419,10 +2267,10 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4269,
           "native_class": "aJN"
         },
         {
+          "d": 4270,
           "ckb": true,
           "ckc": "",
           "ckd": [
@@ -1436,28 +2284,27 @@
           ],
           "cke": "",
           "ckf": [],
-          "d": 4270,
           "native_class": "aJN"
         }
       ],
       "cjK": [
         {
+          "d": 3726,
           "aeV": 6,
           "ckk": false,
           "ckl": [
             7671
           ],
-          "d": 3726,
           "native_class": "aJP"
         },
         {
+          "d": 4662,
           "aeV": 5,
           "ckk": false,
           "ckl": [
             12686,
             8
           ],
-          "d": 4662,
           "native_class": "aJP"
         }
       ],
@@ -1477,9 +2324,2519 @@
       "cjY": 2,
       "cjZ": 3,
       "cka": "ach.239",
-      "d": 2151,
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2823,
+      "aHe": "IsAchievementActive(2823)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 385,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5692,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 33,
+              "ckh": 20,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5698,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 47,
+              "ckh": -126,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5699,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -93,
+              "ckh": -159,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5700,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -40,
+              "ckh": 19,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4405,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            47471764
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6306,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            19796,
+            4
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 171,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 0,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2824,
+      "aHe": "IsAchievementActive(2824)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 385,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5701,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -17,
+              "ckh": -82,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5702,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 5,
+              "ckh": -117,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5703,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -25,
+              "ckh": -155,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5704,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -89,
+              "ckh": -127,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4406,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            47471764
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6307,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            19796,
+            4
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 171,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 1,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2830,
+      "aHe": "IsAchievementActive(2830)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 386,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5712,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -16,
+              "ckh": -25,
+              "cki": 0,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5713,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -31,
+              "ckh": 24,
+              "cki": -10,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5714,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 7,
+              "ckh": 50,
+              "cki": 3,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5715,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 58,
+              "ckh": 22,
+              "cki": -10,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5753,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 82,
+              "ckh": -11,
+              "cki": -20,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4412,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            47471764
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6308,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            19796,
+            4
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 171,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 0,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2831,
+      "aHe": "IsAchievementActive(2831)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 386,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5716,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -30,
+              "ckh": -33,
+              "cki": 1,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5717,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 60,
+              "ckh": -33,
+              "cki": -9,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5718,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -32,
+              "ckh": 35,
+              "cki": -9,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5719,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 62,
+              "ckh": 66,
+              "cki": -9,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4413,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            47471764
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6309,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            19796,
+            4
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 171,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 1,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2825,
+      "aHe": "IsAchievementActive(2825)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 385,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5705,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -59,
+              "ckh": -42,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4407,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            47471764
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6310,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            19796,
+            8
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 171,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 2,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2827,
+      "aHe": "IsAchievementActive(2827)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 385,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5707,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -8,
+              "ckh": -152,
+              "cki": -75,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5708,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -53,
+              "ckh": -96,
+              "cki": -76,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5709,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -90,
+              "ckh": -151,
+              "cki": -78,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4409,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            47471764
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6311,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            19796,
+            8
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 171,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 4,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2828,
+      "aHe": "IsAchievementActive(2828)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 385,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5710,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 30,
+              "ckh": -150,
+              "cki": -80,
+              "ckj": 999,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4410,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            87251165
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6314,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            19796,
+            20
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 7205,
+          "aeV": 11,
+          "ckk": false,
+          "ckl": [
+            125000
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 171,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 3,
+      "cjZ": 5,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2832,
+      "aHe": "IsAchievementActive(2832)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 386,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5720,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 31,
+              "ckh": -5,
+              "cki": 0,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4414,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            47471764
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6312,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            19796,
+            8
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 171,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 2,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2833,
+      "aHe": "IsAchievementActive(2833)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 386,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5721,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -14,
+              "ckh": -4,
+              "cki": -10,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5722,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 108,
+              "ckh": 10,
+              "cki": -20,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5723,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 33,
+              "ckh": 44,
+              "cki": 0,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4415,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            47471764
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6313,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            19796,
+            8
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 171,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 3,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2829,
+      "aHe": "IsAchievementActive(2829)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 386,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5711,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 108,
+              "ckh": -18,
+              "cki": -20,
+              "ckj": 1053,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4411,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            87251165
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6315,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            19796,
+            20
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 7206,
+          "aeV": 11,
+          "ckk": false,
+          "ckl": [
+            125000
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 171,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 3,
+      "cjZ": 4,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3322,
+      "aHe": "IsAchievementActive(3322)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 539,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7026,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -77,
+              "ckh": -31,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5688,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21005,
+            20
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5687,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            4588775
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 7209,
+          "aeV": 11,
+          "ckk": false,
+          "ckl": [
+            70000
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 111,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 3,
+      "cjZ": 4,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3323,
+      "aHe": "IsAchievementActive(3323)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 539,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7027,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -39,
+              "ckh": -32,
+              "cki": 8,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7028,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -5,
+              "ckh": 47,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7029,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -81,
+              "ckh": 3,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5686,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21005,
+            8
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5685,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            2825203
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 111,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 3,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3324,
+      "aHe": "IsAchievementActive(3324)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 539,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7031,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -67,
+              "ckh": -30,
+              "cki": 8,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7032,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -75,
+              "ckh": 12,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7033,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -30,
+              "ckh": 39,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5684,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21005,
+            8
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5683,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            2825203
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 111,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 2,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3325,
+      "aHe": "IsAchievementActive(3325)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 539,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7034,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 3,
+              "ckh": 44,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7035,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -14,
+              "ckh": -24,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7036,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -46,
+              "ckh": 9,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7037,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 5,
+              "ckh": 5,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5682,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21005,
+            4
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5681,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            2825203
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 111,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 1,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3326,
+      "aHe": "IsAchievementActive(3326)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 539,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7038,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -28,
+              "ckh": -28,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7065,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 12,
+              "ckh": 32,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7066,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -58,
+              "ckh": -28,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7067,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -85,
+              "ckh": -23,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5680,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21005,
+            4
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5635,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            2825203
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 111,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 0,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3327,
+      "aHe": "IsAchievementActive(3327)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 540,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7039,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -119,
+              "ckh": -29,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7079,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7080,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7081,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5636,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            6011144
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5689,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21006,
+            4
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 126,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 0,
+      "cka": "ach.540",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3328,
+      "aHe": "IsAchievementActive(3328)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 540,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7040,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -185,
+              "ckh": 3,
+              "cki": 2,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5696,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            10280499
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5697,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21006,
+            20
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 7210,
+          "aeV": 11,
+          "ckk": false,
+          "ckl": [
+            80000
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 126,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 3,
+      "cjZ": 4,
+      "cka": "ach.540",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3329,
+      "aHe": "IsAchievementActive(3329)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 540,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7041,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -123,
+              "ckh": 2,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7042,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -152,
+              "ckh": 34,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7043,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -186,
+              "ckh": 27,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5695,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21006,
+            8
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5694,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            6011144
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 126,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 3,
+      "cka": "ach.540",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3330,
+      "aHe": "IsAchievementActive(3330)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 540,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7045,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -117,
+              "ckh": 42,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5693,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21006,
+            4
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5692,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            6011144
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 126,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 2,
+      "cka": "ach.540",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3331,
+      "aHe": "IsAchievementActive(3331)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 540,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7048,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -137,
+              "ckh": -9,
+              "cki": 8,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7049,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -112,
+              "ckh": 14,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7050,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -159,
+              "ckh": 51,
+              "cki": 0,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7051,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -193,
+              "ckh": 40,
+              "cki": 4,
+              "ckj": 1120,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5691,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21006,
+            4
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5690,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            6011144
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 126,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 1,
+      "cka": "ach.540",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "aHe": "IsAchievementActive(4268)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 706,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 55,
+              "ckh": -12,
+              "cki": 7,
+              "ckj": 1134,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 8832,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8832)",
+          "ckd": [
+            {
+              "ckg": 144,
+              "ckh": 0,
+              "cki": 5,
+              "ckj": 1134,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 8833,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8833)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 8834,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8834)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 8835,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8835)",
+          "ckd": [
+            {
+              "ckg": 176,
+              "ckh": 3,
+              "cki": 0,
+              "ckj": 1134,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 8836,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8836)",
+          "ckd": [
+            {
+              "ckg": 144,
+              "ckh": 0,
+              "cki": 5,
+              "ckj": 1134,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 8837,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8837)",
+          "ckd": [
+            {
+              "ckg": 55,
+              "ckh": -12,
+              "cki": 7,
+              "ckj": 1134,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "d": 8838,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            474045
+          ],
+          "d": 8010,
+          "native_class": "aJP"
+        },
+        {
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20968,
+            20
+          ],
+          "d": 8011,
+          "native_class": "aJP"
+        },
+        {
+          "aeV": 11,
+          "ckk": false,
+          "ckl": [
+            15000
+          ],
+          "d": 8012,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 36,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 1,
+      "cka": "",
+      "d": 4268,
       "getDuration": 0,
       "isVisible": true,
+      "native_class": "aJM"
+    },
+    {
+      "d": 4283,
+      "aHe": "IsAchievementActive(4283)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 725,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 8940,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -2,
+              "ckh": 55,
+              "cki": -59,
+              "ckj": 1136,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9292,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8940)",
+          "ckd": [
+            {
+              "ckg": 54,
+              "ckh": -32,
+              "cki": -67,
+              "ckj": 1136,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9293,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9292)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [
+            {
+              "d": 716,
+              "ckm": "GetAchievementVariable(\"nbAbraknydesSombresKilled\") >= 10",
+              "ckn": [
+                709
+              ],
+              "native_class": "aJQ"
+            }
+          ],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9294,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9293)",
+          "ckd": [
+            {
+              "ckg": 94,
+              "ckh": 21,
+              "cki": -80,
+              "ckj": 1136,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9295,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9294)",
+          "ckd": [
+            {
+              "ckg": 116,
+              "ckh": 56,
+              "cki": -80,
+              "ckj": 1136,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9296,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9295)",
+          "ckd": [
+            {
+              "ckg": -2,
+              "ckh": 55,
+              "cki": -59,
+              "ckj": 1136,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9297,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9296)",
+          "ckd": [
+            {
+              "ckg": 54,
+              "ckh": -32,
+              "cki": -67,
+              "ckj": 1136,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 8497,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            34325075
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 8498,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21006,
+            44
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 126,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 0,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 4288,
+      "aHe": "IsAchievementActive(4288)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 728,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 8937,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -22,
+              "ckh": -53,
+              "cki": -32,
+              "ckj": 1137,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9729,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8937)",
+          "ckd": [
+            {
+              "ckg": 63,
+              "ckh": -170,
+              "cki": 0,
+              "ckj": 1137,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9730,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9729)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9731,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9730)",
+          "ckd": [
+            {
+              "ckg": 82,
+              "ckh": -72,
+              "cki": -77,
+              "ckj": 1137,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": 7,
+              "ckh": -62,
+              "cki": -20,
+              "ckj": 1210,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9732,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9731)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9733,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9732)",
+          "ckd": [
+            {
+              "ckg": 19,
+              "ckh": -173,
+              "cki": 0,
+              "ckj": 1137,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9734,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9733)",
+          "ckd": [
+            {
+              "ckg": 19,
+              "ckh": -173,
+              "cki": 0,
+              "ckj": 1137,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9735,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9734)",
+          "ckd": [
+            {
+              "ckg": -22,
+              "ckh": -53,
+              "cki": -32,
+              "ckj": 1137,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 8816,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            1349144
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 8817,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21003,
+            20
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 8818,
+          "aeV": 11,
+          "ckk": false,
+          "ckl": [
+            50000
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 81,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 0,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
       "native_class": "aJM"
     }
   ]

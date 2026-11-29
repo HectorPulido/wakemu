@@ -1,0 +1,33 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line28-eliocalypse-five-despair",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "74915087009fb53e924aacd7e92b5ed0e11d832e365c244c42b73a909f6d1ef9"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/kingdom-of-despair-4952.v1.json",
+      "sha256": "58f656df92bbe54b77f2e23c66d871437f5152ed8c004b60d053737c48bddf59"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/achievements/mission_batches/kingdom-of-despair-book.native-generic.json",
+      "sha256": "a1afa44314f70e4693226870446547a9a7963962726d24bd010445582e6e58fe"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/kingdom-of-despair-4952.json",
+      "sha256": "b3269de2645787ad0b57deac03fd9e413774320925ee3ef9fd1a2cedc2b4ca6a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/kingdom-of-despair-4953.json",
+      "sha256": "3bc196dd92b8d86c9df4aefda49483b65df21efff42dfc9ada69838a5a2483e1"
+    }
+  ]
+}

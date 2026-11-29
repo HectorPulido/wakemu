@@ -1,11 +1,50 @@
 """Native binding-assembly transaction, mission settlement and rollback."""
+
+import json
+from pathlib import Path
 import struct
 import unittest
 
 from postgres_case import PostgresCase
+from psycopg.types.json import Jsonb
 
 
 class BindingKitItemActionsPostgresTests(PostgresCase):
+    def _publish_binding_successor(self):
+        from wakfu_server.achievements import mission_toolkit
+
+        profile_path = (
+            Path(mission_toolkit.__file__).with_name("mission_profiles")
+            / "moon-nyl-journal-continuation.json"
+        )
+        profile = json.loads(profile_path.read_text())
+        profile["activations"] = [
+            row for row in profile["activations"] if row["quest_id"] == 2910
+        ]
+        revision = "4" * 64
+        with self.store.connection() as db:
+            db.execute(
+                "INSERT INTO native_quest_metadata_releases"
+                "(revision,source_sha256,source_export,definition_count) "
+                "VALUES(%s,%s,%s,2)",
+                (revision, Jsonb({"fixture": "Nyl binding sequel"}), b"binding sequel"),
+            )
+            for identity, objective in ((2909, 5919), (2910, 5920)):
+                definition = {
+                    "d": identity,
+                    "native_class": "aJM",
+                    "aqb": False,
+                    "cjI": "GetRealLevel() >= 178",
+                    "cjJ": [{"d": objective, "ckc": "", "cke": "", "ckf": []}],
+                    "cjK": [],
+                }
+                db.execute(
+                    "INSERT INTO native_quest_metadata_definitions"
+                    "(revision,definition_id,data) VALUES(%s,%s,%s)",
+                    (revision, identity, Jsonb({"native": definition})),
+                )
+            mission_toolkit.install(db, profile, activate=True)
+
     def _character(self, account_name, character_name):
         account = self.store.register(account_name, "local-password")["id"]
         character = self.store.create_character(account, character_name)
@@ -68,6 +107,7 @@ class BindingKitItemActionsPostgresTests(PostgresCase):
         account, generation, character = self._character(
             "binding-kit-owner", "Kit Owner"
         )
+        self._publish_binding_successor()
         self._seed_mission_fixture(account, character["id"])
         kit = self._grant(account, generation, character, 20440, 1, 0)
         source_stacks = []
@@ -96,6 +136,11 @@ class BindingKitItemActionsPostgresTests(PostgresCase):
                 "SELECT xp FROM character_progression WHERE character_id=%s",
                 (character["id"],),
             ).fetchone()["xp"]
+            xp_rate_bp = db.execute(
+                "SELECT v.xp_rate_bp FROM combat_reward_policy_active a "
+                "JOIN combat_reward_policy_versions v USING(version) WHERE a.singleton"
+            ).fetchone()["xp_rate_bp"]
+        expected_xp = before_xp + 200000000 * xp_rate_bp // 10000
 
         with self.assertRaisesRegex(ValueError, "quest quantity capacity is full"):
             actions.use(
@@ -109,6 +154,7 @@ class BindingKitItemActionsPostgresTests(PostgresCase):
             )
             state = storage.load_locked(db, character["id"])
             self.assertIn(2909, state["running"])
+            self.assertNotIn(2910, state["running"])
             self.assertNotIn(5919, state["objectives"])
             self.assertEqual(
                 db.execute(
@@ -195,12 +241,19 @@ class BindingKitItemActionsPostgresTests(PostgresCase):
             quest,
             [{"character_id": character["id"], "reference": 20441, "quantity": 1}],
         )
-        self.assertEqual(progression["xp"], before_xp + 200000000)
+        self.assertEqual(progression["xp"], expected_xp)
         self.assertIn(5919, state["objectives"])
         self.assertIn(2909, state["completed"])
         self.assertNotIn(2909, state["running"])
+        self.assertIn(2910, state["running"])
+        self.assertIn(
+            (13312, struct.pack(">qi", character["id"], 2910)), result["packets"]
+        )
         self.assertEqual(len(receipts), 1)
-        self.assertEqual(len(events), 1)
+        for prefix in ("scenario-assembly:", "mission-toolkit:quest_completed:2909:"):
+            self.assertEqual(
+                sum(event["event_key"].startswith(prefix) for event in events), 1
+            )
 
         replay = actions.use(
             self.store, account, generation, character["id"], body, in_fight=False
@@ -215,7 +268,7 @@ class BindingKitItemActionsPostgresTests(PostgresCase):
                     "SELECT xp FROM character_progression WHERE character_id=%s",
                     (character["id"],),
                 ).fetchone()["xp"],
-                before_xp + 200000000,
+                expected_xp,
             )
             self.assertEqual(
                 db.execute(

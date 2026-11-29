@@ -1,0 +1,57 @@
+{
+  "schema": "native-story-conversations-v1",
+  "evidence": "Connect the existing speaker 2472 and action 325 to the native 1267 objective marker and existing dialogue 2081. Only choice 4898 during 1267 completes 2397. Choice 5304 is the native exit. Dimension entry and later dialogue branches require their own producers.",
+  "speakers": [
+    {
+      "actor_id": -2251799934991267,
+      "action_id": 325,
+      "quest_ids": [1267],
+      "native_marker": {
+        "quest_id": 1267,
+        "objective_id": 2397
+      },
+      "placement": {
+        "quest_id": 1267,
+        "activation_policy": "already_running",
+        "graph": [],
+        "row": {
+          "actor_id": -2251799934991267,
+          "reference_id": 2472,
+          "map_id": 458,
+          "instance_id": 0,
+          "x": 59,
+          "y": -106,
+          "z": 30,
+          "direction": 3,
+          "dialogue_root": 2081,
+          "action_ids": [325],
+          "interaction_range": 4,
+          "enabled": true,
+          "provenance": "wakemu.qualified-quest-conversation.v1: Reviewed local placement at the exact 1267/2397 navigation marker. The installed speaker 2472 and action 325, dialogue node 2081, and walkable approach already exist. The marker supplies the local actor position and direction 3 is the local default."
+        },
+        "interaction_anchor": {
+          "x": 58,
+          "y": -106,
+          "z": 30
+        },
+        "interaction_anchor_evidence": "Native Sm6/0/4 map458 floor proof bilbyza1267-totem458-sm6.json SHA256 a7b0f18ebafc5fe27b0ef6dadc862f0c5f8b90eaca0b91a4f9aa01a50d55e26c, topology 14eeb68ccb22566f29bd4e4b89e0aec4233e721ea2836ed050a0e04906a7afcd. The marker (59,-106,30) and adjacent approach (58,-106,30) have a reciprocal native edge at the same height."
+      },
+      "objectives": [
+        {
+          "quest_id": 1267,
+          "objective_id": 2397,
+          "node_id": 2081,
+          "choice_id": 4898,
+          "archetype": "talk",
+          "single_objective": true,
+          "running_branch": 1267
+        }
+      ],
+      "graph": [
+        [2081, 4898, 0],
+        [2081, 5304, 0]
+      ]
+    }
+  ],
+  "activation_links": []
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "moon-mercenary-2827-26424",
+  "map_id": 999,
+  "provenance": "Local solo mercenary battle. The original object, owner criterion, timer and encounter reference 2104 are retained. The nearby private formation uses an unmodified existing species from this map's ordinary local population.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "site-arrived"
+      ],
+      "bounds": [
+        -14,
+        -155,
+        -6,
+        -147
+      ],
+      "z": -80,
+      "arena_seed": [
+        -10,
+        -151,
+        -80
+      ],
+      "monsters": [
+        {
+          "reference": 3857,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

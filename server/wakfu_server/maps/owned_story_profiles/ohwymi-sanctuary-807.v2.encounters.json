@@ -1,0 +1,58 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "ohwymi-sanctuary-807",
+  "map_id": 807,
+  "provenance": "The private Wakemu sanctuary stages the installed weakened Amybia 3049 on a reviewed local position after opening the unchanged boots chest. Its real level-115 actor, complete native spellbook and defeat event remain unchanged.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "sanctuary-boots-opened"
+      ],
+      "bounds": [
+        -7,
+        -5,
+        7,
+        9
+      ],
+      "z": 0,
+      "arena_seed": [
+        0,
+        0,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 3049,
+          "count": 1,
+          "role": "monster"
+        }
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "ohwymi-sanctuary-weakened-amybia-v2",
+        "authority": "The private Wakemu sanctuary stages the installed weakened Amybia 3049 on a reviewed local position after opening the unchanged boots chest. Its real level-115 actor, complete native spellbook and defeat event remain unchanged.",
+        "source_uri": "installed-ohwymi-sanctuary-807",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 3049,
+            "occurrence": 0,
+            "cell": [
+              4,
+              5,
+              0
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-ohwymi-sanctuary-807",
+              "sha256": "6e2b7a9e0bfa17a15e18b1047cf339fbf8f2f6ee75f0c1e25c9c467241ac9f65"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

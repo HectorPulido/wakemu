@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line19-srambad-continuation",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "5e3394071610274a9947134699b55d03503ead910f8371684125be7f180f7acd"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/srambad-temple-and-audience.json",
+      "sha256": "0f0509cdf4cbebdc8b82bfb336aecdfa369946661b68870493d53c93afc37d9d"
+    }
+  ]
+}

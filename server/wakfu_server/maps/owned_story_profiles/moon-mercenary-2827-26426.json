@@ -1,0 +1,71 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "moon-mercenary-2827-26426",
+  "map_id": 999,
+  "maximum_members": 1,
+  "provenance": "Local solo mercenary battle. The original object, owner criterion, timer and encounter reference 2106 are retained. The nearby private formation uses an unmodified existing species from this map's ordinary local population.",
+  "native_sources": {
+    "path": "moon-mercenary-2827-26426.native.v1.json",
+    "sha256": "f3c50f3c4d1f1ae0e2e55b2a1f4ab93e7299d99a1d373f324bc0b3e928796b70"
+  },
+  "initial_elements": [],
+  "enforce_native_entry_criterion": true,
+  "admission": {
+    "quest_id": 2827,
+    "objective_id": null,
+    "continuation_quest_id": 2827
+  },
+  "terminal_returns": {
+    "schema": "owned-story-terminal-return-v1",
+    "room_order": 1,
+    "victory": {
+      "kind": "recorded_entry"
+    },
+    "defeat": {
+      "kind": "recorded_entry"
+    },
+    "evidence": "Return to the exact recorded public object approach after the ordinary result."
+  },
+  "victory_qualification": [
+    {
+      "room_order": 1,
+      "kind": "native_death",
+      "original_monster_reference": 3856,
+      "evidence": "Local solo mercenary battle. The original object, owner criterion, timer and encounter reference 2106 are retained. The nearby private formation uses an unmodified existing species from this map's ordinary local population."
+    }
+  ],
+  "automatic_room_start": {
+    "schema": "owned-room-auto-start-v1",
+    "room_order": 1,
+    "requires": [
+      "site-arrived"
+    ],
+    "evidence": "Local solo mercenary battle. The original object, owner criterion, timer and encounter reference 2106 are retained. The nearby private formation uses an unmodified existing species from this map's ordinary local population."
+  },
+  "steps": [
+    {
+      "id": "site-arrived",
+      "kind": "world_ready",
+      "reference": 999,
+      "requires": [],
+      "effects": [],
+      "evidence": "Local solo mercenary battle. The original object, owner criterion, timer and encounter reference 2106 are retained. The nearby private formation uses an unmodified existing species from this map's ordinary local population."
+    },
+    {
+      "id": "site-won",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "site-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2827,
+          "objective_id": 5709
+        }
+      ],
+      "evidence": "Only a settled real owner victory against the source-specific formation grants this objective."
+    }
+  ]
+}

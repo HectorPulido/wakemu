@@ -14,6 +14,78 @@ _CATALOG = protocol_catalog.load(DATA_ROOT / "native-generic-teleporters.json")
 _SOURCES = {(row["map_id"], row["id"]): row for row in _CATALOG}
 
 
+def _correct_peak_exit(sources):
+    # This entry encodes a flat z=0 despite the installed Summit column
+    # offering exactly one usable altitude at z=20. Retain the native source,
+    # horizontal coordinates, direction and free public destination.
+    key = (1303, 32886)
+    source = sources.get(key)
+    if source is None or len(source["destinations"]) != 1:
+        return
+    target = source["destinations"][0]
+    if (
+        source["definition_id"] == 4156
+        and (
+            target["destination_id"],
+            target["map_id"],
+            target["x"],
+            target["y"],
+            target["z"],
+        )
+        == (4438, 1124, 0, 0, 0)
+        and target["arrival_heights"] == [20]
+        and target["native_altitude_walkable"] is False
+        and not target["criterion"]
+        and target["cyZ"] < 0
+        and not (target["cyW"] or target["cyX"])
+    ):
+        sources[key] = {
+            **source,
+            "destinations": [{**target, "z": 20, "native_altitude_walkable": True}],
+        }
+
+
+def _correct_misty_temple_approach(sources):
+    # Original source 34960 sits on a blocked Sm6 center (bLD=-1).
+    # Native object 35163 shares its center and declares this exact south
+    # approach at the same height. Keep the original public destination.
+    key = (1416, 34960)
+    source = sources.get(key)
+    if source is None or len(source["destinations"]) != 1:
+        return
+    target = source["destinations"][0]
+    if (
+        source["definition_id"] == 4388
+        and (source["x"], source["y"], source["z"]) == (-10, -20, -8)
+        and (source["approach_mask"], source["approach_orientation"]) == (0, 7)
+        and not source["approach_positions"]
+        and (
+            target["destination_id"],
+            target["map_id"],
+            target["x"],
+            target["y"],
+            target["z"],
+        )
+        == (4679, 1417, 0, 0, 0)
+        and target["native_altitude_walkable"] is True
+        and target["cyZ"] == -1
+        and not (target["criterion"] or target["cyW"] or target["cyX"])
+    ):
+        sources[key] = {
+            **source,
+            "approach_mask": 2,
+            "approach_blocks_center": True,
+            "approach_positions": [{"x": -10, "y": -19, "z": -8}],
+        }
+
+
+_correct_peak_exit(_SOURCES)
+_correct_misty_temple_approach(_SOURCES)
+# Bootstrap enumerates the catalog while interaction resolves by source ID.
+# Both paths must publish the same effective source and endpoint.
+_CATALOG = [_SOURCES[row["map_id"], row["id"]] for row in _CATALOG]
+
+
 def resolve(
     character,
     body,

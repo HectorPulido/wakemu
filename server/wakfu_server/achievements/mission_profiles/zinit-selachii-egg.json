@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "zinit-selachii-egg",
+  "evidence": [
+    "Native 3222 begins after earned 3224 through the shared Wild Camp profile. The first two original species can be defeated on public Wild Beach or in the original Dry Selachii dungeon 41 on map 467.",
+    "The actual Royal Selachii 4244 final-room loot can deliver egg 21694 only after both species objectives. The item is credited on owned inventory delivery, including a normal claim from temporary fight loot, and the installed Mishell choice consumes it."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-selachii-hammer",
+      "quest_id": 3222,
+      "objective_id": 6734,
+      "event": {"kind": "monster_defeat", "reference": 4242},
+      "maps": [1118, 467],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-selachii-spear",
+      "quest_id": 3222,
+      "objective_id": 6735,
+      "event": {"kind": "monster_defeat", "reference": 4243},
+      "maps": [1118, 467],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-selachii-egg-delivered",
+      "quest_id": 3222,
+      "objective_id": 6736,
+      "event": {"kind": "combat_loot", "reference": 21694},
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

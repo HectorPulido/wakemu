@@ -131,17 +131,19 @@ def validate_placements(rows, native=None):
     return tuple(rows)
 
 
-def load_scene(db, map_id, instance_id):
+def load_scene(db, map_id, instance_id, *, character=None, store=None):
+    project_templates = instance_id > 0 and character is not None and store is not None
     rows = db.execute(
         "SELECT npc.*,row_to_json(contract) AS native_capture_contract, "
         "row_to_json(protector) AS native_protector_contract "
         "FROM world_dialogue_npcs npc LEFT JOIN native_captured_npc_contracts contract "
         "ON contract.actor_id=npc.native_capture_id "
         "LEFT JOIN native_captured_npc_protectors protector ON protector.actor_id=npc.native_capture_id "
-        "WHERE npc.enabled AND npc.map_id=%s AND npc.instance_id=%s ORDER BY npc.actor_id",
-        (map_id, instance_id),
+        "WHERE npc.enabled AND npc.map_id=%s "
+        "AND (npc.instance_id=%s OR (%s AND npc.instance_id=0)) ORDER BY npc.actor_id",
+        (map_id, instance_id, project_templates),
     ).fetchall()
-    from wakfu_server import quest_npc
+    from wakfu_server import quest_dungeon_scope, quest_npc
 
     if any(row.get("provenance", "").startswith(quest_npc.PREFIX) for row in rows):
         published = quest_npc.publication(db)
@@ -153,6 +155,16 @@ def load_scene(db, map_id, instance_id):
             )
             for row in rows
         ]
+        rows = [
+            row
+            for row in quest_dungeon_scope.placements(
+                rows, published, db, store, character, instance_id
+            )
+            if (offer := quest_npc.personal_offer(row)) is None
+            or quest_npc.personal_offer_visible(db, store, character, offer)
+        ]
+    elif project_templates:
+        rows = [row for row in rows if row["instance_id"] == instance_id]
     return validate_placements(rows)
 
 
@@ -188,6 +200,11 @@ def spawn(row, native=None, language="es", *, enabled_actions=()):
         value for value in native["speakers"] if value["ref"] == row["reference_id"]
     )
     name = native["translations"][language][f"content.7.{row['reference_id']}"]
+    from wakfu_server import quest_npc
+
+    offer = quest_npc.personal_offer(row)
+    if offer is not None and offer["label"] is not None:
+        name = offer["label"]
     if row.get("_physical_offer") is not None:
         # Only the source-attested entrance publisher may replace a model's
         # native name with the explicit physical-visit action label.
@@ -383,6 +400,7 @@ def matches_open_request(row, request):
         in (
             set(item.get("native_opening_roots", []))
             | set(item.get("running_roots", {}).values())
+            | {menu["root"] for menu in item.get("shared_running_menus", [])}
             | {
                 case["root"]
                 for cases in item.get("running_root_branches", {}).values()

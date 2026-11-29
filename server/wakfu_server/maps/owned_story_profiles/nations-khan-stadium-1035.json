@@ -1,0 +1,103 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "nations-khan-stadium-1035",
+  "map_id": 1035,
+  "maximum_members": 1,
+  "admission": {
+    "quest_id": 2769,
+    "objective_id": null,
+    "continuation_quest_id": 2769
+  },
+  "optional_private_entry": {
+    "quest_id": 2769,
+    "completed_objective_id": 5576
+  },
+  "provenance": "Original Wakemu solo rescue duel and cup recovery on the installed 1035 stadium terrain. Native story 2083 identifies the Cup, Khan and the sequence of the encounter. In this local route, native level-25 Chafer 3894 guards the Cup. Khan 3893 and his ball-sport spellbook are not admitted.",
+  "native_sources": {
+    "path": "nations-khan-stadium-1035.native.v1.json",
+    "sha256": "9794567e83a290726bc40a83016ac377b1ed6e79b55c0e19b66b3bdb15056926"
+  },
+  "interaction_approach_policy": "pinned_native_qv",
+  "initial_elements": [
+    {
+      "kind": "element_state",
+      "object_id": 26217,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": false
+    },
+    {
+      "kind": "element_state",
+      "object_id": 26282,
+      "state": 1,
+      "visible": true,
+      "usable": false,
+      "blocks_movement": true
+    }
+  ],
+  "victory_qualification": [
+    {
+      "kind": "native_death",
+      "room_order": 1,
+      "original_monster_reference": 3894,
+      "evidence": "The admitted level-25 Chafer guard must die in genuine owner combat."
+    }
+  ],
+  "steps": [
+    {
+      "id": "khan-released",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2769,
+          "objective_id": 5577
+        },
+        {
+          "kind": "element_state",
+          "object_id": 26217,
+          "state": 1,
+          "visible": true,
+          "usable": true,
+          "blocks_movement": false
+        },
+        {
+          "kind": "element_state",
+          "object_id": 26282,
+          "state": 0,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "A genuine victory against the original guard releases Khan, reopens the native exit door and exposes the physical cup action."
+    },
+    {
+      "id": "khan-orichalcum-recovered",
+      "kind": "interactive",
+      "reference": 26217,
+      "requires": [
+        "khan-released"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 2769,
+          "objective_id": 5578
+        },
+        {
+          "kind": "element_state",
+          "object_id": 26217,
+          "state": 1,
+          "visible": true,
+          "usable": false,
+          "blocks_movement": false
+        }
+      ],
+      "evidence": "The owner acts on the original Cup after Khan's genuine victory. The native quest reward remains the only source of its orichalcum."
+    }
+  ]
+}

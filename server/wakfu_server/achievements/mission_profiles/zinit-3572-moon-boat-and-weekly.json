@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "id": "zinit-3572-moon-boat-and-weekly",
+  "evidence": [
+    "Exact public Moon native boat endpoint 25592; committed transport producer authenticates source, route and destination.",
+    "Native weekly quest 3772/7780 matches four distinct final-room boss proofs in the authentic dungeon tier. Cycles and original rewards remain with the recurring engine.",
+    "Moon ranks 2828 and 2829 reuse the durable final-room dungeon-completed producer for native routes 106/1007 and 109/1006. Their completed native quests satisfy the corresponding 3572 objectives."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-3572-native-moon-pier",
+      "quest_id": 3572,
+      "objective_id": 7306,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 25592
+      },
+      "count": "operation",
+      "maps": [
+        999
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-3572-native-moon-weekly-completed",
+      "quest_id": 3572,
+      "objective_id": 7309,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3772
+      },
+      "count": "operation"
+    },
+    {
+      "id": "moon-mercenary-2828-dungeon-106",
+      "quest_id": 2828,
+      "objective_id": 5710,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 106
+      },
+      "count": "operation",
+      "maps": [
+        1007
+      ]
+    },
+    {
+      "id": "moon-mercenary-2829-dungeon-109",
+      "quest_id": 2829,
+      "objective_id": 5711,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 109
+      },
+      "count": "operation",
+      "maps": [
+        1006
+      ]
+    }
+  ],
+  "links": [
+    {
+      "parent_quest_id": 3572,
+      "objective_id": 7310,
+      "child_quest_id": 2828
+    },
+    {
+      "parent_quest_id": 3572,
+      "objective_id": 7311,
+      "child_quest_id": 2829
+    }
+  ],
+  "activations": [
+    {
+      "id": "zinit-3572-after-3614",
+      "quest_id": 3572,
+      "requires_completed": [
+        3614
+      ],
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3614
+      }
+    },
+    {
+      "id": "zinit-3572-ready-after-3614",
+      "quest_id": 3572,
+      "requires_completed": [
+        3614
+      ],
+      "minimum_level": 160,
+      "admission_evidence": "Installed 3572 real-level threshold and earned 3614.",
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      }
+    }
+  ]
+}

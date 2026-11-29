@@ -1,0 +1,78 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "nations-university-burning-library-1031",
+  "map_id": 1031,
+  "provenance": "An original Wakemu investigation and defense on the installed burning-library floor. The entrance is the native locked library door. Inspecting three sections exposes the theft and unlocks the private Cult defense. The two species use their installed levels, stats and spells; placement and challenge progression are local.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "codex-tracked"
+      ],
+      "bounds": [
+        -18,
+        -4,
+        -11,
+        5
+      ],
+      "z": 0,
+      "arena_seed": [
+        -16,
+        0,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 3838,
+          "count": 1,
+          "role": "monster"
+        },
+        {
+          "reference": 3848,
+          "count": 1,
+          "role": "monster"
+        }
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "nations-university-burning-library-1031-cult",
+        "authority": "An original Wakemu investigation and defense on the installed burning-library floor. The entrance is the native locked library door. Inspecting three sections exposes the theft and unlocks the private Cult defense. The two species use their installed levels, stats and spells; placement and challenge progression are local.",
+        "source_uri": "installed-native-university-burning-library-1031",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 3838,
+            "occurrence": 0,
+            "cell": [
+              -17,
+              -1,
+              0
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-native-university-burning-library-1031",
+              "sha256": "100f9aae54c431f14525d4c441e2ce076f68ea8fbfdfd3d235abf459903b8ecb"
+            }
+          },
+          {
+            "reference": 3848,
+            "occurrence": 0,
+            "cell": [
+              -17,
+              2,
+              0
+            ],
+            "direction": 3,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "installed-native-university-burning-library-1031",
+              "sha256": "100f9aae54c431f14525d4c441e2ce076f68ea8fbfdfd3d235abf459903b8ecb"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

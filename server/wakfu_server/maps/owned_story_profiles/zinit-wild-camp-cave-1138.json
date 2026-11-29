@@ -1,0 +1,60 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "zinit-wild-camp-cave-1138",
+  "map_id": 1138,
+  "maximum_members": 1,
+  "admission": {
+    "quest_id": 3224,
+    "objective_id": null,
+    "continuation_quest_id": 3222
+  },
+  "optional_private_entry": {
+    "quest_id": 3224,
+    "completed_objective_ids": [
+      6742,
+      6743,
+      6744
+    ]
+  },
+  "provenance": "Installed scenario 2239 identifies Mishell's Gobgob fight. Original world action 847 explicitly links breed 4303 to running 3224 and unfinished 6745. The solo private floor and one-body formation use the exact source terrain and the original level 60 breed with its existing combat data.",
+  "native_sources": {
+    "path": "zinit-wild-camp-cave-1138.native.v1.json",
+    "sha256": "21782e0345b822a96162ca0c6cd24e2c3684e98c0ceffa740ada49f8bc964f55"
+  },
+  "initial_elements": [],
+  "native_links": [
+    {
+      "source_id": 27545,
+      "destination_id": 2601,
+      "requires": [
+        "wild-cave-arrived"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "wild-cave-arrived",
+      "kind": "world_ready",
+      "reference": 1138,
+      "requires": [],
+      "effects": [],
+      "evidence": "Loaded owner-only arrival through the free native west cave route. Admission requires all three actual camp examinations. The battle is placed beyond the original exploration strip."
+    },
+    {
+      "id": "wild-gobgob-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "wild-cave-arrived"
+      ],
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 3224,
+          "objective_id": 6745
+        }
+      ],
+      "evidence": "Only settled victory in the owner's explicit native Gobgob 4303 room qualifies. Scenario 2239 and later narrative 2238 establish consequence; the local route uses the independent result without replaying the camera."
+    }
+  ]
+}

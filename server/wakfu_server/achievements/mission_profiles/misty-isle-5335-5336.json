@@ -1,0 +1,309 @@
+{
+  "version": 1,
+  "id": "misty-isle-archives-and-countermeasure",
+  "evidence": [
+    "The native sibling definitions 5335 and 5336 require genuinely completed 5334. Admission uses that event or a clean subsequent public character selection.",
+    "The native journal identifies 5335 as the dependency of 5336 objective 11252. The same-owner fully completed artifact expedition is required; the link produces no item.",
+    "The local selected-owner briefings and deliveries on 1401, 1420 and 1423 use distinct anchored actions. The native door walk-on and all three scrambler objects remain original interactions."
+  ],
+  "bindings": [
+    {
+      "id": "misty-isle-5335-11278",
+      "quest_id": 5335,
+      "objective_id": 11278,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11278
+      },
+      "count": "operation",
+      "maps": [
+        1420
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5335-11279",
+      "quest_id": 5335,
+      "objective_id": 11279,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11279
+      },
+      "count": "operation",
+      "maps": [
+        1420
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5335-11328",
+      "quest_id": 5335,
+      "objective_id": 11328,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11328
+      },
+      "count": "operation",
+      "maps": [
+        1420
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5336-11253",
+      "quest_id": 5336,
+      "objective_id": 11253,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11253
+      },
+      "count": "operation",
+      "maps": [
+        1401
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5336-11254",
+      "quest_id": 5336,
+      "objective_id": 11254,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11254
+      },
+      "count": "operation",
+      "maps": [
+        1423
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5336-11255",
+      "quest_id": 5336,
+      "objective_id": 11255,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11255
+      },
+      "count": "operation",
+      "maps": [
+        1423
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5336-11256",
+      "quest_id": 5336,
+      "objective_id": 11256,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11256
+      },
+      "count": "operation",
+      "maps": [
+        1423
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5336-11257",
+      "quest_id": 5336,
+      "objective_id": 11257,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11257
+      },
+      "count": "operation",
+      "maps": [
+        1423
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5336-11258",
+      "quest_id": 5336,
+      "objective_id": 11258,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11258
+      },
+      "count": "operation",
+      "maps": [
+        1423
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5336-11259",
+      "quest_id": 5336,
+      "objective_id": 11259,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11259
+      },
+      "count": "operation",
+      "maps": [
+        1423
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5336-11260",
+      "quest_id": 5336,
+      "objective_id": 11260,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11260
+      },
+      "count": "operation",
+      "maps": [
+        1423
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5336-11261",
+      "quest_id": 5336,
+      "objective_id": 11261,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11261
+      },
+      "count": "operation",
+      "maps": [
+        1423
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5336-11262",
+      "quest_id": 5336,
+      "objective_id": 11262,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11262
+      },
+      "count": "operation",
+      "maps": [
+        1423
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5336-11266",
+      "quest_id": 5336,
+      "objective_id": 11266,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 11266
+      },
+      "count": "operation",
+      "maps": [
+        1423
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [
+    {
+      "parent_quest_id": 5336,
+      "objective_id": 11252,
+      "child_quest_id": 5335
+    },
+    {
+      "parent_quest_id": 5335,
+      "objective_id": 11321,
+      "child_quest_id": 5474
+    }
+  ],
+  "activations": [
+    {
+      "id": "misty-isle-5335-quest-completed",
+      "quest_id": 5335,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5334
+      },
+      "requires_completed": [
+        5334
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5335-character-ready",
+      "quest_id": 5335,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        5334
+      ],
+      "instances": [
+        0
+      ],
+      "minimum_level": 230,
+      "admission_evidence": "The same completed predecessor behind these sibling quests already requires the original real level 230 on 5333."
+    },
+    {
+      "id": "misty-isle-5336-quest-completed",
+      "quest_id": 5336,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 5334
+      },
+      "requires_completed": [
+        5334
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "misty-isle-5336-character-ready",
+      "quest_id": 5336,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        5334
+      ],
+      "instances": [
+        0
+      ],
+      "minimum_level": 230,
+      "admission_evidence": "The same completed predecessor behind these sibling quests already requires the original real level 230 on 5333."
+    }
+  ]
+}
