@@ -1,0 +1,76 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1377,
+  "objects": [
+    {
+      "chunk": "-1_-1",
+      "id": 33799,
+      "payload_hex": "02000000000b010000000d0000010561fffffffdfffffffe000000010101010001000000043135313300000000000101",
+      "x": -3.0,
+      "y": -2.0,
+      "map_id": 1377,
+      "z": 0.0,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement"
+    },
+    {
+      "chunk": "0_0",
+      "id": 33791,
+      "payload_hex": "02000000000b010000000d000001056100000003000000000000000101010100000001000000030000000000000004343236330000003baf0000",
+      "x": 3.0,
+      "y": 0.0,
+      "map_id": 1377,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "scenario_events": [],
+  "presentations": [],
+  "provenance": "Native chapter 5053 starts its boat visit on installed map 1377. Retain the native return and allow the owner to examine the actual mysterious chest after victory. The formation uses the existing ordinary Abyssal breeds on installed terrain. Its composition is authored locally.",
+  "interaction_approaches": {
+    "33799": [
+      [
+        -2,
+        -2,
+        0
+      ]
+    ]
+  },
+  "programs": {
+    "1513": {
+      "native_class": "aLl",
+      "descriptor_id": 1513,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1882,
+          "clx": 304,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1933,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 3411,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementRunning(5053)\r\nand IsAchievementObjectiveComplete(10526)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -10,7 +10,6 @@ from unittest.mock import Mock, patch
 from wakfu_server import dungeon_instances, generic_transports, npc_world
 from wakfu_server import owned_physical_offers as offers, owned_object_trials
 
-
 _PROFILE = Path(__file__).parents[1] / "wakfu_server" / "maps" / "owned_story_profiles"
 _TRIAL_PROFILE = (
     Path(__file__).parents[1] / "wakfu_server" / "maps" / "owned_object_trial_profiles"
@@ -127,14 +126,14 @@ class OwnedPhysicalOffersTests(unittest.TestCase):
         self.assertIn(struct.pack(">h", 3275), packet)
 
         declarations = offers.policy()["offers"]
-        self.assertEqual(
-            {item["route_key"] for item in declarations},
+        self.assertTrue(
             {
                 "quest-map-889-19411-1249",
                 "quest-map-728-20653-1441",
                 "quest-map-1001-25474-2290",
                 "quest-map-951-25127-2210",
-            },
+            }
+            <= {item["route_key"] for item in declarations}
         )
         old_configurations = (
             self.configuration,

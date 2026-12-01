@@ -407,15 +407,18 @@ def _completed_round(fight):
     receipt = getattr(fight, "native_equipment_completed_rounds", {}).get(str(number))
     if receipt is None:
         return None
+    ending_turn = receipt.get("ending_turn")
     if (
         receipt.get("policy") != ROUND_POLICY
         or receipt.get("completed_round") != number
-        or receipt.get("ending_turn") != fight.turn_id - 1
+        or type(ending_turn) is not int
+        or not 0 < ending_turn < fight.turn_id
         or receipt.get("ending_actor") not in fight.actors
         or receipt.get("delivered") is not True
     ):
         raise ValueError("Objective lacks its actual delivered completed-round receipt")
-    return number
+    # The START hook runs on every actor while this receipt is retained for the round.
+    return number if ending_turn == fight.turn_id - 1 else None
 
 
 def _enter_objective_marker(dispatcher, policy, actor):
@@ -683,7 +686,6 @@ def deliver_objective_boundary(dispatcher, *, actor_id, boundary):
         marker = getattr(fight, "native_encounter_objective_markers", {}).get(
             policy.policy
         )
-        leader = getattr(fight, "native_spirit_result_leadership", {}).get("actor_id")
         if (
             boss.hp > 0
             or not isinstance(marker, dict)
@@ -883,6 +885,7 @@ def verify_scene_terminal_intent(fight, receipt):
         marker = getattr(fight, "native_encounter_objective_markers", {}).get(
             policy.policy
         )
+        leader = getattr(fight, "native_spirit_result_leadership", {}).get("actor_id")
         if (
             not isinstance(marker, dict)
             or marker.get("marker") != policy.success_marker

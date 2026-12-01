@@ -27,6 +27,7 @@ VERIFIED_WIRED_PRODUCERS = {
     "dungeon_completed": "achievements/service.py fresh validated final-room completion; completed_dungeon_id reference, fight:<id> receipt",
 }
 SCOPED_WIRED_PRODUCERS = {
+    "mentor_newcomer_milestone": "achievements/mentorship.py actual account real-level crossing, accepted-party relationship and account-scoped newcomer receipt; mentor delivery is recipient-owned and durable",
     "artifact_traversed": "maps/exploration_artifact_actions.py exact authenticated native traversal effect after committed public arrival",
     "boat_departure": "achievements/native_transport_objectives.py exact committed Boat link and destination endpoint, evaluated at the authenticated origin",
     "character_ready": "achievements/mission_character_events.py authenticated selected character with authoritative level and position",

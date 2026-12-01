@@ -477,7 +477,7 @@
         ],
         "loot_objective_id": 7426
       },
-      "evidence": "Native Badgwitch final roster and complex left-eye drop require earned 7423–7425, a genuine owner victory, and the exact separately paid second-slope Kali hand-in."
+      "evidence": "Native Badgwitch final roster and complex left-eye drop require earned 7423\u20137425, a genuine owner victory, and the exact separately paid second-slope Kali hand-in."
     },
     {
       "id": "zinit-sorhon-sacred-basalt-v1",
@@ -976,6 +976,389 @@
         }
       },
       "evidence": "Original complex Nyl page consumed by native journal part 3. Reviewed eligibility requires running 2907 and genuine original victory against the published native archmonster in Moon habitat 999/82201. Preserve the catalog roll and normal inventory delivery."
+    },
+    {
+      "id": "forfut-4277-dark-purple-v1",
+      "quest_id": 4277,
+      "map_id": 330,
+      "monster_reference": 1836,
+      "item_reference": 26342,
+      "native_row_sha256": "316c827e9cf061acc2d35d3eeba161592ac3ecd91c27714b2cc90658abc4a091",
+      "consumer": {
+        "kind": "native_dialogue_payment",
+        "reference_id": 2986,
+        "action_id": 515,
+        "node_id": 4367,
+        "choice_id": 10717,
+        "objective_id": 8887,
+        "quantity": 1,
+        "native_source_sha256": "1c61f8d0ced9e27c2ae99e6af4a7195afbb9d6e0fc47ff5aac01550dc06a8e9f",
+        "reviewed_public_payment": {
+          "actor_id": -2251799934992986,
+          "map_id": 794,
+          "opening_node_id": 2535,
+          "opening_choice_id": 10724,
+          "opening_source_sha256": "7cc47f71b1188d59926b320d3b4510dc95053a8e46cdd03d0c4409d6f68250ef",
+          "guard_sha256": "ca0347105f8b74993e10524bb4b78ddf7efb64ca6ecc7e37575f52ead4d07058"
+        }
+      },
+      "dungeon_final": {
+        "route_key": "native_dungeon_49",
+        "definition_id": 49,
+        "template_id": 47,
+        "required_objectives": [
+          8879
+        ],
+        "loot_objective_id": 8887,
+        "effective_levels": [
+          1,
+          95
+        ]
+      },
+      "evidence": "Installed Vampyro 1836 stasified dark purple quantity-one rate-one row retains minimum Stasis 5. The reconstructed complex criterion requires the same active 4277 owner, completed Ahr audience and an authentic downscaled D49 final until the exact delivery 8887 and only while the item is absent. The original Ahr branch hands over one held dark purple."
+    },
+    {
+      "id": "frigost-rum-chafer-2344-v1",
+      "quest_id": 1186,
+      "map_id": 507,
+      "monster_reference": 2344,
+      "item_reference": 15853,
+      "native_row_sha256": "bba1b6f121571d8599664fce62460e420acaecc45f1fd5962840407b3976f5de",
+      "consumer": {
+        "kind": "frigost_rum_distillery",
+        "object_id": 18098,
+        "objective_id": 2145,
+        "quantity": 5
+      },
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 2144
+      },
+      "evidence": "Installed Northern Chafer physical drop: retain its original ten-percent, quantity-one roll. The server-only flag is reviewed locally as the active owner mission's unfinished acquisition objective in Snowbound Village."
+    },
+    {
+      "id": "frigost-rum-chafer-2345-v1",
+      "quest_id": 1186,
+      "map_id": 507,
+      "monster_reference": 2345,
+      "item_reference": 15853,
+      "native_row_sha256": "bba1b6f121571d8599664fce62460e420acaecc45f1fd5962840407b3976f5de",
+      "consumer": {
+        "kind": "frigost_rum_distillery",
+        "object_id": 18098,
+        "objective_id": 2145,
+        "quantity": 5
+      },
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 2144
+      },
+      "evidence": "Installed Northern Chafer physical drop: retain its original ten-percent, quantity-one roll. The server-only flag is reviewed locally as the active owner mission's unfinished acquisition objective in Snowbound Village."
+    },
+    {
+      "id": "frigost-rum-chafer-2346-v1",
+      "quest_id": 1186,
+      "map_id": 507,
+      "monster_reference": 2346,
+      "item_reference": 15853,
+      "native_row_sha256": "bba1b6f121571d8599664fce62460e420acaecc45f1fd5962840407b3976f5de",
+      "consumer": {
+        "kind": "frigost_rum_distillery",
+        "object_id": 18098,
+        "objective_id": 2145,
+        "quantity": 5
+      },
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 2144
+      },
+      "evidence": "Installed Northern Chafer physical drop: retain its original ten-percent, quantity-one roll. The server-only flag is reviewed locally as the active owner mission's unfinished acquisition objective in Snowbound Village."
+    },
+    {
+      "id": "frigost-rum-chafer-2347-v1",
+      "quest_id": 1186,
+      "map_id": 507,
+      "monster_reference": 2347,
+      "item_reference": 15853,
+      "native_row_sha256": "bba1b6f121571d8599664fce62460e420acaecc45f1fd5962840407b3976f5de",
+      "consumer": {
+        "kind": "frigost_rum_distillery",
+        "object_id": 18098,
+        "objective_id": 2145,
+        "quantity": 5
+      },
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 2144
+      },
+      "evidence": "Installed Northern Chafer physical drop: retain its original ten-percent, quantity-one roll. The server-only flag is reviewed locally as the active owner mission's unfinished acquisition objective in Snowbound Village."
+    },
+    {
+      "id": "frigost-nileza-key-of-life-2388-15859",
+      "quest_id": 1190,
+      "map_id": 524,
+      "monster_reference": 2388,
+      "item_reference": 15859,
+      "native_row_sha256": "c5401d6dd0bcca53c88bb03b92a5c36366d741871c68df57ff05e6a9789fcc05",
+      "consumer": {
+        "kind": "frigost_nileza_vault_complex_drop",
+        "objective_id": 2149,
+        "quantity": 1,
+        "route_key": "quest-generic-524-18090-266"
+      },
+      "evidence": "Installed Slimsis2388 native row awards Key of Life15859 at 20 percent, quantity1, roll_count1, with complex_criteria=true. This scoped contract preserves the one native roll and requires the exact sealed owned Nileza vault route, a genuine victory roster containing 2388, running unfinished objective2149, and no already-held key. No other native drops are changed."
+    },
+    {
+      "id": "kwismas-2200-15138-v1",
+      "quest_id": 836,
+      "map_id": 472,
+      "monster_reference": 2200,
+      "item_reference": 15138,
+      "native_row_sha256": "a97362ee463690d083a4a16e947d7fbd283142aa43adfbb09fc706a69fd62ea7",
+      "consumer": {
+        "kind": "local_kwismas_native_dialogue_payment",
+        "choice_id": 4334,
+        "objective_id": 1678
+      },
+      "evidence": "Reviewed local eligibility for the opaque native garment row. Current owner-specific 836 outing, genuine original-enemy victory and exact native paid garment reply. Existing probability and quantity retained.",
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 1678,
+        "source_scope": {
+          "kind": "owner_kwismas_outing"
+        }
+      }
+    },
+    {
+      "id": "kwismas-2200-15139-v1",
+      "quest_id": 836,
+      "map_id": 472,
+      "monster_reference": 2200,
+      "item_reference": 15139,
+      "native_row_sha256": "7a40d3a79e9e253142b9bf0f5bf7a2758f376ee3798e7a2599db574479c614db",
+      "consumer": {
+        "kind": "local_kwismas_native_dialogue_payment",
+        "choice_id": 4336,
+        "objective_id": 1679
+      },
+      "evidence": "Reviewed local eligibility for the opaque native garment row. Current owner-specific 836 outing, genuine original-enemy victory and exact native paid garment reply. Existing probability and quantity retained.",
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 1679,
+        "source_scope": {
+          "kind": "owner_kwismas_outing"
+        }
+      }
+    },
+    {
+      "id": "kwismas-2200-15136-v1",
+      "quest_id": 836,
+      "map_id": 472,
+      "monster_reference": 2200,
+      "item_reference": 15136,
+      "native_row_sha256": "a56863692f54c5d26e41099fa5dc1bdee0289109f9a66d3ba3ce90d0689079f9",
+      "consumer": {
+        "kind": "local_kwismas_native_dialogue_payment",
+        "choice_id": 4338,
+        "objective_id": 1680
+      },
+      "evidence": "Reviewed local eligibility for the opaque native garment row. Current owner-specific 836 outing, genuine original-enemy victory and exact native paid garment reply. Existing probability and quantity retained.",
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 1680,
+        "source_scope": {
+          "kind": "owner_kwismas_outing"
+        }
+      }
+    },
+    {
+      "id": "kwismas-2200-15137-v1",
+      "quest_id": 836,
+      "map_id": 472,
+      "monster_reference": 2200,
+      "item_reference": 15137,
+      "native_row_sha256": "e9ae2e9bad0963747d02664425686e420a9c9db5433bbc2b3558933684818b35",
+      "consumer": {
+        "kind": "local_kwismas_native_dialogue_payment",
+        "choice_id": 4342,
+        "objective_id": 1710
+      },
+      "evidence": "Reviewed local eligibility for the opaque native garment row. Current owner-specific 836 outing, genuine original-enemy victory and exact native paid garment reply. Existing probability and quantity retained.",
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 1710,
+        "source_scope": {
+          "kind": "owner_kwismas_outing"
+        }
+      }
+    },
+    {
+      "id": "kwismas-2201-15138-v1",
+      "quest_id": 836,
+      "map_id": 472,
+      "monster_reference": 2201,
+      "item_reference": 15138,
+      "native_row_sha256": "a97362ee463690d083a4a16e947d7fbd283142aa43adfbb09fc706a69fd62ea7",
+      "consumer": {
+        "kind": "local_kwismas_native_dialogue_payment",
+        "choice_id": 4334,
+        "objective_id": 1678
+      },
+      "evidence": "Reviewed local eligibility for the opaque native garment row. Current owner-specific 836 outing, genuine original-enemy victory and exact native paid garment reply. Existing probability and quantity retained.",
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 1678,
+        "source_scope": {
+          "kind": "owner_kwismas_outing"
+        }
+      }
+    },
+    {
+      "id": "kwismas-2201-15139-v1",
+      "quest_id": 836,
+      "map_id": 472,
+      "monster_reference": 2201,
+      "item_reference": 15139,
+      "native_row_sha256": "7a40d3a79e9e253142b9bf0f5bf7a2758f376ee3798e7a2599db574479c614db",
+      "consumer": {
+        "kind": "local_kwismas_native_dialogue_payment",
+        "choice_id": 4336,
+        "objective_id": 1679
+      },
+      "evidence": "Reviewed local eligibility for the opaque native garment row. Current owner-specific 836 outing, genuine original-enemy victory and exact native paid garment reply. Existing probability and quantity retained.",
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 1679,
+        "source_scope": {
+          "kind": "owner_kwismas_outing"
+        }
+      }
+    },
+    {
+      "id": "kwismas-2201-15136-v1",
+      "quest_id": 836,
+      "map_id": 472,
+      "monster_reference": 2201,
+      "item_reference": 15136,
+      "native_row_sha256": "a56863692f54c5d26e41099fa5dc1bdee0289109f9a66d3ba3ce90d0689079f9",
+      "consumer": {
+        "kind": "local_kwismas_native_dialogue_payment",
+        "choice_id": 4338,
+        "objective_id": 1680
+      },
+      "evidence": "Reviewed local eligibility for the opaque native garment row. Current owner-specific 836 outing, genuine original-enemy victory and exact native paid garment reply. Existing probability and quantity retained.",
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 1680,
+        "source_scope": {
+          "kind": "owner_kwismas_outing"
+        }
+      }
+    },
+    {
+      "id": "kwismas-2201-15137-v1",
+      "quest_id": 836,
+      "map_id": 472,
+      "monster_reference": 2201,
+      "item_reference": 15137,
+      "native_row_sha256": "e9ae2e9bad0963747d02664425686e420a9c9db5433bbc2b3558933684818b35",
+      "consumer": {
+        "kind": "local_kwismas_native_dialogue_payment",
+        "choice_id": 4342,
+        "objective_id": 1710
+      },
+      "evidence": "Reviewed local eligibility for the opaque native garment row. Current owner-specific 836 outing, genuine original-enemy victory and exact native paid garment reply. Existing probability and quantity retained.",
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 1710,
+        "source_scope": {
+          "kind": "owner_kwismas_outing"
+        }
+      }
+    },
+    {
+      "id": "kwismas-2224-15138-v1",
+      "quest_id": 836,
+      "map_id": 472,
+      "monster_reference": 2224,
+      "item_reference": 15138,
+      "native_row_sha256": "a97362ee463690d083a4a16e947d7fbd283142aa43adfbb09fc706a69fd62ea7",
+      "consumer": {
+        "kind": "local_kwismas_native_dialogue_payment",
+        "choice_id": 4334,
+        "objective_id": 1678
+      },
+      "evidence": "Reviewed local eligibility for the opaque native garment row. Current owner-specific 836 outing, genuine original-enemy victory and exact native paid garment reply. Existing probability and quantity retained.",
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 1678,
+        "source_scope": {
+          "kind": "owner_kwismas_outing"
+        }
+      }
+    },
+    {
+      "id": "kwismas-2224-15139-v1",
+      "quest_id": 836,
+      "map_id": 472,
+      "monster_reference": 2224,
+      "item_reference": 15139,
+      "native_row_sha256": "7a40d3a79e9e253142b9bf0f5bf7a2758f376ee3798e7a2599db574479c614db",
+      "consumer": {
+        "kind": "local_kwismas_native_dialogue_payment",
+        "choice_id": 4336,
+        "objective_id": 1679
+      },
+      "evidence": "Reviewed local eligibility for the opaque native garment row. Current owner-specific 836 outing, genuine original-enemy victory and exact native paid garment reply. Existing probability and quantity retained.",
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 1679,
+        "source_scope": {
+          "kind": "owner_kwismas_outing"
+        }
+      }
+    },
+    {
+      "id": "kwismas-2224-15136-v1",
+      "quest_id": 836,
+      "map_id": 472,
+      "monster_reference": 2224,
+      "item_reference": 15136,
+      "native_row_sha256": "a56863692f54c5d26e41099fa5dc1bdee0289109f9a66d3ba3ce90d0689079f9",
+      "consumer": {
+        "kind": "local_kwismas_native_dialogue_payment",
+        "choice_id": 4338,
+        "objective_id": 1680
+      },
+      "evidence": "Reviewed local eligibility for the opaque native garment row. Current owner-specific 836 outing, genuine original-enemy victory and exact native paid garment reply. Existing probability and quantity retained.",
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 1680,
+        "source_scope": {
+          "kind": "owner_kwismas_outing"
+        }
+      }
+    },
+    {
+      "id": "kwismas-2224-15137-v1",
+      "quest_id": 836,
+      "map_id": 472,
+      "monster_reference": 2224,
+      "item_reference": 15137,
+      "native_row_sha256": "e9ae2e9bad0963747d02664425686e420a9c9db5433bbc2b3558933684818b35",
+      "consumer": {
+        "kind": "local_kwismas_native_dialogue_payment",
+        "choice_id": 4342,
+        "objective_id": 1710
+      },
+      "evidence": "Reviewed local eligibility for the opaque native garment row. Current owner-specific 836 outing, genuine original-enemy victory and exact native paid garment reply. Existing probability and quantity retained.",
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 1710,
+        "source_scope": {
+          "kind": "owner_kwismas_outing"
+        }
+      }
     }
   ]
 }

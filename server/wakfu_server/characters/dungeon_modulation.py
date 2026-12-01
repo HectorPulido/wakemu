@@ -175,29 +175,67 @@ def projected_deck(character, source, level):
     return result
 
 
-def _valid_owned_build(character, index, source):
+def _valid_owned_build(character, index, source, *, require_equipment=False):
     from wakfu_server.builds import KEYS, validate
+    from wakfu_server.wire import proto_fields
 
     try:
+        if index == 0 and index not in character.get("builds", {}):
+            return not require_equipment
         blobs = {key: bytes.fromhex(source.get(key, "")) for key in KEYS}
-        # A saved deck and aptitude sheet must have their own native level
-        # authority. Empty equipment is a legal unequipped owned build.
-        if not blobs["deck"] or not blobs["aptitudes"]:
+        if require_equipment and not any(
+            tag == 10 for tag, _ in proto_fields(blobs["equipment"])
+        ):
             return False
+        # Missing optional sections use the same defaults as the owned registry.
         validate(character, index, blobs, retained_aptitude_sheet=source.get("sheet"))
     except (ValueError, TypeError):
         return False
     return True
 
 
+def _equipment_at_cap(character, source, owned_level, level):
+    """Keep the original UIDs and slots that qualify for the lower actor level."""
+    from wakfu_server.equipment import RULES, physical_sheet
+    from wakfu_server.wire import proto_field
+
+    actor = dict(character, level=owned_level, effective_level=owned_level)
+    physical = physical_sheet(actor, bytes.fromhex(source.get("equipment", "")))
+    owned = {item["uid"]: item for item in character.get("inventory_items", ())}
+    return b"".join(
+        proto_field(10, proto_field(8, entry["uid"]) + proto_field(16, entry["slot"]))
+        for entry in physical
+        if RULES[owned[entry["uid"]]["reference"]]["minimum_level"] <= level
+    )
+
+
+def _aptitudes_at_cap(character, source, level):
+    """Carry a complete legal allocation; do not spend or redistribute points."""
+    from wakfu_server.aptitudes import validate
+    from wakfu_server.wire import proto_field, proto_fields
+
+    cap = proto_field(24, level)
+    blob = bytes.fromhex(source.get("aptitudes", ""))
+    if not blob:
+        return cap
+    try:
+        projected = cap + b"".join(
+            proto_field(tag, value) for tag, value in proto_fields(blob) if tag != 24
+        )
+        validate(dict(character, level=level), projected)
+    except ValueError:
+        return cap
+    return projected
+
+
 def project(character, context, policy):
-    """Copy the selected matching build or attach the temporary automatic one."""
+    """Select the owned build or project its eligible equipment at the dungeon cap."""
     if context is None or not context["competitive"]:
         return character
     if "dungeon_modulation" in character:
         raise ValueError("Dungeon modulation cannot be projected twice")
     from wakfu_server.builds import effective_sheet_level, catalog_indices
-    from wakfu_server.wire import proto_field
+    from wakfu_server.wire import proto_field, proto_fields
 
     policy = validate_policy(policy)
     owned_index = character.get("active_build_index", 0)
@@ -208,8 +246,6 @@ def project(character, context, policy):
     except ValueError:
         owned_level = character["level"]
         source = {}
-    # Competitive level derives from the real character, independent of a
-    # lower selected sheet. Current-level sheets resolve to the real level.
     level = capped_level(character["level"], context)
     result = dict(character, builds=dict(owned_builds), effective_level=level)
     modulation = dict(
@@ -220,20 +256,44 @@ def project(character, context, policy):
         owned_effective_level=owned_level,
         effective_level=level,
         stats={},
+        automatic=False,
+        projected_equipment=False,
     )
     result["dungeon_modulation"] = modulation
-    matching_level = owned_level == level
-    if matching_level and _valid_owned_build(character, owned_index, source):
+    equipment = b""
+    if owned_level > level:
+        equipment = _equipment_at_cap(character, source, owned_level, level)
+    selected = None
+    if owned_level <= level and _valid_owned_build(character, owned_index, source):
+        selected = owned_index, owned_level
+    elif not equipment:
+        # Prefer the highest eligible equipped sheet; sorted indices break ties.
+        for candidate in sorted(owned_builds):
+            if candidate == owned_index:
+                continue
+            try:
+                candidate_level = effective_sheet_level(character, candidate)
+            except ValueError:
+                continue
+            if candidate_level > level or (
+                selected is not None and candidate_level <= selected[1]
+            ):
+                continue
+            if _valid_owned_build(
+                character, candidate, owned_builds[candidate], require_equipment=True
+            ):
+                selected = candidate, candidate_level
+    if selected is not None:
+        index, effective = selected
+        result.update(active_build_index=index, effective_level=effective)
+        modulation.update(build_index=index, effective_level=effective)
         return result
 
     original = dict(character, effective_level=owned_level)
     try:
         deck = projected_deck(original, bytes.fromhex(source.get("deck", "")), level)
     except (ValueError, TypeError):
-        if not matching_level:
-            raise
-        # An invalid matching source may still have usable level metadata.
-        # Its invalid deck cannot be carried into the automatic projection.
+        # A legacy deck may be stale even when its equipment is usable.
         deck = projected_deck(original, b"", level)
     occupied = set(catalog_indices(character))
     index = next(
@@ -242,11 +302,12 @@ def project(character, context, policy):
     )
     if index is None:
         raise ValueError("No free native automatic build slot")
+    owned_sheet = dict(proto_fields(bytes.fromhex(source.get("sheet", ""))))
     sheet = b"".join(
         proto_field(tag, value)
         for tag, value in (
             (8, index),
-            (18, b""),
+            (18, owned_sheet.get(18, b"") if equipment else b""),
             (24, level),
             (56, 0),
             (64, 1),
@@ -254,12 +315,21 @@ def project(character, context, policy):
     )
     result["builds"][index] = dict(
         sheet=sheet.hex(),
-        equipment=proto_field(424, level).hex(),
+        equipment=(equipment + proto_field(424, level)).hex(),
         deck=deck.hex(),
-        aptitudes=proto_field(24, level).hex(),
+        aptitudes=(
+            _aptitudes_at_cap(character, source, level)
+            if equipment
+            else proto_field(24, level)
+        ).hex(),
     )
     result["active_build_index"] = index
-    modulation.update(build_index=index, stats=profile_stats(level, policy))
+    modulation.update(
+        build_index=index,
+        stats={} if equipment else profile_stats(level, policy),
+        automatic=True,
+        projected_equipment=bool(equipment),
+    )
     return result
 
 

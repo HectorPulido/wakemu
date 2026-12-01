@@ -155,6 +155,43 @@ def apply_outcome(registry, session, *, win):
         return shared
 
 
+def apply_adjustment(registry, session, adjust, *, before_publication):
+    """Persist and publish a nonterminal adjustment under the shared fight lock."""
+    registry._live(session)
+    with registry._locked_fight(
+        character_id=session.character_id, registry=False
+    ) as shared:
+        if (
+            shared is None
+            or shared.participants.get(session.account_id) != session
+            or session.account_id in shared.returned
+            or session.account_id in shared.withdrawals
+            or session.account_id not in shared.connected
+            or shared.settlement_ready
+            or getattr(shared, "is_duel", False)
+        ):
+            raise ValueError("The command requires your active PvE combat")
+        transition = adjust(shared.fight, shared.runtime)
+        if transition.fight is shared.fight:
+            return ()
+        changes = transition.fight.events[-1]["changes"]
+        before_publication(transition.fight)
+        prepared = registry._prepare_publication(
+            shared,
+            transition.fight,
+            transition.runtime,
+            transition.packets,
+            operation="CommandRecovery.apply_adjustment",
+        )
+        shared.fight, shared.runtime, shared.ack = (
+            prepared.fight,
+            prepared.runtime,
+            prepared.ack,
+        )
+        registry._broadcast(shared, prepared.packets)
+        return changes
+
+
 def take_cancelled(registry, session):
     """Deliver a committed recovery even after the live fight indexes retire."""
     with registry.lock:

@@ -52,6 +52,20 @@ class SeasonalEntryTests(unittest.TestCase):
                     seasonal_entry.at_entrance(dict(self.actor, **change), self.source)
                 )
 
+    def test_stationary_native_source_column_and_malformed_mask(self):
+        direct = dict(self.source, approach_mask=0, x=1.0, y=3.0)
+        self.assertTrue(seasonal_entry.at_entrance(self.actor, direct))
+        self.assertFalse(seasonal_entry.at_entrance(self.actor, dict(direct, x=1.5)))
+        for change in (
+            dict(approach_orientation=8),
+            dict(approach_mask=True),
+            dict(approach_positions=self.source["approach_positions"] + [{}]),
+        ):
+            with self.subTest(change=change):
+                self.assertFalse(
+                    seasonal_entry.at_entrance(self.actor, dict(self.source, **change))
+                )
+
     def test_unreviewed_maps_are_not_admitted_by_seasonal_name(self):
         self.route["start_map_id"] = self.destination["map_id"] = 999
         self.assertIsNone(

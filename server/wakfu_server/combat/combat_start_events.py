@@ -20,7 +20,12 @@ def deliver_fight_start(dispatcher, *, initialized_actor_ids):
     if fight.native_start_event_delivered:
         raise ValueError("Fight-start event already delivered")
     identities = tuple(initialized_actor_ids)
-    if len(identities) != len(set(identities)) or set(identities) != set(fight.actors):
+    expected = set(fight.actors)
+    if getattr(fight, "native_flex_possession", None) is not None:
+        from .combat_flex_possession import excluded_principal_record
+
+        expected.remove(excluded_principal_record(fight).actor_id)
+    if len(identities) != len(set(identities)) or set(identities) != expected:
         raise ValueError("All native participant roots must be installed before start")
     if (
         fight.phase != "active"
@@ -44,7 +49,10 @@ def deliver_fight_start(dispatcher, *, initialized_actor_ids):
     ):
         raise ValueError("Native companion constructor states are not initialized")
     if any(
-        a.controlled and a.id not in companion_ids and a.id not in installed
+        a.controlled
+        and a.id in expected
+        and a.id not in companion_ids
+        and a.id not in installed
         for a in fight.actors.values()
     ):
         raise ValueError("Controlled native class roots are not initialized")
@@ -80,5 +88,17 @@ def deliver_fight_start(dispatcher, *, initialized_actor_ids):
                     NativeExternalEvent(identity, (1003,), channel), authority=authority
                 )
             )
+    # A constructor invoked by 1003 can install its own opening listener after
+    # the original roster was frozen. Publish once to those new carriers.
+    from .combat_summon_table_listeners import table_deliveries
+
+    for delivery in table_deliveries(dispatcher, already_opened=identities):
+        outcomes.extend(
+            dispatcher.replay_event(
+                NativeExternalEvent(delivery["actor_id"], (1003,), 61),
+                authority=authority,
+                eligible_uids=frozenset(delivery["eligible_uids"]),
+            )
+        )
     fight.native_start_event_delivered = True
     return tuple(outcomes)

@@ -15,16 +15,16 @@ class NativeBreedRangeTests(unittest.TestCase):
             for x, radius, play, sem, breed in (
                 (0, 0, True, False, 7),
                 (2, 0, False, False, 7),
-                (3, 1, None, False, 7),
+                (3, 1, True, False, 7),
                 (1, 0, True, False, 8),
                 (1, 0, True, True, 7),
             )
         )
 
-    def test_exact_breed_counts_self_ko_and_summon_footprint_without_play_filter(self):
+    def test_exact_breed_counts_only_in_play_after_radius_and_sem_filters(self):
         self.assertEqual(
             fighters_breed_count(self.fixture(), center=(0, 0, 0), maximum=2, breed=7),
-            3,
+            2,
         )
         self.assertEqual(
             fighters_breed_count(self.fixture(), center=(0, 0, 99), maximum=1, breed=7),
@@ -41,7 +41,7 @@ class NativeBreedRangeTests(unittest.TestCase):
                 fighters_breed_count(
                     self.fixture(), center=(0, 0, 0), maximum=radius, breed=7
                 ),
-                3,
+                2,
             )
         self.assertEqual(
             fighters_breed_count(self.fixture(), center=None, maximum=0, breed=7), 0
@@ -49,6 +49,20 @@ class NativeBreedRangeTests(unittest.TestCase):
         row = replace(self.fixture()[0], physical_radius=None, position=None)
         self.assertEqual(
             fighters_breed_count((row,), center=(0, 0, 0), maximum=0, breed=7), 1
+        )
+
+    def test_missing_play_authority_is_unknown_and_off_play_is_excluded(self):
+        unknown = replace(self.fixture()[0], in_play=None)
+        with self.assertRaisesRegex(ValueError, "IN_PLAY membership"):
+            fighters_breed_count((unknown,), center=(0, 0, 0), maximum=2, breed=7)
+        self.assertEqual(
+            fighters_breed_count(
+                (replace(self.fixture()[0], in_play=False),),
+                center=(0, 0, 0),
+                maximum=2,
+                breed=7,
+            ),
+            0,
         )
 
     def test_unknown_breed_or_property_rejects_complete_count(self):

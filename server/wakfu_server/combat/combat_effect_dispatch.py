@@ -17,6 +17,7 @@ from .combat_native_criterion_failure import (
     evaluate_native_effect_condition as evaluate_condition,
 )
 from .combat_definitions import effect_profile
+from .combat_damage_contracts import DAMAGE_FAMILIES
 from .combat_effect_groups import decode_group_mode, execute_ordered_group
 from .combat_operation_registry import bind_runtime_contracts, RuntimeOperationBinding
 
@@ -55,6 +56,7 @@ class EffectInvocation:
     native_retained_container: dict | None = (
         None  # Explicit PN/PL of synthetic owned applicators.
     )
+    native_replayed_spell_variant: int | None = None
     native_explicit_target: bool = False  # Native PK.a received a non-null PV argument.
     wakemu_fresh_child_selection: bool = False
     wakemu_transmitted_point_self: bool = (
@@ -1017,11 +1019,29 @@ class EffectDispatcher:
                     ).hex()
 
                 count_child_executions = mode.limit > 0 and mode.count_successes
+                transmits_enemy = (
+                    mode.on_target
+                    and mode.transmit_target
+                    and mode.actor_rebind == 0
+                    and effect.get("native_target_selector")
+                    == {"class": "fcE", "mask": 8}
+                )
 
                 def execute_child(child):
                     # Native ordered success limits count PT.bas(), not deferred
                     # subscription registration or the handler's material delta.
                     report = {"accepted_count": 0} if count_child_executions else None
+                    fresh_selection = True
+                    if transmits_enemy:
+                        leaf = self.effects.get(str(child.child_id), {})
+                        # eYg passes the chosen enemy PV to PK.a. A damage leaf
+                        # repeating only ENEMY has no further area to enumerate.
+                        fresh_selection = not (
+                            leaf.get("effect_class") in DAMAGE_FAMILIES
+                            and leaf.get("area_class") == "anA"
+                            and leaf.get("native_target_selector")
+                            == effect["native_target_selector"]
+                        )
                     result = self.execute(
                         replace(
                             selected,
@@ -1040,7 +1060,7 @@ class EffectDispatcher:
                             native_explicit_target=(
                                 mode.on_target and mode.transmit_target
                             ),
-                            wakemu_fresh_child_selection=True,
+                            wakemu_fresh_child_selection=fresh_selection,
                             wakemu_transmitted_point_self=(
                                 activation is None
                                 and selected.native_trigger_context is None

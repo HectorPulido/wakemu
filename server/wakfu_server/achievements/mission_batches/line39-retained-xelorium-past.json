@@ -1,0 +1,13 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line39-retained-xelorium-past",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 375,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "2e594214db5bba9b2dc4fdc8e306de2e66c4bbe8623548b576c7aa5cbfc56926"
+    }
+  ]
+}

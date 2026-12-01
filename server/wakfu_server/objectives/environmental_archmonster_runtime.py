@@ -394,3 +394,27 @@ def poll(store, world, groups, *, location, now_ms):
             )
         _publish(store, world, location, now_ms, occupied)
     return () if born is None else (born,)
+
+
+def poll_occupied_scopes(store, world, groups, *, now_ms, on_error):
+    """Give each occupied native region one independent world poll."""
+    from wakfu_server.territory_cells import region_at
+
+    scopes = set()
+    for player in world.ecology_snapshot():
+        map_id, instance_id = player["map_id"], player["instance_id"]
+        try:
+            region_id = region_at(map_id, player["x"], player["y"])
+        except ValueError:
+            continue  # The native catalog has no territory at this position.
+        scopes.add((map_id, instance_id, region_id))
+    for map_id, instance_id, region_id in sorted(scopes):
+        if not groups.lock.acquire(blocking=False):
+            continue  # A combat claim has priority over an optional birth.
+        location = dict(map_id=map_id, instance_id=instance_id, region_id=region_id)
+        try:
+            poll(store, world, groups, location=location, now_ms=now_ms)
+        except Exception as error:
+            on_error(location, error)
+        finally:
+            groups.lock.release()

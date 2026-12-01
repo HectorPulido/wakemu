@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "id": "frigost-rum",
+  "evidence": [
+    "The journal description refers to the installed Captain journal near the inn. Opening it on public 507 is the reviewed launch for the otherwise unbound level-105 mission.",
+    "Five actually delivered 15853 drops from the ordinary installed Northern Chafers are required. The consumer is the original five-flask distillery in public basement 525.",
+    "The original bottle 15856 uses its installed native consumable plan and state 1821. Credit comes from the same committed item debit, without forcing a use or overwriting its original effects."
+  ],
+  "bindings": [
+    {
+      "id": "frigost-rum-flasks-delivered",
+      "quest_id": 1186,
+      "objective_id": 2144,
+      "event": {
+        "kind": "combat_loot",
+        "reference": 15853
+      },
+      "count": "quantity",
+      "count_threshold": 5
+    },
+    {
+      "id": "frigost-rum-bottle-distilled",
+      "quest_id": 1187,
+      "objective_id": 2145,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 18098
+      },
+      "count": "operation",
+      "maps": [
+        525
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "frigost-rum-bottle-drunk",
+      "quest_id": 1188,
+      "objective_id": 2148,
+      "event": {
+        "kind": "item_action_completed",
+        "reference": 15856
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "frigost-rum-journal-opened",
+      "quest_id": 1186,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 18081
+      },
+      "maps": [
+        507
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "frigost-rum-after-1186",
+      "quest_id": 1187,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1186
+      },
+      "requires_completed": [
+        1186
+      ]
+    },
+    {
+      "id": "frigost-rum-after-1187",
+      "quest_id": 1188,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1187
+      },
+      "requires_completed": [
+        1187
+      ]
+    }
+  ]
+}

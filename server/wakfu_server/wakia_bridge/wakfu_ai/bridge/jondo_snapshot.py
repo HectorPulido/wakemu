@@ -289,7 +289,9 @@ def _area_harmful(fight, actor, row, definition, effects, registry):
     relation = (
         "self"
         if actor.id == caster_id
-        else "ally" if effective_affiliation(fight, actor) == team else "enemy"
+        else "ally"
+        if effective_affiliation(fight, actor) == team
+        else "enemy"
     )
     state_catalog = None
 
@@ -500,6 +502,9 @@ def semantic_rows(compiled, roots, level):
     from wakfu_server.combat_definitions import effect_profile
     from .jondo_native_amount import (
         project_native_amount,
+        immediate_transfer_damage,
+        immediate_group_damage_area,
+        self_group_damage,
         protect_health_geometry,
         source_binding_proof,
         health_eligibility_proof,
@@ -518,6 +523,8 @@ def semantic_rows(compiled, roots, level):
     eligibility = health_eligibility_proof(
         compiled.effects, roots, level, source_bindings
     )
+    centered_damage = self_group_damage(compiled.effects, roots, level)
+    inherited_damage_areas = {}
     pending = [(reference, False) for reference in roots]
     while pending and len(seen) < 128:
         check()
@@ -546,23 +553,51 @@ def semantic_rows(compiled, roots, level):
                 or bool(effect.get("criteria"))
                 or effect["effect_class"] == 349
             )
-            pending.extend((child, conditional) for child in effect.get("children", ()))
+            children = effect.get("children", ())
+            if reference in roots and effect["effect_class"] == 330:
+                inherited = immediate_group_damage_area(effect, compiled.effects, level)
+                if inherited:
+                    inherited_damage_areas[inherited[0]] = inherited[1]
+            transfer = (
+                immediate_transfer_damage(effect, compiled.effects, level)
+                if effect["effect_class"] == 865 and reference in roots
+                else None
+            )
+            if transfer is not None:
+                # The first runner receives the parent's selected actor explicitly.
+                # The second runner consumes its actual result during execution.
+                pending.append((children[1], True))
+                reference, effect, target_summon = transfer
+            else:
+                pending.extend((child, conditional) for child in children)
             family = effect["effect_class"]
             profile = effect_profile(effect, level)
             policy = native_selector_policy(effect)
             relations = sorted(policy["relations"])
             # Preserve exact native XY footprints rather than rounding cones,
             # rings and crosses into a guessed circular Jondo zone.
-            area = area_projection(effect)
+            area = inherited_damage_areas.get(reference) or area_projection(effect)
+            if reference in centered_damage:
+                area, target_summon = centered_damage[reference]
+                conditional = inherited_condition
             kind, amount, element = None, None, "physical"
             native_amount = {}
             row_in_area = policy["in_area"]
             if family in DAMAGE_FAMILIES or family in HEAL_ELEMENTS:
                 kind = "damage" if family in DAMAGE_FAMILIES else "heal"
-                binding = source_bindings.get(reference, False)
+                binding = (
+                    transfer is not None
+                    or reference in centered_damage
+                    or reference in inherited_damage_areas
+                    or source_bindings.get(reference, False)
+                )
                 native_amount = project_native_amount(
                     effect, level, source_binding_known=binding
                 )
+                if (
+                    transfer is not None or reference in centered_damage
+                ) and target_summon is not None:
+                    native_amount["nativeTargetSummon"] = target_summon
                 legacy_heal = legacy_heal_fallback(
                     effect,
                     native_amount,
@@ -1349,7 +1384,12 @@ def build_snapshot(oracle, *, excluded_actions=(), budget_ms=500):
                 maxRange=rule["maximum"],
                 needsLineOfSight=rule["line_of_sight"],
                 inLine=rule["linear"],
-                needsFreeCell=rule["free_cell"],
+                needsFreeCell=rule["free_cell"]
+                or (
+                    rule["minimum"] > 0
+                    and rule.get("allow_self") is False
+                    and any(row.get("nativeGroupCenterOnCaster") for row in rows)
+                ),
                 rangeBoostable=False,
                 perTurn=usage["per_turn"],
                 perTarget=usage["per_target"],

@@ -11,7 +11,23 @@ POLICY = "wakemu.astrub.cat-story.native-ally.v1"
 VOYAGE_POLICY = "wakemu.zinit.voyage.native-ally.v1"
 BOVIS_POLICY = "wakemu.bovis-lair.native-ally.v1"
 FRIGOST_FREEZZ_POLICY = "wakemu.frigost-freezz.native-ally.v1"
+EREBORIA_FLEX_POLICY = "wakemu.ereboria-5057.flex-possession.v1"
 DECLARATIONS = {
+    EREBORIA_FLEX_POLICY: {
+        "mission": 5057,
+        "map_id": 1383,
+        "rooms": {
+            1: (5397, 5398, 5398),
+            2: (5397, 5398, 5398),
+            3: (5397, 5398, 5398, 5399, 5399),
+        },
+        "helpers": (("flex", 5400, 233, "player", "principal"),),
+        "facts": (
+            "Installed scenario2524/22201 excludes the original character at placement end and transfers Flex control",
+            "Native 5400 retains its installed visual, stats and ordinary native ability entries",
+            "Three guard stages follow scenario2524 events22205/22206/22207 and use the visible native formations",
+        ),
+    },
     FRIGOST_FREEZZ_POLICY: {
         "mission": 1237,
         "map_id": 536,

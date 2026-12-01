@@ -63,8 +63,12 @@ class AbortedNativeReturn:
         self.acknowledged = True
 
 
-def written_fight_id(data, previous):
-    """Observe actual successful12847 writes; never infer native construction."""
+RESOURCE_OPCODES = frozenset({13135, 12782})
+MAX_PENDING_MOVEMENTS = 256
+
+
+def written_fight_id(data, fight_id, *, resource_counts=None):
+    """Observe the frames that survived publication and reached the socket."""
     import struct
 
     offset = 0
@@ -73,9 +77,12 @@ def written_fight_id(data, previous):
         if length < 6 or offset + length > len(data):
             raise ValueError("Invalid actually written combat frame")
         if opcode == 12847:
-            previous = struct.unpack_from(">i", data, offset + 6)[0]
+            fight_id = struct.unpack_from(">i", data, offset + 6)[0]
+        elif resource_counts is not None and opcode in (13135, 12782):
+            resource_counts[opcode] = resource_counts.get(opcode, 0) + 1
+            resource_counts["bytes"] = resource_counts.get("bytes", 0) + length - 6
         offset += length
-    return previous
+    return fight_id
 
 
 class Connection:
@@ -97,14 +104,66 @@ class Connection:
         self.interactive_scope = lambda: None
         self.interactive_trace = []
         self.ranch_scene_refresh = None
+        self._movement_inbox_lock = threading.Lock()
+        self._pending_movements = []
+        self._movement_scheduled = False
 
     def __getattr__(self, name):
         return getattr(self.socket, name)
 
-    def sendall(self, data):
+    def queue_movement(self, frame, schedule, on_sent):
+        """Keep the exact movement in the socket's ordered outgoing stream."""
+        if self.try_queue_movement(frame, schedule, on_sent):
+            return
+        self.sendall(b"")
+        if not self.try_queue_movement(frame, schedule, on_sent):
+            self.sendall(frame)
+            on_sent()
+
+    def try_queue_movement(self, frame, schedule, on_sent):
+        """Enqueue without taking the socket write gate or doing network I/O."""
+        with self._movement_inbox_lock:
+            if len(self._pending_movements) >= MAX_PENDING_MOVEMENTS:
+                return False
+            self._pending_movements.append((frame, on_sent))
+            if self._movement_scheduled:
+                return True
+            self._movement_scheduled = True
+            try:
+                schedule(self._drain_movements)
+            except RuntimeError:
+                self._pending_movements.pop()
+                self._movement_scheduled = False
+                return False
+            return True
+
+    def _drain_movements(self):
+        try:
+            self.sendall(b"", _movement_drain=True)
+        except OSError as error:
+            self.runtime.record(
+                event="world_movement_delivery_failed",
+                target_connection_id=getattr(self, "trace_id", None),
+                reason=type(error).__name__,
+            )
+            try:
+                self.shutdown(2)
+            except OSError:
+                pass
+
+    def sendall(self, data, *, _movement_drain=False):
+        resources = {}
         with self.runtime.PROFILER.span("network.send_lock"):
             self.write_lock.acquire()
         try:
+            with self._movement_inbox_lock:
+                if _movement_drain:
+                    self._movement_scheduled = False
+                    if not self._pending_movements:
+                        return
+                movements, self._pending_movements = self._pending_movements, []
+            if movements:
+                data = b"".join(frame for frame, _ in movements) + data
             publication_scope = self.native_instance_scope()
             if self.interactive_publication is not None:
                 self.interactive_trace.clear()
@@ -116,7 +175,9 @@ class Connection:
                     self.socket.sendall(data)
             self.instance_publications.after_write(data, publication_scope)
             self.marker_publications.after_write(data, publication_scope)
-            self.native_fight_id = written_fight_id(data, self.native_fight_id)
+            self.native_fight_id = written_fight_id(
+                data, self.native_fight_id, resource_counts=resources
+            )
             for event in self.interactive_trace:
                 self.runtime.record(event="interactive_wire_publication", **event)
         except BaseException:
@@ -128,3 +189,15 @@ class Connection:
         finally:
             self.interactive_trace.clear()
             self.write_lock.release()
+        for _, on_sent in movements:
+            on_sent()
+        if resources:
+            self.runtime.record(
+                event="resource_wire_write",
+                service="world",
+                direction="out",
+                target_connection_id=getattr(self, "trace_id", None),
+                appearances=resources.get(13135, 0),
+                stages=resources.get(12782, 0),
+                bytes=resources["bytes"],
+            )

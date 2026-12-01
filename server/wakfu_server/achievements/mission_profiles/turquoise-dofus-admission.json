@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "turquoise-dofus-admission",
+  "evidence": [
+    "Installed quests 4876, 4881 and 4882 require real level 201 and completed 4830. The parent opens after the earned chapter finale. The two children are accepted through their respective installed NPC acknowledgements.",
+    "The installed journal explicitly names Otomai's Wisdom Potion and Juspark's Strength Challenge as the two completion objectives. Each remains gated by the corresponding opening audience."
+  ],
+  "bindings": [],
+  "links": [
+    {"parent_quest_id": 4876, "objective_id": 10106, "child_quest_id": 4882},
+    {"parent_quest_id": 4876, "objective_id": 10107, "child_quest_id": 4881}
+  ],
+  "activations": [
+    {
+      "id": "turquoise-dofus-after-chapter-four",
+      "quest_id": 4876,
+      "event": {"kind": "quest_completed", "reference": 4830},
+      "requires_completed": [4830],
+      "instances": [0]
+    },
+    {
+      "id": "turquoise-dofus-after-earned-chapter-four-on-ready",
+      "quest_id": 4876,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 201,
+      "requires_completed": [4830],
+      "instances": [0],
+      "admission_evidence": "Reconcile the installed opening criterion after public character selection."
+    }
+  ]
+}

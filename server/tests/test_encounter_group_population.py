@@ -148,6 +148,53 @@ class EncounterGroupPopulationTests(PostgresCase):
                 ),
                 [1],
             )
+        mirror = fight.actors[2]
+        mirror.state_ledger = SimpleNamespace(
+            entries=[
+                SimpleNamespace(reference=8237, uid=11),
+                SimpleNamespace(reference=8238, uid=12),
+            ]
+        )
+        hit = dict(
+            native_events_verified=True,
+            channel=2,
+            event_ids=[0, 2, 5, 2216],
+            caster_id=1,
+            target_id=2,
+            manager_actor_id=2,
+        )
+        for reference in (379386, 394706):
+            _, reset_family, _, count, reset_criterion, reset_parameters = next(
+                row for row in frozen["effects"] if row[0] == reference
+            )
+            reset = dict(
+                native_leaf,
+                effect_class=reset_family,
+                parameter_count=count,
+                criteria=reset_criterion,
+                parameters=list(reset_parameters),
+            )
+            refresh = replace(
+                invocation,
+                reference=reference,
+                caster_id=2,
+                target_id=2,
+                state_uid=12,
+                native_trigger_context=hit,
+            )
+            f.resolver.direct_target_policies[str(reference)] = [
+                reset_family,
+                False,
+                False,
+            ]
+            self.assertEqual(selected(reset, refresh), [1, 2, 3])
+            self.assertEqual(selected(reset, replace(refresh, state_uid=11)), [2])
+            self.assertEqual(
+                selected(
+                    reset, replace(refresh, native_trigger_context=dict(hit, channel=3))
+                ),
+                [2],
+            )
         from wakfu_server.combat_effect_resolver import TriggerEligibility
 
         immediate = f.context

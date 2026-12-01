@@ -1,0 +1,23 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "ereboria-5054-cemetery-1378",
+  "version": 1,
+  "map_id": 1378,
+  "provenance": "Installed scenario 2525 describes an ambush and subsequent cemetery observations. A private ordinary encounter for the owner follows the native 5054 briefing, preserving public travel outside that phase. The roster uses existing ordinary Abyssal breeds. Its composition is authored locally and the objective requires settled victory.",
+  "entry": {
+    "map_id": 1368,
+    "object_id": 33797,
+    "destination_id": 4546
+  },
+  "native_entry_criterion": "",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    33789
+  ],
+  "controller_file": "ereboria-5054-cemetery-1378.json",
+  "encounters_file": "ereboria-5054-cemetery-1378-encounters.json",
+  "exploration_file": "ereboria-5054-cemetery-1378.exploration.json"
+}

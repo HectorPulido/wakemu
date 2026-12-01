@@ -281,6 +281,25 @@ def settle(db, store, character, fight, original_monsters):
             )
         else:
             packets.extend(pandalucia_packets)
+    if (
+        event["completed_dungeon_id"] is not None
+        and 207 <= event["completed_dungeon_id"] <= 219
+    ):
+        from . import neo_raid_hunts
+
+        try:
+            with db.transaction():
+                neo_packets = neo_raid_hunts.settle(db, store, character, fight, event)
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).exception(
+                "Neo raid journal failed for character %s fight %s",
+                character["id"],
+                fight.id,
+            )
+        else:
+            packets.extend(neo_packets)
     if fresh and event["completed_dungeon_id"] is not None:
         from . import ogrest_wrath_dungeons
 
@@ -317,6 +336,68 @@ def settle(db, store, character, fight, original_monsters):
             )
         else:
             packets.extend(crimson_packets)
+    if (
+        fresh
+        and 4881 in before["running"]
+        and event["completed_dungeon_id"] in (155, 159, 161, 163, 166)
+    ):
+        from . import turquoise_dungeon_wins
+
+        try:
+            with db.transaction():
+                turquoise_packets = turquoise_dungeon_wins.settle(
+                    db, store, character, fight, event, before
+                )
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).exception(
+                "Turquoise dungeon journal failed for character %s fight %s",
+                character["id"],
+                fight.id,
+            )
+        else:
+            packets.extend(turquoise_packets)
+    if (
+        fresh
+        and 4277 in before["running"]
+        and event["completed_dungeon_id"] in (49, 82, 85)
+    ):
+        from . import forfut_dungeon_wins
+
+        try:
+            with db.transaction():
+                belt_packets = forfut_dungeon_wins.settle(
+                    db, store, character, fight, event, before
+                )
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).exception(
+                "Forfut dungeon journal failed for character %s fight %s",
+                character["id"],
+                fight.id,
+            )
+        else:
+            packets.extend(belt_packets)
+    if fresh and event["completed_dungeon_id"] == 89 and 3881 in before["running"]:
+        from . import ouginak_dungeon_wins
+
+        try:
+            with db.transaction():
+                ouginak_packets = ouginak_dungeon_wins.settle(
+                    db, store, character, fight, event, before
+                )
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).exception(
+                "Ouginak dungeon journal failed for character %s fight %s",
+                character["id"],
+                fight.id,
+            )
+        else:
+            packets.extend(ouginak_packets)
     if fresh and event["completed_dungeon_id"] in (197, 198, 199, 200, 201, 203):
         from wakfu_server import misty_isle_ebony
 
@@ -367,6 +448,24 @@ def settle(db, store, character, fight, original_monsters):
             )
         else:
             packets.extend(ruel_packets)
+    if fresh and character["map_id"] in (527, 546):
+        from . import spring_missions
+
+        try:
+            with db.transaction():
+                spring_packets = spring_missions.settle_combat(
+                    db, store, character, event, before
+                )
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).exception(
+                "Spring settlement failed for character %s fight %s",
+                character["id"],
+                fight.id,
+            )
+        else:
+            packets.extend(spring_packets)
     # A replay may process an existing pending receipt, but never creates one.
     # Isolate failures so the fight and all other rewards remain durable.
     from .combat_missions import settle as settle_combat_missions
@@ -384,7 +483,56 @@ def settle(db, store, character, fight, original_monsters):
         )
     else:
         packets.extend(mission_packets)
+    if character.get("map_id") == 747:
+        from . import spring_temple
+
+        try:
+            with db.transaction():
+                temple_packets = spring_temple.settle(db, store, character, event)
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).exception(
+                "Spring Temple settlement failed for character %s fight %s",
+                character["id"],
+                fight.id,
+            )
+        else:
+            packets.extend(temple_packets)
+    if event["completed_dungeon_id"] == 1000443:
+        from . import halouine_witch_quest
+
+        try:
+            with db.transaction():
+                witch_packets = halouine_witch_quest.settle(db, store, character, event)
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).exception(
+                "Witch Hunt settlement failed for character %s fight %s",
+                character["id"],
+                fight.id,
+            )
+        else:
+            packets.extend(witch_packets)
     if event["completed_dungeon_id"] is not None:
+        from . import local_etnop_daily
+
+        try:
+            with db.transaction():
+                etnop_packets = local_etnop_daily.settle(
+                    db, store, character, fight, event
+                )
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).exception(
+                "Etnop daily settlement failed for character %s fight %s",
+                character["id"],
+                fight.id,
+            )
+        else:
+            packets.extend(etnop_packets)
         # The native fight receipt above is the sole source for recurring
         # victories. Keep this independent of combat settlement: a missing or
         # stale recurring contract must not roll back a legitimate fight.
@@ -473,6 +621,7 @@ def settle(db, store, character, fight, original_monsters):
 
 def snapshot(db, character_id):
     from wakfu_server.guild_daily_quests import synchronize
+    from . import misty_sanctuary_missions
 
     synchronize(db, character_id)
     from wakfu_server.objectives import environmental_recurring_storage as recurring
@@ -490,7 +639,9 @@ def snapshot(db, character_id):
         recurring.synchronize(
             db, None, {"id": character_id, "account_id": owner["account_id"]}
         )
-    state = storage.load_locked(db, character_id)
+    state = misty_sanctuary_missions.synchronize(
+        db, character_id, storage.load_locked(db, character_id)
+    )
     running = sorted(
         (set(state["running"]) | set(catalog.load(db)["definitions"]))
         - set(state["completed"])
@@ -509,6 +660,11 @@ def snapshot(db, character_id):
 
 
 def _journal_section(db, state, dates, character_id):
+    from . import misty_sanctuary_missions
+
+    state, sanctuary_dates = misty_sanctuary_missions.project(db, state, character_id)
+    if sanctuary_dates:
+        dates = {**dates, **sanctuary_dates}
     # Include actual acceptance timestamps for periodic dialogue turn-ins so
     # the native client can evaluate their running period after reconnect.
     if character_id is not None and state["running"]:

@@ -9,6 +9,7 @@ from functools import lru_cache
 import uuid
 import time
 from .position_buffer import Positions, _KEYS, _recoverable_position_lock
+from .performance_profiler import PROFILER
 
 
 class PositionJournalError(ValueError):
@@ -187,13 +188,16 @@ class RedisPositions(Positions):
     def move(self, account_id, generation, character_id, start, end):
         key = (account_id, generation, character_id)
         with self.account_barrier(account_id):
-            plan = self._prepare_move(key, start, end)
+            with PROFILER.span("position.move_prepare"):
+                plan = self._prepare_move(key, start, end)
             try:
-                encoded = self.journal.put(key, plan, plan.get("expected"))
+                with PROFILER.span("position.move_redis"):
+                    encoded = self.journal.put(key, plan, plan.get("expected"))
             except BaseException:
                 self._call("abort", token=plan["token"])
                 raise
-            state = self._call("commit_move", token=plan["token"], encoded=encoded)
+            with PROFILER.span("position.move_commit"):
+                state = self._call("commit_move", token=plan["token"], encoded=encoded)
             return self._character(key, state["current"])
 
     def _ack_pending(self, accounts):

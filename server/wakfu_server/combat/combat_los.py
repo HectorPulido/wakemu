@@ -5,6 +5,29 @@ import json
 from functools import lru_cache
 
 
+_PUBLISHED_EXISTS = protocol_catalog.exists
+
+
+@lru_cache(maxsize=256)
+def _published_topology_exists(path, revision):
+    # The pinned revision owns the existence result for this document.
+    return protocol_catalog.exists(path)
+
+
+def _has_native_topology(map_id):
+    from .combat_input_observation import _active, _replaying
+
+    path = DATA_ROOT / "native-los-topology" / f"{map_id}.json"
+    if (
+        protocol_catalog.exists is not _PUBLISHED_EXISTS
+        or _active.get() is not None
+        or _replaying.get() is not None
+        or DATA_ROOT != protocol_catalog.DATA_ROOT
+    ):
+        return protocol_catalog.exists(path)
+    return _published_topology_exists(path, protocol_catalog.release())
+
+
 @lru_cache(maxsize=16)
 def _load(map_id, adjacent):
     path = (
@@ -51,12 +74,47 @@ def _resolve(map_id, source, target):
 
 
 def static_visible(map_id, source, target):
-    if protocol_catalog.exists(DATA_ROOT / "native-los-topology" / f"{map_id}.json"):
+    if _has_native_topology(map_id):
         from .combat_native_los_ray import static_ray
 
         return static_ray(map_id, tuple(source), tuple(target))[0]
     catalog, pair = _resolve(map_id, source, target)
     return pair in catalog["visible"]
+
+
+def _carrying_endpoint(fight, occupants, cell, *, source):
+    if len(occupants) != 2:
+        return occupants
+    from .combat_carrying import carrying_relations
+    from .combat_pointer_qi_registry import registered_slot
+    from .combat_qi_fight import current_registry
+
+    first, second = occupants
+    if getattr(first, "native_carried_actor_id", None) == second.id:
+        carrier = first
+    elif getattr(second, "native_carried_actor_id", None) == first.id:
+        carrier = second
+    else:
+        return occupants
+    if not carrying_relations(fight, carrier)["is_carrying"]:
+        return occupants
+    registry = current_registry(fight)
+    ids = {actor.id for actor in occupants}
+    selectable = [
+        row["identity"][1]
+        for slot in registry.ordered_U(*cell[:2])
+        if (row := registered_slot(registry, slot)) is not None
+        and row["identity"][0] == "actor"
+        and row["identity"][1] in ids
+    ]
+    if selectable != [carrier.id]:
+        return occupants
+    # Native casting takes its source height from the casting fighter; the
+    # cell's target is the registered QI occupant while its passenger is held.
+    current = getattr(fight, "current", None)
+    if source and current is not None and current.id in ids:
+        return [current]
+    return [carrier]
 
 
 def authoritative_visible(
@@ -97,7 +155,7 @@ def authoritative_visible(
             if len(cell) != 2 or any(type(n) is not int for n in cell):
                 raise ValueError("Invalid blocking footprint")
             blocked.add(tuple(cell))
-    if protocol_catalog.exists(DATA_ROOT / "native-los-topology" / f"{map_id}.json"):
+    if _has_native_topology(map_id):
         from .combat_native_los_ray import cast_rays
 
         sources = [
@@ -110,6 +168,10 @@ def authoritative_visible(
             for actor in fight.actors.values()
             if actor.hp > 0 and tuple(actor.position) == tuple(target)
         ]
+        if len(sources) > 1:
+            sources = _carrying_endpoint(fight, sources, source, source=True)
+        if len(targets) > 1:
+            targets = _carrying_endpoint(fight, targets, target, source=False)
         if len(sources) != 1 or len(targets) > 1:
             raise ValueError(
                 "Native cast LOS requires unique source/target actor context"

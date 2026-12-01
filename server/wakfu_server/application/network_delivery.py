@@ -2,6 +2,10 @@
 
 import socket
 import struct
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
+
+from .transport import Connection, RESOURCE_OPCODES
 
 
 class PendingSessionWork(Exception):
@@ -11,6 +15,12 @@ class PendingSessionWork(Exception):
 class NetworkDelivery:
     def __init__(self, runtime):
         self.runtime = runtime
+        self._movement_workers = ThreadPoolExecutor(
+            max_workers=4, thread_name_prefix="wakfu-movement"
+        )
+
+    def close(self):
+        self._movement_workers.shutdown()
 
     def receive(self, connection, count, on_idle=None, *, pending_work=None):
         data = bytearray()
@@ -82,25 +92,74 @@ class NetworkDelivery:
             if callback is not None:
                 callback()
 
-    def send(self, connection, service, opcode, body):
-        if getattr(connection, "is_bot_peer", False):
+    def record_delivery(self, connection, service, opcode, body, **trace):
+        if opcode in RESOURCE_OPCODES and isinstance(connection, Connection):
+            # The connection counts the successful post-publication frames.
             return
-        write = lambda: connection.sendall(
-            struct.pack(">IH", 6 + len(body), opcode) + body
-        )
-        if service == "world" and self.runtime.NATIVE_PLANTING_BONUS:
-            self.runtime.PLANTING_BONUSES.deliver(connection, ((opcode, body),), write)
-        else:
-            write()
         self.runtime.record(
             service=service,
             direction="out",
             opcode=opcode,
             bytes=len(body),
             target_connection_id=getattr(connection, "trace_id", None),
+            **trace,
         )
         self.runtime.record_combat_wire_effect(connection, service, opcode, body)
         self.runtime.publish_item_spell_updates(connection, service, opcode, body)
+
+    def _movement_trace(self):
+        trace = dict(
+            request_id=None,
+            connection_id=None,
+            request_opcode=None,
+            request_action=None,
+        )
+        trace.update(self.runtime.request_context())
+        return trace
+
+    def queue_movement_fanout(self, peers, body):
+        """Buffer a single framed path for committed peers and return any fallbacks."""
+        frame = struct.pack(">IH", 6 + len(body), 13852) + body
+        trace = self._movement_trace()
+        schedule = self._movement_workers.submit
+        fallback = []
+        for peer in peers:
+            if not isinstance(peer, Connection) or not peer.try_queue_movement(
+                frame,
+                schedule,
+                partial(self.record_delivery, peer, "world", 13852, body, **trace),
+            ):
+                fallback.append(peer)
+        return tuple(fallback)
+
+    def send(self, connection, service, opcode, body):
+        if getattr(connection, "is_bot_peer", False):
+            return
+        frame = struct.pack(">IH", 6 + len(body), opcode) + body
+        if (
+            service == "world"
+            and opcode == 13852
+            and isinstance(connection, Connection)
+        ):
+            connection.queue_movement(
+                frame,
+                self._movement_workers.submit,
+                partial(
+                    self.record_delivery,
+                    connection,
+                    service,
+                    opcode,
+                    body,
+                    **self._movement_trace(),
+                ),
+            )
+            return
+        write = lambda: connection.sendall(frame)
+        if service == "world" and self.runtime.NATIVE_PLANTING_BONUS:
+            self.runtime.PLANTING_BONUSES.deliver(connection, ((opcode, body),), write)
+        else:
+            write()
+        self.record_delivery(connection, service, opcode, body)
 
     def send_batch(self, connection, service, packets):
         if getattr(connection, "is_bot_peer", False):
@@ -122,12 +181,4 @@ class NetworkDelivery:
         else:
             write()
         for opcode, body in packets:
-            self.runtime.record(
-                service=service,
-                direction="out",
-                opcode=opcode,
-                bytes=len(body),
-                target_connection_id=getattr(connection, "trace_id", None),
-            )
-            self.runtime.record_combat_wire_effect(connection, service, opcode, body)
-            self.runtime.publish_item_spell_updates(connection, service, opcode, body)
+            self.record_delivery(connection, service, opcode, body)

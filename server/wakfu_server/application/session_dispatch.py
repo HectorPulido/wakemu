@@ -13,6 +13,14 @@ class SessionDispatchMixin:
     def dispatch_request(self):
         if self.state.opcode not in (33, 13932, 12239):
             self.state.pending_actor_approach = None
+        if self.state.loaded and (
+            self.state.opcode in (12870, 13856)
+            or getattr(self.state, "misty_crucible_browse", None) is not None
+        ):
+            from .misty_sanctuary_crucible_dispatch import handle
+
+            if handle(self):
+                return True
         if (
             self.state.opcode == 13130
             and self.state.loaded

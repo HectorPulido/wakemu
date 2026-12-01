@@ -7,6 +7,7 @@ from struct import unpack, unpack_from
 from psycopg.types.json import Jsonb
 
 from wakfu_server.achievements import mission_toolkit, storage
+from wakfu_server.combat_test_commands import winning_team_administrative_victory
 
 QUEST = 4829
 OBJECTIVE = 9985
@@ -250,15 +251,23 @@ def settle(db, store, character, fight, event):
         != [[choice["actor"], BREED]]
         or choice["stasis"] < 2
         or not choice["effective_max"]
-        or not any(
-            e.get("kind") == "death" and e.get("actor_id") == choice["actor"]
-            for e in fight.events
-        )
-        or any(
-            e.get("kind") == "administrative_outcome"
-            and e.get("command") == "!winfight"
-            for e in fight.events
-        )
+    ):
+        return []
+    target_id = choice["actor"]
+    if any(e.get("kind") == "administrative_outcome" for e in fight.events):
+        target = fight.actors.get(target_id)
+        if (
+            not winning_team_administrative_victory(fight)
+            or target is None
+            or target.controlled
+            or target.team == fight.winner
+            or target.hp != 0
+            or target_id in getattr(fight, "native_summon_registrations", {})
+        ):
+            return []
+    elif not any(
+        e.get("kind") == "death" and e.get("actor_id") == target_id
+        for e in fight.events
     ):
         return []
     final = db.execute(

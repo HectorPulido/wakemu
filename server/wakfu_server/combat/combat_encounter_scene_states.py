@@ -266,12 +266,14 @@ def validates_scene_receipt(fight, actor_id):
 
 def has_scene_round_interest(fight):
     """Constant source-receipt probe; no catalog/database work on other fights."""
+    from .combat_summon_table_listeners import table_participants
     from .combat_npc_table_start_events import has_initial_table_interest
     from .combat_encounter_player_table_events import has_player_table_interest
 
     return (
         has_player_table_interest(fight)
         or has_initial_table_interest(fight)
+        or bool(table_participants(fight))
         or any(
             row.get("repeat_at_round_start")
             for row in getattr(
@@ -349,6 +351,9 @@ def deliver_scene_round_start(dispatcher, completed_receipt):
     from .combat_npc_table_start_events import initial_table_deliveries
 
     deliveries.extend(initial_table_deliveries(dispatcher))
+    from .combat_summon_table_listeners import table_deliveries
+
+    deliveries.extend(table_deliveries(dispatcher))
     from .combat_encounter_player_table_events import player_table_deliveries
 
     deliveries.extend(player_table_deliveries(dispatcher))

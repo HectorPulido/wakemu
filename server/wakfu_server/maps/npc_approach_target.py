@@ -5,8 +5,48 @@ availability, quest criteria, ownership and all progression writes after arrival
 """
 
 from collections import deque
+from functools import lru_cache
 
 from wakfu_server import npc_dialogue, npc_world
+
+
+def exploration_geometry(map_id):
+    """Use player walking clearance for public NPC approach routes."""
+    from wakfu_server import native_catalog
+
+    return _exploration_geometry(native_catalog.release(), map_id)
+
+
+@lru_cache(maxsize=4)
+def _exploration_geometry(_revision, map_id):
+    from wakfu_server.combat_conditions import UnknownCondition
+    from wakfu_server.combat_geometry import prepare_geometry
+    from wakfu_server.combat_sn_path import NativeSnColumns, native_sm_transitions
+    from wakfu_server.combat_terrain import map_geometry
+
+    terrain = map_geometry(map_id)
+    try:
+        physical = NativeSnColumns.from_published(map_id)
+    except UnknownCondition:
+        return prepare_geometry(terrain), False
+
+    @lru_cache(maxsize=None)
+    def column(x, y):
+        return physical.column(x, y) or ()
+
+    edges = []
+    for start, destination in terrain["edges"]:
+        source = column(*start[:2])
+        target = column(*destination[:2])
+        index = next(
+            (i for i in reversed(range(len(source))) if source[i].z == start[2]), None
+        )
+        if index is not None and any(
+            target[i].z == destination[2]
+            for i in native_sm_transitions(index, source, target, height=6, jump=4)
+        ):
+            edges.append((start, destination))
+    return prepare_geometry(dict(terrain, edges=edges)), True
 
 
 def approach_cells(geometry, row):
@@ -51,6 +91,20 @@ def approach_cells(geometry, row):
                 goals.add(source)
                 pending.append((source, distance + 1))
     return frozenset(goals)
+
+
+def exploration_approach_cells(geometry, row):
+    """Exclude low ceilings while retaining legal transport-only start cells."""
+    from wakfu_server.combat_sn_path import NativeSnColumns
+    from wakfu_server.native_interaction_approaches import native_approach_height
+
+    physical = NativeSnColumns.from_published(row["map_id"])
+    return frozenset(
+        cell
+        for cell in approach_cells(geometry, row)
+        if geometry.incoming.get(cell)
+        or native_approach_height(physical.column(*cell[:2]) or (), cell[2]) == cell[2]
+    )
 
 
 def _same_scene(character, row):

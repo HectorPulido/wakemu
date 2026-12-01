@@ -84,6 +84,38 @@ class BattlegroundBorderTests(unittest.TestCase):
         self.assertIs(fight.native_effect_areas[-100], row)
         self.assertEqual(row["child_effect_uids"], {"7": [12]})
 
+    def test_removable_border_stays_retired_after_its_area_manager_is_pruned(self):
+        from wakfu_server.combat_area_remove import NativeAreaRemovalHandler
+        from wakfu_server.combat_effect_dispatch import EffectInvocation
+        from wakfu_server.combat_stat_handler import StatExecutionContext
+
+        fight, arena = self.fixture()
+        fight.id = 2541
+        fight.native_border_constructor = dict(reference=46, identity=-100, arena=arena)
+        ensure_battleground_border(fight)
+        handler = NativeAreaRemovalHandler(
+            fight,
+            [],
+            action_id=2,
+            allocate_uid=lambda: 999,
+            rng=lambda: 0.5,
+            context=lambda *args: StatExecutionContext(True, True, None, False, b""),
+            container=lambda *args: ({"container_type": None}, None),
+        )
+        handler.events = SimpleNamespace(
+            removed=lambda row: ensure_battleground_border(fight)
+        )
+        invocation = EffectInvocation(240084, 1, 7, -100, (0, 0, 3))
+        self.assertTrue(
+            handler({"effect_class": 843}, {"parameters": [-1]}, invocation)
+        )
+        self.assertEqual(fight.native_retired_area_managers, {})
+        ensure_battleground_border(fight)
+        self.assertEqual(fight.native_effect_areas, {})
+        del fight.native_border_retired_identity
+        with self.assertRaisesRegex(ValueError, "Missing previously registered"):
+            ensure_battleground_border(fight)
+
     def test_original_border_group_executes_mp_loss_and_once_marker(self):
         from dataclasses import replace
         from test_combat_effect_runtime import NativeRuntimeFactoryTests

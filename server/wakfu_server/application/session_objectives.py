@@ -1,6 +1,7 @@
 """Objectives operations for one lease-bound World session."""
 
 import time
+from wakfu_server.objectives import lenaldix_expedition
 from .dispatch_result import DispatchResult
 
 
@@ -74,9 +75,23 @@ class ObjectivesSessionMixin:
             )
         self.runtime.send_batch(self.state.connection, self.state.service, packets)
         if packets:
-            from wakfu_server import npc_world, quest_npc, summit_wool_harvest
+            from wakfu_server import (
+                neo_raid_dialogue,
+                npc_world,
+                quest_npc,
+                summit_wool_harvest,
+            )
 
             character = self.state.character
+            if neo_raid_dialogue.introduction_completed(character, packets):
+                with self.runtime.STORE.connection() as db:
+                    jonk = neo_raid_dialogue.for_owner(db, character)
+                if jonk is not None:
+                    self.runtime.send(
+                        self.state.connection,
+                        self.state.service,
+                        *npc_world.spawn(jonk),
+                    )
             if summit_wool_harvest.progress_changed(character, packets):
                 with self.runtime.STORE.connection() as db:
                     wool_packets = summit_wool_harvest.spawn_packets(
@@ -330,12 +345,22 @@ class ObjectivesSessionMixin:
         if now < self.state.national_poll_at:
             return
         self.state.national_poll_at = now + 1.0
-        self.state.national_publication.refresh(
-            self.runtime.STORE,
+        identity = (
             self.state.account_id,
             self.state.generation,
             self.state.character["id"],
+        )
+        health = getattr(self.state, "national_health_observation", None)
+        observed = (
+            health[2]
+            if health is not None and health[0] == identity and now < health[1]
+            else None
+        )
+        self.state.national_publication.refresh(
+            self.runtime.STORE,
+            *identity,
             publish=self.publish_nation_character,
+            observed=observed,
         )
 
     def poll_environmental_events(self):
@@ -349,6 +374,10 @@ class ObjectivesSessionMixin:
             and self.state.hero_switch_pending is None
             and self.state.bag_session is None
         ):
+            pending = getattr(self.state, "environmental_poll_pending", None)
+            if pending is not None:
+                pending[2].cancel()
+                self.state.environmental_poll_pending = None
             return
         now = time.monotonic()
         if now < self.state.environmental_poll_at:
@@ -371,26 +400,30 @@ class ObjectivesSessionMixin:
             for key in ("map_id", "instance_id", "x", "y", "z")
         }
         location["region_id"] = region_id
+        jobs = getattr(self.runtime, "ENVIRONMENTAL_POLLS", None)
         try:
-            from wakfu_server.objectives.environmental_archmonster_runtime import (
-                poll as poll_archmonsters,
-            )
+            if (
+                jobs is None
+                and (location["map_id"], region_id) in lenaldix_expedition.REGION_SITES
+            ):
+                from psycopg import Error as DatabaseError
 
-            try:
-                poll_archmonsters(
-                    self.runtime.STORE,
-                    self.runtime.WORLD,
-                    self.runtime.COMBAT_GROUPS,
-                    location=location,
-                    now_ms=int(self.runtime.STORE.now().timestamp() * 1000),
-                )
-            except OSError as error:
-                self.runtime.record(
-                    event="archmonster_publication_pending",
-                    map_id=location["map_id"],
-                    instance_id=location["instance_id"],
-                    reason=type(error).__name__,
-                )
+                try:
+                    lenaldix_expedition.poll(
+                        self.runtime.STORE,
+                        self.runtime.WORLD,
+                        self.runtime.COMBAT_GROUPS,
+                        location,
+                    )
+                except (DatabaseError, ValueError) as error:
+                    reason = str(error)
+                    if getattr(self.state, "lenaldix_expedition_error", None) != reason:
+                        self.runtime.record(
+                            event="lenaldix_expedition_poll_deferred", reason=reason
+                        )
+                    self.state.lenaldix_expedition_error = reason
+                else:
+                    self.state.lenaldix_expedition_error = None
             if (
                 location["map_id"] == 999
                 and location["instance_id"] == 0
@@ -445,21 +478,24 @@ class ObjectivesSessionMixin:
                         self.runtime.send_batch(
                             self.state.connection, self.state.service, packets
                         )
-            self.publish_native_monster_destructions(location)
-            self.state.environmental_events.refresh(
-                self.runtime.STORE,
-                self.runtime.WORLD,
-                self.state.account_id,
-                self.state.generation,
-                self.state.character["id"],
-                location=location,
-                ready=True,
-                checkpoint=lambda: self.runtime.flush_positions(
-                    account_id=self.state.account_id,
-                    generation=self.state.generation,
-                    character_id=self.state.character["id"],
-                ),
-            )
+            if jobs is None:
+                self.publish_native_monster_destructions(location)
+                self.state.environmental_events.refresh(
+                    self.runtime.STORE,
+                    self.runtime.WORLD,
+                    self.state.account_id,
+                    self.state.generation,
+                    self.state.character["id"],
+                    location=location,
+                    ready=True,
+                    checkpoint=lambda: self.runtime.flush_positions(
+                        account_id=self.state.account_id,
+                        generation=self.state.generation,
+                        character_id=self.state.character["id"],
+                    ),
+                )
+            elif not self.publish_environmental_poll(jobs, location):
+                return
             saved = self.state.environmental_events.claimed_character
             if saved is not None:
                 previous_level = self.state.character.get("level")
@@ -524,6 +560,73 @@ class ObjectivesSessionMixin:
             return
         self.state.environmental_publication_error = None
 
+    def publish_environmental_poll(self, jobs, location):
+        from .environmental_polls import prepare_selected_poll
+        from psycopg import Error as DatabaseError
+        from wakfu_server.position_buffer import PositionOwnerBusy
+
+        identity = (
+            self.state.account_id,
+            self.state.generation,
+            self.state.character["id"],
+        )
+        scope = tuple(location[key] for key in ("map_id", "instance_id", "region_id"))
+        pending = getattr(self.state, "environmental_poll_pending", None)
+        events = self.state.environmental_events
+        if pending is not None:
+            previous_identity, previous_scope, result = pending
+            if (previous_identity, previous_scope) != (identity, scope):
+                result.cancel()
+                self.state.environmental_poll_pending = None
+            elif not result.done():
+                return False
+            else:
+                self.state.environmental_poll_pending = None
+                try:
+                    prepared = result.result()
+                except (DatabaseError, PositionOwnerBusy) as error:
+                    self.runtime.record(
+                        event="environmental_poll_retry",
+                        actor_id=identity[2],
+                        reason=type(error).__name__,
+                    )
+                    return False
+                if prepared is not None and prepared.snapshot.get(
+                    "requires_owner_delivery"
+                ):
+                    events.refresh(
+                        self.runtime.STORE,
+                        self.runtime.WORLD,
+                        *identity,
+                        location=location,
+                        ready=True,
+                        publish_groups=False,
+                        checkpoint=lambda: self.runtime.flush_positions(
+                            account_id=identity[0],
+                            generation=identity[1],
+                            character_id=identity[2],
+                        ),
+                    )
+                else:
+                    events.publish_prepared(
+                        self.runtime.STORE,
+                        self.runtime.WORLD,
+                        identity,
+                        location,
+                        prepared,
+                    )
+                return True
+        result = jobs.submit(
+            prepare_selected_poll,
+            self.runtime,
+            identity,
+            location,
+            events.needs_checkpoint(identity, location),
+        )
+        if result is not None:
+            self.state.environmental_poll_pending = (identity, scope, result)
+        return False
+
     def poll_external_objectives(self):
         """Consume asynchronous objective changes only in a ready world scene."""
         from wakfu_server.custom_tasks import external
@@ -531,13 +634,6 @@ class ObjectivesSessionMixin:
         if not external.enabled():
             return
         now = time.monotonic()
-        if self.state.loaded and now >= self.state.objectives_hunt_poll_at:
-            from wakfu_server.objectives import hunts
-
-            self.state.objectives_hunt_poll_at = now + 1.0
-            hunts.publish(
-                self.runtime.STORE, self.runtime.COMBAT_GROUPS, self.runtime.WORLD
-            )
         if not (
             self.state.loaded
             and self.state.character is not None
@@ -879,12 +975,21 @@ class ObjectivesSessionMixin:
                 self
             ):
                 return DispatchResult.CONTINUE
+            from wakfu_server.achievements import local_almanax_prayer
+
+            if local_almanax_prayer.handle(self):
+                return DispatchResult.CONTINUE
             if (
                 self.state.fight is None
                 and self.state.spectator_session is None
                 and self.state.bag_session is None
             ):
-                from wakfu_server.npc_approach_target import approach_cells, resolve
+                from wakfu_server.npc_approach_target import (
+                    approach_cells,
+                    exploration_approach_cells,
+                    exploration_geometry,
+                    resolve,
+                )
 
                 target = resolve(
                     self.runtime.STORE,
@@ -896,11 +1001,89 @@ class ObjectivesSessionMixin:
                     from wakfu_server.combat_geometry import prepare_geometry
                     from wakfu_server.combat_terrain import map_geometry
 
-                    geometry = prepare_geometry(map_geometry(target["map_id"]))
-                    goals = approach_cells(geometry, target)
+                    if target["instance_id"] == 0:
+                        geometry, exact = exploration_geometry(target["map_id"])
+                    else:
+                        geometry = prepare_geometry(map_geometry(target["map_id"]))
+                        exact = False
+                    goals = (
+                        exploration_approach_cells(geometry, target)
+                        if exact
+                        else approach_cells(geometry, target)
+                    )
                     if self.approach_actor(goals.__contains__, geometry=geometry):
                         return DispatchResult.CONTINUE
-            from wakfu_server import ruel_investigation_npc
+            from wakfu_server import (
+                bestial_dialogue,
+                halouine_dialogue,
+                neo_raid_dialogue,
+                seasonal_stuffing,
+                spring_dialogue,
+            )
+            from wakfu_server.achievements import (
+                local_etnop_daily,
+                madrague_dialogue,
+                spring_temple,
+            )
+
+            if (
+                neo_raid_dialogue.handle(self)
+                or madrague_dialogue.handle(self)
+                or spring_dialogue.handle(self)
+                or spring_temple.handle(self)
+                or halouine_dialogue.handle(self)
+                or seasonal_stuffing.handle(self)
+                or local_etnop_daily.handle(self)
+            ):
+                return DispatchResult.CONTINUE
+            if bestial_dialogue.handle(self):
+                return DispatchResult.CONTINUE
+            from wakfu_server import (
+                kwismas_clothing,
+                kwismas_opening,
+                ruel_investigation_npc,
+            )
+
+            if kwismas_opening.father_request(self.state.opcode, self.state.body):
+                with self.runtime.POSITIONS.account_barrier(self.state.account_id):
+                    self.runtime.flush_positions(account_id=self.state.account_id)
+                    session, packets = kwismas_opening.talk_to_father(
+                        self.runtime.STORE,
+                        self.state.account_id,
+                        self.state.generation,
+                        self.state.character,
+                        loaded=self.state.loaded,
+                        blocked=self.environment_blocked()
+                        or self.state.environment_ticket is not None,
+                        character_provider=lambda: self.state.character,
+                    )
+                if packets:
+                    if self.state.npc_dialogue_session is not None:
+                        self.state.npc_dialogue_session.close()
+                    self.state.npc_dialogue_session = session
+                self.publish_settled_quest_packets(packets)
+                return DispatchResult.CONTINUE
+            session = self.state.npc_dialogue_session
+            if (
+                self.state.opcode == npc_dialogue.CHOICE_REQUEST
+                and getattr(session, "kwismas_owner", None) is not None
+            ):
+                with self.runtime.POSITIONS.account_barrier(self.state.account_id):
+                    self.runtime.flush_positions(account_id=self.state.account_id)
+                    packets = kwismas_clothing.deliver(
+                        self.runtime.STORE,
+                        self.state.account_id,
+                        self.state.generation,
+                        self.state.character,
+                        session,
+                        self.state.body,
+                        blocked=self.environment_blocked()
+                        or self.state.environment_ticket is not None,
+                    )
+                if session.node_id is None:
+                    self.state.npc_dialogue_session = None
+                self.publish_settled_quest_packets(packets)
+                return DispatchResult.CONTINUE
 
             if ruel_investigation_npc.recognizes(
                 self.state.opcode, self.state.body, self.state.npc_dialogue_session
@@ -1102,10 +1285,77 @@ class ObjectivesSessionMixin:
                             self.state.action_id,
                             character_provider=lambda: self.state.character,
                         )
+                        # The optional local hint cannot delay or replace the native menu.
+                        try:
+                            from wakfu_server.objectives import local_supply_orders
+
+                            supply_hint = local_supply_orders.discovery_packet(
+                                self.runtime.STORE,
+                                self.state.character,
+                                self.state.actor_id,
+                                self.state.action_id,
+                            )
+                        except (
+                            ImportError,
+                            OSError,
+                            ValueError,
+                            QuestDatabaseError,
+                            QuestPoolTimeout,
+                        ):
+                            supply_hint = None
+                        if supply_hint is not None:
+                            hunter_packets.append(supply_hint)
+                        from wakfu_server.objectives import (
+                            local_maine_goon_hunt,
+                            local_pirate_crew,
+                        )
+
+                        for offer in (local_maine_goon_hunt, local_pirate_crew):
+                            try:
+                                local_hunt_hint = offer.discovery_packet(
+                                    self.runtime.STORE,
+                                    self.state.character,
+                                    self.state.actor_id,
+                                    self.state.action_id,
+                                )
+                            except (
+                                OSError,
+                                ValueError,
+                                QuestDatabaseError,
+                                QuestPoolTimeout,
+                            ):
+                                continue
+                            if local_hunt_hint is not None:
+                                hunter_packets.append(local_hunt_hint)
                     for hunter_packet in hunter_packets:
                         self.runtime.send(
                             self.state.connection, self.state.service, *hunter_packet
                         )
+                return DispatchResult.CONTINUE
+            training_session = self.state.npc_dialogue_session
+            if self.state.opcode == 12058 and getattr(
+                training_session, "percedal_training_branch", None
+            ):
+                from wakfu_server import percedal_training_dialogue
+
+                if (
+                    self.state.fight is not None
+                    or self.state.spectator_session is not None
+                ):
+                    raise ValueError("Training conversations require a ready scene")
+                with self.runtime.POSITIONS.account_barrier(self.state.account_id):
+                    self.runtime.flush_positions(account_id=self.state.account_id)
+                    training_packets = percedal_training_dialogue.choose(
+                        self.runtime.STORE,
+                        self.state.account_id,
+                        self.state.generation,
+                        self.state.character,
+                        training_session,
+                        self.state.body,
+                    )
+                    self.publish_settled_quest_packets(training_packets)
+                if training_session.node_id is None:
+                    self.state.npc_dialogue_session = None
                 return DispatchResult.CONTINUE
             if (
                 self.state.opcode == 13222
@@ -1113,8 +1363,8 @@ class ObjectivesSessionMixin:
                 and self.state.fight is None
                 and self.state.spectator_session is None
             ):
-                # A captured ordinary NPC may retain its base provider while
-                # one explicitly guarded, published story branch is active.
+                # An existing NPC keeps its base provider when no reviewed
+                # story overlay applies to the selected owner and action.
                 actor_id, action_id = self.state.npc_world.decode_interaction(
                     self.state.body
                 )
@@ -1128,8 +1378,20 @@ class ObjectivesSessionMixin:
                         actor_id,
                         action_id,
                         character_provider=lambda: self.state.character,
-                        provider_field="existing_dialogue_actor",
+                        provider_field=None,
                     )
+                    if overlay is None:
+                        from wakfu_server import percedal_training_dialogue
+
+                        overlay = percedal_training_dialogue.try_begin(
+                            self.runtime.STORE,
+                            self.state.account_id,
+                            self.state.generation,
+                            self.state.character,
+                            actor_id,
+                            action_id,
+                            character_provider=lambda: self.state.character,
+                        )
                 if overlay is not None:
                     if self.state.npc_dialogue_session is not None:
                         self.state.npc_dialogue_session.close()
@@ -1239,6 +1501,10 @@ class ObjectivesSessionMixin:
                             before_bootstrap=publish_quest_packets,
                         )
                     else:
+                        if "nation_character" in self.state.outcome:
+                            self.state.saved = self.publish_nation_character(
+                                self.state.outcome["nation_character"]
+                            )
                         publish_quest_packets()
                         if self.state.opcode == 12058 and self.state.character[
                             "map_id"
@@ -1253,6 +1519,13 @@ class ObjectivesSessionMixin:
                             from . import source_quest_encounter_dispatch
 
                             source_quest_encounter_dispatch.ghost_dialogue(self)
+                        if (
+                            self.state.opcode == 12058
+                            and self.state.character["map_id"] == 943
+                        ):
+                            from . import source_quest_encounter_dispatch
+
+                            source_quest_encounter_dispatch.kelba_bridge_dialogue(self)
                         if (
                             self.state.opcode == 12058
                             and self.state.character["map_id"] == 1264

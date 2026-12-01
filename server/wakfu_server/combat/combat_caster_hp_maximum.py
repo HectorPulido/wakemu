@@ -11,7 +11,7 @@ from .combat_effects import _integer, _varint
 from .combat_effect_removal import running_effect_removal
 
 
-def hp_operand(fight, identity):
+def hp_operand(fight, identity, *, allow_completed_area=False):
     if identity is None:
         return None
     actor = registered_or_detached_actor(fight, identity)
@@ -41,7 +41,7 @@ def hp_operand(fight, identity):
         return None
     from .combat_damage_handler import _wall_target
 
-    area = _wall_target(fight, identity)
+    area = _wall_target(fight, identity, allow_completed=allow_completed_area)
     if area is None:
         raise ValueError("Missing actual native eWM area HP PA")
     if area["row"]["native_area_contract"] == "faW":

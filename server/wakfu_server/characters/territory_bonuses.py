@@ -172,7 +172,10 @@ def control_health_policy(db=None):
     row = db.execute(
         "SELECT value FROM settings WHERE name='territory_control_health_policy'"
     ).fetchone()
-    policy = None if row is None else row["value"]
+    return _validated_control_health_policy(None if row is None else row["value"])
+
+
+def _validated_control_health_policy(policy):
     if (
         not isinstance(policy, dict)
         or set(policy) != {"schema_version", "states"}

@@ -1,0 +1,508 @@
+{
+  "1579": {
+    "aHe": "(IsAchievementRunning(1579) and (IsAfter(16,10,2026,10,00,00) and IsBefore(03,11,2026,10,00,00))) or IsAchievementComplete(1579)",
+    "aeV": 5,
+    "aqb": false,
+    "bwX": 283,
+    "cjG": 106,
+    "cjH": true,
+    "cjI": "GetRealLevel() >= 10 and (IsAfter(16,10,2026,10,00,00) and IsBefore(03,11,2026,10,00,00))",
+    "cjJ": [
+      {
+        "ckb": true,
+        "ckc": "",
+        "ckd": [],
+        "cke": "",
+        "ckf": [],
+        "d": 2965,
+        "native_class": "aJN"
+      }
+    ],
+    "cjK": [
+      {
+        "aeV": 5,
+        "ckk": false,
+        "ckl": [
+          10375,
+          2
+        ],
+        "d": 2756,
+        "native_class": "aJP"
+      },
+      {
+        "aeV": 5,
+        "ckk": false,
+        "ckl": [
+          19009,
+          3
+        ],
+        "d": 3869,
+        "native_class": "aJP"
+      }
+    ],
+    "cjL": 0,
+    "cjM": false,
+    "cjN": true,
+    "cjO": false,
+    "cjP": 10,
+    "cjQ": 1,
+    "cjR": true,
+    "cjS": -1,
+    "cjT": 0,
+    "cjU": 0,
+    "cjV": false,
+    "cjW": false,
+    "cjX": 0,
+    "cjY": 0,
+    "cjZ": 5,
+    "cka": "",
+    "d": 1579,
+    "getDuration": 0,
+    "isVisible": true,
+    "native_class": "aJM"
+  },
+  "1580": {
+    "aHe": "IsAchievementActive(1580) and (IsAfter(16,10,2026,10,00,00) and IsBefore(03,11,2026,10,00,00))",
+    "aeV": 5,
+    "aqb": false,
+    "bwX": 283,
+    "cjG": 106,
+    "cjH": true,
+    "cjI": "GetRealLevel() >= 10 and (IsAfter(16,10,2026,10,00,00) and IsBefore(03,11,2026,10,00,00))",
+    "cjJ": [
+      {
+        "ckb": true,
+        "ckc": "",
+        "ckd": [],
+        "cke": "",
+        "ckf": [],
+        "d": 2966,
+        "native_class": "aJN"
+      }
+    ],
+    "cjK": [
+      {
+        "aeV": 5,
+        "ckk": false,
+        "ckl": [
+          19009,
+          3
+        ],
+        "d": 3868,
+        "native_class": "aJP"
+      },
+      {
+        "aeV": 5,
+        "ckk": false,
+        "ckl": [
+          10375,
+          2
+        ],
+        "d": 2757,
+        "native_class": "aJP"
+      }
+    ],
+    "cjL": 0,
+    "cjM": false,
+    "cjN": true,
+    "cjO": false,
+    "cjP": 10,
+    "cjQ": 1,
+    "cjR": true,
+    "cjS": -1,
+    "cjT": 0,
+    "cjU": 0,
+    "cjV": false,
+    "cjW": false,
+    "cjX": 0,
+    "cjY": 0,
+    "cjZ": 4,
+    "cka": "",
+    "d": 1580,
+    "getDuration": 0,
+    "isVisible": true,
+    "native_class": "aJM"
+  },
+  "1581": {
+    "aHe": "IsAchievementActive(1581) and (IsAfter(16,10,2026,10,00,00) and IsBefore(03,11,2026,10,00,00))",
+    "aeV": 5,
+    "aqb": false,
+    "bwX": 283,
+    "cjG": 106,
+    "cjH": true,
+    "cjI": "GetRealLevel() >= 10 and (IsAfter(16,10,2026,10,00,00) and IsBefore(03,11,2026,10,00,00))",
+    "cjJ": [
+      {
+        "ckb": true,
+        "ckc": "",
+        "ckd": [],
+        "cke": "",
+        "ckf": [],
+        "d": 2967,
+        "native_class": "aJN"
+      }
+    ],
+    "cjK": [
+      {
+        "aeV": 5,
+        "ckk": false,
+        "ckl": [
+          10375,
+          3
+        ],
+        "d": 2758,
+        "native_class": "aJP"
+      },
+      {
+        "aeV": 5,
+        "ckk": false,
+        "ckl": [
+          19009,
+          7
+        ],
+        "d": 3867,
+        "native_class": "aJP"
+      }
+    ],
+    "cjL": 0,
+    "cjM": false,
+    "cjN": true,
+    "cjO": false,
+    "cjP": 10,
+    "cjQ": 1,
+    "cjR": true,
+    "cjS": -1,
+    "cjT": 0,
+    "cjU": 0,
+    "cjV": false,
+    "cjW": false,
+    "cjX": 0,
+    "cjY": 0,
+    "cjZ": 3,
+    "cka": "",
+    "d": 1581,
+    "getDuration": 0,
+    "isVisible": true,
+    "native_class": "aJM"
+  },
+  "4289": {
+    "aHe": "IsAchievementActive(4289) and (IsAfter(16,10,2026,10,00,00) and IsBefore(03,11,2026,10,00,00))",
+    "aeV": 5,
+    "aqb": false,
+    "bwX": 283,
+    "cjG": 106,
+    "cjH": true,
+    "cjI": "GetRealLevel() >= 10 and (IsAfter(16,10,2026,10,00,00) and IsBefore(03,11,2026,10,00,00))",
+    "cjJ": [
+      {
+        "ckb": true,
+        "ckc": "",
+        "ckd": [
+          {
+            "ckg": -86,
+            "ckh": -50,
+            "cki": 4,
+            "ckj": 527,
+            "native_class": "aJO"
+          }
+        ],
+        "cke": "",
+        "ckf": [],
+        "d": 8916,
+        "native_class": "aJN"
+      },
+      {
+        "ckb": true,
+        "ckc": "IsAchievementObjectiveComplete(8916)",
+        "ckd": [
+          {
+            "ckg": -83,
+            "ckh": -49,
+            "cki": 0,
+            "ckj": 527,
+            "native_class": "aJO"
+          }
+        ],
+        "cke": "",
+        "ckf": [],
+        "d": 8918,
+        "native_class": "aJN"
+      },
+      {
+        "ckb": true,
+        "ckc": "IsAchievementObjectiveComplete(8918)",
+        "ckd": [
+          {
+            "ckg": -86,
+            "ckh": -50,
+            "cki": 4,
+            "ckj": 527,
+            "native_class": "aJO"
+          }
+        ],
+        "cke": "",
+        "ckf": [],
+        "d": 8919,
+        "native_class": "aJN"
+      },
+      {
+        "ckb": true,
+        "ckc": "IsAchievementObjectiveComplete(8919)",
+        "ckd": [
+          {
+            "ckg": -86,
+            "ckh": -50,
+            "cki": 4,
+            "ckj": 527,
+            "native_class": "aJO"
+          }
+        ],
+        "cke": "",
+        "ckf": [],
+        "d": 8920,
+        "native_class": "aJN"
+      }
+    ],
+    "cjK": [
+      {
+        "aeV": 5,
+        "ckk": false,
+        "ckl": [
+          26354,
+          1
+        ],
+        "d": 8037,
+        "native_class": "aJP"
+      },
+      {
+        "aeV": 6,
+        "ckk": false,
+        "ckl": [
+          10000
+        ],
+        "d": 8036,
+        "native_class": "aJP"
+      }
+    ],
+    "cjL": 0,
+    "cjM": false,
+    "cjN": true,
+    "cjO": false,
+    "cjP": 10,
+    "cjQ": 1,
+    "cjR": true,
+    "cjS": 0,
+    "cjT": 1792144800000,
+    "cjU": 1555200,
+    "cjV": false,
+    "cjW": false,
+    "cjX": 0,
+    "cjY": 0,
+    "cjZ": 2,
+    "cka": "ach.106.4289",
+    "d": 4289,
+    "getDuration": 0,
+    "isVisible": true,
+    "native_class": "aJM"
+  },
+  "4290": {
+    "aHe": "(IsAchievementRunning(4290) and (IsAfter(16,10,2026,10,00,00) and IsBefore(03,11,2026,10,00,00))) or IsAchievementComplete(4290)",
+    "aeV": 5,
+    "aqb": false,
+    "bwX": 283,
+    "cjG": 106,
+    "cjH": true,
+    "cjI": "GetRealLevel() >= 10 and (IsAfter(16,10,2026,10,00,00) and IsBefore(03,11,2026,10,00,00))",
+    "cjJ": [
+      {
+        "ckb": true,
+        "ckc": "",
+        "ckd": [
+          {
+            "ckg": -86,
+            "ckh": -50,
+            "cki": 4,
+            "ckj": 527,
+            "native_class": "aJO"
+          }
+        ],
+        "cke": "",
+        "ckf": [],
+        "d": 8917,
+        "native_class": "aJN"
+      }
+    ],
+    "cjK": [
+      {
+        "aeV": 5,
+        "ckk": false,
+        "ckl": [
+          26355,
+          1
+        ],
+        "d": 8039,
+        "native_class": "aJP"
+      }
+    ],
+    "cjL": 0,
+    "cjM": false,
+    "cjN": true,
+    "cjO": false,
+    "cjP": 10,
+    "cjQ": 1,
+    "cjR": true,
+    "cjS": -1,
+    "cjT": 0,
+    "cjU": 0,
+    "cjV": false,
+    "cjW": false,
+    "cjX": 0,
+    "cjY": 0,
+    "cjZ": 6,
+    "cka": "ach.106.4289",
+    "d": 4290,
+    "getDuration": 0,
+    "isVisible": true,
+    "native_class": "aJM"
+  },
+  "631": {
+    "aHe": "IsAchievementActive(631) and (IsAfter(16,10,2026,10,00,00) and IsBefore(03,11,2026,10,00,00))",
+    "aeV": 5,
+    "aqb": false,
+    "bwX": 283,
+    "cjG": 106,
+    "cjH": true,
+    "cjI": "GetRealLevel() >= 10 and (IsAfter(16,10,2026,10,00,00) and IsBefore(03,11,2026,10,00,00))",
+    "cjJ": [
+      {
+        "ckb": true,
+        "ckc": "",
+        "ckd": [],
+        "cke": "",
+        "ckf": [],
+        "d": 1373,
+        "native_class": "aJN"
+      }
+    ],
+    "cjK": [
+      {
+        "aeV": 6,
+        "ckk": false,
+        "ckl": [
+          2500
+        ],
+        "d": 790,
+        "native_class": "aJP"
+      },
+      {
+        "aeV": 5,
+        "ckk": false,
+        "ckl": [
+          19009,
+          2
+        ],
+        "d": 3864,
+        "native_class": "aJP"
+      }
+    ],
+    "cjL": 0,
+    "cjM": false,
+    "cjN": true,
+    "cjO": false,
+    "cjP": 10,
+    "cjQ": 1,
+    "cjR": true,
+    "cjS": 0,
+    "cjT": 1792144800000,
+    "cjU": 1555200,
+    "cjV": false,
+    "cjW": false,
+    "cjX": 0,
+    "cjY": 0,
+    "cjZ": 0,
+    "cka": "",
+    "d": 631,
+    "getDuration": 0,
+    "isVisible": true,
+    "native_class": "aJM"
+  },
+  "632": {
+    "aHe": "IsAchievementActive(632) and (IsAfter(16,10,2026,10,00,00) and IsBefore(03,11,2026,10,00,00))",
+    "aeV": 5,
+    "aqb": false,
+    "bwX": 283,
+    "cjG": 106,
+    "cjH": true,
+    "cjI": "IsAchievementComplete(631)",
+    "cjJ": [
+      {
+        "ckb": true,
+        "ckc": "",
+        "ckd": [],
+        "cke": "",
+        "ckf": [],
+        "d": 1450,
+        "native_class": "aJN"
+      },
+      {
+        "ckb": true,
+        "ckc": "",
+        "ckd": [],
+        "cke": "",
+        "ckf": [],
+        "d": 1448,
+        "native_class": "aJN"
+      },
+      {
+        "ckb": true,
+        "ckc": "",
+        "ckd": [],
+        "cke": "",
+        "ckf": [],
+        "d": 1376,
+        "native_class": "aJN"
+      }
+    ],
+    "cjK": [
+      {
+        "aeV": 6,
+        "ckk": false,
+        "ckl": [
+          5000
+        ],
+        "d": 791,
+        "native_class": "aJP"
+      },
+      {
+        "aeV": 5,
+        "ckk": false,
+        "ckl": [
+          19009,
+          15
+        ],
+        "d": 3863,
+        "native_class": "aJP"
+      }
+    ],
+    "cjL": 0,
+    "cjM": false,
+    "cjN": true,
+    "cjO": false,
+    "cjP": 10,
+    "cjQ": 2,
+    "cjR": true,
+    "cjS": -1,
+    "cjT": 1792144800000,
+    "cjU": 1555200,
+    "cjV": false,
+    "cjW": false,
+    "cjX": 0,
+    "cjY": 0,
+    "cjZ": 1,
+    "cka": "",
+    "d": 632,
+    "getDuration": 0,
+    "isVisible": true,
+    "native_class": "aJM"
+  }
+}

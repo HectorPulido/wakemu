@@ -420,7 +420,7 @@ class DungeonAutomaticProfilePostgresTests(PostgresCase):
         self,
     ):
         from wakfu_server import health_policy
-        from wakfu_server.equipment_stats import effective_character
+        from wakfu_server.equipment_stats import bonuses, effective_character
 
         reopened = self.reopen()
         for member in self.members:
@@ -504,3 +504,162 @@ class DungeonAutomaticProfilePostgresTests(PostgresCase):
                 ).fetchone()["count"],
                 1,
             )
+
+    def test_overcap_equipped_build_projects_real_gear_and_owned_sets_switch_in_instance(
+        self,
+    ):
+        """Entry, set switches, combat guard and exit preserve owned gear/builds."""
+        from wakfu_server import inventory_items
+        from wakfu_server.builds import effective_sheet_level
+        from wakfu_server.equipment_stats import bonuses, effective_character
+        from wakfu_server.progression import level_xp
+        from wakfu_server.wire import proto_field, proto_fields
+
+        member = self.members[0]
+        identity = member["character"]["id"]
+        account, generation = member["account"], member["generation"]
+        refs_and_slots = ((2026, 0), (2044, 3), (8247, 12))
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE characters SET level=129,instance_id=0 WHERE id=%s", (identity,)
+            )
+            db.execute(
+                "UPDATE character_progression SET xp=%s WHERE character_id=%s",
+                (level_xp(129), identity),
+            )
+        character = self.store.character(account, identity)
+        owned_items = []
+        for slot, (reference, _) in enumerate(refs_and_slots):
+            owned_items.append(
+                inventory_items.grant(
+                    self.store,
+                    account,
+                    generation,
+                    identity,
+                    reference=reference,
+                    quantity=1,
+                    container=character["inventory_containers"][0]["uid"],
+                    slot=slot,
+                    allowed_references={reference},
+                )
+            )
+
+        def blobs(index, level, equipped):
+            sheet = b"".join(
+                proto_field(tag, value)
+                for tag, value in (
+                    (8, index),
+                    (18, f"Set {level}".encode()),
+                    (24, level),
+                    (56, 0),
+                    (64, 0),
+                )
+            )
+            equipment = b"".join(
+                proto_field(
+                    10,
+                    proto_field(8, item["uid"])
+                    + proto_field(16, refs_and_slots[pos][1]),
+                )
+                for pos, item in enumerate(owned_items)
+                if pos in equipped
+            )
+            return dict(sheet=sheet, equipment=equipment, deck=b"", aptitudes=b"")
+
+        # Index 1 is level 129 and owns two cap-eligible items plus one over-cap item.
+        self.store.save_build(
+            account, generation, identity, 1, blobs(1, 129, {0, 1, 2})
+        )
+        self.store.save_build(account, generation, identity, 2, blobs(2, 95, {0, 1}))
+        self.store.save_build(account, generation, identity, 3, blobs(3, 65, {0}))
+        self.store.save_build(account, generation, identity, 4, blobs(4, 129, set()))
+        self.store.activate_build(account, generation, identity, 1, in_fight=False)
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE dungeon_difficulty_selections SET competitive_max_level=95 WHERE instance_id=%s",
+                (self.instance_id,),
+            )
+            db.execute(
+                "UPDATE characters SET instance_id=%s WHERE id=%s",
+                (self.instance_id, identity),
+            )
+
+        reopened = self.reopen()
+        projected = reopened.character(account, identity)
+        self.assertEqual((projected["level"], projected["effective_level"]), (129, 95))
+        self.assertTrue(projected["dungeon_modulation"]["automatic"])
+        virtual_index = projected["active_build_index"]
+        projected_equipment = bytes.fromhex(
+            projected["builds"][virtual_index]["equipment"]
+        )
+        projected_uids = [
+            dict(proto_fields(value))[8]
+            for tag, value in proto_fields(projected_equipment)
+            if tag == 10
+        ]
+        self.assertEqual(projected_uids, [owned_items[0]["uid"], owned_items[1]["uid"]])
+        self.assertEqual(dungeon_modulation.bonus_stats(projected, virtual_index), {})
+        self.assertEqual(effective_sheet_level(projected, virtual_index), 95)
+        projected_bonuses = bonuses(projected)
+        self.assertEqual(
+            projected_bonuses["equipped_uids"],
+            [owned_items[0]["uid"], owned_items[1]["uid"]],
+        )
+        self.assertTrue(projected_bonuses["stats"] or projected_bonuses["percentages"])
+        self.assertGreater(effective_character(projected)["max_hp"], 0)
+
+        selected95 = reopened.activate_build(
+            account, generation, identity, 2, in_fight=False
+        )
+        self.assertEqual(
+            (selected95["active_build_index"], selected95["effective_level"]), (2, 95)
+        )
+        selected65 = reopened.activate_build(
+            account, generation, identity, 3, in_fight=False
+        )
+        self.assertEqual(
+            (selected65["active_build_index"], selected65["effective_level"]), (3, 65)
+        )
+        selected_original = reopened.activate_build(
+            account, generation, identity, 1, in_fight=False
+        )
+        self.assertEqual(
+            selected_original["dungeon_modulation"]["owned_active_build_index"], 1
+        )
+        self.assertEqual(selected_original["effective_level"], 95)
+        original_projection = selected_original["builds"][
+            selected_original["active_build_index"]
+        ]
+        original_uids = [
+            dict(proto_fields(value))[8]
+            for tag, value in proto_fields(
+                bytes.fromhex(original_projection["equipment"])
+            )
+            if tag == 10
+        ]
+        self.assertEqual(original_uids, [owned_items[0]["uid"], owned_items[1]["uid"]])
+        with self.assertRaisesRegex(ValueError, "level cap"):
+            reopened.activate_build(account, generation, identity, 4, in_fight=False)
+        with self.assertRaisesRegex(ValueError, "outside-combat"):
+            reopened.activate_build(account, generation, identity, 2, in_fight=True)
+
+        with self.store.connection() as db:
+            db.execute("UPDATE characters SET instance_id=0 WHERE id=%s", (identity,))
+        restored = reopened.character(account, identity)
+        self.assertEqual(
+            (restored["active_build_index"], restored["effective_level"]), (1, 129)
+        )
+        self.assertEqual(
+            restored["builds"][1]["equipment"],
+            blobs(1, 129, {0, 1, 2})["equipment"].hex(),
+        )
+        self.assertEqual(
+            restored["builds"][2]["equipment"], blobs(2, 95, {0, 1})["equipment"].hex()
+        )
+        self.assertEqual(
+            restored["builds"][3]["equipment"], blobs(3, 65, {0})["equipment"].hex()
+        )
+        self.assertEqual(
+            {item["uid"] for item in restored["inventory_items"]},
+            {item["uid"] for item in owned_items},
+        )

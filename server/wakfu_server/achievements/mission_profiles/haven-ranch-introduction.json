@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "haven-ranch-introduction",
+  "evidence": [
+    "Installed 5708 requires real level 20 and completion of the Astrub tour 5569. Admit after that earned prerequisite or on authenticated character readiness.",
+    "Objectives 11675 and 11676 are qualified native conversations on their original public actors. The real owned Emerald ranch entrance settles 11677 after these two objectives. The private map is never saved as the owner's public location."
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "unlock-after-astrub-tour",
+      "quest_id": 5708,
+      "event": {"kind": "quest_completed", "reference": 5569},
+      "requires_completed": [5569]
+    },
+    {
+      "id": "recover-eligible-owner",
+      "quest_id": 5708,
+      "event": {"kind": "character_ready", "reference": 0},
+      "requires_completed": [5569],
+      "minimum_level": 20,
+      "admission_evidence": "Installed 5708 eligibility explicitly checks GetRealLevel() >= 20 and IsAchievementComplete(5569)."
+    }
+  ],
+  "bindings": [
+    {
+      "id": "enter-owned-emerald-ranch",
+      "quest_id": 5708,
+      "objective_id": 11677,
+      "event": {"kind": "haven_ranch_entered", "reference": 1},
+      "maps": [1440],
+      "count": "operation"
+    }
+  ]
+}

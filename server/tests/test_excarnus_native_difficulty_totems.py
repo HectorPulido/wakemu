@@ -1,4 +1,5 @@
 """Own selected Stasis publication drives Excarnus' actual totem producers."""
+
 from io import BytesIO
 import json
 import random
@@ -17,6 +18,8 @@ class ExcarnusNativeDifficultyTotemTests(PostgresCase):
             dungeon_context,
             dungeon_runtime_config,
             dungeon_transport,
+            dungeon_runtime,
+            combat_encounter_roles,
             generic_transports,
             player_parties,
             health_store,
@@ -29,14 +32,13 @@ class ExcarnusNativeDifficultyTotemTests(PostgresCase):
             persisted_party_character,
         )
         from wakfu_server.equipment_stats import combat_resources
-        from wakfu_server.combat_state import Actor, Fight
-        from wakfu_server.combat_terrain import local_arena
+        from wakfu_server.combat_bootstrap import create_placement
+        from wakfu_server.combat_encounter_scene_layout import prepare_encounter_scene
+        from wakfu_server.combat_group_store import PersistentGroups
+        from wakfu_server.combat_heroes import player_actor
+        from wakfu_server.combat_join_registration import register_joined_fighter
+        from wakfu_server.combat_terrain import local_arena, map_geometry
         from wakfu_server.combat_actor_snapshot import initialize_fight_snapshots
-        from wakfu_server.combat_global_pv_collections import (
-            initialize_global_pv_collections,
-        )
-        from wakfu_server.combat_geometry_snapshot import freeze_terrain
-        from wakfu_server.combat_environment_glyphs import prepare_environment_glyphs
         from wakfu_server.combat_instance_publication import (
             InstancePublicationTracker,
             bind_party_encounter,
@@ -49,7 +51,7 @@ class ExcarnusNativeDifficultyTotemTests(PostgresCase):
         )
         from wakfu_server.combat_runtime_messages import RuntimeMessages
         from wakfu_server.combat_effect_dispatch import EffectDispatcher
-        from wakfu_server.monsters import owned_instance
+        from tests.native_supreme_paid_component_runtime import PaidComponentRuntime
         from wakfu_server.combat_qi_fight import current_registry
 
         # Copy the real published route/policy into only this disposable schema.
@@ -114,7 +116,7 @@ class ExcarnusNativeDifficultyTotemTests(PostgresCase):
                 with self.subTest(difficulty=difficulty):
                     owners = []
                     for index in range(2):
-                        build = NativePartyBuild(8, 80, (4780,), ())
+                        build = NativePartyBuild(8, 80, (4780,), ((1, 19), (8, 1)))
                         (
                             char,
                             generation,
@@ -156,6 +158,13 @@ class ExcarnusNativeDifficultyTotemTests(PostgresCase):
                         leader["id"],
                         711,
                         struct.pack(">qiBi", 20704, 878, 0, 2),
+                        initialize_instance=lambda db, session: dungeon_runtime.initialize_instance(
+                            db,
+                            session,
+                            groups=PersistentGroups(self.store),
+                            geometry=map_geometry(360),
+                            store=self.store,
+                        ),
                         criterion_allowed=lambda character, criterion: criterion == "",
                         source_allowed=lambda character, selected: character["map_id"]
                         == selected["map_id"]
@@ -197,85 +206,59 @@ class ExcarnusNativeDifficultyTotemTests(PostgresCase):
                     fight_id = fight_store.create(
                         self.store, leader["account_id"], generation, leader["id"]
                     )
-                    monster = owned_instance(
-                        1986,
-                        80,
-                        -200,
-                        map_id=360,
-                        instance_id=instance,
-                        x=boss_cell[0],
-                        y=boss_cell[1],
-                        z=boss_cell[2],
-                    )
+                    with self.store.connection() as db:
+                        group = db.execute(
+                            "SELECT members FROM combat_groups WHERE map_id=360 AND instance_id=%s",
+                            (instance,),
+                        ).fetchone()
+                    (monster,) = group["members"]
+                    self.assertEqual(monster["ref"], 1986)
+                    boss_id = monster["id"]
+                    monster_position = tuple(monster[k] for k in ("x", "y", "z"))
                     arena = local_arena(
                         360,
-                        instance,
+                        leader["id"],
                         positions[0],
-                        boss_cell,
+                        monster_position,
                         compact=False,
                         relocate_monsters=False,
                         allowed_cells=board,
                     )
-                    actors = [
-                        Actor(
-                            identity,
-                            0,
-                            tuple(char[k] for k in ("x", "y", "z")),
-                            char["hp"],
-                            resources[identity]["ap"],
-                            resources[identity]["mp"],
-                            resources[identity]["initiative"],
-                            char["level"],
-                            char["account_id"],
-                            True,
-                            max_hp=char["max_hp"],
+                    with patch.object(
+                        combat_encounter_roles, "_database", lambda: self.store
+                    ):
+                        arena = prepare_encounter_scene(leader, [monster], arena)
+                        values = resources[leader["id"]]
+                        fight, _ = create_placement(
+                            leader,
+                            [monster],
+                            arena,
+                            fight_id=fight_id,
+                            player_ap=values["ap"],
+                            player_mp=values["mp"],
+                            player_wp=values["wp"],
+                            player_initiative=values["initiative"],
+                            terrain_effect_id=46,
+                            terrain_instance_id=9001,
                         )
-                        for identity, char in characters.items()
-                    ]
-                    actors.append(
-                        Actor(
-                            -200,
-                            1,
-                            boss_cell,
-                            monster["hp"],
-                            monster["ap"],
-                            monster["mp"],
-                            monster["initiative"],
-                            80,
-                            max_hp=monster["max_hp"],
-                        )
+                    initialize_fight_snapshots(
+                        fight,
+                        characters={leader["id"]: leader},
+                        monsters={boss_id: monster},
+                        wp_resources={
+                            leader["id"]: (values["wp"], values["wp"]),
+                            boss_id: (monster["wp"], monster["wp"]),
+                        },
+                        running_effects={i: () for i in fight.actors},
+                        initial_effect_uid=1,
                     )
-                    fight = Fight(
-                        fight_id,
-                        actors,
-                        arena["validated_cells"],
-                        {0: set(positions), 1: {boss_cell}},
-                        arena["valid_edges"],
+                    team = fight.actors[leader["id"]].team
+                    self.assertEqual((team, fight.actors[boss_id].team), (1, 0))
+                    peer = player_actor(characters[partner["id"]], team)
+                    occupied = {a.position for a in fight.actors.values()}
+                    register_joined_fighter(
+                        fight, peer, min(fight.placement[team] - occupied)
                     )
-                    initialize_global_pv_collections(
-                        fight, tuple(fight.actors), controller_registration=True
-                    )
-                    fight.native_qi_snapshot = {
-                        k: arena[k] for k in ("x", "y", "width", "height", "cell_masks")
-                    }
-                    fight.native_qi_surface_provenance = dict(
-                        arena["native_qi_surface_provenance"]
-                    )
-                    freeze_terrain(fight)
-                    if arena.get("native_border_policy") is not None:
-                        fight.native_border_constructor = dict(
-                            reference=46,
-                            identity=9001,
-                            arena={
-                                k: arena[k]
-                                for k in (
-                                    "native_border_policy",
-                                    "native_border_cells",
-                                    "min_z",
-                                )
-                            },
-                        )
-                    prepare_environment_glyphs(fight, arena, 9001)
                     opcode, body = dungeon_context.update_packet(
                         self.store, instance, fight_in_progress=False
                     )
@@ -296,19 +279,8 @@ class ExcarnusNativeDifficultyTotemTests(PostgresCase):
                         trackers.append((tracker, scope))
                     self.assertTrue(
                         bind_party_encounter(
-                            fight, publications=tuple(trackers), npc_ids=(-200,)
+                            fight, publications=tuple(trackers), npc_ids=(boss_id,)
                         )
-                    )
-                    initialize_fight_snapshots(
-                        fight,
-                        characters=characters,
-                        monsters={-200: monster},
-                        wp_resources={
-                            **{i: (v["wp"], v["wp"]) for i, v in resources.items()},
-                            -200: (monster["wp"], monster["wp"]),
-                        },
-                        running_effects={i: () for i in fight.actors},
-                        initial_effect_uid=1,
                     )
                     for char in characters.values():
                         fight.ready(char["account_id"])
@@ -316,7 +288,7 @@ class ExcarnusNativeDifficultyTotemTests(PostgresCase):
                     for number, char in enumerate(characters.values(), 1):
                         fight, _ = prepare_server_initialization(
                             char,
-                            {-200: monster},
+                            {boss_id: monster},
                             fight,
                             char["account_id"],
                             decks[char["id"]],
@@ -327,7 +299,7 @@ class ExcarnusNativeDifficultyTotemTests(PostgresCase):
                             deck_blobs=decks,
                         )
                     self.assertEqual(
-                        fight.native_instance_difficulty_snapshots[-200].difficulty,
+                        fight.native_instance_difficulty_snapshots[boss_id].difficulty,
                         difficulty,
                     )
                     calls = []
@@ -345,7 +317,7 @@ class ExcarnusNativeDifficultyTotemTests(PostgresCase):
                         fight,
                         turn_end_provider=lambda p, **kw: prepare_server_turn_end(
                             leader,
-                            {-200: monster},
+                            {boss_id: monster},
                             p,
                             decks[leader["id"]],
                             **common,
@@ -353,7 +325,7 @@ class ExcarnusNativeDifficultyTotemTests(PostgresCase):
                         ),
                         turn_start_provider=lambda p, **kw: prepare_server_turn_start(
                             leader,
-                            {-200: monster},
+                            {boss_id: monster},
                             p,
                             decks[leader["id"]],
                             **common,
@@ -361,14 +333,14 @@ class ExcarnusNativeDifficultyTotemTests(PostgresCase):
                         ),
                         expiration_runtime_factory=lambda *, action_id: server_runtime(
                             leader,
-                            {-200: monster},
+                            {boss_id: monster},
                             decks[leader["id"]],
                             action_id=action_id,
                             critical=False,
                             **common
                         )[0],
                     )
-                    self.assertEqual(runtime.fight.current.id, -200)
+                    self.assertEqual(runtime.fight.current.id, boss_id)
                     with patch.object(EffectDispatcher, "execute", observe):
                         runtime.turn_started(arm_deadline=False)
                     summons = [
@@ -377,7 +349,7 @@ class ExcarnusNativeDifficultyTotemTests(PostgresCase):
                         if (getattr(a, "native_summon_source", None) or {}).get(
                             "caster_id"
                         )
-                        == -200
+                        == boss_id
                     ]
                     self.assertEqual(
                         {a.native_summon_source["ref"] for a in summons} & {5359, 5360},
@@ -393,3 +365,52 @@ class ExcarnusNativeDifficultyTotemTests(PostgresCase):
                         )
                         self.assertIn(summoned.position, board)
                     current_registry(runtime.fight)
+                    case = PaidComponentRuntime(
+                        runtime.fight,
+                        characters,
+                        {boss_id: monster},
+                        decks,
+                        map_id=360,
+                        seed=7,
+                    )
+                    case.runtime = runtime
+                    first_totems = {
+                        a.id
+                        for a in summons
+                        if a.native_summon_source["ref"] in (5359, 5360)
+                    }
+                    original_hp = {
+                        identity: case.fight.actors[identity].hp
+                        for identity in characters
+                    }
+                    for _ in range(12):
+                        case.advance()
+                        if (
+                            case.fight.native_timeline_round == 2
+                            and case.fight.current is not None
+                            and case.fight.current.id == boss_id
+                        ):
+                            break
+                    else:
+                        self.fail("The second Excarnus turn did not start")
+                    living = {
+                        a.id: a.native_summon_source["ref"]
+                        for a in case.fight.actors.values()
+                        if a.hp > 0
+                        and (getattr(a, "native_summon_source", None) or {}).get("ref")
+                        in (5359, 5360)
+                    }
+                    self.assertCountEqual(living.values(), (5359, 5360))
+                    self.assertTrue(
+                        any(
+                            case.fight.actors[i].hp < hp
+                            for i, hp in original_hp.items()
+                        )
+                    )
+                    if difficulty == 8:
+                        self.assertTrue(first_totems.isdisjoint(living))
+                        self.assertTrue(
+                            all(case.fight.actors[i].hp == 0 for i in first_totems)
+                        )
+                    else:
+                        self.assertEqual(first_totems, set(living))

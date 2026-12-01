@@ -1,9 +1,10 @@
 import unittest
+from contextlib import contextmanager
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 from postgres_case import PostgresCase
 from wakfu_server.application.session_protocol import ProtocolSessionMixin
-from wakfu_server.position_buffer import Positions
+from wakfu_server.position_buffer import PositionBaselineChanged, Positions
 
 
 class WorldInteractionPositionTests(unittest.TestCase):
@@ -63,6 +64,75 @@ class PositionBufferTests(PostgresCase):
         self.live.add((account, generation, char["id"]))
         self.buffer.attach(account, generation, char)
         return account, generation, char
+
+    def test_foreground_attach_uses_owned_position_and_rebind_keeps_short_budget(self):
+        account, generation, character = self.attach("AttachBudget")
+        character_id = character["id"]
+        original_connection = self.store.connection
+        transactions = []
+
+        @contextmanager
+        def track_connection(**options):
+            with original_connection(**options) as db:
+                tracked = Mock(wraps=db, info=db.info)
+                transactions.append(tracked)
+                yield tracked
+
+        with (
+            patch.object(
+                self.store, "connection", side_effect=track_connection
+            ) as connect,
+            patch.object(self.store, "character", wraps=self.store.character) as load,
+        ):
+            attached = self.buffer.attach(account, generation, character)
+            self.assertEqual(attached["name"], character["name"])
+            connect.assert_called_once_with()
+            load.assert_not_called()
+            statements = [
+                item.args[0] for item in transactions[0].execute.call_args_list
+            ]
+            self.assertEqual(len(statements), 2)
+            self.assertTrue(statements[0].endswith("FOR UPDATE"))
+            self.assertTrue(
+                statements[1].startswith(
+                    "SELECT c.map_id,c.instance_id,c.x,c.y,c.z,c.direction "
+                )
+            )
+
+            rebound = self.buffer.rebind_selected(account, generation, character_id)
+            for field in (
+                "id",
+                "name",
+                "map_id",
+                "instance_id",
+                "x",
+                "y",
+                "z",
+                "direction",
+            ):
+                self.assertEqual(rebound[field], attached[field])
+            self.assertEqual(connect.call_args, call(timeout=0.25))
+            load.assert_called_once_with(account, character_id, transactions[1])
+            self.assertEqual(
+                transactions[1].execute.call_args_list[:2],
+                [
+                    call("SET LOCAL lock_timeout = '250ms'"),
+                    call("SET LOCAL statement_timeout = '1000ms'"),
+                ],
+            )
+
+            with self.assertRaises(PositionBaselineChanged):
+                self.buffer.attach(
+                    account, generation, dict(character, x=character["x"] + 1)
+                )
+            with original_connection() as db:
+                db.execute(
+                    "UPDATE characters SET deleted_at=now() WHERE id=%s",
+                    (character_id,),
+                )
+            with self.assertRaisesRegex(ValueError, "Personaje no encontrado"):
+                self.buffer.attach(account, generation, character)
+            self.assertEqual(load.call_count, 1)
 
     def test_many_moves_one_batch_and_exact_final_position(self):
         a, g, c = self.attach("One")

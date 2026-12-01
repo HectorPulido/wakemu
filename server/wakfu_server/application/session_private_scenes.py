@@ -819,7 +819,36 @@ class PrivateScenesMixin:
                 self.state.character,
                 hydrate_heroes=self.state.ranch_session is None,
             )
-            if self.state.ranch_session is None:
+            if self.state.ranch_session is not None:
+                from wakfu_server.achievements.haven_ranch_mission import (
+                    settle_emerald_entry,
+                )
+
+                try:
+                    mission_packets = settle_emerald_entry(
+                        self.runtime.STORE,
+                        self.state.account_id,
+                        self.state.generation,
+                        self.state.character,
+                        self.state.ranch_session,
+                    )
+                except ValueError as error:
+                    self.runtime.record(
+                        event="haven_ranch_mission_settlement_rejected",
+                        actor_id=self.state.character["id"],
+                        reason=str(error),
+                    )
+                else:
+                    if mission_packets:
+                        saved = self.runtime.STORE.character(
+                            self.state.account_id, self.state.character["id"]
+                        )
+                        self.state.character = self.refresh_owned_character(saved)
+                    for packet in mission_packets:
+                        self.runtime.send(
+                            self.state.connection, self.state.service, *packet
+                        )
+            else:
                 from wakfu_server.haven_bag import own_bag
 
                 self.state.own_bag = own_bag
@@ -1276,6 +1305,11 @@ class PrivateScenesMixin:
         return DispatchResult.FALLTHROUGH
 
     def handle_world_interaction(self):
+        if self.state.opcode == 12870:
+            from wakfu_server.achievements import neo_intro_5609
+
+            if neo_intro_5609.handle_ship_board(self):
+                return DispatchResult.CONTINUE
         if self.state.opcode == 12870 and self.state.character["map_id"] == 1488:
             from . import crimson_cave_dispatch
 
@@ -1352,6 +1386,17 @@ class PrivateScenesMixin:
                     return DispatchResult.CONTINUE
             except ValueError as error:
                 self.runtime.record(event="sidimote_read_rejected", reason=str(error))
+                return DispatchResult.CONTINUE
+        if self.state.opcode == 12870:
+            from wakfu_server.achievements import brakmar_factory_daily
+
+            try:
+                if brakmar_factory_daily.handle(self):
+                    return DispatchResult.CONTINUE
+            except ValueError as error:
+                self.runtime.record(
+                    event="brakmar_factory_daily_transport_rejected", reason=str(error)
+                )
                 return DispatchResult.CONTINUE
         from . import source_quest_encounter_dispatch
 
@@ -1512,6 +1557,12 @@ class PrivateScenesMixin:
                             self.state.character["map_id"],
                             self.state.character["instance_id"],
                             *self.state.packet,
+                        )
+                    if started_scene.get("message"):
+                        self.runtime.send(
+                            self.state.connection,
+                            self.state.service,
+                            *information(started_scene["message"]),
                         )
                     if (
                         not started_scene["replay"]
@@ -2239,9 +2290,21 @@ class PrivateScenesMixin:
                                 *trace_result["scene_packet"],
                             )
                     return DispatchResult.CONTINUE
-                from wakfu_server.achievements import ground_quest_pickups
+                from wakfu_server.achievements import (
+                    ground_quest_pickups,
+                    halouine_witch_quest,
+                )
                 from .quest_interaction_dispatch import settle_interaction
 
+                if halouine_witch_quest.recognizes(
+                    self.state.character["map_id"], self.state.body
+                ) and settle_interaction(
+                    self,
+                    halouine_witch_quest.interact,
+                    event="halouine_cauldron_settled",
+                    object_id=environment_id,
+                ):
+                    return DispatchResult.CONTINUE
                 if ground_quest_pickups.recognizes(
                     self.state.character["map_id"], self.state.body
                 ) and settle_interaction(
@@ -2258,6 +2321,28 @@ class PrivateScenesMixin:
                 from wakfu_server import srambad_portals
 
                 if srambad_portals.handle(self):
+                    return DispatchResult.CONTINUE
+                from wakfu_server import forfut_evil_door
+
+                if forfut_evil_door.handle(self):
+                    return DispatchResult.CONTINUE
+                from wakfu_server import kwismas_opening
+
+                if kwismas_opening.handle(self):
+                    return DispatchResult.CONTINUE
+                from wakfu_server import neo_raid_dialogue
+                from wakfu_server.achievements import neo_intro_5609
+
+                if neo_raid_dialogue.visit_table(self):
+                    return DispatchResult.CONTINUE
+                if neo_intro_5609.recognizes_hq_reply(
+                    self.state.character, self.state.body
+                ) and settle_interaction(
+                    self,
+                    neo_intro_5609.hq_reply,
+                    event="neo_intro_hq_reply",
+                    object_id=35518,
+                ):
                     return DispatchResult.CONTINUE
                 from wakfu_server.achievements import interactive_missions
 

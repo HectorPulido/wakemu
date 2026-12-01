@@ -6,8 +6,19 @@ import threading
 import weakref
 from wakfu_server import health, health_policy
 
-_TICK_LOCK = threading.RLock()
-_TICK_CLOCKS = weakref.WeakKeyDictionary()
+_TICK_REGISTRY_LOCK = threading.Lock()
+_TICK_STATES = weakref.WeakKeyDictionary()
+
+
+def _tick_state(store, account_id):
+    """Keep one regeneration clock and transaction gate per owned company."""
+    with _TICK_REGISTRY_LOCK:
+        states = _TICK_STATES.setdefault(store, {})
+        state = states.get(account_id)
+        if state is None:
+            state = threading.RLock(), {}
+            states[account_id] = state
+        return state
 
 
 def timestamp(now_ms):
@@ -140,7 +151,8 @@ def _tick_owned(
     now_ms = int(store.clock() * 1000) if now_ms is None else now_ms
     if type(now_ms) is not int:
         raise ValueError("Invalid regeneration clock")
-    with _TICK_LOCK, nullcontext(db) if db is not None else store.connection() as db:
+    tick_lock, clocks = _tick_state(store, account_id)
+    with tick_lock, nullcontext(db) if db is not None else store.connection() as db:
 
         def evaluate():
             session = db.execute(
@@ -199,8 +211,7 @@ def _tick_owned(
                 state["started_ms"],
                 state["coefficient"],
             )
-            clocks = _TICK_CLOCKS.setdefault(store, {})
-            previous = clocks.get((account_id, character_id))
+            previous = clocks.get(character_id)
             minimum = state["last_ms"]
             if previous is not None and previous[0] == signature:
                 minimum = max(minimum, previous[1])
@@ -249,13 +260,13 @@ def _tick_owned(
                 )
                 character["hp"] = hp
                 character["hp_damage"] = damage
-        _TICK_CLOCKS[store][(account_id, character_id)] = (signature, now_ms)
+        clocks[character_id] = (signature, now_ms)
         character["regeneration_coefficient"] = state["coefficient"]
         return character
 
 
 def _healthy_company(
-    store, db, account_id, generation, main_character_id, expected_hp, now_ms
+    store, db, account_id, generation, main_character_id, expected_hp, now_ms, clocks
 ):
     """A single read-only no-op proof; every mutable case uses the locked path."""
     rows = db.execute(
@@ -284,7 +295,6 @@ def _healthy_company(
         or main_character_id not in ids
     ):
         return False
-    clocks = _TICK_CLOCKS.get(store, {})
     observed = []
     for row in rows:
         if (
@@ -319,7 +329,7 @@ def _healthy_company(
             row["coefficient"],
         )
         minimum = int(row["last_at"].timestamp() * 1000)
-        previous = clocks.get((account_id, row["id"]))
+        previous = clocks.get(row["id"])
         if previous is not None and previous[0] == signature:
             minimum = max(minimum, previous[1])
         if now_ms < minimum:
@@ -335,7 +345,7 @@ def _healthy_company(
             return False  # A stale/inconsistent baseline needs the locked evaluator.
         observed.append((row["id"], signature))
     for identity, signature in observed:
-        _TICK_CLOCKS.setdefault(store, {})[(account_id, identity)] = (signature, now_ms)
+        clocks[identity] = (signature, now_ms)
     return True
 
 
@@ -357,9 +367,17 @@ def tick_company(
     now_ms = int(store.clock() * 1000) if now_ms is None else now_ms
     if type(now_ms) is not int:
         raise ValueError("Invalid regeneration clock")
-    with _TICK_LOCK, store.connection() as db:
+    tick_lock, clocks = _tick_state(store, account_id)
+    with tick_lock, store.connection() as db:
         if _healthy_company(
-            store, db, account_id, generation, main_character_id, expected_hp, now_ms
+            store,
+            db,
+            account_id,
+            generation,
+            main_character_id,
+            expected_hp,
+            now_ms,
+            clocks,
         ):
             return ()
         db.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,))

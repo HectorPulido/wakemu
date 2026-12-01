@@ -57,7 +57,7 @@ class MissionTransportTests(unittest.TestCase):
             return []
         raise AssertionError((kind, reference))
 
-    def move(self, *_args):
+    def move(self, *_args, **_kwargs):
         self.lifecycle.append("compare-and-set")
         return self.saved
 
@@ -84,7 +84,13 @@ class MissionTransportTests(unittest.TestCase):
             ),
         )
         self.store.transition_map_in_transaction.assert_called_once_with(
-            self.db, 1, 3, 7, self.source, self.route["destination"]
+            self.db,
+            1,
+            3,
+            7,
+            self.source,
+            self.route["destination"],
+            companion_arrivals=[],
         )
         entry.assert_called_once_with(self.db, self.store, self.saved, previous_map=527)
         exit_event.assert_called_once_with(
@@ -126,6 +132,32 @@ class MissionTransportTests(unittest.TestCase):
             self.lifecycle,
             ["begin", "map_departure", "compare-and-set", "map_enter", "commit"],
         )
+
+    def test_shared_public_arrival_publishes_only_moved_heroes_after_leader(self):
+        saved = dict(self.saved, map_id=1264)
+        present = dict(saved, id=8)
+        already_there = dict(saved, id=9)
+        old_hero = dict(self.source, id=8)
+
+        def move(*_args, companion_arrivals):
+            companion_arrivals.extend(
+                [(old_hero, present), (already_there, already_there)]
+            )
+            return saved
+
+        self.store.transition_map_in_transaction.side_effect = move
+        self.store.character.return_value = saved
+        self.map_enter.side_effect = ([], [(3, b"leader")], [(4, b"hero")])
+        self.assertEqual(
+            mission_transport.public_transition_locked(
+                self.db, self.store, 1, 3, self.source, saved
+            ),
+            (saved, [(3, b"leader"), (4, b"hero")]),
+        )
+        departure, leader, hero = self.map_enter.call_args_list
+        self.assertEqual(departure.kwargs["kind"], "map_departure")
+        self.assertEqual((leader.args[2], hero.args[2]), (saved, present))
+        self.assertEqual(hero.kwargs["reference"], 1264)
 
     def test_failed_mission_event_rolls_back_move(self):
         with patch.object(

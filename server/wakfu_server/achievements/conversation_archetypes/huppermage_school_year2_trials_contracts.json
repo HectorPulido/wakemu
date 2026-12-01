@@ -160,6 +160,11 @@
         ],
         [
           3327,
+          8240,
+          0
+        ],
+        [
+          3327,
           8241,
           0
         ],
@@ -222,7 +227,14 @@
           "z": 0
         },
         "interaction_anchor_evidence": "Actual native1019 Sm6 floor and bidirectional edges beside source25686; reviewed current-version placement, not recovered server formation.",
-        "graph": []
+        "graph": [],
+        "choice_feedback": [
+          {
+            "node_id": 3327,
+            "choice_id": 8240,
+            "text": "Thomas: The sword trial is in the School basement. Go back outside and use the basement door to enter. Slide the tiles into place to form the sword, then report back to me."
+          }
+        ]
       },
       "reviewed_site_placement": {
         "source_id": 25686,
@@ -256,6 +268,11 @@
           3336,
           8265,
           3337
+        ],
+        [
+          3336,
+          8270,
+          3339
         ],
         [
           3337,

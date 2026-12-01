@@ -4,8 +4,10 @@ Call after every fight participant has returned to exploration. Existing durable
 transition delivery owns network hydration; this module sends no client packets.
 """
 
+from collections import defaultdict
+
 from psycopg.types.json import Jsonb
-from wakfu_server import player_parties
+from wakfu_server import mission_transport, player_parties
 
 
 def completion_destination(result, topology):
@@ -49,6 +51,13 @@ def complete(store, instance_id, fight_id, *, topology, in_fight):
         ]
 
         player_parties._lock_members(db, member_ids)
+        if member_ids:
+            db.execute(
+                "SELECT a.id FROM accounts a WHERE EXISTS "
+                "(SELECT 1 FROM characters c WHERE c.account_id=a.id AND c.id=ANY(%s)) "
+                "ORDER BY a.id FOR UPDATE OF a",
+                (member_ids,),
+            )
         from wakfu_server.achievements.astrub_cat_story import defer_auto_exit
 
         if defer_auto_exit(db, instance_id):
@@ -146,9 +155,11 @@ def complete(store, instance_id, fight_id, *, topology, in_fight):
             "UPDATE dungeon_instances SET revision=%s,status='closed',ended_at=%s WHERE instance_id=%s",
             (revision, now, instance_id),
         )
+        arrivals = []
         for member in members:
-            db.execute(
-                "UPDATE characters SET map_id=%s,instance_id=0,x=%s,y=%s,z=%s WHERE id=%s",
+            saved = db.execute(
+                "UPDATE characters SET map_id=%s,instance_id=0,x=%s,y=%s,z=%s WHERE id=%s "
+                "RETURNING id,account_id,level,map_id,instance_id,x,y,z",
                 (
                     destination["map_id"],
                     destination["x"],
@@ -156,7 +167,8 @@ def complete(store, instance_id, fight_id, *, topology, in_fight):
                     destination["z"],
                     member["id"],
                 ),
-            )
+            ).fetchone()
+            arrivals.append((member, saved))
             db.execute(
                 "UPDATE dungeon_instance_members SET status='returned',ended_at=%s WHERE instance_id=%s AND character_id=%s",
                 (now, instance_id, member["id"]),
@@ -166,13 +178,24 @@ def complete(store, instance_id, fight_id, *, topology, in_fight):
                 "WHERE character_id=%s AND status='pending'",
                 (now, member["id"]),
             )
+        from wakfu_server.characters.dungeon_modulation_health import reconcile
+
+        reconcile(store, db, member_ids)
+        packets_by_selected = defaultdict(list)
+        for member, saved in arrivals:
+            packets_by_selected[member["selected_character_id"]].extend(
+                mission_transport.dungeon_exit_arrival_packets(
+                    db, store, member, saved, revision
+                )
+            )
+        for member in members:
             if member["selected_character_id"] != member["id"]:
                 continue
             db.execute(
                 "INSERT INTO dungeon_transition_outbox(instance_id,party_id,transition_revision,character_id,"
                 "session_generation,source_map_id,source_instance_id,source_x,source_y,source_z,"
-                "destination_map_id,destination_instance_id,destination_x,destination_y,destination_z,transition_kind) "
-                "VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'exit')",
+                "destination_map_id,destination_instance_id,destination_x,destination_y,destination_z,transition_kind,"
+                "mission_packets) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'exit',%s)",
                 (
                     instance_id,
                     run["party_id"],
@@ -189,11 +212,9 @@ def complete(store, instance_id, fight_id, *, topology, in_fight):
                     destination["x"],
                     destination["y"],
                     destination["z"],
+                    Jsonb(packets_by_selected[member["id"]]),
                 ),
             )
-        from wakfu_server.characters.dungeon_modulation_health import reconcile
-
-        reconcile(store, db, member_ids)
         party_change = player_parties.cleanup_dungeon_solo(db, run["party_id"])
         saved = dict(result, auto_exit_revision=revision)
         db.execute(

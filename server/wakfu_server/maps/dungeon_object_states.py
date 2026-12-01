@@ -326,6 +326,10 @@ def packets(topology, sources, *, map_id, instance_id, unlocked_room, completed=
     from wakfu_server.dungeon_optional_vote_geometry import unlocked_transports
 
     availability.update({identity: True for identity in unlocked_transports(topology)})
+    from wakfu_server.achievements import red_eyes_passage
+
+    if red_eyes_passage.configured(topology):
+        availability[red_eyes_passage.SOURCE] = False
     return tuple(
         state_packet(
             owned[identity],

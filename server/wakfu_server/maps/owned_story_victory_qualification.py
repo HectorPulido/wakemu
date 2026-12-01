@@ -1,8 +1,8 @@
 """Optional source-qualified native victories on an original story roster.
 
 The ordinary victory reducer owns membership, roster and result validation.
-Profiles may require actual native deaths or a lethal effect from a declared
-area constructor whose identity survives normal area retirement.
+Profiles may require defeat of an original roster member or a lethal effect
+from a declared area constructor whose identity survives normal area retirement.
 """
 
 
@@ -13,10 +13,10 @@ def policy(selected):
     seen = set()
     for rule in rules:
         common = {"room_order", "original_monster_reference", "evidence"}
-        native_death = isinstance(rule, dict) and rule.get("kind") == "native_death"
+        kind = rule.get("kind") if isinstance(rule, dict) else None
         exact = (
             common | {"kind"}
-            if native_death
+            if kind in ("native_death", "controlled_flex")
             else common | {"native_effect_reference", "native_area_reference"}
         )
         if (
@@ -33,6 +33,13 @@ def policy(selected):
                 step["kind"] == "room_victory"
                 and step["reference"] == rule["room_order"]
                 for step in selected["steps"]
+            )
+            or kind == "controlled_flex"
+            and (
+                selected.get("id") != "ereboria-5057-flex-lab-1383"
+                or selected.get("map_id") != 1383
+                or rule["room_order"] not in (1, 2, 3)
+                or rule["original_monster_reference"] != 5397
             )
         ):
             raise ValueError("Malformed native story victory qualification")
@@ -61,13 +68,25 @@ def qualified(selected, fight, character_id, original_monsters, room_order):
     ):
         return False
     events = tuple(fight.events)
+    if rule.get("kind") == "controlled_flex":
+        from wakfu_server.combat_flex_possession import qualified_victory
+
+        return qualified_victory(fight, character_id, room_order, original_monsters)
     if rule.get("kind") == "native_death":
+        from wakfu_server.combat_test_commands import (
+            winning_team_administrative_victory,
+        )
+
         if any(event.get("kind") == "administrative_outcome" for event in events):
-            return False
-        deaths = {
-            event.get("actor_id") for event in events if event.get("kind") == "death"
-        }
-        return targets <= deaths and all(
+            defeated = winning_team_administrative_victory(fight)
+        else:
+            deaths = {
+                event.get("actor_id")
+                for event in events
+                if event.get("kind") == "death"
+            }
+            defeated = targets <= deaths
+        return defeated and all(
             (actor := fight.actors.get(identity)) is not None
             and actor.hp <= 0
             and actor.team != owner.team

@@ -1,0 +1,43 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line35-ouginak-and-frigost-rum",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 398,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "a92a208174294bcbeffe022f2901efc670346118ebc3bbab93b22e433c3a7eb1"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/ouginak-camp-admission.json",
+      "sha256": "9ad6af0da938e0d9c8d5dcde7172caa01d0c1a0d87517cbd2d1f5cb7083eb88c"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/ouginak-3881-qualified-morfor.json",
+      "sha256": "a067e6da88e560c03a0e32ea491d63a2be0c11eac8a2b5a05b9d360a3c82b23c"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/frigost-rum.json",
+      "sha256": "91a7c46d55e477f4bf9d4a62409ab4b8defa4b330e8fa0fc210c3a503bd6e5ff"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/frigost-rum.json",
+      "sha256": "5dded7b6477fdbff6bddd349386b34667b3425669e028027f22879f4d26d9d26"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/achievements/mission_batches/frigost-klime-cache.json",
+      "sha256": "8e45ceff9dc96bcf0f9b995e25a7ff4110c5b19acfae022720596c4ea8e934eb"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/frigost-klime-boots.json",
+      "sha256": "0eabcfb5e73b1a89ff1645a14aca5a07a7afa03f02a9dd7740201bea561bf72d"
+    }
+  ]
+}

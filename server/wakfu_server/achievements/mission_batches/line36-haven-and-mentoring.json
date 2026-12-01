@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line36-haven-and-mentoring",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 411,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ac09cfd5e5e62ce92625b888d2550e5ab40ed9ae10be6b81b146cea5fb71f404"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/haven-ranch-introduction.json",
+      "sha256": "b6eb3f6ae80d1f7ccd88a36a88e72939d7e310657ec36ba019f343b679bcada8"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/mentorship.json",
+      "sha256": "7c01ec44ae2218498c1925d1c5b37bca72750a092fd0475b316f13941e7dae02"
+    }
+  ]
+}

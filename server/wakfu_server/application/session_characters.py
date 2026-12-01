@@ -650,6 +650,21 @@ class CharacterSessionMixin:
                         self.state.character,
                         now_ms=int(self.runtime.STORE.now().timestamp() * 1000),
                     )
+                try:
+                    from wakfu_server.achievements.incarnam_tutorial import (
+                        reconcile_planting_marker,
+                    )
+
+                    with quest_db.transaction():
+                        reconcile_planting_marker(
+                            quest_db, self.runtime.STORE, self.state.character
+                        )
+                except Exception as error:
+                    self.runtime.record(
+                        event="incarnam_planting_marker_reconcile_failed",
+                        actor_id=self.state.character["id"],
+                        reason=str(error),
+                    )
             if reconciled:
                 self.state.character = self.runtime.STORE.character(
                     self.state.account_id, self.state.character["id"]

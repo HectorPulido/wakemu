@@ -8,11 +8,21 @@ This module does not publish missions or decide which event completes them.
 from copy import deepcopy
 
 
-def cycle_index(definition, now_ms, *, policy):
+def cycle_index(definition, now_ms, *, policy, allow_counters=False):
     """Return a cycle under an explicitly selected reconstructed boundary policy."""
     if policy != "fixed_native_anchor_v1":
         raise ValueError("Unsupported recurring cycle policy")
-    if not isinstance(definition, dict) or type(now_ms) is not int or now_ms < 0:
+    has_counters = isinstance(definition, dict) and any(
+        objective.get("ckf")
+        for objective in definition.get("cjJ", ())
+        if isinstance(objective, dict)
+    )
+    if (
+        not isinstance(definition, dict)
+        or type(now_ms) is not int
+        or now_ms < 0
+        or type(allow_counters) is not bool
+    ):
         raise ValueError("Invalid recurring mission time")
     anchor = definition.get("cjT")
     period = definition.get("cjU")
@@ -25,7 +35,7 @@ def cycle_index(definition, now_ms, *, policy):
         or definition.get("aqb") is not False
         or not isinstance(definition.get("cjJ"), list)
         or not definition["cjJ"]
-        or any(obj.get("ckf") for obj in definition["cjJ"])
+        or (has_counters != allow_counters)
     ):
         raise ValueError("Unsupported native recurring mission lifecycle")
     return (now_ms - anchor) // (period * 1000)
@@ -45,16 +55,22 @@ def reset(state, definition):
         x for x in candidate["objectives"] if x not in objective_ids
     ]
     candidate["completion_dates"].pop(str(identity), None)
+    for objective in definition.get("cjJ") or ():
+        for condition in objective.get("ckf") or ():
+            for variable in condition.get("ckn") or ():
+                candidate["variables"][str(variable)] = 0
     return candidate
 
 
-def begin(state, definition, *, now_ms, previous_cycle, policy):
+def begin(state, definition, *, now_ms, previous_cycle, policy, allow_counters=False):
     """Plan an explicit acceptance; receipt is owned and persisted by caller.
 
     previous_cycle is the latest durable receipt's index, or None. A second
     acceptance in the same cycle returns unchanged state and False.
     """
-    current = cycle_index(definition, now_ms, policy=policy)
+    current = cycle_index(
+        definition, now_ms, policy=policy, allow_counters=allow_counters
+    )
     if previous_cycle is not None and (
         type(previous_cycle) is not int
         or previous_cycle < 0
@@ -70,9 +86,10 @@ def begin(state, definition, *, now_ms, previous_cycle, policy):
     if identity in candidate["running"] or identity in candidate["completed"]:
         raise ValueError("Existing recurring state lacks cycle authority")
     candidate["running"] = sorted(set(candidate["running"]) | {identity})
-    from .mission_progress import auto_track
+    from .mission_progress import auto_track, seed_counters
 
     auto_track(candidate, identity)
+    seed_counters(candidate, definition)
     return candidate, current, True
 
 

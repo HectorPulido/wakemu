@@ -229,6 +229,8 @@ _RECOVERY_FIGHT_FIELDS = (
     "native_companion_sources",
     "native_consumable_initializations",
     "native_external_state_origins",
+    "percedal_training_admission",
+    "percedal_opening_summon",
     "native_order_trial",
     "native_dj_dance",
     "native_dj_setup_pending",

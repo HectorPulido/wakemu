@@ -41,6 +41,36 @@ class ActorApproachPathTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "camino"):
             approach_path(terrain, (0, 0, 0), lambda cell: cell == (1, 0, 0))
 
+    def test_arpagone_can_be_reached_from_hullcatz_landing(self):
+        from wakfu_server import quest_npc
+
+        placement = next(
+            item
+            for item in quest_npc._reviewed_source()["placements"]
+            if item["row"]["actor_id"] == -2251799933789917
+        )
+        row = placement["row"]
+        landing, east_floor, marker = (0, -2, 0), (0, -1, 0), (-1, -1, 0)
+        terrain = prepare_geometry(
+            dict(
+                map_id=1201,
+                cells=[landing, east_floor, marker],
+                edges=[(landing, east_floor), (east_floor, landing)],
+            )
+        )
+        self.assertEqual(tuple(row[axis] for axis in "xyz"), marker)
+        goals = npc_approach_target.approach_cells(terrain, row)
+        with self.assertRaises(ApproachUnavailable):
+            approach_path(terrain, landing, goals.__contains__)
+
+        contact = dict(row, **placement["interaction_anchor"])
+        goals = npc_approach_target.approach_cells(terrain, contact)
+        self.assertEqual(
+            approach_path(terrain, landing, goals.__contains__), (landing,)
+        )
+        character = dict(row, **dict(zip("xyz", landing)))
+        self.assertTrue(quest_npc._nearby_placement(character, row, placement))
+
     def test_real_detour_and_directed_edges(self):
         cells = [(0, 0, 0), (0, 1, 0), (1, 1, 0), (2, 1, 0), (2, 0, 0)]
         terrain = graph(cells, list(zip(cells, cells[1:])))
@@ -346,7 +376,7 @@ class ActorApproachSessionTests(unittest.TestCase):
             return_value=5,
         ):
             self.assertTrue(session.approach_actor(lambda cell: cell == path[-1]))
-        session.handle_world_movement.assert_called_once_with()
+        session.handle_world_movement.assert_called_once_with(automated_approach=True)
         session.runtime.send.assert_called_once_with(
             session.state.connection, "world", 13852, b"relay"
         )
@@ -400,7 +430,7 @@ class ActorApproachSessionTests(unittest.TestCase):
                 allow_unreachable=True,
             )
         )
-        session.handle_world_movement.assert_called_once_with()
+        session.handle_world_movement.assert_called_once_with(automated_approach=True)
         session.runtime.send.assert_called_once_with(
             session.state.connection, "world", 13852, b"relay"
         )
@@ -573,6 +603,38 @@ class NpcApproachTargetTests(unittest.TestCase):
         self.assertNotIn((2, 0, 0), goals)
         with self.assertRaises(ValueError):
             approach_path(wall, (0, 0, 0), goals.__contains__)
+
+    def test_emerald_intro_npcs_use_their_pinned_public_approaches(self):
+        from wakfu_server.combat_terrain import map_geometry
+
+        for actor, reference, map_id, center, stance in (
+            (-1776810790485981, 4688, 527, (11, 155, 0), (9, 155, 0)),
+            (-1706442046308330, 5459, 1385, (20, 17, 1), (19, 17, 1)),
+        ):
+            with self.subTest(actor=actor):
+                terrain = prepare_geometry(map_geometry(map_id))
+                row = dict(
+                    self.row,
+                    actor_id=actor,
+                    reference_id=reference,
+                    map_id=map_id,
+                    x=center[0],
+                    y=center[1],
+                    z=center[2],
+                    interaction_range=4,
+                )
+                self.assertIn(center, terrain.cells)
+                self.assertFalse(terrain.incoming.get(center))
+                goals = npc_approach_target.approach_cells(terrain, row)
+                self.assertEqual(
+                    approach_path(terrain, stance, goals.__contains__), (stance,)
+                )
+                foreign = npc_approach_target.approach_cells(
+                    terrain, dict(row, instance_id=1)
+                )
+                self.assertEqual(foreign, {center})
+                with self.assertRaises(ApproachUnavailable):
+                    approach_path(terrain, stance, foreign.__contains__)
 
     def test_malformed_and_choice_packets_do_not_resolve_or_access_store(self):
         for opcode, body in ((13222, b"short"), (12535, bytes(12)), (12058, bytes(8))):

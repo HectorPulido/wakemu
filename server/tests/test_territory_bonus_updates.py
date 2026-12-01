@@ -3,6 +3,7 @@ from contextlib import contextmanager
 import threading
 import time
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from wakfu_server import territory_bonus_updates as updates
@@ -146,6 +147,73 @@ class RegionalBonusUpdatesTests(unittest.TestCase):
     def apply(self, **kwargs):
         result = self.manager.apply(self.proposal(**kwargs), world_epoch="epoch")
         self.assertEqual(result["status"], "applied")
+
+    def test_same_region_walk_reuse_requires_durable_owner_projection_proof(self):
+        bonuses = {1: 12, 33: 30}
+        self.apply(bonuses={"1": 12, "33": 30}, states=1916)
+        self.character.update(
+            max_hp=500,
+            hp_damage=80,
+            health_dead=False,
+            hp_zero_valid=False,
+            territory_state_id=1916,
+            _published_territory_state_id=1916,
+            territory_stat_bonuses=bonuses,
+            _published_territory_stat_bonuses=bonuses,
+            territory_health_projection=dict(
+                region_id=56601,
+                state_id=1916,
+                applied_flat=12,
+                revision=7,
+                map_id=327,
+                instance_id=2,
+            ),
+            equipment_hp_projection={"revision": 3},
+        )
+        row = dict(
+            ecology_revision=5,
+            territory_revision=7,
+            equipment_revision=3,
+            health_policy={
+                "schema_version": 1,
+                "states": {"1915": 0, "1916": 12, "1917": -5},
+            },
+            **{
+                key: self.character[key]
+                for key in (
+                    "hp",
+                    "max_hp",
+                    "hp_damage",
+                    "health_dead",
+                    "hp_zero_valid",
+                    "active_build_index",
+                )
+            },
+        )
+        self.store.now = lambda: 1234
+        prove = self.manager.unchanged_walk_projection
+        with patch.object(
+            self.store, "execute", return_value=SimpleNamespace(fetchone=lambda: row)
+        ) as read:
+            self.assertTrue(prove(self.character, "lease", self.peer, 56601))
+            self.assertEqual(
+                read.call_args.args[1],
+                (327, 2, 7, "lease", 10, 1234, 327, 2, 56601, 1916, 12),
+            )
+            for key in (
+                "ecology_revision",
+                "territory_revision",
+                "equipment_revision",
+                "hp",
+            ):
+                with self.subTest(key=key), patch.dict(row, {key: row[key] + 1}):
+                    self.assertFalse(prove(self.character, "lease", self.peer, 56601))
+            with patch.dict(row["health_policy"]["states"], {"1916": 13}):
+                self.assertFalse(prove(self.character, "lease", self.peer, 56601))
+            read.reset_mock()
+            self.assertFalse(prove(self.character, "replaced", self.peer, 56601))
+            self.assertFalse(prove(self.character, "lease", self.peer, 56602))
+            read.assert_not_called()
 
     def test_stationary_updates_publish_once_and_only_ack_after_successful_send(self):
         self.apply()

@@ -1,6 +1,7 @@
 import struct
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+from psycopg_pool import PoolTimeout
 from wakfu_server import world_scene_sync, world_static, dungeon_instances
 
 
@@ -19,6 +20,25 @@ def decode(bodies):
 
 
 class SceneSyncTests(unittest.TestCase):
+    def test_drained_checkpoint_retries_after_pool_pressure_in_same_scene(self):
+        sync = world_scene_sync.SceneSync()
+        sync.arm(527, 0, [(-219, -40, 0)], 10)
+        with patch.object(
+            world_scene_sync,
+            "dynamic_snapshots",
+            side_effect=[PoolTimeout("busy"), (b"retried",)],
+        ) as hydrate:
+            with self.assertRaises(PoolTimeout):
+                sync.poll(527, 0, 11)
+            initial = sync.last_regions
+            self.assertTrue(initial)
+            sync.retry_last()
+            self.assertEqual(sync.poll(527, 0, 11.25), (b"retried",))
+            self.assertEqual(hydrate.call_args.args, (527, initial))
+            sync.retry_last()
+            self.assertEqual(sync.poll(1384, 0, 11.5), ())
+            self.assertEqual(hydrate.call_count, 2)
+
     def test_refresh_snapshots_preserves_all_records_and_native_layout(self):
         rows = ((26865, b"first"), (26878, b"second"))
         body = struct.pack(">h", len(rows)) + b"".join(
@@ -95,6 +115,33 @@ class SceneSyncTests(unittest.TestCase):
             26842, actual
         )  # Dungeon entrance is outside this neighborhood.
 
+    def test_players_share_installed_object_partition_index(self):
+        map_id = 1384
+        centers = [(-6, -7), (-5, -7)] * 16
+        rows = world_static.objects(map_id)
+        expected = [
+            {
+                row["id"]
+                for row in rows
+                if (row["x"] // 18, row["y"] // 18)
+                in world_scene_sync.neighborhood(center)
+            }
+            for center in centers
+        ]
+        self.assertTrue(any(expected))
+        index = world_scene_sync._installed_object_partitions
+        index.cache_clear()
+        self.addCleanup(index.cache_clear)
+        with patch.object(
+            world_scene_sync, "chunk", wraps=world_scene_sync.chunk
+        ) as chunk:
+            actual = [
+                world_scene_sync.nearby_object_ids(map_id, center, world_static.objects)
+                for center in centers
+            ]
+        self.assertEqual(actual, expected)
+        self.assertEqual(chunk.call_count, len(rows))
+
     def test_updates_wait_for_walk_and_stop_after_tail(self):
         sync = world_scene_sync.SceneSync()
         sync.arm(527, 0, [(-219, -40, 0)], 10)
@@ -103,6 +150,27 @@ class SceneSyncTests(unittest.TestCase):
         self.assertTrue(sync.poll(527, 0, 14))
         self.assertEqual(sync.pending, {})
         self.assertEqual(sync.poll(527, 0, 1000), ())
+
+    def test_repeated_polls_reuse_the_drained_native_second_per_session(self):
+        native = Mock(wraps=world_scene_sync._default_native())
+        sessions = [world_scene_sync.SceneSync(native=native) for _ in range(32)]
+        for sync in sessions:
+            sync.arm(1384, 0, [(-99, -121)], 10)
+        native.call.reset_mock()
+
+        with patch.object(
+            world_scene_sync, "dynamic_snapshots", return_value=(b"scene",)
+        ):
+            for sync in sessions:
+                self.assertEqual(sync.poll(1384, 0, 11), (b"scene",))
+                self.assertTrue(sync.last_regions)
+                for offset in range(1, 10):
+                    self.assertEqual(sync.poll(1384, 0, 11 + offset / 10), ())
+                    self.assertFalse(sync.last_regions)
+                self.assertEqual(sync.poll(1384, 0, 12), (b"scene",))
+            self.assertEqual(native.call.call_count, 64)
+            self.assertEqual(sessions[0].poll(1384, 1, 12.5), ())
+            self.assertIsNone(sessions[0].identity)
 
     def test_route_registration_is_read_when_hydrating(self):
         with patch.object(

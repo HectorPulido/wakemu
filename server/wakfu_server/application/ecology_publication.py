@@ -1,5 +1,21 @@
 """Application domain helpers extracted from the World bootstrap."""
 
+import time
+
+from wakfu_server.performance_profiler import PROFILER
+
+
+WALK_CONTEXT_INTERVAL_SECONDS = 3.0
+
+
+def _known_region(map_id, position):
+    from wakfu_server.territory_cells import region_at
+
+    try:
+        return region_at(map_id, position["x"], position["y"])
+    except (KeyError, ValueError):
+        return None
+
 
 class EcologyPublication:
     def __init__(self, runtime):
@@ -117,17 +133,8 @@ class EcologyPublication:
 
     def territory_weather_region_changed(self, map_id, old_position, new_position):
         """Return whether an accepted walk entered a different known region."""
-        from wakfu_server.territory_cells import region_at
-
-        try:
-            previous = region_at(map_id, old_position["x"], old_position["y"])
-        except (KeyError, ValueError):
-            previous = None
-        try:
-            current = region_at(map_id, new_position["x"], new_position["y"])
-        except (KeyError, ValueError):
-            return False
-        return current != previous
+        current = _known_region(map_id, new_position)
+        return current is not None and current != _known_region(map_id, old_position)
 
     def send_native_planting_bonus(self, connection, character):
         if self.runtime.NATIVE_PLANTING_BONUS:
@@ -137,8 +144,39 @@ class EcologyPublication:
                 lambda packets: self.runtime.send_batch(connection, "world", packets),
             )
 
-    def send_planting_context(self, connection, character, *, include_weather=True):
+    def send_planting_context(
+        self, connection, character, *, include_weather=True, movement_from=None
+    ):
+        # Account effects have their own reset and delivery lifecycle.
         self.runtime.send_native_planting_bonus(connection, character)
+        map_id = character["map_id"]
+        current = _known_region(map_id, character)
+        walk_context = (
+            character["id"],
+            map_id,
+            character.get("instance_id", 0),
+            current,
+        )
+        same_region = False
+        if movement_from is not None:
+            previous = _known_region(map_id, movement_from)
+            same_region = current is not None and current == previous
+            include_weather = current is not None and current != previous
+            last = character.get("_walking_planting_context")
+            # Repeated footsteps need neither full population scans nor an
+            # owned HP reconciliation each time. A region boundary still
+            # reconciles immediately, including when its old bonuses clear.
+            if (
+                current == previous
+                and last is not None
+                and last[0] == walk_context
+                and time.monotonic() < last[1]
+            ):
+                return
+        # Explicit scene and gameplay refreshes always publish and replace the
+        # walking marker. The regional worker continues to maintain
+        # live stat updates independently of this movement cadence.
+        character.pop("_walking_planting_context", None)
         from wakfu_server.ecology_context import packet as ecology_packet
         from wakfu_server.territory_weather_forecast import packet_for_territory
         from wakfu_server.territory_weather import context as weather_context
@@ -148,6 +186,7 @@ class EcologyPublication:
                 self.runtime.STORE,
                 character,
                 open_test_policy=self.runtime.OPEN_PLANTING,
+                share_population=True,
             )
             self.runtime.send(connection, "world", *packet)
         except ValueError as error:
@@ -164,10 +203,24 @@ class EcologyPublication:
             bonus_generation = (
                 entry[0] if entry is not None and entry[1] is connection else None
             )
+            if (
+                same_region
+                and bonus_generation is not None
+                and self.runtime.REGIONAL_BONUSES.unchanged_walk_projection(
+                    character, bonus_generation, connection, current
+                )
+            ):
+                PROFILER.observe("ecology.walk_projection_reused", 0.0)
+                character["_walking_planting_context"] = (
+                    walk_context,
+                    time.monotonic() + WALK_CONTEXT_INTERVAL_SECONDS,
+                )
+                return
             refreshed = dict(character)
-            bonus_packets = refresh_world(
-                self.runtime.STORE, refreshed, generation=bonus_generation
-            )
+            with PROFILER.span("ecology.territory_reconcile"):
+                bonus_packets = refresh_world(
+                    self.runtime.STORE, refreshed, generation=bonus_generation
+                )
             for key in (
                 "hp",
                 "max_hp",
@@ -198,6 +251,10 @@ class EcologyPublication:
                     bonuses=character["territory_stat_bonuses"],
                     regional_state_id=character["territory_state_id"],
                 )
+            character["_walking_planting_context"] = (
+                walk_context,
+                time.monotonic() + WALK_CONTEXT_INTERVAL_SECONDS,
+            )
         except ValueError as error:
             self.runtime.record(
                 event="territory_bonus_unavailable",

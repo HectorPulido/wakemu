@@ -267,13 +267,38 @@ def enter_resolved(
                     raise
         from .special_instance_admission import initialize as initialize_special
 
-        initialize_special(db, session, resolved)
+        initialize_special(db, session, resolved, store=store)
         if trials is not None:
             from wakfu_server.application import owned_object_trial_dispatch
 
             owned_object_trial_dispatch.initialize(db, session, resolved, store=store)
         if initialize_instance is not None:
             initialize_instance(db, session)
+        if route.key == "legacy-map-443-20179-955":
+            from wakfu_server.achievements import halouine_witch_quest
+
+            try:
+                with db.transaction():
+                    halouine_witch_quest.admit(db, store, session, resolved)
+            except Exception:
+                import logging
+
+                logging.getLogger(__name__).exception(
+                    "Witch Hunt admission failed for visit %s", session["instance_id"]
+                )
+        if route.key == "quest-map-747-21367-1460":
+            from wakfu_server.achievements import spring_temple
+
+            try:
+                with db.transaction():
+                    spring_temple.admitted(db, store, session, resolved)
+            except Exception:
+                import logging
+
+                logging.getLogger(__name__).exception(
+                    "Spring Temple admission failed for visit %s",
+                    session["instance_id"],
+                )
 
     with store.connection() if _db is None else nullcontext(_db) as db:
         native = resolved["native_destination"]

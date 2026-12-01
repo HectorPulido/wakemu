@@ -408,6 +408,41 @@ class NetworkDeliveryTests(unittest.TestCase):
             [12847, 23, 12847],
         )
 
+    def test_resource_diagnostics_count_actual_socket_frames(self):
+        from wakfu_server.interactive_publication import InteractivePublication
+
+        runtime, delivery = self.runtime()
+        raw = Mock(is_bot_peer=False)
+        connection = Connection(raw, runtime=runtime)
+        connection.trace_id = "peer"
+        connection.interactive_publication = InteractivePublication(lambda _: ())
+        connection.interactive_scope = lambda: {"map_id": 527}
+        loader = struct.pack(">ii", 0, 0)
+        appearance = b"\x08\x01\x10\x01\x18\x02\x20\x00\x28\x01\x30\x00\x38\x00\x40\x00"
+        grown = appearance.replace(b"\x28\x01", b"\x28\x02")
+        stage = struct.pack(">iihhqi", 1, 2, 0, 2, 0, 0)
+        delivery.send(connection, "world", 12318, loader)
+        runtime.record.reset_mock()
+        delivery.send_batch(
+            connection,
+            "world",
+            ((13135, appearance), (13135, appearance), (13135, grown)),
+        )
+        delivery.send(connection, "world", 13135, grown)
+        self.assertEqual(
+            [call.args[0] for call in raw.sendall.call_args_list],
+            [frame(12318, loader), frame(13135, appearance) + frame(12782, stage)],
+        )
+        runtime.record.assert_called_once_with(
+            event="resource_wire_write",
+            service="world",
+            direction="out",
+            target_connection_id="peer",
+            appearances=1,
+            stages=1,
+            bytes=len(appearance) + len(stage),
+        )
+
     def test_partial_receive_idle_retry_and_eof_are_preserved(self):
         _, delivery = self.runtime()
         connection = Mock(objectives_updates=None)

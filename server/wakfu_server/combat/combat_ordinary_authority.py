@@ -985,6 +985,12 @@ def ordinary_cast_authority(*, actors, timing, rng, critical):
                 effect_definitions=timing.catalog["effects"],
                 causing_critical=causing_state_critical(i, current_critical=critical),
             )
+        elif i.native_replayed_spell_variant is not None:
+            if i.native_replayed_spell_variant not in (0, 1):
+                raise ValueError("Unknown retained spell listener variant")
+            variant_mode = (
+                "CRITICALS_ONLY" if i.native_replayed_spell_variant else "EFFECTS_ONLY"
+            )
         elif critical:
             from .combat_neutral_faw_hp import REMOVAL_SCHEMA
 

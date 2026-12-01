@@ -14,7 +14,9 @@ from pathlib import Path
 from functools import lru_cache
 
 from wakfu_server.achievements import (
+    brakmar_factory_daily,
     conversation,
+    nation_renunciation,
     nyl_hidden_accolade,
     storage,
     wire,
@@ -36,7 +38,7 @@ _MISHELL_EARNED_ARTIFACT_CHOICES = {
     (-2251799934994305, 848, 3845, 9723): 21599,
     (-2251799934994305, 848, 3846, 9724): 21599,
 }
-SOURCE_SHA256 = "5babac7ba52d7bae14ffb030991feb1f1a0fb84ecc12f0c7f7d61964567df0fc"
+SOURCE_SHA256 = "37c7c9763dc56a2fb29a1be608b52da817564670a40265008c54a2662e563df3"
 
 
 @lru_cache(maxsize=1)
@@ -234,9 +236,9 @@ def publication(db):
                     single_objective=len(objectives) == 1,
                     running_branch=binding.quest_id,
                     remaining_objective=remaining,
-                    required_objectives=objectives - {binding.objective_id}
-                    if remaining
-                    else (),
+                    required_objectives=(
+                        objectives - {binding.objective_id} if remaining else ()
+                    ),
                 )
                 expected_payment = None
                 if payment is not None:
@@ -397,18 +399,45 @@ def publication(db):
                 or not proof["evidence"].strip()
             ):
                 raise ValueError("Invalid reviewed existing native actor overlay")
-        if "provider_overlay_criterion" in item:
-            criterion = item["provider_overlay_criterion"]
+        if "provider_action_criterion" in item and (
+            "existing_native_actor" not in item
+            or len(row["action_ids"]) != 1
+            or not item["provider_action_criterion"]
+            or item["provider_action_criterion"]
+            != actions[row["action_ids"][0]].get("criteria")
+        ):
+            raise ValueError(
+                "Provider overlay differs from its native action criterion"
+            )
+        if "provider_overlay_criterion" in item or "provider_overlay_criteria" in item:
+            by_quest = item.get("provider_overlay_criteria", {})
+            provider = item.get("existing_dialogue_actor") or item.get(
+                "existing_native_actor", {}
+            )
+            if not isinstance(by_quest, dict) or not set(by_quest) <= {
+                str(identity) for identity in provider.get("quest_ids", ())
+            }:
+                raise ValueError("Invalid quest-specific provider overlay predicates")
+            criteria = list(by_quest.values())
+            if "provider_overlay_criterion" in item:
+                criteria.append(item["provider_overlay_criterion"])
+            native_criteria = {
+                choice.get("criteria")
+                for node_id, choice_id in edges
+                for choice in nodes[node_id]["choices"]
+                if choice["id"] == choice_id
+            }
             if (
-                "existing_dialogue_actor" not in item
-                or not criterion
-                or criterion
-                not in {
-                    choice.get("criteria")
-                    for node_id, choice_id in edges
-                    for choice in nodes[node_id]["choices"]
-                    if choice["id"] == choice_id
-                }
+                not provider
+                or (
+                    "provider_overlay_criterion" in item
+                    and "existing_dialogue_actor" not in item
+                )
+                or not criteria
+                or any(
+                    not isinstance(c, str) or not c or c not in native_criteria
+                    for c in criteria
+                )
             ):
                 raise ValueError(
                     "Provider overlay lacks its exact native choice predicate"
@@ -573,6 +602,13 @@ def publication(db):
                 or not declaration["criterion"].strip()
                 or type(declaration.get("evidence")) is not str
                 or not declaration["evidence"].strip()
+                or (
+                    "settle_parent_first" in declaration
+                    and (
+                        declaration not in choice_starts
+                        or declaration["settle_parent_first"] is not True
+                    )
+                )
             ):
                 raise ValueError("Invalid reviewed choice criterion")
             if declaration in choice_starts:
@@ -927,7 +963,6 @@ def _existing_native_actor(db, item):
     """Check an overlay against the unchanged accredited physical actor."""
     from wakfu_server import npc_placements
 
-    proof = item["existing_native_actor"]
     native = db.execute(
         "SELECT * FROM world_native_npc_placements WHERE actor_id=%s AND enabled FOR SHARE",
         (item["row"]["actor_id"],),
@@ -935,24 +970,7 @@ def _existing_native_actor(db, item):
     if native is None:
         raise ValueError("Existing native quest actor is unavailable")
     npc_placements.validate(native)
-    row = item["row"]
-    if (
-        native["source_sha256"] != proof["source_sha256"]
-        or any(
-            native[key] != row[key]
-            for key in (
-                "actor_id",
-                "reference_id",
-                "map_id",
-                "instance_id",
-                "x",
-                "y",
-                "z",
-                "direction",
-            )
-        )
-        or not set(row["action_ids"]) <= set(native["native_action_ids"])
-    ):
+    if not npc_placements.matches_overlay(native, item):
         raise ValueError("Existing native quest actor source changed")
     return native
 
@@ -978,18 +996,24 @@ def try_native_overlay(
         published = publication(db)
         if published is None:
             return None
+        providers = (
+            ("existing_native_actor", "existing_dialogue_actor")
+            if provider_field is None
+            else (provider_field,)
+        )
         candidates = [
-            item
+            (item, field)
             for item in published[0]["placements"]
             if item["row"]["actor_id"] == actor_id
-            and provider_field in item
             and action_id in item["row"]["action_ids"]
+            for field in providers
+            if field in item
         ]
         if not candidates:
             return None
         if len(candidates) != 1:
             raise ValueError("Ambiguous native quest actor overlay")
-        item = candidates[0]
+        item, provider_field = candidates[0]
         _existing_actor(db, item)
         db.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,))
         store.lock_character(db, account_id, generation, character["id"], selected=True)
@@ -1004,8 +1028,13 @@ def try_native_overlay(
             return None
         if len(running) != 1:
             raise ValueError("Conflicting native quest actor overlay stages")
-        criterion = item.get("provider_overlay_criterion", "")
-        if criterion and not _criterion(store, actual, criterion, authority):
+        criterion = item.get("provider_overlay_criteria", {}).get(
+            str(running[0]), item.get("provider_overlay_criterion", "")
+        )
+        if any(
+            predicate and not _criterion(store, actual, predicate, authority)
+            for predicate in (criterion, item.get("provider_action_criterion"))
+        ):
             return None
 
     def rows():
@@ -1290,9 +1319,29 @@ def _running_root(store, character, item, state):
         authority,
     ):
         return 5454
+    bossowl_level_audience = (
+        roots.get("1676") == 4125
+        and row["actor_id"] == -2251799934981709
+        and row["map_id"] == 527
+        and row["instance_id"] == 0
+        and row["reference_id"] == 1709
+        and row["action_ids"] == [149]
+        and row["dialogue_root"] == 2437
+    )
+    # Leave the normal and Zinit greetings available after the port briefing.
+    if bossowl_level_audience and _criterion(
+        store,
+        character,
+        "IsAchievementRunning(1676) and GetRealLevel() >= 25 "
+        "and not IsAchievementObjectiveComplete(3103)",
+        authority,
+    ):
+        return 4125
     active = []
     for identity in roots:
-        if summit_prophecy and identity == "4997":
+        if (summit_prophecy and identity == "4997") or (
+            bossowl_level_audience and identity == "1676"
+        ):
             continue
         try:
             running = authority["IsAchievementRunning"](int(identity))
@@ -1386,6 +1435,14 @@ def begin(
             raise ValueError(
                 "Acércate al personaje y comprueba que estés a su misma altura."
             )
+        action_criterion = item.get("provider_action_criterion")
+        if action_criterion and not _criterion(
+            store,
+            current,
+            action_criterion,
+            queries_from_state(storage.load_locked(db, current["id"])),
+        ):
+            raise ValueError("Native quest NPC action is unavailable")
         root = row["dialogue_root"]
         packets = []
         for identity in item.get("available_quests_on_open", []):
@@ -1446,8 +1503,20 @@ def begin(
             root = rescue_root or _native_opening_root(
                 store, current, item, storage.load_locked(db, current["id"])
             )
+        migrant_song = (
+            nation_renunciation.definition(db)
+            if root == 2437 and nation_renunciation.matches(row)
+            else None
+        )
+        factory_daily = (
+            brakmar_factory_daily.definition(db)
+            if brakmar_factory_daily.matches(row)
+            else None
+        )
     native = npc_dialogue.catalog()
     graph = {(n, c): t for n, c, t in item["graph"]}
+    if migrant_song is not None:
+        nation_renunciation.add_graph(graph, native["node_index"])
     allowed = (
         {row["dialogue_root"]}
         | {t for t in graph.values() if t}
@@ -1460,6 +1529,7 @@ def begin(
             for case in cases
         }
     )
+    npc_dialogue.add_native_exits(graph, native["node_index"], allowed)
     owner = current["id"], current["account_id"]
     digest = conversation._digest(published[0])
     reply_criteria = {
@@ -1534,11 +1604,31 @@ def begin(
         )
 
     def authorize_choice(choice):
+        if factory_daily is not None and choice["id"] in brakmar_factory_daily.CHOICES:
+            value = character_provider()
+            if (value["id"], value["account_id"]) != owner:
+                return False
+            with store.connection() as db:
+                return brakmar_factory_daily.authorize(
+                    db, store, value, factory_daily, choice["id"]
+                )
+        if (
+            migrant_song is not None
+            and choice["id"] in nation_renunciation.OWNED_CRITERIA
+        ):
+            value = character_provider()
+            if (value["id"], value["account_id"]) != owner:
+                return False
+            with store.connection() as db:
+                return nation_renunciation.authorize(
+                    db, store, value, migrant_song, choice["id"]
+                )
         artifact = _MISHELL_EARNED_ARTIFACT_CHOICES.get(
             (actor_id, action_id, session.node_id, choice["id"])
         )
         return (
             any(identity == choice["id"] for _, identity in graph)
+            and (not action_criterion or available(action_criterion))
             and available(choice.get("criteria"), earned_artifact=artifact)
             and all(
                 available(declaration["criterion"])
@@ -1565,6 +1655,7 @@ def begin(
         and _nearby_placement(character, scene_row, item)
     )
     session.quest_conversation_actor_id = actor_id
+    session.migrant_song = migrant_song is not None
     session.quest_publication_sha256 = digest
     session.quest_dungeon_instance = dungeon_instance
     if item.get("spoken_objectives"):
@@ -1761,6 +1852,39 @@ def choose(
                 request["node_id"],
                 request["choice_id"],
             )
+            edge = key[2:]
+            if brakmar_factory_daily.matches(row) and edge == (
+                brakmar_factory_daily.NODE,
+                brakmar_factory_daily.CHOICE,
+            ):
+                if not _nearby_placement(current, row, item):
+                    raise ValueError("Unavailable Brakmar factory audience")
+                packet = session.choose(**request)
+                packets = brakmar_factory_daily.accept(
+                    db, store, current, brakmar_factory_daily.definition(db)
+                )
+                if packet is not None:
+                    packets.append(packet)
+                return dict(applied=True, packets=packets)
+            if (
+                getattr(session, "migrant_song", False)
+                and nation_renunciation.matches(row)
+                and edge in (nation_renunciation.ACCEPT, nation_renunciation.RENOUNCE)
+            ):
+                native = nation_renunciation.definition(db)
+                if native is None:
+                    raise ValueError("Migrant Song definition is unavailable")
+                packet = session.choose(**request)
+                if edge == nation_renunciation.ACCEPT:
+                    outcome = dict(
+                        applied=True,
+                        packets=nation_renunciation.accept(db, store, current, native),
+                    )
+                else:
+                    outcome = nation_renunciation.renounce(db, store, current)
+                if packet is not None:
+                    outcome["packets"].append(packet)
+                return outcome
             if key in getattr(published[2], "alternatives", {}):
                 binding = select_binding(
                     published[2],
@@ -1810,20 +1934,28 @@ def choose(
                 if packet is not None:
                     outcome["packets"].append(packet)
                 return outcome
-            start_quests = [
-                declaration["quest_id"]
+            choices_to_start = [
+                declaration
                 for declaration in item.get("choice_starts", [])
                 if (declaration["node_id"], declaration["choice_id"])
                 == (request["node_id"], request["choice_id"])
             ]
+            start_quests = [declaration["quest_id"] for declaration in choices_to_start]
             if item["activation_policy"] == "explicit_choice" and (
                 request["node_id"],
                 request["choice_id"],
-            ) == tuple(item["start_on_choice"]):
+            ) == tuple(item.get("start_on_choice", ())):
                 start_quests.append(item["quest_id"])
             if len(start_quests) > 1:
                 raise ValueError("Ambiguous offered quest start")
             starts = bool(start_quests)
+            settle_parent_first = bool(
+                choices_to_start and choices_to_start[0].get("settle_parent_first")
+            )
+            if settle_parent_first and (
+                binding is None or binding.quest_id == start_quests[0]
+            ):
+                raise ValueError("Child admission requires its bound parent objective")
             routes = [
                 declaration
                 for declaration in item.get("choice_routes", [])
@@ -1904,9 +2036,12 @@ def choose(
                     )
                 ):
                     raise ValueError("Quest start choice was not offered")
-                outcome["packets"].extend(
-                    _activate(db, store, current, row, published[1][start_quests[0]])
-                )
+                if not settle_parent_first:
+                    outcome["packets"].extend(
+                        _activate(
+                            db, store, current, row, published[1][start_quests[0]]
+                        )
+                    )
             if earns_accolade:
                 outcome = nyl_hidden_accolade.settle(
                     db,
@@ -1961,6 +2096,14 @@ def choose(
                         **request,
                     )
                 outcome["packets"][:0] = activation_packets
+                if settle_parent_first and outcome["applied"]:
+                    # A parent reply can require its child to still be inactive.
+                    # Both changes commit with this authenticated choice.
+                    outcome["packets"].extend(
+                        _activate(
+                            db, store, current, row, published[1][start_quests[0]]
+                        )
+                    )
                 if (
                     outcome["applied"]
                     and (binding.quest_id, binding.objective_id) == (4771, 9895)
@@ -1996,6 +2139,11 @@ def choose(
                     outcome["packets"].append(feedback)
             from wakfu_server.achievements import conversation_supplies
 
+            outcome["packets"].extend(
+                conversation_supplies.settle_otomai_gear_recovery(
+                    db, store, current, item, **request
+                )
+            )
             outcome["packets"].extend(
                 conversation_supplies.settle(
                     db,

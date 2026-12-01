@@ -55,8 +55,7 @@ def _validate_bulk_wander_move(move):
         result["group_id"],
         result["expected"],
         result["moved"],
-        [(opcode, bytes.fromhex(payload)) for opcode, payload in result["packets"]],
-        set(map(tuple, result["cells"])),
+        result["packets"],
         result["moved_count"],
         result["packet_bytes"],
         result["dispersal"],
@@ -88,6 +87,10 @@ def _path_occupied(packets, expected, players, current_groups):
         players=[actor_position(player) for player in players],
         groups=group_rows(current_groups),
     )
+
+
+def _position(member):
+    return member["x"], member["y"], member["z"]
 
 
 def _native_paths_allowed(map_id, expected, paths_by_actor, max_steps):
@@ -148,34 +151,52 @@ def _apply_wander_bulk(store, groups, harvests, world, proposal, *, world_epoch)
     invalid_groups = 0
     for move in moves:
         try:
-            decoded = _validate_bulk_wander_move(move)
+            (
+                group_id,
+                expected,
+                moved,
+                packets,
+                count,
+                size,
+                dispersal,
+                overlap_escape,
+            ) = _validate_bulk_wander_move(move)
         except (TypeError, ValueError, struct.error):
             invalid_groups += 1
             continue
         if (
-            decoded[0] in seen_group_ids
-            or moved_members + decoded[5] > MAX_WANDER_BATCH_MOVED_MEMBERS
-            or packet_bytes + decoded[6] > MAX_WANDER_BATCH_PACKET_BYTES
+            group_id in seen_group_ids
+            or moved_members + count > MAX_WANDER_BATCH_MOVED_MEMBERS
+            or packet_bytes + size > MAX_WANDER_BATCH_PACKET_BYTES
         ):
             invalid_groups += 1
             continue
         paths_by_actor = {}
         try:
-            paths_by_actor = _path_cells_by_actor(
-                [[opcode, payload.hex()] for opcode, payload in decoded[3]]
-            )
+            paths_by_actor = _path_cells_by_actor(packets)
             habitat_valid = _native_habitat_paths_allowed(scope, paths_by_actor)
-            if decoded[7] or decoded[8]:
+            if dispersal or overlap_escape:
                 if not _native_paths_allowed(
-                    scope[0], decoded[1], paths_by_actor, configuration["max_steps"]
+                    scope[0], expected, paths_by_actor, configuration["max_steps"]
                 ):
                     habitat_valid = False
         except (KeyError, TypeError, ValueError):
             habitat_valid = False
-        seen_group_ids.add(decoded[0])
-        moved_members += decoded[5]
-        packet_bytes += decoded[6]
-        decoded_moves.append((*decoded, habitat_valid, paths_by_actor))
+        seen_group_ids.add(group_id)
+        moved_members += count
+        packet_bytes += size
+        decoded_moves.append(
+            (
+                group_id,
+                expected,
+                moved,
+                packets,
+                dispersal,
+                overlap_escape,
+                habitat_valid,
+                paths_by_actor,
+            )
+        )
 
     with groups.lock, harvests.lock:
         # Claims and local group mutations remain serialized by groups.lock.
@@ -183,6 +204,31 @@ def _apply_wander_bulk(store, groups, harvests, world, proposal, *, world_epoch)
         # The native spatial reservation below fences only one group's SQL
         # commit, never the whole batch or socket publication.
         current_groups = groups.snapshot(*scope)
+        groups_by_id = {
+            group.get("group_id", group.get("key", (None, None, None))[2]): group
+            for group in current_groups
+        }
+        # Only rosters touching a planned path can affect an ordinary move.
+        # Keep exact occupancy and actor exclusion in the native validator.
+        candidate_cells = {
+            cell
+            for _, _, _, _, dispersal, escape, valid, paths in decoded_moves
+            if valid and not (dispersal or escape)
+            for path in paths.values()
+            for cell in path
+        }
+        collision_groups = (
+            {
+                group_id: group
+                for group_id, group in groups_by_id.items()
+                if group.get("status") != "defeated"
+                and any(
+                    _position(member) in candidate_cells for member in group["members"]
+                )
+            }
+            if candidate_cells
+            else {}
+        )
         excluded = set(harvests.targets)
         published_packets = []
         applied_groups = 0
@@ -194,9 +240,6 @@ def _apply_wander_bulk(store, groups, harvests, world, proposal, *, world_epoch)
             expected,
             moved,
             packets,
-            cells,
-            _count,
-            _size,
             dispersal,
             overlap_escape,
             habitat_valid,
@@ -217,17 +260,7 @@ def _apply_wander_bulk(store, groups, harvests, world, proposal, *, world_epoch)
                         return {"status": "absent"}
                     skipped_groups += len(decoded_moves) - index
                     break
-                current = next(
-                    (
-                        group
-                        for group in current_groups
-                        if group.get(
-                            "group_id", group.get("key", (None, None, None))[2]
-                        )
-                        == group_id
-                    ),
-                    None,
-                )
+                current = groups_by_id.get(group_id)
                 if current is None or current["status"] != "available":
                     skipped_groups += 1
                     continue
@@ -246,10 +279,14 @@ def _apply_wander_bulk(store, groups, harvests, world, proposal, *, world_epoch)
                     skipped_groups += 1
                     continue
                 if not (dispersal or overlap_escape) and _path_occupied(
-                    [[opcode, payload.hex()] for opcode, payload in packets],
+                    packets,
                     expected,
-                    players,
-                    current_groups,
+                    (
+                        player
+                        for player in players
+                        if _position(player) in candidate_cells
+                    ),
+                    collision_groups.values(),
                 ):
                     skipped_groups += 1
                     continue
@@ -257,8 +294,12 @@ def _apply_wander_bulk(store, groups, harvests, world, proposal, *, world_epoch)
                     skipped_groups += 1
                     continue
                 current["members"] = moved
+                # A committed group may now block a later route in this batch.
+                collision_groups[group_id] = current
                 applied_groups += 1
-                published_packets.extend(packets)
+                published_packets.extend(
+                    (opcode, bytes.fromhex(payload)) for opcode, payload in packets
+                )
         if published_packets:
             world.emit_location_batch(scope[0], scope[1], published_packets)
         if not applied_groups:
@@ -274,7 +315,9 @@ def _apply_wander_bulk(store, groups, harvests, world, proposal, *, world_epoch)
             "skip_reason": (
                 "budget"
                 if budget_exhausted
-                else "cas_or_guard" if skipped_groups else None
+                else "cas_or_guard"
+                if skipped_groups
+                else None
             ),
         }
 
@@ -285,11 +328,6 @@ def apply(store, groups, harvests, world, proposal, *, world_epoch):
         return {"status": "stale_epoch"}
     if _scripted_intro_scope(tuple(proposal.get("scope", ()))):
         return {"status": "stale"}
-
-    from . import monster_maturation as maturation
-    from . import monster_reproduction as reproduction
-    from . import monster_wander as wander
-    from .combat_monster_world import remove_message, spawn_group
 
     if proposal["kind"] == "idle_distribution":
         from .monster_idle_distribution_store import commit, validate_chunk
@@ -311,7 +349,9 @@ def apply(store, groups, harvests, world, proposal, *, world_epoch):
                 status=(
                     "applied"
                     if outcomes
-                    else "duplicate" if episode_current else "stale"
+                    else "duplicate"
+                    if episode_current
+                    else "stale"
                 ),
                 applied_groups=sum(row["status"] == "applied" for row in outcomes),
                 skipped_groups=sum(row["status"] == "skipped" for row in outcomes),
@@ -332,14 +372,23 @@ def apply(store, groups, harvests, world, proposal, *, world_epoch):
         )
     publication = proposal["kind"].startswith("publish_")
     kind = proposal["kind"][8:] if publication else proposal["kind"]
-    domains = dict(maturation=maturation, reproduction=reproduction, wander=wander)
-    if kind not in domains or (publication and kind == "wander"):
+    # Import only the owner of this operation. Maturation loads and normalizes
+    # the native growth catalog on first import, which a wander does not use.
+    if kind == "maturation":
+        from . import monster_maturation as domain
+    elif kind == "reproduction":
+        from . import monster_reproduction as domain
+    elif kind == "wander" and not publication:
+        from . import monster_wander as domain
+    else:
         raise ValueError("Unknown monster ecology proposal")
+    if kind != "wander":
+        from .combat_monster_world import remove_message, spawn_group
     # Policy IO occurs before live registry locks; the received plan must match.
     if (
         not publication
         and "plan_incarnation" not in proposal.get("ticket", {})
-        and domains[kind].policy(store) != proposal["configuration"]
+        and domain.policy(store) != proposal["configuration"]
     ):
         return {"status": "stale_policy"}
     scope = tuple(proposal["scope"])
@@ -347,7 +396,8 @@ def apply(store, groups, harvests, world, proposal, *, world_epoch):
     birth_edges = (
         _edges(scope[0]) if kind == "reproduction" and not publication else None
     )
-    _warm_spatial_scope(scope)
+    if kind != "wander":
+        _warm_spatial_scope(scope)
     with groups.lock, harvests.lock:
         packets_to_publish = []
         acknowledgements = []
@@ -396,7 +446,7 @@ def apply(store, groups, harvests, world, proposal, *, world_epoch):
                             players=players,
                             group_draw=proposal["group_draw"],
                         )
-                    receipt = domains[kind].attempt(store, proposal["ticket"], **kwargs)
+                    receipt = domain.attempt(store, proposal["ticket"], **kwargs)
                     if receipt is None:
                         return {"status": "stale_group"}
                     affected_group = (
@@ -407,7 +457,7 @@ def apply(store, groups, harvests, world, proposal, *, world_epoch):
                 # The durable group/outbox stays claim-fenced; sockets do not
                 # retain the native map reservation while a peer is slow.
                 for group_id in () if affected_group is None else (affected_group,):
-                    batch = domains[kind].unpublished(store, *scope, group_id=group_id)
+                    batch = domain.unpublished(store, *scope, group_id=group_id)
                     if not batch:
                         continue
                     current = batch[-1]
@@ -421,7 +471,7 @@ def apply(store, groups, harvests, world, proposal, *, world_epoch):
                     packets_to_publish.append(
                         (12608, spawn_group(current["members"], group_id=group_id))
                     )
-                    acknowledgements.extend((domains[kind], event) for event in batch)
+                    acknowledgements.extend((domain, event) for event in batch)
                 outcome = {
                     "status": (
                         "duplicate"

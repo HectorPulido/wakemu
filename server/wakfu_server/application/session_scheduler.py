@@ -1,12 +1,145 @@
 """Scheduler operations for one lease-bound World session."""
 
 import os
+import select
 import time
+
+from psycopg import Error as DatabaseError
+from psycopg_pool import PoolTimeout
 from wakfu_server.performance_profiler import PROFILER
 from .dispatch_result import DispatchResult
 
 
 class SessionSchedulerMixin:
+    def poll_session_idle(self):
+        if self.runtime.STOPPING.is_set():
+            return False
+        if self.state.service != "world":
+            return self.idle()
+        # Combat retries and durable notifications stay on the socket owner.
+        # Client bursts and fragmented-frame callbacks share the same cadence.
+        if time.monotonic() < self.state.session_idle_due:
+            return True
+        result = self.idle()
+        self.state.session_idle_due = time.monotonic() + 0.5
+        return result
+
+    def poll_idle_before_input(self):
+        if self.runtime.STOPPING.is_set():
+            return False
+        if self.state.service == "world" and self.state.loaded:
+            now = time.monotonic()
+            due = self.state.session_idle_due
+            if now < due:
+                return True
+            # Prefer an already readable client action to ordinary polling.
+            # Sustained input still gives placement/turn timers and delivery
+            # a turn after a bounded delay.
+            if now < due + 1.0:
+                connection = self.state.connection
+                if connection.pending() or select.select((connection,), (), (), 0)[0]:
+                    return True
+        return self.poll_session_idle()
+
+    def _poll_optional(self, name, operation, *, on_deferred=None):
+        with PROFILER.span("session.poll." + name):
+            try:
+                return operation()
+            except PoolTimeout:
+                if on_deferred is not None:
+                    on_deferred()
+                self.runtime.record(
+                    event="session_optional_poll_deferred",
+                    poll=name,
+                    actor_id=(
+                        None
+                        if self.state.character is None
+                        else self.state.character["id"]
+                    ),
+                    reason="PoolTimeout",
+                )
+                return None
+
+    def _observe_session_health(self, now):
+        renew = now - self.state.last_session_renewal >= 10
+        if (
+            self.state.service == "world"
+            and not renew
+            and now < self.state.session_health_due
+        ):
+            return True
+        health_started = time.monotonic()
+        options = {"renew": renew}
+        if (
+            not renew
+            and self.state.service == "world"
+            and self.state.loaded
+            and self.state.character is not None
+        ):
+            options["include_national"] = True
+        try:
+            session_health = self.runtime.STORE.session_health(
+                self.state.account_id, self.state.generation, **options
+            )
+        except Exception as error:
+            self.runtime.CHECKPOINT_WRITER.observe_database_health(
+                self.state.account_id, self.state.generation, error=error
+            )
+            raise
+        self.state.session_health_due = time.monotonic() + 1.0
+        observed = session_health.pop("national_observation", None)
+        self.state.national_health_observation = (
+            None
+            if observed is None
+            else (
+                (self.state.account_id, self.state.generation, observed[0]),
+                self.state.session_health_due,
+                observed[1:],
+            )
+        )
+        if renew and session_health["valid"]:
+            checkpoint_recovery = (
+                self.runtime.CHECKPOINT_WRITER.observe_database_health(
+                    self.state.account_id,
+                    self.state.generation,
+                    renewed_until=session_health["renewed_until"],
+                )
+            )
+            if checkpoint_recovery["resumed"]:
+                self.runtime.record(
+                    event="combat_checkpoint_health_recovery", **checkpoint_recovery
+                )
+        health_elapsed_ms = (time.monotonic() - health_started) * 1000
+        if not session_health["valid"] or health_elapsed_ms >= 1000:
+            self.runtime.record(
+                event=(
+                    "session_failure"
+                    if not session_health["valid"]
+                    else "session_renewal_slow"
+                ),
+                account_id=self.state.account_id,
+                actor_id=(
+                    None if self.state.character is None else self.state.character["id"]
+                ),
+                fight_id=None if self.state.fight is None else self.state.fight.id,
+                turn_id=(
+                    None if self.state.fight is None else self.state.fight.turn_id
+                ),
+                renewal_requested=renew,
+                health_elapsed_ms=round(health_elapsed_ms, 3),
+                last_successful_renewal_age_seconds=(
+                    None
+                    if self.state.last_session_renewal == 0
+                    else round(now - self.state.last_session_renewal, 3)
+                ),
+                **session_health,
+            )
+        if not session_health["valid"]:
+            return False
+        if renew:
+            self.state.last_session_renewal = time.monotonic()
+        return True
+
     @PROFILER.profile("session.idle")
     def idle(self):
         if self.runtime.STOPPING.is_set():
@@ -180,60 +313,8 @@ class SessionSchedulerMixin:
             )
         if self.state.account_id is not None:
             now = time.monotonic()
-            renew = now - self.state.last_session_renewal >= 10
-            health_started = time.monotonic()
-            try:
-                session_health = self.runtime.STORE.session_health(
-                    self.state.account_id, self.state.generation, renew=renew
-                )
-            except Exception as error:
-                self.runtime.CHECKPOINT_WRITER.observe_database_health(
-                    self.state.account_id, self.state.generation, error=error
-                )
-                raise
-            if renew and session_health["valid"]:
-                checkpoint_recovery = (
-                    self.runtime.CHECKPOINT_WRITER.observe_database_health(
-                        self.state.account_id,
-                        self.state.generation,
-                        renewed_until=session_health["renewed_until"],
-                    )
-                )
-                if checkpoint_recovery["resumed"]:
-                    self.runtime.record(
-                        event="combat_checkpoint_health_recovery", **checkpoint_recovery
-                    )
-            health_elapsed_ms = (time.monotonic() - health_started) * 1000
-            if not session_health["valid"] or health_elapsed_ms >= 1000:
-                self.runtime.record(
-                    event=(
-                        "session_failure"
-                        if not session_health["valid"]
-                        else "session_renewal_slow"
-                    ),
-                    account_id=self.state.account_id,
-                    actor_id=(
-                        None
-                        if self.state.character is None
-                        else self.state.character["id"]
-                    ),
-                    fight_id=None if self.state.fight is None else self.state.fight.id,
-                    turn_id=(
-                        None if self.state.fight is None else self.state.fight.turn_id
-                    ),
-                    renewal_requested=renew,
-                    health_elapsed_ms=round(health_elapsed_ms, 3),
-                    last_successful_renewal_age_seconds=(
-                        None
-                        if self.state.last_session_renewal == 0
-                        else round(now - self.state.last_session_renewal, 3)
-                    ),
-                    **session_health,
-                )
-            if not session_health["valid"]:
+            if not self._observe_session_health(now):
                 return False
-            if renew:
-                self.state.last_session_renewal = time.monotonic()
             if self.state.hero_switch_pending is not None:
                 # The selected hero joins World only after its native ACK.
                 # Keep the account lease alive while deferring all actor
@@ -360,9 +441,16 @@ class SessionSchedulerMixin:
             self.deliver_dungeon_transitions()
             self.deliver_ranch_scene_refresh()
             self.deliver_ranch_cycle_rewards()
-            if not self.sync_loaded_world_snapshot():
-                self.sync_static_world()
-            self.sync_scene_world()
+            if (
+                self._poll_optional("loaded_snapshot", self.sync_loaded_world_snapshot)
+                is False
+            ):
+                self._poll_optional("static_scene", self.sync_static_world)
+            self._poll_optional(
+                "movement_scene",
+                self.sync_scene_world,
+                on_deferred=self.state.scene_sync.retry_last,
+            )
             if self.state.environment_seat is not None and (
                 self.state.fight is not None
                 or self.state.combat_session is not None
@@ -377,14 +465,14 @@ class SessionSchedulerMixin:
                 and self.runtime.STORE.now() >= self.state.flora_ticket["completes_at"]
             ):
                 self.complete_flora_occupation(self.state.flora_retry_body)
-            self.publish_environment_scene()
-            self.poll_national_progression()
-            self.poll_environmental_events()
+            self._poll_optional("environment_scene", self.publish_environment_scene)
+            self._poll_optional("national_progression", self.poll_national_progression)
+            self._poll_optional("environmental_events", self.poll_environmental_events)
             from psycopg.errors import DeadlockDetected, SerializationFailure
 
             try:
                 self.poll_external_objectives()
-            except (DeadlockDetected, SerializationFailure) as error:
+            except (DeadlockDetected, SerializationFailure, PoolTimeout) as error:
                 # Poll-owned connection contexts already rolled back. Retry on
                 # the next scheduled poll without retiring the selected session.
                 self.runtime.record(
@@ -647,8 +735,6 @@ class SessionSchedulerMixin:
                 and self.state.combat_session is None
                 and time.monotonic() - self.state.last_shop_refresh >= 1
             ):
-                from psycopg import Error as DatabaseError
-                from psycopg_pool import PoolTimeout
                 from wakfu_server import shop_refresh
 
                 self.state.last_shop_refresh = time.monotonic()
@@ -695,14 +781,17 @@ class SessionSchedulerMixin:
                 and time.monotonic() - self.state.last_health_tick >= 1
             ):
                 self.state.last_health_tick = time.monotonic()
-                updates = self.runtime.health_store.tick_company(
-                    self.runtime.STORE,
-                    self.state.account_id,
-                    self.state.generation,
-                    self.state.character["id"],
-                    self.state.character["hp"],
+                updates = self._poll_optional(
+                    "health",
+                    lambda: self.runtime.health_store.tick_company(
+                        self.runtime.STORE,
+                        self.state.account_id,
+                        self.state.generation,
+                        self.state.character["id"],
+                        self.state.character["hp"],
+                    ),
                 )
-                for saved in updates:
+                for saved in updates or ():
                     is_main = saved["id"] == self.state.character["id"]
                     if is_main:
                         self.state.character.update(

@@ -1,5 +1,8 @@
 """Real selected readiness and XP/admin progression activate finite reviewed intros."""
 
+import json
+from pathlib import Path
+from struct import pack
 from types import SimpleNamespace
 from uuid import uuid4
 from psycopg.types.json import Jsonb
@@ -13,9 +16,102 @@ from wakfu_server.achievements import (
     storage,
 )
 from wakfu_server import item_progression, character_levels
+from wakfu_server import mission_transport
+from wakfu_server.characters import heroes
 
 
 class MissionCharacterEventsPostgresTests(PostgresCase):
+    def test_sadida_ready_credits_only_owned_company_members_at_public_arrival(self):
+        account = self.store.register("sadida-ready", "isolated-password")["id"]
+        leader = self.store.create_character(account, "Sadida Leader")
+        arrived = self.store.create_character(account, "Sadida Arrived")
+        elsewhere = self.store.create_character(account, "Sadida Elsewhere")
+        generation = self.store.begin_session(account)
+        self.store.select_character(account, generation, leader["id"])
+        for hero in (arrived, elsewhere):
+            heroes.add(self.store, account, generation, leader["id"], hero["id"])
+        profile_path = (
+            Path(mission_toolkit.__file__).parent
+            / "mission_profiles"
+            / "sadida-regional-4721-4722.json"
+        )
+        publication = json.loads(profile_path.read_bytes())
+        first = quest(
+            4721, [objective(i) for i in (9809, 9810, 9811, 9812, 9813, 9814)]
+        )
+        first["cjI"] = "GetRealLevel() >= 71"
+        first["cjJ"][1]["ckc"] = "IsAchievementObjectiveComplete(9809)"
+        second = quest(4722, [objective(i) for i in (9824, *range(9815, 9821), 9822)])
+        second["cjI"] = "GetRealLevel() >= 71 and IsAchievementComplete(4721)"
+        identities = [actor["id"] for actor in (leader, arrived, elsewhere)]
+        with self.store.connection() as db:
+            db.execute(
+                "INSERT INTO native_quest_metadata_releases"
+                "(revision,source_sha256,source_export,definition_count) VALUES(%s,%s,%s,%s)",
+                ("c" * 64, Jsonb({"fixture": "sadida-arrival"}), b"sadida arrival", 2),
+            )
+            for definition in (first, second):
+                db.execute(
+                    "INSERT INTO native_quest_metadata_definitions"
+                    "(revision,definition_id,data) VALUES(%s,%s,%s)",
+                    ("c" * 64, definition["d"], Jsonb({"native": definition})),
+                )
+            mission_toolkit.install(db, publication, activate=True)
+            db.execute("UPDATE characters SET level=81 WHERE id=ANY(%s)", (identities,))
+
+        # The leader picks up 4721 before traveling. The hero can earn the
+        # same visit without having been individually selected before entry.
+        mission_character_events.ready(self.store, account, generation, leader)
+        self.store.transition_map(
+            account,
+            generation,
+            leader["id"],
+            leader,
+            dict(map_id=1264, instance_id=0, x=3, y=3, z=0),
+        )
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE characters SET map_id=%s,instance_id=%s WHERE id=%s",
+                (elsewhere["map_id"], elsewhere["instance_id"], elsewhere["id"]),
+            )
+            self.assertIn(4721, storage.load_locked(db, leader["id"])["running"])
+            for identity in identities:
+                self.assertNotIn(9809, storage.load_locked(db, identity)["objectives"])
+
+        with self.assertRaises(ValueError):
+            mission_character_events.ready(self.store, account, str(uuid4()), leader)
+        current = self.store.character(account, leader["id"])
+        self.assertTrue(
+            mission_character_events.ready(self.store, account, generation, current)
+        )
+        self.assertEqual(
+            mission_character_events.ready(self.store, account, generation, current),
+            [],
+        )
+        with self.store.connection() as db:
+            for actor in (leader, arrived):
+                with self.subTest(character=actor["id"]):
+                    state = storage.load_locked(db, actor["id"])
+                    self.assertIn(4721, state["running"])
+                    self.assertIn(9809, state["objectives"])
+                    self.assertNotIn(9810, state["objectives"])
+                    self.assertNotIn(4722, state["running"])
+            self.assertNotIn(
+                9809, storage.load_locked(db, elsewhere["id"])["objectives"]
+            )
+        outside = {key: leader[key] for key in ("map_id", "instance_id", "x", "y", "z")}
+        sadida = {key: current[key] for key in outside}
+        returned = self.store.transition_map(
+            account, generation, leader["id"], current, outside
+        )
+        with self.store.connection() as db:
+            _, packets = mission_transport.public_transition_locked(
+                db, self.store, account, generation, returned, sadida
+            )
+            self.assertIn((13832, pack(">qi", elsewhere["id"], 9809)), packets)
+            self.assertNotIn((13832, pack(">qi", leader["id"], 9809)), packets)
+            self.assertIn(9809, storage.load_locked(db, elsewhere["id"])["objectives"])
+
     def test_selected_ready_item_quest_admin_combat_levels_and_once_rewards(self):
         account = self.store.register("reviewed-ready", "isolated-password")["id"]
         character = self.store.create_character(account, "Reviewed Ready")

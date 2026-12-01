@@ -123,3 +123,19 @@ def consume_usage(fight, plan):
     for target in rule["targets"]:
         targets = state["targets"].setdefault(key, {})
         targets[target] = targets.get(target, 0) + 1
+
+
+def consume_queued_usage(fight, plan, effect_reference):
+    """Shadofang's opening burns and ordinary burns share the same native quota.
+
+    The two owned START selectors check carrier 5716 before queuing 6589.
+    Each cast marks both the selected target and the caster. The remaining
+    ordinary casts must see those invocations in the same fyS usage ledger.
+    """
+    if plan["spell_id"] != 6589 or effect_reference not in (268934, 268987):
+        return
+    target_id = plan["target_id"]
+    if target_id not in fight.actors:
+        return
+    rule = limits(plan["spell_id"], plan["evaluation_level"])
+    consume_usage(fight, dict(plan, native_usage=dict(rule, targets=[str(target_id)])))

@@ -1,0 +1,118 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "d": 2559,
+      "aHe": "IsAchievementActive(2559)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 322,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5077,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -100,
+              "ckh": 102,
+              "cki": -50,
+              "ckj": 943,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4127,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            339451
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6283,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21002,
+            8
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 66,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 2,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "kelba-mercenary-2559-5077",
+      "quest_id": 2559,
+      "objective_id": 5077,
+      "mode": "encounter",
+      "source": {
+        "type": "NpcDialogueChoice",
+        "id": 7827,
+        "map_id": 943,
+        "auto": false,
+        "actor_id": -2251799935503591,
+        "reference_id": 3591,
+        "action_id": 677,
+        "node_id": 3142,
+        "choice_id": 7827
+      },
+      "action": {
+        "criterion": "IsAchievementRunning(2559) && !IsAchievementObjectiveComplete(5077) && !IsHero()",
+        "effects": []
+      },
+      "approaches": [],
+      "native_occupation_ms": 0,
+      "roster": [
+        {
+          "reference": 3595,
+          "count": 1
+        },
+        {
+          "reference": 3596,
+          "count": 1
+        },
+        {
+          "reference": 3597,
+          "count": 1
+        }
+      ],
+      "scenario": null,
+      "native_definition_sha256": "ae8df98e7673cdd21711da90e60e4668b02da462ad5a2e5fd798936f77253772",
+      "evidence": "The installed map-943 ferry response 7827 starts the original bridge fight. Use one installed level-70 creature from each exact family-737 regional bandit breed. The finite local formation is reviewed composition."
+    }
+  ],
+  "provenance": "The installed map-943 ferry response 7827 starts the original bridge fight. Use one installed level-70 creature from each exact family-737 regional bandit breed. The finite local formation is reviewed composition."
+}

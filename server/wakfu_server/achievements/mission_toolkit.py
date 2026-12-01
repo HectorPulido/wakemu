@@ -415,6 +415,8 @@ def _settle(
     *,
     excluded=(),
     applied=None,
+    only_profile=None,
+    reward_cycles=None,
 ):
     """Settle a trusted committed gameplay operation in its producer transaction.
 
@@ -429,7 +431,16 @@ def _settle(
     if reference is not None:
         event["reference"] = reference
     contract.validate_event(event)
+    legacy_survey = "wabbit-legacy-royal-passage"
+    if only_profile != legacy_survey:
+        excluded = (*excluded, legacy_survey)
     loaded = _event_profiles(db, event, character, excluded)
+    if only_profile is not None:
+        loaded = [
+            (profile, native)
+            for profile, native in loaded
+            if profile["id"] == only_profile
+        ]
     if not loaded:
         return []
     before = storage.load_locked(db, character["id"])
@@ -482,6 +493,13 @@ def _settle(
         if delivery in delivered:
             continue
         delivered.add(delivery)
+        planning_character = character
+        if profile["id"] == legacy_survey:
+            from wakfu_server import wabbit_royal_survey
+
+            planning_character = wabbit_royal_survey.attest(
+                db, character, selected_event
+            )
         prior_state = after
         threshold_ids = {
             row["objective_id"]
@@ -511,7 +529,7 @@ def _settle(
                 definitions_by_id,
                 profile,
                 selected_event,
-                character=character,
+                character=planning_character,
                 store=store,
                 now_ms=now_ms,
                 objective_counts=count_after,
@@ -522,7 +540,7 @@ def _settle(
                 definitions_by_id,
                 profile,
                 selected_event,
-                character=character,
+                character=planning_character,
                 store=store,
                 now_ms=now_ms,
             )
@@ -576,6 +594,7 @@ def _settle(
         links,
         now_ms=now_ms,
         publish_completions=False,
+        reward_cycles=reward_cycles,
     )
     from . import misty_context_hints
 
@@ -588,9 +607,35 @@ def _settle(
     return outcome["packets"]
 
 
-def settle(db, store, character, token, kind, reference, quantity=1):
-    """Settle a trusted event; caller owns account-first authentication/locks."""
-    return _settle(db, store, character, token, kind, reference, quantity)
+def settle(
+    db,
+    store,
+    character,
+    token,
+    kind,
+    reference,
+    quantity=1,
+    *,
+    only_profile=None,
+    reward_cycles=None,
+):
+    """Settle a trusted event; caller owns account-first authentication/locks.
+
+    ``reward_cycles`` is only for accepted recurring definitions whose exact
+    persisted cycle is owned by the trusted adapter; otherwise rewards stay
+    lifetime-once.
+    """
+    return _settle(
+        db,
+        store,
+        character,
+        token,
+        kind,
+        reference,
+        quantity,
+        only_profile=only_profile,
+        reward_cycles=reward_cycles,
+    )
 
 
 def settle_completions(db, store, character, completed):
@@ -696,6 +741,44 @@ def settle_combat(db, store, character, *, fight_id, breeds):
                 applied=applied,
             )
         )
+        if (
+            breed == 2392
+            and character.get("map_id") == 524
+            and character.get("instance_id", 0) > 0
+            and character.get("mission_combat_owned_route")
+            == "quest-generic-524-18090-266"
+        ):
+            # The installed Porous Slimsis record has no loot row although
+            # native objective 2313 names it as the source of key 15861.
+            # Reconstruct only that personal QUEST reward; native drops remain
+            # owned by the normal combat loot pipeline.
+            from wakfu_server.maps.frigost_nileza_vault import (
+                settle_porous_slimsis_key,
+            )
+
+            progress = storage.load_locked(db, character["id"])
+            if 1190 in progress["running"] and 2313 not in progress["objectives"]:
+                packets.extend(settle_porous_slimsis_key(db, character, progress))
+                owned_key = db.execute(
+                    "SELECT quantity FROM character_quest_items WHERE character_id=%s "
+                    "AND reference=15861 AND quantity>0",
+                    (character["id"],),
+                ).fetchone()
+                if owned_key is None:
+                    raise ValueError(
+                        "Porous Slimsis key objective lacks its personal QUEST item"
+                    )
+                packets.extend(
+                    _settle(
+                        db,
+                        store,
+                        character,
+                        f"fight:{fight_id}:porous-slimsis-key",
+                        "combat_loot",
+                        15861,
+                        applied=applied,
+                    )
+                )
     if "rii" in applied and amount:
         storage.record_event(db, character["id"], legacy_key, legacy_facts)
     return packets

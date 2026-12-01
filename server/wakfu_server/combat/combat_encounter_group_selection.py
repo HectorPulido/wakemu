@@ -129,6 +129,28 @@ def freeze_group_population_policy(fight, *, roles):
     return policy
 
 
+def _mirror_damage_refresh(fight, invocation):
+    """The mirror's immediate reset children inherit the paid hit's event."""
+    event = invocation.native_trigger_context
+    mirror = fight.actors.get(invocation.caster_id)
+    if (
+        not isinstance(event, dict)
+        or event.get("native_events_verified") is not True
+        or event.get("channel") != 2
+        or 2 not in event.get("event_ids", ())
+        or mirror is None
+        or mirror.id != invocation.target_id
+        or event.get("target_id") != mirror.id
+        or event.get("manager_actor_id") != mirror.id
+    ):
+        return False
+    states = mirror.state_ledger.entries
+    return any(entry.reference == 8237 for entry in states) and any(
+        entry.reference == 8238 and entry.uid == invocation.state_uid
+        for entry in states
+    )
+
+
 def permits_fresh_group_population(fight, effect, invocation):
     from .rii_lesson_start_source import (
         permits_movement_marker_population,
@@ -174,6 +196,9 @@ def permits_fresh_group_population(fight, effect, invocation):
         invocation.wakemu_fresh_child_selection is True
         and invocation.native_preselected_target is False
         and invocation.native_explicit_target is True
-        and invocation.native_trigger_context is None
+        and (
+            invocation.native_trigger_context is None
+            or (family == 321 and _mirror_damage_refresh(fight, invocation))
+        )
         and (family != 330 or native_group_route(effect) == "actors")
     )

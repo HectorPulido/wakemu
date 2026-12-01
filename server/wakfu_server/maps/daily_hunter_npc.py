@@ -6,6 +6,7 @@ policy reconstructs the choice as accepting today's daily for that category,
 without fabricating victory or bypassing the native selected-offer backend.
 """
 from wakfu_server.achievements import storage
+from wakfu_server.hunter_rotation import DAY_MS
 from wakfu_server.objectives import environmental_daily_selection as selection
 from wakfu_server.objectives import environmental_recurring_storage as recurring
 
@@ -50,12 +51,15 @@ def accept_for_choice(
     source, contract, _ = recurring._load(db, identity, version)
     if (
         source["interpretation_policy"]
-        not in (recurring.DAILY_POLICY, recurring.DAILY_NATIVE_POLICY)
+        not in {
+            recurring.DAILY_POLICY,
+            recurring.DAILY_NATIVE_POLICY,
+            *recurring.DAILY_GROUP_POLICIES,
+        }
         or source["daily_target_authority"]["category_id"] != category
     ):
         raise ValueError("Daily hunter selected source differs from offered category")
-    now_ms = recurring._now(db)
-    period = contract.period(now_ms)
+    period = contract.period(choice["utc_day"] * DAY_MS)
     if period is None:
         raise ValueError("Daily hunter period unavailable")
     previous = db.execute(

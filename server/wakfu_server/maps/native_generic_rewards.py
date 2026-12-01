@@ -18,6 +18,7 @@ import math
 from psycopg.types.json import Jsonb
 from wakfu_server import (
     amakna_weeding_sources,
+    frigost_rum,
     pandalucia_ghost_capture,
     pandalucia_library,
     pandalucia_plantala_trap,
@@ -417,9 +418,10 @@ class _TimedQuestAction:
     parameters: tuple[str, ...]
     quest_id: int
     objective_id: int
-    prerequisite: int
+    prerequisite: int | None
     second_visual_reference: int | None = None
     wire_action: int = 0
+    duration_ms: int = 5000
 
     @property
     def effects(self):
@@ -430,6 +432,11 @@ class _TimedQuestAction:
 
     @property
     def criterion(self):
+        if self.prerequisite is None:
+            return (
+                f"IsAchievementRunning({self.quest_id}) "
+                f"and !IsAchievementObjectiveComplete({self.objective_id})"
+            )
         return (
             f"IsAchievementRunning({self.quest_id})\r\n"
             f"and IsAchievementObjectiveComplete({self.prerequisite})\r\n"
@@ -465,6 +472,34 @@ _TIMED_PINGWIN_STELES = {
 }
 
 
+_TIMED_WILD_BEACH_ACTIONS = {
+    27557: _TimedQuestAction(2798, ("true",), 3280, 6900, None, duration_ms=6000),
+    27559: _TimedQuestAction(2799, ("true",), 3280, 6901, None, duration_ms=6000),
+    27560: _TimedQuestAction(2800, ("true",), 3280, 6902, None, duration_ms=6000),
+    27562: _TimedQuestAction(2801, ("true",), 3280, 6903, None, duration_ms=6000),
+    27584: _TimedQuestAction(2802, ("true",), 3281, 6905, None, duration_ms=6000),
+    27564: _TimedQuestAction(2803, ("true",), 3281, 6906, None, duration_ms=6000),
+    27566: _TimedQuestAction(2804, ("true",), 3281, 6907, None, duration_ms=6000),
+    27565: _TimedQuestAction(2805, ("true",), 3281, 6908, None, duration_ms=6000),
+    27645: _TimedQuestAction(2806, ("true",), 3282, 6909, None, duration_ms=6000),
+    27646: _TimedQuestAction(2807, ("true",), 3282, 6910, None, duration_ms=6000),
+    27647: _TimedQuestAction(2808, ("true",), 3282, 6911, None, duration_ms=6000),
+    27648: _TimedQuestAction(2809, ("true",), 3282, 6912, None, duration_ms=6000),
+}
+
+
+_TIMED_SCHNEK_CAVE_ACTIONS = {
+    27824: _TimedQuestAction(2836, ("true",), 3318, 7015, None, duration_ms=6000),
+    27826: _TimedQuestAction(2838, ("true",), 3318, 7016, None, duration_ms=6000),
+    27829: _TimedQuestAction(2839, ("true",), 3318, 7017, None, duration_ms=6000),
+    27828: _TimedQuestAction(2840, ("true",), 3318, 7018, None, duration_ms=6000),
+    27834: _TimedQuestAction(2845, ("true",), 3320, 7022, None, duration_ms=6000),
+    27835: _TimedQuestAction(2846, ("true",), 3320, 7023, None, duration_ms=6000),
+    27836: _TimedQuestAction(2847, ("true",), 3320, 7024, None, duration_ms=6000),
+    27838: _TimedQuestAction(2848, ("true",), 3320, 7025, None, duration_ms=6000),
+}
+
+
 _VOID_PILLARS = {
     33180: (
         1466,
@@ -490,6 +525,14 @@ def void_pillar_action(map_id, object_id, descriptor_id):
 
 
 def _timed_quest_action(map_id, object_id):
+    if map_id == 943:
+        from wakfu_server import kelba_mercenary_occupations
+
+        return kelba_mercenary_occupations.occupation(map_id, object_id)
+    if map_id == 1118:
+        return _TIMED_WILD_BEACH_ACTIONS.get(object_id)
+    if map_id == 1119:
+        return _TIMED_SCHNEK_CAVE_ACTIONS.get(object_id)
     if map_id == 1309 and object_id in _VOID_PILLARS:
         return _VOID_PILLARS[object_id][3]
     if map_id == 1252:
@@ -543,6 +586,7 @@ def silent_native_script(map_id, object_id, effect_reference, parameters):
     return (
         (map_id, object_id, effect_reference, parameters)
         == (926, 25007, 2580, ["false"])
+        or (map_id, object_id, effect_reference, parameters) == (507, 18141, 284, [])
         or (
             _sadida_skeleton(map_id, object_id)
             and (effect_reference, parameters) == (3230, [])
@@ -573,7 +617,9 @@ def timed_fixed_source(map_id, object_id, duration, effects, *, payment=(0, 0, F
     action = _timed_quest_action(map_id, object_id)
     if action is not None:
         return (
-            duration == 5000 and payment == (0, 0, False) and effects == action.effects
+            duration == action.duration_ms
+            and payment == (0, 0, False)
+            and effects == action.effects
         )
     stage = _TIMED_STAGE_REWARDS.get((map_id, object_id))
     if stage is not None:
@@ -621,7 +667,7 @@ def _timed(rule):
         pandalucia_plantala_trap.validate_rule(rule)
     elif action is not None:
         if (
-            duration != 5000
+            duration != action.duration_ms
             or rule["wire_action"] != action.wire_action
             or rule["action_criterion"]
             or any(
@@ -724,7 +770,10 @@ def _timed_stage_ready(db, character, object_id, generation):
         if (
             not valid_scene
             or action.quest_id not in state["running"]
-            or action.prerequisite not in state["objectives"]
+            or (
+                action.prerequisite is not None
+                and action.prerequisite not in state["objectives"]
+            )
             or action.objective_id in state["objectives"]
         ):
             raise ValueError(
@@ -962,6 +1011,15 @@ def claim(
             evaluate=allowed,
         )
         token, packets, grants, consumed = uuid.uuid4(), [], [], []
+        from wakfu_server.maps import frigost_nileza_vault
+
+        nileza_chest = frigost_nileza_vault.is_chest(rule)
+        nileza_chest_complete = nileza_chest and allowed("IsAchievementComplete(1190)")
+        if nileza_chest and not nileza_chest_complete:
+            actual, key_packets = frigost_nileza_vault.consume_chest_keys(
+                db, store, actual
+            )
+            packets.extend(key_packets)
         paid = False
         digest = _digest(rule)
         from wakfu_server import dungeon_optional_votes
@@ -1087,6 +1145,9 @@ def claim(
             and lane == pandalucia_library.CORRECT_LANE
             or before["map_id"] == amakna_weeding_sources.MAP_ID
             and object_id == amakna_weeding_sources.GROUND_INSPECTION
+            or frigost_rum.is_journal(rule)
+            or nileza_chest
+            and not nileza_chest_complete
         )
         completed_skeleton = (
             _sadida_skeleton(before["map_id"], object_id)

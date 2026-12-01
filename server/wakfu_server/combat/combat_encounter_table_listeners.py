@@ -8,6 +8,8 @@ SOURCE_DEPENDENCIES = (
 )
 from functools import lru_cache
 
+OMBRAGE_SUN_TABLE_POLICY = "wakemu-ombrage-owned-boundaries-v2"
+
 
 def _database():
     from wakfu_server import native_catalog
@@ -144,6 +146,10 @@ def freeze_table_listener_policy(map_id, monster_references, *, required=True):
         raise ValueError(
             "Encounter table listener differs from original native metadata"
         )
+    if version["policy"] == OMBRAGE_SUN_TABLE_POLICY:
+        from .combat_ombrage_sun import validate_sun_table_source
+
+        validate_sun_table_source()
     for callback in version.get("callbacks", ()):
         callback_effect = native_catalog.record(
             DATA_ROOT / "combat-state-definitions.json",
@@ -307,13 +313,9 @@ def deliver_owned_table_listeners(dispatcher, *, boss_id, snapshot):
             if entry.manager_id == owner.id
             and entry.generic_effect == frozen["effect_reference"]
         )
-        if not states:
-            if frozen["owner_reference"] == frozen["boss_reference"] and not selected:
-                # A native timer may retire itself while its boss remains alive.
-                deliveries.append(
-                    dict(policy=frozen["policy"], owner_id=owner.id, eligible_uids=[])
-                )
-                continue
+        if not states and (
+            frozen["owner_reference"] != frozen["boss_reference"] or selected
+        ):
             raise ValueError("Table listener owner lacks its native constructor state")
         for uid in selected:
             retained = fight.native_owned_group_effects.get(uid, {})
@@ -321,13 +323,20 @@ def deliver_owned_table_listeners(dispatcher, *, boss_id, snapshot):
                 raise ValueError(
                     "Table listener UID does not belong to its native constructor"
                 )
-        outcomes.extend(
-            dispatcher.replay_event(
-                NativeExternalEvent(owner.id, (frozen["event_id"],), frozen["channel"]),
-                authority=dispatcher.native_clone_authority,
-                eligible_uids=selected,
+        if frozen["policy"] == OMBRAGE_SUN_TABLE_POLICY:
+            from .combat_ombrage_sun import sun_table_uids
+
+            selected |= sun_table_uids(fight, owner, snapshot)
+        if selected or states:
+            outcomes.extend(
+                dispatcher.replay_event(
+                    NativeExternalEvent(
+                        owner.id, (frozen["event_id"],), frozen["channel"]
+                    ),
+                    authority=dispatcher.native_clone_authority,
+                    eligible_uids=selected,
+                )
             )
-        )
         deliveries.append(
             dict(
                 policy=frozen["policy"],

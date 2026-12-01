@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "astrub-follow-the-path-1676",
+  "evidence": [
+    "Installed quest and Bossowl node 4125 explicitly require real level 25. The original dispatcher was unavailable, so the shared reviewed character lifecycle admits the mission at that real level.",
+    "Installed objective 9406 pins (95,5,6) on public Astrub 527. The native navigation export identifies that exact marker as occupied and verifies connected cardinal approaches on the same deck. Only a committed walk can earn the checkpoint."
+  ],
+  "bindings": [
+    {
+      "id": "astrub-public-port-walk",
+      "quest_id": 1676,
+      "objective_id": 9406,
+      "event": {"kind": "world_walk_checkpoint", "reference": 9406},
+      "maps": [527],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "astrub-port-after-real-level-25",
+      "quest_id": 1676,
+      "event": {"kind": "character_ready", "reference": 0},
+      "minimum_level": 25,
+      "admission_evidence": "The native quest visibility criterion and installed Bossowl branch independently state real level 25; the native eligibility expression specifies no other predecessor."
+    }
+  ]
+}

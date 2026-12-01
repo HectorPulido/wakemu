@@ -49,6 +49,31 @@ class CompletedAchievementSetProfileTests(unittest.TestCase):
     def test_unrelated_producer_does_not_query_database(self):
         self.assertEqual(sets.settle(object(), object(), {}, completed=[5568]), [])
 
+    def test_nations_chapter_markers_require_the_matching_earned_terminal(self):
+        bindings = {
+            row["achievement_id"]: row
+            for row in sets._active_profile()["bindings"]
+            if 5492 <= row["achievement_id"] <= 5496
+        }
+        for identity, objective, terminal in (
+            (5492, 11376, 2691),
+            (5493, 11377, 2714),
+            (5494, 11378, 2770),
+            (5495, 11379, 2929),
+            (5496, 11380, 3014),
+        ):
+            with self.subTest(identity=identity):
+                binding = bindings[identity]
+                self.assertEqual(binding["objective_id"], objective)
+                self.assertEqual(binding["all_completed"], [terminal])
+                self.assertNotIn(sets.VISIBILITY_FIELD, binding)
+                self.assertFalse(
+                    sets._earned(dict(completed=[5165, 5491]), binding["all_completed"])
+                )
+                self.assertTrue(
+                    sets._earned(dict(completed=[terminal]), binding["all_completed"])
+                )
+
     def test_eliocalypse_requires_main_quests_without_the_astrub_visibility_marker(
         self,
     ):
@@ -85,6 +110,55 @@ class CompletedAchievementSetProfileTests(unittest.TestCase):
 
 
 class CompletedAchievementSetPostgresTests(PostgresCase):
+    def test_astrub_prologue_earns_each_child_and_recovers_one_native_reward(self):
+        account = self.store.register("astrub-summary", "local-password")["id"]
+        character = self.store.create_character(account, "Astrub Summary")
+        revision = sets._active_profile()["native_revision"]
+        definition = native(
+            5491,
+            11374,
+            achievement=True,
+            rewards=[dict(d=10266, aeV=5, ckk=False, ckl=[32525, 1])],
+        )
+        definition["cjJ"].extend(native(5491, 11375)["cjJ"])
+        definition["aHe"] = "IsAchievementComplete(5165)"
+        definitions = {2170: native(2170, 1), 5569: native(5569, 2), 5491: definition}
+        with self.store.connection() as db:
+            db.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account,))
+            db.execute(
+                "INSERT INTO native_quest_metadata_releases(revision,source_sha256,source_export,definition_count) VALUES(%s,%s,%s,%s)",
+                (revision, Jsonb({"fixture": "Astrub prologue"}), b"Astrub fixture", 3),
+            )
+            for identity, row in definitions.items():
+                db.execute(
+                    "INSERT INTO native_quest_metadata_definitions(revision,definition_id,data) VALUES(%s,%s,%s)",
+                    (revision, identity, Jsonb({"native": row})),
+                )
+            character_id = character["id"]
+            state = storage.load_locked(db, character_id)
+            state["completed"] = [2170]
+            storage.store(db, character_id, state)
+            self.assertTrue(sets.settle(db, self.store, character, completed=[2170]))
+            state = storage.load_locked(db, character_id)
+            self.assertIn(11374, state["objectives"])
+            self.assertNotIn(11375, state["objectives"])
+            self.assertNotIn(5491, state["completed"])
+            state["completed"].append(5569)
+            storage.store(db, character_id, state)
+            self.assertTrue(sets.recover(db, self.store, character))
+            self.assertEqual(sets.recover(db, self.store, character), [])
+            state = storage.load_locked(db, character_id)
+            self.assertTrue({11374, 11375} <= set(state["objectives"]))
+            self.assertIn(5491, state["completed"])
+            self.assertNotIn(5165, state["completed"])
+            self.assertEqual(
+                db.execute(
+                    "SELECT quantity FROM inventory_items WHERE character_id=%s AND reference=32525",
+                    (character_id,),
+                ).fetchone()["quantity"],
+                1,
+            )
+
     def test_partial_legacy_sets_rollback_rewards_once_and_native_hunter_vi_followup(
         self,
     ):

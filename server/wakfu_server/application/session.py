@@ -123,6 +123,8 @@ class Session(
         self.state.pet_hibernation_due = 0.0
         self.state.last_shop_refresh = 0
         self.state.last_session_renewal = 0
+        self.state.session_idle_due = 0.0
+        self.state.session_health_due = 0.0
         self.state.last_dungeon_transition_poll = 0.0
         self.state.last_dungeon_transition_report = None
         self.state.last_dungeon_recovery_identity = None
@@ -154,7 +156,6 @@ class Session(
         self.state.environmental_poll_at = 0.0
         self.state.environmental_publication_error = None
         self.state.objectives_poll_at = 0.0
-        self.state.objectives_hunt_poll_at = 0.0
         self.state.objectives_projection = None
         self.state.placement_deadline = Deadline()
         self.state.position = {"x": -12, "y": -8, "z": -1}
@@ -308,7 +309,7 @@ class Session(
                         self.state.active_request.finish()
                         self.state.active_request = None
                     self.release_completed_combat_action_results()
-                    if not self.idle():
+                    if not self.poll_idle_before_input():
                         raise ValueError("Session expired or replaced")
                     if self.state.pending_guardian_attack is not None:
                         self.state.route, self.state.opcode, self.state.body = (
@@ -322,7 +323,7 @@ class Session(
                             header = self.runtime.receive(
                                 self.state.connection,
                                 4,
-                                self.idle,
+                                self.poll_session_idle,
                                 pending_work=lambda: self.state.pending_guardian_attack
                                 is not None,
                             )
@@ -335,7 +336,7 @@ class Session(
                         if not 7 <= length <= 327670:
                             raise ValueError("Invalid frame size")
                         frame = self.runtime.receive(
-                            self.state.connection, length - 4, self.idle
+                            self.state.connection, length - 4, self.poll_session_idle
                         )
                         self.state.route, self.state.opcode = struct.unpack(
                             ">BH", frame[:3]
@@ -467,6 +468,10 @@ class Session(
             self.close()
 
     def close(self):
+        environmental_poll = getattr(self.state, "environmental_poll_pending", None)
+        if environmental_poll is not None:
+            environmental_poll[2].cancel()
+            self.state.environmental_poll_pending = None
         if (
             self.state.service == "world"
             and self.state.character is not None

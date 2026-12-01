@@ -1,0 +1,113 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "provenance": "Original local fair encounter using the installed Fleaster family and its existing ordinary achievement counter.",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "d": 3299,
+      "aHe": "",
+      "aeV": 5,
+      "aqb": true,
+      "bwX": 304,
+      "cjG": 455,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 6973,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [
+            {
+              "d": 650,
+              "ckm": "GetAchievementVariable(\"nbPwakWapinFamilyKilled\") >= 200",
+              "ckn": [
+                559
+              ],
+              "native_class": "aJQ"
+            }
+          ],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5585,
+          "aeV": 2,
+          "ckk": false,
+          "ckl": [
+            464
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 0,
+      "cjQ": 0,
+      "cjR": false,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 3,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "fair-fleaster-counter",
+      "quest_id": 3299,
+      "objective_id": 6973,
+      "native_definition_sha256": "307d88fca410cf5e2c4569b320d80d248e0a560b61b54922df8bac945ea9680f",
+      "mode": "encounter",
+      "source": {
+        "id": 3299,
+        "map_id": 337,
+        "type": "LocalFleasterCounter",
+        "auto": false
+      },
+      "action": {
+        "criterion": "IsAchievementRunning(3299) and not IsHero()",
+        "effects": []
+      },
+      "approaches": [
+        [
+          45,
+          -119,
+          0
+        ]
+      ],
+      "roster": [
+        {
+          "reference": 3644,
+          "count": 2
+        },
+        {
+          "reference": 3645,
+          "count": 3
+        },
+        {
+          "reference": 3646,
+          "count": 3
+        }
+      ],
+      "scenario": null,
+      "native_occupation_ms": 0,
+      "evidence": [
+        "Native family 745 and qualified variable 559 for achievements 2611 and 3299.",
+        "Original local route on public fair geometry with owner-only encounter visibility."
+      ]
+    }
+  ]
+}

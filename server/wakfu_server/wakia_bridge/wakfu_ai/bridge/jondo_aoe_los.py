@@ -85,7 +85,10 @@ def inverse_aoe_pairs(
                 )
                 if directional is None:
                     caster_fixed_rows.setdefault(spell_index, []).append(
-                        frozenset(map(tuple, offsets))
+                        (
+                            frozenset(map(tuple, offsets)),
+                            row.get("nativeAreaUseTargetRadius") is True,
+                        )
                     )
                 continue
             rotations = (
@@ -217,11 +220,16 @@ def inverse_aoe_pairs(
                             )
                             isotropic_hit = any(
                                 (
-                                    cells[enemy["cell"]][0] - origin[0],
-                                    cells[enemy["cell"]][1] - origin[1],
+                                    cells[body_cell][0] - origin[0],
+                                    cells[body_cell][1] - origin[1],
                                 )
                                 in raw
-                                for raw in caster_fixed_rows.get(book, ())
+                                for raw, use_radius in caster_fixed_rows.get(book, ())
+                                for body_cell in (
+                                    (enemy["cell"], *enemy.get("extraCells", ()))
+                                    if use_radius
+                                    else (enemy["cell"],)
+                                )
                             )
                             if directional_hits or isotropic_hit:
                                 recipients.add(enemy["id"])

@@ -1,0 +1,123 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 114,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 124,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 123,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 275,
+                    "effect_type": 1,
+                    "criterion": "!IsAchievementActive(1207)",
+                    "parameters": [
+                      "false"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 277,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementActive(1207) and GetItemQuantity(15932)>=1",
+                    "parameters": [
+                      "false"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 276,
+                    "effect_type": 4,
+                    "criterion": "IsAchievementActive(1207) and GetItemQuantity(15932)==0",
+                    "parameters": [
+                      "2283"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 42.0,
+        "y": -42.0,
+        "z": -24.0,
+        "id": 18109,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "2_-3",
+        "map_id": 515,
+        "payload_hex": "02000000000b010000000d00000102030000002affffffd6ffe8000101010100080000000331313400ffffffff0101",
+        "native_parameters": "114",
+        "descriptor_id": 114
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "e7822d11b3c59a5a488ef8040d7d7ba6c9597a5688c1ae25593caa699fd32b0d",
+      "approaches": [
+        [
+          42,
+          -41,
+          -24
+        ]
+      ],
+      "state": {
+        "id": 18109,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 515,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "NATIVE_INVENTORY_GUARD",
+      "authority": "Original Manor archive object 18109 awards its exact death certificate from native table 2283 while quest 1207 is active and the certificate is absent.",
+      "loot_tables": {
+        "2283": {
+          "payload": {
+            "czg": 1,
+            "d": 2283,
+            "gBN": [
+              {
+                "aAi": 15932,
+                "bfh": 1,
+                "cmY": 1.0,
+                "cqA": false,
+                "cqy": 1,
+                "cqz": 1,
+                "csE": 1,
+                "czk": "",
+                "czl": 0,
+                "d": 2783,
+                "gBO": [],
+                "native_class": "fFe"
+              }
+            ],
+            "native_class": "fFc"
+          },
+          "source_sha256": "be2bec3838894d26bdb38697d63e7788ae1a3aaaf2642f1796a672537c898cd2"
+        }
+      },
+      "external_quest_scripts": [],
+      "script_sources": {
+        "275": "3e4cc9bf235ced108b3836c987da2b4b654f48be0a5f6647e6ca2c0ce4487781",
+        "277": "7f4c806a238098338346de758391b013a0c28a813e00a0dcfa82b7f3ac4611c6"
+      }
+    }
+  ]
+}

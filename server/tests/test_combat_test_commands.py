@@ -1,7 +1,11 @@
 import unittest
 from types import SimpleNamespace
 
-from wakfu_server.combat_test_commands import administrative_victory, finish
+from wakfu_server.combat_test_commands import (
+    administrative_victory,
+    finish,
+    winning_team_administrative_victory,
+)
 
 
 class Fight(SimpleNamespace):
@@ -100,6 +104,28 @@ class CombatTestCommandsTests(unittest.TestCase):
         self.assertFalse(
             administrative_victory(result.fight, account_id=10, character_id=1)
         )
+
+    def test_party_proof_requires_every_ledger_marker_to_name_its_winning_owner(self):
+        fight = self.outcome(True).fight
+        self.assertTrue(winning_team_administrative_victory(fight))
+        self.assertFalse(administrative_victory(fight, account_id=20, character_id=3))
+        marker = fight.events[0]
+        for changes in (
+            {"command": "!losefight"},
+            {"account_id": 0},
+            {"account_id": 20},
+            {"character_id": 4},
+            {"character_id": True},
+            {"winner": 1},
+        ):
+            with self.subTest(changes=changes):
+                fight.events.append(dict(marker, **changes))
+                self.assertFalse(winning_team_administrative_victory(fight))
+                fight.events.pop()
+        fight.events.append(dict(marker, account_id=20, character_id=3))
+        self.assertTrue(winning_team_administrative_victory(fight))
+        fight.actors[3].pve_withdrawn = True
+        self.assertFalse(winning_team_administrative_victory(fight))
 
     def test_foreign_owner_cannot_force_outcome(self):
         with self.assertRaises(ValueError):

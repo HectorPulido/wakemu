@@ -1,0 +1,44 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "ereboria-5053-abyssal-ship-1377",
+  "map_id": 1377,
+  "provenance": "Native chapter 5053 starts its boat visit on installed map 1377. Retain the native return and allow the owner to examine the actual mysterious chest after victory. The formation uses the existing ordinary Abyssal breeds on installed terrain. Its composition is authored locally.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "encounter-ready"
+      ],
+      "bounds": [
+        -4,
+        -5,
+        3,
+        4
+      ],
+      "z": 0,
+      "arena_seed": [
+        -1,
+        -1,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 5391,
+          "count": 1,
+          "role": "monster"
+        },
+        {
+          "reference": 5392,
+          "count": 1,
+          "role": "monster"
+        },
+        {
+          "reference": 5393,
+          "count": 1,
+          "role": "monster"
+        }
+      ]
+    }
+  ]
+}

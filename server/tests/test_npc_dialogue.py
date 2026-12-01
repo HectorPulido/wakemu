@@ -3,6 +3,7 @@ import unittest
 from wakfu_server.npc_dialogue import (
     DialogueSession,
     UnavailableDialogueChoice,
+    add_native_exits,
     decode_request,
 )
 
@@ -47,6 +48,17 @@ class NpcDialogueTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             session.choose(1, 5)
         self.assertEqual(session.node_id, 1)
+
+    def test_add_native_exits_only_for_unconditional_choices_in_allowed_nodes(self):
+        self.nodes[1]["choices"] = [
+            {"id": 5, "type": 10, "criteria": ""},
+            {"id": 6, "type": 10, "criteria": "SERVER_QUEST_FLAG"},
+            {"id": 7, "type": 7, "criteria": ""},
+        ]
+        self.nodes[2]["choices"] = [{"id": 8, "type": 10, "criteria": ""}]
+        graph = {}
+        add_native_exits(graph, self.nodes, {1})
+        self.assertEqual(graph, {(1, 5): 0})
 
     def test_rejects_malformed_requests(self):
         for opcode, body in [(12535, b""), (12058, bytes(9)), (0, bytes(8))]:

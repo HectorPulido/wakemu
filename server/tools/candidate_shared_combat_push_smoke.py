@@ -16,12 +16,10 @@ import time
 import json
 from collections import deque
 from functools import lru_cache
-from pathlib import Path
 
 from psycopg.conninfo import conninfo_to_dict
 from wakfu_server.command_permissions import set_admin
 from wakfu_server.store import Store
-from wakfu_server.paths import DATA_ROOT
 from tls_smoke_io import recv_exact, send_all
 from candidate_session_lease import start as start_test_session_heartbeat
 from candidate_session_lease import stop_all as stop_test_session_heartbeats
@@ -200,15 +198,10 @@ def placement(body):
 
 @lru_cache(maxsize=8)
 def _walk_edges(map_id):
+    from wakfu_server.combat_terrain import map_geometry
+
     graph = {}
-    data_root = DATA_ROOT
-    path = data_root / "combat-maps" / f"{map_id}.json"
-    if not path.is_file():
-        raise AssertionError(f"candidate lacks geometry for map {map_id}")
-    with open(path, "rt", encoding="utf-8") as source:
-        geometry = json.load(source)
-    if geometry.get("map_id") != map_id:
-        raise AssertionError("candidate combat map geometry identity mismatch")
+    geometry = map_geometry(map_id)
     for start_raw, end_raw in geometry["edges"]:
         start, end = tuple(start_raw), tuple(end_raw)
         if start[2] == end[2] and abs(start[0] - end[0]) + abs(start[1] - end[1]) == 1:

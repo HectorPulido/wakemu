@@ -110,7 +110,13 @@ def choose(store, account_id, generation, character, session, request):
                     now_ms=now_ms,
                 )
                 packets.extend(result["packets"])
-            if 5160 in before["running"]:
+            orientation_active = 5160 in before["running"]
+            recover_otomai_introduction = (
+                objective_id == 10613
+                and 5160 in before["completed"]
+                and 10596 not in before["objectives"]
+            )
+            if orientation_active or recover_otomai_introduction:
                 if objective_id == 10583:
                     return {"packet": packet, "packets": packets}
 
@@ -126,7 +132,9 @@ def choose(store, account_id, generation, character, session, request):
                     return definition_row["data"]["native"]
 
                 now_ms = int(store.now().timestamp() * 1000)
-                if objective_id not in before["objectives"]:
+                # Legacy completed journals can still earn the introduction
+                # flag from this real talk without reopening the parent quest.
+                if orientation_active and objective_id not in before["objectives"]:
                     planned = mission_progress.advance_objective(
                         before,
                         definition_for(5160),

@@ -273,79 +273,112 @@ def populate(db, event, groups, *, now_ms):
         if profile["family"] == "monster_destroy":
             for member in members:
                 member["environmental_world_action_only"] = True
-        key = groups.register_transaction(
-            db, event["map_id"], event["world_instance_id"], identities[0], members
-        )
-        source = f"event-group:{event['instance_id']}:{ordinal}"
-        reference = plan[0]["group_reference"]
-        db.execute(
-            "INSERT INTO environmental_owned_groups VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,NULL)",
-            (
-                event["instance_id"],
+        keys.append(
+            register_owned_group(
+                db,
+                event,
+                groups,
                 ordinal,
-                key[2],
-                *key[:2],
-                reference,
-                source,
-                _roster_digest(members),
-                now_ms,
-            ),
-        )
-        group = db.execute(
-            "SELECT revision FROM combat_groups WHERE map_id=%s AND instance_id=%s AND group_id=%s",
-            key,
-        ).fetchone()
-        memberships = [
-            dict(
-                entity_kind="group",
-                entity_id=key[2],
-                reference=reference,
-                source_key=source,
-                spawn_owned=True,
-            )
-        ]
-        for member in members:
-            db.execute(
-                "INSERT INTO environmental_owned_group_members VALUES(%s,%s,%s,%s,%s)",
-                (
-                    event["instance_id"],
-                    ordinal,
-                    member["id"],
-                    member["ref"],
-                    member["level"],
+                plan[0]["group_reference"],
+                identities[0],
+                members,
+                now_ms=now_ms,
+                include_monster_memberships=(
+                    profile["family"] == "monster_defeat" or random_policy is not None
                 ),
             )
-            if profile["family"] == "monster_defeat" or random_policy is not None:
-                memberships.append(
-                    dict(
-                        entity_kind="monster",
-                        entity_id=member["id"],
-                        reference=member["ref"],
-                        source_key=source + ":" + str(member["id"]),
-                        spawn_owned=True,
-                    )
-                )
-        if storage.register_memberships(db, event["instance_id"], memberships) is False:
-            raise ValueError("Environmental group lost occupied admission")
-        db.execute(
-            "INSERT INTO environmental_event_groups(instance_id,group_id,admitted_revision) VALUES(%s,%s,%s)",
-            (event["instance_id"], key[2], group["revision"]),
         )
-        for member in members:
-            db.execute(
-                "INSERT INTO environmental_event_group_members VALUES(%s,%s,%s,%s)",
-                (event["instance_id"], key[2], member["id"], member["ref"]),
-            )
-        db.execute(
-            "INSERT INTO environmental_group_publications VALUES(%s,%s,'spawn',%s,NULL,NULL)",
-            (event["instance_id"], ordinal, now_ms),
-        )
-        keys.append(key)
     if not presence.current(occupied, event["map_id"], event["world_instance_id"]):
         raise ValueError(
             "Environmental group lost occupied admission during population"
         )
     return tuple(keys)
+
+
+def register_owned_group(
+    db,
+    event,
+    groups,
+    ordinal,
+    reference,
+    group_id,
+    members,
+    *,
+    now_ms,
+    include_monster_memberships=False,
+):
+    """Register one validated event group and queue ordinary native publication.
+
+    The caller owns the live scope and population locks, entity validation and
+    placement. Event membership, aliases and cleanup use the standard ledger.
+    """
+    key = groups.register_transaction(
+        db, event["map_id"], event["world_instance_id"], group_id, members
+    )
+    source = f"event-group:{event['instance_id']}:{ordinal}"
+    db.execute(
+        "INSERT INTO environmental_owned_groups VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,NULL)",
+        (
+            event["instance_id"],
+            ordinal,
+            key[2],
+            *key[:2],
+            reference,
+            source,
+            _roster_digest(members),
+            now_ms,
+        ),
+    )
+    group = db.execute(
+        "SELECT revision FROM combat_groups WHERE map_id=%s AND instance_id=%s AND group_id=%s",
+        key,
+    ).fetchone()
+    memberships = [
+        dict(
+            entity_kind="group",
+            entity_id=key[2],
+            reference=reference,
+            source_key=source,
+            spawn_owned=True,
+        )
+    ]
+    for member in members:
+        db.execute(
+            "INSERT INTO environmental_owned_group_members VALUES(%s,%s,%s,%s,%s)",
+            (
+                event["instance_id"],
+                ordinal,
+                member["id"],
+                member["ref"],
+                member["level"],
+            ),
+        )
+        if include_monster_memberships:
+            memberships.append(
+                dict(
+                    entity_kind="monster",
+                    entity_id=member["id"],
+                    reference=member["ref"],
+                    source_key=source + ":" + str(member["id"]),
+                    spawn_owned=True,
+                )
+            )
+    if storage.register_memberships(db, event["instance_id"], memberships) is False:
+        raise ValueError("Environmental group lost occupied admission")
+    db.execute(
+        "INSERT INTO environmental_event_groups(instance_id,group_id,admitted_revision) VALUES(%s,%s,%s)",
+        (event["instance_id"], key[2], group["revision"]),
+    )
+    for member in members:
+        db.execute(
+            "INSERT INTO environmental_event_group_members VALUES(%s,%s,%s,%s)",
+            (event["instance_id"], key[2], member["id"], member["ref"]),
+        )
+    db.execute(
+        "INSERT INTO environmental_group_publications VALUES(%s,%s,'spawn',%s,NULL,NULL)",
+        (event["instance_id"], ordinal, now_ms),
+    )
+    return key
 
 
 def _remaining_destroy_members(db, owned, group):

@@ -413,11 +413,11 @@ class OmbrageNativePaidClockTests(PostgresCase):
                     self.assertIsInstance(
                         frozen_listener,
                         dict,
-                        "Actual admission did not freeze the original Ombrage timer policy",
+                        "Actual admission did not freeze the Ombrage table policy",
                     )
                     self.assertEqual(
                         frozen_listener["policy"],
-                        "wakemu-ombrage-damage-deadline-table-listener-v1",
+                        "wakemu-ombrage-owned-boundaries-v2",
                     )
                 receipt.update(
                     premise=premise,
@@ -615,7 +615,7 @@ class OmbrageNativePaidClockTests(PostgresCase):
                     ):
                         table = getattr(current, "native_table_turn", 1)
                         journal = getattr(current, "native_npc_phase_deliveries", {})
-                        key = f"wakemu-ombrage-damage-deadline-table-listener-v1:-200:{table}"
+                        key = f"{frozen_listener['policy']}:-200:{table}"
                         self.assertIn(key, journal)
                         receipt["deadline_publications"] = dict(journal)
                         grades = [

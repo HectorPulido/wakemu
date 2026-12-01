@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from wakfu_server import native_quest_complex_loot as loot
+from wakfu_server import native_quest_complex_loot as loot, native_scoped_quest_loot
 
 
 class FinalDungeonQuestLootTests(unittest.TestCase):
@@ -59,6 +59,7 @@ class FinalDungeonQuestLootTests(unittest.TestCase):
         )
         self.db = Mock()
         self.reward = {"snapshot": {"context": {"winner_team": 0}}}
+        self.held_dark_purple = False
 
     def execute(self, query, params):
         if "combat_fight_participants" in query:
@@ -73,6 +74,9 @@ class FinalDungeonQuestLootTests(unittest.TestCase):
         elif "fight_reward_policy_receipts" in query:
             self.assertEqual(params, (113, 29))
             row = self.reward
+        elif "character_quest_items" in query:
+            self.assertEqual(params, (29, 26342))
+            row = {"?column?": 1} if self.held_dark_purple else None
         else:
             self.fail(query)
         return Mock(fetchone=Mock(return_value=row))
@@ -131,8 +135,9 @@ class FinalDungeonQuestLootTests(unittest.TestCase):
         live = self.permission(fight=self.fight, original_monsters=self.originals)
         self.assertEqual(live["rows"][0]["item_reference"], 21694)
         for objectives in ([6734], [6735], [6734, 6735, 6736]):
-            with self.subTest(objectives=objectives), patch.dict(
-                self.authority, {"objectives": objectives}
+            with (
+                self.subTest(objectives=objectives),
+                patch.dict(self.authority, {"objectives": objectives}),
             ):
                 self.assertIsNone(
                     self.permission(fight=self.fight, original_monsters=self.originals)
@@ -158,8 +163,9 @@ class FinalDungeonQuestLootTests(unittest.TestCase):
                     self.permission(fight=self.fight, original_monsters=self.originals)
                 )
         for objectives in ([6728, 6729], [6728, 6729, 6730, 6731]):
-            with self.subTest(objectives=objectives), patch.dict(
-                self.authority, {"objectives": objectives}
+            with (
+                self.subTest(objectives=objectives),
+                patch.dict(self.authority, {"objectives": objectives}),
             ):
                 self.assertIsNone(
                     self.permission(fight=self.fight, original_monsters=self.originals)
@@ -219,6 +225,74 @@ class FinalDungeonQuestLootTests(unittest.TestCase):
             )
         self.reward = {"snapshot": {"context": {"winner_team": 1}}}
         self.assertIsNone(self.permission())
+
+    def test_forfut_can_retry_the_loot_after_earning_the_dungeon_objective(self):
+        self.row = next(
+            row for row in loot.contracts() if row["id"] == loot.FORFUT_DARK_PURPLE
+        )
+        self.encounter.update(
+            context_route_key="native_dungeon_49",
+            start_map_id=330,
+            definition_id=49,
+            template_id=47,
+        )
+        self.authority.update(running=[4277], active=[4277], objectives=[8879, 8883])
+        self.originals[0]["ref"] = 1836
+        self.configuration["compiled_plan"]["rooms"][0]["monsters"][0]["ref_id"] = 1836
+        self.fight.actors[29] = SimpleNamespace(effective_level=95)
+        event = dict(fight=self.fight, original_monsters=self.originals)
+        self.assertEqual(self.permission(**event)["rows"][0]["item_reference"], 26342)
+        self.held_dark_purple = True
+        self.assertIsNone(self.permission(**event))
+        self.held_dark_purple = False
+        self.authority["objectives"].append(8887)
+        self.assertIsNone(self.permission(**event))
+
+    def test_forfut_valid_operator_victory_permits_only_qualified_party_owners(self):
+        self.row = next(
+            row for row in loot.contracts() if row["id"] == loot.FORFUT_DARK_PURPLE
+        )
+        self.encounter.update(
+            context_route_key="native_dungeon_49",
+            start_map_id=330,
+            definition_id=49,
+            template_id=47,
+            account_id=55,
+        )
+        self.authority.update(running=[4277], active=[4277], objectives=[8879])
+        self.originals[0]["ref"] = 1836
+        self.configuration["compiled_plan"]["rooms"][0]["monsters"][0]["ref_id"] = 1836
+        recipient = SimpleNamespace(
+            controlled=True, owner_id=55, team=0, effective_level=95
+        )
+        issuer = SimpleNamespace(controlled=True, owner_id=56, team=0)
+        self.fight.actors.update({29: recipient, 30: issuer})
+        self.fight.events = [
+            dict(
+                kind="administrative_outcome",
+                command="!winfight",
+                account_id=56,
+                character_id=30,
+                winner=0,
+            ),
+        ]
+        check = dict(fight=self.fight, original_monsters=self.originals)
+        self.assertEqual(self.permission(**check)["rows"][0]["item_reference"], 26342)
+        for invalid in (
+            patch.object(recipient, "owner_id", 57),
+            patch.object(recipient, "team", 1),
+            patch.object(recipient, "effective_level", 96),
+            patch.object(issuer, "owner_id", 55),
+            patch.object(issuer, "pve_withdrawn", True, create=True),
+            patch.object(self.fight.actors[self.originals[0]["id"]], "hp", 1),
+            patch.dict(self.authority, objectives=[]),
+        ):
+            with invalid:
+                self.assertIsNone(self.permission(**check))
+        with patch.dict(self.encounter, room_order=2):
+            self.assertIsNone(self.permission(**check))
+        self.held_dark_purple = True
+        self.assertIsNone(self.permission(**check))
 
     def test_nyl_requires_original_final_victory_and_active_unfinished_assembly(self):
         self.row = next(
@@ -313,12 +387,71 @@ class FinalDungeonQuestLootTests(unittest.TestCase):
                         self.db, 113, 29, fight=fight, original_monsters=[original]
                     )
                 )
+            fight.actors[30] = SimpleNamespace(controlled=True, owner_id=56, team=0)
+            fight.events = [
+                dict(
+                    kind="administrative_outcome",
+                    command="!winfight",
+                    account_id=56,
+                    character_id=30,
+                    winner=0,
+                )
+            ]
+            self.assertEqual(
+                result,
+                loot.public_group_permission(
+                    self.db, 113, 29, fight=fight, original_monsters=[original]
+                ),
+            )
             birth = None
             self.assertIsNone(
                 loot.public_group_permission(
                     self.db, 113, 29, fight=fight, original_monsters=[original]
                 )
             )
+
+    def test_scoped_operator_loot_keeps_the_exact_published_archmonster_origin(self):
+        row = next(
+            row
+            for row in loot.contracts()
+            if row["monster_reference"] == 4269 and row["item_reference"] == 22121
+        )
+        group = {"map_id": 1120, "group_id": 35, "revision": 4}
+        roster = {-23: 4269}
+        owner = SimpleNamespace(owner_id=12, team=0, controlled=True)
+        fight = SimpleNamespace(
+            phase="finished",
+            winner=0,
+            actors={29: owner},
+            events=[
+                dict(
+                    kind="administrative_outcome",
+                    command="!winfight",
+                    account_id=12,
+                    character_id=29,
+                    winner=0,
+                )
+            ],
+        )
+        birth = self.db.execute.return_value.fetchone
+        birth.return_value = {"published": True}
+        self.assertTrue(
+            native_scoped_quest_loot.qualifies(self.db, row, group, roster, fight=fight)
+        )
+        self.assertEqual(
+            self.db.execute.call_args.args[1], (1120, 35, -1045, 80601, -23, 4269)
+        )
+        birth.return_value = None
+        self.assertFalse(
+            native_scoped_quest_loot.qualifies(self.db, row, group, roster, fight=fight)
+        )
+        birth.return_value = {"published": True}
+        owner.owner_id = 33
+        self.db.execute.reset_mock()
+        self.assertFalse(
+            native_scoped_quest_loot.qualifies(self.db, row, group, roster, fight=fight)
+        )
+        self.db.execute.assert_not_called()
 
 
 if __name__ == "__main__":

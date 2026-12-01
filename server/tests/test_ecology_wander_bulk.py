@@ -11,12 +11,13 @@ Worker-only contracts now exercise production Rust kernels:
 """
 
 from test_ecology_mobs_apply import prepared_movement_packet
+import builtins
 import unittest
 from contextlib import nullcontext
 from copy import deepcopy
 from unittest.mock import patch
 import test_ecology_mobs_apply as fixtures
-from wakfu_server import ecology_mobs, monster_wander, monster_maturation
+from wakfu_server import ecology_mobs, monster_wander
 
 
 class EcologyWanderBulkTests(unittest.TestCase):
@@ -43,7 +44,9 @@ class EcologyWanderBulkTests(unittest.TestCase):
         excluded=(),
         fail_ids=(),
         habitat=None,
-        native_habitat=False
+        native_habitat=False,
+        extra_groups=(),
+        players=None,
     ):
         statuses = statuses or {}
         groups = fixtures.FakeGroups(
@@ -55,6 +58,7 @@ class EcologyWanderBulkTests(unittest.TestCase):
                 )
                 for e in entries
             ]
+            + list(extra_groups)
         )
 
         def move(key, expected, replacement):
@@ -64,6 +68,8 @@ class EcologyWanderBulkTests(unittest.TestCase):
         groups.move_members = move
         world = fixtures.FakeWorld(
             [dict(id=9001, map_id=1134, instance_id=0, x=20, y=20, z=0)]
+            if players is None
+            else players
         )
         world.batches = []
         world.emit_location_batch = lambda *args: world.batches.append(args)
@@ -74,9 +80,7 @@ class EcologyWanderBulkTests(unittest.TestCase):
             configuration=self.configuration,
             moves=entries,
         )
-        with patch.object(
-            monster_wander, "policy", return_value=self.configuration
-        ), patch.dict(monster_maturation.STAGES, {60: [dict(family_id=1)]}), (
+        with patch.object(monster_wander, "policy", return_value=self.configuration), (
             nullcontext()
             if native_habitat
             else patch(
@@ -129,9 +133,59 @@ class EcologyWanderBulkTests(unittest.TestCase):
         self.assertEqual(result["status"], "stale_epoch")
         self.assertEqual(len(world.batches), 1)
 
+    def test_cold_wander_does_not_import_lifecycle_catalogs(self):
+        original_import = builtins.__import__
+
+        def import_wander_dependency(name, *args, **kwargs):
+            fromlist = args[2] if len(args) > 2 else kwargs.get("fromlist")
+            if {"monster_maturation", "monster_reproduction"} & set(fromlist or ()):
+                self.fail("wander must not load monster lifecycle modules")
+            return original_import(name, *args, **kwargs)
+
+        with patch.object(builtins, "__import__", side_effect=import_wander_dependency):
+            result, _, world = self.apply_bulk([self.entry(1)])
+        self.assertEqual(result["applied_groups"], 1)
+        self.assertEqual(len(world.batches), 1)
+
     def test_bulk_rejects_group_count_beyond_eight_before_moving(self):
         with self.assertRaises(ValueError):
             self.apply_bulk([self.entry(i) for i in range(1, 10)])
+
+    def test_bulk_ordinary_collision_considers_nearby_players_and_committed_moves(self):
+        first, second, third = [self.entry(i) for i in range(1, 4)]
+        second["expected_members"][0].update(x=2, y=3)
+        second["moved_members"][0].update(y=3)
+        opcode, body = prepared_movement_packet(-7002, (2, 3, 0), (1, 3, 0))
+        second["packets"] = [[opcode, body.hex()]]
+        players = [
+            dict(id=9000 + i, map_id=1134, instance_id=0, x=20 + i, y=20, z=0)
+            for i in range(40)
+        ]
+        players[-1].update(x=1, y=9)
+        distant_groups = [
+            dict(
+                group_id=i,
+                status="available",
+                members=self.entry(i)["expected_members"],
+            )
+            for i in range(10, 490)
+        ]
+        original = ecology_mobs._path_occupied
+        native_payload_sizes = []
+
+        def path_occupied(packets, expected, nearby_players, nearby_groups):
+            nearby_players = list(nearby_players)
+            nearby_groups = list(nearby_groups)
+            native_payload_sizes.append((len(nearby_players), len(nearby_groups)))
+            return original(packets, expected, nearby_players, nearby_groups)
+
+        with patch.object(ecology_mobs, "_path_occupied", side_effect=path_occupied):
+            result, groups, _ = self.apply_bulk(
+                [first, second, third], extra_groups=distant_groups, players=players
+            )
+        self.assertEqual(result["applied_groups"], 1)
+        self.assertEqual([move[0][-1] for move in groups.move_calls], [1])
+        self.assertEqual(native_payload_sizes, [(1, 0), (1, 1), (1, 1)])
 
     def test_bulk_time_budget_keeps_first_atomic_move_and_skips_remaining(self):
         with patch.object(

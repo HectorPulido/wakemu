@@ -338,6 +338,51 @@ mod tests {
         }
     }
     #[test]
+    fn redis_move_releases_map_during_io_but_waits_for_exclusive_scope_at_commit() {
+        use std::{sync::mpsc::channel, time::Duration};
+
+        unsafe {
+            let id = wakemu_spatial_create(b"move".as_ptr(), 4, 10);
+            let key = json!([1,"lease",10]);
+            let position = json!({"map_id":527,"instance_id":0,"x":0,"y":0,"z":0,"direction":0});
+            let mut destination = position.clone();
+            destination["x"] = json!(1);
+            assert_eq!(call(id, json!({"op":"positions.attach","args":{
+                "key":key,"selected_character_id":10,"current":position,"persisted":position
+            }}))["ok"], true);
+
+            let (prepared_tx, prepared_rx) = channel();
+            let (commit_tx, commit_rx) = channel();
+            let (result_tx, result_rx) = channel();
+            let worker = std::thread::spawn(move || {
+                let prepared = call(id, json!({"op":"positions.prepare_move","args":{
+                    "key":key,"start":position,"end":destination,"lease_active":true
+                }}));
+                prepared_tx.send(prepared["result"].clone()).unwrap();
+                commit_rx.recv().unwrap();
+                result_tx.send(call(id, json!({
+                    "op":"positions.commit_move","args":prepared["result"]
+                }))).unwrap();
+            });
+            let prepared = prepared_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+            let reservation = call(id, json!({"op":"world.scope_acquire","args":{
+                "map_id":527,"instance_id":0
+            }}));
+            assert_eq!(reservation["ok"], true);
+            assert_eq!(call(id, json!({"op":"positions.commit_move",
+                "args":prepared
+            }))["error"]["code"], "stale");
+            commit_tx.send(()).unwrap();
+            assert!(result_rx.recv_timeout(Duration::from_millis(20)).is_err());
+            let released = call(id, json!({"op":"world.scope_release","args":reservation["result"]}));
+            assert_eq!(released["ok"], true);
+            assert_eq!(result_rx.recv_timeout(Duration::from_secs(2)).unwrap()["ok"], true);
+            worker.join().unwrap();
+            wakemu_spatial_drop(id);
+        }
+    }
+
+    #[test]
     fn abi_owned_buffers_and_closed_handles() {
         unsafe {
             let id = wakemu_spatial_create(b"test".as_ptr(), 4, 10);

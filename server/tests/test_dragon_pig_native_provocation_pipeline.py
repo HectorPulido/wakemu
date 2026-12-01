@@ -68,6 +68,22 @@ class DragonPigNativeProvocationPipelineTests(unittest.TestCase):
             deck_blobs={7: deck},
         )
         serializer = UltimateNativePaidProducerTests._serializer(character, monsters)
+        own_end_states = []
+
+        def prepare_end(phase, **kwargs):
+            preview, packets = prepare_server_turn_end(
+                character, monsters, phase, deck, rng=rng, **kwargs
+            )
+            if kwargs["actor_id"] == 7:
+                own_end_states.append(
+                    {
+                        entry.reference: entry.level
+                        for entry in preview.actors[7].state_ledger.entries
+                        if entry.reference in (1813, 1889)
+                    }
+                )
+            return preview, packets
+
         runtime = RuntimeMessages(
             fight,
             runtime_stats_serializer=serializer,
@@ -81,9 +97,7 @@ class DragonPigNativeProvocationPipelineTests(unittest.TestCase):
                 area_callbacks=True,
                 **kw
             ),
-            turn_end_provider=lambda phase, **kw: prepare_server_turn_end(
-                character, monsters, phase, deck, rng=rng, **kw
-            ),
+            turn_end_provider=prepare_end,
             expiration_runtime_factory=lambda *, action_id: server_runtime(
                 character, monsters, deck, action_id=action_id, critical=False, rng=rng
             )[0],
@@ -131,12 +145,26 @@ class DragonPigNativeProvocationPipelineTests(unittest.TestCase):
         self.assertEqual(transaction.plan["costs"]["ap"], 2)
         commit_spell_transaction(runtime, transaction, stats_serializer=serializer)
         after = runtime.fight.actors[7]
+        paid = dict(ap=after.ap, provocation=level(after), hp=after.hp)
+        for _ in range(7):
+            advance_actual_turn(runtime)
+            if own_end_states and 1889 in own_end_states[-1]:
+                break
+        self.assertEqual(own_end_states, [{1813: 4}, {1813: 8}, {1813: 14, 1889: 1}])
+        self.assertIn(
+            (1889, 1),
+            {
+                (e.reference, e.level)
+                for e in runtime.fight.actors[7].state_ledger.entries
+            },
+        )
         receipt = dict(
-            scope="Real arena and one paid action; consuming attacks, phase transitions and victory remain separate",
+            scope="Real arena, paid spell and native owner-end provocation threshold",
+            own_end_states=own_end_states,
             scene=preparation,
             healthy_owned_player=facts,
             before=before,
-            after=dict(ap=after.ap, provocation=level(after), hp=after.hp),
+            after=paid,
             native_initialization=deepcopy(
                 runtime.fight.native_npc_initialization_receipts
             ),
@@ -147,5 +175,5 @@ class DragonPigNativeProvocationPipelineTests(unittest.TestCase):
             ROOT
             / ".runtime/parallel-readiness-20261021/dragon-pig-paid-provocation-receipt.json"
         ).write_text(json.dumps(receipt, indent=2, default=str) + "\n")
-        self.assertEqual(after.ap, before["ap"] - 2)
-        self.assertGreater(level(after), before["provocation"])
+        self.assertEqual(paid["ap"], before["ap"] - 2)
+        self.assertGreater(paid["provocation"], before["provocation"])

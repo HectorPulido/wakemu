@@ -222,6 +222,7 @@ pub fn ordinary_summon_only(reference: i64) -> bool {
             | 4539
             | 4559
             | 5034
+            | 5115
             | 5403
             | 5404
             | 5528

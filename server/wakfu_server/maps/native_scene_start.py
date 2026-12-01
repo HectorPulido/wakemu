@@ -94,6 +94,10 @@ def _receipt(db, instance_id, rule):
 
 
 def project_configuration(db, run, config):
+    from wakfu_server import neo_d219_challenge
+
+    if neo_d219_challenge.configured(config["topology"]):
+        return neo_d219_challenge.project(db, run, config)
     rule = binding(config["topology"], db=db)
     if rule is None:
         return config
@@ -119,6 +123,10 @@ def project_configuration(db, run, config):
 
 
 def can_spawn(topology):
+    from wakfu_server import neo_d219_challenge
+
+    if neo_d219_challenge.configured(topology):
+        return topology.get("_local_neo_d219_started") is True
     return binding(topology) is None or topology.get("_native_scene_started") is True
 
 
@@ -208,6 +216,19 @@ def validate_movement(topology, request):
 
 
 def packets(topology):
+    from wakfu_server import neo_d219_challenge
+
+    if neo_d219_challenge.configured(topology):
+        from wakfu_server.dungeon_object_states import state_payload
+
+        opened = topology.get("_local_neo_d219_started") is True
+        payload = state_payload(visible=True, usable=not opened, state_id=int(opened))
+        return (
+            (
+                12344,
+                struct.pack(">qH", neo_d219_challenge.SOURCE, len(payload)) + payload,
+            ),
+        )
     rule = binding(topology)
     if rule is None:
         return ()
@@ -428,6 +449,7 @@ def start(
     if blocked or is_hero:
         raise ValueError("This native scene action requires a free main participant")
     from wakfu_server import dungeon_runtime, dungeon_difficulty, dungeon_entry_payment
+    from wakfu_server import neo_d219_challenge
     from wakfu_server.achievements.service import _owner
     from wakfu_server.environment_interactions import _guard
 
@@ -444,6 +466,18 @@ def start(
         run, config = dungeon_runtime.configuration_for_instance(
             db, current["instance_id"]
         )
+        if neo_d219_challenge.configured(config["topology"]):
+            return neo_d219_challenge.start(
+                db,
+                store,
+                account_id,
+                generation,
+                current,
+                run,
+                (source_id, action, parameter),
+                groups,
+                geometry,
+            )
         rule = binding(config["topology"])
         if rule is None or (source_id, action, parameter) != (
             rule["source_id"],
@@ -546,4 +580,14 @@ def handles(store, character, body):
     if len(body) != 12 or character.get("instance_id", 0) <= 0:
         return False
     identity = struct.unpack_from(">q", body)[0]
+    from wakfu_server import neo_d219_challenge
+
+    if neo_d219_challenge.handles(character, body):
+        from wakfu_server import dungeon_runtime
+
+        with store.connection() as db:
+            _, config = dungeon_runtime.configuration_for_instance(
+                db, character["instance_id"]
+            )
+            return neo_d219_challenge.configured(config["topology"])
     return (character["map_id"], identity) in _source_identities()

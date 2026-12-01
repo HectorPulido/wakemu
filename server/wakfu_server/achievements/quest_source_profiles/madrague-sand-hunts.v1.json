@@ -1,0 +1,241 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "provenance": "Original local owner-only Bilbiza sand outings using the existing monster references and native ordinary drops. Combat never completes the Gnat delivery.",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "d": 2898,
+      "aHe": "IsAchievementActive(2898) and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "aeV": 5,
+      "aqb": false,
+      "bwX": 531,
+      "cjG": 395,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 10 and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "cjJ": [
+        {
+          "d": 5901,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 5,
+              "ckh": -12,
+              "cki": 2,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4477,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            50000
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4478,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20391,
+            60
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 10,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 1816682400000,
+      "cjU": 86400,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 1,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2903,
+      "aHe": "IsAchievementActive(2903) and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "aeV": 5,
+      "aqb": false,
+      "bwX": 531,
+      "cjG": 395,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 36 and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "cjJ": [
+        {
+          "d": 5906,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 5,
+              "ckh": -12,
+              "cki": 2,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4487,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            90000
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4488,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20391,
+            110
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4489,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20392,
+            2
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 40,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 1816682400000,
+      "cjU": 2937600,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 4,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "bilbiza-fine-sand-hunt",
+      "quest_id": 2898,
+      "objective_id": 5901,
+      "native_definition_sha256": "add6781d078ec5bd864d705a55baae6b994593047b33f091af9a5a0119cb1ff1",
+      "mode": "encounter",
+      "source": {
+        "id": 4018,
+        "map_id": 458,
+        "type": "LocalMadragueSandHunt",
+        "auto": false
+      },
+      "action": {
+        "criterion": "IsAchievementRunning(2898) and IsAchievementComplete(2913) and not IsHero()",
+        "effects": []
+      },
+      "approaches": [
+        [
+          -62,
+          -29,
+          0
+        ]
+      ],
+      "roster": [
+        {
+          "reference": 4018,
+          "count": 1
+        },
+        {
+          "reference": 4019,
+          "count": 1
+        },
+        {
+          "reference": 4020,
+          "count": 1
+        },
+        {
+          "reference": 4021,
+          "count": 1
+        }
+      ],
+      "scenario": null,
+      "native_occupation_ms": 0,
+      "evidence": [
+        "Existing ordinary item20413 drops on stock [4018, 4019, 4020, 4021]; no active native population owner is installed for these references.",
+        "Published Bilbiza shore placement has a two-way native walk from the public boat and an ordinary combat approach."
+      ]
+    },
+    {
+      "id": "bilbiza-black-sand-hunt",
+      "quest_id": 2903,
+      "objective_id": 5906,
+      "native_definition_sha256": "c56ede2c8027a0ff3cd236173640f3069dfb7f3b2024ff04dd9ca2d836600fd8",
+      "mode": "encounter",
+      "source": {
+        "id": 4022,
+        "map_id": 458,
+        "type": "LocalMadragueSandHunt",
+        "auto": false
+      },
+      "action": {
+        "criterion": "IsAchievementRunning(2903) and IsAchievementComplete(2901) and not IsHero()",
+        "effects": []
+      },
+      "approaches": [
+        [
+          -62,
+          -29,
+          0
+        ]
+      ],
+      "roster": [
+        {
+          "reference": 4022,
+          "count": 1
+        }
+      ],
+      "scenario": null,
+      "native_occupation_ms": 0,
+      "evidence": [
+        "Existing ordinary item20414 drops on stock [4022]; no active native population owner is installed for these references.",
+        "Published Bilbiza shore placement has a two-way native walk from the public boat and an ordinary combat approach."
+      ]
+    }
+  ]
+}

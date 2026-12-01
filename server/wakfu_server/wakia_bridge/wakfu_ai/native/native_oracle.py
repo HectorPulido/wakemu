@@ -1564,10 +1564,16 @@ def native_boundary_owner(oracle, runtime):
     runtime-independent lifecycle implementations get a separate callback owner.
     Custom providers and oracle extensions preserve their previous ownership.
     """
+    from ..context.native_fingerprint import NativeLineages
+
+    if type(oracle) is not _GC_ORACLE_TYPE or NativeOracle is not _GC_ORACLE_TYPE:
+        return oracle
+    fields = vars(oracle)
+    expected = _BOUNDARY_FIELDS
+    if type(fields.get("_native_fingerprint_lineages")) is NativeLineages:
+        expected = expected | {"_native_fingerprint_lineages"}
     if (
-        type(oracle) is not _GC_ORACLE_TYPE
-        or NativeOracle is not _GC_ORACLE_TYPE
-        or set(vars(oracle)) != _BOUNDARY_FIELDS
+        fields.keys() != expected
         or oracle.runtime is not runtime
         or oracle.outcome_features_provider is not None
     ):
@@ -1582,7 +1588,8 @@ def native_boundary_owner(oracle, runtime):
         if getattr(type(oracle), name) is not original:
             return oracle
     owner = object.__new__(_GC_ORACLE_TYPE)
-    owner.__dict__.update(vars(oracle))
+    # Fingerprint lineages belong to the planning turn, never to callbacks.
+    owner.__dict__.update((name, fields[name]) for name in _BOUNDARY_FIELDS)
     owner.runtime = None
     owner._native_boundary_fight_id = runtime.fight.id
     return owner

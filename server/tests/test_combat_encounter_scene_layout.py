@@ -11,6 +11,7 @@ from psycopg.pq import TransactionStatus
 from wakfu_server.combat_encounter_scene_layout import (
     prepare_encounter_scene,
     resolve_layout,
+    prepare_pinned_boss_arena,
     scene_player_position,
 )
 
@@ -46,12 +47,27 @@ class ScenePlacementTests(unittest.TestCase):
             boss_footprint=((0, 0, 0),),
             boss_direction=1,
         )
+        from wakfu_server.combat_qi_surfaces import NativeQISurfaces
+
+        def surfaces(map_id):
+            digest = "0" * 64
+            return NativeQISurfaces(
+                dict(
+                    schema="native-QI-Vy-columns-v1",
+                    map_id=map_id,
+                    source_sha256=digest,
+                    chunks=[],
+                ),
+                map_id=map_id,
+                source_sha256=digest,
+            )
+
         self.patches = ExitStack()
         self.addCleanup(self.patches.close)
         self.patches.enter_context(
             patch(
                 "wakfu_server.combat_qi_surface_catalog.native_qi_surfaces",
-                return_value=object(),
+                side_effect=surfaces,
             )
         )
         self.patches.enter_context(
@@ -74,6 +90,23 @@ class ScenePlacementTests(unittest.TestCase):
             dict(map_id=99, instance_id=123),
             layout=self.layout,
         )
+
+    def test_pinned_boss_uses_its_board_and_checks_original_room_positions(self):
+        room = {(20, 20, 0), (30, 20, 0)}
+        with patch(
+            "wakfu_server.combat_encounter_scene_layout.resolve_layout",
+            return_value=self.layout,
+        ):
+            prepared = prepare_pinned_boss_arena(self.character, self.members, room)
+            self.assertEqual(prepared["validated_cells"], self.cells)
+            self.assertEqual(prepared["instance_id"], self.character["id"])
+            self.assertEqual(
+                prepared["participant_positions"], [((30, 20, 0), (0, 0, 0))]
+            )
+            with self.assertRaisesRegex(ValueError, "outside its pinned room"):
+                prepare_pinned_boss_arena(self.character, self.members, {(20, 20, 0)})
+        self.assertIsNone(prepare_pinned_boss_arena(self.character, self.members, room))
+        self.assertIsNone(prepare_pinned_boss_arena(self.character, self.members, None))
 
     def test_normal_encounter_preserves_arena_without_loading_reconstruction(self):
         from wakfu_server import combat_encounter_roles as roles
@@ -473,6 +506,10 @@ class PlacementDB:
         self.inserts = 0
 
     def execute(self, sql, params=None):
+        if sql.startswith("SELECT pg_advisory_xact_lock"):
+            return None
+        if sql.startswith("SELECT p.layout->'wire_instance_id' AS wire_id"):
+            return SimpleNamespace(fetchall=lambda: [])
         if sql.startswith("SELECT status FROM combat_fights"):
             result = {"status": "placement"}
         elif sql.startswith("SELECT 1 FROM combat_fight_participants"):

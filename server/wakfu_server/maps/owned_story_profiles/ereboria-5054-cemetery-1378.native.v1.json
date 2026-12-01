@@ -1,0 +1,20 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1378,
+  "objects": [
+    {
+      "chunk": "-1_-1",
+      "id": 33789,
+      "payload_hex": "02000000000b010000000d0000010562fffffff9fffffffdfff5000101010100000001fffffff9fffffffdfff50004343236350000003baf0000",
+      "x": -7.0,
+      "y": -3.0,
+      "map_id": 1378,
+      "z": -11.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "scenario_events": [],
+  "presentations": [],
+  "provenance": "Installed scenario 2525 describes an ambush and subsequent cemetery observations. A private ordinary encounter for the owner follows the native 5054 briefing, preserving public travel outside that phase. The roster uses existing ordinary Abyssal breeds. Its composition is authored locally and the objective requires settled victory."
+}

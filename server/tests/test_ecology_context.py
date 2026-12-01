@@ -1,5 +1,7 @@
 import unittest
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import nullcontext
+from threading import Barrier, Event
 from types import SimpleNamespace
 from unittest.mock import patch
 from wakfu_server import ecology_context
@@ -82,6 +84,103 @@ class EcologyContextTests(unittest.TestCase):
                 encode.call_args.kwargs,
                 dict(monster_counts={}, plant_counts={}, open_test_policy=True),
             )
+
+    def test_peer_burst_shares_counts_and_reencodes_each_current_region(self):
+        players = 32
+        start = Barrier(players)
+        shared_read_waiting = Event()
+        now = 10.0
+
+        class ObservedFuture(Future):
+            def result(self, timeout=None):
+                shared_read_waiting.set()
+                return super().result(timeout)
+
+        def snapshot(*args, **kwargs):
+            if not shared_read_waiting.wait(timeout=3):
+                raise AssertionError(
+                    "The concurrent readers did not share a pending read"
+                )
+            return {
+                "complete": True,
+                "regions": {7: {"plant": {1: 3}}, 8: {"plant": {1: 4}}},
+            }
+
+        def encode(character, region, *, plant_counts, **kwargs):
+            return character["id"], region, plant_counts.pop(1)
+
+        def publish(player):
+            start.wait(timeout=3)
+            return ecology_context.packet(
+                self.store,
+                dict(self.character, id=player, x=player % 2),
+                share_population=True,
+            )
+
+        with (
+            patch.object(ecology_context, "Future", ObservedFuture),
+            patch.object(ecology_context, "monotonic", side_effect=lambda: now),
+            patch.object(
+                ecology_context.territory_cells,
+                "region_at",
+                side_effect=lambda m, x, y: 7 + x,
+            ),
+            patch.object(
+                ecology_context.ecology_population, "snapshot", side_effect=snapshot
+            ) as reads,
+            patch.object(
+                ecology_context.planting_cells, "region_context", side_effect=encode
+            ),
+            ThreadPoolExecutor(max_workers=players) as workers,
+        ):
+            self.assertEqual(
+                list(workers.map(publish, range(players))),
+                [(i, 7 + i % 2, 3 + i % 2) for i in range(players)],
+            )
+            reads.assert_called_once()
+
+            second_instance = dict(self.character, id=100, x=0, instance_id=19)
+            self.assertEqual(
+                ecology_context.packet(
+                    self.store, second_instance, share_population=True
+                ),
+                (100, 7, 3),
+            )
+            self.assertEqual(reads.call_count, 2)
+
+            now += 2
+            ecology_context.packet(
+                self.store, dict(self.character, id=200, x=0), share_population=True
+            )
+            self.assertEqual(reads.call_count, 3)
+
+    def test_incomplete_publication_read_is_retried(self):
+        responses = [
+            {"complete": False, "regions": {}},
+            {"complete": True, "regions": {}},
+        ]
+        with (
+            patch.object(ecology_context.territory_cells, "region_at", return_value=7),
+            patch.object(
+                ecology_context.ecology_population, "snapshot", side_effect=responses
+            ) as reads,
+            patch.object(
+                ecology_context.planting_cells,
+                "region_context",
+                return_value=(12789, b"known"),
+            ),
+        ):
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                ecology_context.packet(
+                    self.store, self.character, share_population=True
+                )
+            self.assertEqual(
+                ecology_context.packet(
+                    self.store, self.character, share_population=True
+                ),
+                (12789, b"known"),
+            )
+        self.assertEqual(reads.call_count, 2)
 
 
 from postgres_case import PostgresCase

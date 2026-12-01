@@ -21,6 +21,8 @@ from .mission_progress import advance_objective
 
 SCHEMA = "native-achievement-completed-sets-v1"
 PROFILE = Path(__file__).with_name("achievement_set_profiles") / "otomai-hunter.json"
+ASTRUB_PROFILE = PROFILE.with_name("astrub-prologue.json")
+NATIONS_PROFILE = PROFILE.with_name("nations-chapters.json")
 ZINIT_PROFILE = PROFILE.with_name("zinit-chapters.json")
 LOWER_SLOPE_PROFILE = PROFILE.with_name("zinit-lower-slope.json")
 ELIOCALYPSE_PROFILE = PROFILE.with_name("eliocalypse-chapter-one.json")
@@ -88,6 +90,8 @@ def _active_profile():
     hunter = profile()
     bindings = list(hunter["bindings"])
     for path in (
+        ASTRUB_PROFILE,
+        NATIONS_PROFILE,
         ZINIT_PROFILE,
         LOWER_SLOPE_PROFILE,
         ELIOCALYPSE_PROFILE,

@@ -1,13 +1,14 @@
 """Keep achievement projections on the caller's database snapshot."""
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from wakfu_server.achievements import catalog, service
 
 
 class AchievementProjectSectionDatabaseTests(unittest.TestCase):
     def test_supplied_connection_is_forwarded_to_catalog_without_fallback(self):
-        connection = object()
+        connection = Mock()
+        connection.execute.return_value.fetchone.return_value = None
         progress = {
             "variables": {},
             "objectives": [],

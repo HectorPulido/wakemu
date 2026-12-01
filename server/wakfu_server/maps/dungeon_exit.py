@@ -5,7 +5,8 @@ from .dungeon_transition_recovery import DungeonExitDeferred
 
 import struct
 
-from wakfu_server import generic_transports, player_parties
+from psycopg.types.json import Jsonb
+from wakfu_server import generic_transports, mission_transport, player_parties
 
 
 def exit_alias_ids(topology):
@@ -89,6 +90,9 @@ def physical_exit_binding(topology, source, destination_id=None, *, native_sourc
 
 def validate_foreign_exterior(topology):
     """Validate each explicitly pinned foreign exit against complete native data."""
+    from wakfu_server.achievements import red_eyes_passage
+
+    red_eyes_passage.configured(topology)
     policy = topology.get("native_foreign_exterior_policy")
     if policy is None:
         return {}
@@ -300,13 +304,30 @@ def leave(
                 completed=(progress is not None and progress["status"] == "completed"),
             ):
                 raise ValueError("Foreign native dungeon exit is locked")
-        return resolve(
+        destination = resolve(
             character,
             body,
             entry_map_id=run["entry_map_id"],
             source_allowed=source_allowed,
             topology=topology,
         )
+        from wakfu_server.achievements import red_eyes_passage
+
+        if (
+            identity == red_eyes_passage.SOURCE
+            and topology is not None
+            and red_eyes_passage.configured(topology)
+        ):
+            if run["context_route_key"] != red_eyes_passage.ROUTE:
+                raise ValueError("Red Eyes annex belongs to its original dungeon route")
+            return dict(
+                destination,
+                red_eyes_passage=True,
+                quest_packets=red_eyes_passage.annex_exited(
+                    db, store, character, run["instance_id"]
+                ),
+            )
+        return destination
 
     return _leave(
         store,
@@ -475,6 +496,7 @@ def _leave(
     with store.connection() if _db is None else nullcontext(_db) as db:
         # Match entry and party mutation ordering before taking session rows.
         player_parties._lock_members(db, [character_id])
+        db.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,))
         store.lock_character(db, account_id, generation, character_id)
         character = store.character(account_id, character_id, db=db)
         identity = db.execute(
@@ -519,8 +541,9 @@ def _leave(
             "UPDATE dungeon_instances SET revision=%s WHERE instance_id=%s",
             (revision, run["instance_id"]),
         )
-        db.execute(
-            "UPDATE characters SET map_id=%s,instance_id=%s,x=%s,y=%s,z=%s WHERE id=%s",
+        saved = db.execute(
+            "UPDATE characters SET map_id=%s,instance_id=%s,x=%s,y=%s,z=%s WHERE id=%s "
+            "RETURNING id,account_id,level,map_id,instance_id,x,y,z",
             (
                 destination["map_id"],
                 destination_instance,
@@ -529,7 +552,11 @@ def _leave(
                 destination["z"],
                 character_id,
             ),
-        )
+        ).fetchone()
+        if destination.get("red_eyes_passage") is True:
+            from wakfu_server.achievements import source_quest_encounters
+
+            source_quest_encounters.on_red_eyes_passage(db, store, saved)
         db.execute(
             "UPDATE dungeon_instance_members SET status='returned',ended_at=%s WHERE instance_id=%s AND character_id=%s",
             (store.now(), run["instance_id"], character_id),
@@ -538,11 +565,64 @@ def _leave(
             "UPDATE dungeon_transition_outbox SET status='superseded',superseded_at=%s WHERE character_id=%s AND status='pending'",
             (store.now(), character_id),
         )
+        owned_heroes = db.execute(
+            "SELECT c.id,c.map_id,c.instance_id "
+            "FROM account_hero_slots h JOIN account_hero_rosters r USING(account_id) "
+            "JOIN dungeon_instance_members m ON m.character_id=h.character_id "
+            "JOIN characters c ON c.id=h.character_id "
+            "WHERE h.account_id=%s AND r.leader_id=%s AND m.instance_id=%s AND m.status='active' "
+            "ORDER BY c.id",
+            (account_id, character_id, run["instance_id"]),
+        ).fetchall()
+        if destination_instance and owned_heroes:
+            raise DungeonExitDeferred(
+                "Owner-only cinematic cannot include active heroes"
+            )
+        arrivals = [(character, saved)]
+        for owned in owned_heroes:
+            hero_id = owned["id"]
+            store.lock_character(db, account_id, generation, hero_id, selected=False)
+            if in_fight(hero_id) is not False:
+                raise DungeonExitDeferred("Owned hero cannot leave during combat")
+            saved_hero = db.execute(
+                "UPDATE characters SET map_id=%s,instance_id=0,x=%s,y=%s,z=%s WHERE id=%s "
+                "RETURNING id,account_id,level,map_id,instance_id,x,y,z",
+                tuple(destination[key] for key in ("map_id", "x", "y", "z"))
+                + (hero_id,),
+            ).fetchone()
+            arrivals.append((owned, saved_hero))
+            db.execute(
+                "UPDATE dungeon_instance_members SET status='returned',ended_at=%s "
+                "WHERE instance_id=%s AND character_id=%s",
+                (store.now(), run["instance_id"], hero_id),
+            )
+            db.execute(
+                "UPDATE dungeon_transition_outbox SET status='superseded',superseded_at=%s "
+                "WHERE character_id=%s AND status='pending'",
+                (store.now(), hero_id),
+            )
+        from wakfu_server.characters.dungeon_modulation_health import reconcile
+
+        reconcile(
+            store,
+            db,
+            [character_id, *(owned["id"] for owned in owned_heroes)],
+        )
+        quest_packets = destination.pop("quest_packets", ())
+        destination.pop("red_eyes_passage", None)
+        mission_packets = [(opcode, payload.hex()) for opcode, payload in quest_packets]
+        mission_packets.extend(
+            packet
+            for source, saved in arrivals
+            for packet in mission_transport.dungeon_exit_arrival_packets(
+                db, store, source, saved, revision
+            )
+        )
         db.execute(
             "INSERT INTO dungeon_transition_outbox(instance_id,party_id,transition_revision,character_id,"
             "session_generation,source_map_id,source_instance_id,source_x,source_y,source_z,"
-            "destination_map_id,destination_instance_id,destination_x,destination_y,destination_z,transition_kind) "
-            "VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'exit')",
+            "destination_map_id,destination_instance_id,destination_x,destination_y,destination_z,transition_kind,"
+            "mission_packets) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'exit',%s)",
             (
                 run["instance_id"],
                 run["party_id"],
@@ -559,44 +639,8 @@ def _leave(
                 destination["x"],
                 destination["y"],
                 destination["z"],
+                Jsonb(mission_packets),
             ),
-        )
-        owned_heroes = db.execute(
-            "SELECT h.character_id FROM account_hero_slots h JOIN account_hero_rosters r USING(account_id) "
-            "JOIN dungeon_instance_members m ON m.character_id=h.character_id "
-            "WHERE h.account_id=%s AND r.leader_id=%s AND m.instance_id=%s AND m.status='active'",
-            (account_id, character_id, run["instance_id"]),
-        ).fetchall()
-        if destination_instance and owned_heroes:
-            raise DungeonExitDeferred(
-                "Owner-only cinematic cannot include active heroes"
-            )
-        for owned in owned_heroes:
-            hero_id = owned["character_id"]
-            store.lock_character(db, account_id, generation, hero_id, selected=False)
-            if in_fight(hero_id) is not False:
-                raise DungeonExitDeferred("Owned hero cannot leave during combat")
-            db.execute(
-                "UPDATE characters SET map_id=%s,instance_id=0,x=%s,y=%s,z=%s WHERE id=%s",
-                tuple(destination[key] for key in ("map_id", "x", "y", "z"))
-                + (hero_id,),
-            )
-            db.execute(
-                "UPDATE dungeon_instance_members SET status='returned',ended_at=%s "
-                "WHERE instance_id=%s AND character_id=%s",
-                (store.now(), run["instance_id"], hero_id),
-            )
-            db.execute(
-                "UPDATE dungeon_transition_outbox SET status='superseded',superseded_at=%s "
-                "WHERE character_id=%s AND status='pending'",
-                (store.now(), hero_id),
-            )
-        from wakfu_server.characters.dungeon_modulation_health import reconcile
-
-        reconcile(
-            store,
-            db,
-            [character_id, *(owned["character_id"] for owned in owned_heroes)],
         )
         remaining = db.execute(
             "SELECT 1 FROM dungeon_instance_members WHERE instance_id=%s AND status='active' LIMIT 1",

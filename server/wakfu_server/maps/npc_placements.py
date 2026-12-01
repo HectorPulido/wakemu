@@ -1,8 +1,9 @@
 """Accredited original NPC positions, independent of dialogue availability.
 
-These actors have no combat registration or server interaction handler. Native
-collection actions are explicitly disabled until their own contracts exist.
+These actors have no combat registration. Actions remain disabled until an
+authorized provider exists for the receiving character's scene.
 """
+
 import re
 import struct
 
@@ -52,7 +53,71 @@ def validate(row, *, allow_level_zero=False):
     return row
 
 
-def load_scene(db, map_id, instance_id):
+def _overlay_actions(db, rows, character):
+    """Read the receiving owner's native NPC dialogue capabilities."""
+    from wakfu_server import quest_npc
+    from wakfu_server.dungeon_achievement_authority import queries_from_snapshot
+
+    actors = {row["actor_id"]: row for row in rows}
+    if not any(
+        "existing_native_actor" in item and item["row"]["actor_id"] in actors
+        for item in quest_npc._reviewed_source()["placements"]
+    ):
+        return {}
+    published = quest_npc.publication(db)
+    if published is None:
+        return {}
+    state = db.execute(
+        "SELECT a.snapshot FROM character_achievement_authority a "
+        "JOIN characters c ON c.id=a.character_id "
+        "WHERE c.id=%s AND c.account_id=%s AND c.deleted_at IS NULL",
+        (character["id"], character["account_id"]),
+    ).fetchone()
+    if state is None:
+        return {}
+    authority = queries_from_snapshot(state["snapshot"])
+    result = {}
+    for item in published[0]["placements"]:
+        proof = item.get("existing_native_actor")
+        placed = item["row"]
+        actor = actors.get(placed["actor_id"])
+        if (
+            proof is not None
+            and actor is not None
+            and matches_overlay(actor, item)
+            and sum(
+                authority["IsAchievementRunning"](identity)
+                for identity in proof["quest_ids"]
+            )
+            == 1
+        ):
+            result[actor["actor_id"]] = placed["action_ids"]
+    return result
+
+
+def matches_overlay(native, item):
+    """Qualify the published overlay against this accredited physical actor."""
+    placed = item["row"]
+    return (
+        native["source_sha256"] == item["existing_native_actor"]["source_sha256"]
+        and all(
+            native[field] == placed[field]
+            for field in (
+                "actor_id",
+                "reference_id",
+                "map_id",
+                "instance_id",
+                "x",
+                "y",
+                "z",
+                "direction",
+            )
+        )
+        and set(placed["action_ids"]) <= set(native["native_action_ids"])
+    )
+
+
+def load_scene(db, map_id, instance_id, *, character=None):
     if instance_id != 0:
         return ()
     rows = db.execute(
@@ -65,16 +130,28 @@ def load_scene(db, map_id, instance_id):
     from wakfu_server.weekly_hunter_npc import ACTOR, enabled
 
     published = enabled(db) if any(row["actor_id"] == ACTOR for row in rows) else False
+    actions = (
+        _overlay_actions(db, rows, character)
+        if rows
+        and character is not None
+        and (character["map_id"], character.get("instance_id", 0))
+        == (map_id, instance_id)
+        else {}
+    )
     return tuple(
         validate(
-            dict(row, weekly_hunter_enabled=published and row["actor_id"] == ACTOR)
+            dict(
+                row,
+                weekly_hunter_enabled=published and row["actor_id"] == ACTOR,
+                quest_dialogue_enabled_actions=actions.get(row["actor_id"], ()),
+            )
         )
         for row in rows
     )
 
 
 def spawn(row):
-    """Publish native format11 with every original collection action masked."""
+    """Publish native format11 with only qualified provider actions unmasked."""
     validate(row)
     return _spawn(row)
 
@@ -117,11 +194,14 @@ def _spawn(row):
     out += b"\x00" + struct.pack(
         ">qHhh", -row["actor_id"], 1, row["reference_id"], row["level"]
     )
-    actions = row["native_action_ids"]
+    enabled_actions = set(row.get("quest_dialogue_enabled_actions", ()))
     if row.get("weekly_hunter_enabled"):
         from wakfu_server.weekly_hunter_npc import ACTION
 
-        actions = [action for action in actions if action != ACTION]
+        enabled_actions.add(ACTION)
+    actions = [
+        action for action in row["native_action_ids"] if action not in enabled_actions
+    ]
     out += struct.pack(">hhH", -1, -1, len(actions)) + b"".join(
         struct.pack(">i", action) for action in actions
     )

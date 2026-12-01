@@ -1989,11 +1989,39 @@ class InventorySessionMixin:
             synchronization,
             reload_inventory,
         )
+        from wakfu_server.achievements.percedal_training import WHISTLE
 
         self.state.synchronization = synchronization
         self.state.reload_inventory = reload_inventory
         from psycopg import Error as ConsumableDatabaseError
         from psycopg_pool import PoolTimeout as ConsumablePoolTimeout
+
+        body = self.state.body
+        item_uid = struct.unpack_from(">q", body)[0] if len(body) >= 8 else None
+        if item_uid is not None and any(
+            item["uid"] == item_uid and item["reference"] == WHISTLE
+            for item in self.state.character.get("inventory_items", ())
+        ):
+            from wakfu_server import percedal_whistle
+
+            try:
+                self.state.percedal_whistle = percedal_whistle.arm(
+                    self.runtime.STORE,
+                    self.state.account_id,
+                    self.state.generation,
+                    self.state.character["id"],
+                    body,
+                    in_fight=self.state.fight is not None,
+                )
+                message = "The whistle is ready for your next eligible training fight."
+            except (ValueError, ConsumableDatabaseError, ConsumablePoolTimeout):
+                message = "The training whistle is unavailable right now."
+            self.runtime.send(
+                self.state.connection,
+                self.state.service,
+                *self.state.information(message),
+            )
+            return DispatchResult.CONTINUE
 
         try:
             self.state.result = use(
@@ -2751,30 +2779,70 @@ class InventorySessionMixin:
             )
         return DispatchResult.FALLTHROUGH
 
+    def dungeon_build_packets(self, character):
+        from wakfu_server.characters.dungeon_modulation_publication import packets
+
+        return packets(
+            character,
+            self.runtime.fixture,
+            owned_characters=self.runtime.STORE.characters(self.state.account_id),
+            owned_hero=character["id"] != self.state.character["id"],
+        )
+
+    def activate_owned_build(self, actor_id, index):
+        is_leader = actor_id == self.state.character["id"]
+        previous = (
+            self.state.character
+            if is_leader
+            else self.runtime.STORE.character(self.state.account_id, actor_id)
+        )
+        selected = self.runtime.STORE.activate_build(
+            self.state.account_id,
+            self.state.generation,
+            actor_id,
+            index,
+            in_fight=self.state.fight is not None,
+        )
+        if is_leader:
+            private = self.active_private_session()
+            if private is not None and private.owns(previous):
+                selected = private.refresh(previous, selected)
+            self.state.character = selected
+        if selected.get("dungeon_modulation") and (
+            previous.get("effective_level") != selected.get("effective_level")
+            or previous["builds"] != selected["builds"]
+        ):
+            packets = self.dungeon_build_packets(selected)
+        elif is_leader:
+            from wakfu_server.combat_lifecycle import outside_progression
+
+            packets = (
+                self.runtime.builds.selection_message(selected),
+                outside_progression(selected, wp=self.runtime.COMBAT_TEST_WP),
+            )
+        else:
+            from wakfu_server import hero_wire
+
+            packets = (
+                self.runtime.builds.selection_message(selected),
+                hero_wire.refresh(self.runtime.OWNED_HERO_TEMPLATE, selected),
+                hero_wire.statistics(selected),
+            )
+        for packet in packets:
+            self.runtime.send(self.state.connection, self.state.service, *packet)
+        self.publish_mount_equipment(previous, selected)
+        self.runtime.record(
+            event="build_activated",
+            actor_id=actor_id,
+            build_index=index,
+            revision=selected["build_selection_revision"],
+        )
+        return selected
+
     def handle_build_reset(self):
-        self.state.previous_mount_character = self.state.character
         try:
-            (
-                self.state.requested_actor,
-                self.state.index,
-            ) = self.runtime.builds.decode_activation(self.state.body)
-            if self.state.requested_actor != self.state.character["id"]:
-                raise ValueError("Build activation belongs to another character")
-            self.state.saved = self.runtime.STORE.activate_build(
-                self.state.account_id,
-                self.state.generation,
-                self.state.character["id"],
-                self.state.index,
-                in_fight=self.state.fight is not None,
-            )
-            self.state.character = (
-                self.active_private_session().refresh(
-                    self.state.character, self.state.saved
-                )
-                if self.active_private_session() is not None
-                and self.active_private_session().owns(self.state.character)
-                else self.state.saved
-            )
+            actor_id, index = self.runtime.builds.decode_activation(self.state.body)
+            self.activate_owned_build(actor_id, index)
         except (ValueError, UnicodeError) as error:
             self.runtime.send(
                 self.state.connection,
@@ -2785,32 +2853,6 @@ class InventorySessionMixin:
                 event="build_activation_rejected",
                 actor_id=self.state.character["id"],
                 reason=str(error),
-            )
-        else:
-            self.runtime.send(
-                self.state.connection,
-                self.state.service,
-                *self.runtime.builds.selection_message(self.state.character),
-            )
-            self.publish_mount_equipment(
-                self.state.previous_mount_character, self.state.character
-            )
-            from wakfu_server.combat_lifecycle import outside_progression
-
-            self.state.outside_progression = outside_progression
-
-            self.runtime.send(
-                self.state.connection,
-                self.state.service,
-                *self.state.outside_progression(
-                    self.state.character, wp=self.runtime.COMBAT_TEST_WP
-                ),
-            )
-            self.runtime.record(
-                event="build_activated",
-                actor_id=self.state.character["id"],
-                build_index=self.state.index,
-                revision=self.state.character["build_selection_revision"],
             )
         return DispatchResult.FALLTHROUGH
 
@@ -2883,9 +2925,11 @@ class InventorySessionMixin:
                 self.state.account_id, request_id
             )
             previous_build_character = build_character
-            if (
-                self.state.fight is not None
-                and self.state.index == build_character["active_build_index"]
+            if self.state.fight is not None and self.state.index in (
+                build_character["active_build_index"],
+                build_character.get("dungeon_modulation", {}).get(
+                    "owned_active_build_index"
+                ),
             ):
                 raise self.runtime.builds.BuildOccupationError(
                     "Active build cannot be saved during combat"
@@ -3041,14 +3085,28 @@ class InventorySessionMixin:
                     ),
                     self.state.hero_wire.statistics(build_character),
                 ]
-            for self.state.message_id, self.state.message_body in messages:
-                self.runtime.send(
-                    self.state.connection,
-                    self.state.service,
-                    self.state.message_id,
-                    self.state.message_body,
+            active = build_character["active_build_index"]
+            selection_changed = active != previous_build_character["active_build_index"]
+            projection_changed = selection_changed or (
+                build_character.get("dungeon_modulation")
+                and previous_build_character["builds"].get(active)
+                != build_character["builds"].get(active)
+            )
+            if (
+                projection_changed
+                and build_character.get("dungeon_modulation")
+                and (
+                    self.state.index != active
+                    or selection_changed
+                    or previous_build_character["effective_level"]
+                    != build_character["effective_level"]
                 )
-            if self.state.index == build_character["active_build_index"]:
+            ):
+                # Keep the saved sheet ACK and replace the effective registries together.
+                messages = [messages[0], *self.dungeon_build_packets(build_character)]
+            for packet in messages:
+                self.runtime.send(self.state.connection, self.state.service, *packet)
+            if self.state.index == active or projection_changed:
                 self.publish_mount_equipment(previous_build_character, build_character)
             self.runtime.record(
                 event="build_saved", actor_id=request_id, build_index=self.state.index

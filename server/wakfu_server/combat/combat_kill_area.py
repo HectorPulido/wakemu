@@ -6,7 +6,9 @@ def operand(fight, identity):
     row = getattr(fight, "native_effect_areas", {}).get(identity)
     if row is None or row.get("native_area_contract") not in ("faW", "fbd"):
         return None
-    result = hp_operand(fight, identity)
+    # eXc.bcd permits a completed PV. An earlier sibling may already have
+    # reduced this still-registered area to zero before the HP setter runs.
+    result = hp_operand(fight, identity, allow_completed_area=True)
     if result is None:
         return None
     # The audited wall/faW constructors provide HP but no KO_TIME PA. Future

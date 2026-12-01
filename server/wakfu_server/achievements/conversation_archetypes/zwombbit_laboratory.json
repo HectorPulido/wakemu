@@ -1,0 +1,75 @@
+{
+  "schema": "native-story-conversations-v1",
+  "evidence": "Lab object 20107 uses descriptor 186 and original dialogue action 401, associated uniquely with speaker 2625. The local review adds a physical interaction provider at the native front approach and reuses eligible client nodes. The published plan requires the actual craft and fight for each creature.",
+  "speakers": [
+    {
+      "actor_id": -2251799934991567,
+      "action_id": 401,
+      "quest_ids": [1567, 1568, 1569],
+      "reviewed_site_placement": {
+        "source_id": 20107,
+        "geometry_sha256": "004703a561d908164c7e8f766ed9e474277f7619b447ce73bf7ec6e306b1e3b2",
+        "evidence": "The installed object center (-7,16,2) has native front mask 1. The nearby walkable cell (-5,17,0) anchors a reviewed local dialogue provider and leaves the machine approach (-6,16,0) open."
+      },
+      "placement": {
+        "quest_id": 1568,
+        "activation_policy": "already_running",
+        "row": {
+          "actor_id": -2251799934991567,
+          "reference_id": 2625,
+          "map_id": 593,
+          "instance_id": 0,
+          "x": -5,
+          "y": 17,
+          "z": 0,
+          "direction": 1,
+          "dialogue_root": 2259,
+          "action_ids": [401],
+          "interaction_range": 1,
+          "enabled": true,
+          "provenance": "wakemu.qualified-quest-conversation.v1: REVIEWED SITE-DERIVED RECONSTRUCTION at the laboratory dialogue source 20107."
+        },
+        "interaction_anchor": {"x": -5, "y": 16, "z": 0},
+        "interaction_anchor_evidence": "The native floor has reciprocal edges between the approach and the reviewed provider cell.",
+        "graph": [],
+        "available_quests_on_open": [1568, 1569],
+        "choice_starts": [
+          {
+            "quest_id": 1567,
+            "node_id": 2261,
+            "choice_id": 5431,
+            "criterion": "GetRealLevel() >= 121 && !IsAchievementRunning(1567) && !IsAchievementComplete(1567)",
+            "evidence": "Root 2259 choice 5423 offers the role at the native real-level threshold. Acceptance occurs on the explicit commitment at 2261/5431."
+          },
+          {
+            "quest_id": 1569,
+            "node_id": 2263,
+            "choice_id": 5434,
+            "criterion": "IsAchievementRunning(1568) && !IsAchievementRunning(1569) && !IsAchievementComplete(1569)",
+            "settle_parent_first": true,
+            "evidence": "The owner acknowledges the follow-up recipe instructions on the report's terminal choice. Complete the actual report first, then apply the next quest's native admission conditions."
+          }
+        ]
+      },
+      "available_quests_on_open": [1568, 1569],
+      "graph": [
+        [2259, 5423, 2261],
+        [2261, 5431, 0],
+        [2259, 5437, 2263],
+        [2263, 5434, 0],
+        [2259, 5426, 0]
+      ],
+      "objectives": [
+        {
+          "quest_id": 1568,
+          "objective_id": 2948,
+          "node_id": 2263,
+          "choice_id": 5434,
+          "archetype": "talk",
+          "single_objective": true,
+          "native_guard_path": [[2259, 5437, 2263], [2263, 5434, 0]]
+        }
+      ]
+    }
+  ]
+}

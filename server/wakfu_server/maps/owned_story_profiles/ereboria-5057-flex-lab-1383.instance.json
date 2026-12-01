@@ -1,0 +1,24 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "ereboria-5057-flex-lab-1383",
+  "version": 1,
+  "map_id": 1383,
+  "entry": {
+    "map_id": 1365,
+    "object_id": 33776,
+    "destination_id": 4543
+  },
+  "native_entry_criterion": "IsAchievementObjectiveComplete(10514)\r\nand not IsAchievementObjectiveComplete(10515)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    33774,
+    33775
+  ],
+  "controller_file": "ereboria-5057-flex-lab-1383.json",
+  "encounters_file": "ereboria-5057-flex-lab-1383-encounters.json",
+  "exploration_file": "ereboria-5057-flex-lab-1383.exploration.json",
+  "provenance": "Installed scenario 2524 identifies three distinct native guard formations and the placement-end transition to actual 5400 Flex control. Reviewed local entry assembly preserves original NPC data, excluding the player's tactical body while retaining journal ownership. Three genuine source victories are required. The cinematic is represented by ordinary owned combat presentation."
+}

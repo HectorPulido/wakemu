@@ -67,6 +67,19 @@ def on_transition(db, store, source, saved, route):
         kind="transport_entered",
         reference=destination_id,
     )
+    if (source["map_id"], identity, destination_id) == (1461, 35290, 4741):
+        from . import neo_intro_5609
+
+        packets.extend(
+            neo_intro_5609.settle(
+                db,
+                store,
+                saved,
+                token="neo-5609-hq-entry:" + uuid4().hex,
+                kind="neo_hq_entered",
+                reference=destination_id,
+            )
+        )
     if (source["map_id"], identity, destination_id) == (843, 22386, 1695):
         from wakfu_server import srambad_hunt
 

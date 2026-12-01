@@ -22,6 +22,70 @@ PROFILE = (
 
 
 class OwnedStoryDispatchTests(unittest.TestCase):
+    def test_temple_zone_boundary_packets_do_not_settle_or_show_an_error(self):
+        selected = json.loads(PROFILE.read_text())
+        character = dict(
+            id=7, account_id=3, map_id=887, instance_id=99, x=0, y=-64, z=13
+        )
+        store = SimpleNamespace(
+            connection=lambda: nullcontext(object()),
+            character=lambda *_: character,
+            now=lambda: datetime(2026, 11, 17, tzinfo=timezone.utc),
+        )
+
+        def activate(object_id, action, parameter=0):
+            return owned_story_dispatch.interact(
+                store,
+                3,
+                "lease",
+                character,
+                struct.pack(">qHH", object_id, action, parameter),
+                loaded=True,
+                blocked=False,
+            )
+
+        with (
+            patch("wakfu_server.paid_containers._leased_owner"),
+            patch("wakfu_server.environment_interactions._guard"),
+            patch("wakfu_server.simple_item_actions._idle"),
+            patch.object(
+                owned_story_controller, "_scope", return_value=(selected, set())
+            ),
+            patch.object(owned_story_controller, "pending_scene", return_value=None),
+            patch.object(owned_story_controller, "interact") as settle,
+            patch.object(owned_story_controller, "on_zone_trigger") as trigger,
+            patch.object(owned_companion_rescue, "admit", return_value=[]),
+        ):
+            for action in (9, 10):
+                self.assertIsNone(activate(23540, action))
+            for request in ((23540, 10, 1), (23540, 0, 0), (23583, 9, 0)):
+                with self.subTest(request=request):
+                    with self.assertRaisesRegex(
+                        ValueError, "no unique native descriptor"
+                    ):
+                        activate(*request)
+            settle.assert_not_called()
+            trigger.assert_not_called()
+
+    def test_nileza_chest_reaches_the_published_generic_reward_handler(self):
+        configuration = {
+            "topology": {"owned_story_controller": {"id": "frigost-nileza-vault"}},
+        }
+        state = SimpleNamespace(
+            opcode=12870,
+            character={"map_id": 524, "instance_id": 99},
+            body=struct.pack(">qHH", 18088, 0, 0),
+            connection=SimpleNamespace(),
+        )
+        runtime = SimpleNamespace(
+            STORE=SimpleNamespace(connection=lambda: nullcontext(object())),
+        )
+        session = SimpleNamespace(state=state, runtime=runtime)
+        with patch.object(
+            owned_story_dispatch, "_configuration", return_value=configuration
+        ):
+            self.assertFalse(owned_story_dispatch.handle_interaction(session))
+
     def test_literal_prison_door_requires_native_open_victory_and_key(self):
         from wakfu_server import world_static
         from wakfu_server.achievements import storage

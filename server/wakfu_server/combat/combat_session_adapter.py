@@ -7,7 +7,7 @@ accepted action through these ordered registry operations.
 
 from wakfu_server.combat_shared import Registry, Session
 from wakfu_server.fight_store import join_participant
-from copy import copy
+from copy import copy, deepcopy
 from .combat_input_observation import observe_authority, observe_fact
 
 
@@ -274,13 +274,9 @@ class CombatSessionAdapter:
             actual_actor_stats,
             actual_monster_actor_stats,
         )
-        from wakfu_server.combat_ready import prepare_ready
-        from wakfu_server.combat_server_spell import (
-            prepare_server_initialization,
-            prepare_server_turn_end,
-            prepare_server_turn_start,
-        )
-        from wakfu_server.spells import default_deck
+        from wakfu_server.combat_ready import prepare_ready, preview_readiness
+        from wakfu_server.combat_server_spell import prepare_server_initialization
+        from wakfu_server.performance_profiler import PROFILER
 
         # Withdrawn placement members remain in the historical checkpoint
         # roster, but cannot participate in native Ready initialization or its
@@ -292,13 +288,38 @@ class CombatSessionAdapter:
             if getattr(actor, "pve_withdrawn", False)
         }
         if withdrawn:
-            from copy import deepcopy
-
             fight = deepcopy(fight)
             for identity in withdrawn:
                 fight.actors.pop(identity)
 
-        characters, decks = self.player_sources(fight)
+        def transition(candidate, replacement, packets):
+            if withdrawn:
+                candidate.actors.update(deepcopy(withdrawn))
+            if replacement is None and runtime is not None:
+                # Bind existing counters to the private placement preview.
+                replacement = copy(runtime)
+                replacement.fight = candidate
+            return self._transition(candidate, replacement or runtime, packets)
+
+        if fight.phase == "placement" and (
+            not ready
+            or any(
+                actor.controlled
+                and actor.owner_id != session.account_id
+                and actor.owner_id not in fight.ready_owners
+                for actor in fight.actors.values()
+            )
+        ):
+            preview, _ = preview_readiness(
+                fight,
+                session.account_id,
+                ready,
+                previous_native_action_id=previous_native_action_id,
+            )
+            return transition(preview, None, ())
+
+        with PROFILER.span("combat.readiness.owner_sources"):
+            characters, decks = self.player_sources(fight)
         actor_order = [
             actor_id
             for actor_id in fight.order
@@ -321,7 +342,8 @@ class CombatSessionAdapter:
                 packets.extend(encounter_packets)
             from wakfu_server.combat_attachment_authority import for_characters
 
-            attachments = for_characters(self.store, characters)
+            with PROFILER.span("combat.readiness.attachments"):
+                attachments = for_characters(self.store, characters)
             for index, actor_id in enumerate(actor_order):
                 actor = preview.actors[actor_id]
                 source = characters[actor_id]
@@ -455,41 +477,31 @@ class CombatSessionAdapter:
             area_callbacks=area_callbacks,
         )
 
-        candidate, candidate_runtime, packets = prepare_ready(
-            fight,
-            session.account_id,
-            ready,
-            initialize=initialize,
-            stats_serializer=stats_serializer,
-            runtime_stats_serializer=stats_serializer,
-            effects_serializer=actor_effects,
-            expiration_runtime_factory=expiration_factory,
-            turn_end_provider=expiration_factory.turn_end if fight_start else None,
-            turn_start_provider=(
-                expiration_factory.turn_start if fight_start or area_callbacks else None
-            ),
-            previous_native_action_id=previous_native_action_id,
-        )
+        with PROFILER.span("combat.readiness.native_start"):
+            candidate, candidate_runtime, packets = prepare_ready(
+                fight,
+                session.account_id,
+                ready,
+                initialize=initialize,
+                stats_serializer=stats_serializer,
+                runtime_stats_serializer=stats_serializer,
+                effects_serializer=actor_effects,
+                expiration_runtime_factory=expiration_factory,
+                turn_end_provider=expiration_factory.turn_end if fight_start else None,
+                turn_start_provider=(
+                    expiration_factory.turn_start
+                    if fight_start or area_callbacks
+                    else None
+                ),
+                previous_native_action_id=previous_native_action_id,
+            )
         if candidate_runtime is not None:
             from .combat_retained_gc_authority import certify_ready_runtime
 
             certify_ready_runtime(
                 self, candidate_runtime, stats_serializer, expiration_factory
             )
-        if withdrawn:
-            from copy import deepcopy
-
-            candidate.actors.update(deepcopy(withdrawn))
-        # prepare_ready previews the next Fight by deepcopying it. While the
-        # other owner is still choosing placement it returns no new
-        # RuntimeMessages, so keep the existing counters but bind them to the
-        # preview that Registry.execute is about to commit. The runtime passed
-        # here is already a transactional deepcopy owned by execute; rebinding
-        # it cannot mutate the currently published shared state on rollback.
-        if candidate_runtime is None and runtime is not None:
-            candidate_runtime = copy(runtime)
-            candidate_runtime.fight = candidate
-        return self._transition(candidate, candidate_runtime or runtime, packets)
+        return transition(candidate, candidate_runtime, packets)
 
     @staticmethod
     def _transition(fight, runtime, packets):
@@ -497,7 +509,7 @@ class CombatSessionAdapter:
 
         return Transition(fight, runtime, tuple(packets))
 
-    def actor_payload(self, fight, actor, session):
+    def actor_payload(self, fight, actor, session, *, character=None, db=None):
         """Serialize the actor from its live native snapshot, never a capture."""
         from wakfu_server.combat_actor import (
             actor_effects,
@@ -516,7 +528,12 @@ class CombatSessionAdapter:
 
             stats = fighter_stats(fight, actor)
         elif actor.controlled:
-            character = self.store.character(actor.owner_id, actor.id)
+            if character is None:
+                character = (
+                    self.store.character(actor.owner_id, actor.id)
+                    if db is None
+                    else self.store.character(actor.owner_id, actor.id, db)
+                )
             stats = actual_actor_stats(
                 character,
                 actor,
@@ -571,7 +588,7 @@ class CombatSessionAdapter:
         return stats, effects
 
     @staticmethod
-    def placement_bootstrap(fight, shared, session):
+    def placement_bootstrap(fight, shared, session, *, actor_payload=None):
         """Rebuild the exact owned placement bootstrap for a joining peer."""
         context = shared.join_context
         if not isinstance(context, dict):
@@ -589,7 +606,9 @@ class CombatSessionAdapter:
 
         # The bound callback is supplied by the adapter at join time so every
         # actor is serialized from its fresh shared-FSM state.
-        serializer = context.get("actor_payload")
+        serializer = (
+            context.get("actor_payload") if actor_payload is None else actor_payload
+        )
         if not callable(serializer):
             raise ValueError("Native actor serializer is unavailable")
         payloads = {
@@ -647,6 +666,7 @@ class CombatSessionAdapter:
             context = self.store.connection()
             pending["context"] = context
             db = context.__enter__()
+            pending["db"] = db
             db.execute(
                 "SELECT id FROM accounts WHERE id=%s FOR UPDATE", (owner.account_id,)
             )
@@ -672,6 +692,15 @@ class CombatSessionAdapter:
                 owner,
                 candidate,
                 frozen_members=metadata.get("frozen_company_members"),
+            )
+            from wakfu_server.achievements import misty_sanctuary_missions
+
+            pending["sanctuary_packets"] = misty_sanctuary_missions.join(
+                db,
+                self.store,
+                admission["leader"],
+                candidate.id,
+                (metadata.get("monsters") or {}).values(),
             )
             from wakfu_server.neo_regeneration import align_entry_actor
 
@@ -728,16 +757,17 @@ class CombatSessionAdapter:
                 )
             )
 
-        actor_payload = actor_payload or self.actor_payload
-        if bootstrap_packets is None:
-            bootstrap_packets = self.placement_bootstrap
+        def transaction_actor_payload(candidate, actor, owner):
+            return self.actor_payload(candidate, actor, owner, db=pending["db"])
 
         def owned_bootstrap(candidate, prior_shared, owner):
             serializer = (prior_shared.join_context or {}).get("hero_appearance")
             world_actors = ()
             if callable(serializer):
                 world_actors = tuple(
-                    serializer(self.store.character(actor.owner_id, actor.id))
+                    serializer(
+                        self.store.character(actor.owner_id, actor.id, pending["db"])
+                    )
                     for actor in candidate.actors.values()
                     if actor.controlled
                     and str(actor.id)
@@ -780,10 +810,25 @@ class CombatSessionAdapter:
                     *pending["admission"]["actors"],
                 )
             )
+            if bootstrap_packets is not None:
+                placement = bootstrap_packets(candidate, prior_shared, owner)
+            else:
+                context_payload = (prior_shared.join_context or {}).get("actor_payload")
+                placement = self.placement_bootstrap(
+                    candidate,
+                    prior_shared,
+                    owner,
+                    actor_payload=(
+                        transaction_actor_payload
+                        if context_payload == self.actor_payload
+                        else None
+                    ),
+                )
             return (
                 world_actors
                 + regeneration
-                + tuple(bootstrap_packets(candidate, prior_shared, owner))
+                + tuple(pending["sanctuary_packets"])
+                + tuple(placement)
             )
 
         try:
@@ -791,7 +836,7 @@ class CombatSessionAdapter:
                 session,
                 body,
                 actor,
-                actor_payload=actor_payload,
+                actor_payload=actor_payload or transaction_actor_payload,
                 bootstrap_packets=owned_bootstrap,
                 prepare_members=prepare,
                 member_packets=appearances,
@@ -1149,6 +1194,34 @@ class CombatSessionAdapter:
             or session.account_id in shared.returned
         ):
             raise ValueError("Settled combat participant is unavailable")
+
+        def acknowledged(previous_owner):
+            with self.store.connection() as db:
+                row = db.execute(
+                    "SELECT 1 FROM fight_health_exits e "
+                    "JOIN combat_fight_participants p USING(fight_id,character_id) "
+                    "JOIN combat_fights f ON f.id=e.fight_id "
+                    "JOIN sessions s ON s.account_id=p.account_id AND s.character_id=p.character_id "
+                    "WHERE e.fight_id=%s AND e.character_id=%s AND p.account_id=%s "
+                    "AND f.status='finished' AND f.fight_kind='duel' "
+                    "AND e.reason='return' AND e.return_acknowledged_at IS NOT NULL "
+                    "AND p.session_generation IN (%s,s.generation) "
+                    "AND s.generation=%s AND s.expires_at>%s",
+                    (
+                        fight_id,
+                        session.character_id,
+                        session.account_id,
+                        previous_owner.generation,
+                        session.generation,
+                        self.store.now(),
+                    ),
+                ).fetchone()
+            return row is not None
+
+        if getattr(
+            shared, "is_duel", False
+        ) and self.registry.recover_acknowledged_duel(fight_id, session, acknowledged):
+            return None
 
         def persist(previous_owner):
             if previous_owner != previous:

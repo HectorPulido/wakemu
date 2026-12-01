@@ -303,6 +303,15 @@ impl PositionEngine {
         Self::default()
     }
 
+    pub fn move_scope(&self, token: &str) -> Option<(i32, i64)> {
+        match self.prepared.get(token) {
+            Some(Prepared::Move { entry, .. }) => {
+                Some((entry.current.map_id, entry.current.instance_id))
+            }
+            _ => None,
+        }
+    }
+
     /// Scopes touched by a request, available before mutating a prepared token.
     pub fn request_scopes(&self, _op: &str, args: &Value) -> Vec<(i32, i64)> {
         let mut scopes = BTreeSet::new();

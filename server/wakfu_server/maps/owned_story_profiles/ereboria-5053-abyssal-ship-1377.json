@@ -1,0 +1,73 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "ereboria-5053-abyssal-ship-1377",
+  "map_id": 1377,
+  "maximum_members": 1,
+  "provenance": "Native chapter 5053 starts its boat visit on installed map 1377. Retain the native return and allow the owner to examine the actual mysterious chest after victory. The formation uses the existing ordinary Abyssal breeds on installed terrain. Its composition is authored locally.",
+  "admission": {
+    "quest_id": 5053,
+    "objective_id": 10423,
+    "continuation_quest_id": 5053
+  },
+  "enforce_native_entry_criterion": true,
+  "native_sources": {
+    "path": "ereboria-5053-abyssal-ship-1377.native.v1.json",
+    "sha256": "eb191b68adfbb140ede111ae15f50f40fc60c4f7dd0b8836a291dbdaefbb649b"
+  },
+  "resume_objectives": {
+    "10526": [
+      "encounter-won"
+    ],
+    "10527": [
+      "ship-chest-inspected"
+    ]
+  },
+  "initial_elements": [],
+  "steps": [
+    {
+      "id": "encounter-ready",
+      "kind": "world_ready",
+      "reference": 1377,
+      "requires": [],
+      "criterion": "IsAchievementRunning(5053) and IsAchievementObjectiveComplete(10423)",
+      "effects": [],
+      "evidence": "The owner has loaded the original map after authentic native travel."
+    },
+    {
+      "id": "encounter-won",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "encounter-ready"
+      ],
+      "criterion": "IsAchievementRunning(5053) and IsAchievementObjectiveComplete(10423) and not IsAchievementObjectiveComplete(10526)",
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 5053,
+          "objective_id": 10526
+        }
+      ],
+      "evidence": "The genuine private room victory advances the owner's running objective."
+    },
+    {
+      "id": "ship-chest-inspected",
+      "kind": "interactive",
+      "reference": 33799,
+      "requires": [
+        "encounter-won"
+      ],
+      "criterion": "IsAchievementRunning(5053) and IsAchievementObjectiveComplete(10526) and not IsAchievementObjectiveComplete(10527)",
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 5053,
+          "objective_id": 10527
+        }
+      ],
+      "evidence": "Installed descriptor 1513 uses wire action 0 and effect 3411 after objective 10526.",
+      "wire_action": 0
+    }
+  ],
+  "interaction_approach_policy": "pinned_native_qv"
+}

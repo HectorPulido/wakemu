@@ -18,11 +18,14 @@ from .mission_toolkit_contract import (
 )
 
 
-def _eligible(state, definition, objective, *, character, store, now_ms):
+def _eligible(
+    state, definition, objective, *, character, store, now_ms, scoped_neo_intro=False
+):
     from wakfu_server import dungeon_criteria
-    from wakfu_server.dungeon_achievement_authority import queries_from_state
 
-    authority = queries_from_state(state)
+    authority = native_effective_eligibility.achievement_queries(
+        state, definition, character
+    )
     try:
         return all(
             dungeon_criteria.evaluate(
@@ -31,6 +34,7 @@ def _eligible(state, definition, objective, *, character, store, now_ms):
                 character=character,
                 queries=authority,
                 now_ms=now_ms,
+                scoped_neo_intro=scoped_neo_intro,
             )
             for criterion in (
                 native_effective_eligibility.criterion(definition),
@@ -43,7 +47,6 @@ def _eligible(state, definition, objective, *, character, store, now_ms):
 
 def _activate(state, definitions, declarations, events, *, character, store, now_ms):
     from wakfu_server import dungeon_criteria
-    from wakfu_server.dungeon_achievement_authority import queries_from_state
 
     changed = False
     for row in declarations:
@@ -56,8 +59,10 @@ def _activate(state, definitions, declarations, events, *, character, store, now
             continue
         if not any(matches(row, event, character) for event in events):
             continue
-        authority = queries_from_state(state)
         definition = definitions[identity]
+        authority = native_effective_eligibility.achievement_queries(
+            state, definition, character
+        )
         try:
             eligible = dungeon_criteria.evaluate(
                 store,
@@ -65,6 +70,7 @@ def _activate(state, definitions, declarations, events, *, character, store, now
                 character=character,
                 queries=authority,
                 now_ms=now_ms,
+                scoped_neo_intro=row.get("scoped_neo_intro", False),
             )
         except (ValueError, NotImplementedError, KeyError):
             eligible = False
@@ -227,6 +233,7 @@ def _plan(
                 character=character,
                 store=store,
                 now_ms=now_ms,
+                scoped_neo_intro=row.get("scoped_neo_intro", False),
             ):
                 continue
             if "count_threshold" in row:
@@ -248,6 +255,7 @@ def _plan(
                 character=character,
                 store=store,
                 now_ms=now_ms,
+                scoped_neo_intro=row.get("scoped_neo_intro", False),
             )
             intents.extend(added_intents)
             objectives.extend(added_objectives)

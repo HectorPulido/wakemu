@@ -362,21 +362,29 @@ def claim(
         return custom
 
 
-def snapshots(store, account_id, map_id, *, character_id=None):
+def snapshots(store, account_id, map_id, *, character_id=None, object_ids=None):
     """Reconnect republishes this account's state, never a global depletion."""
+    if object_ids is not None and not object_ids:
+        return ()
+    scope = "" if object_ids is None else " AND object_id=ANY(%s)"
+    parameters = (map_id,) if object_ids is None else (map_id, sorted(object_ids))
     with store.connection() as db:
         identities = db.execute(
-            "SELECT object_id FROM treasure_chest_rules WHERE map_id=%s ORDER BY object_id",
-            (map_id,),
+            "SELECT object_id FROM treasure_chest_rules WHERE map_id=%s"
+            + scope
+            + " ORDER BY object_id",
+            parameters,
         ).fetchall()
         rules = [_definition(db, map_id, row["object_id"]) for row in identities]
-        claimed = {
-            row["content_id"]
-            for row in db.execute(
+        claims = (
+            db.execute(
                 "SELECT content_id FROM account_treasure_claims WHERE account_id=%s AND content_id=ANY(%s)",
                 (account_id, [rule["content_id"] for rule in rules]),
             ).fetchall()
-        }
+            if rules
+            else ()
+        )
+        claimed = {row["content_id"] for row in claims}
     packets = tuple(
         _packet(rule, claimed=rule["content_id"] in claimed) for rule in rules
     )
@@ -386,11 +394,11 @@ def snapshots(store, account_id, map_id, *, character_id=None):
         )
 
         packets += declared_snapshots(
-            store, account_id, map_id, character_id=character_id
+            store, account_id, map_id, character_id=character_id, object_ids=object_ids
         )
         from wakfu_server.quest_chest_supplies import snapshots as supply_snapshots
 
         packets += supply_snapshots(
-            store, account_id, map_id, character_id=character_id
+            store, account_id, map_id, character_id=character_id, object_ids=object_ids
         )
     return packets

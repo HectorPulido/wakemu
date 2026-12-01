@@ -1,0 +1,305 @@
+{
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": {
+    "4259": {
+      "aHe": "GetRealLevel() >= 25 and IsAchievementComplete(2192)",
+      "aeV": 0,
+      "aqb": true,
+      "bwX": 4259,
+      "cjG": 711,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [
+            {
+              "ckm": "GetAchievementVariable(\"nbBUOmbrageKill\")>=1",
+              "ckn": [
+                696
+              ],
+              "d": 711,
+              "native_class": "aJQ"
+            }
+          ],
+          "d": 8796,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 2,
+          "ckk": false,
+          "ckl": [
+            552
+          ],
+          "d": 7994,
+          "native_class": "aJP"
+        },
+        {
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21010,
+            10
+          ],
+          "d": 7993,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 0,
+      "cjQ": 1,
+      "cjR": false,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 0,
+      "cka": "",
+      "d": 4259,
+      "getDuration": 0,
+      "isVisible": true,
+      "native_class": "aJM"
+    },
+    "4260": {
+      "aHe": "GetRealLevel() >= 25 and IsAchievementComplete(2192)",
+      "aeV": 0,
+      "aqb": true,
+      "bwX": 4259,
+      "cjG": 711,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [
+            {
+              "ckm": "GetAchievementVariable(\"nbBUOmbrageKill\")>=6",
+              "ckn": [
+                696
+              ],
+              "d": 712,
+              "native_class": "aJQ"
+            }
+          ],
+          "d": 8797,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            26320,
+            1
+          ],
+          "d": 7995,
+          "native_class": "aJP"
+        },
+        {
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21010,
+            20
+          ],
+          "d": 7996,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 0,
+      "cjQ": 1,
+      "cjR": false,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 1,
+      "cka": "",
+      "d": 4260,
+      "getDuration": 0,
+      "isVisible": true,
+      "native_class": "aJM"
+    },
+    "4261": {
+      "aHe": "GetRealLevel() >= 25 and IsAchievementComplete(2192)",
+      "aeV": 0,
+      "aqb": true,
+      "bwX": 4259,
+      "cjG": 711,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 8866,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 8865,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "!IsAchievementComplete(4259)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 8878,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "IsAchievementComplete(4259)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 8877,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21010,
+            10
+          ],
+          "d": 7997,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 0,
+      "cjQ": 1,
+      "cjR": false,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 2,
+      "cka": "",
+      "d": 4261,
+      "getDuration": 0,
+      "isVisible": true,
+      "native_class": "aJM"
+    },
+    "4262": {
+      "aHe": "GetRealLevel() >= 25 and IsAchievementComplete(2192)",
+      "aeV": 0,
+      "aqb": true,
+      "bwX": 4259,
+      "cjG": 711,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 8798,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 8799,
+          "native_class": "aJN"
+        },
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 8800,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 2,
+          "ckk": false,
+          "ckl": [
+            553
+          ],
+          "d": 7998,
+          "native_class": "aJP"
+        },
+        {
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            26341,
+            1
+          ],
+          "d": 8027,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 0,
+      "cjQ": 1,
+      "cjR": false,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 3,
+      "cka": "",
+      "d": 4262,
+      "getDuration": 0,
+      "isVisible": true,
+      "native_class": "aJM"
+    }
+  },
+  "provenance": "Installed scenario 2342 qualifies victory with Shadowy Fusion state 5712 grade 3 (19903), no player KO (19905), and Ultimate state 5722 grade 5 (19907). Native objectives 8878 and 8877 present this same third requirement before and after 4259 respectively."
+}

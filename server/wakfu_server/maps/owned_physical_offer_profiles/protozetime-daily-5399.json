@@ -1,0 +1,23 @@
+{
+  "schema": "owned-physical-offers-v1",
+  "version": 1,
+  "appearance": {
+    "reference_id": 3275,
+    "action_id": 596,
+    "speaker_sha256": "2eaf97aa3dedbe814ede8cb8824f7ad2e50d578afe1ca7fa36c62fedc785ac3a",
+    "action_sha256": "3f95a81b2341ef0c8cd619cdac6d23dd6539ca982a8e94e5b4eab6d7b9cfe637"
+  },
+  "offers": [
+    {
+      "route_key": "quest-offer-protozetime-daily-5399",
+      "policy_version": 1,
+      "configuration_sha256": "72ea2f8995bbd9ace438bf8442d85cdaaaf6144a7faf5b35a4ebf1e4f30ddf4d",
+      "source_map_id": 1401,
+      "source_id": 34980,
+      "destination_id": 4688,
+      "native_source_sha256": "d2f0e11715ae9373797617b5b85bccb8e1d3526216f595bddddb5da97c0191f5",
+      "label": "Enter the daily factory trial",
+      "evidence": "Local repeatable Protozetime trial with a separately accepted native daily quest, an independent solo visit, and the original factory entry and exit geometry."
+    }
+  ]
+}

@@ -11,6 +11,7 @@ CHOICE_REQUEST = 12058
 OPEN_RESPONSE = 12969
 NODE_RESPONSE = 12218
 NPC_SPEAKER = 2
+EXIT_CHOICE_TYPE = 10
 
 
 class UnavailableDialogueChoice(ValueError):
@@ -27,6 +28,14 @@ def disabled_response(session=None):
     if session is not None:
         session.close()
     return NODE_RESPONSE, struct.pack(">i", 0)
+
+
+def add_native_exits(graph, nodes, allowed_nodes):
+    """Close on the catalog's unconditional exit choices in published nodes."""
+    for node_id in allowed_nodes:
+        for choice in nodes[node_id]["choices"]:
+            if choice["type"] == EXIT_CHOICE_TYPE and not choice.get("criteria"):
+                graph.setdefault((node_id, choice["id"]), 0)
 
 
 def _reviewed_scripted_speakers(speakers):
@@ -47,7 +56,22 @@ def _reviewed_scripted_speakers(speakers):
         (5160, 100, 1129, 9813),
         (5161, 1100010, 1130, 9812),
     )
-    expected = [banker]
+    from wakfu_server.achievements import spring_temple
+
+    abomination = {
+        "ref": spring_temple.ABOMINATION,
+        "min_level": 20,
+        "max_level": 20,
+        "visual_id": 120202880,
+        "actions": [
+            {
+                "type": 1,
+                "id": spring_temple.USE_PETARD,
+                "criteria": spring_temple.ABOMINATION_CRITERION,
+            }
+        ],
+    }
+    expected = [banker, abomination]
     for reference, visual, action, objective in sadida:
         expected.append(
             {

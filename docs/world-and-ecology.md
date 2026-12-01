@@ -26,4 +26,4 @@ Monster population includes initial placement, wandering, maturation, reproducti
 
 Dungeons maintain instance membership, room progress, encounter state, difficulty, and transitions. Rewards use the encounter context as well as ordinary combat results.
 
-NPC placement, initial dialogue, dialogue branches, quest conditions, and rewards are separate pieces. Some interactions are implemented; the presence of dialogue or quest definitions does not make every storyline playable. See [Limitations](limitations.md).
+NPC placement, initial dialogue, dialogue branches, quest conditions, and rewards are separate pieces. See [Quests](TODOs/quests.md) for story routes and what to check as you play.

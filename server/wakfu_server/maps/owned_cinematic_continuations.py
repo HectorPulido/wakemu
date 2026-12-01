@@ -561,6 +561,7 @@ def finish(db, store, account_id, generation, character_id):
             ),
         )
     destination = {k: document["return_anchor"][k] for k in ("map_id", "x", "y", "z")}
+    companions = []
     saved = store.transition_map_in_transaction(
         db,
         account_id,
@@ -568,7 +569,18 @@ def finish(db, store, account_id, generation, character_id):
         character_id,
         source,
         dict(destination, instance_id=0),
+        companion_arrivals=companions,
     )
+    # Keep the cinematic-specific membership/outbox flow below, while
+    # observing the ordinary public map-enter mission producer after the
+    # committed destination is known (notably Zinit beach 986).
+    from wakfu_server import mission_transport
+
+    arrival_packets = mission_transport.arrival_packets(
+        db, store, source, saved, companions=companions
+    )
+    if arrival_packets:
+        saved = store.character(account_id, character_id, db)
     revision = run["revision"] + 1
     db.execute(
         "UPDATE dungeon_instances SET revision=%s WHERE instance_id=%s",
@@ -620,6 +632,7 @@ def finish(db, store, account_id, generation, character_id):
             packet(document, document["presentation"]["finish_event"], character_id)
         )
     packets.extend(objective_packets)
+    packets.extend(arrival_packets)
     return dict(
         destination,
         instance_id=0,

@@ -18,7 +18,15 @@ def handle(app, text):
                 character_id=state.character["id"],
             )
             receiver = misty_isle_supplies
-            if text.lower().split()[:2] == ["!supplies", "desolation"]:
+            if text.lower().split()[:2] == ["!supplies", "astrub"]:
+                from wakfu_server.objectives import local_supply_orders
+
+                if app.environment_actor_is_hero():
+                    raise ValueError(
+                        "Use the supply station as the selected character."
+                    )
+                receiver = local_supply_orders
+            elif text.lower().split()[:2] == ["!supplies", "desolation"]:
                 from wakfu_server import misty_isle_desolation
 
                 receiver = misty_isle_desolation

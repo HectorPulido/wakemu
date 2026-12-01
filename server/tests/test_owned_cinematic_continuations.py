@@ -191,10 +191,16 @@ class CinematicTimelineTests(unittest.TestCase):
             Mock(),
         ]
         saved = dict(self.character, map_id=527, x=44, y=-54, z=8)
+        self.store.character.side_effect = (self.character, saved)
         self.store.transition_map_in_transaction.return_value = saved
         with patch.object(
             module, "_event", return_value=dict(generation="first", due_ms=due)
-        ), patch.object(module.storage, "record_event", return_value=True) as record:
+        ), patch.object(
+            module.storage, "record_event", return_value=True
+        ) as record, patch(
+            "wakfu_server.mission_transport.arrival_packets",
+            return_value=[(13832, b"arrival")],
+        ) as arrivals:
             result = module.finish(self.db, self.store, 314, "first", 388)
             self.store.transition_map_in_transaction.assert_called_once_with(
                 self.db,
@@ -203,10 +209,14 @@ class CinematicTimelineTests(unittest.TestCase):
                 388,
                 self.character,
                 dict(map_id=527, instance_id=0, x=44, y=-54, z=8),
+                companion_arrivals=[],
             )
             self.assertEqual(
                 result["before_transition_packets"],
-                [module.packet(DOCUMENT, 14388, 388)],
+                [module.packet(DOCUMENT, 14388, 388), (13832, b"arrival")],
+            )
+            arrivals.assert_called_once_with(
+                self.db, self.store, self.character, saved, companions=[]
             )
             self.assertEqual(result["transition_kind"], "exit")
             calls = self.db.execute.call_args_list

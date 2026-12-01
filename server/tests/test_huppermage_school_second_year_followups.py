@@ -37,7 +37,10 @@ class HuppermageSchoolFollowupsTests(unittest.TestCase):
             {(5626, 2783), (5627, 2784), (5628, 2785), (5629, 2786)},
         )
         self.assertFalse(any(row["objective_id"] == 5635 for row in PROFILE["links"]))
-        self.assertEqual(PROFILE["bindings"], [])
+        self.assertEqual(
+            {(row["quest_id"], row["objective_id"]) for row in PROFILE["bindings"]},
+            {(2784, 5619), (2785, 5621)},
+        )
 
         character = {
             "id": 7,

@@ -1,0 +1,114 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "ereboria-5057-flex-lab-1383",
+  "map_id": 1383,
+  "maximum_members": 1,
+  "admission": {
+    "quest_id": 5057,
+    "objective_id": null,
+    "continuation_quest_id": 5057
+  },
+  "enforce_native_entry_criterion": true,
+  "native_sources": {
+    "path": "ereboria-5057-flex-lab-1383.native.v1.json",
+    "sha256": "97a3ffcae8124f0cb40bf4cc64a342a274628b6013be87d17f91241c34b9ac0b"
+  },
+  "provenance": "Installed scenario 2524 identifies three distinct native guard formations and the placement-end transition to actual 5400 Flex control. Reviewed local entry assembly preserves original NPC data, excluding the player's tactical body while retaining journal ownership. Three genuine source victories are required. The cinematic is represented by ordinary owned combat presentation.",
+  "initial_elements": [],
+  "automatic_room_start": {
+    "schema": "owned-room-auto-start-v2",
+    "rooms": [
+      {
+        "room_order": 1,
+        "requires": [
+          "lab-owner-ready"
+        ],
+        "evidence": "Installed combat-start event 22205 identifies this separate owned encounter."
+      },
+      {
+        "room_order": 2,
+        "requires": [
+          "lab-flex-stage-1-settled"
+        ],
+        "evidence": "Installed combat-start event 22206 identifies this separate owned encounter."
+      },
+      {
+        "room_order": 3,
+        "requires": [
+          "lab-flex-stage-2-settled"
+        ],
+        "evidence": "Installed combat-start event 22207 identifies this separate owned encounter."
+      }
+    ]
+  },
+  "victory_qualification": [
+    {
+      "room_order": 1,
+      "original_monster_reference": 5397,
+      "kind": "controlled_flex",
+      "evidence": "Require the original 5400 actor controlled by the same qualified owner, an actual usable Flex cast and all original guard defeats. The excluded journal owner has no tactical turn."
+    },
+    {
+      "room_order": 2,
+      "original_monster_reference": 5397,
+      "kind": "controlled_flex",
+      "evidence": "Require the original 5400 actor controlled by the same qualified owner, an actual usable Flex cast and all original guard defeats. The excluded journal owner has no tactical turn."
+    },
+    {
+      "room_order": 3,
+      "original_monster_reference": 5397,
+      "kind": "controlled_flex",
+      "evidence": "Require the original 5400 actor controlled by the same qualified owner, an actual usable Flex cast and all original guard defeats. The excluded journal owner has no tactical turn."
+    }
+  ],
+  "steps": [
+    {
+      "id": "lab-owner-ready",
+      "kind": "world_ready",
+      "reference": 1383,
+      "requires": [],
+      "criterion": "IsAchievementRunning(5057) and IsAchievementObjectiveComplete(10514) and not IsAchievementObjectiveComplete(10515)",
+      "effects": [],
+      "evidence": "Native object 33776/destination 4543 and the earned Adal permit establish the owned lab visit."
+    },
+    {
+      "id": "lab-flex-stage-1-settled",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "lab-owner-ready"
+      ],
+      "criterion": "IsAchievementRunning(5057) and IsAchievementObjectiveComplete(10514) and not IsAchievementObjectiveComplete(10515)",
+      "effects": [],
+      "evidence": "Only the real stage 1 settlement authorizes this ordered receipt."
+    },
+    {
+      "id": "lab-flex-stage-2-settled",
+      "kind": "room_victory",
+      "reference": 2,
+      "requires": [
+        "lab-flex-stage-1-settled"
+      ],
+      "criterion": "IsAchievementRunning(5057) and IsAchievementObjectiveComplete(10514) and not IsAchievementObjectiveComplete(10515)",
+      "effects": [],
+      "evidence": "Only the real stage 2 settlement authorizes this ordered receipt."
+    },
+    {
+      "id": "lab-flex-stage-3-settled",
+      "kind": "room_victory",
+      "reference": 3,
+      "requires": [
+        "lab-flex-stage-2-settled"
+      ],
+      "criterion": "IsAchievementRunning(5057) and IsAchievementObjectiveComplete(10514) and not IsAchievementObjectiveComplete(10515)",
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 5057,
+          "objective_id": 10515
+        }
+      ],
+      "evidence": "Only the real stage 3 settlement authorizes this ordered receipt."
+    }
+  ]
+}

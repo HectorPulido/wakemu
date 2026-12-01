@@ -46,7 +46,7 @@ class RuntimeMessages:
         turn_end_provider=None,
         turn_start_provider=None,
         expiration_runtime_factory=None,
-        clock=time.monotonic
+        clock=time.monotonic,
     ):
         if type(turn_duration_ms) is not int or not 0 < turn_duration_ms < 2**63:
             raise ValueError("Invalid turn duration")
@@ -386,58 +386,69 @@ class RuntimeMessages:
             self, "native_initial_timeline_restore_pending", False
         )
         initial_recovery = restore_initial and self.fight.turn_id == 1
-        # SU.bhO advances the round and enters BETWEEN_FIGHTER_TURNS.
-        # Round boundaries follow complete timeline cycles, not individual actors.
-        current_round = timeline_round(self.fight)
-        new_round = current_round > self.round
-        if new_round:
-            if current_round >= 2**15:
-                raise ValueError("Round sequence exhausted")
+        initial_actors = set(self.fight.actors) if initial_recovery else set()
+        previous_round = self.round
+        # A lethal START can pick a successor before a playable turn has been
+        # published. Prepare that successor in the same transaction, including
+        # its completed-round delivery when the native timeline has wrapped.
+        while (actor := self.fight.current) is not None:
+            boundary = (self.fight.turn_id, actor.id)
+            current_round = timeline_round(self.fight)
+            if current_round > self.round:
+                if current_round >= 2**15:
+                    raise ValueError("Round sequence exhausted")
+                packets.extend(
+                    self._expire_owned(
+                        actor_id=actor.id,
+                        round_number=current_round,
+                        phase="start",
+                        round_cleanup=True,
+                    )
+                )
+                self.round = current_round
+            self.fight.native_table_turn = self.round
+            if self.fight.turn_id != boundary[0] or self.fight.current is None:
+                continue
             packets.extend(
                 self._expire_owned(
-                    actor_id=actor.id,
-                    round_number=current_round,
-                    phase="start",
-                    round_cleanup=True,
+                    actor_id=actor.id, round_number=current_round, phase="start"
                 )
             )
-            self.round = current_round
-        self.fight.native_table_turn = self.round
-        packets.extend(
-            self._expire_owned(
-                actor_id=actor.id, round_number=current_round, phase="start"
-            )
-        )
-        actor = self.fight.current
-        if actor is None:
+            if self.fight.turn_id != boundary[0] or self.fight.current is None:
+                continue
+            if (
+                self.turn_start_provider is not None
+                and self.area_started_turn != boundary
+            ):
+                from .combat_characteristic_reconciliation import (
+                    _capture_characteristics,
+                )
+
+                before_callbacks = _capture_characteristics(self.fight)
+                action_id = self.action_id + 1
+                candidate, callbacks = self.turn_start_provider(
+                    self.fight, actor_id=actor.id, action_id=action_id
+                )
+                adopt_fight(self.fight, candidate)
+                self.area_started_turn = boundary
+                self.action_id = action_id
+                packets.extend(callbacks)
+                # The actual successor receives its full snapshot below.
+                successor = self.fight.current
+                callbacks_sync = self._changed_stat_packets(
+                    before_callbacks,
+                    exclude=() if successor is None else (successor.id,),
+                )
+                packets.extend(callbacks_sync)
+                if callbacks or callbacks_sync:
+                    packets.append(self._flush())
+            if self.fight.turn_id == boundary[0] and self.fight.current is not None:
+                actor = self.fight.current
+                break
+        else:
             self.turn_deadline = self.deadline_turn = None
             return packets
-        boundary = (self.fight.turn_id, actor.id)
-        if self.turn_start_provider is not None and self.area_started_turn != boundary:
-            from .combat_characteristic_reconciliation import _capture_characteristics
-
-            before_callbacks = _capture_characteristics(self.fight)
-            action_id = self.action_id + 1
-            candidate, callbacks = self.turn_start_provider(
-                self.fight, actor_id=actor.id, action_id=action_id
-            )
-            adopt_fight(self.fight, candidate)
-            self.area_started_turn = boundary
-            self.action_id = action_id
-            packets.extend(callbacks)
-            # The current actor receives its existing full snapshot below.
-            # Reconcile other actors changed by the same callback transaction.
-            callbacks_sync = self._changed_stat_packets(
-                before_callbacks,
-                exclude=() if self.fight.current is None else (self.fight.current.id,),
-            )
-            packets.extend(callbacks_sync)
-            if callbacks or callbacks_sync:
-                packets.append(self._flush())
-            actor = self.fight.current
-            if actor is None:
-                self.turn_deadline = self.deadline_turn = None
-                return packets
+        new_round = self.round > previous_round
         if getattr(self.fight, "rii_element_lesson_contract", None) is not None:
             from wakfu_server.achievements.rii_element_contract import begin_turn
 
@@ -500,6 +511,17 @@ class RuntimeMessages:
             from .combat_recovery import recovery_packet
             from .combat_turn_duration import current_turn_duration
 
+            excluded = set()
+            if initial_recovery:
+                # Ready replays initialization and first-START callbacks after
+                # this baseline. Each native creation inserts its actor into SU.
+                start_births = self.fight.actors.keys() - initial_actors
+                self._require_initial_birth_packets(start_births, packets)
+                excluded = start_births.union(
+                    getattr(
+                        self, "native_initial_timeline_restore_excluded_actor_ids", ()
+                    )
+                )
             packets.extend(
                 [
                     recovery_packet(
@@ -508,15 +530,7 @@ class RuntimeMessages:
                         deadline_ms=int(wall_time("runtime.turn_started.wall") * 1000)
                         + current_turn_duration(self.fight, self.duration),
                         new_turn=True,
-                        excluded_actor_ids=(
-                            getattr(
-                                self,
-                                "native_initial_timeline_restore_excluded_actor_ids",
-                                (),
-                            )
-                            if initial_recovery
-                            else ()
-                        ),
+                        excluded_actor_ids=excluded,
                     ),
                 ]
             )
@@ -529,7 +543,9 @@ class RuntimeMessages:
                 packets.append(
                     action_transition(
                         self.fight.id,
-                        controller_records=scene_helper_controller_records(self.fight),
+                        controller_records=scene_helper_controller_records(
+                            self.fight, include_excluded_principal=True
+                        ),
                     )
                 )
             # Original cvn restores SU and retains ACTION/controller objects.
@@ -601,6 +617,26 @@ class RuntimeMessages:
             self._arm_turn()
         return packets
 
+    def _require_initial_birth_packets(self, identities, packets):
+        deliveries = getattr(self.fight, "native_summon_creation_deliveries", {})
+        registrations = getattr(self.fight, "native_summon_registrations", {})
+        for identity in identities:
+            evidence = deliveries.get(identity)
+            if (
+                not isinstance(evidence, dict)
+                or type(evidence.get("opcode")) is not int
+                or not isinstance(evidence.get("payload_hex"), str)
+            ):
+                raise ValueError("Missing native initial actor creation delivery")
+            try:
+                packet = (evidence["opcode"], bytes.fromhex(evidence["payload_hex"]))
+            except ValueError as error:
+                raise ValueError(
+                    "Malformed native initial actor creation delivery"
+                ) from error
+            if identity not in registrations or packet not in packets:
+                raise ValueError("Missing native initial actor creation delivery")
+
     @native_delivery_boundary
     def combat_started(self, actor_payloads, *, initialization_packets=()):
         """Own stats/effects, end placement12233, then native ACTION12514."""
@@ -628,24 +664,7 @@ class RuntimeMessages:
         # Only their exact registered 307 delivery can account for added PVs;
         # arbitrary missing actor snapshots remain an invalid initial state.
         added = set(self.fight.actors) - set(actor_payloads)
-        deliveries = getattr(self.fight, "native_summon_creation_deliveries", {})
-        registrations = getattr(self.fight, "native_summon_registrations", {})
-        for identity in added:
-            evidence = deliveries.get(identity)
-            if (
-                not isinstance(evidence, dict)
-                or type(evidence.get("opcode")) is not int
-                or not isinstance(evidence.get("payload_hex"), str)
-            ):
-                raise ValueError("Missing native initial actor creation delivery")
-            try:
-                packet = (evidence["opcode"], bytes.fromhex(evidence["payload_hex"]))
-            except ValueError as error:
-                raise ValueError(
-                    "Malformed native initial actor creation delivery"
-                ) from error
-            if identity not in registrations or packet not in initialization_packets:
-                raise ValueError("Missing native initial actor creation delivery")
+        self._require_initial_birth_packets(added, initialization_packets)
         packets = []
         for identity, (stats, effects) in actor_payloads.items():
             packets.extend(
@@ -663,7 +682,9 @@ class RuntimeMessages:
         packets.append(
             action_transition(
                 self.fight.id,
-                controller_records=scene_helper_controller_records(self.fight),
+                controller_records=scene_helper_controller_records(
+                    self.fight, include_excluded_principal=True
+                ),
             )
         )
         # Joining PCs may have equal INIT but different effective levels. The
@@ -677,7 +698,10 @@ class RuntimeMessages:
             and actor.id in actor_payloads
             and not getattr(actor, "native_summon_source", None)
         }
-        self.native_initial_timeline_restore_pending = len(baseline_players) > 1
+        self.native_initial_timeline_restore_pending = (
+            len(baseline_players) > 1
+            or getattr(self.fight, "native_flex_possession", None) is not None
+        )
         self.native_initial_timeline_restore_excluded_actor_ids = (
             tuple(sorted(added)) if self.native_initial_timeline_restore_pending else ()
         )

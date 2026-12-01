@@ -92,6 +92,36 @@ class PreparedLosGeometryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 visible(self.token)
 
+    def test_topology_presence_is_scoped_to_published_source_and_release(self):
+        from wakfu_server import combat_los as los
+        from wakfu_server.combat_input_observation import _active, _replaying
+
+        los._published_topology_exists.cache_clear()
+        self.addCleanup(los._published_topology_exists.cache_clear)
+        with patch.object(los.protocol_catalog, "exists") as reader, patch.object(
+            los, "_PUBLISHED_EXISTS", reader
+        ), patch.object(los.protocol_catalog, "release", return_value="A") as revision:
+            reader.return_value = True
+            self.assertTrue(los._has_native_topology(545))
+            reader.return_value = False
+            self.assertTrue(los._has_native_topology(545))
+            self.assertFalse(los._has_native_topology(542))
+            revision.return_value = "B"
+            self.assertFalse(los._has_native_topology(545))
+            self.assertEqual(reader.call_count, 3)
+            reader.return_value = True
+            for scope in (_active, _replaying):
+                token = scope.set(object())
+                try:
+                    self.assertTrue(los._has_native_topology(545))
+                finally:
+                    scope.reset(token)
+            with patch.object(los.protocol_catalog, "exists", return_value=True):
+                self.assertTrue(los._has_native_topology(545))
+            with patch.object(los, "DATA_ROOT", los.DATA_ROOT / "alternate"):
+                self.assertTrue(los._has_native_topology(545))
+            self.assertFalse(los._has_native_topology(545))
+
     def test_numeric_alias_replacement_retains_exact_legacy_membership_semantics(self):
         self.cells.remove((1, 0, 0))
         self.cells.add((1.0, 0, 0))

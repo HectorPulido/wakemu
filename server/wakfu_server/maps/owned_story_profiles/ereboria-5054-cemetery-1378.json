@@ -1,0 +1,63 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "ereboria-5054-cemetery-1378",
+  "map_id": 1378,
+  "maximum_members": 1,
+  "provenance": "Installed scenario 2525 describes an ambush and subsequent cemetery observations. A private ordinary encounter for the owner follows the native 5054 briefing, preserving public travel outside that phase. The roster uses existing ordinary Abyssal breeds. Its composition is authored locally and the objective requires settled victory.",
+  "admission": {
+    "quest_id": 5054,
+    "objective_id": 10531,
+    "continuation_quest_id": 5054
+  },
+  "enforce_native_entry_criterion": true,
+  "native_sources": {
+    "path": "ereboria-5054-cemetery-1378.native.v1.json",
+    "sha256": "ae929950bffd9bca2a0c5e1b10c323b6b598b54061b072800dc291ed20ba3f92"
+  },
+  "resume_objectives": {
+    "10532": [
+      "encounter-won"
+    ]
+  },
+  "initial_elements": [],
+  "steps": [
+    {
+      "id": "encounter-ready",
+      "kind": "world_ready",
+      "reference": 1378,
+      "requires": [],
+      "criterion": "IsAchievementRunning(5054) and IsAchievementObjectiveComplete(10531)",
+      "effects": [],
+      "evidence": "The owner has loaded the original map after authentic native travel."
+    },
+    {
+      "id": "encounter-won",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "encounter-ready"
+      ],
+      "criterion": "IsAchievementRunning(5054) and IsAchievementObjectiveComplete(10531) and not IsAchievementObjectiveComplete(10532)",
+      "effects": [
+        {
+          "kind": "quest_objective",
+          "quest_id": 5054,
+          "objective_id": 10532
+        }
+      ],
+      "evidence": "The genuine private room victory advances the owner's running objective."
+    }
+  ],
+  "automatic_room_start": {
+    "schema": "owned-room-auto-start-v1",
+    "room_order": 1,
+    "requires": [
+      "encounter-ready"
+    ],
+    "evidence": "Native 2525 event 22248 starts the cemetery ambush after entry; use the normal owned combat admission."
+  },
+  "optional_private_entry": {
+    "quest_id": 5054,
+    "completed_objective_id": 10530
+  }
+}

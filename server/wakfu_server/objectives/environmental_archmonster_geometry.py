@@ -9,13 +9,17 @@ from . import environmental_storage as storage
 from .environmental_runtime import integer
 
 
-def plan_geometry(db, map_id, instance_id, region_id, breed, level, *, taken):
+def plan_geometry(
+    db, map_id, instance_id, region_id, breed, level, *, taken, near=None
+):
     """Return one deterministic native (x,y,z), or None when unavailable.
 
     ``taken`` contains additional occupied XY pairs. All scene populations,
     pending growth reservations and native actor footprints are checked afresh.
     Population caps come from the existing declared random-roster policy; its
     multi-member sizing and scenario/objective bindings are not used here.
+    When supplied, `near` restricts placement to the reachable walkmesh within
+    the given number of steps from an exact native position.
     """
     for value, label in (
         (map_id, "archmonster map"),
@@ -120,6 +124,25 @@ def plan_geometry(db, map_id, instance_id, region_id, breed, level, *, taken):
         return None
     blocked.update(point[:2] for point in positions)
     positions, adjacency = _geometry(revision, map_id, region_id)
+    if near is not None:
+        origin, distance = near
+        if (
+            origin not in adjacency
+            or type(distance) is not int
+            or not 1 <= distance <= 32
+        ):
+            raise ValueError("Invalid archmonster placement origin")
+        nearby = {origin}
+        frontier = {origin}
+        for _ in range(distance):
+            frontier = {
+                neighbor
+                for point in frontier
+                for neighbor in adjacency[point]
+                if neighbor not in nearby and neighbor[:2] not in blocked
+            }
+            nearby.update(frontier)
+        positions = nearby - {origin}
     candidates = sorted(
         (point for point in positions if adjacency[point]),
         key=lambda point: _digest(

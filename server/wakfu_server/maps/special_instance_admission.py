@@ -5,7 +5,31 @@ are explicitly reconstructed policy, never hidden catalog edits or free keys.
 """
 
 
-def initialize(db, session, resolved):
+def _neo_member_allowed(db, store, route, session, member, queries):
+    from wakfu_server import neo_raid_route
+    from wakfu_server.achievements import neo_raid_contracts as neo, neo_raid_scope
+
+    raid = neo_raid_route.recognize(route.start_map_id, route.criterion)
+    scope = neo_raid_scope.for_owner(db, member)
+    return (
+        raid is not None
+        and raid.dungeon == 218
+        and scope is not None
+        and scope.route_pins().get(raid.dungeon)
+        == (route.key, session["context_policy_version"])
+        and neo.INTRODUCTION in member["snapshot"]["completed"]
+        and neo.entrance_allowed(
+            store,
+            member,
+            raid,
+            scoped_neo=True,
+            unlocked=scope.unlocked,
+            queries=queries,
+        )
+    )
+
+
+def initialize(db, session, resolved, *, store=None):
     from wakfu_server.native_scene_policy_authority import admission_policy
     from wakfu_server.dungeon_instances import canonical_context_key
 
@@ -54,7 +78,7 @@ def initialize(db, session, resolved):
     minimum_enforced = enforced(db)
 
     members = db.execute(
-        "SELECT c.id,c.level,a.snapshot FROM characters c "
+        "SELECT c.id,c.account_id,c.level,a.snapshot FROM characters c "
         "JOIN character_achievement_authority a ON a.character_id=c.id "
         "WHERE c.id=ANY(%s) AND c.deleted_at IS NULL ORDER BY c.id",
         (list(session["members"]),),
@@ -62,13 +86,20 @@ def initialize(db, session, resolved):
     if len(members) != len(session["members"]):
         raise ValueError("Special-instance native member authority is missing")
     for member in members:
-        if not dungeon_criteria.evaluate(
-            None,
-            route.criterion,
-            character=member,
-            queries=queries_from_snapshot(member["snapshot"]),
-            bypass_minimum_level=not minimum_enforced,
-        ):
+        queries = queries_from_snapshot(member["snapshot"])
+        allowed = (
+            _neo_member_allowed(db, store, route, session, member, queries)
+            if policy["policy_id"] == "neo-d218-feca-admission-v1"
+            and route.key == "native_neo_raid_218"
+            else dungeon_criteria.evaluate(
+                None,
+                route.criterion,
+                character=member,
+                queries=queries,
+                bypass_minimum_level=not minimum_enforced,
+            )
+        )
+        if not allowed:
             raise ValueError(
                 "Every special-instance participant must meet its native entry criterion"
             )

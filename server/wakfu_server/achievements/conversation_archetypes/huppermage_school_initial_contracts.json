@@ -372,6 +372,13 @@
           0
         ]
       ],
+      "choice_feedback": [
+        {
+          "node_id": 3358,
+          "choice_id": 8296,
+          "text": "Yan Golfet: Choose the first reply when you are ready to board the platform for the School of Huppermagic. For your first lesson, travel alone. Leave your party and dismiss any active heroes and sidekicks before boarding."
+        }
+      ],
       "choice_routes": [
         {
           "node_id": 3359,

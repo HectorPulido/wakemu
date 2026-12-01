@@ -536,7 +536,7 @@ def native_npc_creation_values(reference, level, *, catalog=None):
 
 
 def build_npc_snapshot(
-    monster, actor, *, wp_current, wp_maximum, running_effects, catalog=None
+    monster, actor, *, wp_current, wp_maximum, running_effects, catalog=None, fight=None
 ):
     """Exact bbo/ffC/ffx curves with explicit owned live resource overrides."""
     _fresh(actor, running_effects)
@@ -548,6 +548,13 @@ def build_npc_snapshot(
     values = native_npc_creation_values(
         monster["ref"], actor.effective_level, catalog=catalog
     )
+    if (
+        fight is not None
+        and getattr(fight, "misty_sanctuary_alignment", None) is not None
+    ):
+        from wakfu_server import misty_sanctuary_controller
+
+        misty_sanctuary_controller.dampen_mastery(fight, monster, values)
     if "rii_practice_resistance" in monster:
         # This value is established from the owner's authenticated dojo
         # receipt when combat is admitted; it is never supplied by clients.
@@ -659,6 +666,7 @@ def initialize_fight_snapshots(
                 wp_current=wp[0],
                 wp_maximum=wp[1],
                 running_effects=running_effects[identity],
+                fight=fight,
             )
         prepared[identity] = snapshot
     from .combat_qi_fight import prepare_fresh_actor_slots, install_fresh_actor_slots
@@ -740,6 +748,19 @@ def initialize_fight_snapshots(
     if scene_plans:
         install_scene_states(fight, monsters, scene_plans)
     install_fresh_actor_slots(fight, qi_registry)
+    alignment = getattr(fight, "misty_sanctuary_alignment", None)
+    if alignment is not None:
+        from wakfu_server import misty_sanctuary_controller
+
+        from .combat_npc_initialization import _runtime
+
+        actor_id = alignment["actor_id"]
+        factory, _ = _runtime(monsters, actor_id)
+        dispatcher, packets = factory(
+            fight, {"native_retained_container": {"present": False}}
+        )
+        misty_sanctuary_controller.release_shell(fight, monsters[actor_id], dispatcher)
+        alignment["shell_packets"] = tuple(packets)
     if controlled_plans:
         from .combat_scene_controlled_states import install as install_controlled_states
 

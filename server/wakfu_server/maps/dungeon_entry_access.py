@@ -73,6 +73,12 @@ def evaluate(store, criterion, *, character, destination_map_id=None):
     from .instance_entry_level import enforced
 
     with store.connection() as db:
+        if destination_map_id in range(1446, 1461) and "IsNeoServer()" in criterion:
+            from . import neo_raid_route
+
+            raid = neo_raid_route.recognize(destination_map_id, criterion)
+            if raid is not None:
+                return neo_raid_route.entry_allowed(db, store, character, raid)
         minimum_enforced = enforced(db)
     return _evaluate(
         store,

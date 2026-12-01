@@ -21,6 +21,59 @@ def passive_target(reference, native):
     )
 
 
+def _nileza_inert_target(document, room, native):
+    """Exact no-book actor exception for the one native 524 key-source room."""
+    stats = native.get("statistics", {})
+    return (
+        document.get("id") == "frigost-nileza-vault"
+        and document.get("map_id") == 524
+        and room.get("order") == 1
+        and room.get("native_inert_combat_targets") == [2392]
+        and room.get("passive_targets", []) == [2392]
+        and native.get("ref") == 2392
+        and native.get("min_level") == native.get("max_level") == 4
+        and not native.get("native_abilities")
+        and stats.get("AP") == {"base": 6, "per_level": 0.0}
+        and stats.get("MP") == {"base": 6, "per_level": 0.0}
+        and stats.get("HP") == {"base": 20, "per_level": 0.0}
+    )
+
+
+def _nileza_inert_admission(configuration, order, reference, native):
+    from wakfu_server import owned_story_controller
+
+    selected = owned_story_controller.policy(configuration)
+    controller = configuration.get("topology", {}).get("owned_story_controller", {})
+    room = next(
+        (
+            value
+            for value in configuration.get("topology", {}).get("rooms", ())
+            if value.get("order") == order
+        ),
+        {},
+    )
+    stats = native.get("statistics", {})
+    return (
+        configuration.get("slug") == "frigost-nileza-vault"
+        and order == 1
+        and selected is not None
+        and selected["maximum_members"] == 1
+        and configuration.get("topology", {}).get("asset_map_id") == 524
+        and controller.get("id") == "frigost-nileza-vault"
+        and controller.get("map_id") == 524
+        and controller.get("admission", {}).get("quest_id") == 1190
+        and room.get("passive_targets") == [2392]
+        and room.get("native_inert_combat_targets") == [2392]
+        and reference == 2392
+        and native.get("ref") == 2392
+        and native.get("min_level") == native.get("max_level") == 4
+        and not native.get("native_abilities")
+        and stats.get("AP") == {"base": 6, "per_level": 0.0}
+        and stats.get("MP") == {"base": 6, "per_level": 0.0}
+        and stats.get("HP") == {"base": 20, "per_level": 0.0}
+    )
+
+
 def passive_target_admission(configuration, order, reference, native):
     topology = configuration["topology"]
     targets = next(
@@ -47,7 +100,8 @@ def passive_target_admission(configuration, order, reference, native):
         )
         or not passive_target(reference, native)
     ):
-        raise ValueError("Passive story target lacks its native quest encounter")
+        if not _nileza_inert_admission(configuration, order, reference, native):
+            raise ValueError("Passive story target lacks its native quest encounter")
     return True
 
 
@@ -160,10 +214,17 @@ def compile_rooms(document, *, geometry, exploration, monster):
             )
         native_roster, references = [], set()
         targets = room.get("passive_targets", [])
+        inert_targets = room.get("native_inert_combat_targets", [])
         if (
             not isinstance(targets, list)
             or any(type(identity) is not int or identity <= 0 for identity in targets)
             or len(set(targets)) != len(targets)
+            or not isinstance(inert_targets, list)
+            or any(
+                type(identity) is not int or identity <= 0 for identity in inert_targets
+            )
+            or len(set(inert_targets)) != len(inert_targets)
+            or not set(inert_targets) <= set(targets)
         ):
             raise ValueError("Passive story targets must name distinct native actors")
         if not isinstance(room.get("monsters"), list) or not room["monsters"]:
@@ -195,7 +256,12 @@ def compile_rooms(document, *, geometry, exploration, monster):
                 room.get("encounter_scene"), entry["reference"], entry["count"], native
             )
             passive_goal = entry["reference"] in targets
-            if passive_goal and not passive_target(entry["reference"], native):
+            inert_target = entry["reference"] in inert_targets
+            if passive_goal and not (
+                passive_target(entry["reference"], native)
+                or inert_target
+                and _nileza_inert_target(document, room, native)
+            ):
                 raise ValueError("Passive story target differs from its native actor")
             active_defender = active_defender or (
                 not passive_goal and bool(native["native_abilities"])
@@ -247,6 +313,10 @@ def compile_rooms(document, *, geometry, exploration, monster):
         )
         if targets:
             topology[-1]["passive_targets"] = list(targets)
+        if inert_targets:
+            if inert_targets != [2392] or targets != [2392]:
+                raise ValueError("Unqualified native inert combat target")
+            topology[-1]["native_inert_combat_targets"] = list(inert_targets)
         if room.get("encounter_scene") is not None:
             from copy import deepcopy
             from wakfu_server.combat_encounter_scene_policy import prepare_scene

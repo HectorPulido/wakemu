@@ -1,0 +1,39 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "frigost-nileza-vault",
+  "map_id": 524,
+  "maximum_members": 1,
+  "provenance": "Native map508 GenericActivable18090/descriptor110 grants access to native map524 at (-17,-16,-5) only with Makeshift Diving Equipment15854. Map524 contains only its installed chest18088 and return teleporter18089 as interaction sources. Its compact native Sm6 floor supports one ordinary repeatable formation of the three named key-source beasts: Slimsis2388, Nileza's Assistant2390, and Porous Slimsis2392. No native original spawn roster is retained for this interior; this is a local encounter composition.",
+  "admission": {
+    "quest_id": 1190,
+    "objective_id": null,
+    "continuation_quest_id": 1190
+  },
+  "native_sources": {
+    "path": "frigost-nileza-vault.native.v1.json",
+    "sha256": "be82be2d77c96288865ce02fd1229e29613f0ab45786fea2909fb3113f8370a8"
+  },
+  "interaction_approach_policy": "pinned_native_qv",
+  "enforce_native_entry_criterion": true,
+  "initial_elements": [],
+  "steps": [
+    {
+      "id": "nileza-vault-arrived",
+      "kind": "world_ready",
+      "reference": 524,
+      "requires": [],
+      "effects": [],
+      "evidence": "The actual owner arrived through the exact installed type-3 source."
+    },
+    {
+      "id": "nileza-vault-formation-defeated",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "nileza-vault-arrived"
+      ],
+      "effects": [],
+      "evidence": "The ordinary repeatable vault formation ended in a real qualified victory."
+    }
+  ]
+}

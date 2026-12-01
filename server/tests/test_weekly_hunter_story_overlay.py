@@ -250,17 +250,21 @@ class NativeOverlaySelectorTests(unittest.TestCase):
             patch.object(quest_npc, "begin", return_value=session_result) as begin,
             patch.object(quest_npc, "_activate") as activate,
         ):
-            result = quest_npc.try_native_overlay(
-                Store(),
-                7,
-                "lease",
-                {"id": 41, "account_id": 7},
-                self.actor_id,
-                436,
-                character_provider=lambda: {"id": 41, "account_id": 7},
-            )
-        self.assertIs(result, session_result)
-        begin.assert_called_once()
+            for provider in ("existing_native_actor", None):
+                with self.subTest(provider=provider):
+                    result = quest_npc.try_native_overlay(
+                        Store(),
+                        7,
+                        "lease",
+                        {"id": 41, "account_id": 7},
+                        self.actor_id,
+                        436,
+                        character_provider=lambda: {"id": 41, "account_id": 7},
+                        provider_field=provider,
+                    )
+                    self.assertIs(result, session_result)
+                    begin.assert_called_once()
+                    begin.reset_mock()
         activate.assert_not_called()
 
     def test_no_running_overlay_falls_back_and_mutated_native_source_is_rejected(self):

@@ -1,0 +1,103 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "provenance": "Optional local Wild Estate hunt based on an installed ordinary opponent and walkable outdoor terrain. The archived scenario -1289 and standard Ruel rotation stay disabled and unchanged for this offer.",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "aHe": "False",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 3970,
+      "cjG": 681,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "d": 8469,
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            102041
+          ],
+          "d": 7060,
+          "native_class": "aJP"
+        },
+        {
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21001,
+            10
+          ],
+          "d": 7099,
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 65,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 11,
+      "cka": "ach.681",
+      "d": 3984,
+      "getDuration": 0,
+      "isVisible": false,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "ruel-wild-estate-3984",
+      "quest_id": 3984,
+      "objective_id": 8469,
+      "native_definition_sha256": "adaaf2808112fb4d4f472f8944e2e3982b46c5bae22a7894c188ec2d49bfb6c4",
+      "mode": "encounter",
+      "source": {
+        "id": 3984,
+        "map_id": 711,
+        "type": "LocalRuelFieldHunt",
+        "auto": false
+      },
+      "action": {
+        "criterion": "IsAchievementComplete(3974) and IsAchievementActive(3984) and not IsHero()",
+        "effects": []
+      },
+      "approaches": [
+        [
+          5,
+          -15,
+          -80
+        ]
+      ],
+      "roster": [
+        {
+          "reference": 2768,
+          "count": 1
+        }
+      ],
+      "scenario": null,
+      "native_occupation_ms": 0,
+      "evidence": "Reviewed local field source. The exact installed quest, objective and both rewards are pinned; the original group is an owner-specific stock Greater Wild Gobball at its native level 65."
+    }
+  ]
+}

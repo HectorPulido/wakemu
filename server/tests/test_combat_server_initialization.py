@@ -405,19 +405,32 @@ class ServerInitializationTests(unittest.TestCase):
         second["builds"] = {0: {"deck": second_deck.hex()}}
 
         class SnapshotStore:
+            def __init__(self):
+                self.reads = []
+
             def character(self, account_id, character_id):
+                self.reads.append((account_id, character_id))
                 value = {7: first, 8: second}.get(character_id)
                 if value is None or value["account_id"] != account_id:
                     raise ValueError("Unknown owner character snapshot")
                 return deepcopy(value)
 
-        adapter = CombatSessionAdapter(SnapshotStore())
+        store = SnapshotStore()
+        adapter = CombatSessionAdapter(store)
         left = Session(3, 7, "left-generation", 1134, 0)
         right = Session(4, 8, "right-generation", 1134, 0)
         ready = adapter.ready_transition(
             left, fight, None, True, {-7: monster}, fight_start=False
         )
         self.assertEqual(ready.fight.phase, "placement")
+        ready = adapter.ready_transition(
+            left, ready.fight, ready.runtime, False, {-7: monster}, fight_start=False
+        )
+        self.assertNotIn(left.account_id, ready.fight.ready_owners)
+        ready = adapter.ready_transition(
+            left, ready.fight, ready.runtime, True, {-7: monster}, fight_start=False
+        )
+        self.assertEqual(store.reads, [])
         ready = adapter.ready_transition(
             right,
             ready.fight,
@@ -429,6 +442,7 @@ class ServerInitializationTests(unittest.TestCase):
                 0 if ready.runtime is None else ready.runtime.native_action_id
             ),
         )
+        self.assertCountEqual(store.reads, [(3, 7), (4, 8)])
         initialized = ready.fight
         characters, decks = adapter.player_sources(initialized)
         self.assertTrue(initialized.actors[7].effect_stats)

@@ -157,6 +157,14 @@ def freeze(db, fight_id, *, monsters, player_ids, player_team=0, persist=True):
 
 def prepare_snapshot(db, fight_id, **options):
     """Read configured authority without publishing a failed readiness preview."""
+    from wakfu_server.neo_d219_challenge import BOSS, score_snapshot
+
+    # Generic score profiles are keyed by monster. D219 instead requires a
+    # committed, branch-qualified start for this exact owned instance.
+    if any(monster["ref"] == BOSS for monster in options["monsters"].values()):
+        local = score_snapshot(db, fight_id, **options)
+        if local is not None:
+            return local
     return freeze(db, fight_id, persist=False, **options)
 
 
@@ -328,6 +336,7 @@ def finalize(
     ):
         raise ValueError("Invalid boss score winner")
     authority = row["snapshot"]
+    local_d219 = authority.get("local_d219_challenge")
     completion = rounds >= authority["round_limit"] or (
         authority.get("allow_early_boss_defeat") is True and boss_defeated
     )
@@ -339,7 +348,7 @@ def finalize(
                 (fight_id,),
             ).fetchone()["score"]
         )
-        if eligible
+        if eligible or local_d219 is not None
         else 0
     )
     from wakfu_server.combat_boss_score_policy import (
@@ -397,6 +406,18 @@ def finalize(
         if eligible and native_policy.drop_score_step:
             result["boss_score_drop_rate_bp"] = score_drop_rate_bp(native_policy, score)
             result["boss_score_drop_source"] = native_policy.drop_source
+    if local_d219 is not None:
+        from wakfu_server.neo_d219_challenge import MINIMUM
+
+        genuine_boundary = terminal_authority == "actual_local_d219_round_boundary"
+        result["local_d219_challenge"] = dict(local_d219)
+        result["local_d219_round_boundary"] = genuine_boundary
+        result["eligible"] = (
+            eligible
+            and genuine_boundary
+            and local_d219["mode"] == "scored"
+            and score >= MINIMUM
+        )
     db.execute(
         "INSERT INTO boss_score_terminal_receipts(fight_id,snapshot,score) VALUES(%s,%s,%s)",
         (fight_id, Jsonb(result), score),

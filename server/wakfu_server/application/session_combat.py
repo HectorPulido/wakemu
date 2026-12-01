@@ -558,6 +558,20 @@ class CombatSessionMixin:
             }
             for owner, packets in story_packets.items():
                 packets_by_owner.setdefault(owner, []).extend(packets)
+            if "local_d219_challenge" in (
+                getattr(candidate, "boss_score_profile", None) or {}
+            ):
+                from wakfu_server.neo_d219_challenge import terminal_packet
+
+                result = terminal_packet(db, candidate)
+                if result is not None:
+                    character_id, packet = result
+                    for member in members:
+                        if member["character_id"] == character_id:
+                            packets_by_owner.setdefault(
+                                member["account_id"], []
+                            ).append(packet)
+                            break
             if any(
                 monster.get("map_id") == 1361 for monster in self.state.TEST_MONSTERS
             ):
@@ -2585,6 +2599,10 @@ class CombatSessionMixin:
                     reason=str(error),
                 )
                 return False
+            if shared is None:
+                # The native return committed before this socket reconnected.
+                # The fresh world login already owns the character again.
+                return False
             self.state.combat_session = session_entry
             self.state.fight = shared.fight
             self.state.fight_messages = shared.runtime
@@ -3270,15 +3288,19 @@ class CombatSessionMixin:
         ):
             from wakfu_server.combat_consumable_lifecycle import refresh_participants
 
-            characters.update(
-                refresh_participants(self.runtime.STORE, characters, preview.id)
-            )
+            with PROFILER.span("combat.readiness.consumables"):
+                characters.update(
+                    refresh_participants(self.runtime.STORE, characters, preview.id)
+                )
             source_id = next(iter(characters))
             source = characters[source_id]
             from wakfu_server import boss_score, boss_score_runtime
 
             if getattr(preview, "rift_wave_state", None) is None:
-                with self.runtime.STORE.connection() as score_db:
+                with (
+                    PROFILER.span("combat.readiness.boss_score"),
+                    self.runtime.STORE.connection() as score_db,
+                ):
                     score_snapshot = boss_score.prepare_snapshot(
                         score_db,
                         preview.id,
@@ -3364,13 +3386,14 @@ class CombatSessionMixin:
                     ),
                 )
                 if candidate.phase == "placement" and prepared.fight.phase == "active":
-                    activate(
-                        self.runtime.STORE,
-                        ready_session.account_id,
-                        ready_session.generation,
-                        ready_session.character_id,
-                        candidate.id,
-                    )
+                    with PROFILER.span("combat.readiness.activate"):
+                        activate(
+                            self.runtime.STORE,
+                            ready_session.account_id,
+                            ready_session.generation,
+                            ready_session.character_id,
+                            candidate.id,
+                        )
                 return prepared
 
             self.runtime.COMBAT_SESSIONS.execute(

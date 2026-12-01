@@ -65,7 +65,9 @@ def role_database_fixture():
                 )
             else:
                 row = next((r for r in ROLE_ROWS if r["policy"] == parameters[0]), None)
-            return SimpleNamespace(fetchone=lambda: row)
+            return SimpleNamespace(
+                fetchone=lambda: row, fetchall=lambda: [] if row is None else [row]
+            )
 
     roles._version.cache_clear()
     try:

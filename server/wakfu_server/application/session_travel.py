@@ -744,6 +744,7 @@ class TravelSessionMixin:
         defer_receipt=False
     ):
         """Resolve curated public arrivals again and commit receipt with travel."""
+        from wakfu_server import mission_transport
         from wakfu_server.custom_tasks import player_actions
         from wakfu_server.objectives import player_travel
         from wakfu_server.ecology_feedback import information
@@ -807,14 +808,28 @@ class TravelSessionMixin:
                         remaining_kamas = player_actions.charge_travel(db, action, cost)
                     else:
                         destination = resolve_destination(db, action)
-                    saved = self.runtime.STORE.transition_map_in_transaction(
-                        db,
-                        self.state.account_id,
-                        self.state.generation,
-                        self.state.character["id"],
-                        self.state.character,
-                        destination,
-                    )
+                    if destination["instance_id"] == 0:
+                        (
+                            saved,
+                            mission_packets,
+                        ) = mission_transport.public_transition_locked(
+                            db,
+                            self.runtime.STORE,
+                            self.state.account_id,
+                            self.state.generation,
+                            self.state.character,
+                            destination,
+                        )
+                    else:
+                        saved = self.runtime.STORE.transition_map_in_transaction(
+                            db,
+                            self.state.account_id,
+                            self.state.generation,
+                            self.state.character["id"],
+                            self.state.character,
+                            destination,
+                        )
+                        mission_packets = []
                     result = {
                         "success": True,
                         "message": "Travel completed.",
@@ -876,6 +891,8 @@ class TravelSessionMixin:
                         12753,
                         self.runtime.wire.account_kamas_update(remaining_kamas),
                     )
+                if mission_packets:
+                    self.publish_settled_quest_packets(mission_packets)
 
             self.queue_committed_travel_resume(
                 saved, publish_committed_travel, action["id"]
@@ -1449,6 +1466,24 @@ class TravelSessionMixin:
                                 self.state.character["instance_id"],
                                 *packet,
                             )
+                        from wakfu_server.achievements import red_eyes_passage
+
+                        if (
+                            progress["status"] == "completed"
+                            and red_eyes_passage.FIELD in configuration["topology"]
+                        ):
+                            for owner, packet in red_eyes_passage.terminal_unlocks(
+                                db,
+                                self.runtime.STORE,
+                                self.state.character["instance_id"],
+                                configuration["topology"],
+                            ):
+                                self.runtime.WORLD.emit_location(
+                                    self.state.character["map_id"],
+                                    self.state.character["instance_id"],
+                                    *packet,
+                                    only_character_id=owner,
+                                )
                         for group in physical_groups:
                             self.runtime.WORLD.emit_location(
                                 self.state.character["map_id"],
@@ -1659,6 +1694,11 @@ class TravelSessionMixin:
                 self.state.generation, self.state.connection, self.state.character
             )
             self.mark_static_sync_pending()
+            mission_packets = event.get("mission_packets")
+            if mission_packets:
+                self.publish_settled_quest_packets(
+                    [(opcode, bytes.fromhex(body)) for opcode, body in mission_packets]
+                )
             arrival = getattr(self.state, "owned_entry_quest_packets", None)
             if arrival is not None and arrival[:3] == (
                 self.state.character["id"],

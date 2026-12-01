@@ -31,11 +31,15 @@ def section(state, *, activation_dates=None, preview_active=(), preview_complete
     body += struct.pack(">i", len(variables))
     body += b"".join(struct.pack(">iq", key, value) for key, value in variables)
     identities = sorted(active | set(state["completed"]) | preview_completed)
+    periods = state.get("active_periods", {})
     body += struct.pack(">i", len(identities))
     for identity in identities:
         # Original bdD.cCN sets ddP at activation; loader date2 calls hl.
         # Date1 is a distinct cooldown clock and remains absent here.
         activated_at = activation_dates.get(identity)
+        if activated_at is None and identity in active:
+            # A completed periodic quest can stay active after leaving running.
+            activated_at = periods.get(str(identity), {}).get("accepted_at_ms")
         body += struct.pack(
             ">iBBBB",
             identity,
@@ -108,20 +112,11 @@ def changes(
     # then a newly activated mission together with the zero initialisation of
     # its own counters (2026-11-12 capture: ctv 10615/10607, three ctA zeros,
     # then ctx/ctq/ctu 5145; and ctA=3 immediately before ctv 10597).
-    activation_variables = set()
-    for identity in sorted(
-        set(after["running"]) - set(before["running"]) - set(before["completed"])
-    ):
-        for objective in (definitions.get(identity) or {}).get("cjJ", ()) or ():
-            for condition in objective.get("ckf") or ():
-                activation_variables.update(
-                    str(value)
-                    for value in (condition.get("ckn") or [])
-                    if type(value) is int
-                )
     activation_variables = {}
+    activation_objectives = {}
     for identity in newly_active:
         for objective in (definitions.get(identity) or {}).get("cjJ") or ():
+            activation_objectives[objective.get("d")] = identity
             for condition in objective.get("ckf") or ():
                 for source in condition.get("ckn") or ():
                     if type(source) is int:
@@ -135,10 +130,14 @@ def changes(
         if key not in activation_variables:
             counters.append((13295, struct.pack(">qiq", character_id, int(key), value)))
     packets.extend(counters)
-    packets.extend(
-        (13832, struct.pack(">qi", character_id, identity))
-        for identity in new_objectives
-    )
+    deferred_objectives = {}
+    for identity in new_objectives:
+        packet = (13832, struct.pack(">qi", character_id, identity))
+        owner = activation_objectives.get(identity)
+        if owner is None:
+            packets.append(packet)
+        else:
+            deferred_objectives.setdefault(owner, []).append(packet)
     packets.extend(
         (13422, struct.pack(">qiq", character_id, identity, now_ms))
         for identity in new_completed
@@ -170,6 +169,9 @@ def changes(
         # Native cto/cEC13312 activates bdD.NO. ctv/cEJ13205 instead resets
         # that flag and completed objectives; it cannot announce a mission alone.
         packets.append((13312, struct.pack(">qi", character_id, identity)))
+        # A single event can both start a mission and earn its first objective.
+        # Publish that objective after the initial reset has cleared the journal.
+        packets.extend(deferred_objectives.get(identity, ()))
         if identity in newly_tracked:
             packets.append((13371, struct.pack(">qiB", character_id, identity, 1)))
     for identity in sorted(newly_tracked - set(newly_active)):

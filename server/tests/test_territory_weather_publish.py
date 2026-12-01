@@ -181,32 +181,16 @@ class TerritoryWeatherPublicationTests(unittest.TestCase):
     def test_validated_same_map_movement_rebootstraps_weather_only_on_region_change(
         self,
     ):
-        server_root = Path(__file__).resolve().parents[1]
-        source = ast.parse((server_root / "local_game_server.py").read_text())
-        helper = next(
-            node
-            for node in source.body
-            if isinstance(node, ast.FunctionDef)
-            and node.name == "territory_weather_region_changed"
-        )
-        namespace = {}
-        exec(
-            compile(
-                ast.Module(body=[helper], type_ignores=[]),
-                "local_game_server.py",
-                "exec",
-            ),
-            namespace,
-        )
+        from wakfu_server.application.ecology_publication import EcologyPublication
+
+        region_changed = EcologyPublication(None).territory_weather_region_changed
         old_position = {"x": -72, "y": -126}
         same_region = {"x": -71, "y": -125}
         adjacent_region = {"x": -54, "y": 54}
-        self.assertFalse(namespace[helper.name](1134, old_position, same_region))
-        self.assertTrue(namespace[helper.name](1134, old_position, adjacent_region))
+        self.assertFalse(region_changed(1134, old_position, same_region))
+        self.assertTrue(region_changed(1134, old_position, adjacent_region))
         # Unknown cells must not cause a guessed weather update.
-        self.assertFalse(
-            namespace[helper.name](1134, old_position, {"x": 10000, "y": 10000})
-        )
+        self.assertFalse(region_changed(1134, old_position, {"x": 10000, "y": 10000}))
 
 
 if __name__ == "__main__":

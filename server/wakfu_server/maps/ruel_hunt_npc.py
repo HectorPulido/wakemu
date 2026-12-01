@@ -5,12 +5,13 @@ transition to the offer node are local reconstructions, never original captures.
 """
 from copy import deepcopy
 import struct
-from wakfu_server import npc_dialogue, npc_world
+from wakfu_server import hunter_rotation, npc_dialogue, npc_world
 from wakfu_server.achievements import (
     mission_progress,
     mission_toolkit,
     rewards,
     ruel_hunts,
+    ruel_red_makhar,
     storage,
     wire,
 )
@@ -117,10 +118,11 @@ def begin(
         if not _enabled(db) or not npc_world.nearby(current, placement()):
             raise ValueError("Ruel está fuera de alcance")
         state = storage.load_locked(db, current["id"])
-        now_ms = int(store.now().timestamp() * 1000)
+        now_ms = hunter_rotation.effective_ms(db, int(store.now().timestamp() * 1000))
         choice, candidates = ruel_hunts.available(
             state, ruel_hunts.load_catalog(), level=current["level"], now_ms=now_ms
         )
+        optional_hunt = ruel_red_makhar.offer(db, state, current, now_ms)
     if 3974 in state["completed"]:
         root = 4146 if choice is not None and candidates else 4141
         graph = (
@@ -168,7 +170,13 @@ def begin(
     packet = session.open(root, ACTOR, speaker)
     session.ruel_hunt = True
     session.ruel_offered_choice = choice
-    return session, [packet]
+    packets = [packet]
+    if optional_hunt:
+        from wakfu_server.ecology_feedback import information
+
+        session.ruel_red_makhar = owner
+        packets.append(information(ruel_red_makhar.OFFER))
+    return session, packets
 
 
 def choose(store, account_id, generation, character, session, body):
@@ -281,20 +289,21 @@ def choose(store, account_id, generation, character, session, body):
             if (request["node_id"], request["choice_id"]) == (4147, 10347):
                 before = storage.load_locked(db, current["id"])
                 now_ms = int(store.now().timestamp() * 1000)
+                rotation_ms = hunter_rotation.effective_ms(db, now_ms)
                 after, hunt = ruel_hunts.assign(
                     before,
                     ruel_hunts.load_catalog(),
                     character_id=current["id"],
                     level=current["level"],
                     offered_choice=session.ruel_offered_choice,
-                    now_ms=now_ms,
+                    now_ms=rotation_ms,
                 )
                 fact = {
                     "kind": "reconstructed_ruel_assignment_v1",
                     "quest_id": hunt["quest_id"],
                     "objective_id": hunt["objective_id"],
                     "target_id": hunt["target_id"],
-                    "day": now_ms // 86400000,
+                    "day": rotation_ms // 86400000,
                 }
                 if not storage.record_event(
                     db, current["id"], f"ruel-assign:{hunt['quest_id']}", fact
@@ -304,6 +313,14 @@ def choose(store, account_id, generation, character, session, body):
                 packets.extend(
                     wire.changes(current["id"], before, after, [], [], now_ms)
                 )
+                from wakfu_server.objectives import lenaldix_expedition
+
+                if hunt["target_id"] in lenaldix_expedition.HUNT_TARGETS:
+                    packets.extend(
+                        lenaldix_expedition.optional(
+                            db, lenaldix_expedition.assignment_hint, hunt["target_id"]
+                        )
+                    )
             if packet is not None:
                 packets.append(packet)
             return {"packets": packets}

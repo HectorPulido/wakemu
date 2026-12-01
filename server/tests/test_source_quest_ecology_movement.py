@@ -97,7 +97,9 @@ class SourceQuestEcologyMovementTests(unittest.TestCase):
             run_id=505,
             chunk_index=0,
         )
-        prepared = dict(proposal=proposal, moves=self.moves, radii={"3568": 0})
+        prepared = dict(
+            proposal=proposal, moves=self.moves, radii={"3568": 0}, ineligible=set()
+        )
 
         outcomes = idle.commit(
             self.store, None, proposal, episode_current=True, prepared=prepared

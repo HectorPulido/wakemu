@@ -1,4 +1,5 @@
 """Spell ownership and deck layouts verified against client sy/yC/yy/fzg."""
+
 from wakfu_server import native_catalog as protocol_catalog
 from .paths import DATA_ROOT
 import json
@@ -38,6 +39,15 @@ COMMON_ITEM_SPELLS = {
         "unlock_level": 130,
         "item_reference": 26347,
         "native_inventory": "account_quest",
+    },
+    6327: {
+        "id": 6327,
+        "breed": -2,
+        "kind": "active",
+        "unlock_level": 56,
+        "item_reference": 26348,
+        "native_inventory": "account_quest",
+        "requires_published_domain": True,
     },
 }
 # Client fzc: six initial active slots; remaining slots and passive slots unlock

@@ -3,135 +3,20 @@
 from __future__ import annotations
 
 import ast
-import sys
 from contextlib import nullcontext
-import pathlib
-from source_view import WorldSourcePath as Path
+from source_view import WorldSourcePath
 import unittest
-from types import ModuleType, SimpleNamespace
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 from psycopg.errors import LockNotAvailable
+from wakfu_server import mission_transport
+from wakfu_server.application.session_travel import TravelSessionMixin
+from wakfu_server.custom_tasks import player_actions
+from wakfu_server import objectives
 
 ROOT = WorldSourcePath(__file__).resolve().parents[2]
 SERVER_SOURCE = ROOT / "server" / "local_game_server.py"
-
-
-def _load_travel_closures(globals_ns):
-    """Compile the exact nested World functions with a small isolated closure."""
-    tree = ast.parse(SERVER_SOURCE.read_text())
-    session = next(
-        node
-        for node in ast.walk(tree)
-        if isinstance(node, ast.FunctionDef) and node.name == "session"
-    )
-    wanted = {
-        "queue_committed_travel_resume",
-        "continue_committed_travel",
-        "committed_travel_holds_request",
-        "execute_objectives_travel",
-    }
-    functions = [
-        node
-        for node in session.body
-        if isinstance(node, ast.FunctionDef) and node.name in wanted
-    ]
-    assert {node.name for node in functions} == wanted
-
-    # Every direct free variable becomes a local in this synthetic enclosing
-    # function, as it is in the actual session() closure.
-    import symtable
-
-    symbols = symtable.symtable(SERVER_SOURCE.read_text(), str(SERVER_SOURCE), "exec")
-    session_symbols = next(
-        child for child in symbols.get_children() if child.get_name() == "session"
-    )
-    local_names = sorted(
-        {
-            symbol.get_name()
-            for child in session_symbols.get_children()
-            if child.get_name() in wanted
-            for symbol in child.get_symbols()
-            if symbol.is_free()
-        }
-    )
-    build = ast.FunctionDef(
-        name="_build",
-        args=ast.arguments(
-            posonlyargs=[],
-            args=[ast.arg(arg="values")],
-            kwonlyargs=[],
-            kw_defaults=[],
-            defaults=[],
-        ),
-        body=[
-            ast.Assign(
-                targets=[ast.Name(id=name, ctx=ast.Store())],
-                value=ast.Call(
-                    func=ast.Attribute(
-                        value=ast.Name(id="values", ctx=ast.Load()),
-                        attr="get",
-                        ctx=ast.Load(),
-                    ),
-                    args=[ast.Constant(name)],
-                    keywords=[],
-                ),
-            )
-            for name in local_names
-        ]
-        + functions
-        + [
-            ast.Return(
-                value=ast.Dict(
-                    keys=[ast.Constant(name) for name in wanted],
-                    values=[ast.Name(id=name, ctx=ast.Load()) for name in wanted],
-                )
-            )
-        ],
-        decorator_list=[],
-    )
-    state_helpers = ast.parse("""
-def _set_identity(new_character, new_generation):
-    nonlocal character, generation
-    character = new_character
-    generation = new_generation
-def _identity():
-    return character, generation
-""").body
-    module = ast.fix_missing_locations(
-        ast.Module(
-            body=[
-                ast.FunctionDef(
-                    name="_build",
-                    args=build.args,
-                    body=build.body[:-1]
-                    + state_helpers
-                    + [
-                        ast.Return(
-                            value=ast.Dict(
-                                keys=[ast.Constant(name) for name in wanted]
-                                + [
-                                    ast.Constant("_set_identity"),
-                                    ast.Constant("_identity"),
-                                ],
-                                values=[
-                                    ast.Name(id=name, ctx=ast.Load()) for name in wanted
-                                ]
-                                + [
-                                    ast.Name(id="_set_identity", ctx=ast.Load()),
-                                    ast.Name(id="_identity", ctx=ast.Load()),
-                                ],
-                            )
-                        )
-                    ],
-                    decorator_list=[],
-                )
-            ],
-            type_ignores=[],
-        )
-    )
-    exec(compile(module, str(SERVER_SOURCE), "exec"), globals_ns)
-    return globals_ns["_build"]
 
 
 class _DB:
@@ -169,11 +54,22 @@ class _Store:
         self.events.append(("selected-lock",))
 
     def transition_map_in_transaction(
-        self, db, account_id, generation, character_id, character, destination
+        self,
+        db,
+        account_id,
+        generation,
+        character_id,
+        character,
+        destination,
+        *,
+        companion_arrivals=None,
     ):
         self.events.append(("transition", destination))
-        saved = dict(character, map_id=destination, x=4, y=5, z=0)
-        return saved
+        self.saved = dict(character, **destination)
+        return self.saved
+
+    def character(self, account_id, character_id, db):
+        return self.saved
 
 
 class _Positions:
@@ -194,211 +90,143 @@ class _Positions:
             raise LockNotAvailable("isolated position lock contention")
 
 
+class _Travel(TravelSessionMixin):
+    def __init__(self, events, character, positions):
+        self.state = SimpleNamespace(
+            character=character,
+            account_id=6,
+            generation=4,
+            pending_travel_resume=None,
+            bag_session=None,
+            ranch_session=None,
+            connection=object(),
+            service=object(),
+        )
+        self.runtime = SimpleNamespace(
+            STORE=_Store(events),
+            POSITIONS=positions,
+            WORLD=SimpleNamespace(leave=lambda *_args: events.append(("leave",))),
+            Movement=lambda position: SimpleNamespace(position=position),
+            flush_positions=lambda **_kwargs: None,
+            owned_native_bootstrap=lambda _character: [(1, b"bootstrap")],
+            record=lambda **row: events.append(("record", row["event"])),
+            redact=str,
+            send=lambda _connection, _service, opcode, packet: events.append(
+                ("send", opcode, packet)
+            ),
+            join_world=lambda *_args, **_kwargs: events.append(("join",)),
+            wire=SimpleNamespace(account_kamas_update=lambda _kamas: b"kamas"),
+        )
+        self.events = events
+
+    def mark_static_sync_pending(self):
+        self.events.append(("static-sync",))
+
+    def cancel_crafting(self):
+        self.events.append(("cancel-crafting",))
+
+    def publish_settled_quest_packets(self, packets):
+        self.events.append(("quests", packets))
+
+
 class CommittedTravelResumeTests(unittest.TestCase):
     def test_committed_travel_retries_attach_without_recharging_or_retransitioning(
         self,
     ):
         events = []
-        counters = {"charge": 0, "finish": 0, "publish": 0}
-        character = {
-            "id": 78,
-            "account_id": 6,
-            "generation": 4,
-            "map_id": 1134,
-            "x": 1,
-            "y": 2,
-            "z": 0,
-            "instance_id": 0,
-        }
-        clock = SimpleNamespace(value=100.0)
-
-        class Clock:
-            @staticmethod
-            def monotonic():
-                clock.value += 1.0
-                return clock.value
-
-        class Move:
-            def __init__(self, position):
-                self.position = position
-
-        positions = _Positions(events)
-        store = _Store(events)
-
-        def charge(_db, _action, cost):
-            counters["charge"] += 1
-            events.append(("charge", cost))
-            return 500
-
-        def finish(_db, _action, result):
-            counters["finish"] += 1
-            events.append(("finish", result["success"]))
-            return True
-
-        player_actions = SimpleNamespace(
-            lock_running=lambda *_args: events.append(("action-lock",)),
-            charge_travel=charge,
-            finish=finish,
+        character = dict(id=78, map_id=1134, instance_id=0, x=1, y=2, z=0)
+        destination = dict(map_id=1264, instance_id=0, x=4, y=5, z=0)
+        action = dict(
+            id=123,
+            account_id=6,
+            character_id=78,
+            generation=4,
+            action_key="travel.dungeon.47",
+            target=dict(kind="travel", destination=destination, cost_kamas=500),
         )
-        player_travel = SimpleNamespace(
-            resolve=lambda *_args: {"target": 910, "cost_kamas": 500}
-        )
+        travel = _Travel(events, character, _Positions(events))
 
-        globals_ns = {
-            "time": Clock,
-            "redact": str,
-            "record": lambda **row: events.append(("record", row["event"])),
-            "send": lambda *_args: events.append(("send",)),
-            "Movement": Move,
-            "wire": SimpleNamespace(account_kamas_update=lambda _kamas: b"kamas"),
-            "STORE": store,
-            "POSITIONS": positions,
-            "flush_positions": lambda **_kwargs: None,
-            "owned_native_bootstrap": lambda _character: [(1, b"bootstrap")],
-            "join_world": lambda *_args, **_kwargs: events.append(("join",)),
-            "mark_static_sync_pending": lambda: events.append(("static-sync",)),
-            "cancel_crafting": lambda: events.append(("cancel-crafting",)),
-            "WORLD": SimpleNamespace(leave=lambda *_args: events.append(("leave",))),
-        }
-        # The extracted production function performs normal imports; replace
-        # only its collaborators, leaving the travel/queue/continue bodies exact.
-        import wakfu_server.custom_tasks as custom_tasks_package
-        import wakfu_server.objectives as objectives_package
+        def arrival(db, store, source, saved, *, companions):
+            self.assertEqual((source["map_id"], saved["map_id"]), (1134, 1264))
+            return [(12000, b"quest")]
 
-        actual_player_actions = ModuleType("wakfu_server.custom_tasks.player_actions")
-        actual_player_travel = ModuleType("wakfu_server.objectives.player_travel")
-        actual_player_actions.lock_running = player_actions.lock_running
-        actual_player_actions.charge_travel = charge
-        actual_player_actions.finish = finish
-        actual_player_travel.resolve = player_travel.resolve
-
-        build = _load_travel_closures(globals_ns)
-        values = {
-            "character": character,
-            "position": {"x": 1, "y": 2, "z": 0},
-            "movement_state": None,
-            "pending_travel_resume": None,
-            "account_id": 6,
-            "generation": 4,
-            "bag_session": None,
-            "ranch_session": None,
-            "connection": object(),
-            "service": object(),
-            "queue_committed_travel_resume": None,
-            "publish_entry_inventory": lambda *_args: None,
-            "mark_static_sync_pending": lambda: events.append(("static-sync",)),
-            "cancel_crafting": lambda: events.append(("cancel-crafting",)),
-            "owned_native_bootstrap": lambda _character: [(1, b"bootstrap")],
-            "join_world": lambda *_args, **_kwargs: events.append(("join",)),
-        }
-        functions = build(values)
-        # Execute resolves its production imports. Patch the called methods so
-        # the counters observe payment and receipt without a database write.
         with (
-            patch.dict(
-                sys.modules,
-                {
-                    "wakfu_server.custom_tasks.player_actions": actual_player_actions,
-                    "wakfu_server.objectives.player_travel": actual_player_travel,
-                },
-            ),
+            patch.object(player_actions, "lock_running"),
+            patch.object(player_actions, "charge_travel", return_value=500) as charge,
+            patch.object(player_actions, "finish", return_value=True) as finish,
             patch.object(
-                custom_tasks_package,
-                "player_actions",
-                actual_player_actions,
+                objectives,
+                "player_travel",
+                SimpleNamespace(
+                    resolve=Mock(
+                        return_value={"target": destination, "cost_kamas": 500}
+                    )
+                ),
                 create=True,
             ),
+            patch.object(mission_transport, "departure_packets", return_value=[]),
             patch.object(
-                objectives_package, "player_travel", actual_player_travel, create=True
+                mission_transport, "arrival_packets", side_effect=arrival
+            ) as settle,
+            patch(
+                "wakfu_server.application.session_travel.time.monotonic",
+                side_effect=iter(range(100, 120)),
             ),
-            patch.object(
-                actual_player_actions, "lock_running", player_actions.lock_running
-            ),
-            patch.object(actual_player_actions, "charge_travel", charge),
-            patch.object(actual_player_actions, "finish", finish),
-            patch.object(actual_player_travel, "resolve", player_travel.resolve),
         ):
-            action = {
-                "id": 123,
-                "account_id": 6,
-                "character_id": 78,
-                "generation": 4,
-                "action_key": "route-a",
-                "target": {"kind": "travel", "destination": 910, "cost_kamas": 500},
-            }
-            result = functions["execute_objectives_travel"](action)
-
+            result = travel.execute_objectives_travel(action)
             self.assertTrue(result["success"])
-            saved_character, saved_generation = functions["_identity"]()
-            self.assertEqual(
-                (saved_character["map_id"], saved_character["id"], saved_generation),
-                (910, 78, 4),
-            )
-            self.assertEqual(functions["committed_travel_holds_request"](314), False)
-            self.assertEqual(functions["committed_travel_holds_request"](23354), False)
-            self.assertEqual(functions["committed_travel_holds_request"](77), True)
-            self.assertEqual(counters, {"charge": 1, "finish": 1, "publish": 0})
-            self.assertEqual(sum(event[0] == "transition" for event in events), 1)
+            self.assertEqual(travel.state.character, dict(character, **destination))
+            self.assertFalse(travel.committed_travel_holds_request(314))
+            self.assertFalse(travel.committed_travel_holds_request(23354))
+            self.assertTrue(travel.committed_travel_holds_request(77))
+            settle.assert_called_once()
             self.assertEqual(events.count(("attach", 6, 4, 78)), 0)
 
-            # The first attach hit the native lock error. Retry uses only the
-            # stored post-commit callbacks and cannot execute the paid path.
-            functions["continue_committed_travel"]()
-            self.assertEqual(counters, {"charge": 1, "finish": 1, "publish": 0})
-            self.assertEqual(sum(event[0] == "transition" for event in events), 1)
+            quests = ("quests", [(12000, b"quest")])
+            self.assertNotIn(quests, events)
+            travel.continue_committed_travel()
             self.assertEqual(events.count(("attach", 6, 4, 78)), 1)
-            functions["continue_committed_travel"]()
-            self.assertEqual(counters, {"charge": 1, "finish": 1, "publish": 0})
-            self.assertEqual(sum(event[0] == "transition" for event in events), 1)
-            self.assertEqual(events.count(("attach", 6, 4, 78)), 2)
-            self.assertEqual(sum(event[0] == "join" for event in events), 1)
-            self.assertEqual(events.count(("leave",)), 1)
+            self.assertNotIn(quests, events)
+            travel.continue_committed_travel()
+            self.assertFalse(travel.continue_committed_travel())
+
+        charge.assert_called_once()
+        finish.assert_called_once()
+        settle.assert_called_once()
+        self.assertEqual(events.count(("transition", destination)), 1)
+        self.assertEqual(events.count(("attach", 6, 4, 78)), 2)
+        self.assertEqual(events.count(("join",)), 1)
+        self.assertEqual(events.count(("leave",)), 1)
+        self.assertEqual(events.count(quests), 1)
+        self.assertGreater(events.index(quests), events.index(("join",)))
+        self.assertGreater(
+            events.index(quests), events.index(("send", 12753, b"kamas"))
+        )
 
     def test_stale_selection_and_noncontention_errors_propagate_without_publish(self):
         events = []
-        positions = _Positions(events)
-        values = {
-            "character": {"id": 78},
-            "generation": 4,
-            "account_id": 6,
-            "pending_travel_resume": None,
-        }
-        functions = _load_travel_closures(
-            {
-                "time": SimpleNamespace(monotonic=lambda: 100.0),
-                "redact": str,
-                "record": lambda **row: events.append(("record", row["event"])),
-                "POSITIONS": positions,
-            }
-        )(values)
         saved = {"id": 78, "map_id": 910}
-        functions["queue_committed_travel_resume"](
+        travel = _Travel(events, saved, _Positions(events))
+        travel.queue_committed_travel_resume(
             saved, lambda: events.append(("published",)), "a-1"
         )
-        functions["_set_identity"]({"id": 79}, 4)
+        travel.state.character = {"id": 79}
         with self.assertRaisesRegex(ValueError, "selection changed"):
-            functions["continue_committed_travel"]()
+            travel.continue_committed_travel()
         self.assertNotIn(("published",), events)
 
         events.clear()
-        functions = _load_travel_closures(
-            {
-                "time": SimpleNamespace(monotonic=lambda: 100.0),
-                "redact": str,
-                "record": lambda **row: events.append(("record", row["event"])),
-                "POSITIONS": positions,
-            }
-        )(values | {"character": {"id": 78}, "pending_travel_resume": None})
+        travel = _Travel(events, saved, _Positions(events))
 
         def fail_noncontention(*_args):
             raise RuntimeError("checkpoint failed")
 
-        positions.attach = fail_noncontention
-        functions["queue_committed_travel_resume"](
+        travel.runtime.POSITIONS.attach = fail_noncontention
+        travel.queue_committed_travel_resume(
             saved, lambda: events.append(("published",)), "a-2"
         )
         with self.assertRaisesRegex(RuntimeError, "checkpoint failed"):
-            functions["continue_committed_travel"]()
+            travel.continue_committed_travel()
         self.assertNotIn(("published",), events)
 
     def test_source_guards_stop_objective_and_idle_work_while_travel_is_pending(self):

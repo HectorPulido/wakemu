@@ -1,0 +1,1003 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1148,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1403,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1436,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2798,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3280) and !IsAchievementObjectiveComplete(6900)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 37.0,
+        "y": -94.0,
+        "z": 0.0,
+        "id": 27557,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "2_-6",
+        "map_id": 1118,
+        "payload_hex": "02000000000b010000000d000001045e00000025ffffffa200000001010103000b000000043131343800000000000101",
+        "native_parameters": "1148",
+        "descriptor_id": 1148
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "39889e0ef6ece519c0971897a0be87764bc88abf2b4e56dc2a32482e8903607d",
+      "approaches": [
+        [
+          36,
+          -94,
+          0
+        ],
+        [
+          37,
+          -93,
+          0
+        ]
+      ],
+      "state": {
+        "id": 27557,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1118,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed public Wild Beach object, original six-second action, and active owner's unfinished objective are required for credit.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2798": "801b7ed63e511aae9b909f8b85b1a4e9289b1c1864c7ad1a864cd054cb85b5bf"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1149,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1404,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1437,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2799,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3280) and !IsAchievementObjectiveComplete(6901)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 20.0,
+        "y": -131.0,
+        "z": 0.0,
+        "id": 27559,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "1_-8",
+        "map_id": 1118,
+        "payload_hex": "02000000000b010000000d000001045e00000014ffffff7d00000001010101000a000000043131343900000000000101",
+        "native_parameters": "1149",
+        "descriptor_id": 1149
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "39889e0ef6ece519c0971897a0be87764bc88abf2b4e56dc2a32482e8903607d",
+      "approaches": [
+        [
+          20,
+          -130,
+          0
+        ],
+        [
+          19,
+          -131,
+          0
+        ]
+      ],
+      "state": {
+        "id": 27559,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1118,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed public Wild Beach object, original six-second action, and active owner's unfinished objective are required for credit.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2799": "ec42370d4ca44e2e563f2c9c2c820f698a963a8b6be7f2503f26ebdfb70cc4c5"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1150,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1405,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1438,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2800,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3280) and !IsAchievementObjectiveComplete(6902)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 28.0,
+        "y": -179.0,
+        "z": 0.0,
+        "id": 27560,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "1_-10",
+        "map_id": 1118,
+        "payload_hex": "02000000000b010000000d000001045e0000001cffffff4d000000010101010008000000043131353000000000000101",
+        "native_parameters": "1150",
+        "descriptor_id": 1150
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "39889e0ef6ece519c0971897a0be87764bc88abf2b4e56dc2a32482e8903607d",
+      "approaches": [
+        [
+          28,
+          -178,
+          0
+        ]
+      ],
+      "state": {
+        "id": 27560,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1118,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed public Wild Beach object, original six-second action, and active owner's unfinished objective are required for credit.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2800": "1e18adbd26787efb46ab2da012537ded16e5b9788ddd9d830eac49b0949e1374"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1151,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1406,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1439,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2801,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3280) and !IsAchievementObjectiveComplete(6903)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -26.0,
+        "y": -61.0,
+        "z": 0.0,
+        "id": 27562,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-2_-4",
+        "map_id": 1118,
+        "payload_hex": "02000000000b010000000d000001045effffffe6ffffffc300000001010101000f000000043131353100000000000101",
+        "native_parameters": "1151",
+        "descriptor_id": 1151
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "39889e0ef6ece519c0971897a0be87764bc88abf2b4e56dc2a32482e8903607d",
+      "approaches": [
+        [
+          -26,
+          -60,
+          0
+        ],
+        [
+          -26,
+          -62,
+          0
+        ],
+        [
+          -27,
+          -61,
+          0
+        ],
+        [
+          -25,
+          -61,
+          0
+        ]
+      ],
+      "state": {
+        "id": 27562,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1118,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed public Wild Beach object, original six-second action, and active owner's unfinished objective are required for credit.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2801": "68dd3b48c6606994c3d63169de1ef699c79740c120e2d642b82a512e03d427fa"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1152,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1407,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1440,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2802,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3281) and !IsAchievementObjectiveComplete(6905)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 26.0,
+        "y": -163.0,
+        "z": 5.0,
+        "id": 27584,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "1_-10",
+        "map_id": 1118,
+        "payload_hex": "02000000000b010000000d000001045e0000001affffff5d000500010101010009000000043131353200000000000101",
+        "native_parameters": "1152",
+        "descriptor_id": 1152
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "39889e0ef6ece519c0971897a0be87764bc88abf2b4e56dc2a32482e8903607d",
+      "approaches": [
+        [
+          27,
+          -163,
+          1
+        ]
+      ],
+      "state": {
+        "id": 27584,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1118,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed public Wild Beach object, original six-second action, and active owner's unfinished objective are required for credit.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2802": "d02d7f6546f8feb1faa12740fae7b04fcb94b04e7f5664b93fee0e966cb7fc5f"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1153,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1408,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1441,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2803,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3281) and !IsAchievementObjectiveComplete(6906)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 52.0,
+        "y": -93.0,
+        "z": 0.0,
+        "id": 27564,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "2_-6",
+        "map_id": 1118,
+        "payload_hex": "02000000000b010000000d000001045e00000034ffffffa3000000010101010006000000043131353300000000000101",
+        "native_parameters": "1153",
+        "descriptor_id": 1153
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "39889e0ef6ece519c0971897a0be87764bc88abf2b4e56dc2a32482e8903607d",
+      "approaches": [
+        [
+          52,
+          -94,
+          0
+        ],
+        [
+          51,
+          -93,
+          0
+        ]
+      ],
+      "state": {
+        "id": 27564,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1118,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed public Wild Beach object, original six-second action, and active owner's unfinished objective are required for credit.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2803": "66caf50fa4ef74ac5821e02dc4c161e81fc22c9c7d857e3c47534ca15707b098"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1154,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1409,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1442,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2804,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3281) and !IsAchievementObjectiveComplete(6907)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 3.0,
+        "y": -14.0,
+        "z": 0.0,
+        "id": 27566,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_-1",
+        "map_id": 1118,
+        "payload_hex": "02000000000b010000000d000001045e00000003fffffff200000001010101000f000000043131353400000000000101",
+        "native_parameters": "1154",
+        "descriptor_id": 1154
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "39889e0ef6ece519c0971897a0be87764bc88abf2b4e56dc2a32482e8903607d",
+      "approaches": [
+        [
+          3,
+          -13,
+          0
+        ],
+        [
+          3,
+          -15,
+          0
+        ],
+        [
+          2,
+          -14,
+          0
+        ],
+        [
+          4,
+          -14,
+          0
+        ]
+      ],
+      "state": {
+        "id": 27566,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1118,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed public Wild Beach object, original six-second action, and active owner's unfinished objective are required for credit.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2804": "a4f21bb56acd4711005da5ec7c7f286ee5af97c0193977dcc72b5cbb9c9d6a8a"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1155,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1410,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1443,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2805,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3281) and !IsAchievementObjectiveComplete(6908)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 7.0,
+        "y": 26.0,
+        "z": 0.0,
+        "id": 27565,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_1",
+        "map_id": 1118,
+        "payload_hex": "02000000000b010000000d000001045e000000070000001a00000001010101000f000000043131353500000000000101",
+        "native_parameters": "1155",
+        "descriptor_id": 1155
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "39889e0ef6ece519c0971897a0be87764bc88abf2b4e56dc2a32482e8903607d",
+      "approaches": [
+        [
+          7,
+          27,
+          0
+        ],
+        [
+          7,
+          25,
+          0
+        ],
+        [
+          6,
+          26,
+          0
+        ],
+        [
+          8,
+          26,
+          0
+        ]
+      ],
+      "state": {
+        "id": 27565,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1118,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed public Wild Beach object, original six-second action, and active owner's unfinished objective are required for credit.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2805": "6f4688163e626dd4881653350862c0a5544915b6ab66c5c1ec7f7d60f797d32a"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1156,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1411,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1444,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2806,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3282) and !IsAchievementObjectiveComplete(6909)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -31.0,
+        "y": -59.0,
+        "z": 0.0,
+        "id": 27645,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-2_-4",
+        "map_id": 1118,
+        "payload_hex": "02000000000b010000000d000001045effffffe1ffffffc500000001010101000d000000043131353600000000000101",
+        "native_parameters": "1156",
+        "descriptor_id": 1156
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "39889e0ef6ece519c0971897a0be87764bc88abf2b4e56dc2a32482e8903607d",
+      "approaches": [
+        [
+          -31,
+          -58,
+          0
+        ],
+        [
+          -31,
+          -60,
+          0
+        ],
+        [
+          -30,
+          -59,
+          0
+        ]
+      ],
+      "state": {
+        "id": 27645,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1118,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed public Wild Beach object, original six-second action, and active owner's unfinished objective are required for credit.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2806": "ee14d9d39f9602a44582936eb1a048de273af9f1ed809d8220210878d473d376"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1157,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1412,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1445,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2807,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3282) and !IsAchievementObjectiveComplete(6910)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 41.0,
+        "y": -98.0,
+        "z": 0.0,
+        "id": 27646,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "2_-6",
+        "map_id": 1118,
+        "payload_hex": "02000000000b010000000d000001045e00000029ffffff9e00000001010101000f000000043131353700000000000101",
+        "native_parameters": "1157",
+        "descriptor_id": 1157
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "39889e0ef6ece519c0971897a0be87764bc88abf2b4e56dc2a32482e8903607d",
+      "approaches": [
+        [
+          41,
+          -97,
+          0
+        ],
+        [
+          41,
+          -99,
+          0
+        ],
+        [
+          40,
+          -98,
+          0
+        ],
+        [
+          42,
+          -98,
+          0
+        ]
+      ],
+      "state": {
+        "id": 27646,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1118,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed public Wild Beach object, original six-second action, and active owner's unfinished objective are required for credit.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2807": "55fdc694ed15634708a987474a2784971734145bee31f00d482c966ed71f280d"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1158,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1413,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1446,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2808,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3282) and !IsAchievementObjectiveComplete(6911)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 23.0,
+        "y": -132.0,
+        "z": 0.0,
+        "id": 27647,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "1_-8",
+        "map_id": 1118,
+        "payload_hex": "02000000000b010000000d000001045e00000017ffffff7c00000001010101000f000000043131353800000000000101",
+        "native_parameters": "1158",
+        "descriptor_id": 1158
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "39889e0ef6ece519c0971897a0be87764bc88abf2b4e56dc2a32482e8903607d",
+      "approaches": [
+        [
+          23,
+          -131,
+          0
+        ],
+        [
+          23,
+          -133,
+          0
+        ],
+        [
+          22,
+          -132,
+          0
+        ],
+        [
+          24,
+          -132,
+          0
+        ]
+      ],
+      "state": {
+        "id": 27647,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1118,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed public Wild Beach object, original six-second action, and active owner's unfinished objective are required for credit.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2808": "f4847071a5d310bcbbea64a747589d9f2a39b6a8eb3e23ca672c23d3d335ca09"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1159,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1414,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1447,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2809,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3282) and !IsAchievementObjectiveComplete(6912)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 27.0,
+        "y": -178.0,
+        "z": 0.0,
+        "id": 27648,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "1_-10",
+        "map_id": 1118,
+        "payload_hex": "02000000000b010000000d000001045e0000001bffffff4e00000001010101000b000000043131353900000000000101",
+        "native_parameters": "1159",
+        "descriptor_id": 1159
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "39889e0ef6ece519c0971897a0be87764bc88abf2b4e56dc2a32482e8903607d",
+      "approaches": [
+        [
+          27,
+          -177,
+          0
+        ],
+        [
+          26,
+          -178,
+          0
+        ],
+        [
+          28,
+          -178,
+          0
+        ]
+      ],
+      "state": {
+        "id": 27648,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1118,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed public Wild Beach object, original six-second action, and active owner's unfinished objective are required for credit.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2809": "059465e12a188804f0cb947a3e3f66884b883692c5a25d725f16686398245556"
+      }
+    }
+  ]
+}

@@ -51,6 +51,12 @@ def validate_transport_binding(topology, binding):
 def disabled_source_ids(topology, sources):
     """Validate explicit local exclusions without hiding a reviewed main path."""
     records = topology.get("disabled_native_sources", ())
+    if topology.get("protozetime_daily_trial") is not None:
+        from wakfu_server import protozetime_daily_trial
+
+        if records:
+            raise ValueError("The daily factory uses its exact native exit exclusions")
+        records = protozetime_daily_trial.native_source_exclusions(topology)
     if not records:
         return frozenset()
     if topology.get("policy") != MIXED_POLICY or not isinstance(records, list):
@@ -305,6 +311,11 @@ def validate_movement(topology, request, *, unlocked_room, completed=False):
         from wakfu_server.dungeon_optional_rooms import cell_rooms
 
         cells = cell_rooms(topology)
+        if topology.get("protozetime_daily_trial") is not None:
+            from wakfu_server import protozetime_daily_trial
+
+            trial_cells = protozetime_daily_trial.native_exploration_cells(topology)
+            cells.update(dict.fromkeys(trial_cells, 1))
         if topology.get("entry_path_policy") is not None:
             from wakfu_server.dungeon_entry_paths import (
                 foyer_cells,

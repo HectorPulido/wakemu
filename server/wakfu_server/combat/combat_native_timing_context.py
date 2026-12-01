@@ -87,7 +87,13 @@ def native_definition_timing(effect, level):
     raise ValueError("Unknown native execution mode or definition class")
 
 
-def native_state_timeline(fight, clock_actor_id, *, current_phase="active"):
+def native_state_timeline(fight, clock_actor_id, *, current_phase=None):
+    if current_phase is None:
+        from .combat_external_turn_recipient import owned_turn_end_in_progress
+
+        # The owned end callback precedes expiration. Timers born inside it
+        # use SU's ending phase, including states applied by class 304.
+        current_phase = "end" if owned_turn_end_in_progress(fight) else "active"
     if fight.phase != "active" or fight.current is None:
         raise ValueError("Native timing requires an active actor turn")
     order = tuple(fight.order)
@@ -97,6 +103,10 @@ def native_state_timeline(fight, clock_actor_id, *, current_phase="active"):
         for identity, member in fight.actors.items()
         if 114 in getattr(member, "native_fight_properties", ())
     }
+    if getattr(fight, "native_flex_possession", None) is not None:
+        from .combat_flex_possession import excluded_principal_record
+
+        excluded.add(excluded_principal_record(fight).actor_id)
     for identity, row in records.items():
         if identity not in fight.actors or row.get("actor_id") != identity:
             raise ValueError("Stale native summoned timeline registration")
@@ -356,12 +366,7 @@ class NativeEffectTimingProvider:
             )
             if clock not in preview.actors:
                 clock = invocation.caster_id
-            from .combat_external_turn_recipient import owned_turn_end_in_progress
-
-            # Effects born during 1002 have already reached this clock's end.
-            # An end-timed effect must survive the expiration pass that follows.
-            phase = "end" if owned_turn_end_in_progress(preview) else "active"
-            timeline = native_state_timeline(preview, clock, current_phase=phase)
+            timeline = native_state_timeline(preview, clock)
             timer = schedule_effect_timer(
                 duration=native["duration"],
                 expire_at_end=fields["esr"],

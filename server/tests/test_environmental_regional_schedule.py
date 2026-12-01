@@ -512,6 +512,36 @@ class EnvironmentalRegionalScheduleTests(EnvironmentalDurableLifecycleTests):
         self.roster(event["instance_id"], [101, 102])
         self.consume(self.fact(101))
         self.consume(self.fact(102))
+        from wakfu_server.objectives.environmental_service import refresh
+        from psycopg.errors import LockNotAvailable
+
+        def background():
+            return refresh(
+                self.store,
+                self.account,
+                self.generation,
+                self.character["id"],
+                location=self.location,
+                now_ms=event["deadline_ms"],
+                background=True,
+            )
+
+        with self.store.connection() as db:
+            db.execute(
+                "SELECT 1 FROM sessions WHERE account_id=%s FOR UPDATE", (self.account,)
+            )
+            with self.assertRaises(LockNotAvailable):
+                background()
+        with self.store.connection() as db:
+            storage._scope_lock(
+                db, self.location["map_id"], self.location["instance_id"]
+            )
+            self.assertTrue(background()["inactive_scope"])
+        self.assertEqual(background(), {"requires_owner_delivery": True})
+        with self.store.connection() as db:
+            self.assertIsNone(
+                db.execute("SELECT 1 FROM environmental_claim_receipts").fetchone()
+            )
         self.presence_world.deliver_batch = Mock(
             side_effect=OSError("injected rotated send failure")
         )

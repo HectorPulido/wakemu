@@ -53,6 +53,21 @@ class FriendlyDuelHeroRegistryTests(unittest.TestCase):
         for identity in (11, 12, 21, 22):
             self.assertIsNone(self.registry.lookup_character(identity))
 
+    def test_return_releases_own_hero_indexes_before_the_other_company_returns(self):
+        shared = self.register()
+        self.assertTrue(self.registry.forfeit_duel(self.sessions[0], reason="defeat"))
+        self.registry.settle_finished(
+            99,
+            self.sessions[0],
+            lambda _: {1: ((12755, b"a"),), 2: ((12755, b"b"),)},
+        )
+        self.assertFalse(self.registry.mark_returned(99, self.sessions[0]))
+        for identity in (11, 12):
+            self.assertIsNone(self.registry.lookup_character(identity))
+            self.assertNotIn(identity, self.registry.by_actor)
+        for identity in (21, 22):
+            self.assertIs(self.registry.lookup_character(identity), shared)
+
     def test_foreign_hero_or_wrong_team_is_not_silently_admitted(self):
         hero = self.fight.actors[12]
         hero.owner_id = 3

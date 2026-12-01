@@ -5,6 +5,7 @@ not a recovered original server event publisher. Character modulation at victory
 comes from the admitted actor, never the character's current selected build or
 later level. The immutable difficulty snapshot preserves encounter identity.
 """
+
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -12,7 +13,6 @@ import re
 
 from psycopg.pq import TransactionStatus
 from psycopg.types.json import Jsonb
-
 
 POLICY = "wakemu.modulox-native-adjusted-final-room-v1"
 REWARD_POLICY = "native17-frozen-real-level-no-subscription"
@@ -232,8 +232,82 @@ def attest_authority(db, authority, *, attest, kind="modulox"):
     )
 
 
+def _target_occurrences(room, boss):
+    return tuple(
+        (index, row["role"], row["count"])
+        for index, row in enumerate(room["monsters"])
+        if row["ref_id"] == boss
+    )
+
+
+def _daily_route_final(db, authority, run, *, exact_version=False):
+    """Read the immutable configuration actually frozen by the winning run."""
+    from wakfu_server import dungeon_entry_paths, dungeon_gate_presentation
+    from wakfu_server.dungeon_runtime_config import pinned_configuration
+
+    route = run["context_route_key"]
+    version = run["context_policy_version"]
+    catalog_hash = run["catalog_hash"]
+    if (
+        route != authority["route_key"]
+        or type(version) is not int
+        or (
+            version != authority["route_policy_version"]
+            or run.get("branch_key") is not None
+            if exact_version
+            else version <= authority["route_policy_version"]
+        )
+        or run["definition_id"] != authority["dungeon_definition_id"]
+        or type(catalog_hash) is not str
+        or re.fullmatch("[0-9a-f]{64}", catalog_hash) is None
+    ):
+        return None
+    try:
+        configuration = pinned_configuration(db, route, version)
+        if exact_version:
+            from wakfu_server import protozetime_daily_trial
+
+            if protozetime_daily_trial.policy(configuration) is None:
+                return None
+        if configuration["compiled_plan"]["document_sha256"] != catalog_hash:
+            branch = run.get("branch_key")
+            if (
+                exact_version
+                or not branch
+                or dungeon_entry_paths.path_key(branch) != branch
+            ):
+                return None
+            source = dungeon_gate_presentation.project_configuration(
+                configuration, validated_pin=True
+            )
+            configuration = dungeon_entry_paths.project_configuration(source, branch)
+        plan = configuration["compiled_plan"]
+        if (
+            plan["definition_id"] != authority["dungeon_definition_id"]
+            or plan["document_sha256"] != catalog_hash
+        ):
+            return None
+        rooms = dungeon_entry_paths.frozen_rooms(configuration)
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not rooms or rooms != run["rooms"]:
+        return None
+    final = max(rooms, key=lambda room: room["order"])
+    if final["order"] != run["room_order"]:
+        return None
+    return final
+
+
 def native_boss_targets(
-    db, fight, event, authority, room, *, room_order, kind="modulox"
+    db,
+    fight,
+    event,
+    authority,
+    room,
+    *,
+    room_order,
+    kind="modulox",
+    daily_run=None,
 ):
     """Derive this contract's target from native43, never rewrite encounter roles."""
     _transaction(db)
@@ -248,19 +322,37 @@ def native_boss_targets(
     boss = authority["boss_reference"]
     if (
         room is None
-        or room_order != authority["final_room_order"]
         or room.get("order") != room_order
         or event.get("fight_id") != fight.id
         or event.get("completed_dungeon_id") != authority["dungeon_definition_id"]
     ):
         return frozenset()
-    actual = tuple(
-        (index, row["role"], row["count"])
-        for index, row in enumerate(room["monsters"])
-        if row["ref_id"] == boss
-    )
-    if actual != occurrences:
-        return frozenset()
+    actual = _target_occurrences(room, boss)
+    if kind == "daily" and authority.get("definition_id") == 5399:
+        from wakfu_server import protozetime_daily_trial as trial
+
+        if (
+            authority["route_key"] != trial.ROUTE
+            or authority["route_policy_version"] != trial.VERSION
+            or authority["dungeon_definition_id"] != trial.DEFINITION
+            or boss != trial.BOSS
+            or room_order != authority["final_room_order"]
+            or actual != occurrences
+            or occurrences != ((0, "boss", 1),)
+            or len(event["original_monsters"]) != 1
+            or daily_run is None
+            or _daily_route_final(db, authority, daily_run, exact_version=True) != room
+        ):
+            return frozenset()
+    if room_order != authority["final_room_order"] or actual != occurrences:
+        if kind != "daily" or daily_run is None:
+            return frozenset()
+        final = _daily_route_final(db, authority, daily_run)
+        if final is None or final != room:
+            return frozenset()
+        occurrences = _target_occurrences(final, boss)
+        if not any(role == "boss" for _, role, _ in occurrences):
+            return frozenset()
     actual_dead = sum(
         1 for identity, reference in event["original_monsters"] if reference == boss
     )

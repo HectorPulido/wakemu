@@ -682,10 +682,14 @@ class NativeDisplacementHandler:
         if kind == "swap":
             if target is None:
                 raise ValueError("Swap requires native actor target")
-            # eXk.c rejects buX on either actual eHH before coordinates change.
-            if any(
-                self.authority(self.fight, actor).is_carried
-                for actor in (source, target)
+            # eXk.c skips an off-play or out-of-play caster and either carried
+            # operand before changing coordinates.
+            source_authority = self.authority(self.fight, source)
+            if (
+                source_authority.targeting.get("baG") is True
+                or source_authority.targeting.get("baK") is True
+                or source_authority.is_carried
+                or self.authority(self.fight, target).is_carried
             ):
                 self._finish_events(effect, invocation, uid, 0)
                 return False

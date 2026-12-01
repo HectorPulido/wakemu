@@ -1,0 +1,134 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "d": 4486,
+      "aHe": "IsAchievementActive(4486)",
+      "aeV": 4,
+      "aqb": false,
+      "bwX": 410,
+      "cjG": 770,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 9186,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9187,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9186)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9188,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9187)",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 8376,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            1500000
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 8500,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            26510,
+            1
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 95,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 345600000,
+      "cjU": 604800,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 0,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "red-eyes-4486-terminal-victory",
+      "source": {
+        "chunk": "0_-4",
+        "id": 31459,
+        "payload_hex": "02000000000b010000000d000001012800000010ffffffc0000100010101010000000100000010ffffffc00001000336313400000000000000",
+        "x": 16.0,
+        "y": -64.0,
+        "map_id": 296,
+        "z": 1.0,
+        "auto": false,
+        "type": "Teleporter"
+      },
+      "mode": "encounter",
+      "quest_id": 4486,
+      "objective_id": 9188,
+      "native_definition_sha256": "0be295db93d2720df7724883575bf46af51f8cfc3d711571b34dd7455508267d",
+      "native_occupation_ms": 0,
+      "approaches": [],
+      "scenario": null,
+      "action": {
+        "criterion": "IsAchievementRunning(4486) and IsAchievementObjectiveComplete(9187) and not IsAchievementObjectiveComplete(9188) and not IsHero()",
+        "effects": []
+      },
+      "ordinary_arrival_encounter": {
+        "definition_id": 614,
+        "destination_id": 647,
+        "map_id": 1210,
+        "position": [
+          45,
+          -103,
+          -39
+        ]
+      },
+      "roster": [
+        {
+          "reference": 4882,
+          "count": 1
+        },
+        {
+          "reference": 4883,
+          "count": 1
+        }
+      ],
+      "evidence": "The native Red Eyes weekly objective 9188 is its final encounter victory. The prior passage is the exact D150 exit 31459/647 to public map1210 at (45,-103,-39). Use original native 4882 and 4883 combatants unchanged; owner-bound ordinary combat settles only their actual deaths."
+    }
+  ],
+  "provenance": "Reviewed integration for native weekly Red Eyes 4486: exact D150 passage endpoint, ordered objective 9187 gate, original terminal roster 4882/4883. No custom breed, spell, effect or combat behavior."
+}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "ouginak-3881-qualified-morfor",
+  "evidence": [
+    "Native objective 8232 of 3881 follows Bay Toven objective 8231 and requires the original Morfor final at Stasis 2 or above and effective level at most 35.",
+    "The combat outcome checks the original boss 3216, owned main final victory on definition 89, and the frozen encounter difficulty. Only the authorized winning participant is credited."
+  ],
+  "bindings": [
+    {
+      "id": "morfor-at-level-stasis",
+      "quest_id": 3881,
+      "objective_id": 8232,
+      "event": {
+        "kind": "ouginak_qualified_dungeon_completed",
+        "reference": 89
+      },
+      "count": "operation",
+      "maps": [901]
+    }
+  ],
+  "activations": [],
+  "links": []
+}

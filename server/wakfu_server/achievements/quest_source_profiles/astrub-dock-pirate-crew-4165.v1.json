@@ -1,0 +1,111 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "provenance": "An original optional Astrub lower dock hunt using installed ordinary pirate actors. Its native objective and payout are pinned. The archived seasonal island, Dark Hurl scenario, daily offer rotation and original story transport rules are preserved.",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "d": 4165,
+      "aHe": "",
+      "aeV": 4,
+      "aqb": false,
+      "bwX": 1325,
+      "cjG": 691,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 8652,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 7793,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21001,
+            20
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 7794,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            732590
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": true,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 51,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 1475452800000,
+      "cjU": 86400,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 4,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "astrub-dock-pirate-crew-4165",
+      "quest_id": 4165,
+      "objective_id": 8652,
+      "native_definition_sha256": "4bd63e9dcff236eceac6a50cab5c7ec18b2bcf629fc3c3cc7e5c1d27787ff562",
+      "mode": "encounter",
+      "source": {
+        "id": 20236,
+        "map_id": 527,
+        "type": "LocalHunterDockChallenge",
+        "auto": false
+      },
+      "action": {
+        "criterion": "IsAchievementActive(4165) and not IsHero()",
+        "effects": []
+      },
+      "approaches": [
+        [
+          93,
+          2,
+          0
+        ]
+      ],
+      "roster": [
+        {
+          "reference": 5914,
+          "count": 1
+        },
+        {
+          "reference": 4905,
+          "count": 1
+        },
+        {
+          "reference": 4906,
+          "count": 1
+        }
+      ],
+      "scenario": null,
+      "native_occupation_ms": 0,
+      "evidence": "Actual boat 20236 anchors the ordinary public lower dock approach. The personal formation uses stock 5914 at native level 65 and 4905 and 4906 at native level 57. Each participant record and the exact original formation must belong to the owner’s accepted period."
+    }
+  ]
+}

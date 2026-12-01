@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line35-frigost-nileza",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 398,
+  "entries": [
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/achievements/mission_batches/frigost-nileza-chest.json",
+      "sha256": "8980f1d878bf17711d376c5741f9da26a29c9bfa335b997bf3924c29b15e058f"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/frigost-nileza-vault.configuration.json",
+      "sha256": "9f177335d6bd59a711fcdb3fad8e0447f6b3015c5339ece894ca6ae9f5996997"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/frigost-nileza-vault.json",
+      "sha256": "4b9120d6d68f88ab08c9c4d2082ff1f028595b6c19d405072aba74d6d9533771"
+    }
+  ]
+}

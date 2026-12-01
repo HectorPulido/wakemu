@@ -240,19 +240,43 @@ class PersistentGroups:
                 for row in owned_quest_pools.available(db, map_id, instance_id)
                 if row["key"] not in keys
             )
-            if map_id == 516 and instance_id > 0:
-                from wakfu_server.achievements import pandalucia_meka_encounter
+            if map_id in (516, 747) and instance_id > 0:
+                from wakfu_server.achievements import (
+                    pandalucia_meka_encounter,
+                    spring_temple,
+                )
 
+                personal = (
+                    pandalucia_meka_encounter.available(db, instance_id)
+                    if map_id == 516
+                    else spring_temple.available_groups(db, self.store, instance_id)
+                )
                 keys = {row["key"] for row in result}
                 result.extend(
                     dict(
                         key=(row["map_id"], row["instance_id"], row["group_id"]),
                         members=deepcopy(self._members(row)),
                     )
-                    for row in pandalucia_meka_encounter.available(db, instance_id)
+                    for row in personal
                     if (row["map_id"], row["instance_id"], row["group_id"]) not in keys
                     and self._members(row)
                 )
+            if (map_id, instance_id) == (1409, 0):
+                from wakfu_server import misty_sanctuary_controller
+
+                return misty_sanctuary_controller.active_groups(
+                    db, result, now=self.store.now()
+                )
+            if (map_id, instance_id) == (458, 0):
+                from wakfu_server.achievements import madrague_sand_hunt
+
+                return madrague_sand_hunt.active_groups(
+                    db, result, now=self.store.now()
+                )
+            if (map_id, instance_id) == (527, 0):
+                from wakfu_server.objectives import local_pirate_crew
+
+                return local_pirate_crew.active_groups(db, result)
             return result
 
     def claim(self, key, generation, fight_id):
@@ -385,6 +409,11 @@ class PersistentGroups:
                 raise ValueError("Group has no eligible ordinary monsters")
             if row.get("ecology_admin_removed_ids"):
                 raise ValueError("Administratively removed groups cannot respawn")
+            if tuple(key[:2]) == (1409, 0):
+                from wakfu_server import misty_sanctuary_controller
+
+                if misty_sanctuary_controller.is_source_group(db, key, row["members"]):
+                    raise ValueError("Defeated sanctuary groups cannot respawn")
             if db.execute(
                 "SELECT 1 FROM developer_item_test_groups WHERE map_id=%s "
                 "AND instance_id=%s AND group_id=%s",

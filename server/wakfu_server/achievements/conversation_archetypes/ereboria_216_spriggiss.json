@@ -1,0 +1,263 @@
+{
+  "schema": "native-story-conversations-v1",
+  "evidence": "The ordinary public Spriggiss audience reuses installed dialogue IDs. Each reported task requires its native journal evidence before the final reply.",
+  "speakers": [
+    {
+      "actor_id": -2251799934995410,
+      "action_id": 1212,
+      "quest_ids": [
+        5053,
+        5054,
+        5055
+      ],
+      "native_marker": {
+        "quest_id": 5053,
+        "objective_id": 10528
+      },
+      "placement": {
+        "quest_id": 5053,
+        "activation_policy": "explicit_choice",
+        "row": {
+          "actor_id": -2251799934995410,
+          "reference_id": 5410,
+          "map_id": 1368,
+          "instance_id": 0,
+          "x": 35,
+          "y": -11,
+          "z": 8,
+          "direction": 3,
+          "action_ids": [
+            1212
+          ],
+          "dialogue_root": 5647,
+          "interaction_range": 1,
+          "enabled": true,
+          "provenance": "wakemu.qualified-quest-conversation.v1: Installed protector 421 and the 5053 journal marker identify the same public Spriggiss audience."
+        },
+        "interaction_anchor": {
+          "x": 35,
+          "y": -12,
+          "z": 8
+        },
+        "interaction_anchor_evidence": "The installed native walking graph has a reciprocal edge to the protector position.",
+        "graph": [],
+        "available_quests_on_open": [],
+        "choice_starts": [
+          {
+            "quest_id": 5053,
+            "node_id": 5653,
+            "choice_id": 13104,
+            "criterion": "GetRealLevel() >= 216 and not IsAchievementActive(5053)",
+            "evidence": "Only the final native acceptance starts 5053 after the native level check."
+          }
+        ]
+      },
+      "running_roots": {
+        "5053": 5647,
+        "5054": 5647,
+        "5055": 5647
+      },
+      "graph": [
+        [
+          5647,
+          13096,
+          5648
+        ],
+        [
+          5648,
+          13098,
+          5649
+        ],
+        [
+          5649,
+          13099,
+          5650
+        ],
+        [
+          5650,
+          13100,
+          5651
+        ],
+        [
+          5651,
+          13101,
+          5652
+        ],
+        [
+          5652,
+          13102,
+          5653
+        ],
+        [
+          5652,
+          13103,
+          0
+        ],
+        [
+          5653,
+          13104,
+          0
+        ],
+        [
+          5647,
+          13097,
+          0
+        ],
+        [
+          5647,
+          13106,
+          5654
+        ],
+        [
+          5654,
+          13105,
+          0
+        ],
+        [
+          5647,
+          13116,
+          5655
+        ],
+        [
+          5655,
+          13107,
+          5656
+        ],
+        [
+          5656,
+          13108,
+          5657
+        ],
+        [
+          5657,
+          13109,
+          0
+        ],
+        [
+          5647,
+          13117,
+          5658
+        ],
+        [
+          5658,
+          13110,
+          5659
+        ],
+        [
+          5659,
+          13111,
+          5660
+        ],
+        [
+          5660,
+          13112,
+          5661
+        ],
+        [
+          5661,
+          13113,
+          5662
+        ],
+        [
+          5662,
+          13114,
+          5663
+        ],
+        [
+          5663,
+          13118,
+          0
+        ],
+        [
+          5647,
+          13149,
+          5664
+        ],
+        [
+          5664,
+          13119,
+          5665
+        ],
+        [
+          5665,
+          13120,
+          5668
+        ],
+        [
+          5668,
+          13125,
+          5669
+        ],
+        [
+          5669,
+          13126,
+          0
+        ],
+        [
+          5647,
+          13150,
+          5681
+        ],
+        [
+          5681,
+          13151,
+          5682
+        ],
+        [
+          5682,
+          13152,
+          5683
+        ],
+        [
+          5683,
+          13153,
+          0
+        ]
+      ],
+      "objectives": [
+        {
+          "quest_id": 5053,
+          "objective_id": 10528,
+          "node_id": 5657,
+          "choice_id": 13109,
+          "archetype": "talk"
+        },
+        {
+          "quest_id": 5054,
+          "objective_id": 10530,
+          "node_id": 5663,
+          "choice_id": 13118,
+          "archetype": "talk"
+        },
+        {
+          "quest_id": 5054,
+          "objective_id": 10533,
+          "node_id": 5669,
+          "choice_id": 13126,
+          "archetype": "talk"
+        },
+        {
+          "quest_id": 5055,
+          "objective_id": 10534,
+          "node_id": 5683,
+          "choice_id": 13153,
+          "archetype": "talk"
+        }
+      ]
+    }
+  ],
+  "activation_links": [
+    {
+      "after_quest": 5053,
+      "start_quest": 5054,
+      "policy": "reconstructed_narrative",
+      "evidence": "The final ship report 5657/13109 authorizes the next investigation."
+    },
+    {
+      "after_quest": 5054,
+      "start_quest": 5055,
+      "policy": "reconstructed_narrative",
+      "evidence": "The cemetery report 5669/13126 directs the owner to the sanctuary."
+    }
+  ]
+}

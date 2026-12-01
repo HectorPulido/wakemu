@@ -969,6 +969,7 @@ class NativeRetainedRuntime:
                         56,
                         57,
                         191,
+                        991,  # eWN owns the retained maximum and native removal.
                         192,
                         196,
                         808,

@@ -1,0 +1,85 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 109,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 147,
+            "clx": 87,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 146,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 534,
+                    "effect_type": 1,
+                    "criterion": "!IsAchievementComplete(1190)",
+                    "parameters": []
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 305,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementComplete(1190)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -18.0,
+        "y": -16.0,
+        "z": -5.0,
+        "id": 18088,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-1",
+        "map_id": 524,
+        "payload_hex": "02000000000b010000000d000001020cffffffeefffffff0fffb000101010100010000000331303900ffffffff0101",
+        "native_parameters": "109",
+        "descriptor_id": 109
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "67ff23b63bb01b29d2e7af6c43b54b4a821774e4922cddab292d5db1572234f9",
+      "approaches": [
+        [
+          -17,
+          -16,
+          -5
+        ]
+      ],
+      "state": {
+        "id": 18088,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 524,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Apply the existing chest effects 534 and 305 at the unchanged owned vault chest. The active 1190 owner pays one of each of the three actual personal quest keys before the unfinished interaction settles.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "534": "ce9f965876293f139dfbb0a6ac589a4fd815e4234e405f70ef5e40f2ead49ff4",
+        "305": "050d46238fc7c05870dafdeb7766e44cfc08bcd59997429d523e1363d95af4f8"
+      }
+    }
+  ]
+}

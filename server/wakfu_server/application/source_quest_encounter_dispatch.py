@@ -62,6 +62,30 @@ def ghost_dialogue(session):
     _apply(session, result)
 
 
+def kelba_bridge_dialogue(session):
+    from wakfu_server.achievements import kelba_mercenary_smuggler
+
+    state, runtime = session.state, session.runtime
+    npc_session, packets = state.npc_dialogue_session, state.outcome["packets"]
+    if not kelba_mercenary_smuggler.accepted(
+        npc_session, state.character, state.body, packets
+    ):
+        return
+    if not state.loaded or session.environment_blocked():
+        raise ValueError("The Kelba bridge encounter requires a ready scene")
+    result = kelba_mercenary_smuggler.start(
+        runtime.STORE,
+        runtime.COMBAT_GROUPS,
+        state.account_id,
+        state.generation,
+        state.character,
+        npc_session,
+        state.body,
+        packets,
+    )
+    _apply(session, result)
+
+
 def sylargh_dialogue(session):
     from wakfu_server.achievements import sadida_sylargh_encounter
 

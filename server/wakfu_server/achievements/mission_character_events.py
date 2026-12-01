@@ -62,7 +62,13 @@ def level_changed(db, store, character, previous_level):
     current = _current(db, store, character)
     if current["level"] <= previous_level:
         return []
-    return _emit(db, store, current, f"real-level:{previous_level}:{current['level']}")
+    from . import mentorship
+
+    packets = mentorship.level_changed(db, store, current, previous_level)
+    packets.extend(
+        _emit(db, store, current, f"real-level:{previous_level}:{current['level']}")
+    )
+    return packets
 
 
 def after_combat(db, store, character, fight_id):
@@ -79,13 +85,19 @@ def after_combat(db, store, character, fight_id):
 def ready(store, account_id, generation, character):
     """Post-bootstrap readiness authenticates the actual selected character."""
     from wakfu_server.paid_containers import _leased_owner
+    from wakfu_server.mission_transport import reconcile_sadida_arrival
 
     with store.connection() as db:
         _leased_owner(store, db, account_id, generation, character)
         current = _current(db, store, character)
-        from . import native_dungeon_entry_objectives
+        from . import mentorship
 
-        packets = native_dungeon_entry_objectives.settle(db, store, current)
+        packets = mentorship.ready(db, store, current)
+        from . import native_dungeon_entry_objectives
+        from . import spring_missions
+
+        packets.extend(native_dungeon_entry_objectives.settle(db, store, current))
+        packets.extend(spring_missions.ready(db, store, current))
         packets.extend(
             _emit(
                 db,
@@ -94,6 +106,9 @@ def ready(store, account_id, generation, character):
                 f"selected-ready:{generation}:{current['map_id']}:{current.get('instance_id', 0)}",
             )
         )
+        if mentorship._has_level_52_history(db, current["account_id"]):
+            packets.extend(mentorship.drain_pending(db, store, current))
+        packets.extend(reconcile_sadida_arrival(db, store, current))
         from wakfu_server.objectives import moon_weekly_prerequisite
 
         try:

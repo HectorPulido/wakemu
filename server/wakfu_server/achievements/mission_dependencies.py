@@ -177,6 +177,7 @@ def settle(
     *,
     now_ms,
     publish_completions=True,
+    reward_cycles=None,
 ):
     """Commit a qualified producer's plan together with dependent objectives.
 
@@ -184,6 +185,8 @@ def settle(
     its own owner, event receipt, inventory and native conditions. The caller
     owns that transaction and must not publish a separate progress packet for
     the same plan. Nothing in this API authorizes an event or activates a quest.
+    Rewards remain lifetime-once unless the trusted recurring producer passes
+    an exact accepted cycle for the matching native definition.
     """
     from . import rewards, storage, wire
     from .service import _owner, drain_rewards
@@ -199,12 +202,41 @@ def settle(
     intents = list(intents) + extra_intents
     objectives = list(objectives) + extra_objectives
     completed = list(completed) + extra_completed
+    reward_cycles = {} if reward_cycles is None else dict(reward_cycles)
+    if any(
+        type(identity) is not int
+        or identity <= 0
+        or type(cycle) is not int
+        or cycle < 0
+        for identity, cycle in reward_cycles.items()
+    ):
+        raise ValueError("Invalid recurring mission reward cycle authority")
+    for identity, cycle in reward_cycles.items():
+        receipt = db.execute(
+            "SELECT cycle_index FROM character_recurring_mission_cycles "
+            "WHERE character_id=%s AND definition_id=%s AND cycle_index=%s",
+            (character["id"], identity, cycle),
+        ).fetchone()
+        if receipt is None:
+            raise ValueError("Recurring reward cycle lacks accepted mission authority")
     for identity, reward in intents:
         rewards.validate(reward)
+        cycle = reward_cycles.get(identity)
+        cycle_key = "once" if cycle is None else f"cycle:{cycle}"
         if not storage.claim_reward(
-            db, character["id"], identity, "once", reward["d"], reward
+            db, character["id"], identity, cycle_key, reward["d"], reward
         ):
             raise ValueError("Mission reward already claimed before completion")
+    if completed and reward_cycles:
+        for identity, cycle in reward_cycles.items():
+            if identity in completed:
+                db.execute(
+                    "UPDATE character_recurring_mission_cycles "
+                    "SET completed_at_ms=coalesce(completed_at_ms,%s) "
+                    "WHERE character_id=%s AND definition_id=%s AND cycle_index=%s "
+                    "AND completed_at_ms IS NULL",
+                    (now_ms, character["id"], identity, cycle),
+                )
     storage.store(db, character["id"], after)
     packets = wire.changes(
         character["id"],

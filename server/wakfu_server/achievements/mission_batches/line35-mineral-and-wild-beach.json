@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line35-mineral-and-wild-beach",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 398,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "07fb247ce2eec2bf348eb373472d582eceeb3d9341cb2d01a48eedccb28d0ef0"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/zinit-wild-beach-mercenary-inspections.json",
+      "sha256": "a74d55928f15804a30ec9ac0fceee3292156296b8206ea90a97b327b10afcfe7"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-wild-beach-mercenary-inspections.json",
+      "sha256": "0d66ca112261d85e98a96ca49c952aff4b18408c35a712d42a90b946af1be5ef"
+    },
+    {
+      "kind": "mercenary_board",
+      "path": "wakfu_server/maps/native_mercenary_board_contracts.json",
+      "sha256": "5d7aa98d0b9a1865c66798e37e3882b34c90ca60cf0cc785520efc81b46fabd6"
+    }
+  ]
+}

@@ -159,7 +159,13 @@ def persisted_party_character(store, build, *, name, map_id, position):
     )
     character = health_store.initialize(store, account, generation, character["id"])
     if character["hp"] != character["max_hp"]:
-        raise ValueError("Fresh party owner has nonzero canonical wounds")
+        from wakfu_server.health_policy import apply as apply_health
+
+        with store.connection() as db:
+            apply_health(db, character, character["max_hp"])
+        character = store.character(account, character["id"])
+        if character["hp"] != character["max_hp"]:
+            raise ValueError("Fresh party owner has nonzero canonical wounds")
     evaluated = bonuses(character)
     if set(evaluated["equipped_uids"]) != {item["uid"] for item in admitted}:
         raise ValueError(

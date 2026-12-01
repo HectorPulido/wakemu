@@ -38,6 +38,14 @@ def native_cell_criterion_presence(effect, invocation):
         # This supplement was extracted using eVn.fKT/aZP/fKI from the same
         # installed client, including every reachable lesson eYk definition.
         row = rii_cell_group_metadata().get(str(invocation.reference))
+    if (
+        row is None
+        and effect.get("effect_class") == 349
+        and invocation.reference in (254536, 254597)
+    ):
+        from .combat_percedal_start import cell_group_metadata
+
+        row = cell_group_metadata(invocation.reference)
     raw_parameters = effect.get("parameters")
     metadata_parameters = row.get("raw_parameters") if isinstance(row, dict) else None
     if (

@@ -262,9 +262,9 @@ def area_state_count(
 
 
 def fighters_breed_count(rows, *, center, maximum, breed):
-    """eKt: all fUQ actors of exact breed; eKn excludes sem and counts range.
+    """eKt reads fcb.fUQ (fdU: fdy.baF) before matching the exact breed.
 
-    No HP, affiliation, KO, carried or timeline filter is inherited by eKt.
+    Native IN_PLAY membership is independent of the HP and affiliation fields.
     Nonpositive radius ignores distance, but still requires a center.
     """
     if type(maximum) is not int or type(breed) is not int:
@@ -279,6 +279,10 @@ def fighters_breed_count(rows, *, center, maximum, breed):
         raise ValueError("Missing native breed range center position")
     count = 0
     for row in rows:
+        if type(row.in_play) is not bool:
+            raise ValueError("Missing native breed-range IN_PLAY membership")
+        if not row.in_play:
+            continue
         if type(row.breed_id) is not int or not -32768 <= row.breed_id < 32768:
             raise ValueError("Missing exact native eGj.aXA breed")
         if row.breed_id != breed:

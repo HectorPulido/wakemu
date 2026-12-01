@@ -86,6 +86,34 @@ class NativeActivePublicationTests(unittest.TestCase):
         self.assertFalse(queries_from_state(current)["IsAchievementActive"](2160))
         self.assertEqual(current, before)
 
+    def test_journal_keeps_completed_periodic_acceptance_date_until_reset(self):
+        current = state(
+            completed=[4486],
+            active=[4486],
+            periods={
+                "4486": dict(anchor_ms=1000, period_seconds=2, accepted_at_ms=1500)
+            },
+        )
+        with patch(
+            "wakfu_server.achievements.lifecycle.time.time_ns",
+            return_value=2_000_000_000,
+        ):
+            packet = service._journal_section(JournalDb(), current, {}, 20)
+            self.assertEqual(
+                struct.unpack_from(">iBBBBqB", packet, 15),
+                (4486, 1, 1, 0, 1, 1500, 0),
+            )
+            explicit = wire.section(current, activation_dates={4486: 1700})
+            self.assertEqual(struct.unpack_from(">q", explicit, 23)[0], 1700)
+        with patch(
+            "wakfu_server.achievements.lifecycle.time.time_ns",
+            return_value=3_000_000_000,
+        ):
+            packet = service._journal_section(JournalDb(), current, {}, 20)
+            self.assertEqual(
+                struct.unpack_from(">iBBBBB", packet, 15), (4486, 0, 1, 0, 0, 0)
+            )
+
     def test_journal_uses_generic_active_flags_without_per_quest_metadata_inference(
         self,
     ):

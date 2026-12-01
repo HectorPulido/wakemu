@@ -484,15 +484,22 @@ def finish(
         )
 
 
-def snapshots(store, map_id, instance_id):
+def snapshots(store, map_id, instance_id, *, object_ids=None):
+    if object_ids is not None and not object_ids:
+        return []
+    scope = "" if object_ids is None else " AND l.object_id=ANY(%s)"
+    parameters = (instance_id, store.now(), store.now(), map_id)
+    if object_ids is not None:
+        parameters += (sorted(object_ids),)
     with store.connection() as db:
         rows = db.execute(
             "SELECT l.*,EXISTS(SELECT 1 FROM paid_container_attempts a "
             "JOIN sessions s ON s.account_id=a.account_id AND s.generation=a.generation "
             "WHERE a.map_id=l.map_id AND a.object_id=l.object_id AND a.instance_id=%s AND a.state='active' "
             "AND a.expires_at>%s AND s.expires_at>%s) AS opening FROM paid_container_locations l "
-            "JOIN paid_container_policies p USING(policy_id) WHERE l.map_id=%s AND p.sealed",
-            (instance_id, store.now(), store.now(), map_id),
+            "JOIN paid_container_policies p USING(policy_id) WHERE l.map_id=%s AND p.sealed"
+            + scope,
+            parameters,
         ).fetchall()
         return [_state(dict(row), 3 if row["opening"] else 1) for row in rows]
 

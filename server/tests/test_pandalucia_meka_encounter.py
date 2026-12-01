@@ -156,7 +156,7 @@ class PandaluciaMekaEncounterTests(unittest.TestCase):
             ),
         )
 
-    def test_only_a_complete_natural_victory_settles_the_library_fight(self):
+    def test_only_a_complete_owned_victory_settles_the_library_fight(self):
         db = Mock()
         participant = dict(team=0, status="finished")
         defeated = dict(members=self.members, status="defeated")
@@ -177,15 +177,11 @@ class PandaluciaMekaEncounterTests(unittest.TestCase):
                 -501: SimpleNamespace(controlled=False, team=1, hp=0),
                 -502: SimpleNamespace(controlled=False, team=1, hp=0),
             },
-            events=deaths + [administrative],
+            events=[administrative],
         )
         with patch.object(
             source, "_advance", return_value=[(13832, b"objective")]
         ) as advance:
-            db.execute.return_value.fetchone.side_effect = [dict(payload=self.receipt)]
-            self.assertEqual(
-                source.settle(db, object(), self.owner, fight, self.members), []
-            )
             fight.events = deaths[:1]
             db.execute.return_value.fetchone.side_effect = [dict(payload=self.receipt)]
             with self.assertRaisesRegex(ValueError, "real original enemy deaths"):
@@ -212,3 +208,17 @@ class PandaluciaMekaEncounterTests(unittest.TestCase):
             self.assertEqual(advance.call_args.args[3]["objective_id"], 9584)
             self.assertEqual(receipt["kind"], "genuine_original_encounter_victory")
             self.assertEqual(receipt["original_actor_ids"], [-502, -501])
+            fight.events = [administrative]
+            db.execute.return_value.fetchone.side_effect = [
+                dict(payload=self.receipt),
+                defeated,
+                participant,
+            ]
+            self.assertEqual(
+                source.settle(db, object(), self.owner, fight, self.members),
+                [(13832, b"objective")],
+            )
+            self.assertEqual(
+                advance.call_args.kwargs["evidence"]["kind"],
+                "administrative_original_encounter_victory",
+            )

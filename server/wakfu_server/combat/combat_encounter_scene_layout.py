@@ -115,6 +115,27 @@ def resolve_layout(character, members, *, geometry_loader=None):
     return reconstructed_scene(geometry_loader(1332))
 
 
+def prepare_pinned_boss_arena(character, members, room_cells):
+    """Place a declared boss directly on its encounter board after room admission."""
+    if room_cells is None:
+        return None
+    layout = resolve_layout(character, members)
+    if layout is None:
+        return None
+    cells = set(map(tuple, room_cells))
+    if any(
+        (actor["x"], actor["y"], actor["z"]) not in cells
+        for actor in (character, *members)
+    ):
+        raise ValueError("Combat participant is outside its pinned room")
+    return prepare_encounter_scene(
+        character,
+        members,
+        dict(map_id=character["map_id"], instance_id=character["id"]),
+        layout=layout,
+    )
+
+
 def prepare_encounter_scene(character, members, selected_arena, *, layout=None):
     """Keep authoritative world origins while selecting separate fight positions."""
     members = list(members)

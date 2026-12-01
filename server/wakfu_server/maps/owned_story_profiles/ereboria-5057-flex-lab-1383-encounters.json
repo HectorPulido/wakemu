@@ -1,0 +1,106 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "ereboria-5057-flex-lab-1383",
+  "map_id": 1383,
+  "provenance": "Installed scenario 2524 identifies three distinct native guard formations and the placement-end transition to actual 5400 Flex control. Reviewed local entry assembly preserves original NPC data, excluding the player's tactical body while retaining journal ownership. Three genuine source victories are required. The cinematic is represented by ordinary owned combat presentation.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "lab-owner-ready"
+      ],
+      "bounds": [
+        -5,
+        -25,
+        6,
+        0
+      ],
+      "z": 0,
+      "arena_seed": [
+        0,
+        -10,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 5397,
+          "count": 1,
+          "role": "monster"
+        },
+        {
+          "reference": 5398,
+          "count": 2,
+          "role": "monster"
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "physical_room": 2,
+      "requires": [
+        "lab-flex-stage-1-settled"
+      ],
+      "bounds": [
+        8,
+        -43,
+        25,
+        -25
+      ],
+      "z": 0,
+      "arena_seed": [
+        13,
+        -34,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 5397,
+          "count": 1,
+          "role": "monster"
+        },
+        {
+          "reference": 5398,
+          "count": 2,
+          "role": "monster"
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "physical_room": 3,
+      "requires": [
+        "lab-flex-stage-2-settled"
+      ],
+      "bounds": [
+        24,
+        -64,
+        41,
+        -45
+      ],
+      "z": 0,
+      "arena_seed": [
+        33,
+        -49,
+        0
+      ],
+      "monsters": [
+        {
+          "reference": 5397,
+          "count": 1,
+          "role": "monster"
+        },
+        {
+          "reference": 5398,
+          "count": 2,
+          "role": "monster"
+        },
+        {
+          "reference": 5399,
+          "count": 2,
+          "role": "monster"
+        }
+      ]
+    }
+  ]
+}

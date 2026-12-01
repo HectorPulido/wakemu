@@ -27,7 +27,7 @@ class AreaRemovalTests(unittest.TestCase):
         }
         fight = SimpleNamespace(
             id=11,
-            actors={7: SimpleNamespace(team=0)},
+            actors={7: SimpleNamespace(id=7, team=0)},
             native_effect_areas=rows,
             native_retained_records={},
         )

@@ -1,5 +1,8 @@
 """Post-group adapters for durable combat achievement settlement."""
 
+import logging
+from wakfu_server.objectives import lenaldix_expedition
+
 from . import service
 
 
@@ -20,6 +23,7 @@ def settle_participants(
     ):
         raise ValueError("Achievement adapter requires a resolved fight")
     is_rift = getattr(fight, "rift_wave_state", None) is not None
+    participants = tuple(participants)
     original_monsters = tuple(original_monsters)
     registrations = getattr(fight, "native_summon_registrations", {})
     killed = []
@@ -77,6 +81,21 @@ def settle_participants(
             continue
         eligible.append((owner, identity))
     eligible_ids = tuple(identity for _, identity in eligible)
+    if (
+        environmental_scene is not None
+        and environmental_scene["map_id"] in lenaldix_expedition.COMBAT_MAPS
+        and not is_rift
+        and environmental_scene.get("group_lease") is not None
+    ):
+        lenaldix_expedition.optional(
+            db,
+            lenaldix_expedition.settle,
+            store,
+            fight_id=fight.id,
+            scene=environmental_scene,
+            killed=killed,
+            eligible=eligible,
+        )
     for owner, identity in eligible:
         character = store.character(owner, identity, db)
         facts = killed
@@ -85,22 +104,91 @@ def settle_participants(
 
             facts = load_locked(db, fight, character, eligible_ids)
         result = service.settle(db, store, character, fight, facts)
-        if getattr(fight, "boss_score_profile", None) is not None:
-            from . import ogrest_score_mission
+        if environmental_scene is not None and not is_rift:
+            from . import bestial_hunts
 
-            for settle_ogrest in (
+            if bestial_hunts.selected(int(store.now().timestamp() * 1000)):
+                try:
+                    with db.transaction():
+                        bestial_packets = bestial_hunts.settle(
+                            db,
+                            store,
+                            character,
+                            fight,
+                            original_monsters,
+                            facts,
+                            environmental_scene,
+                        )
+                except Exception:
+                    logging.getLogger(__name__).exception(
+                        "Bestial hunt settlement failed for character %s fight %s",
+                        identity,
+                        fight.id,
+                    )
+                else:
+                    result["packets"].extend(bestial_packets)
+        if (
+            not is_rift
+            and getattr(fight, "percedal_training_admission", None) is not None
+        ):
+            from . import percedal_training_settlement
+
+            try:
+                with db.transaction():
+                    training = percedal_training_settlement.settle(
+                        db, store, character, fight, participants
+                    )
+            except Exception:
+                logging.getLogger(__name__).exception(
+                    "Percedal training settlement failed for character %s fight %s",
+                    identity,
+                    fight.id,
+                )
+            else:
+                if training is not None:
+                    result["packets"].extend(training["packets"])
+                    receipts.append(
+                        {
+                            "account_id": owner,
+                            "character_id": identity,
+                            "key": training["notification_key"],
+                        }
+                    )
+        from . import misty_sanctuary_missions, storage
+
+        sanctuary_packets = misty_sanctuary_missions.settle(
+            db, store, character, fight, original_monsters
+        )
+        if sanctuary_packets:
+            key = f"misty-sanctuary-fight:{fight.id}"
+            storage.enqueue_notifications(
+                db,
+                identity,
+                key,
+                [
+                    {"opcode": opcode, "payload_hex": body.hex()}
+                    for opcode, body in sanctuary_packets
+                ],
+            )
+            result["packets"].extend(sanctuary_packets)
+            receipts.append({"account_id": owner, "character_id": identity, "key": key})
+        if getattr(fight, "boss_score_profile", None) is not None:
+            from . import ogrest_score_mission, spirit_glimmer_mission
+
+            for settle_score_mission in (
                 ogrest_score_mission.settle,
                 ogrest_score_mission.settle_apprentice,
+                spirit_glimmer_mission.settle,
             ):
-                ogrest = settle_ogrest(db, store, character, fight)
-                if ogrest is None:
+                score_mission = settle_score_mission(db, store, character, fight)
+                if score_mission is None:
                     continue
-                result["packets"].extend(ogrest["packets"])
+                result["packets"].extend(score_mission["packets"])
                 receipts.append(
                     {
                         "account_id": owner,
                         "character_id": identity,
-                        "key": ogrest["notification_key"],
+                        "key": score_mission["notification_key"],
                     }
                 )
         if "replay" in result and not is_rift:
@@ -120,8 +208,6 @@ def settle_participants(
                             fresh=True,
                         )
                 except Exception:
-                    import logging
-
                     logging.getLogger(__name__).exception(
                         "Regional mission capture failed for character %s fight %s",
                         character["id"],
@@ -135,8 +221,6 @@ def settle_participants(
                         db, store, character, fight.id
                     )
             except Exception:
-                import logging
-
                 logging.getLogger(__name__).exception(
                     "Regional mission settlement failed for character %s fight %s",
                     character["id"],

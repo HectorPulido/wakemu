@@ -3,6 +3,7 @@
 The actual owned book, native costs and native426 queued execution stay intact.
 Scene authoring declares the distinction; original source paths qualify it.
 """
+
 from functools import lru_cache
 import hashlib
 import json
@@ -131,7 +132,19 @@ def source_closure(record):
 def _qualified(serialized, revision):
     record = json.loads(serialized)
     if record.get("native_revision") != revision:
-        raise ValueError("Callback source native revision changed")
+        from wakfu_server import native_catalog
+        from wakfu_server.native_catalog_compatibility import require_source_revision
+
+        if native_catalog.release() != revision:
+            raise ValueError("Callback source native revision changed")
+        dependencies = [
+            "native-npc-spell-effect-trees.json",
+            "native-spell-casting.json",
+            "combat-state-definitions.json",
+        ]
+        if any(node[0] == "area" for path in record["paths"] for node in path):
+            dependencies.append("native-effect-areas.json")
+        require_source_revision(record.get("native_revision"), dependencies)
     witness, spells = source_closure(record)
     digest = hashlib.sha256(_canonical(witness).encode()).hexdigest()
     if digest != record.get("source_closure_sha256"):
@@ -148,18 +161,20 @@ def _layout_declarations():
             dict(row)
             for row in db.execute(
                 "SELECT p.*, b.catalog_revision AS compatible_revision, "
+                "birth.parent_reference, birth.effect_reference AS birth_effect, "
                 "COALESCE(jsonb_agg(jsonb_build_array("
                 "n.node_order,n.node_kind,n.node_reference) ORDER BY n.node_order) "
                 "FILTER (WHERE n.node_order IS NOT NULL), '[]'::jsonb) AS source_nodes "
                 "FROM encounter_scripted_phase_spells p LEFT JOIN "
                 "encounter_scripted_phase_spell_nodes n USING(policy,spell_reference) "
+                "LEFT JOIN encounter_scripted_phase_spell_births birth USING(policy) "
                 "LEFT JOIN rushu_callback_catalog_bindings b "
                 "ON b.policy=p.policy AND b.spell_reference=p.spell_reference "
                 "AND p.map_id=1332 AND p.actor_reference=5306 AND p.initial_state=7000 "
                 "AND b.declaration_revision=p.native_revision "
                 "AND b.source_closure_sha256=p.source_closure_sha256 "
                 "AND b.catalog_revision=(SELECT revision FROM native_catalog_active WHERE id=1) "
-                "GROUP BY p.policy,p.spell_reference,b.catalog_revision "
+                "GROUP BY p.policy,p.spell_reference,b.catalog_revision,birth.policy "
                 "ORDER BY p.policy,p.spell_reference"
             ).fetchall()
         )
@@ -202,46 +217,111 @@ def _layout_source_path(row):
     return path
 
 
+def _original_constructor(fight, monster, actor, reference):
+    from .combat_npc_attack import npc_spell_catalog
+
+    if monster is None or actor is None or monster.get("ref") != reference:
+        return False
+    receipt = getattr(fight, "native_npc_initialization_receipts", {}).get(actor.id)
+    policy = npc_spell_catalog()["activation_policy"]["enabled_monsters"].get(
+        str(reference)
+    )
+    return (
+        monster.get("id") == actor.id
+        and getattr(actor, "native_summon_source", None) is None
+        and isinstance(receipt, dict)
+        and receipt.get("initialized") is True
+        and receipt.get("ref") == reference
+        and receipt.get("descriptor_level") == actor.effective_level
+        and policy is not None
+        and receipt.get("raw_triples") == policy.get("initial_state_triples")
+    )
+
+
+def _phase_birth(fight, actor, monsters, row):
+    from .combat_effect_removal import _identity_fields
+    from .combat_retained_summon import retained_summon_actor
+    from .combat_summon_initial_states import native_initial_states
+    from .combat_summon_owner_death import _source_registration, _dependent_lifetime
+    import struct
+
+    source = actor.native_summon_source
+    caster_id = source.get("caster_id")
+    if source.get("controller_id") != actor.id or not _original_constructor(
+        fight,
+        monsters.get(caster_id),
+        fight.actors.get(caster_id),
+        row["parent_reference"],
+    ):
+        return False
+    _, registration = _source_registration(fight, actor.id)
+    if _dependent_lifetime(fight, actor.id, registration):
+        return False
+    delivery = getattr(fight, "native_summon_creation_deliveries", {}).get(actor.id)
+    if not isinstance(delivery, dict) or delivery.get("opcode") != 12613:
+        return False
+    payload = bytes.fromhex(delivery["payload_hex"])
+    header = struct.Struct(">iiiBih")
+    if len(payload) < header.size:
+        return False
+    fight_id, _, _, execute, family, size = header.unpack_from(payload)
+    body = payload[header.size :]
+    if (fight_id, execute, family, size) != (fight.id, 1, 307, len(body)):
+        return False
+    fields = _identity_fields(body)
+    if (
+        fields.get(3) != row["birth_effect"]
+        or fields.get(6) != caster_id & ((1 << 64) - 1)
+        or retained_summon_actor(body) != actor.id
+    ):
+        return False
+    profile = native_initial_states().get(str(row["actor_reference"]))
+    return (
+        registration["level"] == actor.effective_level
+        and profile is not None
+        and row["initial_state"] in profile["initial_state_triples"][::3]
+    )
+
+
 def _layout_deliberate_spells(fight, owned, monsters):
     """Match normalized phase declarations to the actual original constructor.
 
     Reconstructed supreme layouts use a separate durable placement record from
     dungeon scenes. Exact layout and original initialization receipts bind the
-    policy; transformed, summoned and historical profiles do not inherit it.
+    policy. Declared successor births bind to their original parent and runner.
     """
     layout = getattr(fight, "native_encounter_scene_layout", None)
     actor = fight.current
     if not isinstance(layout, dict) or actor is None or actor.controlled:
         return owned
     monster = monsters.get(actor.id)
-    if monster is None or getattr(actor, "native_summon_source", None) is not None:
+    source = getattr(actor, "native_summon_source", None)
+    reference = (
+        source.get("ref") if isinstance(source, dict) else (monster or {}).get("ref")
+    )
+    if reference is None:
         return owned
     excluded = set()
     for row in _layout_declarations():
         if (
             layout.get("policy") != row["layout_policy"]
             or layout.get("map_id") != row["map_id"]
-            or row["actor_reference"] != monster.get("ref")
+            or row["actor_reference"] != reference
+            or (row.get("birth_effect") is not None) != (source is not None)
         ):
             continue
-        from .combat_npc_attack import npc_spell_catalog
         from wakfu_server import native_catalog
 
-        receipt = getattr(fight, "native_npc_initialization_receipts", {}).get(actor.id)
-        original = npc_spell_catalog()["activation_policy"]["enabled_monsters"].get(
-            str(row["actor_reference"])
-        )
+        if source is not None and not _phase_birth(fight, actor, monsters, row):
+            continue
         if (
             row["authority"] != "authorized_wakemu_native_content_reconstruction"
             or layout.get("authority") != row["layout_authority"]
             or layout.get("original_world_coordinates") is not False
-            or monster.get("id") != actor.id
-            or not isinstance(receipt, dict)
-            or receipt.get("initialized") is not True
-            or receipt.get("ref") != row["actor_reference"]
-            or receipt.get("descriptor_level") != actor.effective_level
-            or original is None
-            or receipt.get("raw_triples") != original.get("initial_state_triples")
+            or (
+                source is None
+                and not _original_constructor(fight, monster, actor, reference)
+            )
         ):
             raise ValueError(
                 "Callback policy lacks its actual original scene constructor"
@@ -259,11 +339,72 @@ def _layout_deliberate_spells(fight, owned, monsters):
     return {spell: level for spell, level in owned.items() if spell not in excluded}
 
 
+_SPIRIT_CALLBACK_PATHS = (
+    (8496, (410249, 410255, 410256, 410257)),
+    (8497, (410249, 410255, 410256, 410258)),
+    (8498, (410235, 410236)),
+    (8498, (411026, 411030)),
+    (8499, (410235, 410237)),
+    (8499, (410249, 410290)),
+    (8500, (410249, 410275)),
+)
+_SPIRIT_CALLBACK_SOURCE_SHA256 = (
+    "fd5eec6a7f41f872909f9b2343007afdb952f1bfbca07e2bd3e21e25ad178e52"
+)
+
+
+@lru_cache(maxsize=4)
+def _qualified_spirit_callbacks(revision):
+    record = dict(
+        actor_reference=5848,
+        initial_state=9150,
+        native_revision=revision,
+        source_closure_sha256=_SPIRIT_CALLBACK_SOURCE_SHA256,
+        paths=[
+            [["state", 9150], *[["effect", node] for node in effects], ["spell", spell]]
+            for spell, effects in _SPIRIT_CALLBACK_PATHS
+        ],
+    )
+    return _qualified(_canonical(record), revision)
+
+
+def _spirit_deliberate_spells(fight, owned, monsters):
+    if getattr(fight, "native_spirit_scene_admission", None) is None:
+        return owned
+    from .combat_encounter_objective_spirit import spirit_admission
+    from wakfu_server.achievements.spirit_glimmer_mission import SPIRIT_MAP
+
+    source = spirit_admission(fight)["source"]
+    actor = fight.current
+    if (
+        actor is None
+        or actor.id != source["original_actor_id"]
+        or source["map_id"] != SPIRIT_MAP
+    ):
+        return owned
+    from .combat_encounter_actor_contract import validate_actor_bindings
+    from wakfu_server import native_catalog
+
+    binding = validate_actor_bindings(fight).get("boss", {})
+    if (
+        source["original_reference"] != 5848
+        or binding.get("actor_id") != actor.id
+        or actor.controlled
+        or not _original_constructor(fight, monsters.get(actor.id), actor, 5848)
+    ):
+        raise ValueError("Spirit callback policy lacks its original boss constructor")
+    excluded = _qualified_spirit_callbacks(native_catalog.release())
+    if not excluded <= owned.keys():
+        raise ValueError("Callback spell missing from actual owned book")
+    return {spell: level for spell, level in owned.items() if spell not in excluded}
+
+
 def deliberate_spells(fight, owned, monsters):
     """Return advisory candidates; never change authoritative ownership."""
     from .combat_encounter_scene_policy import frozen_scene, scene_actor_binding
 
     owned = _layout_deliberate_spells(fight, owned, monsters)
+    owned = _spirit_deliberate_spells(fight, owned, monsters)
     scene = frozen_scene(fight)
     if not isinstance(scene, dict) or "callback_owned_spells" not in scene:
         return owned

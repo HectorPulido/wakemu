@@ -1,0 +1,738 @@
+{
+  "revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": {
+    "2893": {
+      "d": 2893,
+      "aHe": "IsAchievementActive(2893) and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00)) ",
+      "aeV": 5,
+      "aqb": false,
+      "bwX": 531,
+      "cjG": 395,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 10 and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "cjJ": [
+        {
+          "d": 5894,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 5,
+              "ckh": -12,
+              "cki": 2,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4471,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            2000
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4472,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20391,
+            5
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 10,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 1,
+      "cjT": 1816682400000,
+      "cjU": 2937600,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 0,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    "2898": {
+      "d": 2898,
+      "aHe": "IsAchievementActive(2898) and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "aeV": 5,
+      "aqb": false,
+      "bwX": 531,
+      "cjG": 395,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 10 and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "cjJ": [
+        {
+          "d": 5901,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 5,
+              "ckh": -12,
+              "cki": 2,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4477,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            50000
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4478,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20391,
+            60
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 10,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 1816682400000,
+      "cjU": 86400,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 1,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    "2899": {
+      "d": 2899,
+      "aHe": "IsAchievementActive(2899) and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "aeV": 5,
+      "aqb": false,
+      "bwX": 531,
+      "cjG": 395,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 10 and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "cjJ": [
+        {
+          "d": 5902,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [
+            {
+              "d": 601,
+              "ckm": "GetAchievementVariable(\"nbMadragueDailyQuestFinished\") >= 5",
+              "ckn": [
+                534
+              ],
+              "native_class": "aJQ"
+            }
+          ],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4481,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            80000
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4482,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20391,
+            100
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4483,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20392,
+            1
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 10,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 1816682400000,
+      "cjU": 604800,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 2,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    "2900": {
+      "d": 2900,
+      "aHe": "IsAchievementActive(2900) and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "aeV": 5,
+      "aqb": false,
+      "bwX": 531,
+      "cjG": 395,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 10 and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "cjJ": [
+        {
+          "d": 5903,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [
+            {
+              "d": 602,
+              "ckm": "GetAchievementVariable(\"nbMadragueHebdoQuestFinished\") >= 3",
+              "ckn": [
+                535
+              ],
+              "native_class": "aJQ"
+            }
+          ],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4484,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            140000
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4485,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20391,
+            180
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4486,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20392,
+            3
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 10,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 1816682400000,
+      "cjU": 2937600,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 3,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    "2901": {
+      "d": 2901,
+      "aHe": "IsAchievementActive(2901) and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "aeV": 5,
+      "aqb": false,
+      "bwX": 531,
+      "cjG": 395,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 10 and IsAchievementComplete(2916)",
+      "cjJ": [
+        {
+          "d": 6034,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 36,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 1,
+      "cjT": 1816682400000,
+      "cjU": 2937600,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 8,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    "2903": {
+      "d": 2903,
+      "aHe": "IsAchievementActive(2903) and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "aeV": 5,
+      "aqb": false,
+      "bwX": 531,
+      "cjG": 395,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 36 and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "cjJ": [
+        {
+          "d": 5906,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 5,
+              "ckh": -12,
+              "cki": 2,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4487,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            90000
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4488,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20391,
+            110
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4489,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20392,
+            2
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 40,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 1816682400000,
+      "cjU": 2937600,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 4,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    "2913": {
+      "d": 2913,
+      "aHe": "IsAchievementActive(2913) and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "aeV": 5,
+      "aqb": false,
+      "bwX": 531,
+      "cjG": 395,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 10 and IsAchievementComplete(2893)",
+      "cjJ": [
+        {
+          "d": 5984,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 124,
+              "ckh": 17,
+              "cki": -2,
+              "ckj": 1134,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5985,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 76,
+              "ckh": 75,
+              "cki": -80,
+              "ckj": 1136,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5986,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 68,
+              "ckh": -32,
+              "cki": -78,
+              "ckj": 1137,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5987,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 103,
+              "ckh": -75,
+              "cki": -60,
+              "ckj": 1135,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5988,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(5984) and IsAchievementObjectiveComplete(5985) and IsAchievementObjectiveComplete(5986) and IsAchievementObjectiveComplete(5987)",
+          "ckd": [
+            {
+              "ckg": 5,
+              "ckh": -12,
+              "cki": 2,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4521,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20391,
+            10
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6482,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20389,
+            1
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6483,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20390,
+            1
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 10,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 1,
+      "cjT": 1816682400000,
+      "cjU": 2937600,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 5,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    "2915": {
+      "d": 2915,
+      "aHe": "IsAchievementActive(2915) and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "aeV": 5,
+      "aqb": false,
+      "bwX": 531,
+      "cjG": 395,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 10 and IsAchievementComplete(2913)",
+      "cjJ": [
+        {
+          "d": 5989,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -64,
+              "ckh": -31,
+              "cki": 0,
+              "ckj": 458,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4512,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20415,
+            1
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4514,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            50000
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4510,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20391,
+            50
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4520,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20392,
+            1
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 36,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 1,
+      "cjT": 1816682400000,
+      "cjU": 2937600,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 6,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    "2916": {
+      "d": 2916,
+      "aHe": "IsAchievementActive(2916) and (IsAfter(27,07,2027,10,00,00) and IsBefore(31,08,2027,10,00,00))",
+      "aeV": 5,
+      "aqb": false,
+      "bwX": 531,
+      "cjG": 395,
+      "cjH": true,
+      "cjI": "GetRealLevel() >= 10 and IsAchievementComplete(2915)",
+      "cjJ": [
+        {
+          "d": 5990,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 5,
+              "ckh": -12,
+              "cki": 2,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4511,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20391,
+            60
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4515,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            50000
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4513,
+          "aeV": 2,
+          "ckk": false,
+          "ckl": [
+            411
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 36,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 1,
+      "cjT": 1816682400000,
+      "cjU": 2937600,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 7,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  }
+}

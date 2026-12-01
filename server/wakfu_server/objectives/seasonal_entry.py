@@ -11,12 +11,39 @@ _REQUEST = struct.Struct(">qiBi")
 
 def at_entrance(actor, source):
     """Use persisted authoritative position and the native interaction mask."""
-    from wakfu_server.maps.teleporter_approach import callback
+    from .player_travel import _coordinates
 
-    class Stationary:
-        approved = ()
-
-    return callback(Stationary(), map_id=actor["map_id"], instance_id=0)(actor, source)
+    map_id = actor["map_id"]
+    mask = source.get("approach_mask", 0)
+    if (
+        actor["instance_id"] != 0
+        or source["map_id"] != map_id
+        or type(mask) is not int
+        or not 0 <= mask <= 32767
+    ):
+        return False
+    if mask == 0:
+        # The direct native action compares only the source column.
+        target = _coordinates(map_id, source.get("x"), source.get("y"), 0)
+        return target is not None and target == _coordinates(
+            map_id, actor["x"], actor["y"], 0
+        )
+    orientation = source.get("approach_orientation")
+    positions = source.get("approach_positions")
+    if type(orientation) is not int or not 0 <= orientation < 8:
+        return False
+    if not isinstance(positions, (list, tuple)):
+        return False
+    position = _coordinates(map_id, actor["x"], actor["y"], actor["z"])
+    matched = False
+    for cell in positions:
+        if not isinstance(cell, dict):
+            return False
+        target = _coordinates(map_id, cell.get("x"), cell.get("y"), cell.get("z"))
+        if target is None:
+            return False
+        matched |= target == position
+    return matched
 
 
 def route_target(route, source, revision, *, minimum_level_offer=False):

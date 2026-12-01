@@ -38,7 +38,7 @@ class ActorApproachMixin:
         request = movement_request(path)
         try:
             self.state.opcode, self.state.body = 13331, request
-            result = self.handle_world_movement()
+            result = self.handle_world_movement(automated_approach=True)
         finally:
             self.state.opcode, self.state.body = opcode, body
         # Movement's existing gate validators may reject a route before commit.

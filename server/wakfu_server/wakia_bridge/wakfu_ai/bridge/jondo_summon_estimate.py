@@ -301,6 +301,7 @@ def remember(oracle, fight, actor, source, owned, spells, stable_casting):
         )
         if (
             row.get("target") != "enemy"
+            or "nativeTargetSummon" in row
             or row.get("conditional") is not False
             or row.get("probability") != 100
             or type(row.get("amount")) is not int

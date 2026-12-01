@@ -6,7 +6,9 @@ from wakfu_server.store import Store
 
 
 class SessionHealthTests(unittest.TestCase):
-    def health(self, current, expires_delta, renewed=False, renew=True):
+    def health(
+        self, current, expires_delta, renewed=False, renew=True, include_national=False
+    ):
         now = datetime(2026, 10, 8, tzinfo=timezone.utc)
         row = dict(
             generation=current,
@@ -16,14 +18,24 @@ class SessionHealthTests(unittest.TestCase):
             checked_at=None if current is None else now,
             db_now=now,
             renewed_until=now + timedelta(seconds=300) if renewed else None,
+            character_id=13,
+            revision=2,
+            nation_id=30,
         )
 
         class Database:
             def execute(inner, sql, params):
-                self.assertIn("observed AS MATERIALIZED", sql)
-                self.assertIn("o.expires_at>o.checked_at", sql)
-                self.assertIn("o.generation=%s", sql)
-                inner.params = params
+                if renew:
+                    self.assertIn("FOR UPDATE", sql)
+                    self.assertIn("o.expires_at>o.checked_at", sql)
+                    self.assertIn("o.generation=%s", sql)
+                else:
+                    self.assertNotIn("FOR UPDATE", sql)
+                    self.assertNotIn("UPDATE sessions", sql)
+                    self.assertEqual(params, (1,))
+                    self.assertEqual(
+                        "character_national_authority" in sql, include_national
+                    )
                 return inner
 
             def fetchone(inner):
@@ -36,7 +48,9 @@ class SessionHealthTests(unittest.TestCase):
         store = Store.__new__(Store)
         store.connection = connection
         store.now = lambda ttl=0: now + timedelta(seconds=ttl)
-        return store.session_health(1, "expected-generation", renew=renew)
+        return store.session_health(
+            1, "expected-generation", renew=renew, include_national=include_national
+        )
 
     def test_missing(self):
         self.assertEqual(self.health(None, 0)["reason"], "missing")
@@ -60,3 +74,15 @@ class SessionHealthTests(unittest.TestCase):
 
     def test_valid_observation_without_renewal(self):
         self.assertTrue(self.health("expected-generation", 20, renew=False)["valid"])
+
+    def test_national_observation_is_returned_only_for_valid_lease(self):
+        self.assertEqual(
+            self.health("expected-generation", 20, renew=False, include_national=True)[
+                "national_observation"
+            ],
+            (13, 2, 30),
+        )
+        self.assertNotIn(
+            "national_observation",
+            self.health("replacement", 20, renew=False, include_national=True),
+        )

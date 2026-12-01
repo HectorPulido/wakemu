@@ -95,6 +95,13 @@ class NativeHpAreaDeathTests(unittest.TestCase):
 
                 self.assertTrue(completed_wall_without_ko_pa(fight, fake["uid"]))
                 self.assertTrue(completed_wall_without_ko_pa(fight, wall["uid"]))
+                from wakfu_server.combat_kill_area import operand as kill_operand
+                from wakfu_server.combat_damage_handler import _wall_target
+
+                for area in (fake, wall):
+                    self.assertEqual(kill_operand(fight, area["uid"])["current"], 0)
+                    with self.assertRaisesRegex(ValueError, "not an active Qq"):
+                        _wall_target(fight, area["uid"])
                 self.assertEqual(len(fight.native_effect_areas), 2)
             self.assertFalse(fight.native_effect_areas)
         self.assertEqual(

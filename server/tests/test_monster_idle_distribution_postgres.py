@@ -20,6 +20,50 @@ def grid(size):
 
 
 class IdleDistributionPostgresTests(PostgresCase):
+    @staticmethod
+    def synthetic_native_surfaces(*, flags=None):
+        """All-ordinary published Sn stand-in for the synthetic map 999999."""
+        from wakfu_server.combat_sn_path import NativeSnColumns
+        import wakfu_server.combat_ground_support as ground
+
+        flags = flags or {}
+        source_hash = "cd" * 32
+        chunks = []
+        for origin_x in range(0, 72, 18):
+            for origin_y in range(0, 72, 18):
+                columns = [
+                    [
+                        x,
+                        y,
+                        [[0, 0, 0, flags.get((x, y), 0), 0, False]],
+                    ]
+                    for x in range(origin_x, origin_x + 18)
+                    for y in range(origin_y, origin_y + 18)
+                ]
+                chunks.append(
+                    {
+                        "x": origin_x,
+                        "y": origin_y,
+                        "width": 18,
+                        "height": 18,
+                        "columns": columns,
+                    }
+                )
+        columns = NativeSnColumns(
+            {
+                "schema": "native-Sn-Vy-columns-v1",
+                "map_id": 999999,
+                "source_sha256": source_hash,
+                "chunks": chunks,
+            },
+            map_id=999999,
+            source_sha256=source_hash,
+        )
+        return (
+            patch.object(NativeSnColumns, "from_published", return_value=columns),
+            patch.object(ground, "supported", return_value=True),
+        )
+
     def frozen_fixture(self, *, epoch, scope, generation, chunks):
         """Install an explicit Rust proposal contract, without running a planner.
 
@@ -105,7 +149,12 @@ class IdleDistributionPostgresTests(PostgresCase):
         self.assertEqual(
             [len(idle.read_chunk(self.store, p)) for p in proposals], [8, 1]
         )
-        with patch("wakfu_server.combat_terrain.map_geometry", return_value=grid(32)):
+        native_columns_patch, ground_patch = self.synthetic_native_surfaces()
+        with (
+            patch("wakfu_server.combat_terrain.map_geometry", return_value=grid(32)),
+            native_columns_patch,
+            ground_patch,
+        ):
             prepared = [idle.validate_chunk(self.store, p) for p in proposals]
         for proposal, chunk in reversed(list(zip(proposals, prepared))):
             outcomes = idle.commit(
@@ -213,9 +262,13 @@ class IdleDistributionPostgresTests(PostgresCase):
             except BaseException as error:
                 errors.append(error)
 
-        with patch(
-            "wakfu_server.combat_terrain.map_geometry", return_value=grid(32)
-        ), patch.object(idle, "validate_chunk", side_effect=pause_after_validation):
+        native_columns_patch, ground_patch = self.synthetic_native_surfaces()
+        with (
+            patch("wakfu_server.combat_terrain.map_geometry", return_value=grid(32)),
+            native_columns_patch,
+            ground_patch,
+            patch.object(idle, "validate_chunk", side_effect=pause_after_validation),
+        ):
             worker = threading.Thread(target=apply, daemon=True)
             worker.start()
             try:
@@ -246,7 +299,12 @@ class IdleDistributionPostgresTests(PostgresCase):
             chunks=[moves],
         )
         proposal = proposals[0]
-        with patch("wakfu_server.combat_terrain.map_geometry", return_value=grid(32)):
+        native_columns_patch, ground_patch = self.synthetic_native_surfaces()
+        with (
+            patch("wakfu_server.combat_terrain.map_geometry", return_value=grid(32)),
+            native_columns_patch,
+            ground_patch,
+        ):
             applied = ecology_mobs.apply(
                 self.store, groups, FakeHarvests(), world, proposal, world_epoch="race"
             )
@@ -326,7 +384,12 @@ class IdleDistributionPostgresTests(PostgresCase):
                 "WHERE map_id=%s AND instance_id=%s ORDER BY monster_id",
                 scope,
             ).fetchall()
-        with patch("wakfu_server.combat_terrain.map_geometry", return_value=grid(64)):
+        native_columns_patch, ground_patch = self.synthetic_native_surfaces()
+        with (
+            patch("wakfu_server.combat_terrain.map_geometry", return_value=grid(64)),
+            native_columns_patch,
+            ground_patch,
+        ):
             prepared = idle.validate_chunk(self.store, proposal)
         outcomes = idle.commit(
             self.store, groups, proposal, episode_current=True, prepared=prepared
@@ -381,7 +444,12 @@ class IdleDistributionPostgresTests(PostgresCase):
         )
         self.assertNotEqual(run, next_run)
         next_proposal = next_proposals[0]
-        with patch("wakfu_server.combat_terrain.map_geometry", return_value=grid(64)):
+        native_columns_patch, ground_patch = self.synthetic_native_surfaces()
+        with (
+            patch("wakfu_server.combat_terrain.map_geometry", return_value=grid(64)),
+            native_columns_patch,
+            ground_patch,
+        ):
             prepared = idle.validate_chunk(self.store, next_proposal)
         self.assertEqual(
             idle.commit(
@@ -409,3 +477,102 @@ class IdleDistributionPostgresTests(PostgresCase):
             ).fetchone()
         self.assertEqual(durable["members"], moved)
         self.assertEqual(durable["revision"], 1)
+
+    def test_native_mob_sterile_destination_is_skipped_and_legal_recovery_applies(self):
+        """Idle point moves honor native NPC terrain while permitting recovery."""
+        from wakfu_server.combat_sn_path import NativeSnColumns
+        import wakfu_server.combat_ground_support as ground
+
+        scope = (999999, 0)
+        groups = PersistentGroups(self.store)
+        sources = [(1, 1), (4, 1), (7, 1)]
+        destinations = [(1, 5), (4, 5), (7, 5)]
+        members = []
+        moves = []
+        for index, (source, destination) in enumerate(zip(sources, destinations)):
+            member = owned_instance(
+                4,
+                REFERENCES[4]["min_level"],
+                -9400 - index,
+                map_id=scope[0],
+                x=source[0],
+                y=source[1],
+                z=0,
+            )
+            group_id = 9400 + index
+            groups.register(*scope, group_id, [member])
+            members.append(member)
+            moves.append(
+                dict(
+                    group_id=group_id,
+                    expected_members=[member],
+                    moved_members=[dict(member, x=destination[0], y=destination[1])],
+                )
+            )
+
+        run, proposals = self.frozen_fixture(
+            epoch="native-sterile",
+            scope=scope,
+            generation=1,
+            chunks=[moves],
+        )
+        proposal = proposals[0]
+        rows = []
+        for x in range(18):
+            for y in range(18):
+                flags = 519 if (x, y) in {destinations[0], sources[2]} else 0
+                rows.append([x, y, [[0, 0, 0, flags, 0, False]]])
+        source_hash = "ab" * 32
+        columns = NativeSnColumns(
+            {
+                "schema": "native-Sn-Vy-columns-v1",
+                "map_id": scope[0],
+                "source_sha256": source_hash,
+                "chunks": [
+                    {"x": 0, "y": 0, "width": 18, "height": 18, "columns": rows}
+                ],
+            },
+            map_id=scope[0],
+            source_sha256=source_hash,
+        )
+        with (
+            patch("wakfu_server.combat_terrain.map_geometry", return_value=grid(18)),
+            patch.object(NativeSnColumns, "from_published", return_value=columns),
+            patch.object(ground, "supported", return_value=True),
+        ):
+            prepared = idle.validate_chunk(self.store, proposal)
+            outcomes = idle.commit(
+                self.store, groups, proposal, episode_current=True, prepared=prepared
+            )
+
+        self.assertEqual(prepared["ineligible"], {moves[0]["group_id"]})
+        self.assertEqual(
+            outcomes,
+            [
+                dict(group_id=9400, status="skipped"),
+                dict(group_id=9401, status="applied"),
+                dict(group_id=9402, status="applied"),
+            ],
+        )
+        self.assert_no_pending(run)
+        with self.store.connection() as db:
+            run_status = db.execute(
+                "SELECT status FROM monster_idle_distribution_runs WHERE id=%s",
+                (run,),
+            ).fetchone()["status"]
+            rows = db.execute(
+                "SELECT m.group_id,m.status,m.reason,g.members,g.revision "
+                "FROM monster_idle_distribution_moves m JOIN combat_groups g "
+                "ON g.map_id=%s AND g.instance_id=0 AND g.group_id=m.group_id "
+                "WHERE m.run_id=%s ORDER BY m.ordinal",
+                (scope[0], run),
+            ).fetchall()
+        self.assertEqual(run_status, "completed")
+        self.assertEqual(rows[0]["status"], "skipped")
+        self.assertEqual(rows[0]["reason"], "native_npc_destination_ineligible")
+        self.assertEqual(rows[0]["members"], [members[0]])
+        self.assertEqual(rows[0]["revision"], 0)
+        self.assertEqual(rows[1]["members"], moves[1]["moved_members"])
+        self.assertEqual(rows[1]["revision"], 1)
+        self.assertEqual(rows[2]["members"], moves[2]["moved_members"])
+        self.assertEqual(rows[2]["revision"], 1)

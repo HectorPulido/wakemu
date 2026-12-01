@@ -1,0 +1,43 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line35-zinit-regional-followup",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 398,
+  "entries": [
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/zinit-wild-beach-mishell.v1.json",
+      "sha256": "8c98c81a23fd0c391741c561d0a8169e06ad36fe0304f654bac4f8bdba096407"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "af48cffd45c40ad093097f572165f3a9260b7401d975faf6f3e802c10093c045"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-3284-final-dungeons.json",
+      "sha256": "ae84dfa17a6a2a91881cbb5a5d02b9dd2e71d7f55cb9aaf0df7b9041a0343c9f"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/zinit-schnek-mercenary-inspections.json",
+      "sha256": "a87c949fc853def6fec5ca7b1bb8e0644cdcab81f113a7df6cfa3ac6c059e39d"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-schnek-mercenary-inspections.json",
+      "sha256": "31efe352b9318c1ad25348b93ca3c7c11b90c6cbd459f9867390912c7064138f"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/zinit-schnek-mercenary.v1.json",
+      "sha256": "35b8c9ab1d0514da5f65ddc7d6681db8c4ff5b57e4b67ab78bbf554fa00d8c4a"
+    },
+    {
+      "kind": "mercenary_board",
+      "path": "wakfu_server/maps/native_mercenary_board_contracts.json",
+      "sha256": "6f6c6556f526e9641f08557b1567bf8480d9b3e0595c914de2dca625c5dda06b"
+    }
+  ]
+}

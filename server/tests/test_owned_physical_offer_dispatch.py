@@ -121,6 +121,13 @@ class OwnedPhysicalOfferDispatchTests(unittest.TestCase):
         geometry = stack.enter_context(
             patch("wakfu_server.combat_terrain.map_geometry", side_effect=lambda m: m)
         )
+        exploration = object()
+        exploration_geometry = stack.enter_context(
+            patch(
+                "wakfu_server.npc_approach_target.exploration_geometry",
+                return_value=(exploration, True),
+            )
+        )
         initializer = stack.enter_context(
             patch("wakfu_server.dungeon_runtime.initialize_instance")
         )
@@ -161,6 +168,8 @@ class OwnedPhysicalOfferDispatchTests(unittest.TestCase):
             barrier=barrier,
             entry=entry,
             geometry=geometry,
+            exploration=exploration,
+            exploration_geometry=exploration_geometry,
         )
 
     def test_real_action_fences_party_revalidates_source_and_preserves_native_fee(self):
@@ -193,6 +202,10 @@ class OwnedPhysicalOfferDispatchTests(unittest.TestCase):
             proof = self.patches(app, db, resolved, allowed=False)
             self.assertTrue(dispatch.handle(app))
             accepts = app.approach_actor.call_args.args[0]
+            proof.exploration_geometry.assert_called_once_with(527)
+            self.assertIs(
+                app.approach_actor.call_args.kwargs["geometry"], proof.exploration
+            )
             for point in ((54, 85, 0), (52, 85, 0), (53, 86, 0)):
                 self.assertTrue(accepts(point))
             self.assertFalse(accepts((53, 85, 0)))

@@ -197,7 +197,7 @@ class AstrubTourFinalOverlayTests(unittest.TestCase):
                 ACTOR_ID,
                 ACTION_ID,
                 character_provider=lambda: character,
-                provider_field="existing_dialogue_actor",
+                provider_field=None,
             )
             self.assertIs(active_result, result)
             begin.assert_called_once()

@@ -2,6 +2,8 @@
 import random
 import struct
 
+from wakfu_server import frigost_rum
+
 from .inventory_items import decode_use
 from .inventory_owner import lock_item_owner
 from .simple_item_actions import _equipped, _idle
@@ -179,6 +181,17 @@ def use(
                     (item["uid"], owner_id),
                 )
             saved = store.character(account_id, owner_id, db)
+            mission_packets = frigost_rum.settle_drink(
+                db, store, saved, item["reference"], plan
+            )
+            if owner_id == character_id:
+                from wakfu_server.achievements import local_fleaster_chocolate
+
+                mission_packets.extend(
+                    local_fleaster_chocolate.consume(db, store, saved, item, plan)
+                )
+            if mission_packets:
+                saved = store.character(account_id, owner_id, db)
             coefficient = db.execute(
                 "SELECT coefficient FROM character_regeneration WHERE character_id=%s",
                 (owner_id,),
@@ -196,7 +209,8 @@ def use(
                             coefficient["coefficient"] if coefficient else 0,
                         ),
                     ),
-                ],
+                ]
+                + mission_packets,
                 emotes=plan.get("emotes", ()),
                 healed=healed,
                 applied=True,

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "zwombbit-laboratory",
+  "evidence": [
+    "Native Forbidden Laboratory map 593, craft table definition 148 and profession 82. The five installed quest recipes are the only authenticated creation events.",
+    "Scenario 1627 distinguishes ordinary creation callback 12863 from the Blue GM creation callback 12896. Both are linked to actual craft completion after ingredients were paid and the native personal quest product was granted."
+  ],
+  "bindings": [
+    {
+      "id": "craft-3361",
+      "quest_id": 1567,
+      "objective_id": 2947,
+      "event": {"kind": "craft_completed", "reference": 3361},
+      "maps": [593],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "craft-3425",
+      "quest_id": 1567,
+      "objective_id": 2947,
+      "event": {"kind": "craft_completed", "reference": 3425},
+      "maps": [593],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "craft-3426",
+      "quest_id": 1567,
+      "objective_id": 2947,
+      "event": {"kind": "craft_completed", "reference": 3426},
+      "maps": [593],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "craft-3427",
+      "quest_id": 1567,
+      "objective_id": 2947,
+      "event": {"kind": "craft_completed", "reference": 3427},
+      "maps": [593],
+      "instances": [0],
+      "count": "operation"
+    },
+    {
+      "id": "craft-3428",
+      "quest_id": 1569,
+      "objective_id": 2949,
+      "event": {"kind": "craft_completed", "reference": 3428},
+      "maps": [593],
+      "instances": [0],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

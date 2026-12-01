@@ -16,11 +16,12 @@ SOURCE = (
 )
 MOON_SOURCE = SOURCE.with_name("moon-apprentice2859.json")
 RUSHU_SOURCE = SOURCE.with_name("rushu-apprentice4932.json")
+WAGNAR_SOURCE = SOURCE.with_name("wagnarstein2650.json")
 
 
-@lru_cache(maxsize=1)
-def source():
-    document = json.loads(SOURCE.read_text())
+@lru_cache(maxsize=2)
+def source(path=SOURCE):
+    document = json.loads(path.read_text())
     if (
         set(document)
         != {
@@ -98,9 +99,7 @@ def _counter_source(
     return document
 
 
-def _singleton_outcome(
-    db, character, event, fight, proof, *, entry, level, allow_admin
-):
+def _singleton_outcome(db, character, event, fight, proof, *, entry, level):
     if (
         fight is None
         or fight.id != event["fight_id"]
@@ -112,20 +111,27 @@ def _singleton_outcome(
         row for row in fight.events if row.get("kind") == "administrative_outcome"
     ]
     if administrative_outcomes:
-        if not allow_admin:
-            return False
-        from wakfu_server.combat_test_commands import administrative_victory
+        from wakfu_server.combat_test_commands import (
+            winning_team_administrative_victory,
+        )
 
-        if not all(
-            administrative_victory(
-                fight,
-                account_id=row.get("account_id"),
-                character_id=row.get("character_id"),
-            )
-            for row in administrative_outcomes
-        ):
+        if not winning_team_administrative_victory(fight):
             return False
-    row = db.execute(
+    row = _owned_final(db, character, event, proof, entry)
+    if row is None or len(row["rooms"]) != proof["minimum_rooms"]:
+        return False
+    roster = row["rooms"][-1]["monsters"]
+    return len(roster) == 1 and roster[0] == {
+        "ref_id": proof["boss_references"][0],
+        "count": 1,
+        "role": "boss",
+        "min_level": level,
+        "max_level": level,
+    }
+
+
+def _owned_final(db, character, event, proof, entry):
+    return db.execute(
         "SELECT r.rooms FROM dungeon_room_encounters e "
         "JOIN dungeon_room_runs r USING(instance_id) "
         "JOIN dungeon_instances i USING(instance_id) "
@@ -148,21 +154,50 @@ def _singleton_outcome(
             *entry,
         ),
     ).fetchone()
-    if row is None or len(row["rooms"]) != proof["minimum_rooms"]:
-        return False
-    roster = row["rooms"][-1]["monsters"]
-    return len(roster) == 1 and roster[0] == {
-        "ref_id": proof["boss_references"][0],
-        "count": 1,
-        "role": "boss",
-        "min_level": level,
-        "max_level": level,
-    }
 
 
 def settle(db, store, character, event, *, fight=None):
     from . import mission_toolkit
     from wakfu_server import simultaneous_party_pads
+
+    if event.get("completed_dungeon_id") == 135:
+        from . import shadofang_achievements
+
+        return shadofang_achievements.settle(db, store, character, event, fight)
+
+    if event.get("completed_dungeon_id") == 49:
+        document = source(WAGNAR_SOURCE)
+        proof = document["proof"]
+        (boss,) = proof["boss_references"]
+        if (
+            fight is None
+            or fight.id != event["fight_id"]
+            or character.get("map_id") != proof["map_id"]
+            or event.get("original_breeds", ()).count(boss) != 1
+        ):
+            return []
+        entry = (
+            proof["entry_map_id"],
+            proof["entry_object_id"],
+            proof["entry_destination_id"],
+        )
+        final = _owned_final(db, character, event, proof, entry)
+        if final is None or not any(
+            monster["ref_id"] == boss
+            and monster["count"] == 1
+            and monster["role"] == "boss"
+            for monster in final["rooms"][-1]["monsters"]
+        ):
+            return []
+        return _award(
+            db,
+            store,
+            character,
+            event,
+            document,
+            [],
+            extra_eligibility=document["definition"]["aHe"],
+        )
 
     if event.get("completed_dungeon_id") == 111:
         document = moon_source()
@@ -174,7 +209,6 @@ def settle(db, store, character, event, *, fight=None):
             document["proof"],
             entry=(999, 26474, 2468),
             level=185,
-            allow_admin=True,
         ):
             return []
         return _award(db, store, character, event, document, [], variable_id=532)
@@ -189,7 +223,6 @@ def settle(db, store, character, event, *, fight=None):
             document["proof"],
             entry=(1342, 33257, 4489),
             level=230,
-            allow_admin=False,
         ):
             return []
         return _award(

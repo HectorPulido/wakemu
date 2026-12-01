@@ -1,0 +1,400 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Installed Wild Beach positions, actions and scenario boundaries with explicit local rosters drawn from existing native story breeds.",
+  "definitions": [
+    {
+      "d": 3283,
+      "aHe": "IsAchievementActive(3283)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 534,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 6914,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 26,
+              "ckh": -32,
+              "cki": 0,
+              "ckj": 1118,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 6915,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 15,
+              "ckh": -74,
+              "cki": 0,
+              "ckj": 1118,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 6913,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 8,
+              "ckh": -29,
+              "cki": 0,
+              "ckj": 1118,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5671,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21001,
+            8
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5670,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            197539
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 51,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 3,
+      "cka": "ach.534",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "zinit-wild-beach-3283-pirates",
+      "quest_id": 3283,
+      "objective_id": 6914,
+      "mode": "encounter",
+      "source": {
+        "x": 26.0,
+        "y": -32.0,
+        "z": 0.0,
+        "id": 27578,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "1_-2",
+        "map_id": 1118,
+        "payload_hex": "02000000000b010000000d000001045e0000001affffffe000000001010101000f000000043131363100000000000101",
+        "native_parameters": "1161",
+        "descriptor_id": 1161
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1161,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1416,
+            "clx": 159,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1449,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2813,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3283) and !IsAchievementObjectiveComplete(6914) and !IsHero()",
+                    "parameters": [
+                      "2262"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1416,
+        "clx": 159,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1449,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2813,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3283) and !IsAchievementObjectiveComplete(6914) and !IsHero()",
+                "parameters": [
+                  "2262"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1449,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2813,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3283) and !IsAchievementObjectiveComplete(6914) and !IsHero()",
+            "parameters": [
+              "2262"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          26,
+          -31,
+          0
+        ],
+        [
+          26,
+          -33,
+          0
+        ],
+        [
+          25,
+          -32,
+          0
+        ],
+        [
+          27,
+          -32,
+          0
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [
+        {
+          "reference": 4287,
+          "count": 1
+        },
+        {
+          "reference": 4288,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2262,
+        "begin_event": 18553,
+        "win_event": 18555,
+        "loss_event": 18556,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "c6e8688f3fbb11abe4dc293fa6f5d0be446b086f5bca8ca236f8dd56e121a55e",
+      "timing_basis": "The installed source requires its original 3000 ms occupation.",
+      "evidence": "The installed source launches positive scenario 2262, script SHA256 c77a10e117af06df725490e46eafc4c2aa7ab9f7234114ede8c5aae26a79493c. The native callback does not identify the old roster. The local owner encounter uses one of each existing named Zinit story breed 4287, 4288 for this objective. Credit comes from the original owner-bound fight settlement."
+    },
+    {
+      "id": "zinit-wild-beach-3283-shell",
+      "quest_id": 3283,
+      "objective_id": 6915,
+      "mode": "encounter",
+      "source": {
+        "x": 15.0,
+        "y": -74.0,
+        "z": 0.0,
+        "id": 27575,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_-5",
+        "map_id": 1118,
+        "payload_hex": "02000000000b010000000d000001045e0000000fffffffb600000001010101000f000000043131363000000000000101",
+        "native_parameters": "1160",
+        "descriptor_id": 1160
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1160,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1415,
+            "clx": 124,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1448,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2810,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3283) and !IsAchievementObjectiveComplete(6915) and !IsHero()",
+                    "parameters": [
+                      "2241"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1415,
+        "clx": 124,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1448,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2810,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3283) and !IsAchievementObjectiveComplete(6915) and !IsHero()",
+                "parameters": [
+                  "2241"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1448,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2810,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3283) and !IsAchievementObjectiveComplete(6915) and !IsHero()",
+            "parameters": [
+              "2241"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          15,
+          -73,
+          0
+        ],
+        [
+          15,
+          -75,
+          0
+        ],
+        [
+          14,
+          -74,
+          0
+        ],
+        [
+          16,
+          -74,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [
+        {
+          "reference": 4286,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2241,
+        "begin_event": 18358,
+        "win_event": 18360,
+        "loss_event": 18361,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "c6e8688f3fbb11abe4dc293fa6f5d0be446b086f5bca8ca236f8dd56e121a55e",
+      "timing_basis": "The installed source requires its original 6000 ms occupation.",
+      "evidence": "The installed source launches positive scenario 2241, script SHA256 03e2f8e08a2cb510a2976fd761f00ee35d71995d967dfdc4f2a048e0541052a5. The native callback does not identify the old roster. The local owner encounter uses one of each existing named Zinit story breed 4286 for this objective. Credit comes from the original owner-bound fight settlement."
+    }
+  ]
+}

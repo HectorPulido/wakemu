@@ -87,6 +87,19 @@ def reviewed_owned_policy(configuration):
             raise ValueError(
                 "Owned story controller did not validate its solo admission policy"
             )
+    from wakfu_server import protozetime_daily_trial
+
+    daily = protozetime_daily_trial.policy(configuration)
+    if daily is not None:
+        if selected is not None:
+            raise ValueError("Daily factory route overlaps another owned policy")
+        selected = daily
+    if "local_last_glimmer_site_offer" in configuration["topology"]:
+        from wakfu_server import spirit_glimmer_route
+
+        if selected is not None:
+            raise ValueError("Last Glimmer overlaps another owned policy")
+        selected = spirit_glimmer_route.policy(configuration)
     if selected is not None and (
         type(selected.get("maximum_members")) is not int
         or selected["maximum_members"] != 1
@@ -114,7 +127,11 @@ def merge_runtime_routes(routes, configurations):
                 raise ValueError(
                     "Quest route conflicts with an installed route identity"
                 )
-            if selected.offer_only:
+            if (
+                selected.offer_only
+                and configuration["route"]["registration_policy"]
+                != "local_last_glimmer_site_offer"
+            ):
                 from wakfu_server import desolation_factory_trial
 
                 public = result.get(desolation_factory_trial.PUBLIC_ROUTE)

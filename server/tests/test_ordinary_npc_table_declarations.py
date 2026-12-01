@@ -141,6 +141,52 @@ class OrdinaryTableDeclarationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "source UID changed"):
                 events.initial_table_deliveries(dispatcher)
 
+    def test_table_listener_follows_its_registered_area_and_live_state(self):
+        effects = self.catalog["effects"]
+        effects["270355"]["children"] = [31]
+        effects["31"] = {"children": [32]}
+        effects["32"] = {"children": []}
+        self.declaration["source_sha256"] = events._digest(
+            events._program(self.catalog, 5745, 270355)
+        )
+        with self.sources():
+            self.receipt["table_start_listeners"] = events.freeze_initial_listeners(
+                None, self.actor, 4534, self.receipt
+            )
+            invocation = dict(caster_id=41, state_uid=12)
+            entry = SimpleNamespace(uid=13, manager_id=-7, generic_effect=32)
+            fight = SimpleNamespace(
+                actors={-7: self.actor},
+                native_npc_initialization_receipts={-7: self.receipt},
+                native_effect_areas={41: {"owner_id": -7}},
+                native_owned_group_effects={
+                    13: {
+                        "invocation": invocation,
+                        "native_subscription_masks": (None,) * 5 + ((1003,), None),
+                    }
+                },
+            )
+            dispatcher = SimpleNamespace(
+                native_retention=SimpleNamespace(
+                    fight=fight, view=lambda: SimpleNamespace(entries=[entry])
+                )
+            )
+
+            def selected():
+                return events.initial_table_deliveries(dispatcher)[0]["eligible_uids"]
+
+            self.assertEqual(selected(), [13])
+            entry.generic_effect = 99
+            self.assertEqual(selected(), [])
+            entry.generic_effect = 32
+            invocation["state_uid"] = 27
+            self.assertEqual(selected(), [])
+            invocation["state_uid"] = 12
+            fight.native_effect_areas[41]["owner_id"] = -8
+            self.assertEqual(selected(), [])
+            fight.native_effect_areas.clear()
+            self.assertEqual(selected(), [])
+
     def test_additive_reapplication_requires_exact_original_constructor_ancestry(self):
         with self.sources():
             self.receipt["table_start_listeners"] = events.freeze_initial_listeners(

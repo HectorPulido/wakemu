@@ -103,6 +103,14 @@ def use(
                 "item_action_completed",
                 action_id,
             )
+        elif (item["reference"], action_id, rule["background_id"]) == (
+            16477,
+            3778,
+            245,
+        ):
+            from wakfu_server.achievements import frigost_klime_recipes
+
+            packets = frigost_klime_recipes.read_journal(db, store, character)
         # All 160 installed bHU actions have native aLQ.cqa/foH.gie=false.
         # Their local UI is already open. No inventory delta or fabricated
         # effect/ack packet is necessary for this nonmutating read.

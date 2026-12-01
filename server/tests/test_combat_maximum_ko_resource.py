@@ -151,8 +151,126 @@ class MaximumKOResourceTests(unittest.TestCase):
             self.assertTrue(f.handler(effect, (), invocation))
         self.assertEqual(phases, [(1, (0,)), (2, (0,)), (3, (0,)), (4, (0,))])
 
+    def test_missing_published_991_row_uses_exact_native_source_metadata(self):
+        from wakfu_server import combat_maximum_resource as maximum
+
+        maximum.maximum_event_catalog.cache_clear()
+        try:
+            with patch.object(
+                maximum.protocol_catalog,
+                "load",
+                return_value={"effects": {"31": {"runner": "eWN", "events": [2]}}},
+            ):
+                events = maximum.maximum_event_catalog()
+                self.assertEqual(
+                    events["991"],
+                    {
+                        "runner": "eWN",
+                        "fixed_stat_id": 14,
+                        "events": [0],
+                        "bbA": True,
+                        "bbB": False,
+                    },
+                )
+                self.assertEqual(events["31"]["events"], [2])
+                handler = maximum.NativeMaximumResourceHandler.__new__(
+                    maximum.NativeMaximumResourceHandler
+                )
+                effect = dict(
+                    effect_class=991,
+                    target_masks=[None, None, None, None, None, None, [0]],
+                )
+                # The retained live definition for effect reference 87039
+                # carries event 0 in target_masks[6].
+                self.assertEqual(handler._events(effect), (0,))
+            maximum.maximum_event_catalog.cache_clear()
+            published_991 = {
+                "runner": "eWN",
+                "fixed_stat_id": 14,
+                "events": [9],
+                "bbA": False,
+                "bbB": True,
+            }
+            with patch.object(
+                maximum.protocol_catalog,
+                "load",
+                return_value={"effects": {"991": published_991}},
+            ):
+                self.assertIs(maximum.maximum_event_catalog()["991"], published_991)
+        finally:
+            maximum.maximum_event_catalog.cache_clear()
+
 
 class MaximumKOFactoryTests(unittest.TestCase):
+    def test_retained_effect87039_is_registered_by_central_ownership_wrapper(self):
+        from types import SimpleNamespace
+        from wakfu_server.combat_retained_runtime import NativeRetainedRuntime
+        from wakfu_server.combat_stat_handler import StatExecutionContext
+
+        f = MaximumKOResourceTests().fixture()
+        f.fight.native_retained_tracking = True
+        effect = dict(
+            effect_class=991,
+            parameters=[1.0, 0.0, 1.0, 0.0, 1.0, 0.0],
+            variant=0,
+            minimum_level=0,
+            maximum_level=32767,
+            native_execution_mode=2,
+            native_definition_class="eVI",
+            native_timing_definition={
+                "ryE": 1,
+                "ryF": 0.0,
+                "ryH": 0,
+                "ryI": 0.0,
+            },
+            native_effect_flags=[],
+            target_masks=[None, None, None, None, None, None, [0]],
+        )
+        f.handler.context = lambda *_: StatExecutionContext(
+            True, True, None, True, None, None
+        )
+        retention = NativeRetainedRuntime(
+            f.fight,
+            f.packets,
+            plan={"native_retained_container": {"present": False}},
+            state_catalog={},
+            action_id=1,
+            timing=None,
+            metadata={
+                "effects": {
+                    "87039": {
+                        "effect_class": 991,
+                        "variant": 0,
+                        "minimum_level": 0,
+                        "maximum_level": 32767,
+                        "parameters": effect["parameters"],
+                        "definition_type": 2,
+                        "definition_dispellable": True,
+                        "owner_on_caster": False,
+                    }
+                }
+            },
+        )
+        retention.stat_handler = SimpleNamespace(registry={})
+        invocation = replace(
+            f.invocation,
+            reference=87039,
+            native_retained_container={"present": False},
+        )
+        with patch(
+            "wakfu_server.combat_maximum_resource.native_actor_catalog",
+            return_value={
+                "characteristics": {"14": {"hard_minimum": 0, "hard_maximum": 100}}
+            },
+        ):
+            self.assertTrue(retention.wrap(f.handler)(effect, (), invocation))
+        self.assertEqual(f.fight.native_retained_order, [101])
+        row = f.fight.native_retained_records[101]
+        self.assertEqual(
+            (row["effect_class"], row["generic_effect"], row["manager_id"]),
+            (991, 87039, 7),
+        )
+
     def test_shared_factory_routes_actual_native_family991(self):
         from test_combat_effect_runtime import NativeRuntimeFactoryTests, definition
         from wakfu_server.combat_effect_dispatch import EffectInvocation

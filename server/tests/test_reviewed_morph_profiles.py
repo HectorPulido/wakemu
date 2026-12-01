@@ -38,18 +38,47 @@ class ReviewedMorphProfilesTests(unittest.TestCase):
         self.assertEqual(json.dumps(self.base, sort_keys=True), before)
 
     def test_unknown_native_revision_keeps_only_its_original_profiles(self):
-        with patch.object(
-            morph.protocol_catalog, "release", return_value="f" * 64
-        ), patch.object(
-            morph.protocol_catalog,
-            "record",
-            side_effect=AssertionError(
-                "Unknown revision must not load a supplement edge"
+        with (
+            patch.object(morph.protocol_catalog, "release", return_value="f" * 64),
+            patch.object(
+                morph.protocol_catalog,
+                "record",
+                side_effect=AssertionError(
+                    "Unknown revision must not load a supplement edge"
+                ),
             ),
         ):
             result = morph._merge_reviewed_morph_profiles(self.base)
         self.assertIs(result, self.base)
-        self.assertNotIn("2778", result["profiles"])
+        self.assertNotIn("1982", result["profiles"])
+
+    def test_marrow_source_preserves_exact_previous_crow_profile(self):
+        from wakfu_server import native_catalog_compatibility as compatibility
+
+        ((current, previous),) = morph._REVIEWED_MORPH_COMPATIBLE_PARENTS.items()
+        with (
+            patch.object(morph.protocol_catalog, "release", return_value=previous),
+            patch.object(compatibility, "require_source_revision") as compatible,
+        ):
+            before = morph._merge_reviewed_morph_profiles(self.base)
+            compatible.assert_not_called()
+
+        with (
+            patch.object(morph.protocol_catalog, "release", return_value=current),
+            patch.object(compatibility, "require_source_revision") as compatible,
+        ):
+            after = morph._merge_reviewed_morph_profiles(self.base)
+            compatible.assert_called_once_with(
+                previous,
+                ("native-class-morph-profiles.json", "combat-state-definitions.json"),
+            )
+            self.assertEqual(after, before)
+            self.assertIn("1982", after["profiles"])
+            compatible.side_effect = ValueError(
+                "Frozen native source dependency changed"
+            )
+            with self.assertRaisesRegex(ValueError, "dependency changed"):
+                morph._merge_reviewed_morph_profiles(self.base)
 
     def test_changed_base_or_native_effect_rejects_without_mutation(self):
         altered = dict(

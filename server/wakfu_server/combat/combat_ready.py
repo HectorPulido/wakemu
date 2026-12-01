@@ -3,6 +3,24 @@ from copy import deepcopy
 from .combat_runtime_messages import RuntimeMessages
 
 
+def preview_readiness(fight, owner_id, ready, *, previous_native_action_id):
+    """Apply the placement toggle and detect the single transition to active."""
+    from .combat_native_action_ids import MAX_NATIVE_ACTION_ID
+
+    if (
+        type(previous_native_action_id) is not int
+        or not 0 <= previous_native_action_id <= MAX_NATIVE_ACTION_ID
+    ):
+        raise ValueError("Invalid previous native action counter")
+    if fight.phase == "active":
+        if owner_id not in fight.ready_owners:
+            raise ValueError("Readiness owner mismatch")
+        return fight, False
+    preview = deepcopy(fight)
+    preview.ready(owner_id, ready, defer_first_turn=True)
+    return preview, preview.phase == "active"
+
+
 def prepare_ready(
     fight,
     owner_id,
@@ -15,22 +33,12 @@ def prepare_ready(
     turn_end_provider=None,
     turn_start_provider=None,
     expiration_runtime_factory=None,
-    previous_native_action_id=0
+    previous_native_action_id=0,
 ):
-    from .combat_native_action_ids import MAX_NATIVE_ACTION_ID
-
-    if (
-        type(previous_native_action_id) is not int
-        or not 0 <= previous_native_action_id <= MAX_NATIVE_ACTION_ID
-    ):
-        raise ValueError("Invalid previous native action counter")
-    if fight.phase == "active":
-        if owner_id not in fight.ready_owners:
-            raise ValueError("Readiness owner mismatch")
-        return fight, None, ()
-    preview = deepcopy(fight)
-    preview.ready(owner_id, ready, defer_first_turn=True)
-    if preview.phase != "active":
+    preview, starts = preview_readiness(
+        fight, owner_id, ready, previous_native_action_id=previous_native_action_id
+    )
+    if not starts:
         return preview, None, ()
     # Capture the native baseline before innates modify characteristics. Empty
     # effect snapshots must precede initialization, otherwise they erase states.

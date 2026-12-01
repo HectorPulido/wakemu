@@ -30,13 +30,12 @@ pub struct Engine {
     epoch: String,
     permits: HashMap<String, Permit>,
 }
-fn position_write(op: &str) -> bool {
+fn position_scope_write(op: &str) -> bool {
     matches!(
         op,
         "positions.attach"
             | "positions.prepare_move"
             | "positions.stage_prepare"
-            | "positions.prepare_checkpoint"
             | "positions.release_prepare"
             | "positions.transition_prepare"
             | "positions.ack_complete"
@@ -79,9 +78,15 @@ impl Engine {
         })
     }
     pub fn blocked(&self, op: &str, a: &Value, owner: ThreadId) -> bool {
+        if op == "positions.commit_move" {
+            return a["token"].as_str()
+                .filter(|token| self.permits.get(*token).is_some_and(|permit| permit.owner == owner))
+                .and_then(|token| self.positions.move_scope(token))
+                .is_some_and(|scope| self.world.reserved_by_other(scope, owner));
+        }
         let scopes = if op.starts_with("world.") {
             self.world.requested_scopes(op, a)
-        } else if position_write(op) {
+        } else if position_scope_write(op) {
             self.positions.request_scopes(op, a)
         } else {
             Vec::new()
@@ -131,7 +136,15 @@ impl Engine {
                 "Position token belongs to another thread",
             ));
         }
-        let scopes = if prepared(op) {
+        if matches!(op, "positions.prepare_move" | "positions.commit_move")
+            && self.blocked(op, a, owner)
+        {
+            return Err(NativeError::new("busy", "Spatial scope has an active transaction"));
+        }
+        // Checkpoints only advance durable baselines. Ordinary moves reserve
+        // their own keys during journal I/O and rejoin the map fence at commit.
+        // Scripted movement and transitions still reserve their entire scope.
+        let scopes = if prepared(op) && position_scope_write(op) && op != "positions.prepare_move" {
             self.positions.request_scopes(op, a)
         } else {
             Vec::new()
@@ -214,7 +227,7 @@ mod tests {
         json!({"map_id":527,"instance_id":0,"x":x,"y":0,"z":0,"direction":0})
     }
     #[test]
-    fn journal_prepare_holds_scope_through_irreversible_commit_and_adopts_world_atomically() {
+    fn overlapping_journal_writes_wait_for_exclusive_scope_only_at_adoption() {
         let owner = std::thread::current().id();
         let other = std::thread::spawn(|| std::thread::current().id())
             .join()
@@ -235,7 +248,7 @@ mod tests {
                 owner,
             )
             .unwrap();
-        assert!(engine.blocked(
+        assert!(!engine.blocked(
             "world.scope_acquire",
             &json!({"map_id":527,"instance_id":0}),
             other
@@ -250,6 +263,33 @@ mod tests {
             .is_err());
         let mut commit = prepared;
         commit["world_epoch"] = json!("stale-after-SQL");
+        let other_actor = engine.call(
+            "world.join_prepare",
+            &json!({"generation":"other","peer_id":2,"character":{
+                "id":20,"account_id":2,"map_id":527,"instance_id":0,"x":0,"y":0,"z":0,"direction":0
+            }}),
+            other,
+        ).unwrap();
+        for operation in ["world.join_ready", "world.join_commit"] {
+            engine.call(operation, &other_actor, other).unwrap();
+        }
+        engine.call(
+            "positions.attach",
+            &json!({"key":[2,"other",20],"selected_character_id":20,"current":pos(0),"persisted":pos(0)}),
+            other,
+        ).unwrap();
+        let other_move =
+            json!({"key":[2,"other",20],"start":pos(0),"end":pos(7),"lease_active":true});
+        assert!(!engine.blocked("positions.prepare_move", &other_move, other));
+        let other_move = engine.call("positions.prepare_move", &other_move, other).unwrap();
+        let scope = json!({"map_id":527,"instance_id":0});
+        let guard = engine.call("world.scope_acquire", &scope, other).unwrap();
+        assert!(engine.blocked("positions.commit_move", &commit, owner));
+        assert!(!engine.blocked("positions.commit_move", &commit, other));
+        assert_eq!(engine.call("world.get", &json!({"id":10}), other).unwrap()["x"], 0);
+        engine.call("positions.commit_move", &other_move, other).unwrap();
+        engine.call("world.scope_release", &guard, other).unwrap();
+        assert!(!engine.blocked("positions.commit_move", &commit, owner));
         engine
             .call("positions.commit_move", &commit, owner)
             .unwrap();
@@ -260,6 +300,10 @@ mod tests {
         ));
         assert_eq!(
             engine.call("world.get", &json!({"id":10}), owner).unwrap()["x"],
+            7
+        );
+        assert_eq!(
+            engine.call("world.get", &json!({"id":20}), owner).unwrap()["x"],
             7
         );
     }
@@ -278,5 +322,89 @@ mod tests {
             engine.call("world.stats", &json!({}), owner).unwrap()["scope_reservations"],
             0
         );
+    }
+
+    #[test]
+    fn pending_checkpoint_fences_its_key_without_blocking_same_map_movement() {
+        let owner = std::thread::current().id();
+        let other = std::thread::spawn(|| std::thread::current().id())
+            .join()
+            .unwrap();
+        let mut engine = Engine::new("epoch".into(), 10).unwrap();
+        let key_a = json!([1, "lease-a", 10]);
+        let key_b = json!([2, "lease-b", 20]);
+        for (key, character, x, thread) in [(&key_a, 10, 0, owner), (&key_b, 20, 2, other)] {
+            engine.call(
+                "positions.attach",
+                &json!({"key":key,"selected_character_id":character,"current":pos(x),"persisted":pos(x)}),
+                thread,
+            ).unwrap();
+        }
+        let move_a = json!({"key":key_a,"start":pos(0),"end":pos(1),"lease_active":true});
+        let prepared = engine
+            .call("positions.prepare_move", &move_a, owner)
+            .unwrap();
+        engine
+            .call("positions.commit_move", &prepared, owner)
+            .unwrap();
+
+        let checkpoint = json!({"account_id":1,"leases":[{"key":key_a,"selected_character_id":10,"lease_active":true}]});
+        let scope = json!({"map_id":527,"instance_id":0});
+        let exclusive = engine.call("world.scope_acquire", &scope, other).unwrap();
+        assert!(engine.blocked("positions.prepare_move", &move_a, owner));
+        assert!(engine.blocked("positions.stage_prepare", &move_a, owner));
+        assert!(!engine.blocked("positions.prepare_checkpoint", &checkpoint, owner));
+        let checkpoint = engine
+            .call("positions.prepare_checkpoint", &checkpoint, owner)
+            .unwrap();
+        engine
+            .call("world.scope_release", &exclusive, other)
+            .unwrap();
+
+        assert_eq!(
+            engine.call("world.stats", &json!({}), owner).unwrap()["scope_reservations"],
+            0
+        );
+        let blocked_move = json!({"key":key_a,"start":pos(1),"end":pos(4),"lease_active":true});
+        assert_eq!(
+            engine
+                .call("positions.prepare_move", &blocked_move, owner)
+                .unwrap_err()
+                .code,
+            "busy"
+        );
+        assert_eq!(
+            engine
+                .call("positions.commit_checkpoint", &checkpoint, other)
+                .unwrap_err()
+                .code,
+            "stale"
+        );
+
+        let move_b = json!({"key":key_b,"start":pos(2),"end":pos(3),"lease_active":true});
+        assert!(!engine.blocked("positions.prepare_move", &move_b, other));
+        let prepared = engine
+            .call("positions.prepare_move", &move_b, other)
+            .unwrap();
+        engine
+            .call("positions.commit_move", &prepared, other)
+            .unwrap();
+        assert_eq!(
+            engine
+                .call("positions.commit_checkpoint", &checkpoint, owner)
+                .unwrap(),
+            1
+        );
+        let a = engine
+            .call("positions.entry", &json!({"key":key_a}), owner)
+            .unwrap();
+        let b = engine
+            .call("positions.entry", &json!({"key":key_b}), other)
+            .unwrap();
+        assert_eq!(a["persisted"], pos(1));
+        assert_eq!(a["dirty"], false);
+        assert_eq!(b["current"], pos(3));
+        assert_eq!(b["persisted"], pos(2));
+        assert_eq!(b["dirty"], true);
     }
 }

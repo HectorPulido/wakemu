@@ -31,7 +31,24 @@ class RushuApprenticeAchievementTest(unittest.TestCase):
         ]
     }
 
-    def test_genuine_final_awards_native_counter_and_rewards_once(self):
+    def administrative_fight(self, issuer=369):
+        return SimpleNamespace(
+            id=1000,
+            phase="finished",
+            winner=0,
+            actors={369: SimpleNamespace(controlled=True, owner_id=293, team=0)},
+            events=[
+                dict(
+                    kind="administrative_outcome",
+                    command="!winfight",
+                    account_id=293,
+                    character_id=issuer,
+                    winner=0,
+                )
+            ],
+        )
+
+    def assert_final_awards_once(self, fight):
         state = dict(
             variables={},
             objectives=[],
@@ -62,7 +79,7 @@ class RushuApprenticeAchievementTest(unittest.TestCase):
             ) as handoff,
         ):
             packets = achievements.settle(
-                db, store, self.character, self.event, fight=self.fight
+                db, store, self.character, self.event, fight=fight
             )
             self.assertTrue(packets)
             self.assertEqual(state["variables"], {"742": 1})
@@ -88,18 +105,17 @@ class RushuApprenticeAchievementTest(unittest.TestCase):
                 ),
             )
             self.assertEqual(
-                achievements.settle(
-                    db, store, self.character, self.event, fight=self.fight
-                ),
+                achievements.settle(db, store, self.character, self.event, fight=fight),
                 [],
             )
             record.assert_called_once()
 
-    def test_wrong_roster_or_route_and_administrative_wins_do_not_award(self):
-        administrative = SimpleNamespace(
-            id=1000,
-            events=[dict(kind="administrative_outcome", command="!winfight")],
-        )
+    def test_native_win_and_qualified_winfight_award_the_same_counter_and_rewards(self):
+        for fight in (self.fight, self.administrative_fight()):
+            with self.subTest(events=fight.events):
+                self.assert_final_awards_once(fight)
+
+    def test_wrong_roster_route_or_operator_do_not_award(self):
         for character, event, fight, final in (
             (dict(self.character, map_id=1342), self.event, self.fight, self.final),
             (
@@ -108,7 +124,8 @@ class RushuApprenticeAchievementTest(unittest.TestCase):
                 self.fight,
                 self.final,
             ),
-            (self.character, self.event, administrative, self.final),
+            (self.character, self.event, self.administrative_fight(370), self.final),
+            (self.character, self.event, self.administrative_fight(), None),
             (self.character, self.event, self.fight, None),
         ):
             with self.subTest(

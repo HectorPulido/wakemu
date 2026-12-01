@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line36-brakmar-factory-national-2963",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 375,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/brakmar-factory-national-2963.json",
+      "sha256": "f1c116e0b2433e2f28fe9190431fc5620ad382beb34366d3e41e79c92e176cab"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "8fc406f815237b8bebe4cb7acdbd4acf01d4e48c31c674e33501dadf7121dc86"
+    }
+  ]
+}

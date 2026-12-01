@@ -1,0 +1,36 @@
+{
+  "schema": "native-achievement-completed-sets-v1",
+  "native_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "bindings": [
+    {
+      "achievement_id": 5492,
+      "objective_id": 11376,
+      "all_completed": [2691],
+      "evidence": "The category 352 main quest ends with 2691 at position 14. The first category 354 quest, 2692, requires completed 2691."
+    },
+    {
+      "achievement_id": 5493,
+      "objective_id": 11377,
+      "all_completed": [2714],
+      "evidence": "The category 354 main quest ends with 2714 at position 18. The first category 367 quest, 2715, requires completed 2714."
+    },
+    {
+      "achievement_id": 5494,
+      "objective_id": 11378,
+      "all_completed": [2770],
+      "evidence": "The category 367 main quest ends with 2770 at position 19. The first category 378 quest, 2771, requires completed 2770."
+    },
+    {
+      "achievement_id": 5495,
+      "objective_id": 11379,
+      "all_completed": [2929],
+      "evidence": "The category 378 main quest ends with 2929 at position 3. The first category 379 quest, 2930, requires completed 2929."
+    },
+    {
+      "achievement_id": 5496,
+      "objective_id": 11380,
+      "all_completed": [3014],
+      "evidence": "The category 379 main quest ends with 3014 at position 5. The Mount Zinit introduction, 3091, requires completed 3014."
+    }
+  ]
+}

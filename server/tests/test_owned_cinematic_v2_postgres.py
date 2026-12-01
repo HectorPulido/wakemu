@@ -9,8 +9,9 @@ from unittest.mock import patch
 
 from psycopg.types.json import Jsonb
 from postgres_case import PostgresCase
+from test_mission_toolkit_settlement_postgres import objective, quest
 from wakfu_server import owned_cinematic_continuations as cinematic
-from wakfu_server.achievements import storage
+from wakfu_server.achievements import mission_toolkit, storage
 
 
 class OwnedCinematicV2PostgresTests(PostgresCase):
@@ -60,7 +61,7 @@ class OwnedCinematicV2PostgresTests(PostgresCase):
             revision = "c" * 64
             db.execute(
                 "INSERT INTO native_quest_metadata_releases(revision,source_sha256,source_export,definition_count) "
-                "VALUES(%s,%s,%s,1)",
+                "VALUES(%s,%s,%s,2)",
                 (
                     revision,
                     Jsonb({"fixture": revision}),
@@ -72,11 +73,39 @@ class OwnedCinematicV2PostgresTests(PostgresCase):
                 "VALUES(%s,2689,%s)",
                 (revision, Jsonb({"native": definition})),
             )
+            visit = quest(3091, [objective(6439), objective(6440)])
+            db.execute(
+                "INSERT INTO native_quest_metadata_definitions(revision,definition_id,data) "
+                "VALUES(%s,3091,%s)",
+                (revision, Jsonb({"native": visit})),
+            )
+            mission_toolkit.install(
+                db,
+                {
+                    "version": 1,
+                    "id": "zinit-return-visit",
+                    "evidence": ["Public Zinit beach arrival is objective 6439."],
+                    "bindings": [
+                        {
+                            "id": "zinit-beach-arrival",
+                            "quest_id": 3091,
+                            "objective_id": 6439,
+                            "event": {"kind": "map_enter", "reference": 986},
+                            "maps": [986],
+                            "instances": [0],
+                            "count": "operation",
+                        }
+                    ],
+                    "links": [],
+                    "activations": [],
+                },
+                activate=True,
+            )
             state = storage.load_locked(db, character["id"])
             state["completed"] = sorted(set(state["completed"]) | {2688})
             state["completion_dates"]["2688"] = int(start_time * 1000)
-            state["running"] = [2689]
-            state["active"] = [2689]
+            state["running"] = [2689, 3091]
+            state["active"] = [2689, 3091]
             state["objectives"] = [5308]
             state["tracking"] = [2689]
             storage.store(db, character["id"], state)
@@ -145,6 +174,11 @@ class OwnedCinematicV2PostgresTests(PostgresCase):
             self.assertEqual((finished["map_id"], finished["instance_id"]), (986, 0))
             progress = storage.load_locked(db, character["id"])
             self.assertIn(5309, progress["objectives"])
+            self.assertIn(6439, progress["objectives"])
+            self.assertIn(
+                (13832, struct.pack(">qi", character["id"], 6439)),
+                finished["before_transition_packets"],
+            )
             self.assertIn(2689, progress["completed"])
             self.assertIsNone(
                 cinematic.finish(db, self.store, account, generation, character["id"])

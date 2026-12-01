@@ -132,6 +132,12 @@ def _lock_pair(store, db, first, second):
     if a[1] == b[1]:
         raise ValueError("Friendly duel requires distinct actors")
     same_owner = a[0] == b[0]
+    # Selection and hero admission lock account rows before the session.
+    # Acquire both account locks in stable order before locking either lease.
+    db.execute(
+        "SELECT id FROM accounts WHERE id=ANY(%s) ORDER BY id FOR UPDATE",
+        (sorted({a[0], b[0]}),),
+    ).fetchall()
     if same_owner:
         if a[2] != b[2]:
             raise ValueError("Owned duel actors require the same live session")
@@ -149,8 +155,28 @@ def _lock_pair(store, db, first, second):
             character,
             selected=not same_owner or character == a[1],
         )
-    left = store.character(a[0], a[1], db)
-    right = store.character(b[0], b[1], db)
+    # In public maps the durable rows already carry all invitation authority.
+    # Private maps can have a competitive health projection, and following an
+    # explicitly challenged owned hero retains its full company path above.
+    locations = (
+        {
+            row["id"]: row
+            for row in db.execute(
+                "SELECT id,account_id,map_id,instance_id,x,y,z,hp,max_hp,hp_damage,"
+                "health_dead,hp_zero_valid FROM characters WHERE id=ANY(%s)",
+                ([a[1], b[1]],),
+            ).fetchall()
+        }
+        if not same_owner
+        else {}
+    )
+    if len(locations) == 2 and all(
+        row["instance_id"] == 0 for row in locations.values()
+    ):
+        left, right = locations[a[1]], locations[b[1]]
+    else:
+        left = store.character(a[0], a[1], db)
+        right = store.character(b[0], b[1], db)
     if (
         (left["map_id"], left.get("instance_id", 0))
         != (right["map_id"], right.get("instance_id", 0))
@@ -497,19 +523,35 @@ def answer_challenge(
             raise ValueError("Invalid duel terrain preparation callback")
         request = decode_answer(request_body)
         if request["accepted"]:
+            from .combat_arena_policy import cell_budget
+            from .friendly_duel_runtime import propose_duel_terrain
+
             target = _session_fields(target_session)
             with store.connection() as db:
                 invitation = db.execute(
-                    "SELECT map_id FROM friendly_duel_invitations "
+                    "SELECT * FROM friendly_duel_invitations "
                     "WHERE target_account_id=%s AND target_character_id=%s "
                     "AND challenger_character_id=%s AND status='pending' "
                     "ORDER BY id DESC LIMIT 1",
                     (target[0], target[1], request["challenger_character_id"]),
                 ).fetchone()
+                try:
+                    budget = cell_budget(db) if invitation is not None else None
+                except ValueError:
+                    budget = None
             # The read connection is closed before expensive static loading.
             # This is only a hint; the transaction below revalidates authority.
             if invitation is not None:
                 prepared_terrain = prewarm_duel(invitation["map_id"])
+                if budget is not None:
+                    try:
+                        prepared_terrain = propose_duel_terrain(
+                            prepared_terrain, invitation, budget
+                        )
+                    except ValueError:
+                        # A stale hint must not reject an answer before the
+                        # locked invitation is checked. Retry on the real path.
+                        pass
 
     def prepare(*args):
         if not callable(prepare_duel):

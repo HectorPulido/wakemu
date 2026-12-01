@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "brakmar-factory-national-2963",
+  "evidence": [
+    "Installed aJM 2963 admits an actual real-level-35 owner after completed 2928. The separate public factory dialogue settles its exact native objective."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "brakmar-2963-after-2928",
+      "quest_id": 2963,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2928
+      },
+      "requires_completed": [
+        2928
+      ]
+    },
+    {
+      "id": "brakmar-2963-ready-after-2928",
+      "quest_id": 2963,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "instances": [
+        0
+      ],
+      "requires_completed": [
+        2928
+      ],
+      "minimum_level": 35,
+      "admission_evidence": "Recover the installed real-level-35 factory introduction for existing owners who have already completed 2928."
+    }
+  ]
+}

@@ -86,6 +86,7 @@ LOCK = threading.Lock()
 STORE = Store(
     os.environ["WAKFU_DATABASE_URL"],
     password_file=os.environ.get("WAKFU_DATABASE_PASSWORD_FILE"),
+    max_pool_connections=int(os.environ.get("WAKFU_WORLD_DATABASE_POOL_SIZE", "12")),
 )
 STORE.database.acquire_runtime_lock()
 from wakfu_server.bootstrap_capture import (
@@ -134,6 +135,9 @@ if ECOLOGY_MODE == "inline":
 if ECOLOGY_MODE not in ("external", "disabled"):
     raise ValueError("Invalid ecology execution mode")
 ECOLOGY_BRIDGE = None
+from .environmental_polls import EnvironmentalPolls
+
+ENVIRONMENTAL_POLLS = EnvironmentalPolls()
 OPEN_PLANTING = os.environ.get("WAKFU_OPEN_PLANTING", "1") == "1"
 from wakfu_server.planting_bonus_publisher import Publisher as PlantingBonusPublisher
 
@@ -409,6 +413,7 @@ WORLD = World(
         character, include_territory=False, reset_riding=True
     ),
     refresh_state_packets=consumable_state_packets,
+    queue_movement_fanout=_network_delivery.queue_movement_fanout,
     delivery_failure=lambda peer, opcode, error: record(
         event="world_delivery_failed_before_shutdown",
         target_connection_id=getattr(peer, "trace_id", None),
@@ -655,6 +660,62 @@ def refresh_player_exchanges():
                 record(event="exchange_refresh_failed", reason=str(error))
 
 
+def refresh_public_hunts():
+    from wakfu_server.objectives import hunts
+
+    while not STOPPING.wait(1):
+        # A single publisher can retry without queueing every socket behind a
+        # group claim or holding up that socket's next combat input.
+        if not COMBAT_GROUPS.lock.acquire(blocking=False):
+            continue
+        try:
+            with PROFILER.span("background.refresh_public_hunts"):
+                hunts.publish(STORE, COMBAT_GROUPS, WORLD)
+        except Exception as error:
+            record(event="public_hunt_publication_failed", reason=str(error))
+        finally:
+            COMBAT_GROUPS.lock.release()
+
+
+def refresh_archmonster_scopes():
+    from wakfu_server.objectives.environmental_archmonster_runtime import (
+        poll_occupied_scopes,
+    )
+
+    while not STOPPING.wait(1):
+        with PROFILER.span("background.refresh_archmonster_scopes"):
+            try:
+                poll_occupied_scopes(
+                    STORE,
+                    WORLD,
+                    COMBAT_GROUPS,
+                    now_ms=int(STORE.now().timestamp() * 1000),
+                    on_error=lambda location, error: record(
+                        event="archmonster_publication_pending",
+                        **location,
+                        reason=type(error).__name__,
+                    ),
+                )
+            except Exception as error:
+                record(
+                    event="archmonster_scope_poll_failed", reason=type(error).__name__
+                )
+
+
+def refresh_environmental_outboxes():
+    from wakfu_server.objectives.environmental_outbox import publish_pending_scopes
+
+    while not STOPPING.wait(1):
+        with PROFILER.span("background.refresh_environmental_outboxes"):
+            try:
+                publish_pending_scopes(STORE, WORLD, COMBAT_GROUPS, record=record)
+            except Exception as error:
+                record(
+                    event="environmental_outbox_poll_failed",
+                    reason=type(error).__name__,
+                )
+
+
 def main():
     global ECOLOGY_BRIDGE, BOTS_BRIDGE
     intergame_server = None
@@ -789,6 +850,8 @@ def main():
                 intergame_server.shutdown()
             intergame_server.connections.close_all()
             intergame_server.server_close()
+        ENVIRONMENTAL_POLLS.shutdown()
+        _network_delivery.close()
         STORE.close()
         DIAGNOSTIC_LOG.close(timeout=1.0)
         raise SystemExit(0)
@@ -816,6 +879,23 @@ def main():
     threading.Thread(
         target=refresh_player_exchanges, name="wakfu-player-exchanges", daemon=True
     ).start()
+    from wakfu_server.custom_tasks import external as external_objectives
+
+    if COMBAT_TEST and external_objectives.enabled():
+        threading.Thread(
+            target=refresh_public_hunts, name="wakfu-public-hunts", daemon=True
+        ).start()
+    if COMBAT_TEST:
+        threading.Thread(
+            target=refresh_environmental_outboxes,
+            name="wakfu-environmental-outboxes",
+            daemon=True,
+        ).start()
+        threading.Thread(
+            target=refresh_archmonster_scopes,
+            name="wakfu-archmonster-scopes",
+            daemon=True,
+        ).start()
     position_worker = PositionCheckpointWorker(
         STORE,
         POSITIONS,

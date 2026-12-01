@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line32-forfut-shadowfang",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 398,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "95be6aa1b7f151bcd4face10c4a66a6efd593de0b45df4d6006054b8a53b55a0"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/forfut-shadow-investigation.json",
+      "sha256": "6492e6c118b4a0700b59ff2f5ed7d32461022f8caabd8d9724fb93c46de12423"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/forfut-evil-door-inspection.json",
+      "sha256": "1cd55cb38b28f47e9b7b3ef960282376dbd3bfa02c1c6460cb7332a9064481b6"
+    }
+  ]
+}

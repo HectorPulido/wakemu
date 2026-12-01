@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "mentorship",
+  "evidence": [
+    "Installed native definitions 2964/2965/2966 and objectives 6201/6202/6205.",
+    "Native 2966 admission requires IsNewPlayer() and real level 30; installed English localization for objective 6205 says reach level 52.",
+    "Local reviewed relationship requires explicit offer and acceptance between two authenticated selected members of an accepted player party.",
+    "Local newcomer qualification is one account learner with no 52-level history; mentor milestones are actual post-accept real-level crossings at 30 and 52.",
+    "Native 2964/2965 objectives have no producer criteria; the local milestone event binds only their exact empty objectives."
+  ],
+  "bindings": [
+    {
+      "id": "mentor-level-30",
+      "quest_id": 2964,
+      "objective_id": 6201,
+      "event": { "kind": "mentor_newcomer_milestone", "reference": 30 },
+      "count": "operation",
+      "count_threshold": 1
+    },
+    {
+      "id": "mentor-level-52",
+      "quest_id": 2965,
+      "objective_id": 6202,
+      "event": { "kind": "mentor_newcomer_milestone", "reference": 52 },
+      "count": "operation",
+      "count_threshold": 1
+    },
+    {
+      "id": "newcomer-level-52",
+      "quest_id": 2966,
+      "objective_id": 6205,
+      "event": { "kind": "mentor_newcomer_milestone", "reference": 52 },
+      "count": "operation",
+      "count_threshold": 1
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "mentor-milestone-30-starts-first-award",
+      "quest_id": 2964,
+      "event": { "kind": "mentor_newcomer_milestone", "reference": 30 }
+    },
+    {
+      "id": "mentor-milestone-52-starts-second-award",
+      "quest_id": 2965,
+      "event": { "kind": "mentor_newcomer_milestone", "reference": 52 }
+    },
+    {
+      "id": "newcomer-level-30-admission",
+      "quest_id": 2966,
+      "event": { "kind": "mentor_newcomer_milestone", "reference": 30 }
+    }
+  ]
+}

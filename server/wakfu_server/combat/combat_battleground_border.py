@@ -106,6 +106,15 @@ def ensure_battleground_border(fight):
     }:
         raise ValueError("Missing battleground bootstrap constructor")
     existing = fight.native_effect_areas.get(source["identity"])
+    retired = getattr(fight, "native_border_retired_identity", None)
+    if retired is not None:
+        if (
+            retired != source["identity"]
+            or existing is not None
+            or not getattr(fight, "native_border_installed", False)
+        ):
+            raise ValueError("Invalid battleground PV retirement")
+        return
     if existing is None and getattr(fight, "native_border_installed", False):
         if source["identity"] in getattr(fight, "native_retired_area_managers", {}):
             return  # Actual Qs removal must not recreate the bootstrap object.
@@ -126,6 +135,22 @@ def ensure_battleground_border(fight):
         reference=source["reference"],
         identity=source["identity"],
     )
+
+
+def record_battleground_retirement(fight, row):
+    constructor = getattr(fight, "native_border_constructor", None)
+    if constructor is None:
+        return
+    if (
+        row["uid"] != constructor["identity"]
+        or row["reference"] != constructor["reference"]
+        or not getattr(fight, "native_border_installed", False)
+    ):
+        raise ValueError("Battleground PV retirement differs from its constructor")
+    verify_battleground_border(fight, row)
+    # Qs releases its object after the last Qf user. Remember that this original
+    # bootstrap was retired even after its spatial row and manager are gone.
+    fight.native_border_retired_identity = row["uid"]
 
 
 def install_battleground_border(fight, arena, *, reference, identity):

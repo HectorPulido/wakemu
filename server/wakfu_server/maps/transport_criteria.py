@@ -20,6 +20,7 @@ _COMPARISONS = {
 }
 _CALLS = {
     "GetRealLevel",
+    "GetNationId",
     "GetDate",
     "GetItemQuantity",
     "IsBefore",
@@ -91,7 +92,7 @@ def evaluate(
             ):
                 raise ValueError("Transport arguments must be literal integers")
             if (
-                name in ("GetRealLevel", "IsDay")
+                name in ("GetRealLevel", "GetNationId", "IsDay")
                 and not args
                 or name == "GetDate"
                 and len(args) in (0, 6)
@@ -141,6 +142,10 @@ def evaluate(
             if type(level) is not int or level < 1:
                 raise ValueError("Missing real transport level")
             return level
+        if name == "GetNationId":
+            from wakfu_server.nation_state import nation_id
+
+            return nation_id(character)
         if name == "IsDay":
             from wakfu_server.world_clock import configured_offset_ms, daytime
 

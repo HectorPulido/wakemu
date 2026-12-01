@@ -51,6 +51,88 @@ def compile_runtime_catalog_eager():
     )
 
 
+def _prewarm_start_records(
+    compiled, *, casting, retained, direct_targets, zone_triggers
+):
+    """Pull verified startup rows into the ordinary bounded byte cache."""
+    from .combat_class_initialization import BREEDS
+    from .combat_published_catalogs import static_catalog_descriptor, static_row_scalar
+    from wakfu_server.native_cache_fill_batch import verified_cache_fill_scope
+    from wakfu_server.native_compiled_catalog import CompiledBatchLimit
+    from wakfu_server.spells import default_deck
+
+    def rows(source, references):
+        if static_catalog_descriptor(source) is None:
+            return {}
+        reader = source._reader
+
+        def fetch(batch):
+            try:
+                return reader.get_many_bytes(batch)
+            except CompiledBatchLimit:
+                if len(batch) == 1:
+                    raise
+                middle = len(batch) // 2
+                return {**fetch(batch[:middle]), **fetch(batch[middle:])}
+
+        keys = sorted({str(reference) for reference in references})
+        limit = min(reader.backend.batch_size, 64)
+        warmed = {
+            key: raw
+            for offset in range(0, len(keys), limit)
+            for key, raw in fetch(keys[offset : offset + limit]).items()
+        }
+        if source.representation == "frozen_effect":
+            for key, raw in warmed.items():
+                source._from_verified_bytes(key, raw)
+        return warmed
+
+    with verified_cache_fill_scope():
+        state_refs = {
+            row["reference"]
+            for definition in BREEDS.values()
+            for row in definition["innate_states"]
+        }
+        states = states_catalog()
+        roots = {
+            reference
+            for raw in rows(states["states"], state_refs).values()
+            for reference in json.loads(raw)["effect_ids"]
+        }
+        for key in rows(states["effects"], roots):
+            static_row_scalar(states["effects"], key, "minimum_level")
+            static_row_scalar(states["effects"], key, "maximum_level")
+
+        source_rows = rows(compiled.effects, roots)
+        immediate = {
+            child
+            for raw in source_rows.values()
+            for child in json.loads(raw)["children"]
+        }
+        # Only the next native runner layer belongs to the common Ready path.
+        # Traversing every reactive descendant would evict these same rows.
+        rows(compiled.effects, immediate - roots)
+        primed = roots | immediate
+        rows(direct_targets, primed)
+        rows(zone_triggers, primed)
+        rows(retained["effects"], primed)
+        rows(retained["states"], state_refs)
+        rows(states["states"], state_refs)
+
+        spell_refs = {
+            reference
+            for breed in BREEDS
+            for reference in validate_deck(
+                default_deck({"breed": breed, "level": 1}), breed, 1
+            )["active"]
+            if reference
+        }
+        rows(casting, spell_refs)
+        rows(costs_catalog(), spell_refs)
+        rows(catalog()["spells"], spell_refs)
+    return len(primed)
+
+
 def prewarm_runtime_catalogs():
     """Load/validate static assets before opening listeners, never bind a fight."""
     from .combat_spell_usage import native_limits
@@ -109,7 +191,16 @@ def prewarm_runtime_catalogs():
         loader()
     ray_program()
     topology_columns(1134)  # Current native complete topology, before any cast.
-    return {"effect_definitions": len(compiled.effects)}
+    return {
+        "effect_definitions": len(compiled.effects),
+        "combat_start_records": _prewarm_start_records(
+            compiled,
+            casting=native_casting_catalog(),
+            retained=native_retained_metadata(),
+            direct_targets=native_direct_target_policies(),
+            zone_triggers=zone_trigger_policies(),
+        ),
+    }
 
 
 def server_runtime(
@@ -347,6 +438,16 @@ def prepare_server_initialization(
     actor = fight.actors.get(character["id"])
     if actor is None:
         raise ValueError("Missing owned class initialization actor")
+    if getattr(fight, "native_flex_possession", None) is not None:
+        from .combat_flex_possession import initialize_start
+
+        return initialize_start(
+            fight,
+            actor,
+            factory,
+            fight_start=fight_start,
+            before_fight_start=before_fight_start,
+        )
     owned = dict(
         character, x=actor.position[0], y=actor.position[1], z=actor.position[2]
     )
@@ -550,7 +651,24 @@ def prepare_server_initialization(
             )
 
             install_rii_states(dispatcher)
+            percedal_record = getattr(preview, "percedal_training_admission", None)
+            if percedal_record is not None:
+                from . import combat_percedal_start
+                from .achievements.percedal_training import Admission
+
+                percedal_admission = Admission.from_record(percedal_record)
+                combat_percedal_start.install(
+                    dispatcher,
+                    percedal_admission,
+                    fight_model=preview.native_fight_model,
+                )
             deliver_fight_start(dispatcher, initialized_actor_ids=tuple(preview.actors))
+            if percedal_record is not None:
+                percedal_summon = combat_percedal_start.witness(
+                    preview, percedal_admission
+                )
+                if percedal_summon is not None:
+                    preview.percedal_opening_summon = percedal_summon.record()
             if rift_state is not None:
                 from .rift_artifact_generation import spawn_artifacts
 

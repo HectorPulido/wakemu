@@ -4,6 +4,7 @@ Only qualified installed native decoder contracts are encoded here.
 An absent native profile never becomes an invented challenge definition.
 """
 import struct
+from dataclasses import dataclass
 
 
 def _integer(value, bits, name, *, lower=None):
@@ -189,6 +190,48 @@ def _context_packets(projection):
     ]
 
 
+@dataclass(frozen=True)
+class EnvironmentalRefresh:
+    identity: tuple
+    scope: tuple
+    occupied: tuple
+    snapshot: dict
+
+
+def prepare_environmental_refresh(
+    store,
+    world,
+    identity,
+    location,
+    *,
+    groups=None,
+    checkpoint=None,
+    now_ms=None,
+    background=False,
+):
+    """Prepare durable environmental state without touching the socket cursor."""
+    from . import environmental_service
+    from .environmental_presence import capture
+
+    occupied = capture(location["map_id"], location["instance_id"], world=world)
+    if occupied is None:
+        return None
+    if not background and not store.current_character_session(*identity):
+        raise ValueError("Environmental publication belongs to a replaced selection")
+    if checkpoint is not None:
+        checkpoint()
+    options = {} if groups is None else dict(groups=groups)
+    if background:
+        options["background"] = True
+    snapshot = environmental_service.refresh(
+        store, *identity, location=dict(location), now_ms=now_ms, **options
+    )
+    if snapshot.get("inactive_scope"):
+        return None
+    scope = tuple(location[key] for key in ("map_id", "instance_id", "region_id"))
+    return EnvironmentalRefresh(identity, scope, occupied, snapshot)
+
+
 class SelectedEnvironmentalEvents:
     """Never acknowledge durable delivery before the selected lease receives it."""
 
@@ -213,38 +256,69 @@ class SelectedEnvironmentalEvents:
         ready,
         checkpoint,
         now_ms=None,
+        publish_groups=True,
     ):
-        from . import environmental_service
-        from .environmental_presence import capture, current as presence_current
-
         self.claimed_character = None
         if type(ready) is not bool:
             raise ValueError("Explicit environmental scene readiness required")
         if not ready:
             return False
-        occupied = capture(location["map_id"], location["instance_id"], world=world)
-        if occupied is None:
-            return False
         identity = (account_id, generation, character_id)
-        scope = tuple(location[key] for key in ("map_id", "instance_id", "region_id"))
-        if not store.current_character_session(*identity):
-            raise ValueError(
-                "Environmental publication belongs to a replaced selection"
-            )
-        if self._identity != identity or self._scope != scope:
-            # The position registry is authoritative while walking. Persist it
-            # only on scope admission, rather than flushing every native step.
-            checkpoint()
-        options = {} if self._groups is None else dict(groups=self._groups)
-        snapshot = environmental_service.refresh(
-            store, *identity, location=dict(location), now_ms=now_ms, **options
+        prepared = prepare_environmental_refresh(
+            store,
+            world,
+            identity,
+            location,
+            groups=self._groups,
+            checkpoint=checkpoint
+            if self.needs_checkpoint(identity, location)
+            else None,
+            now_ms=now_ms,
         )
-        if snapshot.get("inactive_scope") or not presence_current(
-            occupied, location["map_id"], location["instance_id"]
+        return self.publish_prepared(
+            store,
+            world,
+            identity,
+            location,
+            prepared,
+            now_ms=now_ms,
+            publish_groups=publish_groups,
+        )
+
+    def needs_checkpoint(self, identity, location):
+        scope = tuple(location[key] for key in ("map_id", "instance_id", "region_id"))
+        # The native position registry owns movement. Persist it on event-scope
+        # admission while normal walking keeps using the buffered checkpoint.
+        return self._identity != identity or self._scope != scope
+
+    def publish_prepared(
+        self,
+        store,
+        world,
+        identity,
+        location,
+        prepared,
+        *,
+        now_ms=None,
+        publish_groups=False,
+    ):
+        from . import environmental_service
+        from .environmental_presence import current as presence_current
+
+        self.claimed_character = None
+        scope = tuple(location[key] for key in ("map_id", "instance_id", "region_id"))
+        if (
+            prepared is None
+            or (prepared.identity, prepared.scope) != (identity, scope)
+            or not presence_current(
+                prepared.occupied, location["map_id"], location["instance_id"]
+            )
         ):
             return False
+        account_id, generation, character_id = identity
+        snapshot = prepared.snapshot
         group_publications = 0
-        if self._groups is not None:
+        if publish_groups and self._groups is not None:
             from .environmental_group_publication import publish
 
             from wakfu_server.world import WorldBatchDeliveryDeferred
@@ -491,7 +565,7 @@ class SelectedEnvironmentalEvents:
             # This packet has no event ID: send only after its selected current
             # context has been initialized/restored, never into a historical one.
             packets.append(live_rank_packet(current_rank))
-        if not store.current_character_session(*identity):
+        if packets and not store.current_character_session(*identity):
             raise ValueError(
                 "Environmental selection changed after snapshot settlement"
             )

@@ -281,26 +281,23 @@ def extend(
             placement["interaction_anchor_evidence"] = reviewed[
                 "interaction_anchor_evidence"
             ]
-        for field in ("choice_starts", "choice_criteria"):
-            for admission in reviewed.get(field, []):
-                if (
-                    field == "choice_starts"
-                    and admission.get("quest_id") not in quest_ids
-                ):
+        for field in ("choice_starts", "choice_criteria", "choice_feedback"):
+            for entry in reviewed.get(field, []):
+                if field == "choice_starts" and entry.get("quest_id") not in quest_ids:
                     raise ValueError("Reviewed quest start is outside declared story")
                 entries = placement.setdefault(field, [])
-                key = admission["node_id"], admission["choice_id"]
+                key = entry["node_id"], entry["choice_id"]
                 existing = [
-                    entry
-                    for entry in entries
-                    if (entry["node_id"], entry["choice_id"]) == key
+                    known
+                    for known in entries
+                    if (known["node_id"], known["choice_id"]) == key
                 ]
-                if existing and existing != [admission]:
+                if existing and existing != [entry]:
                     raise ValueError(
-                        "Story reconstruction would replace reviewed admission"
+                        "Story reconstruction would replace a reviewed choice rule"
                     )
                 if not existing:
-                    entries.append(deepcopy(admission))
+                    entries.append(deepcopy(entry))
         for reply in reviewed.get("node_criteria", []):
             replies = placement.setdefault("node_criteria", [])
             existing = [
@@ -478,6 +475,21 @@ def extend(
             expression, native_guard = native_objective_authority(
                 entry, node, choice, nodes, placement, declaration
             )
+            child = entry.get("starts_child_quest")
+            if child is not None:
+                if (
+                    mode != "talk"
+                    or child not in quest_ids
+                    or not entry.get("remaining_objective")
+                    or not any(
+                        start["node_id"] == node["id"]
+                        and start["choice_id"] == choice["id"]
+                        and start["quest_id"] == child
+                        and start.get("settle_parent_first") is True
+                        for start in placement.get("choice_starts", [])
+                    )
+                ):
+                    raise ValueError("Child admission must share the bound reply")
             if (
                 entry.get("running_branch") is not None
                 and not entry.get("branch_binding")
@@ -503,6 +515,7 @@ def extend(
                 if entry.get("remaining_objective")
                 else None,
                 required_objectives=entry.get("required_objectives", ()),
+                starts_child_quest=child,
             )
             if found != objective:
                 raise ValueError(
@@ -532,6 +545,8 @@ def extend(
                         ),
                     ]
                 )
+            if child is not None:
+                extra_guard = f"({extra_guard}) && not IsAchievementObjectiveComplete({objective})"
             if native_guard:
                 extra_guard = " && ".join(
                     f"({part})" for part in (native_guard, extra_guard) if part

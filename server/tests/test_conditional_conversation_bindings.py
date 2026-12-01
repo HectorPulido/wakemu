@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from wakfu_server import quest_npc
 from wakfu_server.achievements import conversation, conversation_story_authoring
+from wakfu_server.dungeon_achievement_authority import queries_from_state
 
 
 def fixture():
@@ -77,6 +78,40 @@ def fixture():
 
 
 class ConditionalConversationBindingTests(unittest.TestCase):
+    def test_xelorium_sage_reply_preserves_inquiry_for_each_saved_variant(self):
+        document = quest_npc._reviewed_source()
+        key = (3116, 551, 2640, 7591)
+        source_fields = ("reference_id", "action_id", "node_id", "choice_id")
+        declarations = document["bindings"] + document["alternative_bindings"]
+        objectives = {
+            row["quest_id"]: row["objective_id"]
+            for row in declarations
+            if tuple(row[field] for field in source_fields) == key
+        }
+        self.assertEqual(objectives, {2444: 4847, 2445: 4846, 2531: 5025})
+        sage = next(
+            row
+            for row in document["placements"]
+            if row["row"]["actor_id"] == -2251799934991999
+        )
+        reply = next(row for row in sage["choice_criteria"] if row["choice_id"] == 7591)
+        for quest in objectives:
+            self.assertEqual(sage["running_roots"][str(quest)], 2640)
+            for completed, expected in (([], False), ([2000], True)):
+                state = dict(
+                    running=[quest],
+                    active=[quest],
+                    completed=completed,
+                    objectives=[],
+                    active_periods={},
+                )
+                self.assertEqual(
+                    quest_npc._criterion(
+                        None, {}, reply["criterion"], queries_from_state(state)
+                    ),
+                    expected,
+                )
+
     def test_native_exclusive_branches_compile_additively_and_idempotently(self):
         data, definitions, nodes, manifest, result = fixture()
         self.assertEqual(len(result["bindings"]), 1)

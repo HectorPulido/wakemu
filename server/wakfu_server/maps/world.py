@@ -1,5 +1,6 @@
 """Socket and character projections for the native Rust world authority."""
 
+from collections import OrderedDict
 from collections.abc import Mapping
 from contextlib import contextmanager, nullcontext
 from copy import deepcopy
@@ -9,6 +10,7 @@ from weakref import WeakValueDictionary
 from wakfu_server.spatial_native import NativeSpatial
 
 _SPATIAL_FIELDS = ("map_id", "instance_id", "x", "y", "z", "direction")
+MAX_BOOTSTRAP_SPAWNS = 128
 
 
 class WorldBatchDeliveryDeferred(OSError):
@@ -63,6 +65,7 @@ class World:
         state_packets=None,
         own_state_packets=None,
         refresh_state_packets=None,
+        queue_movement_fanout=None,
         native=None,
     ):
         self.native = native if native is not None else NativeSpatial()
@@ -74,6 +77,7 @@ class World:
         self._peers = {}
         self._peer_bindings = {}
         self._pending_output = {}
+        self._bootstrap_spawns = OrderedDict()
         self._write_gates = WeakValueDictionary()
         self._draining = set()
         self._lifecycle_locks = WeakValueDictionary()
@@ -85,6 +89,7 @@ class World:
         self.state_packets = state_packets or (lambda character: ())
         self.own_state_packets = own_state_packets or self.state_packets
         self.refresh_state_packets = refresh_state_packets
+        self.queue_movement_fanout = queue_movement_fanout
 
     @staticmethod
     def location(character):
@@ -112,6 +117,9 @@ class World:
 
     def _entries(self, rows):
         return tuple(self._entry(row) for row in rows)
+
+    def _bound_peers(self, rows):
+        return tuple(self._peers[row["binding_id"]] for row in rows)
 
     def _actor_lock(self, character_id):
         with self.lock:
@@ -219,13 +227,13 @@ class World:
                 "world.deactivate_ecology", id=character_id, generation=generation
             )
 
-    def _capture(self, map_id, instance_id, **filters):
-        # Callers hold the metadata lock only for capture/materialization.
-        return self._entries(
-            self.native.call(
-                "world.capture", map_id=map_id, instance_id=instance_id, **filters
-            )
+    def _capture_rows(self, map_id, instance_id, **filters):
+        return self.native.call(
+            "world.capture", map_id=map_id, instance_id=instance_id, **filters
         )
+
+    def _capture_peers(self, map_id, instance_id, **filters):
+        return self._bound_peers(self._capture_rows(map_id, instance_id, **filters))
 
     def _get(self, character_id, generation=None, peer=None):
         request = dict(id=character_id, generation=generation)
@@ -264,11 +272,36 @@ class World:
         binding = row["binding_id"]
         peer = self._peers.pop(binding, None)
         self._pending_output.pop(binding, None)
+        self._bootstrap_spawns.pop(binding, None)
         if peer is not None:
             bindings = self._peer_bindings[id(peer)]
             bindings.discard(binding)
             if not bindings:
                 del self._peer_bindings[id(peer)]
+
+    def _bootstrap_spawn(self, binding, character):
+        """Reuse only identical public actor appearances within live bindings."""
+        if character.get("consumable_states"):
+            return self.spawn(character)
+        with self.lock:
+            known = self._bootstrap_spawns.get(binding)
+            if known is not None and known[0] == character:
+                self._bootstrap_spawns.move_to_end(binding)
+                return known[1]
+        # In-place equipment and projection updates must break equality even
+        # when the current owner, generation and position have not changed.
+        try:
+            source = deepcopy(character)
+        except TypeError:
+            return self.spawn(character)
+        body = self.spawn(source)
+        with self.lock:
+            if binding in self._peers:
+                self._bootstrap_spawns[binding] = (source, body)
+                self._bootstrap_spawns.move_to_end(binding)
+                if len(self._bootstrap_spawns) > MAX_BOOTSTRAP_SPAWNS:
+                    self._bootstrap_spawns.popitem(last=False)
+        return body
 
     def _write_batch(self, peer, packets, *, single=False):
         """Write with the caller's socket gate held and no world lock."""
@@ -297,12 +330,19 @@ class World:
         # The native phase is checked inside the same socket gate used by
         # commit/drain. A capture made before commit cannot overtake its replay.
         with self._write_gate(peer, routing=True):
+            # With no pending join, committed peers already have their own
+            # ordered write gate. Avoid serializing every send in a movement
+            # fanout on the process-wide World lock.
+            if not self._pending_output:
+                return self._write_batch(peer, packets, single=single)
             with self.lock:
                 for binding in tuple(self._peer_bindings.get(id(peer), ())):
+                    queue = self._pending_output.get(binding)
+                    if queue is None:
+                        continue
                     row = self.native.call("world.delivery_state", binding_id=binding)
                     if row is None or not row["pending"]:
                         continue
-                    queue = self._pending_output[binding]
                     size = sum(len(body) for _, body in packets)
                     if queue[2] or len(queue[0]) >= 4096 or queue[1] + size > 4194304:
                         queue[0].clear()
@@ -322,10 +362,6 @@ class World:
 
     def _send_batch(self, peer, packets):
         return self._route_batch(peer, tuple(packets))
-
-    def _send_direct(self, peer, opcode, body):
-        with self._write_gate(peer):
-            return self._write_batch(peer, ((opcode, body),), single=True)
 
     def live_identity(self, *, character_id=None, name=None):
         with self.lock:
@@ -558,8 +594,13 @@ class World:
             return False
         return self._send(sender[1], 720, payload)
 
-    def join(self, generation, peer, character):
+    def join(self, generation, peer, character, *, reuse_actor_spawns=False):
         identity = character["id"]
+        spawn = (
+            self._bootstrap_spawn
+            if reuse_actor_spawns
+            else lambda _binding, actor: self.spawn(actor)
+        )
         with self._actor_lock(identity):
             with self._actor_scopes(identity, character), self.lock:
                 prepared = self.native.call(
@@ -569,8 +610,7 @@ class World:
                     character=self._scalars(character),
                 )
                 previous = prepared.get("previous")
-                previous_entry = None if previous is None else self._entry(previous)
-                departed = self._entries(prepared.get("leave_recipients", ()))
+                departed = self._bound_peers(prepared.get("leave_recipients", ()))
                 row = prepared["row"]
                 self.native.bind_character(self._owner(row), character, domain="world")
                 self._bind_peer(row, peer)
@@ -579,20 +619,39 @@ class World:
                     if self._owner(previous) != self._owner(row):
                         self.native.release_character(self._owner(previous), "world")
                 ready = self.native.call("world.join_ready", token=prepared["token"])
-                others = self._entries(ready["others"])
+                others = tuple(
+                    (
+                        other["binding_id"],
+                        self._peers[other["binding_id"]],
+                        self._character(other),
+                    )
+                    for other in ready["others"]
+                )
             try:
-                if previous_entry is not None:
-                    for _, old_peer, _ in departed:
-                        self._send(old_peer, 12304, self.remove(identity))
-                for _, other_peer, other in others:
-                    if not self._send_direct(peer, 12608, self.spawn(other)):
-                        raise OSError("World bootstrap delivery failed")
-                    for opcode, body in self.state_packets(other):
-                        if not self._send_direct(peer, opcode, body):
+                if departed:
+                    body = self.remove(identity)
+                    for old_peer in departed:
+                        self._send(old_peer, 12304, body)
+                if others:
+                    initial = tuple(
+                        packet
+                        for other_binding, _, other in others
+                        for packet in (
+                            (12608, spawn(other_binding, other)),
+                            *self.state_packets(other),
+                        )
+                    )
+                    with self._write_gate(peer):
+                        if not self._write_batch(peer, initial):
                             raise OSError("World bootstrap delivery failed")
-                    self._send(other_peer, 12608, self.spawn(character))
-                    for opcode, body in self.state_packets(character):
-                        self._send(other_peer, opcode, body)
+                    introduction = (
+                        (12608, spawn(row["binding_id"], character)),
+                        *self.state_packets(character),
+                    )
+                    for _, other_peer, _ in others:
+                        self._route_batch(
+                            other_peer, introduction, queued_is_success=True
+                        )
                 with self._write_gate(peer):
                     with self._actor_scopes(identity, character), self.lock:
                         queue = self._pending_output[row["binding_id"]]
@@ -605,11 +664,9 @@ class World:
                         for packets, single in batches:
                             if not self._write_batch(peer, packets, single=single):
                                 raise OSError("World bootstrap replay delivery failed")
-                        for opcode, body in self.own_state_packets(character):
-                            if not self._write_batch(
-                                peer, ((opcode, body),), single=True
-                            ):
-                                raise OSError("World own-state delivery failed")
+                        own_state = tuple(self.own_state_packets(character))
+                        if own_state and not self._write_batch(peer, own_state):
+                            raise OSError("World own-state delivery failed")
                     finally:
                         with self.lock:
                             self._draining.discard(id(peer))
@@ -619,22 +676,22 @@ class World:
                         "world.join_abort", token=prepared["token"]
                     )
                     removed = aborted.get("removed")
-                    recipients = self._entries(aborted.get("recipients", ()))
+                    recipients = self._bound_peers(aborted.get("recipients", ()))
                     if removed is None:
                         # A socket failure after commit still withdraws the actor.
                         aborted = self.native.call(
                             "world.leave", id=identity, generation=generation
                         )
                         removed = aborted["removed"]
-                        recipients = self._entries(aborted["recipients"])
+                        recipients = self._bound_peers(aborted["recipients"])
                     self._unbind_peer(row)
                     self.native.release_character(self._owner(row), "world")
                 if removed is not None:
-                    for _, other_peer, _ in recipients:
+                    for other_peer in recipients:
                         self._send(other_peer, 12304, self.remove(identity))
                 raise
 
-    def resynchronize(self, generation, peer, character):
+    def resynchronize(self, generation, peer, character, *, include_other_players=True):
         with self.lock:
             if not self.native.call(
                 "world.matches",
@@ -644,23 +701,22 @@ class World:
                 position={key: character[key] for key in ("map_id", "instance_id")},
             ):
                 raise ValueError("World resynchronization session is stale")
-            others = tuple(
-                deepcopy(entry[2])
-                for entry in self._capture(
-                    *self.location(character), exclude_character_id=character["id"]
+            others = (
+                tuple(
+                    deepcopy(self._character(row))
+                    for row in self._capture_rows(
+                        *self.location(character), exclude_character_id=character["id"]
+                    )
                 )
+                if include_other_players
+                else ()
             )
-        own_state = tuple(self.own_state_packets(character))
+        packets = []
         for other in others:
-            if not self._send(peer, 12608, self.spawn(other)):
-                return False
-            for opcode, body in self.state_packets(other):
-                if not self._send(peer, opcode, body):
-                    return False
-        for opcode, body in own_state:
-            if not self._send(peer, opcode, body):
-                return False
-        return True
+            packets.append((12608, self.spawn(other)))
+            packets.extend(self.state_packets(other))
+        packets.extend(self.own_state_packets(character))
+        return not packets or self._send_batch(peer, packets)
 
     def leave(self, character_id, generation):
         with self._actor_lock(character_id), self._actor_scopes(
@@ -672,11 +728,13 @@ class World:
             row = result["removed"]
             if row is None:
                 return False
-            recipients = self._entries(result["recipients"])
+            recipients = self._bound_peers(result["recipients"])
             self._unbind_peer(row)
             self.native.release_character(self._owner(row), "world")
-        for _, peer, _ in recipients:
-            self._send(peer, 12304, self.remove(character_id))
+        if recipients:
+            body = self.remove(character_id)
+            for peer in recipients:
+                self._send(peer, 12304, body)
         return True
 
     def update(self, generation, character, opcode, body, *, include_sender=True):
@@ -696,17 +754,41 @@ class World:
                 character=self._scalars(character),
             )
             self.native.bind_character(self._owner(row), character, domain="world")
-            recipients = self._capture(
+            recipients = self._capture_peers(
                 *self.location(character),
                 exclude_character_id=None if include_sender else character["id"],
             )
+            if opcode == 13852 and self.queue_movement_fanout is not None:
+                recipients = self._enqueue_movement(recipients, body)
         if refresh_states:
             packets = ((opcode, body), *refresh_states)
-            for _, peer, _ in recipients:
+            for peer in recipients:
                 self._send_batch(peer, packets)
         else:
-            for _, peer, _ in recipients:
+            for peer in recipients:
                 self._send(peer, opcode, body)
+
+    def _enqueue_movement(self, recipients, body):
+        """Called under World.lock and without acquiring any socket write gate."""
+        joining = self._draining.union(
+            id(self._peers[binding]) for binding in self._pending_output
+        )
+        if not joining:
+            return self.queue_movement_fanout(recipients, body)
+
+        committed = tuple(peer for peer in recipients if id(peer) not in joining)
+        rejected = iter(
+            self.queue_movement_fanout(committed, body) if committed else ()
+        )
+        next_rejected = next(rejected, None)
+        fallback = []
+        for peer in recipients:
+            if id(peer) in joining:
+                fallback.append(peer)
+            elif peer is next_rejected:
+                fallback.append(peer)
+                next_rejected = next(rejected, None)
+        return tuple(fallback)
 
     def refresh_location(self, generation, character):
         with self._actor_lock(character["id"]), self._actor_scopes(
@@ -736,8 +818,10 @@ class World:
             projection = self.native.character(self._owner(current[0]), domain="world")
             projection["ecology_value"] = character["ecology_value"]
             projection["ecology_revision"] = revision
-            recipients = self._capture(current[0]["map_id"], current[0]["instance_id"])
-        for _, peer, _ in recipients:
+            recipients = self._capture_peers(
+                current[0]["map_id"], current[0]["instance_id"]
+            )
+        for peer in recipients:
             self._send(peer, *payload)
         return True
 
@@ -763,13 +847,10 @@ class World:
             current = self._get(character_id, generation)
             if current is None:
                 raise ValueError("Character is no longer in this world session")
-            peers = tuple(
-                entry[1]
-                for entry in self._capture(
-                    current[0]["map_id"],
-                    current[0]["instance_id"],
-                    exclude_character_id=None if include_sender else character_id,
-                )
+            peers = self._capture_peers(
+                current[0]["map_id"],
+                current[0]["instance_id"],
+                exclude_character_id=None if include_sender else character_id,
             )
         for peer in peers:
             self._send(peer, opcode, body)
@@ -786,15 +867,12 @@ class World:
         only_character_id=None,
     ):
         with self.lock:
-            peers = tuple(
-                entry[1]
-                for entry in self._capture(
-                    map_id,
-                    instance_id,
-                    exclude_generation=exclude_generation,
-                    exclude_sessions=list(exclude_sessions),
-                    only_character_id=only_character_id,
-                )
+            peers = self._capture_peers(
+                map_id,
+                instance_id,
+                exclude_generation=exclude_generation,
+                exclude_sessions=list(exclude_sessions),
+                only_character_id=only_character_id,
             )
         for peer in peers:
             self._send(peer, opcode, body)
@@ -814,15 +892,12 @@ class World:
         if not packets:
             return 0
         with self.lock:
-            peers = tuple(
-                entry[1]
-                for entry in self._capture(
-                    map_id,
-                    instance_id,
-                    exclude_generation=exclude_generation,
-                    exclude_sessions=list(exclude_sessions),
-                    exclude_character_id=exclude_character_id,
-                )
+            peers = self._capture_peers(
+                map_id,
+                instance_id,
+                exclude_generation=exclude_generation,
+                exclude_sessions=list(exclude_sessions),
+                exclude_character_id=exclude_character_id,
             )
         delivered = sum(self._send_batch(peer, packets) for peer in peers)
         if require_all and delivered != len(peers):

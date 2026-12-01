@@ -249,13 +249,28 @@ def permits_event_group_population(fight, effect, invocation):
         or receipt.get("initialized") is not True
     ):
         return False
-    if not any(
-        state.uid == invocation.state_uid
-        and state.reference == frozen["carrier_state"]
-        and state.caster_id == boss.id
-        and state.target_id == boss.id
-        and rule["owner_effect_reference"] in state.effect_ids
-        for state in boss.state_ledger.entries
+    carrier = next(
+        (
+            state
+            for state in boss.state_ledger.entries
+            if state.uid == invocation.state_uid
+            and state.reference == frozen["carrier_state"]
+            and state.target_id == boss.id
+            and rule["owner_effect_reference"] in state.effect_ids
+        ),
+        None,
+    )
+    if carrier is None:
+        return False
+    # The opening carrier belongs to the boss. Each later elemental transition
+    # is applied by the player whose hit crossed the previous threshold.
+    producer = fight.actors.get(carrier.caster_id)
+    if producer is not boss and (
+        producer is None
+        or producer.controlled is not True
+        or producer.team != roles.player_team
+        or type(producer.owner_id) is not int
+        or producer.owner_id <= 0
     ):
         return False
     for retained in getattr(fight, "native_owned_group_effects", {}).values():
@@ -263,7 +278,7 @@ def permits_event_group_population(fight, effect, invocation):
         if (
             original.get("reference") == rule["listener_reference"]
             and original.get("state_uid") == invocation.state_uid
-            and original.get("caster_id") == boss.id
+            and original.get("caster_id") == producer.id
             and original.get("target_id") == boss.id
         ):
             from .combat_effect_groups import native_group_route

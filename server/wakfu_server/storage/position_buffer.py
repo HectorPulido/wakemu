@@ -119,17 +119,22 @@ class Positions:
                     dict(
                         stage=stage,
                         elapsed_ms=round((time.monotonic() - started) * 1000, 3),
-                        **details
+                        **details,
                     )
                 )
             except Exception:
                 pass
 
     @contextmanager
-    def account_barrier(self, account_id, *, blocking=True):
+    def account_barrier(self, account_id, *, blocking=True, timeout=None):
         with self.lock:
             lock = self.account_locks.setdefault(account_id, threading.RLock())
-        if not lock.acquire(blocking=blocking):
+        acquired = (
+            lock.acquire(blocking=blocking)
+            if timeout is None
+            else lock.acquire(timeout=timeout)
+        )
+        if not acquired:
             raise PositionOwnerBusy("Position owner is busy; retry checkpoint")
         try:
             yield
@@ -167,24 +172,40 @@ class Positions:
         character_id,
         *,
         character=None,
-        skip_stale_selection=False
+        skip_stale_selection=False,
     ):
         key = (account_id, generation, character_id)
         # Borrow scarce database capacity before owning the account barrier.
-        with _recoverable_position_lock(), self.store.connection(
-            timeout=0.25
-        ) as db, self.account_barrier(account_id):
-            db.execute("SET LOCAL lock_timeout = '250ms'")
-            db.execute("SET LOCAL statement_timeout = '1000ms'")
+        connection = (
+            self.store.connection(timeout=0.25)
+            if skip_stale_selection
+            else self.store.connection()
+        )
+        with (
+            _recoverable_position_lock(),
+            connection as db,
+            self.account_barrier(account_id),
+        ):
+            if skip_stale_selection:
+                db.execute("SET LOCAL lock_timeout = '250ms'")
+                db.execute("SET LOCAL statement_timeout = '1000ms'")
             row = db.execute(
                 "SELECT character_id FROM sessions WHERE account_id=%s AND generation=%s AND expires_at>%s FOR UPDATE",
                 (account_id, generation, self.store.now()),
             ).fetchone()
-            saved = (
-                self.store.character(account_id, character_id, db)
-                if row is not None and row["character_id"] == character_id
-                else None
-            )
+            saved = None
+            if row is not None and row["character_id"] == character_id:
+                if character is None:
+                    saved = self.store.character(account_id, character_id, db)
+                else:
+                    saved = db.execute(
+                        "SELECT c.map_id,c.instance_id,c.x,c.y,c.z,c.direction "
+                        "FROM characters c JOIN accounts a ON a.id=c.account_id "
+                        "WHERE c.account_id=%s AND c.id=%s AND c.deleted_at IS NULL",
+                        (account_id, character_id),
+                    ).fetchone()
+                    if saved is None:
+                        raise ValueError("Personaje no encontrado.")
             current = saved if character is None else character
             state = self._call(
                 "attach",

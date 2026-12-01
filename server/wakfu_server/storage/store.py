@@ -24,6 +24,7 @@ class Store:
         *,
         max_characters=None,
         password_file=None,
+        max_pool_connections=12,
     ):
         if not isinstance(database_url, str) or not database_url.strip():
             raise ValueError("PostgreSQL connection configuration required")
@@ -34,6 +35,7 @@ class Store:
             database_url,
             password_file=password_file
             or os.environ.get("WAKFU_DATABASE_PASSWORD_FILE"),
+            max_size=max_pool_connections,
         )
 
     def connection(self, **options):
@@ -185,19 +187,41 @@ class Store:
                 is not None
             )
 
-    def session_health(self, account_id, generation, *, renew=False, ttl=300):
+    def session_health(
+        self, account_id, generation, *, renew=False, ttl=300, include_national=False
+    ):
         """Observe lease ownership and conditional renewal in one SQL statement."""
         with self.connection() as db:
-            row = db.execute(
-                "WITH observed AS MATERIALIZED (SELECT generation,expires_at,clock_timestamp() AS checked_at "
-                "FROM sessions WHERE account_id=%s FOR UPDATE), renewed AS ("
-                "UPDATE sessions s SET expires_at=%s FROM observed o WHERE s.account_id=%s "
-                "AND s.generation=%s AND o.generation=%s AND o.expires_at>o.checked_at AND %s "
-                "RETURNING s.expires_at) SELECT clock_timestamp() AS db_now,o.generation,o.expires_at,"
-                "o.checked_at,(SELECT expires_at FROM renewed) AS renewed_until "
-                "FROM (SELECT 1) singleton LEFT JOIN observed o ON TRUE",
-                (account_id, self.now(ttl), account_id, generation, generation, renew),
-            ).fetchone()
+            if renew:
+                row = db.execute(
+                    "WITH observed AS MATERIALIZED (SELECT generation,expires_at,clock_timestamp() AS checked_at "
+                    "FROM sessions WHERE account_id=%s FOR UPDATE), renewed AS ("
+                    "UPDATE sessions s SET expires_at=%s FROM observed o WHERE s.account_id=%s "
+                    "AND s.generation=%s AND o.generation=%s AND o.expires_at>o.checked_at "
+                    "RETURNING s.expires_at) SELECT clock_timestamp() AS db_now,o.generation,o.expires_at,"
+                    "o.checked_at,(SELECT expires_at FROM renewed) AS renewed_until "
+                    "FROM (SELECT 1) singleton LEFT JOIN observed o ON TRUE",
+                    (account_id, self.now(ttl), account_id, generation, generation),
+                ).fetchone()
+            else:
+                # A health observation returns no transaction or ownership
+                # fence to its caller. Only renewal needs the row lock.
+                columns = joins = ""
+                if include_national:
+                    columns = ",s.character_id,a.revision,n.nation_id"
+                    joins = (
+                        " LEFT JOIN character_national_authority a "
+                        "ON a.character_id=s.character_id AND a.account_id=s.account_id "
+                        "LEFT JOIN character_chat_nations n ON n.character_id=s.character_id"
+                    )
+                row = db.execute(
+                    "SELECT now.t AS db_now,s.generation,s.expires_at,now.t AS checked_at,"
+                    "NULL AS renewed_until"
+                    + columns
+                    + " FROM (SELECT clock_timestamp() AS t) now "
+                    "LEFT JOIN sessions s ON s.account_id=%s" + joins,
+                    (account_id,),
+                ).fetchone()
         current = row["generation"]
         reason = (
             "missing"
@@ -219,7 +243,7 @@ class Store:
         fingerprint = lambda value: (
             None if value is None else hashlib.sha256(value.encode()).hexdigest()[:12]
         )
-        return dict(
+        result = dict(
             valid=reason == "valid",
             reason=reason,
             expected_generation_id=fingerprint(generation),
@@ -234,6 +258,13 @@ class Store:
                 else row["renewed_until"].isoformat()
             ),
         )
+        if include_national and not renew and result["valid"]:
+            result["national_observation"] = (
+                row["character_id"],
+                row["revision"],
+                row["nation_id"],
+            )
+        return result
 
     def heartbeat(self, account_id, generation, ttl=300):
         with self.connection() as db:
@@ -955,6 +986,44 @@ class Store:
             )
             return self.character(account_id, character_id, db)
 
+    def _lock_build_owner(self, db, account_id, generation, character_id):
+        db.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,))
+        lease = db.execute(
+            "SELECT character_id FROM sessions WHERE account_id=%s AND generation=%s "
+            "AND expires_at>%s FOR UPDATE",
+            (account_id, generation, self.now()),
+        ).fetchone()
+        if lease is None:
+            raise ValueError("Invalid build session")
+        db.execute(
+            "SELECT account_id FROM account_hero_rosters WHERE account_id=%s FOR UPDATE",
+            (account_id,),
+        )
+        from wakfu_server.heroes import session_authorized
+
+        if not session_authorized(
+            db,
+            {
+                "account_id": account_id,
+                "id": character_id,
+                "selected_character_id": lease["character_id"],
+            },
+        ):
+            raise ValueError("Build character is not an active owned hero")
+        self.lock_character(db, account_id, generation, character_id, selected=False)
+        return lease
+
+    @staticmethod
+    def _build_owner_in_fight(db, character_id):
+        return (
+            db.execute(
+                "SELECT 1 FROM combat_fight_participants p JOIN combat_fights f ON f.id=p.fight_id "
+                "WHERE p.character_id=%s AND f.status IN ('placement','active') LIMIT 1",
+                (character_id,),
+            ).fetchone()
+            is not None
+        )
+
     def activate_build(self, account_id, generation, character_id, index, *, in_fight):
         from wakfu_server.builds import valid_index, catalog_indices
         from wakfu_server.equipment_stats import effective_character
@@ -964,14 +1033,21 @@ class Store:
         if not valid_index(index):
             raise ValueError("Invalid active build index")
         with self.connection() as db:
-            self.lock_character(db, account_id, generation, character_id)
+            self._lock_build_owner(db, account_id, generation, character_id)
+            if self._build_owner_in_fight(db, character_id):
+                raise ValueError(
+                    "Build activation requires an outside-combat character"
+                )
             current = self.character(account_id, character_id, db)
-            if current.get("dungeon_modulation") is not None:
-                raise ValueError("Competitive automatic build selection is read-only")
+            modulation = current.get("dungeon_modulation")
+            if (
+                modulation
+                and modulation["automatic"]
+                and index == modulation["build_index"]
+            ):
+                raise ValueError("Temporary automatic build is read-only")
             if index not in catalog_indices(current):
                 raise ValueError("Requested build does not exist")
-            if index == current["active_build_index"]:
-                return current
             selected = dict(current, active_build_index=index)
             from wakfu_server.pet_hibernation import validate_equipment_change
             from wakfu_server.equipment import physical_sheet, validate_sheet
@@ -987,6 +1063,15 @@ class Store:
             from wakfu_server.builds import effective_sheet_level
 
             selected_level = effective_sheet_level(selected, index)
+            over_cap = modulation and selected_level > modulation["maximum_level"]
+            if over_cap and index == modulation["owned_active_build_index"]:
+                if modulation.get("projected_equipment"):
+                    return current
+                raise ValueError("Requested build exceeds the dungeon level cap")
+            if index == current["active_build_index"] and (
+                not modulation or index == modulation["owned_active_build_index"]
+            ):
+                return current
             validation_character = dict(
                 selected, level=selected_level, effective_level=selected_level
             )
@@ -1004,9 +1089,18 @@ class Store:
             )
             from wakfu_server.mount_state import reconcile_equipment
 
-            reconcile_equipment(db, current, selected)
-
             selected = self.character(account_id, character_id, db)
+            if over_cap:
+                if not selected["dungeon_modulation"].get("projected_equipment"):
+                    raise ValueError("Requested build exceeds the dungeon level cap")
+            elif modulation and (
+                selected["dungeon_modulation"]["automatic"]
+                or selected["active_build_index"] != index
+            ):
+                raise ValueError("Requested build is invalid for this dungeon")
+            if reconcile_equipment(db, current, selected):
+                selected = self.character(account_id, character_id, db)
+
             from wakfu_server.equipment_hp_lifecycle import reconcile_selected_build
 
             reconcile_selected_build(db, selected)
@@ -1039,16 +1133,16 @@ class Store:
             self.lock_character(db, account_id, generation, character_id)
             current = self.character(account_id, character_id, db)
             active_edit = index == current["active_build_index"]
-            durable_fight = db.execute(
-                "SELECT 1 FROM combat_fight_participants p JOIN combat_fights f ON f.id=p.fight_id "
-                "WHERE p.character_id=%s AND f.status IN ('placement','active') LIMIT 1",
-                (character_id,),
-            ).fetchone()
-            if active_edit and (in_fight or durable_fight):
-                raise ValueError("Active build cannot be deleted during combat")
             modulation = current.get("dungeon_modulation")
-            if modulation is not None and index == modulation["build_index"]:
-                raise ValueError("Temporary automatic build is read-only")
+            if modulation and index in (
+                modulation["build_index"],
+                modulation["owned_active_build_index"],
+            ):
+                raise ValueError("Selected dungeon modulation build cannot be deleted")
+            if active_edit and (
+                in_fight or self._build_owner_in_fight(db, character_id)
+            ):
+                raise ValueError("Active build cannot be deleted during combat")
             sheet = current["builds"].get(index)
             if sheet is None:
                 raise ValueError("Requested build does not exist")
@@ -1101,46 +1195,19 @@ class Store:
 
     def save_build(self, account_id, generation, character_id, build_index, blobs):
         with self.connection() as db:
-            db.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,))
-            lease = db.execute(
-                "SELECT character_id FROM sessions WHERE account_id=%s AND generation=%s "
-                "AND expires_at>%s FOR UPDATE",
-                (account_id, generation, self.now()),
-            ).fetchone()
-            if lease is None:
-                raise ValueError("Invalid build session")
-            db.execute(
-                "SELECT account_id FROM account_hero_rosters WHERE account_id=%s FOR UPDATE",
-                (account_id,),
-            )
+            lease = self._lock_build_owner(db, account_id, generation, character_id)
             from wakfu_server.heroes import session_authorized
 
-            if not session_authorized(
-                db,
-                {
-                    "account_id": account_id,
-                    "id": character_id,
-                    "selected_character_id": lease["character_id"],
-                },
-            ):
-                raise ValueError("Build character is not an active owned hero")
-            self.lock_character(
-                db, account_id, generation, character_id, selected=False
-            )
             character = self.character(account_id, character_id, db)
-            active_edit = build_index == character["active_build_index"]
-            if (
-                active_edit
-                and db.execute(
-                    "SELECT 1 FROM combat_fight_participants p JOIN combat_fights f ON f.id=p.fight_id "
-                    "WHERE p.character_id=%s AND f.status IN ('placement','active') LIMIT 1",
-                    (character_id,),
-                ).fetchone()
-            ):
-                raise ValueError("Active build cannot be saved during combat")
             modulation = character.get("dungeon_modulation")
-            if modulation is not None and build_index == modulation["build_index"]:
+            visible_edit = build_index == character["active_build_index"]
+            if modulation and modulation["automatic"] and visible_edit:
                 raise ValueError("Temporary automatic build is read-only")
+            active_edit = visible_edit or (
+                modulation and build_index == modulation["owned_active_build_index"]
+            )
+            if active_edit and self._build_owner_in_fight(db, character_id):
+                raise ValueError("Active build cannot be saved during combat")
             from wakfu_server.builds import validated_saved_blobs
             from wakfu_server.equipment_stacks import EquipmentOwnershipError, for_sheet
 
@@ -1177,6 +1244,17 @@ class Store:
                     db, character, entries, self.now()
                 ),
             )
+            if modulation and visible_edit:
+                from wakfu_server.builds import effective_sheet_level
+
+                candidate = dict(
+                    character, builds={build_index: {"sheet": merged["sheet"].hex()}}
+                )
+                if (
+                    effective_sheet_level(candidate, build_index)
+                    > modulation["maximum_level"]
+                ):
+                    raise ValueError("Requested build exceeds the dungeon level cap")
             values = [
                 merged[key] for key in ("sheet", "equipment", "deck", "aptitudes")
             ]
@@ -1187,7 +1265,10 @@ class Store:
             )
             updated = self.character(account_id, character_id, db)
             if not active_edit:
-                return updated
+                if updated["active_build_index"] == character["active_build_index"]:
+                    return updated
+                if self._build_owner_in_fight(db, character_id):
+                    raise ValueError("Active build cannot be saved during combat")
             from wakfu_server.mount_state import reconcile_equipment
 
             reconcile_equipment(db, character, updated)
@@ -1218,7 +1299,15 @@ class Store:
             )
 
     def transition_map_in_transaction(
-        self, db, account_id, generation, character_id, source, destination
+        self,
+        db,
+        account_id,
+        generation,
+        character_id,
+        source,
+        destination,
+        *,
+        companion_arrivals=None,
     ):
         """Share a normal map transition with an authenticated action receipt."""
         from psycopg.pq import TransactionStatus
@@ -1260,7 +1349,9 @@ class Store:
         )
         from wakfu_server.heroes import follow_main
 
-        follow_main(db, self, account_id, generation, character_id)
+        follow_main(
+            db, self, account_id, generation, character_id, arrivals=companion_arrivals
+        )
         from wakfu_server.haven_world_travel import external_departure
 
         external_departure(db, account_id)

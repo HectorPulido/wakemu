@@ -36,6 +36,7 @@ def evaluate(
     bypass_state_prerequisites=False,
     bypass_minimum_level=False,
     bypass_calendar_prerequisites=False,
+    scoped_neo_intro=False,
 ):
     """Evaluate restricted native predicates against explicit server authority.
 
@@ -65,6 +66,7 @@ def evaluate(
             bypass_state_prerequisites,
             bypass_minimum_level,
             bypass_calendar_prerequisites,
+            scoped_neo_intro,
         )
     ):
         raise ValueError("Invalid dungeon prerequisite bypass flags")
@@ -91,6 +93,7 @@ def evaluate(
         "IsNeoServer",
         "GetBooleanSystemConfiguration",
         "GetRealLevel",
+        "IsNewPlayer",
         "GetLevel",
         "GetNationId",
         "GetInstanceId",
@@ -220,7 +223,32 @@ def evaluate(
                     raise ValueError("Missing dungeon predicate authority: " + name)
                 return boolean(query())
             if name == "IsNeoServer" and not args:
-                return is_neo_server(store)
+                try:
+                    if is_neo_server(store):
+                        return True
+                except ValueError:
+                    if not scoped_neo_intro:
+                        raise
+                if (
+                    not scoped_neo_intro
+                    or " ".join(criterion.split())
+                    != "IsNeoServer() and GetRealLevel() >= 12"
+                    or not isinstance(character, dict)
+                ):
+                    return False
+                from wakfu_server.achievements import neo_raid_scope
+
+                with store.connection() as db:
+                    scope = neo_raid_scope.for_owner(db, character)
+                    current = db.execute(
+                        "SELECT revision FROM native_quest_metadata_releases "
+                        "ORDER BY imported_at DESC LIMIT 1"
+                    ).fetchone()
+                return (
+                    scope is not None
+                    and current is not None
+                    and scope.revision == current["revision"]
+                )
             if name == "GetBooleanSystemConfiguration" and len(args) == 1:
                 return boolean_system_configuration(
                     SimpleNamespace(
@@ -271,6 +299,15 @@ def evaluate(
                 if type(level) is not int or level < 1:
                     raise ValueError("Missing real character level authority")
                 return level
+            if name == "IsNewPlayer" and not args and not node.keywords:
+                if (
+                    not isinstance(character, dict)
+                    or type(character.get("_native_is_new_player")) is not bool
+                ):
+                    raise ValueError(
+                        "Missing locally qualified native new-player authority"
+                    )
+                return character["_native_is_new_player"]
             if name == "GetItemQuantity" and args:
                 from wakfu_server.characters.exploration_secrets import account_quantity
 

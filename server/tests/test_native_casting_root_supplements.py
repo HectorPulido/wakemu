@@ -128,6 +128,25 @@ class NativeCastingRootSupplementTests(PostgresCase):
                     )
                     self.assertIsNone(supplemental_root(root, spell_reference=8460))
 
+    def test_magmog_cooling_grant_uses_its_two_original_root_selectors(self):
+        from wakfu_server import native_catalog
+        from wakfu_server.native_casting_roots import supplemental_root
+
+        with patch.object(
+            native_catalog, "_database", return_value=self.store
+        ), patch.object(native_catalog, "release", return_value=OGREST_REVISION):
+            for root, mask in ((333294, 2251799813685313), (333299, 1)):
+                with self.subTest(root=root):
+                    self.assertEqual(
+                        supplemental_root(root, spell_reference=7522),
+                        {
+                            "native_casting_collision_area": None,
+                            "native_selector_present": True,
+                            "native_target_selector": {"class": "fcE", "mask": mask},
+                        },
+                    )
+                    self.assertIsNone(supplemental_root(root, spell_reference=7516))
+
     def test_database_rejects_inconsistent_null_selector_and_source_identity(self):
         import psycopg
 

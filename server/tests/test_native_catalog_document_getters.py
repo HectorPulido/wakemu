@@ -366,11 +366,32 @@ class NativeCatalogDocumentGetterTests(unittest.TestCase):
                 locked["value"] = False
                 return store
 
-            with patch.object(
-                combat_actor_snapshot,
-                "native_actor_catalog",
-                return_value={"npc_profiles": profile_map},
-            ), patch.object(combat_terrain, "map_geometry", return_value=geometry):
+            columns = SimpleNamespace(
+                map_id=999999,
+                source_sha256="ab" * 32,
+                column=lambda _x, _y: (SimpleNamespace(z=0, blf=0),),
+            )
+
+            def native_columns(map_id):
+                self.assertEqual(map_id, columns.map_id)
+                self.assertFalse(locked["value"])
+                return columns
+
+            with (
+                patch.object(
+                    combat_actor_snapshot,
+                    "native_actor_catalog",
+                    return_value={"npc_profiles": profile_map},
+                ),
+                patch.object(combat_terrain, "map_geometry", return_value=geometry),
+                patch(
+                    "wakfu_server.combat_sn_path.NativeSnColumns.from_published",
+                    side_effect=native_columns,
+                ),
+                patch(
+                    "wakfu_server.combat_ground_support.supported", return_value=True
+                ),
+            ):
                 scenario()
                 scenario("living")
                 scenario("reservation")

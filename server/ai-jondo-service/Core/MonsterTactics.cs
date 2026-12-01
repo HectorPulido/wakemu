@@ -2780,7 +2780,7 @@ namespace Jondo.Unity.Server.Managers
             if (board.Reach != null) return board.Reach(row, caster, from, aim);
 
             if(SemanticRows.DirectionalArea(row)!=null||SemanticRows.HasNativeAreaPolicy(row))
-                return board.Fighters.Where(who=>who.IsAlive && (row.TargetMask switch {
+                return board.Fighters.Where(who=>who.IsAlive && row.MatchesSummonStatus(who) && (row.TargetMask switch {
                         "A"=>who.TeamId!=caster.TeamId,"a"=>who.TeamId==caster.TeamId&&who.Id!=caster.Id,
                         "C" or "c"=>who.Id==caster.Id,_=>false})
                     && (!Wakfu.Jondo.NativeAreaPolicy.InArea(row)
@@ -2795,10 +2795,10 @@ namespace Jondo.Unity.Server.Managers
             bool self = parts.Contains("C"), own = parts.Contains("a"), other = parts.Contains("A"), mates = parts.Contains("g");
 
             var reached = new List<Fighter>();
-            if (self) reached.Add(caster);
+            if (self && row.MatchesSummonStatus(caster)) reached.Add(caster);
             foreach (var who in board.Fighters)
             {
-                if (!who.IsAlive || reached.Contains(who)) continue;
+                if (!who.IsAlive || reached.Contains(who) || !row.MatchesSummonStatus(who)) continue;
                 int cell = who == caster ? from : who.CellId;
                 if (!FootprintAt(who, cell).Any(inside.Contains)) continue;
                 bool mine = who.TeamId == caster.TeamId;

@@ -7,6 +7,7 @@ from source_view import WorldSourcePath as Path
 import threading
 from types import SimpleNamespace
 
+from wakfu_server.application.transport import written_fight_id
 from wakfu_server.interactive_publication import (
     InteractivePublication,
     resource_cell,
@@ -131,7 +132,7 @@ class InteractivePublicationTests(unittest.TestCase):
                 record=lambda **event: None,
             ),
             record=lambda **event: None,
-            written_fight_id=lambda data, previous: previous,
+            written_fight_id=written_fight_id,
         )
         exec(
             compile(

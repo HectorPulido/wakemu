@@ -75,3 +75,30 @@ def administrative_victory(fight, *, account_id, character_id):
         and event.get("winner") == fight.winner
         for event in fight.events
     )
+
+
+def winning_team_administrative_victory(fight):
+    """Recognize the authenticated operator outcome for the winning party."""
+    winner = getattr(fight, "winner", None)
+    if (
+        getattr(fight, "phase", None) != "finished"
+        or type(winner) is not int
+        or winner not in (0, 1)
+    ):
+        return False
+    outcomes = [
+        event for event in fight.events if event.get("kind") == "administrative_outcome"
+    ]
+    return bool(outcomes) and all(
+        event.get("command") == "!winfight"
+        and type(event.get("winner")) is int
+        and event["winner"] == winner
+        and type(event.get("account_id")) is int
+        and event["account_id"] > 0
+        and type(event.get("character_id")) is int
+        and event["character_id"] > 0
+        and administrative_victory(
+            fight, account_id=event["account_id"], character_id=event["character_id"]
+        )
+        for event in outcomes
+    )

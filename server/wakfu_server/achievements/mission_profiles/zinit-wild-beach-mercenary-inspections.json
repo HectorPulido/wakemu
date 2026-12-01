@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "id": "zinit-wild-beach-mercenary-inspections",
+  "evidence": [
+    "The original level-51 Wild Beach mercenary board 27818 grants the contracts under the installed category 534 rank requirements.",
+    "The public Wild Beach interactions preserve the original source, visual effects and six-second occupation, and settle only their exact owner objective."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-wild-beach-27557",
+      "quest_id": 3280,
+      "objective_id": 6900,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27557
+      },
+      "count": "operation",
+      "maps": [
+        1118
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-wild-beach-27559",
+      "quest_id": 3280,
+      "objective_id": 6901,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27559
+      },
+      "count": "operation",
+      "maps": [
+        1118
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-wild-beach-27560",
+      "quest_id": 3280,
+      "objective_id": 6902,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27560
+      },
+      "count": "operation",
+      "maps": [
+        1118
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-wild-beach-27562",
+      "quest_id": 3280,
+      "objective_id": 6903,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27562
+      },
+      "count": "operation",
+      "maps": [
+        1118
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-wild-beach-27584",
+      "quest_id": 3281,
+      "objective_id": 6905,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27584
+      },
+      "count": "operation",
+      "maps": [
+        1118
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-wild-beach-27564",
+      "quest_id": 3281,
+      "objective_id": 6906,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27564
+      },
+      "count": "operation",
+      "maps": [
+        1118
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-wild-beach-27566",
+      "quest_id": 3281,
+      "objective_id": 6907,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27566
+      },
+      "count": "operation",
+      "maps": [
+        1118
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-wild-beach-27565",
+      "quest_id": 3281,
+      "objective_id": 6908,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27565
+      },
+      "count": "operation",
+      "maps": [
+        1118
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-wild-beach-27645",
+      "quest_id": 3282,
+      "objective_id": 6909,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27645
+      },
+      "count": "operation",
+      "maps": [
+        1118
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-wild-beach-27646",
+      "quest_id": 3282,
+      "objective_id": 6910,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27646
+      },
+      "count": "operation",
+      "maps": [
+        1118
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-wild-beach-27647",
+      "quest_id": 3282,
+      "objective_id": 6911,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27647
+      },
+      "count": "operation",
+      "maps": [
+        1118
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-wild-beach-27648",
+      "quest_id": 3282,
+      "objective_id": 6912,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27648
+      },
+      "count": "operation",
+      "maps": [
+        1118
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

@@ -53,11 +53,13 @@ class NativeCellNullHandler:
         )
 
     def __call__(self, effect, values, invocation):
+        from .combat_state_managers import registered_source_pv
+
         if (
             effect["effect_class"] != 402
             or invocation.target_id is not None
             or self.fight.phase != "active"
-            or invocation.caster_id not in self.fight.actors
+            or registered_source_pv(self.fight, invocation.caster_id) is None
         ):
             raise ValueError("Native eXG requires a caster-owned cell application")
         if any(effect["target_masks"][:6]) or invocation.native_running_uid is not None:

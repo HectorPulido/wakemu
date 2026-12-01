@@ -18,6 +18,72 @@ class CarryingLifecycleTests(unittest.TestCase):
         carrier.native_los_height = 0
         return fight, carrier, carried
 
+    def test_cast_ray_source_and_target_on_verified_shared_carry_cell(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from wakfu_server.combat_los import authoritative_visible
+
+        fight, carrier, carried = self.fixture()
+        self.assertTrue(carry_registered(fight, carrier, carried, source_uid=81))
+        carried.native_los_height = 13
+        fight.phase = "active"
+        fight.order = [carried.id, carrier.id]
+        fight.turn_index = 0
+        cell = carrier.position
+        footprints = {carrier.id: {cell[:2]}, carried.id: set()}
+        with patch(
+            "wakfu_server.combat_los._has_native_topology", return_value=True
+        ), patch(
+            "wakfu_server.combat_native_los_ray.cast_rays",
+            return_value=[(True, frozenset())],
+        ) as rays:
+            self.assertTrue(
+                authoritative_visible(
+                    1056, cell, cell, fight, blocking_footprints=footprints
+                )
+            )
+            rays.assert_called_once_with(
+                1056, cell, cell, source_height=13, target_height=0
+            )
+            other = SimpleNamespace(id=99, hp=1, position=cell, native_obstacle_id=None)
+            with patch.dict(fight.actors, {other.id: other}), self.assertRaisesRegex(
+                ValueError, "unique source/target"
+            ):
+                authoritative_visible(
+                    1056,
+                    cell,
+                    cell,
+                    fight,
+                    blocking_footprints={**footprints, other.id: set()},
+                )
+
+    def test_spirit_transfers_each_native_damage_branch_only_to_the_passenger(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from wakfu_server.combat_effect_dispatch import EffectInvocation
+        from wakfu_server.combat_effect_runtime import _spirit_damage_recipient
+
+        fight, carrier, passenger = self.fixture()
+        self.assertTrue(carry_registered(fight, carrier, passenger, source_uid=82))
+        unrelated = SimpleNamespace(id=99, position=carrier.position)
+        with patch.dict(fight.actors, {unrelated.id: unrelated}):
+            for parent, leaf in ((178264, 178276), (391376, 391378)):
+                invocation = EffectInvocation(
+                    leaf,
+                    100,
+                    unrelated.id,
+                    carrier.id,
+                    carrier.position,
+                    native_explicit_target=True,
+                )
+                bound = _spirit_damage_recipient(fight, invocation, (parent, leaf))
+                self.assertEqual(bound.target_id, passenger.id)
+                self.assertEqual(bound.caster_id, unrelated.id)
+                self.assertIs(
+                    _spirit_damage_recipient(fight, invocation, (leaf,)), invocation
+                )
+            self.assertEqual(invocation.target_id, carrier.id)
+
     def test_native_self_carry_rejects_without_relations_or_qi_mutation(self):
         from copy import deepcopy
 

@@ -172,14 +172,18 @@ def _fence(db, store, account_id, generation, main_character_id):
     return row
 
 
-def load_roster(db, store, account_id, main_character_id):
+def load_roster(db, store, account_id, main_character_id, *, include_leader=True):
     """Load owned character snapshots; caller fences the main selected session."""
     row = db.execute(
         "SELECT * FROM account_hero_rosters WHERE account_id=%s", (account_id,)
     ).fetchone()
     if row is None:
         return {
-            "leader": store.character(account_id, main_character_id, db),
+            "leader": (
+                store.character(account_id, main_character_id, db)
+                if include_leader
+                else None
+            ),
             "heroes": (),
             "revision": 0,
         }
@@ -197,14 +201,18 @@ def load_roster(db, store, account_id, main_character_id):
     ):
         raise ValueError("Invalid native hero roster")
     return {
-        "leader": store.character(account_id, main_character_id, db),
+        "leader": (
+            store.character(account_id, main_character_id, db)
+            if include_leader
+            else None
+        ),
         "heroes": tuple(store.character(account_id, i, db) for i in ids),
         "slots": tuple(r["slot"] for r in slots),
         "revision": row["revision"],
     }
 
 
-def follow_main(db, store, account_id, generation, main_character_id):
+def follow_main(db, store, account_id, generation, main_character_id, *, arrivals=None):
     """Move the active owned companions with their fenced main, atomically."""
     db.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,))
     store.lock_character(db, account_id, generation, main_character_id)
@@ -233,11 +241,12 @@ def follow_main(db, store, account_id, generation, main_character_id):
         )
         from wakfu_server.guild_haven_world import project_character
 
-        companions.append(
-            project_character(
-                db, dict(hero, **{key: roster["leader"][key] for key in keys})
-            )
+        companion = project_character(
+            db, dict(hero, **{key: roster["leader"][key] for key in keys})
         )
+        companions.append(companion)
+        if arrivals is not None:
+            arrivals.append((hero, companion))
     from wakfu_server.haven_world_travel import follow_company_visit
 
     follow_company_visit(db, main_character_id, [hero["id"] for hero in companions])
@@ -600,7 +609,9 @@ def _ensure_party(db, main_character_id):
     return party
 
 
-def ensure_company_party(store, account_id, generation, main_character_id):
+def ensure_company_party(
+    store, account_id, generation, main_character_id, *, include_leader=True
+):
     """Restore a real private party for a saved company under its main lease."""
     with store.connection() as db:
         db.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,))
@@ -609,7 +620,9 @@ def ensure_company_party(store, account_id, generation, main_character_id):
             "SELECT account_id FROM account_hero_rosters WHERE account_id=%s FOR UPDATE",
             (account_id,),
         ).fetchone()
-        roster = load_roster(db, store, account_id, main_character_id)
+        roster = load_roster(
+            db, store, account_id, main_character_id, include_leader=include_leader
+        )
         from wakfu_server.companions import controlled_count
 
         if roster["heroes"] or controlled_count(db, [main_character_id]):

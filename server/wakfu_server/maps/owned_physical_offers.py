@@ -4,6 +4,7 @@ Native client teleport menus can omit quest-gated destinations completely. These
 separate, explicitly labelled native actors offer the same installed route. They
 never assign a quest or replace an entrance price or its source authority.
 """
+
 from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
@@ -13,9 +14,12 @@ import struct
 from wakfu_server import dungeon_instances, dungeon_transport, generic_transports
 from wakfu_server import (
     desolation_factory_trial,
+    neo_raid_route,
     owned_physical_entry,
     owned_story_controller,
+    protozetime_daily_trial,
 )
+from wakfu_server.achievements.neo_raid_contracts import RAIDS
 
 _BASE = -4400000000000000
 _SPAN = 1 << 32
@@ -38,7 +42,23 @@ SOURCE_FILES = (
         "desolation-factory-5348.json",
         "a1027e221f22416fd9febd81a0f67f5863e45304e15724d8be7871acf39fada4",
     ),
+    (
+        "protozetime-daily-5399.json",
+        "8531f4318bc2b14ef05ec40f92865406a1d54ebe8bc48d93a18b31ab39570073",
+    ),
 )
+
+_FACTORY_OFFERS = {
+    declaration.ROUTE: declaration
+    for declaration in (desolation_factory_trial, protozetime_daily_trial)
+}
+_NEO_SOURCE_MAPS = frozenset(raid.source_map for raid in RAIDS)
+
+
+def _neo_raid(route_key, source=None):
+    if isinstance(route_key, str) and route_key.startswith("native_neo_raid_"):
+        return neo_raid_route.offer_raid(route_key, source)
+    return None
 
 
 def _digest(value):
@@ -108,7 +128,7 @@ def policy():
         raise ValueError(
             "Physical entrance model/action differs from its original native source"
         )
-    identities, sources = set(), set()
+    identities, sources = set(), {}
     for offer in document["offers"]:
         if (
             set(offer)
@@ -138,15 +158,23 @@ def policy():
         ):
             raise ValueError("Malformed physical entrance capability")
         source = (offer["source_map_id"], offer["source_id"])
-        if offer["route_key"] in identities or source in sources:
+        key = offer["route_key"]
+        shared_factory = (
+            source == desolation_factory_trial.SOURCE[:2]
+            and {key, sources.get(source)} == _FACTORY_OFFERS.keys()
+        )
+        if key in identities or (source in sources and not shared_factory):
             raise ValueError("Physical entrance offers overlap at one native source")
-        identities.add(offer["route_key"])
-        sources.add(source)
+        identities.add(key)
+        sources[source] = key
     return document
 
 
 def _declaration(configuration, source):
     route = configuration["route"]
+    raid = _neo_raid(route["key"], source)
+    if raid is not None and route == neo_raid_route.route_document(raid.dungeon):
+        return {"label": neo_raid_route.offer_label(raid)}
     for offer in policy()["offers"]:
         if offer["route_key"] == route["key"] and (
             offer["policy_version"] == configuration["version"]
@@ -181,16 +209,33 @@ def _owned_policy(configuration):
     from wakfu_server import owned_object_trials
 
     topology = configuration.get("topology", {})
+    route = configuration["route"]
+    if route.get("registration_policy") == neo_raid_route.REGISTRATION:
+        if route != neo_raid_route.route_document(route["definition_id"]):
+            raise ValueError("Neo physical entrance differs from its reviewed route")
+        return
     validators = (
         ("owned_story_controller", owned_story_controller.policy),
         ("owned_quest_encounter", owned_quest_encounters.policy),
         ("owned_object_trials", owned_object_trials.policy),
+        (protozetime_daily_trial.MARKER, protozetime_daily_trial.policy),
     )
     selected = [
         validate for name, validate in validators if topology.get(name) is not None
     ]
     if len(selected) != 1 or selected[0](configuration) is None:
         raise ValueError("Physical entrance lacks one typed owned policy")
+
+
+def _offer_position(source, route_key):
+    if _neo_raid(route_key, source) is not None:
+        return tuple(source["approach_positions"][0][axis] for axis in "xyz")
+    if route_key == protozetime_daily_trial.ROUTE:
+        position = protozetime_daily_trial.OFFER_POSITION
+        if dict(zip("xyz", position)) not in source.get("approach_positions", ()):
+            raise ValueError("Daily factory attendant lost its reviewed approach")
+        return position
+    return tuple(int(source[axis]) for axis in "xyz")
 
 
 def _row(configuration):
@@ -217,11 +262,12 @@ def _row(configuration):
         ),
         None,
     )
-    if route["key"] == desolation_factory_trial.ROUTE:
-        desolation_factory_trial.validate_route(route, destination)
+    factory = _FACTORY_OFFERS.get(route["key"])
+    if factory is not None:
+        factory.validate_route(route, destination)
     elif destination is None or destination["criterion"] != route["criterion"]:
         raise ValueError("Physical entrance differs from its native destination")
-    if not any(
+    if _neo_raid(route["key"], source) is None and not any(
         name in route["criterion"] for name in owned_physical_entry._MISSION_NAMES
     ):
         raise ValueError("Physical offer does not waive a mission menu gate")
@@ -233,6 +279,7 @@ def _row(configuration):
         destination_id=route["destination_id"],
         source_sha256=_digest(source),
     )
+    x, y, z = _offer_position(source, route["key"])
     row = dict(
         actor_id=actor_id(
             route["key"], proof["configuration_sha256"], proof["source_sha256"]
@@ -240,9 +287,9 @@ def _row(configuration):
         reference_id=appearance["reference_id"],
         map_id=route["entry_map_id"],
         instance_id=0,
-        x=int(source["x"]),
-        y=int(source["y"]),
-        z=int(source["z"]),
+        x=x,
+        y=y,
+        z=z,
         direction=3,
         action_ids=[appearance["action_id"]],
         action_type=4,
@@ -318,12 +365,21 @@ def placement(row):
         == (row["map_id"], proof["source_id"], proof["destination_id"])
         for offer in policy()["offers"]
     )
+    raid = None if source is None else _neo_raid(proof["route_key"], source)
+    if raid is not None:
+        declared = (
+            (row["map_id"], proof["source_id"], proof["destination_id"])
+            == (raid.source_map, raid.entrance, raid.destination)
+            and row["_physical_offer_label"]
+            == neo_raid_route.offer_label(raid) + suffix
+            and bool(source["approach_positions"])
+        )
     return bool(
         declared
         and source is not None
         and _digest(source) == proof["source_sha256"]
         and tuple(row[axis] for axis in ("x", "y", "z"))
-        == tuple(int(source[axis]) for axis in ("x", "y", "z"))
+        == _offer_position(source, proof["route_key"])
         and row["interaction_anchor"] in source.get("approach_positions", ())
         and row["actor_id"]
         == actor_id(
@@ -344,7 +400,7 @@ def rows(db, store, character):
         for r in policy()["offers"]
         if r["source_map_id"] == character["map_id"]
     }
-    if not declarations:
+    if not declarations and character["map_id"] not in _NEO_SOURCE_MAPS:
         return ()
     installed = db.execute(
         "SELECT q.configuration FROM dungeon_runtime_active_configurations a "
@@ -353,14 +409,17 @@ def rows(db, store, character):
         "(q.configuration->'route'->>'entry_map_id')::bigint=%s "
         "AND (q.configuration->'topology'->'owned_story_controller' IS NOT NULL "
         "OR q.configuration->'topology'->'owned_quest_encounter' IS NOT NULL "
-        "OR q.configuration->'topology'->'owned_object_trials' IS NOT NULL) "
+        "OR q.configuration->'topology'->'owned_object_trials' IS NOT NULL "
+        "OR q.configuration->'topology'->'protozetime_daily_trial' IS NOT NULL "
+        "OR q.configuration->'route'->>'registration_policy'=%s) "
         "ORDER BY a.route_key",
-        (character["map_id"],),
+        (character["map_id"], neo_raid_route.REGISTRATION),
     ).fetchall()
     result, seen = [], set()
     for record in installed:
         config = record["configuration"]
-        if config["route"]["key"] not in declarations:
+        raid = _neo_raid(config["route"]["key"])
+        if raid is None and config["route"]["key"] not in declarations:
             continue
         # NPC-choice and generic-action journeys already have distinct visible
         # producers; they are not native teleport menus and must not be aliased.
@@ -393,7 +452,21 @@ def rows(db, store, character):
             # An optional offer cannot expose a newly installed route before
             # this World has loaded its normal transport registration.
             continue
-        if route.offer_only:
+        if raid is not None:
+            from wakfu_server.combat_geometry import published_geometry
+
+            approach = tuple(positions[0][axis] for axis in "xyz")
+            if (
+                not neo_raid_route.entry_allowed(db, store, character, raid)
+                or approach not in published_geometry(raid.source_map).cells
+            ):
+                continue
+        elif route.key == protozetime_daily_trial.ROUTE:
+            if not protozetime_daily_trial.admitted(
+                db, character["account_id"], character["id"]
+            ):
+                continue
+        elif route.offer_only:
             from wakfu_server.dungeon_achievement_authority import queries_from_snapshot
             from wakfu_server.dungeon_criteria import evaluate
 
@@ -431,10 +504,14 @@ def resolve(db, store, character, identity, action):
     route = dungeon_instances.route(proof["route_key"])
     if route.offer_only:
         source = generic_transports.source(row["map_id"], proof["source_id"])
-        resolved = desolation_factory_trial.resolve_offer(route, source)
+        resolved = _FACTORY_OFFERS[route.key].resolve_offer(route, source)
     else:
+        neo = _neo_raid(route.key) is not None
         resolved = dungeon_transport.resolve_route(
-            row["map_id"], proof["source_id"], proof["destination_id"]
+            row["map_id"],
+            proof["source_id"],
+            proof["destination_id"],
+            flag=int(neo),
         )
     if resolved is None or resolved["route"].key != proof["route_key"]:
         raise ValueError("Physical entrance route changed")

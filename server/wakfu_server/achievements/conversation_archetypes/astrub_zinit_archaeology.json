@@ -1206,11 +1206,11 @@
           "provenance": "wakemu.qualified-quest-conversation.v1: REVIEWED WAYPOINT-DERIVED RECONSTRUCTION from native2676 named-post waypoint. Native employee variant and appropriate native post greeting are explicit reviewed reconstruction, not a recovered original actor spawn or server graph."
         },
         "interaction_anchor": {
-          "x": -90,
+          "x": -88,
           "y": -43,
           "z": 0
         },
-        "interaction_anchor_evidence": "Actual connected native ground in zinit-preparation-errand-floor-survey.jsonl; originalraisedwaypoint retained whileownedinteractionusesreviewedflooranchor.",
+        "interaction_anchor_evidence": "Published map 527 player walking columns confirm four entries and exits at this floor. The previous floor is underneath the raised actor surface and has insufficient headroom. The actor remains on its existing marker.",
         "graph": []
       },
       "objectives": [],

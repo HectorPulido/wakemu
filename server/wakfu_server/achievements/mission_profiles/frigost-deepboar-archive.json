@@ -1,0 +1,36 @@
+{
+  "id": "frigost-deepboar-archive",
+  "version": 1,
+  "evidence": [
+    "Objective 2168 credits committed acquisition of death certificate 15932 from the original Manor archive object 18109."
+  ],
+  "bindings": [
+    {
+      "id": "frigost-deepboar-certificate",
+      "quest_id": 1207,
+      "objective_id": 2168,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 18109
+      },
+      "count": "operation",
+      "maps": [
+        515
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "frigost-deepboar-certificate-completed",
+      "quest_id": 1208,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1207
+      },
+      "requires_completed": [
+        1207
+      ]
+    }
+  ]
+}

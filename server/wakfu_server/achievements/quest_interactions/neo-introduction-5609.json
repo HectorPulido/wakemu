@@ -1,0 +1,26 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1464,
+      "object_id": 35518,
+      "action_id": 0,
+      "parameter": 0,
+      "x": 4,
+      "y": -10,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [4, -10, 0],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 5609,
+      "objective_id": 11565,
+      "native_criterion": "IsAchievementRunning(5609) and IsAchievementObjectiveComplete(11564) and not IsAchievementObjectiveComplete(11565)",
+      "native_effect_reference": 11565,
+      "evidence": "Installed public HQ marker 35518 at (4,-10,0), selected-owner activation action 0. Native dialogue speaker placements and authoritative choice edges are absent from recovered data; this locally authored activation records only the native join objective after the exact HQ-arrival objective, without reusing global dialogue choice IDs."
+    }
+  ]
+}

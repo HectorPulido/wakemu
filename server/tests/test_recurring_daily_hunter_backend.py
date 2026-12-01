@@ -175,7 +175,7 @@ class RecurringDailyHunterBackendTests(unittest.TestCase):
                     milliseconds=clock[0]
                 )
 
-            def accept(identity, key):
+            def accept(identity, key, **facts):
                 storage.record_event(
                     db,
                     fixture.character["id"],
@@ -189,6 +189,7 @@ class RecurringDailyHunterBackendTests(unittest.TestCase):
                         source_kind="npc_dialogue",
                         source_reference=777,
                         action_id=888,
+                        **facts,
                     ),
                 )
                 db.execute(
@@ -403,10 +404,15 @@ class RecurringDailyHunterBackendTests(unittest.TestCase):
                 (fixture.character["id"], 21001, before[1] + 20),
             )
             self.assertEqual(operation, 2 if before[1] else 0)
-            self.assertEqual(balances(), (before[0] + 732590, before[1] + 20))
+            frozen_xp = db.execute(
+                "SELECT awarded_xp FROM achievement_flat_xp_rates "
+                "WHERE character_id=%s AND achievement_id=%s",
+                (fixture.character["id"], daily_id),
+            ).fetchone()["awarded_xp"]
+            self.assertEqual(balances(), (before[0] + frozen_xp, before[1] + 20))
             self.assertEqual(storage.pending_rewards(db, fixture.character["id"]), [])
             self.assertEqual(service.drain_rewards(db, store, fixture.character), [])
-            self.assertEqual(balances(), (before[0] + 732590, before[1] + 20))
+            self.assertEqual(balances(), (before[0] + frozen_xp, before[1] + 20))
         # The old reward pair is durably drained before genuine selection
         # bootstrap, so select_character cannot conceal an extra reward grant.
         world.leave(fixture.character["id"], fixture.owner["generation"])
@@ -467,6 +473,49 @@ class RecurringDailyHunterBackendTests(unittest.TestCase):
                     (fixture.character["id"], daily_id),
                 ).fetchone()["n"],
                 2,
+            )
+            manual_day = clock[0] // selection.DAY_MS + len(members) - 1
+            db.execute(
+                "INSERT INTO settings(name,value) VALUES(%s,to_jsonb(%s::bigint))",
+                ("local_hunter_rotation_day", manual_day),
+            )
+            manual_choices = selection.select_for_character(
+                db, store, fixture.character
+            )
+            manual = next(
+                row for row in manual_choices if row["category_id"] == category
+            )
+            self.assertEqual(
+                (manual["utc_day"], manual["definition_id"]), (manual_day, daily_id)
+            )
+            result = accept(daily_id, "daily:manual", selected_utc_day=manual_day)
+            self.assertTrue(result["applied"])
+            self.assertEqual(
+                result["period"], daily.period(manual_day * selection.DAY_MS)
+            )
+            self.assertEqual(
+                recurring.activation_dates(db, fixture.character["id"]),
+                {
+                    weekly_id: week_start + offset * selection.DAY_MS + 1000,
+                    daily_id: clock[0],
+                },
+            )
+            stale = recurring.settle_combat(db, store, fixture.character, actual, event)
+            self.assertEqual(stale["credited"], [])
+            clock[0] += 1
+            manual_fight, manual_event = fight([target_boss])
+            eligible = recurring.settle_combat(
+                db, store, fixture.character, manual_fight, manual_event
+            )
+            self.assertEqual(eligible["completed"], [daily_id])
+            manual_victory = db.execute(
+                "SELECT period_index,occurred_at_ms FROM recurring_hunter_victories "
+                "WHERE fight_id=%s AND definition_id=%s",
+                (manual_fight.id, daily_id),
+            ).fetchone()
+            self.assertEqual(
+                manual_victory,
+                dict(period_index=result["period"], occurred_at_ms=clock[0]),
             )
 
     def test_published_daily_v2_preserves_today_v1_receipt_and_rotates_tomorrow(self):

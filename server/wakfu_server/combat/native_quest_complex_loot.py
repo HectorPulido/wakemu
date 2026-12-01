@@ -11,8 +11,13 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from wakfu_server import native_scoped_quest_loot
-
+from wakfu_server import (
+    frigost_rum,
+    frigost_nileza_vault,
+    kwismas_clothing,
+    native_scoped_quest_loot,
+)
+from wakfu_server.combat_test_commands import winning_team_administrative_victory
 
 SCHEMA = "reviewed-owned-quest-complex-loot-v1"
 SOURCE = Path(__file__).with_name("native_quest_complex_loot.json")
@@ -30,6 +35,7 @@ NYL_ARCH = {
     "loot_objective_id": 5912,
     "source_scope": {"kind": "archmonster_habitat", "region_id": 82201},
 }
+FORFUT_DARK_PURPLE = "forfut-4277-dark-purple-v1"
 
 
 def digest(value):
@@ -123,6 +129,15 @@ def contracts():
         if row["consumer"].get("kind") == native_scoped_quest_loot.KIND:
             if not native_scoped_quest_loot.validates(row):
                 raise ValueError("Invalid scoped public group loot")
+        elif row["consumer"].get("kind") == kwismas_clothing.CONSUMER:
+            if not kwismas_clothing.qualifies_loot_contract(row):
+                raise ValueError("Invalid scoped Kwismas loot contract")
+        elif row["consumer"].get("kind") == frigost_rum.CONSUMER:
+            if not frigost_rum.qualifies_loot_contract(row):
+                raise ValueError("Invalid Frigost rum loot scope")
+        elif row["consumer"].get("kind") == frigost_nileza_vault.COMPLEX_LOOT_CONSUMER:
+            if not frigost_nileza_vault.qualifies_loot_contract(row):
+                raise ValueError("Invalid Nileza vault loot scope")
         elif "public_group" in row and not nyl_assembly:
             gate = row["public_group"]
             if (
@@ -182,12 +197,17 @@ def validate_native(row, native_rows, *, db=None):
     selected = [
         r for r in native_rows if r.get("reference_id") == row["item_reference"]
     ]
+    conditions = (
+        [{"id": 3, "value": 5, "native_enum": "MIN_STASIS_LEVEL"}]
+        if row["id"] == FORFUT_DARK_PURPLE and _reviewed_public_payment_scope(row)
+        else []
+    )
     if (
         len(selected) != 1
         or digest(selected[0]) != row["native_row_sha256"]
         or selected[0].get("complex_criteria") is not True
         or selected[0].get("is_loot_table") is not False
-        or selected[0].get("conditions") != []
+        or selected[0].get("conditions") != conditions
     ):
         raise ValueError("Reviewed quest loot differs from its exact native row")
     consumer = row["consumer"]
@@ -196,6 +216,17 @@ def validate_native(row, native_rows, *, db=None):
         return
     if consumer.get("kind") == native_scoped_quest_loot.KIND:
         native_scoped_quest_loot.validate_active_consumer(db, row)
+        return
+    if consumer.get("kind") == kwismas_clothing.CONSUMER:
+        if not kwismas_clothing.qualifies_loot_contract(row):
+            raise ValueError("Invalid scoped Kwismas garment hand-in")
+        kwismas_clothing.native_node()
+        return
+    if consumer.get("kind") == frigost_rum.CONSUMER:
+        frigost_rum.validate_distillery(db, row)
+        return
+    if consumer.get("kind") == frigost_nileza_vault.COMPLEX_LOOT_CONSUMER:
+        frigost_nileza_vault.validate_active_loot_contract(db, row)
         return
     if consumer.get("kind") == "native_dialogue_payment":
         validate_dialogue_consumer(row, db=db)
@@ -490,6 +521,22 @@ def validate_reviewed_owner_consumer(row, identity, native):
 
 def _reviewed_public_payment_scope(row):
     gate = row.get("dungeon_final", {})
+    if row["id"] == FORFUT_DARK_PURPLE:
+        return (
+            row["quest_id"] == 4277
+            and row["map_id"] == 330
+            and row["monster_reference"] == 1836
+            and row["item_reference"] == 26342
+            and gate
+            == {
+                "route_key": "native_dungeon_49",
+                "definition_id": 49,
+                "template_id": 47,
+                "required_objectives": [8879],
+                "loot_objective_id": 8887,
+                "effective_levels": [1, 95],
+            }
+        )
     if row["id"] == "zinit-gravedigger-fourth-tear-v1":
         return gate.get("owned_story") is not None
     if row["id"] == "zinit-badgwitch-left-eye-v1":
@@ -726,6 +773,28 @@ def encounter_policy(configuration):
     return dict(quest_id=identity, roster=roster)
 
 
+def _original_defeat_proof(fight, originals, *, character_id, account_id):
+    """Check the native deaths or a winning operator outcome for an eligible member."""
+    if not any(event.get("kind") == "administrative_outcome" for event in fight.events):
+        deaths = {
+            event.get("actor_id")
+            for event in fight.events
+            if event.get("kind") == "death"
+        }
+        return all(identity in deaths for identity in originals)
+    actor = fight.actors.get(character_id)
+    return (
+        actor is not None
+        and actor.controlled is True
+        and type(account_id) is int
+        and account_id > 0
+        and actor.owner_id == account_id
+        and actor.team == fight.winner
+        and not getattr(actor, "pve_withdrawn", False)
+        and winning_team_administrative_victory(fight)
+    )
+
+
 def permission(db, fight_id, character_id, *, fight=None, original_monsters=None):
     """Build authority from the pinned encounter, never from client loot input."""
     from wakfu_server import combat_drops, dungeon_runtime_config
@@ -810,19 +879,19 @@ def permission(db, fight_id, character_id, *, fight=None, original_monsters=None
     if Counter(member["ref"] for member in originals) != expected:
         raise ValueError("Quest loot differs from its pinned original encounter roster")
     if fight is not None:
-        deaths = {
-            event.get("actor_id")
-            for event in fight.events
-            if event.get("kind") == "death"
-        }
         if (
             fight.id != fight_id
             or fight.phase != "finished"
             or fight.winner != encounter["player_team"]
             or not owned_quest_encounters.qualified_roster(fight, originals, selected)
-            or not {member["id"] for member in originals} <= deaths
+            or not _original_defeat_proof(
+                fight,
+                (member["id"] for member in originals),
+                character_id=character_id,
+                account_id=encounter.get("account_id"),
+            )
         ):
-            raise ValueError("Quest loot lacks its genuine original-enemy victory")
+            raise ValueError("Quest loot lacks its qualified original-enemy victory")
         if original_monsters is None or {
             (m["id"], m["ref"]) for m in original_monsters
         } != {(m["id"], m["ref"]) for m in originals}:
@@ -841,10 +910,21 @@ def permission(db, fight_id, character_id, *, fight=None, original_monsters=None
     for row in candidates:
         if not any(m["ref"] == row["monster_reference"] for m in originals):
             continue
+        if row["consumer"].get(
+            "kind"
+        ) == frigost_nileza_vault.COMPLEX_LOOT_CONSUMER and not frigost_nileza_vault.loot_eligible(
+            db,
+            row,
+            character_id=character_id,
+            encounter=encounter,
+            configuration=configuration,
+            originals=originals,
+        ):
+            continue
         native_rows = combat_drops.native_drop_catalog()["monsters"][
             row["monster_reference"]
         ]
-        validate_native(row, native_rows)
+        validate_native(row, native_rows, db=db)
         permissions.append(
             dict(
                 contract=row["id"],
@@ -948,20 +1028,17 @@ def dungeon_final_permission(
                 for monster in room["monsters"]
             ]
         }
-        deaths = {
-            event.get("actor_id")
-            for event in fight.events
-            if event.get("kind") == "death"
-        }
         if (
             fight.id != fight_id
             or fight.phase != "finished"
             or fight.winner != encounter["player_team"]
-            or any(
-                event.get("kind") == "administrative_outcome" for event in fight.events
-            )
             or not owned_quest_encounters.qualified_roster(fight, originals, selected)
-            or not {monster["id"] for monster in originals} <= deaths
+            or not _original_defeat_proof(
+                fight,
+                (monster["id"] for monster in originals),
+                character_id=character_id,
+                account_id=encounter.get("account_id"),
+            )
             or original_monsters is None
             or {(monster["id"], monster["ref"]) for monster in original_monsters}
             != {(monster["id"], monster["ref"]) for monster in originals}
@@ -1008,6 +1085,16 @@ def dungeon_final_permission(
         ):
             continue
         if not any(monster["ref"] == row["monster_reference"] for monster in originals):
+            continue
+        if (
+            row["id"] == FORFUT_DARK_PURPLE
+            and db.execute(
+                "SELECT 1 FROM character_quest_items WHERE character_id=%s "
+                "AND reference=%s AND quantity>0",
+                (character_id, row["item_reference"]),
+            ).fetchone()
+            is not None
+        ):
             continue
         validate_native(
             row,
@@ -1094,6 +1181,7 @@ def pool_permission(db, fight_id, character_id, *, fight=None, original_monsters
             combat_drops.native_drop_catalog()["monsters"][
                 candidate["monster_reference"]
             ],
+            db=db,
         )
     return dict(
         schema=SCHEMA,
@@ -1151,7 +1239,6 @@ def public_group_permission(db, fight_id, character_id, *, fight, original_monst
         return None
     if fight is not None:
         actor = fight.actors.get(character_id)
-        deaths = {e.get("actor_id") for e in fight.events if e.get("kind") == "death"}
         if (
             fight.id != fight_id
             or fight.phase != "finished"
@@ -1163,7 +1250,9 @@ def public_group_permission(db, fight_id, character_id, *, fight, original_monst
             or getattr(actor, "pve_withdrawn", False)
             or roster
             != {monster["id"]: monster["ref"] for monster in original_monsters or ()}
-            or not set(roster) <= deaths
+            or not _original_defeat_proof(
+                fight, roster, character_id=character_id, account_id=group["account_id"]
+            )
             or set(roster) & set(getattr(fight, "native_summon_registrations", {}))
             or any(
                 target is None
@@ -1198,6 +1287,7 @@ def public_group_permission(db, fight_id, character_id, *, fight, original_monst
     authority = queries_from_snapshot(group["snapshot"])
     complete = authority["IsAchievementObjectiveComplete"]
     rows = []
+    kwismas_origin = None
     for row in candidates:
         gate = row["public_group"]
         if (
@@ -1209,13 +1299,19 @@ def public_group_permission(db, fight_id, character_id, *, fight, original_monst
         ):
             continue
         if "source_scope" in gate:
-            qualified = (
-                _nyl_arch_origin(db, row, group, roster, fight)
-                if row["consumer"].get("kind") == NYL_ASSEMBLY
-                else native_scoped_quest_loot.qualifies(
+            kind = row["consumer"].get("kind")
+            if kind == NYL_ASSEMBLY:
+                qualified = _nyl_arch_origin(db, row, group, roster, fight)
+            elif kind == kwismas_clothing.CONSUMER:
+                if kwismas_origin is None:
+                    kwismas_origin = kwismas_clothing.qualifies_loot_origin(
+                        db, group, roster, fight=fight, owner=character_id
+                    )
+                qualified = kwismas_origin
+            else:
+                qualified = native_scoped_quest_loot.qualifies(
                     db, row, group, roster, fight=fight
                 )
-            )
             if not qualified:
                 continue
         validate_native(
@@ -1246,11 +1342,7 @@ def public_group_permission(db, fight_id, character_id, *, fight, original_monst
 
 
 def _nyl_arch_origin(db, row, group, roster, fight):
-    if (
-        fight is None
-        or len(roster) != 1
-        or any(event.get("kind") == "administrative_outcome" for event in fight.events)
-    ):
+    if fight is None or len(roster) != 1:
         return False
     identity, reference = next(iter(roster.items()))
     if reference != row["monster_reference"]:

@@ -124,6 +124,14 @@ def finish_survival(fight):
         identity in fight.actors and fight._in_play(fight.actors[identity])
         for identity in profile["player_ids"]
     )
+    if "local_d219_challenge" in profile:
+        from wakfu_server.neo_d219_challenge import MINIMUM
+
+        challenge = profile["local_d219_challenge"]
+        owner = fight.actors.get(challenge["owner"])
+        alive = owner is not None and fight._in_play(owner)
+        if alive and challenge["mode"] == "scored":
+            alive = staged_score(fight) >= MINIMUM
     fight.phase = "finished"
     fight.winner = profile["player_team"] if alive else 1 - profile["player_team"]
     fight._event("finished", winner=fight.winner, reason="local_boss_round_budget")
@@ -181,6 +189,11 @@ def finalize(db, fight):
         )
 
         terminal_authority = ogrest_terminal_authority(fight)
+    elif "local_d219_challenge" in profile:
+        from wakfu_server.neo_d219_challenge import real_round_victory
+
+        if real_round_victory(fight):
+            terminal_authority = "actual_local_d219_round_boundary"
     result = boss_score.finalize(
         db,
         fight.id,

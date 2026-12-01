@@ -182,6 +182,38 @@ internal static class DirectionalAreaCases
         Scene("null-selector-caster-origin",0,0,true);
         Scene("null-selector-moving-origin",2,0,true);
         Scene("non-square-rectangle-friendly-fire",0,0,rectangle:true);
+        // The cast aim is empty and four cells away. The enemy's center is
+        // outside the radius-four child area, but its native footprint overlaps.
+        var emptyAimSpell = new
+        {
+            id = 7486, grade = 1, cost = 3, minRange = 2, maxRange = 4, needsFreeCell = true,
+            rows = new[] { new {
+                kind = "damage", amount = 20, target = "enemy", nativeTargetSummon = false,
+                nativeGroupCenterOnCaster = true, nativeAreaCenterOnCaster = true, nativeAreaUseTargetRadius = true,
+                fixedCells = (from x in Enumerable.Range(-4, 9) from y in Enumerable.Range(-4, 9)
+                              where Math.Abs(x) + Math.Abs(y) <= 4 select new[] {x, y}).ToArray()
+            } }
+        };
+        var groupRequest = JsonSerializer.SerializeToElement(new {
+            protocol = 1, requestId = "self-group-empty-aim",
+            source = new {actorId = 1L, fightInstanceId = "self-group", turnId = 1, catalogRevision = "group-v1"},
+            board = new {
+                cells = new[] {new[] {0,0,0}, new[] {-5,0,0}, new[] {-4,0,0}, new[] {2,-2,0}}
+                    .Select((xyz,id) => new {id, xyz}).ToArray(),
+                edges = Array.Empty<int[]>(),
+                actors = new[] {
+                    new {id = 1L, team = 0, cell = 0, hp = 100, maxHp = 100, ap = 3, mp = 0, physicalRadius = 0},
+                    new {id = 2L, team = 1, cell = 1, hp = 100, maxHp = 100, ap = 0, mp = 0, physicalRadius = 1}
+                }
+            },
+            spells = new[] {emptyAimSpell}, native = new {usage = Array.Empty<object>()}, limits = new {budgetMs = 1000}
+        });
+        var groupAction = JsonSerializer.SerializeToElement(Planner.Decide(groupRequest)).GetProperty("action");
+        Check(groupAction.GetProperty("type").GetString() == "cast"
+            && groupAction.GetProperty("spellId").GetInt32() == 7486
+            && groupAction.GetProperty("targetId").ValueKind == JsonValueKind.Null
+            && groupAction.GetProperty("target").EnumerateArray().Select(v => v.GetInt32()).SequenceEqual(new[] {2,-2,0}),
+            "a ranged SELF group casts on the free cell and reaches the enemy footprint around the caster");
         {
             var walkingCells=new[]{new CellXYZ(0,0,0),new CellXYZ(1,0,0),new CellXYZ(1,0,2),
                 new CellXYZ(1,-1,2),new CellXYZ(6,7,2),new CellXYZ(7,7,2),new CellXYZ(3,0,0)};

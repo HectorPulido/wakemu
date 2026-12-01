@@ -244,8 +244,6 @@ class EcologySessionMixin:
         )
 
     def publish_environment_scene(self, *, force=False):
-        import itertools
-
         if (
             not self.state.loaded
             or self.state.character is None
@@ -258,52 +256,67 @@ class EcologySessionMixin:
         now = time.monotonic()
         if not force and now - self.state.last_environment_refresh < 1:
             return
-        from wakfu_server.environment_interactions import snapshots
-        from wakfu_server.world_scene_sync import chunk, neighborhood
-
-        selected = neighborhood(chunk(self.state.character))
-        nearby = {
-            row["id"]
-            for row in self.runtime.world_static.objects(self.state.character["map_id"])
-            if chunk((row["x"], row["y"])) in selected
-        }
-        identity = (
-            self.state.character["map_id"],
-            self.state.character.get("instance_id", 0),
-            chunk(self.state.character),
+        from wakfu_server.application.environment_scene import overlay_ids
+        from wakfu_server.declared_treasure_rewards import (
+            snapshots as declared_snapshots,
         )
+        from wakfu_server.environment_doors import snapshots as door_snapshots
+        from wakfu_server.environment_interactions import snapshots
+        from wakfu_server.environment_seats import snapshots as seat_snapshots
+        from wakfu_server.misty_sanctuary_barriers import (
+            snapshots as sanctuary_snapshots,
+        )
+        from wakfu_server.paid_containers import snapshots as paid_container_snapshots
+        from wakfu_server.quest_chest_supplies import snapshots as supply_snapshots
+        from wakfu_server.treasure_chests import snapshots as treasure_snapshots
+        from wakfu_server.world_scene_sync import chunk, nearby_object_ids
+
+        character = self.state.character
+        map_id, instance_id = character["map_id"], character.get("instance_id", 0)
+        center = chunk(character)
+        nearby = nearby_object_ids(map_id, center, self.runtime.world_static.objects)
+        identity = (map_id, instance_id, center)
         previous = (
             self.state.environment_scene_states
             if self.state.environment_scene_identity == identity
             else {}
         )
         current = {}
-        from wakfu_server.environment_seats import snapshots as seat_snapshots
-
-        from wakfu_server.environment_doors import snapshots as door_snapshots
-        from wakfu_server.treasure_chests import snapshots as treasure_snapshots
-        from wakfu_server.paid_containers import snapshots as paid_container_snapshots
-
+        store = self.runtime.STORE
+        account_id, character_id = self.state.account_id, character["id"]
+        visible = overlay_ids(store, map_id, nearby)
+        sanctuary = tuple(sanctuary_snapshots(store, character, nearby))
+        sanctuary_ids = {struct.unpack_from(">q", body)[0] for _, body in sanctuary}
         for packet in itertools.chain(
-            snapshots(self.runtime.STORE, self.state.character["map_id"]),
-            seat_snapshots(self.runtime.STORE, self.state.character["map_id"]),
+            snapshots(store, map_id, object_ids=visible.get("light", ())),
+            seat_snapshots(store, map_id, object_ids=nearby),
             door_snapshots(
-                self.runtime.STORE,
-                self.state.character["map_id"],
-                self.state.character.get("instance_id", 0),
-                nearby,
+                store,
+                map_id,
+                instance_id,
+                visible.get("door", frozenset()) - sanctuary_ids,
             ),
             treasure_snapshots(
-                self.runtime.STORE,
-                self.state.account_id,
-                self.state.character["map_id"],
-                character_id=self.state.character["id"],
+                store, account_id, map_id, object_ids=visible.get("treasure", ())
+            ),
+            declared_snapshots(
+                store,
+                account_id,
+                map_id,
+                character_id=character_id,
+                object_ids=visible.get("declared", ()),
+            ),
+            supply_snapshots(
+                store,
+                account_id,
+                map_id,
+                character_id=character_id,
+                object_ids=visible.get("supply", ()),
             ),
             paid_container_snapshots(
-                self.runtime.STORE,
-                self.state.character["map_id"],
-                self.state.character.get("instance_id", 0),
+                store, map_id, instance_id, object_ids=visible.get("paid", ())
             ),
+            sanctuary,
         ):
             object_id = struct.unpack_from(">q", packet[1])[0]
             if object_id not in nearby:

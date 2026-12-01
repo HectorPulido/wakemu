@@ -148,7 +148,13 @@ class RunningRootsBeginTests(unittest.TestCase):
             ),
             patch.object(quest_npc, "_criterion", return_value=True) as criterion,
             patch.object(
-                quest_npc.npc_dialogue, "catalog", return_value={"node_index": {}}
+                quest_npc.npc_dialogue,
+                "catalog",
+                return_value={
+                    "node_index": {
+                        identity: {"choices": []} for identity in (2790, 2791, 2792)
+                    }
+                },
             ),
             patch.object(quest_npc.npc_dialogue, "DialogueSession", _Session),
         ):

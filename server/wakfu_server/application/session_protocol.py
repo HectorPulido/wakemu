@@ -24,6 +24,80 @@ class ProtocolSessionMixin:
         self.state.position = {axis: current[axis] for axis in ("x", "y", "z")}
         character.update(self.state.position, direction=current["direction"])
 
+    def checkpoint_world_action(self):
+        """Fence world actions with durable position while combat owns its own state."""
+        character = self.state.character
+        opcode = self.state.opcode
+        if character is None or opcode in (13331, 12925):
+            # The return ACK handler owns its position checkpoint and retry.
+            return True
+        if self.state.fight is not None and opcode in (
+            12161,
+            12403,
+            12523,
+            12806,
+            12889,
+            13260,
+            13332,
+            13510,
+            13655,
+        ):
+            # Placement, casts and turn packets operate solely on the fight state.
+            return True
+
+        from wakfu_server.position_buffer import PositionOwnerBusy
+
+        self.state.PositionOwnerBusy = PositionOwnerBusy
+        scope = dict(
+            account_id=self.state.account_id,
+            generation=self.state.generation,
+            character_id=character["id"],
+        )
+        try:
+            try:
+                self.runtime.flush_positions(**scope)
+            except PositionOwnerBusy:
+                if opcode not in (
+                    12058,
+                    12117,
+                    12296,
+                    12535,
+                    12870,
+                    13130,
+                    13222,
+                    13241,
+                    13520,
+                ):
+                    raise
+                # A background checkpoint can win the gate just after the
+                # approach move. Let it finish before retrying admission once.
+                with self.runtime.POSITIONS.account_barrier(
+                    self.state.account_id, timeout=0.15
+                ):
+                    self.runtime.flush_positions(**scope)
+            if (
+                opcode in (12058, 12296, 12535, 13222)
+                and self.state.fight is None
+                and self.state.bag_session is None
+                and self.state.ranch_session is None
+            ):
+                self.refresh_world_interaction_position()
+        except PositionOwnerBusy:
+            self.runtime.record(
+                event="request_position_busy", actor_id=character["id"], opcode=opcode
+            )
+            self.runtime.send(
+                self.state.connection,
+                self.state.service,
+                674,
+                self.runtime.wire.chat(
+                    dict(character, name="Consola local"),
+                    "Guardado de posición en curso. Reintenta la acción.",
+                ),
+            )
+            return False
+        return True
+
     def handle_handshake(self):
         self.runtime.send(
             self.state.connection,
@@ -347,47 +421,8 @@ class ProtocolSessionMixin:
             or self.state.opcode == 13331
         ):
             self.state.chest_opening = None
-        # All transactional actions/DB refreshes see the last approved
-        # outside-world position; own-bag moves remain session-only. Native
-        # combat-return ACKs must reach their return handler, which owns the
-        # position fence and its pending retry. Dropping that one-shot ACK here
-        # leaves a finished fight attached to the socket indefinitely.
-        if self.state.character is not None and self.state.opcode not in (13331, 12925):
-            from wakfu_server.position_buffer import PositionOwnerBusy
-
-            self.state.PositionOwnerBusy = PositionOwnerBusy
-
-            try:
-                self.runtime.flush_positions(
-                    account_id=self.state.account_id,
-                    generation=self.state.generation,
-                    character_id=self.state.character["id"],
-                )
-                if (
-                    self.state.opcode in (12058, 12296, 12535, 13222)
-                    and self.state.fight is None
-                    and self.state.bag_session is None
-                    and self.state.ranch_session is None
-                ):
-                    self.refresh_world_interaction_position()
-            except self.state.PositionOwnerBusy:
-                # Reject this action before any mutation; another
-                # writer retains the dirty authoritative position.
-                self.runtime.record(
-                    event="request_position_busy",
-                    actor_id=self.state.character["id"],
-                    opcode=self.state.opcode,
-                )
-                self.runtime.send(
-                    self.state.connection,
-                    self.state.service,
-                    674,
-                    self.runtime.wire.chat(
-                        dict(self.state.character, name="Consola local"),
-                        "Guardado de posición en curso. Reintenta la acción.",
-                    ),
-                )
-                return DispatchResult.CONTINUE
+        if not self.checkpoint_world_action():
+            return DispatchResult.CONTINUE
         self.state.artifact_action_request = False
         if (
             self.state.pending_artifact_action is not None
@@ -771,8 +806,20 @@ class ProtocolSessionMixin:
                     self.state.character,
                     generation=self.state.generation,
                 )
+            initial_public_ready = (
+                self.state.opcode == 14689
+                and self.state.character["map_id"] != 9
+                and self.state.character.get("instance_id", 0) == 0
+            )
             self.runtime.join_world(
-                self.state.generation, self.state.connection, self.state.character
+                self.state.generation,
+                self.state.connection,
+                self.state.character,
+                # The public ready request will replay these dynamic creates
+                # later in this dispatch. Cached-map first actions still get
+                # their immediate scene.
+                defer_scene_snapshot=initial_public_ready,
+                scene_replay_in_request=initial_public_ready,
             )
             self.runtime.acknowledge_rift_login_bootstrap(
                 self.state.account_id, self.state.generation, self.state.character
@@ -928,7 +975,7 @@ class ProtocolSessionMixin:
             # Bootstrap can arrive before the client finishes loading its
             # scene. Initial login needs the same complete post-load replay
             # as map transitions, even when no movement request follows.
-            self.mark_static_sync_pending()
+            self.mark_static_sync_pending(player_roster_delivered=initial_public_ready)
             if (
                 self.state.character["map_id"] == 1361
                 and self.state.fight is None

@@ -1,5 +1,7 @@
 import json
 import unittest
+from contextlib import contextmanager
+from types import SimpleNamespace
 from postgres_case import PostgresCase
 from wakfu_server.command_permissions import (
     authorize_command,
@@ -8,6 +10,39 @@ from wakfu_server.command_permissions import (
     PUBLIC_COMMANDS_SETTING,
 )
 from wakfu_server.test_console import execute
+
+
+class CombatConsolePermissionTests(unittest.TestCase):
+    def test_combat_operator_commands_require_admin_even_if_allowlisted(self):
+        commands = (
+            "!winfight",
+            "!losefight",
+            "!mobhp",
+            "!mobweak",
+            "!mobpower",
+            "!mobinfo",
+        )
+
+        @contextmanager
+        def connection():
+            def execute(query, _params):
+                row = (
+                    {"is_admin": admin}
+                    if "FROM accounts" in query
+                    else {"value": list(commands)}
+                )
+                return SimpleNamespace(fetchone=lambda: row)
+
+            yield SimpleNamespace(execute=execute)
+
+        store = SimpleNamespace(connection=connection)
+        admin = False
+        for command in commands:
+            with self.subTest(command=command), self.assertRaises(PermissionError):
+                authorize_command(store, 1, command)
+        admin = True
+        for command in commands:
+            authorize_command(store, 1, command)
 
 
 class CommandPermissionTests(PostgresCase):

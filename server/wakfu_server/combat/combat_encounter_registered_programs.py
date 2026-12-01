@@ -24,7 +24,16 @@ POLICIES = {
     "wakemu.fulmoon.native_ready_point_fit.v2": RegisteredInitialProgramPolicy(
         map_id=1056,
         parent_reference=3870,
-        producers=((177763, 3993), (177779, 3995), (177781, 3996), (177783, 3997)),
+        producers=(
+            (177763, 3993),
+            (177779, 3995),
+            (177781, 3996),
+            (177783, 3997),
+            (178423, 3993),
+            (178424, 3995),
+            (178425, 3996),
+            (178426, 3997),
+        ),
         state=4233,
         level=1,
         initial_flag=1,

@@ -436,6 +436,11 @@ class Fight:
             self.ready_owners.discard(owner_id)
         event = self._event("ready", owner_id=owner_id, ready=bool(ready))
         if owners <= self.ready_owners:
+            excluded_actor = None
+            if getattr(self, "native_flex_possession", None) is not None:
+                from .combat_flex_possession import finish_placement
+
+                excluded_actor = finish_placement(self)
             # Native property114 actors remain in QI/the roster, without turns.
             self.order = initial_order(
                 self.id,
@@ -447,7 +452,8 @@ class Fight:
                         effective_level=a.effective_level,
                     )
                     for a in self.actors.values()
-                    if 114 not in getattr(a, "native_fight_properties", ())
+                    if a.id != excluded_actor
+                    and 114 not in getattr(a, "native_fight_properties", ())
                 ],
             )
             from .combat_timeline_snapshot import initialize

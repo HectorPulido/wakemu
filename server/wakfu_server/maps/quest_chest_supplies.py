@@ -554,7 +554,11 @@ def cancel(store, account_id, generation, character, token):
     )
 
 
-def snapshots(store, account_id, map_id, *, character_id):
+def snapshots(store, account_id, map_id, *, character_id, object_ids=None):
+    if object_ids is not None and not object_ids:
+        return ()
+    scope = "" if object_ids is None else "AND object_id=ANY(%s) "
+    parameters = (map_id,) if object_ids is None else (map_id, sorted(object_ids))
     with store.connection() as db:
         owner = db.execute(
             "SELECT c.map_id,c.instance_id,s.generation FROM characters c "
@@ -566,8 +570,8 @@ def snapshots(store, account_id, map_id, *, character_id):
             return ()
         rows = db.execute(
             "SELECT object_id FROM quest_chest_supply_rules WHERE map_id=%s "
-            "AND sealed ORDER BY object_id",
-            (map_id,),
+            "AND sealed " + scope + "ORDER BY object_id",
+            parameters,
         ).fetchall()
         if not rows:
             return ()

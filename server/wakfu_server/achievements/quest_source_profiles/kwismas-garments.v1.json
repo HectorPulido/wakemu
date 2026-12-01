@@ -1,0 +1,140 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "provenance": "Original local Kwismas outing on the installed attraction floor. Native garment droppers, fight rules, rates and item quantities are preserved.",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "d": 836,
+      "aHe": "(IsAfter(01,12,2026,10,00,00) and IsBefore(02,01,2027,23,59,59))",
+      "aeV": 5,
+      "aqb": false,
+      "bwX": 293,
+      "cjG": 120,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 1678,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 1679,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 1680,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 1710,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 1182,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            50000
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 1198,
+          "aeV": 2,
+          "ckk": false,
+          "ckl": [
+            199
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": true,
+      "cjO": false,
+      "cjP": 25,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 1796119200000,
+      "cjU": 2764800,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 26,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "kwismas-garment-hunt",
+      "quest_id": 836,
+      "objective_id": 1678,
+      "native_definition_sha256": "a7d5297a72efb2f06159aa44eccae9c19c68b6b97f200116a002acea2d5d58ad",
+      "mode": "encounter",
+      "source": {
+        "id": 836,
+        "map_id": 472,
+        "type": "LocalKwismasGarmentHunt",
+        "auto": false
+      },
+      "action": {
+        "criterion": "IsAchievementRunning(836) and not IsHero()",
+        "effects": []
+      },
+      "approaches": [
+        [
+          8,
+          -5,
+          -80
+        ]
+      ],
+      "roster": [
+        {
+          "reference": 2200,
+          "count": 1
+        },
+        {
+          "reference": 2201,
+          "count": 2
+        },
+        {
+          "reference": 2224,
+          "count": 2
+        }
+      ],
+      "scenario": null,
+      "native_occupation_ms": 0,
+      "evidence": [
+        "Installed Father dialogue1971 requires individual garments. Installed native Reno2200 and gift2201/2224 have all four complex garment drops.",
+        "Published original attraction floor; owned local outing avoids the documented Workshop/Maison key dependency."
+      ]
+    }
+  ]
+}

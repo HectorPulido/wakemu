@@ -1,0 +1,304 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Installed definitions, recipes from station 148 and physical laboratory control on map 593 object 20107. The local handoff requires a completed owner occupation and its carried personal product. The owner then accepts a distinct ordinary fight.",
+  "definitions": [
+    {
+      "d": 1567,
+      "aHe": "IsAchievementActive(1567)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 1425,
+      "cjG": 181,
+      "cjH": false,
+      "cjI": "GetRealLevel() >= 121",
+      "cjJ": [
+        {
+          "d": 2947,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 2950,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 2721,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            5075000
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 135,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 0,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 0,
+      "cka": "ach.181",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 1569,
+      "aHe": "IsAchievementActive(1569)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 1425,
+      "cjG": 181,
+      "cjH": false,
+      "cjI": "GetRealLevel() >= 121 and IsAchievementComplete(1568)",
+      "cjJ": [
+        {
+          "d": 2949,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 2951,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 2723,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            10150000
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 2724,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            17481,
+            1
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 135,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 0,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 2,
+      "cka": "ach.181",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "zwombbit-laboratory-3361",
+      "quest_id": 1567,
+      "objective_id": 2950,
+      "mode": "encounter",
+      "source": {
+        "type": "LaboratoryCraft",
+        "id": 3361,
+        "map_id": 593,
+        "auto": false
+      },
+      "action": {
+        "criterion": "IsAchievementRunning(1567) and IsAchievementObjectiveComplete(2947) and not IsAchievementObjectiveComplete(2950) and not IsHero()",
+        "effects": []
+      },
+      "approaches": [
+        [
+          -6,
+          16,
+          0
+        ]
+      ],
+      "native_occupation_ms": 0,
+      "native_definition_sha256": "93e890ca9a87e91681978716c71e7fde80f0429a5b807e8a808df6be0df81d30",
+      "roster": [
+        {
+          "reference": 2692,
+          "count": 1
+        }
+      ],
+      "scenario": null,
+      "evidence": "The installed recipe and personal quest product identify a creature. Scenario 1627 distinguishes ordinary creation 12863 and victory 12877. The exact original roster is unproven. This reviewed local formation uses one matching named special family-576 creature with its existing spells and stats."
+    },
+    {
+      "id": "zwombbit-laboratory-3425",
+      "quest_id": 1567,
+      "objective_id": 2950,
+      "mode": "encounter",
+      "source": {
+        "type": "LaboratoryCraft",
+        "id": 3425,
+        "map_id": 593,
+        "auto": false
+      },
+      "action": {
+        "criterion": "IsAchievementRunning(1567) and IsAchievementObjectiveComplete(2947) and not IsAchievementObjectiveComplete(2950) and not IsHero()",
+        "effects": []
+      },
+      "approaches": [
+        [
+          -6,
+          16,
+          0
+        ]
+      ],
+      "native_occupation_ms": 0,
+      "native_definition_sha256": "93e890ca9a87e91681978716c71e7fde80f0429a5b807e8a808df6be0df81d30",
+      "roster": [
+        {
+          "reference": 2691,
+          "count": 1
+        }
+      ],
+      "scenario": null,
+      "evidence": "The installed recipe and personal quest product identify a creature. Scenario 1627 distinguishes ordinary creation 12863 and victory 12877. The exact original roster is unproven. This reviewed local formation uses one matching named special family-576 creature with its existing spells and stats."
+    },
+    {
+      "id": "zwombbit-laboratory-3426",
+      "quest_id": 1567,
+      "objective_id": 2950,
+      "mode": "encounter",
+      "source": {
+        "type": "LaboratoryCraft",
+        "id": 3426,
+        "map_id": 593,
+        "auto": false
+      },
+      "action": {
+        "criterion": "IsAchievementRunning(1567) and IsAchievementObjectiveComplete(2947) and not IsAchievementObjectiveComplete(2950) and not IsHero()",
+        "effects": []
+      },
+      "approaches": [
+        [
+          -6,
+          16,
+          0
+        ]
+      ],
+      "native_occupation_ms": 0,
+      "native_definition_sha256": "93e890ca9a87e91681978716c71e7fde80f0429a5b807e8a808df6be0df81d30",
+      "roster": [
+        {
+          "reference": 2693,
+          "count": 1
+        }
+      ],
+      "scenario": null,
+      "evidence": "The installed recipe and personal quest product identify a creature. Scenario 1627 distinguishes ordinary creation 12863 and victory 12877. The exact original roster is unproven. This reviewed local formation uses one matching named special family-576 creature with its existing spells and stats."
+    },
+    {
+      "id": "zwombbit-laboratory-3427",
+      "quest_id": 1567,
+      "objective_id": 2950,
+      "mode": "encounter",
+      "source": {
+        "type": "LaboratoryCraft",
+        "id": 3427,
+        "map_id": 593,
+        "auto": false
+      },
+      "action": {
+        "criterion": "IsAchievementRunning(1567) and IsAchievementObjectiveComplete(2947) and not IsAchievementObjectiveComplete(2950) and not IsHero()",
+        "effects": []
+      },
+      "approaches": [
+        [
+          -6,
+          16,
+          0
+        ]
+      ],
+      "native_occupation_ms": 0,
+      "native_definition_sha256": "93e890ca9a87e91681978716c71e7fde80f0429a5b807e8a808df6be0df81d30",
+      "roster": [
+        {
+          "reference": 2690,
+          "count": 1
+        }
+      ],
+      "scenario": null,
+      "evidence": "The installed recipe and personal quest product identify a creature. Scenario 1627 distinguishes ordinary creation 12863 and victory 12877. The exact original roster is unproven. This reviewed local formation uses one matching named special family-576 creature with its existing spells and stats."
+    },
+    {
+      "id": "zwombbit-laboratory-3428",
+      "quest_id": 1569,
+      "objective_id": 2951,
+      "mode": "encounter",
+      "source": {
+        "type": "LaboratoryCraft",
+        "id": 3428,
+        "map_id": 593,
+        "auto": false
+      },
+      "action": {
+        "criterion": "IsAchievementRunning(1569) and IsAchievementObjectiveComplete(2949) and not IsAchievementObjectiveComplete(2951) and not IsHero()",
+        "effects": []
+      },
+      "approaches": [
+        [
+          -6,
+          16,
+          0
+        ]
+      ],
+      "native_occupation_ms": 0,
+      "native_definition_sha256": "27f670b9c94e2f2d961e81a21e00a797da0200b989ed25fe97cd83529a8eefa6",
+      "roster": [
+        {
+          "reference": 2741,
+          "count": 1
+        }
+      ],
+      "scenario": null,
+      "evidence": "Installed recipe 3428 yields the named Blue GM creature. Scenario 1627 distinguishes boss creation 12896 and victory 12895. The local encounter uses only installed breed 2741 with its existing spells and stats."
+    }
+  ]
+}

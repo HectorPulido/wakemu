@@ -270,7 +270,7 @@ def align_entry_actor(actor, before, after):
     return True
 
 
-def freeze_fight_configuration(db, fight):
+def freeze_fight_configuration(db, fight, *, scoped_neo=False):
     """Pin typed Neo mode once on a new fight, preserving other native overrides."""
     from types import SimpleNamespace
     from wakfu_server.combat_system_conditions import (
@@ -278,6 +278,8 @@ def freeze_fight_configuration(db, fight):
         fresh_system_configuration,
     )
 
+    if type(scoped_neo) is not bool:
+        raise ValueError("Invalid owned Neo raid mode")
     configuration = getattr(fight, "native_system_configuration", None)
     if configuration is None:
         configuration = fresh_system_configuration()
@@ -296,7 +298,7 @@ def freeze_fight_configuration(db, fight):
         ):
             raise ValueError("Conflicting frozen fight Neo mode")
         return frozen["is_neo_server"]
-    mode = mode_from_database(db)
+    mode = scoped_neo or mode_from_database(db)
     fight.native_system_configuration = dict(
         configuration,
         overrides=dict(configuration["overrides"], **{"server.group.isneo": mode}),

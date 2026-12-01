@@ -1,0 +1,70 @@
+{
+  "schema": "native-dungeon-achievement-v1",
+  "id": "wagnarstein2650",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definition": {
+    "aHe": "GetRealLevel() >= 25 and IsAchievementComplete(2192)",
+    "aeV": 0,
+    "aqb": true,
+    "bwX": 390,
+    "cjG": 347,
+    "cjH": true,
+    "cjI": "",
+    "cjJ": [
+      {
+        "ckb": true,
+        "ckc": "",
+        "ckd": [],
+        "cke": "",
+        "ckf": [],
+        "d": 5241,
+        "native_class": "aJN"
+      }
+    ],
+    "cjK": [
+      {
+        "aeV": 5,
+        "ckk": false,
+        "ckl": [
+          21003,
+          10
+        ],
+        "d": 5053,
+        "native_class": "aJP"
+      }
+    ],
+    "cjL": 0,
+    "cjM": false,
+    "cjN": false,
+    "cjO": false,
+    "cjP": 0,
+    "cjQ": 1,
+    "cjR": false,
+    "cjS": -1,
+    "cjT": 0,
+    "cjU": 0,
+    "cjV": false,
+    "cjW": false,
+    "cjX": 0,
+    "cjY": 0,
+    "cjZ": 0,
+    "cka": "",
+    "d": 2650,
+    "getDuration": 0,
+    "isVisible": true,
+    "native_class": "aJM"
+  },
+  "objective_id": 5241,
+  "proof": {
+    "map_id": 330,
+    "dungeon_definition_id": 49,
+    "template_id": 47,
+    "boss_references": [
+      1836
+    ],
+    "entry_map_id": 1232,
+    "entry_object_id": 30694,
+    "entry_destination_id": 720
+  },
+  "provenance": "Installed 2650 Castle Wagnarstein I, objective 5241, earned by completing the original D49 route and defeating Vampyro in its final room. Preserve the real-level 25 and completed 2192 journal gate. Reward 5053 grants ten units of item 21003."
+}

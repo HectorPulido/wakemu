@@ -170,7 +170,7 @@ class AmaknaWeedingSourcesTests(unittest.TestCase):
 
 
 class AmaknaOriginalSampleTests(unittest.TestCase):
-    def test_actual_owner_normal_victory_grants_sample_with_objective_only_once(self):
+    def test_actual_owner_victory_grants_sample_with_objective_only_once(self):
         from types import SimpleNamespace
 
         from wakfu_server.achievements import amakna_sample_encounter as encounter
@@ -197,7 +197,15 @@ class AmaknaOriginalSampleTests(unittest.TestCase):
             phase="finished",
             winner=0,
             actors={7: owner, -101: opponent},
-            events=[dict(kind="death", actor_id=-101)],
+            events=[
+                dict(
+                    kind="administrative_outcome",
+                    command="!winfight",
+                    winner=0,
+                    account_id=2,
+                    character_id=7,
+                )
+            ],
         )
         db = Mock()
         rows = [
@@ -226,16 +234,5 @@ class AmaknaOriginalSampleTests(unittest.TestCase):
             grant.assert_called_once_with(db, None, character)
             self.assertEqual(advance.call_args.args[3]["objective_id"], 8839)
             db.execute.return_value.fetchone.side_effect = rows
-            self.assertEqual(source.settle(db, None, character, fight, roster), [])
-            fight.events.append(
-                dict(
-                    kind="administrative_outcome",
-                    command="!winfight",
-                    winner=0,
-                    account_id=2,
-                    character_id=7,
-                )
-            )
-            db.execute.return_value.fetchone.side_effect = rows[:1]
             self.assertEqual(source.settle(db, None, character, fight, roster), [])
             grant.assert_called_once()

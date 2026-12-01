@@ -39,6 +39,7 @@ def objective_predicates(
     running_branch=None,
     remaining_objective=None,
     required_objectives=(),
+    starts_child_quest=None,
 ):
     """Require exact conjunctive native authority, never regex or OR inference."""
     from wakfu_server.combat_local_criteria import parse_local_criterion
@@ -192,7 +193,22 @@ def objective_predicates(
             and required == summit_partial[1]
             and ast.dump(tree) == ast.dump(parse_local_criterion(summit_partial[0]))
         )
-        if reviewed_remaining or reviewed_summit_partial:
+        child_start = (
+            type(starts_child_quest) is int
+            and starts_child_quest > 0
+            and starts_child_quest != quest_id
+            and remaining_objective in objective_ids
+            and running == [quest_id]
+            and not unfinished
+            and any(
+                isinstance(node, ast.UnaryOp)
+                and isinstance(node.op, ast.Not)
+                and _call(node.operand, "IsAchievementActive")
+                and node.operand.args[0].value == starts_child_quest
+                for node in leaves
+            )
+        )
+        if reviewed_remaining or reviewed_summit_partial or child_start:
             unfinished = [remaining_objective]
         elif (
             not single_objective

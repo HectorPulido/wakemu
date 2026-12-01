@@ -66,8 +66,9 @@ def prepare(db, document, existing=None):
         (revision, quest_ids),
     ).fetchall()
     definitions = {row["definition_id"]: row["data"]["native"] for row in rows}
-    combat_missions.validate(merged, definitions)
-    for definition in definitions.values():
+    merged["bindings"] = combat_missions.validate(merged, definitions)
+    for identity in {row["quest_id"] for row in merged["bindings"]}:
+        definition = definitions[identity]
         for reward in definition.get("cjK", []):
             rewards.validate(reward)
     return merged

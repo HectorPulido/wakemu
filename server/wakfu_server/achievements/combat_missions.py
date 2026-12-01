@@ -6,10 +6,20 @@ missions under an explicit reconstructed acceptance policy, and consumes the fig
 """
 
 from . import native_effective_eligibility
+from .ruel_hunts import CATEGORY as RUEL_CATEGORY
 
 from copy import deepcopy
 
 SETTING = "combat_mission_bindings_v1"
+
+
+def _generic_bindings(bindings, definitions):
+    """Ruel's native category belongs to the explicitly assigned hunt provider."""
+    return [
+        rule
+        for rule in bindings
+        if definitions[rule["quest_id"]].get("cjG") != RUEL_CATEGORY
+    ]
 
 
 def validate(document, definitions):
@@ -96,7 +106,7 @@ def validate(document, definitions):
             or row["minimum_level"] < definition["cjP"]
         ):
             raise ValueError("Victory objective level is below native quest level")
-    return document["bindings"]
+    return _generic_bindings(document["bindings"], definitions)
 
 
 def advance(state, event, rules, definitions, *, character, store, now_ms, counts):
@@ -310,13 +320,15 @@ def settle(db, store, character, event):
     definitions = {
         int(identity): value for identity, value in payload["definitions"].items()
     }
-    rules = payload["rules"]
+    rules = _generic_bindings(payload["rules"], definitions)
+    generic_ids = {rule["quest_id"] for rule in rules}
     before = storage.load_locked(db, character["id"])
     now_ms = payload["occurred_at_ms"]
     accepted = deepcopy(before)
     for identity in payload["started"]:
         if (
-            identity not in accepted["running"]
+            identity in generic_ids
+            and identity not in accepted["running"]
             and identity not in accepted["completed"]
         ):
             accepted["running"] = sorted(set(accepted["running"]) | {identity})

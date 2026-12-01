@@ -52,7 +52,7 @@ class ScenePublicationBatchTests(unittest.TestCase):
         )
         with patch(
             "wakfu_server.treasure_definition_projections.project_snapshot_bodies",
-            side_effect=lambda _store, _map, bodies: bodies,
+            side_effect=lambda _store, _map, bodies, *, character: bodies,
         ):
             if fail_batch is None:
                 WorldSessionMixin.sync_scene_world(subject)

@@ -251,7 +251,9 @@ internal static class Planner
                             nativeCoefficientMask: Int(row, "nativeCoefficientMask", 3),
                             nativeDamageFlags: row.TryGetProperty("nativeDamageFlags", out var flags)
                                 ? flags.EnumerateArray().Select(flag => flag.GetInt32()).ToArray() : null,
-                            nativeLocalization: Bool(row, "nativeLocalization"));
+                            nativeLocalization: Bool(row, "nativeLocalization"),
+                            nativeTargetSummon: row.TryGetProperty("nativeTargetSummon", out var targetSummon)
+                                ? targetSummon.GetBoolean() : null);
                         if (kind is "gain_ap" or "gain_mp" or "remove_ap" or "remove_mp"
                             || health == null && kind is "damage" or "heal")
                         {
@@ -272,12 +274,19 @@ internal static class Planner
                         if (footprint != null) SemanticRows.WithOffsets(projected, footprint);
                         bool hasCenter=geometry.TryGetProperty("nativeAreaCenterOnCaster",out var areaCenter);
                         bool hasRadius=geometry.TryGetProperty("nativeAreaUseTargetRadius",out var areaRadius);
+                        bool groupOnCaster = Bool(geometry, "nativeGroupCenterOnCaster");
+                        // A SELF group rebinds the child area's center, while the
+                        // child still tests the size of each prospective recipient.
+                        if (groupOnCaster && (footprint is not { Length: > 0 }
+                            || areaCenter.ValueKind != JsonValueKind.True || areaRadius.ValueKind != JsonValueKind.True
+                            || geometry.TryGetProperty("nativeDirectionalArea", out _)))
+                            throw new ArgumentException("Invalid native group-centered area");
                         if(hasCenter||hasRadius)
                         {
                             if(!hasCenter||!hasRadius||footprint==null
                                 ||areaCenter.ValueKind is not (JsonValueKind.True or JsonValueKind.False)
                                 ||areaRadius.ValueKind is not (JsonValueKind.True or JsonValueKind.False)
-                                ||areaCenter.GetBoolean()==areaRadius.GetBoolean())
+                                ||!groupOnCaster && areaCenter.GetBoolean()==areaRadius.GetBoolean())
                                 throw new ArgumentException("Incomplete native area anchor/radius contract");
                             SemanticRows.WithNativeAreaPolicy(projected,areaCenter.GetBoolean(),areaRadius.GetBoolean());
                         }
@@ -658,7 +667,7 @@ internal static class Planner
             "A" => who.TeamId != caster.TeamId,
             _ => false,
         };
-        return fighters.Where(f => f.IsAlive && Eligible(f)
+        return fighters.Where(f => f.IsAlive && Eligible(f) && row.MatchesSummonStatus(f)
             && (!inArea || (native
                 ? SemanticRows.TryNativeContains(row,caster,from,aim,f,out bool contains)&&contains
                 : MonsterTactics.FootprintAt(f, f == caster ? from : f.CellId).Any(area!.Contains)))).ToList();

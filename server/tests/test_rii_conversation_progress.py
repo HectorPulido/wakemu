@@ -1,4 +1,4 @@
-"""Captured Rii conversations progress only their owner's active quest."""
+"""Captured Rii conversations progress the owner's qualified journal."""
 import copy
 import struct
 import unittest
@@ -75,7 +75,8 @@ class RiiConversationTests(unittest.TestCase):
         self.db.execute.side_effect = lambda sql, args: Mock(
             fetchone=Mock(
                 return_value={"data": {"native": native.get(args[0], self.definition)}}
-            )
+            ),
+            fetchall=Mock(return_value=[]),
         )
         self.store = Mock()
         self.store.connection.return_value = nullcontext(self.db)
@@ -224,6 +225,43 @@ class RiiConversationTests(unittest.TestCase):
             result = progress.choose(self.store, 2, 1, character, session, request)
         self.assertEqual(result["packet"], (12218, struct.pack(">i", 5775)))
         self.assertTrue({10596, 10613}.issubset(self.state["objectives"]))
+
+    def test_completed_orientation_recovers_only_otomais_actual_introduction(self):
+        self.state.update(running=[5164], completed=[5160], tracking=[5164])
+        before = copy.deepcopy(self.state)
+        row = self.spec()[1][0]
+        character, session, request = self.session(
+            row, [(5772, 13288), (5773, 13289), (5774, 13307)]
+        )
+        with patch.object(progress.npc_world, "load_scene", return_value=[row]):
+            result = progress.choose(self.store, 2, 1, character, session, request)
+        self.assertEqual(result["packet"], (12218, struct.pack(">i", 5775)))
+        self.assertEqual(
+            [body for code, body in result["packets"] if code == 13832],
+            [struct.pack(">qi", 1, 10596)],
+        )
+        self.assertEqual(self.state, dict(before, objectives=[10596]))
+        progress.storage.record_event.assert_called_once_with(
+            self.db,
+            1,
+            "rii-introduction-flag:10596",
+            {"kind": "rii_introduction", "objective_id": 10596},
+        )
+
+    def test_introduction_recovery_requires_completed_orientation_and_otomai(self):
+        for completed, speaker in (([], 1), ([5160], 0)):
+            with self.subTest(completed=completed, speaker=speaker):
+                self.state.update(running=[], tracking=[], completed=completed)
+                before = copy.deepcopy(self.state)
+                row, edges, _ = self.spec()[speaker]
+                character, session, request = self.session(row, edges)
+                with patch.object(progress.npc_world, "load_scene", return_value=[row]):
+                    result = progress.choose(
+                        self.store, 2, 1, character, session, request
+                    )
+                self.assertEqual(result["packets"], [])
+                self.assertEqual(self.state, before)
+        progress.storage.record_event.assert_not_called()
 
     def test_huly_returns_after_intro_with_native_action_and_information(self):
         row = self.spec()[0][0]

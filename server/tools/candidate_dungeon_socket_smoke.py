@@ -18,7 +18,7 @@ import time
 
 from psycopg.conninfo import conninfo_to_dict
 from protocol_codec import DIRECTIONS
-from wakfu_server import generic_transports, proto_dungeon
+from wakfu_server import generic_transports, native_catalog, proto_dungeon
 from wakfu_server.maps.dungeon_runtime_config import active_configuration
 from wakfu_server.store import Store
 from wakfu_server.paths import DATA_ROOT
@@ -319,7 +319,7 @@ def full_room_cycle(store, peers, identities, config, instance_id):
         )
         reports[-1]["automatic_party_exit_verified"] = True
         return reports
-    catalog = json.loads((DATA_ROOT / "native-generic-teleporters.json").read_text())
+    catalog = native_catalog.load(DATA_ROOT / "native-generic-teleporters.json")
     final_room_cells = set(map(tuple, config["topology"]["rooms"][-1]["cells"]))
     exits = [
         (source, destination)
@@ -423,10 +423,19 @@ def main():
         os.environ["WAKFU_DATABASE_URL"],
         password_file=os.environ["WAKFU_DATABASE_PASSWORD_FILE"],
     )
+    try:
+        print(json.dumps(run_native_dungeon(store, args.route_key, phase)))
+    finally:
+        store.close()
+
+
+def run_native_dungeon(store, route_key, phase):
+    """Exercise one ordinary native dungeon run with two new fixture owners."""
+    initial_reconnect = initial_reconnect_enabled(phase)
     peers = []
     try:
         with store.connection() as db:
-            config = active_configuration(db, args.route_key)
+            config = active_configuration(db, route_key)
         route = config["route"]
         source = generic_transports.source(
             route["entry_map_id"], route["entry_object_id"]
@@ -549,7 +558,7 @@ def main():
             )
             if group is None or len(group["members"]) != expected_count:
                 raise AssertionError("First room has the wrong native monster count")
-        if initial_reconnect_enabled(phase):
+        if initial_reconnect:
             first.close()
             first = Peer()
             peers[0] = first
@@ -605,25 +614,21 @@ def main():
                         raise AssertionError(
                             "Dungeon reward receipts changed during exterior reconnect"
                         )
-        print(
-            json.dumps(
-                {
-                    "passed": True,
-                    "scope": phase,
-                    "full_room_victory_progression_verified": phase == "full",
-                    "initial_dungeon_reconnect_verified": phase == "entry",
-                    "in_combat_reselect_verified": False,
-                    "instance_id": instance_id,
-                    "first_room_monsters": expected_count,
-                    "room_reports": reports,
-                }
-            )
-        )
+        return {
+            "passed": True,
+            "scope": phase,
+            "full_room_victory_progression_verified": phase == "full",
+            "initial_dungeon_reconnect_verified": phase == "entry",
+            "in_combat_reselect_verified": False,
+            "asset_map": route["start_map_id"],
+            "instance_id": instance_id,
+            "first_room_monsters": expected_count,
+            "room_reports": reports,
+        }
     finally:
         for peer in peers:
             peer.close()
         stop_test_session_heartbeats()
-        store.close()
 
 
 if __name__ == "__main__":

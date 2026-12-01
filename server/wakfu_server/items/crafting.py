@@ -17,6 +17,8 @@ from collections import defaultdict
 
 from psycopg.types.json import Jsonb
 
+from wakfu_server import seasonal_stuffing
+from wakfu_server.achievements import zwombbit_laboratory
 from . import craft_wire
 from .craft_planner import plan
 from .inventory_items import _lease, insertion
@@ -100,7 +102,16 @@ def _station(catalog, character, table_id, station):
     return definition
 
 
-def _recipe(catalog, definition, recipe_id, *, db=None, account_id=None):
+def _recipe(
+    catalog,
+    definition,
+    recipe_id,
+    *,
+    db=None,
+    store=None,
+    account_id=None,
+    character=None,
+):
     if not catalog.authorize_recipe(definition["definition_id"], recipe_id):
         raise ValueError("Recipe is not allowed at this native station")
     recipe = catalog.recipes.get(recipe_id)
@@ -112,7 +123,17 @@ def _recipe(catalog, definition, recipe_id, *, db=None, account_id=None):
         and recipe.get("raw_cvd") is False
         and recipe.get("raw_ckE") == []
     )
-    if not ordinary:
+    if recipe_id in zwombbit_laboratory.RECIPES:
+        zwombbit_laboratory.authorize_recipe(
+            db, account_id, character, definition, recipe
+        )
+    elif recipe_id == 3206:
+        from wakfu_server.achievements import frigost_klime_recipes
+
+        frigost_klime_recipes.authorize(db, account_id, character, definition, recipe)
+    elif recipe_id in seasonal_stuffing.RECIPES:
+        seasonal_stuffing.authorize_recipe(db, store, character, definition, recipe)
+    elif not ordinary:
         # Native eOh checks the account's eTo learned-recipe collection;
         # eTy.SECRET(0) uses that same fact to authorize discovery. Other
         # expressions and AUTO_CONSUME_ITEM(1) require separate contracts.
@@ -225,6 +246,7 @@ def _plan(store, db, account_id, character_id, catalog, recipe, batch_count):
     from .craft_upgrade_policy import protected_ingredients
 
     protected.update(protected_ingredients(db, recipe, character))
+    quest_products = zwombbit_laboratory.quest_products(recipe, character)
     material_plan = plan(
         catalog,
         recipe["recipe_id"],
@@ -234,6 +256,7 @@ def _plan(store, db, account_id, character_id, catalog, recipe, batch_count):
         containers=character["inventory_containers"],
         builds=character["builds"],
         protected_uids=protected,
+        quest_products=quest_products,
     )
     if protected.intersection(row["uid"] for row in material_plan["consumed"]):
         raise ValueError("Crafting cannot consume an offered item")
@@ -250,6 +273,7 @@ def _plan(store, db, account_id, character_id, catalog, recipe, batch_count):
             containers=character["inventory_containers"],
             builds=character["builds"],
             protected_uids=protected,
+            quest_products=quest_products,
             singleton_products={
                 reference: len(states) for reference, states in preserved.items()
             },
@@ -350,7 +374,13 @@ def begin(
             station = resolve_current(character, table_id)
         definition = _station(catalog, character, table_id, station)
         recipe = _recipe(
-            catalog, definition, request["recipe_id"], db=db, account_id=account_id
+            catalog,
+            definition,
+            request["recipe_id"],
+            db=db,
+            store=store,
+            account_id=account_id,
+            character=character,
         )
         if character["map_id"] == 1361 and table_id == 34582:
             from wakfu_server.achievements import incarnam_resources
@@ -362,6 +392,8 @@ def begin(
             ):
                 raise ValueError("Incarnam crafting tutorial is not active")
         batch_count, mode = _batch(opcode, request, recipe)
+        if recipe["recipe_id"] in seasonal_stuffing.RECIPES and batch_count != 1:
+            raise ValueError("The seasonal stuffing recipe makes one dish at a time.")
         from wakfu_server.profession_store import stored_level
 
         table_level = stored_level(db, account_id, definition["profession_id"])
@@ -554,6 +586,7 @@ def cancel(store, account_id, generation, character_id, token, version, body):
 def _apply_inventory(db, character_id, character, material_plan):
     from wakfu_server.inventory_elements import create, save
     from wakfu_server.inventory_uids import allocate
+    from wakfu_server import quest_inventory
 
     original = {row["uid"]: row for row in character["inventory_items"]}
     final = {row["uid"]: row for row in material_plan["final_items"]}
@@ -574,6 +607,12 @@ def _apply_inventory(db, character_id, character, material_plan):
             )
             packets.append((12470, struct.pack(">qh", uid, delta)))
     for placement in material_plan["product_placements"]:
+        if placement.get("quest_item") is True:
+            item = quest_inventory.grant(
+                db, character_id, placement["reference"], placement["quantity"]
+            )
+            packets.append(item["quest_packet"])
+            continue
         if placement["merge_uid"] is not None:
             # The final quantity diff above already publishes the net delta;
             # emitting this placement again would duplicate a merged product.
@@ -670,7 +709,13 @@ def complete(
         ):
             raise ValueError("Crafting station changed during occupation")
         recipe = _recipe(
-            catalog, definition, row["recipe_id"], db=db, account_id=account_id
+            catalog,
+            definition,
+            row["recipe_id"],
+            db=db,
+            store=store,
+            account_id=account_id,
+            character=character,
         )
         from wakfu_server.profession_store import stored_level, award
 
@@ -748,6 +793,12 @@ def complete(
                 quantity=row["batch_count"],
             )
         )
+        if row["recipe_id"] in seasonal_stuffing.RECIPES:
+            packets.extend(
+                seasonal_stuffing.cooked(
+                    db, store, character, definition, recipe, token, consumed, products
+                )
+            )
         if row["map_id"] == 1361 and row["recipe_id"] == 9323:
             from wakfu_server.achievements import incarnam_resources
 

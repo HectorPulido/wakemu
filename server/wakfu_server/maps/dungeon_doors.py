@@ -6,6 +6,33 @@ from wakfu_server import generic_transports, player_parties
 from wakfu_server import dungeon_achievement_authority
 
 
+def _scoped_neo_door_allowed(db, run, actor, travelers, body, topology):
+    from wakfu_server.achievements import neo_raid_contracts, neo_raid_scope
+    from wakfu_server.maps import dungeon_runtime
+
+    raid = neo_raid_contracts.BY_DUNGEON.get(run["definition_id"])
+    if raid is None or raid.map_id != actor["map_id"] or topology is None:
+        return False
+    key = f"native_neo_raid_{raid.dungeon}"
+    if run.get("context_route_key") != key:
+        return False
+    pin = (key, run["context_policy_version"])
+    source_id, destination_id = struct.unpack_from(">qi", body)
+    if not any(
+        (door["source_id"], door.get("destination_id")) == (source_id, destination_id)
+        for door in topology.get("doors", ())
+    ):
+        return False
+    route, pinned = dungeon_runtime.configuration_for_instance(db, run["instance_id"])
+    if route["context_route_key"] != key or pinned["topology"] != topology:
+        return False
+    for traveler in travelers:
+        scope = neo_raid_scope.for_owner(db, traveler)
+        if scope is None or scope.route_pins().get(raid.dungeon) != pin:
+            return False
+    return True
+
+
 def resolve(
     character,
     body,
@@ -297,16 +324,24 @@ def _advance(
         elif side_destination is not None:
             destination = side_destination
         else:
+
+            def criterion_allowed(criterion):
+                if criterion.strip() == "IsNeoServer()" and _scoped_neo_door_allowed(
+                    db, run, actor, travelers, body, topology
+                ):
+                    return True
+                return dungeon_achievement_authority.evaluate(
+                    store,
+                    criterion,
+                    character=store.character(account_id, character_id, db),
+                )
+
             source_room, destination_room, destination = resolve(
                 actor,
                 body,
                 source_allowed=source_allowed,
                 room_for_position=room_for_position,
-                criterion_allowed=lambda criterion: dungeon_achievement_authority.evaluate(
-                    store,
-                    criterion,
-                    character=store.character(account_id, character_id, db),
-                ),
+                criterion_allowed=criterion_allowed,
                 topology=topology,
             )
             entry_transfer = None

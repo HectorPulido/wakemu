@@ -8,16 +8,19 @@ connection remains an explicit reviewed binding in the published profile.
 from copy import deepcopy
 
 from . import counter_missions
+from . import native_effective_eligibility
 
 EVENT_KINDS = frozenset(
     (
         "character_ready",
+        "mentor_newcomer_milestone",
         "boat_departure",
         "emote_performed",
         "party_pad_completed",
         "owned_dungeon_boss_completed",
         "owned_room_defeat",
         "owned_trial_entered",
+        "haven_ranch_entered",
         "monster_harvest",
         "resource_harvest",
         "resource_action_completed",
@@ -31,6 +34,7 @@ EVENT_KINDS = frozenset(
         "transport_registered",
         "transport_interacted",
         "transport_entered",
+        "neo_hq_entered",
         "world_walk_checkpoint",
         "environmental_completed",
         "artifact_traversed",
@@ -44,6 +48,7 @@ EVENT_KINDS = frozenset(
         "map_enter",
         "map_departure",
         "quest_completed",
+        "madrague_weekly_counter_completed",
         "dungeon_completed",
         "moon_relic_stele_pair_completed",
         "aguabrial_intervention_final",
@@ -51,6 +56,9 @@ EVENT_KINDS = frozenset(
         "pandalucia_qualified_dungeon_completed",
         "sadida_qualified_dungeon_completed",
         "crimson_qualified_dungeon_completed",
+        "turquoise_qualified_dungeon_completed",
+        "forfut_qualified_dungeon_completed",
+        "ouginak_qualified_dungeon_completed",
         "dungeon_entered",
         "rift_entered",
         "rift_won",
@@ -117,7 +125,8 @@ def definitions_by_id(definitions):
 def _quest(definitions, identity, *, visible=True):
     _positive(identity, "quest id")
     row = definitions.get(identity)
-    if row is None or (visible and row.get("aqb") is not False):
+    hidden_mentor = native_effective_eligibility.reviewed_hidden_mentor_definition(row)
+    if row is None or (visible and row.get("aqb") is not False and not hidden_mentor):
         raise ValueError("Unsupported native mission in toolkit profile")
     return row
 
@@ -150,12 +159,16 @@ def _event(row):
     ):
         raise ValueError("Acquired loot requires its actual native item reference")
     elif row["kind"] in (
+        "neo_hq_entered",
         "moon_relic_stele_pair_completed",
         "aguabrial_intervention_final",
         "ogrest_wrath_dungeon_completed",
         "pandalucia_qualified_dungeon_completed",
         "sadida_qualified_dungeon_completed",
         "crimson_qualified_dungeon_completed",
+        "turquoise_qualified_dungeon_completed",
+        "forfut_qualified_dungeon_completed",
+        "ouginak_qualified_dungeon_completed",
     ):
         _positive(row.get("reference"), "qualified dungeon reference")
     elif row["kind"] == "environmental_completed":
@@ -240,6 +253,7 @@ def validate(profile, definitions):
                 "count_threshold",
                 "owned_route",
                 "minimum_level",
+                "scoped_neo_intro",
             ),
         )
         _label(row["id"], "binding id")
@@ -248,6 +262,25 @@ def validate(profile, definitions):
         ids.add(row["id"])
         objective = _objective(by_id, row["quest_id"], row["objective_id"])
         _event(row["event"])
+        if "scoped_neo_intro" in row:
+            if type(row["scoped_neo_intro"]) is not bool:
+                raise ValueError("Invalid scoped Neo intro policy")
+            expected = {
+                (11563, "world_walk_checkpoint", 11563),
+                (11564, "neo_hq_entered", 4741),
+            }
+            if row["scoped_neo_intro"] and (
+                row["quest_id"] != 5609
+                or (
+                    row["objective_id"],
+                    row["event"]["kind"],
+                    row["event"].get("reference"),
+                )
+                not in expected
+            ):
+                raise ValueError(
+                    "Scoped Neo intro is restricted to its exact native objectives"
+                )
         if row["event"]["kind"] == "character_ready":
             raise ValueError("Character-ready is activation-only")
         if "minimum_level" in row and (
@@ -345,6 +378,7 @@ def validate(profile, definitions):
                 "requires_objectives",
                 "minimum_level",
                 "admission_evidence",
+                "scoped_neo_intro",
             ),
         )
         _label(row["id"], "activation id")
@@ -353,6 +387,18 @@ def validate(profile, definitions):
         ids.add(row["id"])
         _quest(by_id, row["quest_id"])
         _event(row["event"])
+        if "scoped_neo_intro" in row:
+            if type(row["scoped_neo_intro"]) is not bool:
+                raise ValueError("Invalid scoped Neo intro policy")
+            if row["scoped_neo_intro"] and (
+                row["quest_id"] != 5609
+                or row["event"] != {"kind": "world_walk_checkpoint", "reference": 11563}
+                or set(row.get("maps", ())) != {527, 1134, 1135, 1136}
+                or row.get("instances") != [0]
+            ):
+                raise ValueError(
+                    "Scoped Neo enrollment requires its exact public ship walk"
+                )
         if row["event"]["kind"] == "character_ready":
             if (
                 type(row.get("minimum_level")) is not int

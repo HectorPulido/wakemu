@@ -180,6 +180,17 @@ def reconstructed_fulmoon_scene(geometry):
         native_border_scope_cells=cells,
         native_border_cells=border,
         native_border_policy=DECLARED_COMPONENT_POLICY,
+        # Spell 5689 refreshes the totems on neutral 1112 markers after it
+        # retires their first generation. Use the original Ready totem points
+        # as reconstructed marker positions on this arena.
+        native_initial_glyphs=[
+            dict(reference=1112, level=0, cell=list(cell))
+            for group, cell in targets.items()
+            if group != 177776
+        ],
+        native_initial_glyph_policy="wakemu.fulmoon.elemental-totem-markers.v1",
+        native_initial_glyph_authority="reconstructed_on_original_ready_totem_points",
+        native_initial_glyph_source_url="https://wakfulabs.com/dungeons/boss-ultimes/cime-grand-totem/",
     )
     layout[
         "setup_scope"

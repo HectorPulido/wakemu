@@ -1,0 +1,776 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Original Schnek Cave objects, action predicates, timings and scenario callbacks. The local guard roster uses existing native Schnek species.",
+  "definitions": [
+    {
+      "d": 3317,
+      "aHe": "IsAchievementActive(3317)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 538,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 6997,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 8,
+              "ckh": 45,
+              "cki": 0,
+              "ckj": 1119,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5672,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21003,
+            4
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5626,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            581179
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 81,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 0,
+      "cka": "ach.538",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3319,
+      "aHe": "IsAchievementActive(3319)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 538,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7019,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 10,
+              "ckh": 1,
+              "cki": -2,
+              "ckj": 1119,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7020,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -2,
+              "ckh": 10,
+              "cki": -2,
+              "ckj": 1119,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7021,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -14,
+              "ckh": -3,
+              "cki": -2,
+              "ckj": 1119,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 5678,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21003,
+            8
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 5677,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            581179
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 81,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 2,
+      "cka": "ach.538",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "zinit-schnek-mercenary-3317-27830",
+      "quest_id": 3317,
+      "objective_id": 6997,
+      "mode": "encounter",
+      "source": {
+        "x": 8.0,
+        "y": 45.0,
+        "z": 0.0,
+        "id": 27830,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_2",
+        "map_id": 1119,
+        "payload_hex": "02000000000b010000000d000001045f000000080000002d00000001010101000e000000043131373900000000000101",
+        "native_parameters": "1179",
+        "descriptor_id": 1179
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1179,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1443,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1476,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2849,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3317) and !IsAchievementObjectiveComplete(6997) and !IsHero()",
+                    "parameters": [
+                      "2242"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1443,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1476,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2849,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3317) and !IsAchievementObjectiveComplete(6997) and !IsHero()",
+                "parameters": [
+                  "2242"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1476,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2849,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3317) and !IsAchievementObjectiveComplete(6997) and !IsHero()",
+            "parameters": [
+              "2242"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          8,
+          46,
+          0
+        ],
+        [
+          8,
+          44,
+          0
+        ],
+        [
+          7,
+          45,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [
+        {
+          "reference": 4246,
+          "count": 1
+        },
+        {
+          "reference": 4247,
+          "count": 1
+        },
+        {
+          "reference": 4248,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2242,
+        "begin_event": 18364,
+        "win_event": 18366,
+        "loss_event": 18367,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "31da6e1c07bb82cbc60abf6f390b22bb53fdac7aa6af484b0ee474d4e2f6c6ef",
+      "timing_basis": "The installed source requires its original 6000 ms occupation.",
+      "evidence": "Installed category 538 physical source and scenario. Client script SHA256 d451c3476f9badcb565c6473f62f4b1919409e66f67c1e40f1b1f7839de17e9a. The local roster uses one of each existing regional Schnek 4246, 4247 and 4248 because the installed callbacks do not specify the original species or counts."
+    },
+    {
+      "id": "zinit-schnek-mercenary-3319-27831",
+      "quest_id": 3319,
+      "objective_id": 7019,
+      "mode": "encounter",
+      "source": {
+        "x": 10.0,
+        "y": 1.0,
+        "z": -2.0,
+        "id": 27831,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_0",
+        "map_id": 1119,
+        "payload_hex": "02000000000b010000000d000001045f0000000a00000001fffe0001010101000f000000043131383000000000000101",
+        "native_parameters": "1180",
+        "descriptor_id": 1180
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1180,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1436,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1469,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2842,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3319) and !IsAchievementObjectiveComplete(7019) and !IsHero()",
+                    "parameters": [
+                      "2263"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1436,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1469,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2842,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3319) and !IsAchievementObjectiveComplete(7019) and !IsHero()",
+                "parameters": [
+                  "2263"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1469,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2842,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3319) and !IsAchievementObjectiveComplete(7019) and !IsHero()",
+            "parameters": [
+              "2263"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          10,
+          2,
+          -2
+        ],
+        [
+          10,
+          0,
+          -2
+        ],
+        [
+          9,
+          1,
+          -2
+        ],
+        [
+          11,
+          1,
+          -2
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [
+        {
+          "reference": 4246,
+          "count": 1
+        },
+        {
+          "reference": 4247,
+          "count": 1
+        },
+        {
+          "reference": 4248,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2263,
+        "begin_event": 18562,
+        "win_event": 18564,
+        "loss_event": 18565,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "57146bcc7b6d0deafbe04e51b3e87c7caf7c62c43740b8ace305316d3240773f",
+      "timing_basis": "The installed source requires its original 6000 ms occupation.",
+      "evidence": "Installed category 538 physical source and scenario. Client script SHA256 6adc4c8888a643207f206666fd92a33e5aa4ce197acbebeabb6e8cb4df3af009. The local roster uses one of each existing regional Schnek 4246, 4247 and 4248 because the installed callbacks do not specify the original species or counts."
+    },
+    {
+      "id": "zinit-schnek-mercenary-3319-27832",
+      "quest_id": 3319,
+      "objective_id": 7020,
+      "mode": "encounter",
+      "source": {
+        "x": -2.0,
+        "y": 10.0,
+        "z": -2.0,
+        "id": 27832,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_0",
+        "map_id": 1119,
+        "payload_hex": "02000000000b010000000d000001045ffffffffe0000000afffe0001010101000f000000043131383100000000000101",
+        "native_parameters": "1181",
+        "descriptor_id": 1181
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1181,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1437,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1470,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2843,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3319) and !IsAchievementObjectiveComplete(7020) and !IsHero()",
+                    "parameters": [
+                      "2264"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1437,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1470,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2843,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3319) and !IsAchievementObjectiveComplete(7020) and !IsHero()",
+                "parameters": [
+                  "2264"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1470,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2843,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3319) and !IsAchievementObjectiveComplete(7020) and !IsHero()",
+            "parameters": [
+              "2264"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -2,
+          11,
+          -2
+        ],
+        [
+          -2,
+          9,
+          -2
+        ],
+        [
+          -3,
+          10,
+          -2
+        ],
+        [
+          -1,
+          10,
+          -2
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [
+        {
+          "reference": 4246,
+          "count": 1
+        },
+        {
+          "reference": 4247,
+          "count": 1
+        },
+        {
+          "reference": 4248,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2264,
+        "begin_event": 18567,
+        "win_event": 18569,
+        "loss_event": 18570,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "57146bcc7b6d0deafbe04e51b3e87c7caf7c62c43740b8ace305316d3240773f",
+      "timing_basis": "The installed source requires its original 6000 ms occupation.",
+      "evidence": "Installed category 538 physical source and scenario. Client script SHA256 c54bab6c420c2fd64faaf4f1a18aaae6a1a550e65406c85190c8b11a2d18b38e. The local roster uses one of each existing regional Schnek 4246, 4247 and 4248 because the installed callbacks do not specify the original species or counts."
+    },
+    {
+      "id": "zinit-schnek-mercenary-3319-27833",
+      "quest_id": 3319,
+      "objective_id": 7021,
+      "mode": "encounter",
+      "source": {
+        "x": -14.0,
+        "y": -3.0,
+        "z": -2.0,
+        "id": 27833,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-1",
+        "map_id": 1119,
+        "payload_hex": "02000000000b010000000d000001045ffffffff2fffffffdfffe0001010101000f000000043131383200000000000101",
+        "native_parameters": "1182",
+        "descriptor_id": 1182
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1182,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1438,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1471,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2844,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3319) and !IsAchievementObjectiveComplete(7021) and !IsHero()",
+                    "parameters": [
+                      "2265"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1438,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1471,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2844,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3319) and !IsAchievementObjectiveComplete(7021) and !IsHero()",
+                "parameters": [
+                  "2265"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1471,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2844,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3319) and !IsAchievementObjectiveComplete(7021) and !IsHero()",
+            "parameters": [
+              "2265"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -14,
+          -2,
+          -2
+        ],
+        [
+          -14,
+          -4,
+          -2
+        ],
+        [
+          -15,
+          -3,
+          -2
+        ],
+        [
+          -13,
+          -3,
+          -2
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [
+        {
+          "reference": 4246,
+          "count": 1
+        },
+        {
+          "reference": 4247,
+          "count": 1
+        },
+        {
+          "reference": 4248,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2265,
+        "begin_event": 18572,
+        "win_event": 18574,
+        "loss_event": 18575,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "57146bcc7b6d0deafbe04e51b3e87c7caf7c62c43740b8ace305316d3240773f",
+      "timing_basis": "The installed source requires its original 6000 ms occupation.",
+      "evidence": "Installed category 538 physical source and scenario. Client script SHA256 500ca0dd1184bf2bca988a555bccb7b871ebd268882196f07e62c691fcd8b56d. The local roster uses one of each existing regional Schnek 4246, 4247 and 4248 because the installed callbacks do not specify the original species or counts."
+    }
+  ]
+}

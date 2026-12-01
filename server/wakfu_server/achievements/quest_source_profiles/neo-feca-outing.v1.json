@@ -1,0 +1,256 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "provenance": "Original local Neo tier-ten outing for an existing ordinary native Feca enchantment drop; the encounter does not grant a quest objective.",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "d": 5609,
+      "aHe": "IsNeoServer()\r\nand IsAchievementActive(5609)",
+      "aeV": 2,
+      "aqb": false,
+      "bwX": 5571,
+      "cjG": 953,
+      "cjH": true,
+      "cjI": "IsNeoServer()\r\nand GetRealLevel() >= 12",
+      "cjJ": [
+        {
+          "d": 11563,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 7,
+              "ckh": -22,
+              "cki": -50,
+              "ckj": 1136,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": -18,
+              "ckh": 44,
+              "cki": -60,
+              "ckj": 1135,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": -41,
+              "ckh": -9,
+              "cki": 0,
+              "ckj": 1134,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": 6,
+              "ckh": 89,
+              "cki": 0,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11564,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11563)",
+          "ckd": [
+            {
+              "ckg": -28,
+              "ckh": -115,
+              "cki": 40,
+              "ckj": 1137,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": 7,
+              "ckh": -22,
+              "cki": -50,
+              "ckj": 1136,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": -18,
+              "ckh": 44,
+              "cki": -60,
+              "ckj": 1135,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": -41,
+              "ckh": -9,
+              "cki": 0,
+              "ckj": 1134,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": 6,
+              "ckh": 89,
+              "cki": 0,
+              "ckj": 527,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": -2,
+              "ckh": -3,
+              "cki": -8,
+              "ckj": 1461,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 11565,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(11564)",
+          "ckd": [
+            {
+              "ckg": 7,
+              "ckh": -22,
+              "cki": -50,
+              "ckj": 1136,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": -28,
+              "ckh": -115,
+              "cki": 40,
+              "ckj": 1137,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": -18,
+              "ckh": 44,
+              "cki": -60,
+              "ckj": 1135,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": -41,
+              "ckh": -9,
+              "cki": 0,
+              "ckj": 1134,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": 6,
+              "ckh": 89,
+              "cki": 0,
+              "ckj": 527,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": 0,
+              "ckh": 2,
+              "cki": 0,
+              "ckj": 1464,
+              "native_class": "aJO"
+            },
+            {
+              "ckg": -2,
+              "ckh": -3,
+              "cki": -8,
+              "ckj": 1461,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 10422,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            32704,
+            1
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 10483,
+          "aeV": 5,
+          "ckk": true,
+          "ckl": [
+            32817,
+            10
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 10484,
+          "aeV": 11,
+          "ckk": true,
+          "ckl": [
+            2500
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 12,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": 1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": true,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 0,
+      "cka": "ach.953",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "neo-d218-feca-outing",
+      "quest_id": 5609,
+      "objective_id": 11565,
+      "native_definition_sha256": "e67784f9827785749cea1b010f9315d1b3d2039715f4ba608914b46b691f5040",
+      "mode": "encounter",
+      "source": {
+        "id": 5841,
+        "map_id": 1252,
+        "type": "LocalNeoFecaOuting",
+        "auto": false
+      },
+      "action": {
+        "criterion": "IsAchievementComplete(5609) and not IsHero()",
+        "effects": []
+      },
+      "approaches": [
+        [
+          -20,
+          -148,
+          -60
+        ]
+      ],
+      "roster": [
+        {
+          "reference": 5841,
+          "count": 4
+        }
+      ],
+      "scenario": null,
+      "native_occupation_ms": 0,
+      "evidence": [
+        "Installed breed5841 has a standalone normal 0.5% one-item29719 drop; no existing current group or roster supplies it.",
+        "Published native exterior1252 pose accepts the full local owner-only group. Existing loot rates and native level175 are preserved."
+      ]
+    }
+  ]
+}

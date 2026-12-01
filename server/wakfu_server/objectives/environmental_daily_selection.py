@@ -3,11 +3,12 @@
 The original server seed is unrecovered. One UTC-day/category choice uses the
 sorted qualified immutable pool; level checks never reroll that global choice.
 """
+from wakfu_server.hunter_rotation import DAY_MS, effective_ms
+
 from . import environmental_presence as presence
 from .environmental_runtime import integer
 from .environmental_service import _lock_owner
 
-DAY_MS = 86400000
 POLICY = "wakemu.daily-hunter-utc-sorted-rotation-v1"
 
 
@@ -84,6 +85,7 @@ def select_for_character(db, store, character, *, now_ms=None, bag_session=None)
         return ()
     if active["interpretation_policy"] != POLICY:
         raise ValueError("Unsupported daily hunter selector policy")
+    now_ms = effective_ms(db, now_ms)
     day = now_ms // DAY_MS
     categories = db.execute(
         "SELECT category_id FROM recurring_hunter_daily_members WHERE pool_version=%s "

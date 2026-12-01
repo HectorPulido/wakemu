@@ -528,6 +528,51 @@ class SocialSessionMixin:
             )
         return DispatchResult.FALLTHROUGH
 
+    def execute_build_command(self, text):
+        from wakfu_server import builds
+        from wakfu_server.ecology_feedback import information
+
+        character = self.state.character
+        args = text.split()[1:]
+        try:
+            if not args:
+                modulation = character.get("dungeon_modulation", {})
+                temporary = (
+                    modulation.get("build_index")
+                    if modulation.get("automatic")
+                    else None
+                )
+                entries = [
+                    f"{index} (level {builds.effective_sheet_level(character, index)})"
+                    for index in builds.catalog_indices(character)
+                    if index != temporary
+                ]
+                message = (
+                    "Owned builds: " + ", ".join(entries) + ". Use !build <index>."
+                )
+            elif (
+                len(args) == 1
+                and args[0].isascii()
+                and args[0].isdigit()
+                and len(args[0]) <= 3
+                and builds.valid_index(int(args[0]))
+            ):
+                index = int(args[0])
+                selected = self.activate_owned_build(character["id"], index)
+                level = builds.effective_sheet_level(
+                    selected, selected.get("active_build_index", 0)
+                )
+                message = f"Selected build {index}. Effective level: {level}."
+            else:
+                message = (
+                    "Use !build to list your builds, or !build <index> to select one."
+                )
+        except ValueError as error:
+            message = f"Build command: {error}."
+        self.runtime.send(
+            self.state.connection, self.state.service, *information(message)
+        )
+
     def handle_local_chat(self):
         self.state.text = self.runtime.decode_body(
             "out", self.state.opcode, self.state.body
@@ -535,13 +580,72 @@ class SocialSessionMixin:
         local_command = (
             self.state.text.split(None, 1)[0].lower() if self.state.text else ""
         )
+        if local_command == "!build":
+            self.execute_build_command(self.state.text)
+            return DispatchResult.CONTINUE
         if local_command in ("!tasks", "!challenge", "!adventures"):
             self.execute_objectives_command(self.state.text)
+            return DispatchResult.CONTINUE
+        if local_command == "!localhunt":
+            from wakfu_server.objectives import local_maine_goon_hunt, local_pirate_crew
+
+            hunt = self.state.text.lower().split()[1:2]
+            if hunt == ["fleaster"]:
+                from wakfu_server.achievements import local_fleaster
+
+                local_fleaster.handle(self, self.state.text)
+            elif hunt == ["kwismas"]:
+                from wakfu_server import kwismas_clothing
+
+                kwismas_clothing.handle_hunt(self, self.state.text)
+            elif hunt == ["madrague"]:
+                from wakfu_server.achievements import madrague_sand_hunt
+
+                madrague_sand_hunt.handle(self, self.state.text)
+            elif hunt == ["pirate"]:
+                local_pirate_crew.handle(self, self.state.text)
+            else:
+                local_maine_goon_hunt.handle(self, self.state.text)
+            return DispatchResult.CONTINUE
+        if local_command == "!redmakhar":
+            from wakfu_server.achievements import ruel_red_makhar
+
+            ruel_red_makhar.handle(self, self.state.text)
+            return DispatchResult.CONTINUE
+        if local_command == "!bestial":
+            from wakfu_server import bestial_dialogue
+
+            bestial_dialogue.command(self, self.state.text)
+            return DispatchResult.CONTINUE
+        if local_command == "!neo":
+            from wakfu_server import neo_raid_dialogue
+
+            neo_raid_dialogue.command(self, self.state.text)
+            return DispatchResult.CONTINUE
+        if local_command == "!anniversary":
+            from wakfu_server.achievements import anniversary_excavation
+
+            anniversary_excavation.handle(self, self.state.text)
+            return DispatchResult.CONTINUE
+        if local_command == "!stuffing":
+            from wakfu_server import seasonal_stuffing
+
+            seasonal_stuffing.command(self, self.state.text)
+            return DispatchResult.CONTINUE
+        if local_command == "!glimmer":
+            from wakfu_server.achievements import spirit_glimmer_investigation
+
+            spirit_glimmer_investigation.handle(self, self.state.text)
             return DispatchResult.CONTINUE
         if local_command == "!supplies":
             from . import misty_isle_supplies_dispatch
 
             misty_isle_supplies_dispatch.handle(self, self.state.text)
+            return DispatchResult.CONTINUE
+        if local_command == "!sanctuary":
+            from . import misty_sanctuary_alignment_dispatch
+
+            misty_sanctuary_alignment_dispatch.handle(self, self.state.text)
             return DispatchResult.CONTINUE
         if local_command == "!relics":
             from . import misty_isle_temple_dispatch
@@ -552,6 +656,37 @@ class SocialSessionMixin:
             from . import misty_isle_assault_dispatch
 
             misty_isle_assault_dispatch.handle(self, self.state.text)
+            return DispatchResult.CONTINUE
+        if local_command == "!mentor":
+            from psycopg import Error as DatabaseError
+            from psycopg_pool import PoolTimeout
+
+            from wakfu_server.achievements import mentorship
+            from wakfu_server.ecology_feedback import information
+
+            try:
+                message, packets = mentorship.handle(
+                    self.runtime.STORE,
+                    self.state.account_id,
+                    self.state.generation,
+                    self.state.character["id"],
+                    self.state.text,
+                )
+                for packet in packets:
+                    self.runtime.send(
+                        self.state.connection, self.state.service, *packet
+                    )
+            except (ValueError, PermissionError, DatabaseError, PoolTimeout) as error:
+                message = (
+                    str(error)
+                    if isinstance(error, (ValueError, PermissionError))
+                    else "Mentorship is temporarily unavailable."
+                )
+            self.runtime.send(
+                self.state.connection,
+                self.state.service,
+                *information(message),
+            )
             return DispatchResult.CONTINUE
         if local_command == "!nacion":
             from psycopg import Error as DatabaseError

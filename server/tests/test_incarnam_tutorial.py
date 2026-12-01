@@ -100,6 +100,13 @@ class TutorialTest(unittest.TestCase):
             }
             for q, o, _ in tutorial.STAGES
         }
+        self.defs[5140] = {
+            **self.defs[5136],
+            "d": 5140,
+            "cjJ": [{"d": 10569}],
+            "cjK": [],
+            "isVisible": False,
+        }
         self.db.execute.side_effect = lambda sql, args: Mock(
             fetchone=Mock(return_value={"data": {"native": self.defs[args[0]]}})
         )
@@ -113,7 +120,10 @@ class TutorialTest(unittest.TestCase):
             state["running"].remove(identity)
             state["completed"].append(identity)
             state["objectives"].append(objective)
-            state["tracking"].remove(identity)
+            state["completion_dates"][str(identity)] = kwargs["now_ms"]
+            state["tracking"] = [
+                value for value in state["tracking"] if value != identity
+            ]
             return state, [], [objective], [identity]
 
         def settle(db, store, character, before, planned, definitions, links, **kwargs):
@@ -250,6 +260,11 @@ class TutorialTest(unittest.TestCase):
             "incarnam-planting-guide:finished",
             {"kind": "incarnam_planting_guide_finished"},
         )
+        self.assertEqual(self.state["completed"], [5140])
+        self.assertEqual(self.state["objectives"], [10569])
+        self.assertEqual(self.state["running"], [5136])
+        self.assertEqual(self.state["tracking"], [])
+        self.assertEqual(tutorial.finish_planting_guide(self.store, 1, 1, 7), [])
         with patch.object(tutorial, "planting_guide_seen", return_value=True):
             self.assertFalse(
                 tutorial.blocked_path(self.store, 1, 1, self.character, body)
@@ -257,6 +272,49 @@ class TutorialTest(unittest.TestCase):
         self.character["x"] = 100
         with self.assertRaises(ValueError):
             tutorial.blocked_path(self.store, 1, 1, self.character, body)
+
+    def test_reselect_reconciles_only_original_owner_receipts_at_the_guide_date(self):
+        seed_date = datetime(2025, 1, 1, tzinfo=timezone.utc)
+        guide_date = datetime(2025, 1, 2, tzinfo=timezone.utc)
+        receipts = [
+            {
+                "event_key": "incarnam-seeds:5136",
+                "created_at": seed_date,
+                "payload": {
+                    "kind": "incarnam_seed_grant",
+                    "reference": 30938,
+                    "quantity": 1,
+                },
+            },
+            {
+                "event_key": "incarnam-planting-guide:finished",
+                "created_at": guide_date,
+                "payload": {"kind": "incarnam_planting_guide_finished"},
+            },
+        ]
+        lookup_definition = self.db.execute.side_effect
+
+        def execute(sql, args):
+            if "character_achievement_events" in sql:
+                self.assertEqual(args[0], 7)
+                return Mock(fetchall=Mock(return_value=receipts))
+            return lookup_definition(sql, args)
+
+        self.db.execute.side_effect = execute
+        self.state["completed"] = [5136]
+        tutorial.reconcile_planting_marker(self.db, self.store, self.character)
+        self.assertNotIn(5140, self.state["completed"])
+        receipts[0]["payload"]["quantity"] = 10
+        tutorial.reconcile_planting_marker(self.db, self.store, self.character)
+        self.assertEqual(self.state["completed"], [5136, 5140])
+        self.assertEqual(self.state["objectives"], [10569])
+        self.assertEqual(
+            self.state["completion_dates"]["5140"], int(guide_date.timestamp() * 1000)
+        )
+        self.assertEqual(self.state["tracking"], [])
+        tutorial.reconcile_planting_marker(self.db, self.store, self.character)
+        tutorial.storage.store.assert_called_once()
+        tutorial.storage.record_event.assert_not_called()
 
 
 if __name__ == "__main__":

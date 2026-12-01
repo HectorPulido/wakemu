@@ -5,6 +5,9 @@ import time
 from collections import deque
 
 
+_WRITE_BATCH_ROWS = 512
+
+
 class AsyncDiagnosticLog:
     def __init__(self, path, *, capacity=8192, critical_reserve=512, writer=None):
         if capacity < 1 or not 0 <= critical_reserve < capacity:
@@ -71,23 +74,30 @@ class AsyncDiagnosticLog:
                     self.condition.wait()
                 if not self.pending:
                     return
-                rows, _ = self.pending.popleft()
+                rows = list(self.pending.popleft()[0])
+                # Stable FIFO writes can share a file open. Keep requests
+                # intact even when one request alone exceeds the batch limit.
+                while (
+                    self.pending
+                    and len(rows) + len(self.pending[0][0]) <= _WRITE_BATCH_ROWS
+                ):
+                    rows.extend(self.pending.popleft()[0])
                 self.queued_rows -= len(rows)
                 self.active = True
                 dropped, errors = self.dropped, self.write_errors
                 self.dropped = self.write_errors = 0
             original_count = len(rows)
             if dropped or errors:
-                rows = (
+                rows.insert(
+                    0,
                     {
                         "event": "diagnostic_log_overflow",
                         "dropped_rows": dropped,
                         "write_errors": errors,
                     },
-                    *rows,
                 )
             try:
-                self.writer(rows)
+                self.writer(tuple(rows))
             except Exception:
                 # Diagnostics cannot change authoritative state or recursively
                 # log into their own failed backend. Report loss on next write.

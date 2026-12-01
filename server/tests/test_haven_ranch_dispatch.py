@@ -206,7 +206,10 @@ class RanchDispatcherTests(unittest.TestCase):
             ),
         ), patch(
             "wakfu_server.haven_bag_furniture_world.packets", return_value=[]
-        ):
+        ), patch(
+            "wakfu_server.achievements.haven_ranch_mission.settle_emerald_entry",
+            return_value=[],
+        ) as settlement:
             state = self._dispatch(12870, body)
             character, ranch, bag, movement = (
                 state["character"],
@@ -227,6 +230,7 @@ class RanchDispatcherTests(unittest.TestCase):
             )
             self.assertEqual(self.events[-1], "static-sync")
             self.assertEqual(movement[1], {"x": 28, "y": 6, "z": 4})
+            self.assertEqual(settlement.call_args.args[-2:], (character, ranch))
 
             self.sent.clear()
             self.events.clear()
@@ -244,6 +248,7 @@ class RanchDispatcherTests(unittest.TestCase):
                 state["bag_session"],
                 state["movement_state"],
             )
+            self.assertEqual(settlement.call_count, 1)
 
         self.assertIsNone(closed)
         self.assertEqual(

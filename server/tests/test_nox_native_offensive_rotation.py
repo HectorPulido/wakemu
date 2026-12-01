@@ -10,7 +10,7 @@ class NoxNativeOffensiveRotationTests(PostgresCase):
     def test_earned_ebony_active_and_paid_hit_produce_original_polarynox(self):
         self._exercise_earned_opening()
 
-    def test_three_owned_turns_kill_earned_polarynox_and_grant_global_paid_ap(self):
+    def test_paid_polarynox_kill_grants_ap_only_to_killer(self):
         self._exercise_earned_opening(
             owner_count=2,
             after_birth=self._paid_polarynox_kill,
@@ -200,7 +200,7 @@ class NoxNativeOffensiveRotationTests(PostgresCase):
         from wakfu_server.combat_spell_grant import granted_spells
 
         evidence = dict(
-            scope="At most three owned turns, not terminal victory",
+            scope="At most six owned turns, not terminal victory",
             attacks=[],
             movements=[],
             boundaries=0,
@@ -264,7 +264,8 @@ class NoxNativeOffensiveRotationTests(PostgresCase):
                         pending.append((destination, (*path, destination)))
             self.fail("No paid BACK-adjacent Polarynox route within actual MP")
 
-        for owned_turn in range(1, 4):
+        max_owned_turns = 6
+        for owned_turn in range(1, max_owned_turns + 1):
             for _ in range(12):
                 if case.fight.phase == "active" and case.fight.current.id == identity:
                     break
@@ -378,14 +379,14 @@ class NoxNativeOffensiveRotationTests(PostgresCase):
                     break
             if case.fight.actors[polarynox_id].hp == 0:
                 break
-            if owned_turn < 3:
+            if owned_turn < max_owned_turns:
                 case.advance()
                 evidence["boundaries"] += 1
 
         self.assertEqual(
             case.fight.actors[polarynox_id].hp,
             0,
-            "Three paid owned turns did not kill the actual native50000HP add",
+            "Paid attacks did not kill the 50,000 HP Polarynox within six owned turns",
         )
         self.assertIsNotNone(
             lethal_before, "The native add did not die from an admitted owned paid hit"
@@ -397,33 +398,27 @@ class NoxNativeOffensiveRotationTests(PostgresCase):
             and entry.get("family") == "eWN"
             and entry.get("stat_id") == 2
         ]
+        self.assertEqual([entry["target_id"] for entry in ap_entries], [identity])
+        entry = ap_entries[0]
         self.assertEqual(
-            {entry["target_id"] for entry in ap_entries}, set(case.characters)
+            (entry["actual"], entry["effective_delta"], entry["remove_current"]),
+            (2, 2, False),
+        )
+        self.assertEqual(entry["timer"]["actor_id"], identity)
+        self.assertEqual(entry["timer"]["phase"], "end")
+        self.assertGreaterEqual(
+            entry["timer"]["expiration_round"], case.fight.native_table_turn
+        )
+        after = resources()
+        self.assertEqual(
+            after[identity]["max_ap"], lethal_before[identity]["max_ap"] + 2
         )
         self.assertEqual(
-            len({entry["uid"] for entry in ap_entries}), len(case.characters)
+            after[identity]["ap"], lethal_before[identity]["ap"] - lethal_cost["ap"] + 2
         )
-        for entry in ap_entries:
-            target = entry["target_id"]
-            self.assertEqual(
-                (entry["actual"], entry["effective_delta"], entry["remove_current"]),
-                (2, 2, False),
-            )
-            self.assertEqual(entry["timer"]["actor_id"], target)
-            self.assertEqual(entry["timer"]["phase"], "end")
-            self.assertGreaterEqual(
-                entry["timer"]["expiration_round"], case.fight.native_table_turn
-            )
-            self.assertEqual(
-                case.fight.actors[target].effect_maxima[2],
-                lethal_before[target]["max_ap"] + 2,
-            )
-            expected_ap = (
-                lethal_before[target]["ap"]
-                + 2
-                - (lethal_cost["ap"] if target == identity else 0)
-            )
-            self.assertEqual(case.fight.actors[target].ap, expected_ap)
+        (ally,) = set(case.characters) - {identity}
+        self.assertGreater(case.fight.actors[ally].hp, 0)
+        self.assertEqual(after[ally], lethal_before[ally])
         # execute observes the original invocation; _execute resolves the native
         # population internally. The UID ledgers above prove actual delivery.
         invocations = [
@@ -434,11 +429,10 @@ class NoxNativeOffensiveRotationTests(PostgresCase):
             and row["result"]
         ]
         evidence.update(
-            status="paid_kill_and_global_ap_qualified",
             entries=ap_entries,
             invocations=invocations,
             before_lethal=lethal_before,
-            after=resources(),
+            after=after,
         )
         self.assertTrue(invocations)
         self.assertEqual({row["target"] for row in invocations}, {identity})

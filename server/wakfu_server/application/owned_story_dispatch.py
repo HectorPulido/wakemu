@@ -13,6 +13,10 @@ from wakfu_server import owned_story_controller as controller
 from wakfu_server import owned_story_mechanics as mechanics
 
 
+# The client reports both edges of a zone separately from committed movement.
+_ZONE_BOUNDARY_ACTIONS = (9, 10)
+
+
 def _configuration(db, character):
     if not controller.recognizes_instance(db, character.get("instance_id")):
         return None
@@ -49,6 +53,16 @@ def interact(store, account_id, generation, location, body, *, loaded, blocked):
         character = store.character(account_id, location["id"], db)
         _idle(db, character["id"], store.now())
         selected, completed = controller._scope(db, store, character)
+        if action in _ZONE_BOUNDARY_ACTIONS and parameter == 0:
+            native = mechanics.sources(selected)
+            if str(object_id) not in native["programs"] and any(
+                row["id"] == object_id
+                and row["map_id"] == character["map_id"]
+                and controller.is_zone_source(selected, row)
+                for row in native["objects"]
+            ):
+                # The movement observer owns zone effects and their receipts.
+                return None
         if (
             controller.pending_scene(db, store, character, selected, completed)
             is not None
@@ -263,6 +277,13 @@ def _handle_interaction(session):
             == "bilbyza-stage-554"
         ):
             return False  # Preserve the original stage-bound reward transaction.
+        if (
+            state.character["map_id"] == 524
+            and state.body == struct.pack(">qHH", 18088, 0, 0)
+            and configuration["topology"].get("owned_story_controller", {}).get("id")
+            == "frigost-nileza-vault"
+        ):
+            return False  # The native generic reward settles the three-key payment.
         from wakfu_server import owned_story_generic_transfer
         from wakfu_server import owned_story_generic_return
 
@@ -298,7 +319,8 @@ def _handle_interaction(session):
             blocked=session.environment_blocked()
             or state.environment_ticket is not None,
         )
-        publish(session, result)
+        if result is not None:
+            publish(session, result)
     return True
 
 

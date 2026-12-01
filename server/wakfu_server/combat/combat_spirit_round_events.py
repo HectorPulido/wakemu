@@ -4,6 +4,7 @@ Guide175/478 requires thirteen completed rounds. Original player carrier9145
 owns native root410946, whose body still chooses its success/failure branch.
 Other1004 publishers, equipment clocks and the actual SU table remain unchanged.
 """
+
 from collections.abc import Mapping
 import hashlib
 import json
@@ -24,7 +25,18 @@ def has_round_interest(fight):
         and frozen.get("policy") == OBJECTIVE
         and isinstance(scene, Mapping)
         and scene.get("status") == "granted"
+        and not _finished_native_objective(fight)
     )
+
+
+def _finished_native_objective(fight):
+    results = getattr(fight, "native_encounter_objective_results", {})
+    if OBJECTIVE not in results:
+        return False
+    from .combat_encounter_objective import verify_scene_terminal_intent
+
+    verify_scene_terminal_intent(fight, results[OBJECTIVE])
+    return True
 
 
 def _digest(source):
@@ -40,6 +52,9 @@ def prepare_scope(dispatcher):
     fight = dispatcher.native_retention.fight
     frozen = getattr(fight, "native_encounter_objective_policy", None)
     if not isinstance(frozen, Mapping) or frozen.get("policy") != OBJECTIVE:
+        return None
+    # The original result consumes root410946 while ordinary summons can remain.
+    if _finished_native_objective(fight):
         return None
     from .combat_encounter_objective_policy import require_admitted_policy
     from .combat_encounter_objective import _score_scope, _admission

@@ -143,17 +143,34 @@ def release(store, account_id, generation, character_id, *, object_id=None):
     )
 
 
-def snapshots(store, map_id):
+def snapshots(store, map_id, *, object_ids=None):
+    if (
+        object_ids is not None
+        and world_static.objects is world_static._IMMUTABLE_OBJECT_PROVIDER
+    ):
+        placed = world_static._MAPS.get(map_id, {})
+        stools = [
+            identity
+            for identity in sorted(object_ids)
+            if identity in placed and placed[identity]["type"] == "Stool"
+        ]
+    else:
+        stools = [
+            row["id"]
+            for row in world_static.objects(map_id)
+            if row["type"] == "Stool"
+            and (object_ids is None or row["id"] in object_ids)
+        ]
+    if not stools:
+        return []
     with store.connection() as db:
-        _prune(store, db)
         rows = db.execute(
-            "SELECT object_id,character_id FROM environment_seats WHERE map_id=%s",
-            (map_id,),
+            "SELECT e.object_id,e.character_id FROM environment_seats e "
+            "JOIN sessions s ON s.account_id=e.account_id AND s.generation=e.generation "
+            "AND s.character_id=e.character_id AND s.expires_at>%s "
+            "WHERE e.map_id=%s AND e.object_id=ANY(%s)",
+            (store.now(), map_id, stools),
         ).fetchall()
     occupied = {r["object_id"]: r["character_id"] for r in rows}
     # Include free stools so lease expiry clears an observer's prior overlay.
-    return [
-        occupancy(r["id"], occupied.get(r["id"], 0))
-        for r in world_static.objects(map_id)
-        if r["type"] == "Stool"
-    ]
+    return [occupancy(identity, occupied.get(identity, 0)) for identity in stools]

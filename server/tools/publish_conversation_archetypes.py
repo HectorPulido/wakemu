@@ -23,8 +23,7 @@ from wakfu_server import quest_npc
 from wakfu_server.postgres import Database
 
 
-# Exact revision containing contextual reply corrections, with placements,
-# quest bindings, payments, and reward definitions reviewed against its base.
+# Exact revisions containing reviewed changes to existing conversation replies.
 _REVIEWED_REPLY_REVISIONS = {
     (
         "1f4662402bf0368c8a4e49fd39266e95ca0812f12bbb075a2bb3e44c0d7b0749",
@@ -45,6 +44,10 @@ _REVIEWED_REPLY_REVISIONS = {
     (
         "b34b45f666e19d9ea3cc7631ce28e66b3a75ad7e6a7c837254b9939bf6a38440",
         "388c1ab7d8d3c0d836bf36ab6aca41fa9116c6ff05c2edb99bdaa5d173c0da26",
+    ),
+    (
+        "2a97425d1b487098d1404dc6e29ccb29e96c51ea5ac6135d414631a29a00e37a",
+        "0e411f95ec714bae60b9518aba2eb3845821f0e26e66e4f5a54dca1a8fcb2822",
     ),
 }
 

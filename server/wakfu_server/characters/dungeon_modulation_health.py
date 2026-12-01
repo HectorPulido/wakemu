@@ -34,16 +34,18 @@ def reconcile(store, db, character_ids):
             and modulation["build_index"] != modulation["owned_active_build_index"]
             and character.get("mount_state", {}).get("mounted", False)
         ):
-            # An automatic sheet has no equipped mount. End riding while
-            # preserving the owned mount unit, XP, health and saved gear.
-            db.execute(
-                "UPDATE character_mount_state SET mounted=false,revision=revision+1 "
-                "WHERE character_id=%s AND mounted=true",
-                (row["id"],),
-            )
-            from wakfu_server.mount_state import load as load_mount_state
+            from wakfu_server.mount_state import reconcile_equipment
 
-            character["mount_state"] = load_mount_state(db, row["id"])
+            owned = dict(
+                character,
+                active_build_index=modulation["owned_active_build_index"],
+                effective_level=modulation["owned_effective_level"],
+            )
+            owned.pop("dungeon_modulation")
+            if reconcile_equipment(db, owned, character):
+                from wakfu_server.mount_state import load as load_mount_state
+
+                character["mount_state"] = load_mount_state(db, row["id"])
         # Dungeon entry/exit and authorized item XP can change the ordinary
         # build baseline. Reconcile retained eWO receipts before deriving the
         # world maximum so its raw PA never remains pinned to a stale level.

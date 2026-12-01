@@ -43,6 +43,172 @@ def project_native_amount(effect, level, *, source_binding_known=False):
     return result
 
 
+def immediate_transfer_damage(group, effects, level):
+    """First eYy runner keeps its caster and any summon filter on its target."""
+    from wakfu_server.combat_damage_contracts import DAMAGE_FAMILIES
+    from wakfu_server.combat_definitions import effect_profile
+
+    children = group.get("children", ())
+    selector = group.get("native_target_selector")
+    if (
+        len(children) != 2
+        or not isinstance(selector, Mapping)
+        or selector.get("class") != "fcE"
+        or selector.get("mask") not in (1, 1 | 32, 1 | (1 << 44))
+        or group.get("parameters") not in ((), [])
+        or group.get("native_effect_flags") not in ((), [])
+    ):
+        return None
+    damage = effects.get(str(children[0]))
+    if (
+        not isinstance(damage, Mapping)
+        or damage.get("children") not in ((), [])
+        or damage.get("effect_class") not in DAMAGE_FAMILIES
+        or damage.get("native_target_selector") != {"class": "fcE", "mask": 1}
+    ):
+        return None
+    for row in (group, damage):
+        timing = row.get("native_timing_definition")
+        masks = row.get("target_masks")
+        if (
+            row.get("variant") != 0
+            or row.get("area_class") != "anD"
+            or row.get("area_native") != "point"
+            or row.get("criteria") != ""
+            or row.get("native_execution_mode") != 2
+            or row.get("native_definition_class") not in ("eVy", "eVI")
+            or row.get("application_flag") != "NONE"
+            or row.get("removal_flag") != "NONE"
+            or not isinstance(masks, (list, tuple))
+            or len(masks) != 7
+            or any(masks)
+            or not isinstance(timing, Mapping)
+            or any(timing.get(key) != 0 for key in ("ryE", "ryF", "ryH", "ryI"))
+            or not row["minimum_level"] <= level <= row["maximum_level"]
+            or effect_profile(row, level)["probability"] != 100
+        ):
+            return None
+    return (
+        children[0],
+        damage,
+        {1: None, 1 | 32: True, 1 | (1 << 44): False}[selector["mask"]],
+    )
+
+
+def immediate_group_damage_area(group, effects, level):
+    """The default eYg passes each selected actor to its first point child."""
+    from wakfu_server.combat_damage_contracts import DAMAGE_FAMILIES
+    from wakfu_server.combat_definitions import effect_profile
+    from .jondo_area import area_projection
+
+    children = group.get("children")
+    if (
+        group.get("effect_class") != 330
+        or group.get("parameters") not in ((), [])
+        or group.get("native_effect_flags") not in ((), [])
+        or group.get("native_target_selector") != {"class": "fcE", "mask": 1}
+        or not children
+    ):
+        return None
+    child = effects.get(str(children[0]))
+    if (
+        not isinstance(child, Mapping)
+        or child.get("effect_class") not in DAMAGE_FAMILIES
+        or child.get("children") not in ((), [])
+        or child.get("area_class") != "anD"
+        or child.get("area_native") != "point"
+        or child.get("native_target_selector") != {"class": "fcE", "mask": 9}
+    ):
+        return None
+    for row in (group, child):
+        timing = row.get("native_timing_definition")
+        masks = row.get("target_masks")
+        if (
+            row.get("variant") != 0
+            or row.get("criteria") != ""
+            or row.get("application_flag") != "NONE"
+            or row.get("removal_flag") != "NONE"
+            or row.get("native_execution_mode") != 2
+            or row.get("native_definition_class") != "eVy"
+            or not isinstance(masks, (tuple, list))
+            or len(masks) != 7
+            or any(masks)
+            or not isinstance(timing, Mapping)
+            or any(timing.get(key) != 0 for key in ("ryE", "ryF", "ryH", "ryI"))
+            or not row["minimum_level"] <= level <= row["maximum_level"]
+            or effect_profile(row, level)["probability"] != 100
+        ):
+            return None
+    return children[0], area_projection(group)
+
+
+def self_group_damage(effects, roots, level):
+    """Project immediate area damage whose parent selects the caster as its cell."""
+    from wakfu_server.combat_damage_contracts import DAMAGE_FAMILIES
+    from wakfu_server.combat_damage_parameters import damage_parameter_specification
+    from wakfu_server.combat_definitions import effect_profile
+    from .jondo_area import area_projection
+
+    def immediate(effect):
+        timing = effect.get("native_timing_definition", {})
+        masks = effect.get("target_masks")
+        return (
+            effect.get("application_flag") == "NONE"
+            and effect.get("removal_flag") == "NONE"
+            and effect.get("native_definition_class") == "eVy"
+            and effect.get("native_execution_mode") == 2
+            and isinstance(masks, (tuple, list))
+            and len(masks) == 7
+            and not any(masks)
+            and isinstance(timing, Mapping)
+            and all(timing.get(key) == 0 for key in ("ryE", "ryF", "ryH", "ryI"))
+            and effect["minimum_level"] <= level <= effect["maximum_level"]
+            and effect_profile(effect, level)["probability"] == 100
+        )
+
+    result = {}
+    for reference in roots:
+        group = effects.get(str(reference), {})
+        if (
+            group.get("native_target_selector") != {"class": "fcE", "mask": 2}
+            or group.get("area_class") != "anD"
+            or group.get("effect_class") != 330
+            or group.get("criteria") != ""
+            or group.get("native_effect_flags")
+            or not immediate(group)
+            or effect_profile(group, level)["parameters"] not in ([], [0])
+        ):
+            return {}
+        if group["variant"] != 0:
+            continue
+        for child in group["children"]:
+            effect = effects.get(str(child), {})
+            if (
+                effect.get("variant") != 0
+                or effect["effect_class"] not in DAMAGE_FAMILIES
+                or effect["children"]
+                or effect.get("native_target_selector") != {"class": "fcE", "mask": 9}
+                or effect.get("criteria")
+                not in ("", 'IsSummon("target")', 'not IsSummon("target")')
+                or not immediate(effect)
+                or effect["effect_class"] == 24
+            ):
+                continue
+            if damage_parameter_specification(effect["parameters"], level)["base_kind"]:
+                continue
+            area = area_projection(effect)
+            if area.get("fixedCells") and not area.get("nativeDirectionalArea"):
+                area.update(
+                    nativeAreaCenterOnCaster=True, nativeGroupCenterOnCaster=True
+                )
+                criterion = effect["criteria"]
+                result[child] = (
+                    area,
+                    criterion == 'IsSummon("target")' if criterion else None,
+                )
+    return result
+
+
 def legacy_heal_fallback(effect, descriptor, *, source_known, conditional, eligibility):
     """Preserve only the pre-existing classic non-Light semantic estimate.
 

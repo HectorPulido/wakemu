@@ -5,19 +5,13 @@ from threading import RLock
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from wakfu_server.application.ecology_publication import EcologyPublication
+
 SERVER_SOURCE = Path(__file__).resolve().parents[1] / "local_game_server.py"
 
 
 def production_function(name, namespace):
-    tree = ast.parse(SERVER_SOURCE.read_text())
-    node = next(
-        item
-        for item in tree.body
-        if isinstance(item, ast.FunctionDef) and item.name == name
-    )
-    module = ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[]))
-    exec(compile(module, str(SERVER_SOURCE), "exec"), namespace)
-    return namespace[name]
+    return getattr(EcologyPublication(SimpleNamespace(**namespace)), name)
 
 
 def refresh_bonuses(character, packets):
@@ -82,7 +76,9 @@ class TerritoryWeatherMovementDispatchTests(unittest.TestCase):
             patch.object(
                 territory_bonuses,
                 "refresh_world",
-                side_effect=lambda store, character: refresh_bonuses(character, []),
+                side_effect=lambda store, character, **_kw: refresh_bonuses(
+                    character, []
+                ),
             ),
         ):
             with patch.object(territory_weather, "context") as weather:
@@ -135,7 +131,7 @@ class TerritoryWeatherMovementDispatchTests(unittest.TestCase):
             patch.object(
                 territory_bonuses,
                 "refresh_world",
-                side_effect=lambda store, character: refresh_bonuses(
+                side_effect=lambda store, character, **_kw: refresh_bonuses(
                     character, [(13046, b"updated-characteristics")]
                 ),
             ) as bonuses,
@@ -144,7 +140,14 @@ class TerritoryWeatherMovementDispatchTests(unittest.TestCase):
             publish("peer", character, include_weather=False)
         bonuses.assert_called_once()
         self.assertIs(bonuses.call_args.args[0], store)
-        self.assertEqual(bonuses.call_args.args[1], character)
+        self.assertEqual(
+            bonuses.call_args.args[1],
+            {
+                key: value
+                for key, value in character.items()
+                if key != "_walking_planting_context"
+            },
+        )
         self.assertEqual(
             sent, [(12789, b"ecology"), (13046, b"updated-characteristics")]
         )
@@ -168,7 +171,8 @@ class TerritoryWeatherMovementDispatchTests(unittest.TestCase):
             for node in ast.walk(movement)
             if isinstance(node, ast.Call)
             and isinstance(node.func, ast.Name)
-            and node.func.id == "territory_weather_region_changed"
+            and node.func.id == "send_planting_context"
+            and any(keyword.arg == "movement_from" for keyword in node.keywords)
         ]
         self.assertEqual(len(calls), 1)
         commit_index = next(

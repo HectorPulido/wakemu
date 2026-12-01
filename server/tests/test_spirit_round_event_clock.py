@@ -1,4 +1,5 @@
 """Spirit source-scoped publisher clock; native encounter outcome is separate QA."""
+
 from contextlib import ExitStack, contextmanager
 from copy import deepcopy
 from types import SimpleNamespace
@@ -297,6 +298,114 @@ class SpiritRoundClockTests(unittest.TestCase):
             )
         self.assertEqual(fight.native_table_turn, 14)
         self.assertFalse(trace)
+
+    def test_earned_result_allows_later_ordinary_round_after_source_retirement(self):
+        from wakfu_server.combat_encounter_objective import (
+            RECEIPT_SCHEMA,
+            SceneTerminalEventReceipt,
+        )
+        from wakfu_server.combat_encounter_objective_policy import (
+            bound_objective_policy,
+        )
+
+        fight, dispatcher, entries, trace = self.fixture(14)
+        policy = bound_objective_policy(5848, 1134)
+        fight.native_encounter_objective_policy = policy.record()
+        fight.actors[-7].hp = 0
+        fight.actors[-7].in_play = False
+        fight.actors[200] = SimpleNamespace(id=200, hp=200, in_play=True)
+        fight.order = [7, 200]
+        entries[:] = [entry for entry in entries if entry.uid not in (61, 63)]
+        completed = dict(
+            policy=generic.ROUND_POLICY,
+            completed_round=13,
+            ending_turn=26,
+            ending_actor=7,
+            delivered=True,
+        )
+        fight.native_equipment_completed_rounds["13"] = completed
+        fight.native_spirit_result_leadership = {"actor_id": 7}
+        receipt = SceneTerminalEventReceipt(
+            schema=RECEIPT_SCHEMA,
+            policy=spirit.OBJECTIVE,
+            version=1,
+            fight_id=fight.id,
+            map_id=1134,
+            boss_actor_id=-7,
+            boss_reference=5848,
+            objective_key=policy.objective_key,
+            boundary_actor_id=7,
+            boundary="completed_round",
+            table=13,
+            score=201_038,
+            terminal_kind="native_boss_defeated",
+            terminal_root=411013,
+            result="success",
+            source="actual_completed_objective_round",
+            scene_contract_policy=spirit.SCENE,
+            admission_digest="a" * 64,
+            catalog_revision="b" * 64,
+            boundary_receipt_digest=spirit._digest(completed),
+        )
+        fight.native_encounter_objective_markers = {
+            spirit.OBJECTIVE: dict(
+                marker=9178,
+                source="actual_owned_paid_score_boundary",
+                minimum_score=200_000,
+                score=receipt.score,
+                actor_id=7,
+            )
+        }
+        with (
+            self.authority(fight),
+            patch(
+                "wakfu_server.combat_encounter_objective_policy.require_admitted_policy",
+                return_value=policy,
+            ),
+            patch(
+                "wakfu_server.combat_encounter_objective._score_scope",
+                return_value=({"player_ids": [7], "player_team": 0}, fight.actors[-7]),
+            ),
+            patch(
+                "wakfu_server.combat_encounter_objective._admission",
+                return_value=(spirit.SCENE, "a" * 64, "b" * 64),
+            ),
+            patch(
+                "wakfu_server.maps.boss_score_runtime.staged_score",
+                return_value=receipt.score,
+            ),
+            patch.object(generic, "qualified_uids", return_value=frozenset({81})),
+            patch(
+                "wakfu_server.combat_npc_external_event_scope.qualified_npc_uids",
+                return_value=frozenset({62}),
+            ),
+        ):
+            with self.assertRaisesRegex(ValueError, "one actual native root410946"):
+                generic.deliver_completed_round(dispatcher)
+            self.assertFalse(fight.native_equipment_completed_rounds["14"]["delivered"])
+
+            fight.native_encounter_objective_results = {
+                spirit.OBJECTIVE: receipt.to_record()
+            }
+            completed["ending_turn"] = 25
+            with self.assertRaisesRegex(ValueError, "completed-round evidence changed"):
+                spirit.has_round_interest(fight)
+            completed["ending_turn"] = 26
+
+            self.assertFalse(spirit.has_round_interest(fight))
+            self.assertEqual(generic.deliver_completed_round(dispatcher), ())
+            self.assertTrue(fight.native_equipment_completed_rounds["14"]["delivered"])
+            self.assertEqual(fight.actors[200].hp, 200)
+            self.assertTrue(any(81 in row[2] for row in trace))
+            self.assertFalse(any(61 in row[2] for row in trace))
+
+            fight.phase, fight.winner = "finished", 0
+            fight.native_spirit_scene_admission["status"] = "cleaned"
+            self.assertIsNone(spirit.prepare_scope(dispatcher))
+            self.assertEqual(
+                fight.native_encounter_objective_results[spirit.OBJECTIVE],
+                receipt.to_record(),
+            )
 
     def party_fixture(self, completed=13):
         fight, dispatcher, entries, trace = self.fixture(completed)

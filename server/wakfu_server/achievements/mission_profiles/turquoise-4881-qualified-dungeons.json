@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "id": "turquoise-4881-qualified-dungeons",
+  "links": [],
+  "bindings": [
+    {
+      "id": "turquoise-dungeon-161",
+      "quest_id": 4881,
+      "objective_id": 10110,
+      "event": {
+        "kind": "turquoise_qualified_dungeon_completed",
+        "reference": 161
+      },
+      "count": "operation",
+      "maps": [1281]
+    },
+    {
+      "id": "turquoise-dungeon-163",
+      "quest_id": 4881,
+      "objective_id": 10111,
+      "event": {
+        "kind": "turquoise_qualified_dungeon_completed",
+        "reference": 163
+      },
+      "count": "operation",
+      "maps": [1283]
+    },
+    {
+      "id": "turquoise-dungeon-155",
+      "quest_id": 4881,
+      "objective_id": 10112,
+      "event": {
+        "kind": "turquoise_qualified_dungeon_completed",
+        "reference": 155
+      },
+      "count": "operation",
+      "maps": [1256]
+    },
+    {
+      "id": "turquoise-dungeon-159",
+      "quest_id": 4881,
+      "objective_id": 10113,
+      "event": {
+        "kind": "turquoise_qualified_dungeon_completed",
+        "reference": 159
+      },
+      "count": "operation",
+      "maps": [1271]
+    },
+    {
+      "id": "turquoise-dungeon-166",
+      "quest_id": 4881,
+      "objective_id": 10119,
+      "event": {
+        "kind": "turquoise_qualified_dungeon_completed",
+        "reference": 166
+      },
+      "count": "operation",
+      "maps": [1296]
+    }
+  ],
+  "evidence": [
+    "Installed quest 4881 names five at-level Stasis 3 or higher dungeon objectives. Each binding requires the owned exact native final victory with the corresponding original singleton boss and the encounter's immutable difficulty snapshot."
+  ],
+  "activations": []
+}

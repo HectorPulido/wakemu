@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "neo-introduction-5609",
+  "evidence": [
+    "Native 5609 requires IsNeoServer() and real level 12. A selected owner records 11563 by walking onto one of its four native ship approaches. The five installed ship objects have a local owner-scoped passage to map 1461 through the ordinary travel transaction. On maps 1135 and 1137, the exact object markers are not walkable; the nearest reachable same-altitude cells are (-16,44,-60) and (-28,-116,40), respectively. Map 1137 remains excluded from objective 11563.",
+    "Objective 11564 is credited by the installed HQ teleporter 1461/35290 to destination 4741 at map 1464 (0,-6,0). Objective 11565 is a locally authored, owner-authenticated interaction at installed HQ marker 35518. No speaker placement or authoritative dialogue edge was recoverable, so no generic native choice IDs are reused.",
+    "The native IsNeoServer() and level-12 rule remains exact. A scoped_neo_intro declaration may replace only that exact IsNeoServer() predicate for an explicitly enrolled selected owner with a matching native metadata revision; the real-level and native objective checks remain enforced. No other mission or world predicate receives the override."
+  ],
+  "bindings": [
+    {
+      "id": "neo-5609-authenticated-ship-approach",
+      "quest_id": 5609,
+      "objective_id": 11563,
+      "event": {"kind": "world_walk_checkpoint", "reference": 11563},
+      "maps": [527, 1134, 1135, 1136],
+      "instances": [0],
+      "scoped_neo_intro": true,
+      "count": "operation"
+    },
+    {
+      "id": "neo-5609-enter-headquarters",
+      "quest_id": 5609,
+      "objective_id": 11564,
+      "event": {"kind": "neo_hq_entered", "reference": 4741},
+      "maps": [1464],
+      "instances": [0],
+      "scoped_neo_intro": true,
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "neo-5609-scoped-owner-enrollment",
+      "quest_id": 5609,
+      "event": {"kind": "world_walk_checkpoint", "reference": 11563},
+      "maps": [527, 1134, 1135, 1136],
+      "instances": [0],
+      "scoped_neo_intro": true
+    }
+  ]
+}

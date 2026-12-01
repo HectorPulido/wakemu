@@ -69,6 +69,7 @@ class WorldPublication:
         *,
         hydrate_heroes=True,
         defer_scene_snapshot=False,
+        scene_replay_in_request=False,
     ):
         if character.get("map_id") == 312 and self.runtime.is_dungeon_run(
             character.get("instance_id", 0)
@@ -100,18 +101,20 @@ class WorldPublication:
             packets as profession_packets,
         )
 
-        for packet in profession_packets(
-            character.get("map_id"), profession["packets"]
-        ):
-            self.runtime.send(connection, "world", *packet)
-        for packet in self.runtime.HAVEN_BAG_EXTERIORS.snapshots(character):
-            self.runtime.send(connection, "world", *packet)
+        self.runtime.send_batch(
+            connection,
+            "world",
+            profession_packets(character.get("map_id"), profession["packets"]),
+        )
+        self.runtime.send_batch(
+            connection, "world", self.runtime.HAVEN_BAG_EXTERIORS.snapshots(character)
+        )
         self.runtime.send_planting_context(connection, character)
         if not defer_scene_snapshot:
-            for packet in self.runtime.PLANTINGS.snapshots(
+            resource_packets = self.runtime.PLANTINGS.snapshots(
                 character["map_id"], character["instance_id"], position=character
-            ):
-                self.runtime.send(connection, "world", *packet)
+            )
+            self.runtime.send_batch(connection, "world", resource_packets)
         from wakfu_server import npc_world, npc_placements, summit_wool_harvest
 
         if character["map_id"] == summit_wool_harvest.MAP:
@@ -145,24 +148,31 @@ class WorldPublication:
                     db, character, dialogue_npcs
                 )
             positioned_npcs = npc_placements.load_scene(
-                db, character["map_id"], character["instance_id"]
+                db, character["map_id"], character["instance_id"], character=character
             )
-        for npc in dialogue_npcs:
-            self.runtime.send(connection, "world", *npc_world.spawn(npc))
-        for npc in positioned_npcs:
-            self.runtime.send(connection, "world", *npc_placements.spawn(npc))
+        self.runtime.send_batch(
+            connection,
+            "world",
+            (
+                *(npc_world.spawn(npc) for npc in dialogue_npcs),
+                *(npc_placements.spawn(npc) for npc in positioned_npcs),
+            ),
+        )
         from wakfu_server import owned_physical_offers
 
         with self.runtime.STORE.connection() as offer_db:
             physical_offers = owned_physical_offers.spawn_packets(
                 offer_db, self.runtime.STORE, character
             )
-        for packet in physical_offers:
-            self.runtime.send(connection, "world", *packet)
+        self.runtime.send_batch(connection, "world", physical_offers)
         from wakfu_server import heroes, hero_wire
 
         hero_roster = heroes.ensure_company_party(
-            self.runtime.STORE, character["account_id"], generation, character["id"]
+            self.runtime.STORE,
+            character["account_id"],
+            generation,
+            character["id"],
+            include_leader=False,
         )
         if hydrate_heroes:
             for hero in hero_roster["heroes"]:
@@ -187,16 +197,47 @@ class WorldPublication:
                 ],
             ),
         )
+        # Player attachment delivers to other peers. A slow bootstrap socket
+        # must not hold the global monster registry lock against combat starts.
+        self.runtime.WORLD.join(
+            generation,
+            connection,
+            character,
+            reuse_actor_spawns=scene_replay_in_request,
+        )
         if not self.runtime.COMBAT_TEST:
-            self.runtime.WORLD.join(generation, connection, character)
             self.runtime.refresh_guild(generation, character)
             self.runtime.refresh_party(generation, character)
             return
-        from wakfu_server.combat_monster_world import spawn_group
+        # The initial ready dispatch applies the full group scene after joining.
+        # A standalone join still owns removals and corpse reconciliation here.
+        if not scene_replay_in_request:
+            self._send_join_monster_scene(
+                connection, character, defer_scene_snapshot=defer_scene_snapshot
+            )
+            self.runtime.send_batch(
+                connection,
+                "world",
+                self.runtime.HARVESTS.availability_snapshot(
+                    character["map_id"], character["instance_id"]
+                ),
+            )
+            self.runtime.send_batch(
+                connection,
+                "world",
+                self.runtime.EXTERNAL_FIGHT_MARKERS.world_snapshots(
+                    character["map_id"],
+                    character["instance_id"],
+                    exclude_character_id=character["id"],
+                ),
+            )
+        self.runtime.refresh_party(generation, character)
 
+        self.runtime.refresh_guild(generation, character)
+
+    def _send_join_monster_scene(self, connection, character, *, defer_scene_snapshot):
         # Snapshot and publishes use the same lock as group claims.
         with self.runtime.COMBAT_GROUPS.lock:
-            self.runtime.WORLD.join(generation, connection, character)
             from wakfu_server.ecology_admin import admin_removed_packets
 
             with self.runtime.STORE.connection() as db:
@@ -204,18 +245,16 @@ class WorldPublication:
                     scene_cleanup,
                 )
 
-                for packet in scene_cleanup(
-                    db, character["map_id"], character["instance_id"]
-                ):
-                    self.runtime.send(connection, "world", *packet)
-                for packet in admin_removed_packets(
-                    db, character["map_id"], character["instance_id"]
-                ):
-                    self.runtime.send(connection, "world", *packet)
-            for packet in self.runtime.monster_corpse_snapshot(
+                cleanup = (
+                    *scene_cleanup(db, character["map_id"], character["instance_id"]),
+                    *admin_removed_packets(
+                        db, character["map_id"], character["instance_id"]
+                    ),
+                )
+            corpses = self.runtime.monster_corpse_snapshot(
                 character["map_id"], character["instance_id"], peer=connection
-            ):
-                self.runtime.send(connection, "world", *packet)
+            )
+            self.runtime.send_batch(connection, "world", (*cleanup, *corpses))
             if not defer_scene_snapshot:
                 groups = self.runtime.COMBAT_GROUPS.available(
                     character["map_id"], character["instance_id"]
@@ -234,28 +273,19 @@ class WorldPublication:
                         groups = source_quest_encounters.visible_groups(
                             db, groups, character["id"]
                         )
-                for group in groups:
-                    self.runtime.send(
-                        connection,
-                        "world",
-                        12608,
-                        self.runtime.owned_scene_spawn_group(
-                            group["members"], group_id=group["key"][2]
-                        ),
-                    )
-        for packet in self.runtime.HARVESTS.availability_snapshot(
-            character["map_id"], character["instance_id"]
-        ):
-            self.runtime.send(connection, "world", *packet)
-        for packet in self.runtime.EXTERNAL_FIGHT_MARKERS.world_snapshots(
-            character["map_id"],
-            character["instance_id"],
-            exclude_character_id=character["id"],
-        ):
-            self.runtime.send(connection, "world", *packet)
-        self.runtime.refresh_party(generation, character)
-
-        self.runtime.refresh_guild(generation, character)
+                self.runtime.send_batch(
+                    connection,
+                    "world",
+                    (
+                        (
+                            12608,
+                            self.runtime.owned_scene_spawn_group(
+                                group["members"], group_id=group["key"][2]
+                            ),
+                        )
+                        for group in groups
+                    ),
+                )
 
     def owned_scene_spawn_group(self, members, *, group_id, direction=3):
         """Keep native NPC world identity aligned with durable private ownership."""
@@ -289,6 +319,13 @@ class WorldPublication:
                 owner = source_quest_encounters.publication_group_owners(
                     db, groups
                 ).get(key)
+                if owner is not None and tuple(key[:2]) == (458, 0):
+                    from wakfu_server.achievements import madrague_sand_hunt
+
+                    if not madrague_sand_hunt.active_groups(
+                        db, groups, now=self.runtime.STORE.now()
+                    ):
+                        return
         self.runtime.WORLD.emit_location(
             key[0],
             key[1],
@@ -505,6 +542,18 @@ class WorldPublication:
         if noncombat:
             return tuple(messages) + continuation_packets
         if dungeon_native_flow.enabled(configuration["topology"]):
+            from wakfu_server.achievements import red_eyes_passage
+
+            annex_packet = None
+            if red_eyes_passage.FIELD in configuration["topology"]:
+                with self.runtime.STORE.connection() as db:
+                    annex_packet = red_eyes_passage.unlock_packet(
+                        db,
+                        self.runtime.STORE,
+                        character,
+                        configuration["topology"],
+                        completed=progress["status"] == "completed",
+                    )
             return (
                 tuple(messages)
                 + dungeon_native_flow.packets(
@@ -515,6 +564,7 @@ class WorldPublication:
                     completed=progress["status"] == "completed",
                     recipient_character_id=character["id"],
                 )
+                + (() if annex_packet is None else (annex_packet,))
                 + continuation_packets
             )
         sources = [

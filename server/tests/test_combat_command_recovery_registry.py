@@ -6,12 +6,13 @@ import unittest
 from unittest.mock import Mock, patch
 
 from wakfu_server.combat_command_recovery import (
+    apply_adjustment,
     apply_outcome,
     bind_selected,
     cancel,
     take_cancelled,
 )
-from wakfu_server.combat_shared import Registry, Session, SharedFight
+from wakfu_server.combat_shared import Registry, Session, SharedFight, Transition
 
 
 class Store:
@@ -32,6 +33,7 @@ class CommandRecoveryRegistryTests(unittest.TestCase):
         fight = SimpleNamespace(
             id=10,
             phase=phase,
+            events=[],
             actors={
                 11: SimpleNamespace(controlled=True, owner_id=1),
                 22: SimpleNamespace(controlled=True, owner_id=2),
@@ -169,6 +171,46 @@ class CommandRecoveryRegistryTests(unittest.TestCase):
         with patch.object(registry, "_prepare_publication") as publication:
             self.assertIs(apply_outcome(registry, sessions[0], win=False), shared)
         publication.assert_not_called()
+
+    def test_adjustment_publishes_one_prepared_transition_to_both_peers(self):
+        registry, shared, sessions = self.fixture("active")
+        previous = shared.fight
+        changes = (dict(actor_id=-3, before=800, after=640),)
+        candidate = SimpleNamespace(id=10, events=[dict(changes=changes)])
+        runtime = SimpleNamespace(fight=candidate)
+        packets = ((13039, b"combat change"),)
+        prepared = SimpleNamespace(
+            fight=candidate, runtime=runtime, packets=packets, ack=shared.ack
+        )
+        adjust = Mock(return_value=Transition(candidate, runtime, packets))
+        before = Mock()
+        with patch.object(registry, "_prepare_publication", return_value=prepared):
+            self.assertEqual(
+                apply_adjustment(
+                    registry, sessions[0], adjust, before_publication=before
+                ),
+                changes,
+            )
+        before.assert_called_once_with(candidate)
+        adjust.assert_called_once_with(previous, None)
+        self.assertIs(shared.fight, candidate)
+        for owner in sessions:
+            self.assertEqual(shared.outboxes[owner.account_id][0].packets, packets)
+
+    def test_disconnected_or_pvp_encounters_cannot_be_adjusted(self):
+        for reason in ("disconnected", "duel"):
+            with self.subTest(reason=reason):
+                registry, shared, sessions = self.fixture("active")
+                if reason == "disconnected":
+                    shared.connected.remove(1)
+                else:
+                    shared.is_duel = True
+                adjust = Mock()
+                with self.assertRaisesRegex(ValueError, "active PvE"):
+                    apply_adjustment(
+                        registry, sessions[0], adjust, before_publication=Mock()
+                    )
+                adjust.assert_not_called()
 
     def test_each_live_peer_can_recover_once_after_all_fight_indexes_retire(self):
         for phase in ("placement", "active", "finished"):

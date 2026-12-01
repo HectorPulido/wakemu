@@ -4,6 +4,7 @@ from wakfu_server import dungeon_difficulty
 from wakfu_server.achievements import mission_toolkit, storage
 from wakfu_server.achievements.ogrest_wrath_dungeons import _final, _qualified
 from wakfu_server.combat_boss_score_policy import NOX_SCORE, native_score_policy
+from wakfu_server.combat_test_commands import winning_team_administrative_victory
 from wakfu_server.paid_containers import _leased_owner
 from wakfu_server.simple_item_actions import _idle
 
@@ -111,8 +112,6 @@ def receive(store, account_id, generation, character, text, *, loaded, blocked):
 
 
 def _qualified_nox(db, character, fight):
-    if any(event["kind"] == "administrative_outcome" for event in fight.events):
-        return False
     profile = getattr(fight, "boss_score_profile", None)
     if native_score_policy(profile) != NOX_SCORE:
         return False
@@ -179,6 +178,10 @@ def settle(db, store, character, fight, event, before):
         or type(fight.winner) is not int
         or fight.winner not in (0, 1)
         or event["original_breeds"].count(boss) != 1
+        or (
+            any(row.get("kind") == "administrative_outcome" for row in fight.events)
+            and not winning_team_administrative_victory(fight)
+        )
     ):
         return []
     actor = fight.actors.get(character["id"])

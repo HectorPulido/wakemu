@@ -1,0 +1,191 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 111,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 121,
+            "clx": 203,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 120,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 267,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -2.0,
+        "y": -56.0,
+        "z": 0.0,
+        "id": 18081,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-4",
+        "map_id": 507,
+        "payload_hex": "02000000000b010000000d00000101fbfffffffeffffffc800000001010103000d0000000331313100ffffffff0101",
+        "native_parameters": "111",
+        "descriptor_id": 111
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "65c27c8c90ab2eb1059e42bd3d26138eb5ced3147a20629b94167f94730c8a0a",
+      "approaches": [
+        [
+          -3,
+          -56,
+          0
+        ],
+        [
+          -1,
+          -56,
+          0
+        ],
+        [
+          -2,
+          -55,
+          0
+        ]
+      ],
+      "state": {
+        "id": 18081,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 507,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The installed journal 18081 opens its original background. Locally award the optional level-105 journal quest from that accepted reading.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "267": "adcff9f00bd091deec31fd69fe8b665416667ecb97f329e7bb8750dbb0b4715a"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 112,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 122,
+            "clx": 78,
+            "cod": 15853,
+            "coe": 5,
+            "cof": true,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 121,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 268,
+                    "effect_type": 4,
+                    "criterion": "",
+                    "parameters": [
+                      "2281"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -2.0,
+        "y": -4.0,
+        "z": 0.0,
+        "id": 18098,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-1",
+        "map_id": 525,
+        "payload_hex": "02000000000b010000000d000001020dfffffffefffffffc00000001010101000d0000000331313200ffffffff0101",
+        "native_parameters": "112",
+        "descriptor_id": 112
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "84b4f4c88a7c4191b74b5de818dba0738316b4193e4c5928fe0c4a65bd1a9bb2",
+      "approaches": [
+        [
+          -2,
+          -3,
+          0
+        ],
+        [
+          -1,
+          -4,
+          0
+        ]
+      ],
+      "state": {
+        "id": 18098,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 525,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "The original basement distillery 18098 consumes five Flasks of Rum and rolls the guaranteed original bottle. Locally limit the operation to the owner's running distillation quest.",
+      "loot_tables": {
+        "2281": {
+          "payload": {
+            "czg": 1,
+            "d": 2281,
+            "gBN": [
+              {
+                "aAi": 15856,
+                "bfh": 1,
+                "cmY": 1.0,
+                "cqA": false,
+                "cqy": 1,
+                "cqz": 1,
+                "csE": 1,
+                "czk": "",
+                "czl": 0,
+                "d": 2781,
+                "gBO": [],
+                "native_class": "fFe"
+              }
+            ],
+            "native_class": "fFc"
+          },
+          "source_sha256": "be2bec3838894d26bdb38697d63e7788ae1a3aaaf2642f1796a672537c898cd2"
+        }
+      },
+      "external_quest_scripts": [],
+      "script_sources": {}
+    }
+  ]
+}

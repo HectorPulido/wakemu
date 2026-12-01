@@ -15,6 +15,84 @@ from wakfu_server.friendly_duel_wire import (
 
 
 class FriendlyDuelWireTests(unittest.TestCase):
+    def test_placement_serializer_reuses_owned_projection_or_transaction(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        from wakfu_server.combat_session_adapter import CombatSessionAdapter
+
+        store = Mock()
+        adapter = CombatSessionAdapter(store)
+        actor = SimpleNamespace(id=22, owner_id=2, controlled=True)
+        fight = SimpleNamespace(id=3, phase="placement")
+        character = {"id": actor.id, "account_id": actor.owner_id}
+        transaction = object()
+        store.character.return_value = character
+        with (
+            patch(
+                "wakfu_server.combat_actor.actual_actor_stats", return_value=b"stats"
+            ) as stats,
+            patch(
+                "wakfu_server.combat_remote_effects.initial_npc_actor_effects",
+                return_value=b"effects",
+            ),
+            patch("wakfu_server.breed_resources.live_wp", return_value=(3, 5)),
+        ):
+            self.assertEqual(
+                adapter.actor_payload(fight, actor, None, character=character),
+                (b"stats", b"effects"),
+            )
+            store.character.assert_not_called()
+            self.assertEqual(
+                adapter.actor_payload(fight, actor, None, db=transaction),
+                (b"stats", b"effects"),
+            )
+            store.character.assert_called_once_with(2, 22, transaction)
+            self.assertIs(stats.call_args.args[0], character)
+
+    def test_duel_locks_accounts_in_order_before_any_session(self):
+        from unittest.mock import Mock
+        from wakfu_server.friendly_duels import _lock_pair
+
+        store, db = Mock(), Mock()
+        calls = []
+
+        def execute(sql, params):
+            calls.append((sql, params))
+            locations = (
+                [
+                    dict(id=actor, map_id=1384, instance_id=0, hp=10)
+                    for actor in (19, 22)
+                ]
+                if sql.startswith("SELECT id,account_id,map_id")
+                else []
+            )
+            return Mock(
+                fetchone=Mock(return_value=None), fetchall=Mock(return_value=locations)
+            )
+
+        def lock_character(_, account, generation, actor, *, selected):
+            calls.append(("session", (account, generation, actor, selected)))
+
+        db.execute.side_effect = execute
+        store.lock_character.side_effect = lock_character
+        first = Session(9, 19, "later", 1384, 0)
+        second = Session(2, 22, "earlier", 1384, 0)
+
+        _lock_pair(store, db, first, second)
+        store.character.assert_not_called()
+
+        self.assertEqual(
+            calls[:3],
+            [
+                (
+                    "SELECT id FROM accounts WHERE id=ANY(%s) ORDER BY id FOR UPDATE",
+                    ([2, 9],),
+                ),
+                ("session", (2, "earlier", 22, True)),
+                ("session", (9, "later", 19, True)),
+            ],
+        )
+
     def test_answer_checkpoints_only_pending_invitation_owners(self):
         from contextlib import contextmanager
         from types import SimpleNamespace
@@ -907,6 +985,7 @@ class FriendlyDuelStoreTests(PostgresCase):
             )
 
     def test_acceptance_registers_both_leases_inside_the_locked_transaction(self):
+        from psycopg.errors import LockNotAvailable
         from wakfu_server.combat_session_adapter import CombatSessionAdapter
 
         self.challenge()
@@ -921,6 +1000,15 @@ class FriendlyDuelStoreTests(PostgresCase):
         ]
 
         def prepare(db, fight_id, _invitation, _source, _target):
+            for account_id in (self.account_a, self.account_b):
+                with (
+                    self.assertRaises(LockNotAvailable),
+                    self.store.connection() as contender,
+                ):
+                    contender.execute(
+                        "SELECT id FROM accounts WHERE id=%s FOR UPDATE NOWAIT",
+                        (account_id,),
+                    ).fetchone()
             candidate = Fight(
                 fight_id,
                 actors,
@@ -947,6 +1035,207 @@ class FriendlyDuelStoreTests(PostgresCase):
         self.assertEqual(
             adapter.registry.drain(result["fight_id"], self.session_b)[0].packets,
             ((12847, b"b"),),
+        )
+
+    def test_reconnect_retires_committed_duel_return_and_allows_a_rematch(self):
+        from wakfu_server.combat_session_adapter import CombatSessionAdapter
+        from wakfu_server.friendly_duels import (
+            answer_challenge,
+            invite_challenge,
+            return_packets,
+            settle,
+        )
+
+        adapter = CombatSessionAdapter(self.store)
+        ids = (self.char_a["id"], self.char_b["id"])
+        owners = (self.account_a, self.account_b)
+        result_packets = {
+            owner: ((12755, bytes([index])),) for index, owner in enumerate(owners)
+        }
+
+        def register(sessions):
+            def prepare(db, fight_id, _invitation, _source, _target):
+                fight = Fight(
+                    fight_id,
+                    [
+                        Actor(
+                            identity,
+                            team,
+                            (2 * team, 0, 0),
+                            60,
+                            6,
+                            3,
+                            10,
+                            1,
+                            owner,
+                            True,
+                        )
+                        for team, (identity, owner) in enumerate(zip(ids, owners))
+                    ],
+                    {(x, 0, 0) for x in range(3)},
+                    {0: {(0, 0, 0)}, 1: {(2, 0, 0)}},
+                )
+                shared = adapter.register_duel(
+                    fight,
+                    sessions,
+                    initial_packets={owner: () for owner in owners},
+                    db=db,
+                )
+                return shared, lambda: adapter.registry.unregister_unpublished(fight_id)
+
+            return prepare
+
+        original = tuple(
+            adapter.session(owner, generation, self.store.character(owner, identity))
+            for owner, identity, generation in zip(
+                owners, ids, (self.generation_a, self.generation_b)
+            )
+        )
+        self.challenge()
+        first = self.answer(True, register(original))["prepared"]
+        self.assertTrue(adapter.registry.forfeit_duel(original[0], reason="defeat"))
+
+        def commit_results(shared):
+            settle(
+                self.store,
+                owners[0],
+                original[0].generation,
+                ids[0],
+                shared.fight,
+                reason="defeat",
+            )
+            return result_packets
+
+        fight_id = first.fight.id
+        adapter.settle_finished(original[0], fight_id, commit_results)
+        return_packets(
+            self.store,
+            owners[0],
+            original[0].generation,
+            ids[0],
+            first.fight,
+            struct.pack(">iB", fight_id, 0),
+        )
+        # The result ACK committed, then the original socket disconnected
+        # before world publication could retire the in-memory owner.
+        adapter.disconnect(original[0])
+        adapter.disconnect(original[1])
+        self.assertIs(adapter.lookup_character(ids[0]), first)
+
+        def reconnect(index):
+            generation = self.store.begin_session(owners[index])
+            selected = self.store.select_character(
+                owners[index], generation, ids[index]
+            )
+            return adapter.session(owners[index], generation, selected)
+
+        replacement_a = reconnect(0)
+        self.assertIsNone(adapter.takeover_settled(replacement_a, fight_id))
+        self.assertIsNone(adapter.lookup_character(ids[0]))
+        self.assertIs(adapter.lookup_character(ids[1]), first)
+
+        replacement_b = reconnect(1)
+        self.assertIs(adapter.takeover_settled(replacement_b, fight_id), first)
+        self.assertEqual(
+            adapter.drain(replacement_b, fight_id)[-1].packets,
+            result_packets[owners[1]],
+        )
+        return_packets(
+            self.store,
+            owners[1],
+            replacement_b.generation,
+            ids[1],
+            first.fight,
+            struct.pack(">iB", fight_id, 0),
+        )
+        self.assertTrue(adapter.mark_returned(replacement_b, fight_id))
+
+        self.store.clock = lambda: 1_700_000_121
+        invite_challenge(
+            self.store,
+            replacement_a,
+            replacement_b,
+            struct.pack(">qii hBB", ids[1], 0, 0, 0, 0, 1),
+        )
+        rematch = answer_challenge(
+            self.store,
+            replacement_b,
+            struct.pack(">qBB", ids[0], 1, 0),
+            prepare_duel=register((replacement_a, replacement_b)),
+        )
+        self.assertTrue(rematch["accepted"])
+        self.assertNotEqual(rematch["fight_id"], fight_id)
+        self.assertIs(adapter.lookup_character(ids[0]), rematch["prepared"])
+
+    def test_arena_selection_finishes_before_duel_character_locks(self):
+        from unittest.mock import patch
+        from wakfu_server.combat_session_adapter import CombatSessionAdapter
+        from wakfu_server.combat_terrain import (
+            local_arena,
+            map_geometry,
+            prepare_terrain,
+        )
+        from wakfu_server.friendly_duel_runtime import prepare_and_register
+        from wakfu_server.friendly_duels import answer_challenge
+
+        duel_map = 527
+        ids = [self.char_a["id"], self.char_b["id"]]
+        with self.store.connection() as db:
+            db.execute("SELECT nextval(pg_get_serial_sequence('combat_fights', 'id'))")
+            for identity, cell in zip(ids, map_geometry(duel_map)["edges"][0]):
+                db.execute(
+                    "UPDATE characters SET map_id=%s,x=%s,y=%s,z=%s WHERE id=%s",
+                    (duel_map, *cell, identity),
+                )
+        invitation_id = self.challenge()["invitation_id"]
+        adapter = CombatSessionAdapter(self.store)
+
+        def select(*args, **kwargs):
+            with self.store.connection() as contender:
+                rows = contender.execute(
+                    "SELECT id FROM characters WHERE id=ANY(%s) FOR UPDATE NOWAIT",
+                    (ids,),
+                ).fetchall()
+            self.assertEqual(len(rows), 2)
+            return local_arena(*args, **kwargs)
+
+        def prepare(db, fight_id, invitation, source, target, *, prepared_terrain):
+            result = prepare_and_register(
+                self.store,
+                adapter,
+                db,
+                fight_id,
+                invitation,
+                source,
+                target,
+                auto_locked=False,
+                prepared_terrain=prepared_terrain,
+            )
+            return result, result["rollback"]
+
+        with patch(
+            "wakfu_server.combat_terrain.local_arena", side_effect=select
+        ) as arena:
+            result = answer_challenge(
+                self.store,
+                self.session_b,
+                struct.pack(">qBB", ids[0], 1, 0),
+                prepare_duel=prepare,
+                prewarm_duel=prepare_terrain,
+            )
+        self.assertTrue(result["accepted"])
+        self.assertEqual(arena.call_count, 1)
+        self.assertEqual(arena.call_args.args[:2], (duel_map, invitation_id))
+        self.assertEqual(set(result["prepared"]["fight"].actors), set(ids))
+        self.assertNotEqual(result["fight_id"], invitation_id)
+        with self.store.connection() as db:
+            row = db.execute(
+                "SELECT map_id,instance_id,layout->'wire_instance_id' AS wire "
+                "FROM fight_placement_layouts WHERE fight_id=%s",
+                (result["fight_id"],),
+            ).fetchone()
+        self.assertEqual(
+            row, dict(map_id=duel_map, instance_id=0, wire=result["fight_id"])
         )
 
     def test_native_duel_placement_is_built_from_both_owned_snapshots(self):

@@ -132,6 +132,14 @@ class FulMoonTalKashaNativeBootstrapTests(unittest.TestCase):
             )
         )
         expected = fulmoon_ready_cells(scene["source"])
+        self.assertCountEqual(
+            [
+                (tuple(row["cell"]), row["owner_id"])
+                for row in ready.native_effect_areas.values()
+                if row["reference"] == 1112
+            ],
+            [(cell, None) for group, cell in expected.items() if group != 177776],
+        )
         actual = {
             reference: ready.actors[identity].position
             for identity, reference in children.items()
@@ -151,6 +159,18 @@ class FulMoonTalKashaNativeBootstrapTests(unittest.TestCase):
         self.assertEqual(len(glyphs), 1)
         self.assertEqual(tuple(glyphs[0]["cell"]), expected[177776])
         self.assertFalse(set(scene["party_placement_cells"]) & set(expected.values()))
+
+        from wakfu_server.combat_encounter_registered_programs import POLICIES
+        from wakfu_server.combat_server_spell import compiled_runtime_catalog
+
+        effects = compiled_runtime_catalog().effects
+        renewal = {
+            reference: int(effects[str(reference)]["parameters"][0])
+            for reference in effects["178422"]["children"]
+        }
+        self.assertCountEqual(renewal.values(), children.values())
+        registered = dict(POLICIES[scene["policy"]].producers)
+        self.assertEqual({ref: registered.get(ref) for ref in renewal}, renewal)
 
     def test_talkasha_native_ready_creates_four_elemental_pyramids_and_mirror(self):
         from wakfu_server.combat_fulmoon_talkasha_scenes import (

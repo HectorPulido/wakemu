@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "frigost-freezepop-lab",
+  "evidence": [
+    "Native 1221 starts on genuinely completed cart quest 1220. The terminal objective is granted only by the physical workshop chest 522/18142 after the owner's actual two private victories."
+  ],
+  "bindings": [],
+  "links": [],
+  "activations": [
+    {
+      "id": "freezepop-workshop-after-cart",
+      "quest_id": 1221,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1220
+      },
+      "requires_completed": [
+        1220
+      ]
+    },
+    {
+      "id": "freezepop-workshop-existing-cart-owners",
+      "quest_id": 1221,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "requires_completed": [
+        1220
+      ],
+      "minimum_level": 105,
+      "admission_evidence": "Existing 1220 completion supplies the cart note according to the installed 1221 journal; the real-level-105 criterion is retained."
+    }
+  ]
+}

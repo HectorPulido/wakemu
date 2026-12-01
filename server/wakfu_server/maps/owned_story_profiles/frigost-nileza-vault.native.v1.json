@@ -1,0 +1,85 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 524,
+  "objects": [
+    {
+      "x": -25.0,
+      "y": -13.0,
+      "z": 3.0,
+      "id": 18089,
+      "auto": false,
+      "type": "Teleporter",
+      "chunk": "-2_-1",
+      "map_id": 524,
+      "payload_hex": "02000000000b010000000d000001020cffffffe7fffffff30003000101010100000001ffffffe7fffffff30003000339393900ffffffff0001"
+    },
+    {
+      "x": -18.0,
+      "y": -16.0,
+      "z": -5.0,
+      "id": 18088,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "-1_-1",
+      "map_id": 524,
+      "payload_hex": "02000000000b010000000d000001020cffffffeefffffff0fffb000101010100010000000331303900ffffffff0101",
+      "native_parameters": "109",
+      "descriptor_id": 109
+    }
+  ],
+  "interaction_approaches": {
+    "18088": [
+      [
+        -17,
+        -16,
+        -5
+      ]
+    ]
+  },
+  "programs": {
+    "18088": {
+      "native_class": "aLl",
+      "descriptor_id": 109,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 147,
+          "clx": 87,
+          "cod": 0,
+          "coe": 0,
+          "cof": true,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 146,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 534,
+                  "effect_type": 1,
+                  "criterion": "!IsAchievementComplete(1190)",
+                  "parameters": []
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 305,
+                  "effect_type": 1,
+                  "criterion": "IsAchievementComplete(1190)",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native_scripts": {},
+  "scenario_events": [],
+  "scenes": {}
+}

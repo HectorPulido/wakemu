@@ -397,7 +397,11 @@ def claim(
         )
 
 
-def snapshots(store, account_id, map_id, *, character_id):
+def snapshots(store, account_id, map_id, *, character_id, object_ids=None):
+    if object_ids is not None and not object_ids:
+        return ()
+    scope = "" if object_ids is None else "AND object_id=ANY(%s) "
+    parameters = (map_id,) if object_ids is None else (map_id, sorted(object_ids))
     with store.connection() as db:
         if (
             db.execute(
@@ -409,8 +413,9 @@ def snapshots(store, account_id, map_id, *, character_id):
             raise ValueError("Foreign declared treasure snapshot owner")
         rows = db.execute(
             "SELECT object_id FROM declared_treasure_locations WHERE map_id=%s "
-            "ORDER BY object_id",
-            (map_id,),
+            + scope
+            + "ORDER BY object_id",
+            parameters,
         ).fetchall()
         result = []
         for row in rows:

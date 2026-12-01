@@ -80,7 +80,8 @@ def plan(
     containers,
     builds,
     protected_uids=(),
-    singleton_products=None
+    singleton_products=None,
+    quest_products=None,
 ):
     """Plan material use and product placement without mutating inputs.
 
@@ -93,6 +94,8 @@ def plan(
 
     Output products are merged only into bare, mergeable stacks. New product
     stacks are placed in the first free bag slots after ingredient consumption.
+    A caller can supply current personal quest quantities for authorized
+    outputs that use the separate, capacity-limited quest inventory.
     The planner allocates no UIDs and performs no writes.
     """
     if not _positive_int(character_id):
@@ -147,6 +150,22 @@ def plan(
         for ref, count in singleton_products.items()
     ):
         raise ValueError("Invalid inherited crafting singleton counts")
+    quest_products = {} if quest_products is None else quest_products
+    if not isinstance(quest_products, dict):
+        raise ValueError("Invalid personal quest crafting output snapshot")
+    if quest_products:
+        from wakfu_server.quest_inventory import MAXIMUMS, REFERENCES
+
+        if any(
+            reference not in REFERENCES
+            or reference not in product_totals
+            or reference in singleton_products
+            or type(before) is not int
+            or before < 0
+            or before + product_totals[reference] > MAXIMUMS[reference]
+            for reference, before in quest_products.items()
+        ):
+            raise ValueError("Invalid or full personal quest crafting output")
 
     bag_by_uid = {}
     seen_kinds = set()
@@ -249,6 +268,11 @@ def plan(
     from wakfu_server.inventory_elements import create as product_elements
 
     for reference, total in sorted(product_totals.items()):
+        if reference in quest_products:
+            by_product.append(
+                dict(reference=reference, quantity=total, quest_item=True)
+            )
+            continue
         rule = ACQUISITION_STACKS.get(reference)
         if rule is None or type(rule.get("maximum")) is not int or rule["maximum"] <= 0:
             raise ValueError("Unknown native crafting product stack rule")

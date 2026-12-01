@@ -178,6 +178,17 @@ def _constructor_successor(actor, listener, ancestry):
     return successors[0] if successors else None
 
 
+def _descendants(effects, root):
+    pending, seen = [root], set()
+    while pending:
+        children = effects[str(pending.pop())].get("children", ())
+        for child in children:
+            if child not in seen:
+                seen.add(child)
+                pending.append(child)
+    return seen
+
+
 def initial_table_deliveries(dispatcher):
     """Select only declared, still-owned, source-qualified retained Qf entries."""
     from .combat_npc_external_event_scope import qualified_npc_uids
@@ -231,16 +242,38 @@ def initial_table_deliveries(dispatcher):
                 or carrier.caster_id != identity
             ):
                 raise ValueError("Native initial table listener source UID changed")
+            descendants = None
             for entry in entries:
                 retained = getattr(fight, "native_owned_group_effects", {}).get(
                     entry.uid, {}
                 )
+                invocation = retained.get("invocation", {})
                 if (
-                    entry.uid in qualified
-                    and entry.manager_id == identity
-                    and entry.generic_effect == declaration["root_id"]
-                    and retained.get("invocation", {}).get("state_uid") == carrier.uid
+                    entry.uid not in qualified
+                    or entry.manager_id != identity
+                    or invocation.get("state_uid") != carrier.uid
                 ):
+                    continue
+                root = declaration["root_id"]
+                if entry.generic_effect == root:
+                    selected.add(entry.uid)
+                    continue
+                area = getattr(fight, "native_effect_areas", {}).get(
+                    invocation.get("caster_id")
+                )
+                masks = retained.get("native_subscription_masks") or ()
+                if (
+                    not area
+                    or area["owner_id"] != identity
+                    or len(masks) != 7
+                    or 1003 not in (masks[5] or ())
+                ):
+                    continue
+                # A declared table callback can rebind its caster to one of
+                # the carrier's own areas and install another global listener.
+                if descendants is None:
+                    descendants = _descendants(catalog["effects"], root)
+                if entry.generic_effect in descendants:
                     selected.add(entry.uid)
         result.append(dict(actor_id=identity, eligible_uids=sorted(selected)))
     return result

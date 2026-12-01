@@ -181,6 +181,23 @@ class QuestNpcChoiceRouteTests(unittest.TestCase):
             information(reply["text"]),
         )
 
+    def test_explicit_offer_can_continue_before_its_modern_acceptance_choice(self):
+        self.item.pop("choice_routes")
+        self.item["activation_policy"] = "explicit_choice"
+        self.item["choice_starts"] = [
+            {"node_id": 3207, "choice_id": 7956, "quest_id": 2691}
+        ]
+        session = _Session(self.node, self.row["actor_id"])
+        session.graph[(3206, 7954)] = 3207
+        session.quest_publication_sha256 = conversation._digest(self.document)
+
+        with patch.object(quest_npc, "_activate") as activate:
+            result = self.run_choice(session)
+
+        self.assertEqual(result["packets"], [b"native-choice"])
+        self.assertEqual(session.node_id, 3207)
+        activate.assert_not_called()
+
     def test_route_callback_runs_once_only_after_accepted_native_choice(self):
         session = _Session(self.node, self.row["actor_id"])
         session.quest_publication_sha256 = self.digest

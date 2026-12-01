@@ -2,11 +2,55 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 import struct
 import threading
+from unittest.mock import patch
 from wakfu_server.world import World
 from wakfu_server import wire
 
 
 class WorldTests(unittest.TestCase):
+    def test_join_builds_the_same_introduction_once_for_all_existing_peers(self):
+        built, batches = [], []
+
+        def state(character):
+            built.append(character["id"])
+            return ((12634, bytes([character["id"]])),)
+
+        world = World(
+            lambda c: bytes([c["id"]]),
+            bytes,
+            lambda *_: None,
+            deliver_batch=lambda peer, packets: batches.append((peer, packets)),
+            state_packets=state,
+        )
+        for actor in range(1, 6):
+            world.join(str(actor), actor, self.character(actor))
+        built.clear()
+        batches.clear()
+        world.join("new", 6, self.character(6))
+        self.assertEqual(built, [1, 2, 3, 4, 5, 6, 6])
+        self.assertEqual(
+            [packets for peer, packets in batches if peer != 6],
+            [((12608, b"\x06"), (12634, b"\x06"))] * 5,
+        )
+
+    def test_movement_fanout_does_not_read_committed_peer_projections(self):
+        sender = self.character(1)
+        self.world.join("sender", "sender-peer", sender)
+        self.world.join("observer", "observer-peer", self.character(2))
+        self.messages.clear()
+        with patch.object(
+            self.world, "_character", side_effect=AssertionError
+        ), patch.object(
+            self.world.native, "call", wraps=self.world.native.call
+        ) as call:
+            self.world.update(
+                "sender", dict(sender, x=2), 13852, b"path", include_sender=False
+            )
+        self.assertEqual(self.messages, [("observer-peer", 13852, b"path")])
+        self.assertNotIn(
+            "world.delivery_state", [args[0] for args, _ in call.call_args_list]
+        )
+
     def test_ranch_scene_refresh_is_scoped_coalesced_and_excludes_origin_lease(self):
         class Peer:
             pass

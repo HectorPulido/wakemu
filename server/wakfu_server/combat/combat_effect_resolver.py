@@ -118,6 +118,30 @@ def application_eligible(effect, context):
     return action == "apply"
 
 
+def _owned_turn_area_center(invocation, actors):
+    """An owned spell's turn-start detonation uses the selected Qq as its center."""
+    from .combat_effect_area_targets import NativeAreaTarget
+
+    boundary = invocation.native_turn_boundary_context
+    container = invocation.native_retained_container
+    if not (
+        invocation.wakemu_fresh_child_selection
+        and isinstance(boundary, dict)
+        and boundary.get("event_id") == 1001
+        and boundary.get("actor_id") == invocation.caster_id
+        and isinstance(container, dict)
+        and container.get("is_spell") is True
+    ):
+        return False
+    return any(
+        isinstance(actor, NativeAreaTarget)
+        and actor.id == invocation.target_id
+        and actor.owner_id == invocation.caster_id
+        and actor.position == invocation.cell
+        for actor in actors
+    )
+
+
 class NativeEffectResolver:
     """Callable contract for EffectDispatcher.resolve(effect, invocation).
 
@@ -353,6 +377,7 @@ class NativeEffectResolver:
                     # A point SELF group supplied an area center, not one of
                     # this fresh child's recipients. Enumerate its native area.
                     and not invocation.wakemu_transmitted_point_self
+                    and not _owned_turn_area_center(invocation, actors)
                 )
             )
         ):

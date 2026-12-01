@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line32-turquoise-dofus",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "450a8fa77fd5c3d56f23c242d3fefa947be81ea7ab945139aa77d47e79fbd97a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/turquoise-dofus-admission.json",
+      "sha256": "16f5c0306cb5ac47e1d61d5f1ae46a29957d07202bf6eaf2acd126ce19486dbe"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/turquoise-4881-qualified-dungeons.json",
+      "sha256": "7d5f3c93d2e113e27593e1042d785b25e6dc342e9dfc49c703f7fda08bb9e55e"
+    }
+  ]
+}

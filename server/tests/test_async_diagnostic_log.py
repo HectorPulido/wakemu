@@ -83,14 +83,16 @@ class AsyncDiagnosticLogTests(unittest.TestCase):
 
         self.assertEqual("active", writes[0][0]["event"])
         self.assertEqual(
-            ["diagnostic_log_overflow", "retained_a"],
+            [
+                "diagnostic_log_overflow",
+                "retained_a",
+                "retained_b",
+                "checkpoint_failed",
+                "detail",
+            ],
             [row["event"] for row in writes[1]],
         )
         self.assertEqual(1, writes[1][0]["dropped_rows"])
-        self.assertEqual(
-            ["retained_b", "checkpoint_failed", "detail"],
-            [row["event"] for row in writes[2] + writes[3]],
-        )
 
     def test_request_batches_remain_contiguous_in_retained_order(self):
         writes = []
@@ -100,7 +102,36 @@ class AsyncDiagnosticLogTests(unittest.TestCase):
         self.assertTrue(log.enqueue(first))
         self.assertTrue(log.enqueue(second))
         self.assertTrue(log.flush(1))
-        self.assertEqual([tuple(first), tuple(second)], writes)
+        self.assertEqual(first + second, [row for write in writes for row in write])
+
+    def test_pending_requests_share_bounded_writes_without_splitting_requests(self):
+        entered, unblock = threading.Event(), threading.Event()
+        writes = []
+
+        def writer(rows):
+            if not writes:
+                entered.set()
+                if not unblock.wait(2):
+                    raise TimeoutError("test did not release diagnostic writer")
+            writes.append(rows)
+
+        writer.unblock = unblock
+        log = self.make_log(writer, capacity=1500)
+        self.assertTrue(log.enqueue([{"event": "first"}]))
+        self.assertTrue(entered.wait(1))
+        batches = [
+            [{"row": i} for i in range(start, start + size)]
+            for start, size in ((0, 200), (200, 300), (500, 15), (515, 513), (1028, 3))
+        ]
+        for batch in batches:
+            self.assertTrue(log.enqueue(batch))
+        unblock.set()
+        self.assertTrue(log.flush(2))
+        self.assertEqual([1, 500, 15, 513, 3], [len(write) for write in writes])
+        self.assertEqual(
+            [row for batch in batches for row in batch],
+            [row for write in writes[1:] for row in write],
+        )
 
     def test_close_timeout_is_bounded_while_writer_is_blocked(self):
         entered, unblock = threading.Event(), threading.Event()

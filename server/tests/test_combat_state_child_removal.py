@@ -1,6 +1,7 @@
 import json
 import struct
 import unittest
+from collections import ChainMap
 from itertools import count
 from wakfu_server.paths import DATA_ROOT
 from wakfu_server.combat_state import Actor, Fight
@@ -21,7 +22,7 @@ class StateChildRemovalTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         native = states_catalog()
-        cls.catalog = dict(native, effects=dict(native["effects"]))
+        cls.catalog = dict(native, effects=ChainMap({}, native["effects"]))
         # Use native3442 replacement policy with an audited current-stat family
         # instead of its indicator. This tests ownership, not spell identity.
         cls.catalog["effects"]["150327"] = dict(
@@ -208,7 +209,7 @@ class StateChildRemovalTests(unittest.TestCase):
         original_payloads = dict(self.fight.state_wire_payloads)
         original_children = dict(self.fight.owned_stat_effects)
         original_entries = self.fight.actors[7].state_ledger.entries
-        definitions = dict(self.catalog["effects"])
+        definitions = self.catalog["effects"].new_child()
         definitions["91"] = dict(
             effect_class=304,
             parameters=[3442, 0, 20, 0, -1, 0],

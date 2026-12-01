@@ -99,7 +99,7 @@ public static class SemanticRows
     public static SpellEffect Create(string kind,int amount,string target,
         ElementType element=ElementType.Physical,int zoneRadius=0,int stateId=0,
         IReadOnlyList<int>? fixedCells=null, int nativeCoefficientMask=3,
-        IReadOnlyList<int>? nativeDamageFlags=null, bool nativeLocalization=false)
+        IReadOnlyList<int>? nativeDamageFlags=null, bool nativeLocalization=false, bool? nativeTargetSummon=null)
     {
         if (amount<0 || zoneRadius<0) throw new ArgumentException("Negative semantic amount/radius");
         string mask=target switch
@@ -128,7 +128,7 @@ public static class SemanticRows
         return new SpellEffect
         {
             EffectId=symbol, NativeElement=kind == "damage" ? element : null,
-            NativeCoefficientMask=nativeCoefficientMask,
+            NativeCoefficientMask=nativeCoefficientMask, NativeTargetSummon=nativeTargetSummon,
             NativeDamageFlags=nativeDamageFlags ?? Array.Empty<int>(), NativeLocalization=nativeLocalization,
             DiceNum=amount, DiceSide=amount, Value=stateId,
             Element=(int)element, TargetMask=mask, Forma=fixedCells!=null ? ';' : zoneRadius>0 ? 'C':'P',

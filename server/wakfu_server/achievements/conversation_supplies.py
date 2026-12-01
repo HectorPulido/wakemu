@@ -11,6 +11,12 @@ from uuid import uuid4
 POLICY = "reviewed-missing-server-supply-v1"
 FIELD = "reviewed_item_grants"
 REPLACEMENT_CYCLE = "reviewed-supply-replacement:"
+_OTOMAI_DISCIPLE = -2251799934991695
+_OTOMAI_GEAR_RECOVERY = {
+    (4703, 11575): (1695, 20373, (9256, 12827, 14828), 2),
+    (4704, 11577): (1708, 20374, (9550, 20668, 20675), 2),
+    (4705, 11579): (2870, 20371, (17264, 17239, 18148), 20),
+}
 FIELDS = {
     "id",
     "policy",
@@ -207,4 +213,59 @@ def settle(db, store, character, document, actor, *, node_id, choice_id, instanc
             if not storage.record_event(db, current["id"], event_key + token, fact):
                 raise ValueError("Reviewed NPC supply receipt conflicts")
         current = store.character(character["account_id"], character["id"], db)
+    return packets
+
+
+def settle_otomai_gear_recovery(db, store, character, placement, *, node_id, choice_id):
+    """Exchange the native trophy basket after the selected owner's confirmation."""
+    offer = _OTOMAI_GEAR_RECOVERY.get((node_id, choice_id))
+    actor = placement["row"]
+    if offer is None or actor["actor_id"] != _OTOMAI_DISCIPLE:
+        return []
+    from wakfu_server import native_generic_rewards
+    from wakfu_server.dungeon_entry_payment import InsufficientEntranceItems
+    from . import rewards, storage
+
+    graph = placement["graph"]
+    if (
+        character["map_id"] != actor["map_id"]
+        or character.get("instance_id", 0) != 0
+        or not any(edge[2] == node_id for edge in graph)
+        or not any(tuple(edge) == (node_id, choice_id, 0) for edge in graph)
+    ):
+        raise ValueError("Otomai gear recovery requires the published public Disciple.")
+    quest, item, materials, quantity = offer
+    if quest not in storage.load_locked(db, character["id"])["completed"]:
+        raise ValueError(
+            "Complete the matching Otomai hunt before recovering its gear."
+        )
+
+    packets = []
+    try:
+        with db.transaction():
+            for material in materials:
+                character, delta, _ = native_generic_rewards._payment(
+                    db, store, character, {"group_cod": material, "group_coe": quantity}
+                )
+                packets.extend(delta)
+            packets.extend(
+                rewards.grant(db, store, character, {"aeV": 5, "ckl": [item, 1]})
+            )
+            if not storage.record_event(
+                db,
+                character["id"],
+                f"otomai-scout-recovery:{uuid4().hex}",
+                {
+                    "actor_id": actor["actor_id"],
+                    "quest_id": quest,
+                    "choice_id": choice_id,
+                    "item_reference": item,
+                    "payment": [[material, quantity] for material in materials],
+                },
+            ):
+                raise ValueError("Otomai gear recovery receipt conflicts.")
+    except InsufficientEntranceItems as error:
+        raise ValueError(
+            f"Carry {quantity} of each requested trophy to recover this gear."
+        ) from error
     return packets

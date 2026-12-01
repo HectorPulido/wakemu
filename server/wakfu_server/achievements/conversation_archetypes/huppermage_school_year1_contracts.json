@@ -545,6 +545,11 @@
           3318
         ],
         [
+          3316,
+          8209,
+          0
+        ],
+        [
           3318,
           8211,
           0
@@ -742,13 +747,6 @@
         5610
       ],
       "producer": "Owned School generic completed-child links2775/2776/2777/2778"
-    }
-  ],
-  "held_edges": [
-    {
-      "node_id": 3316,
-      "choice_id": 8209,
-      "reason": "Losing-night reply not published by the winning-only5598 producer; no forged victory or progression."
     }
   ],
   "floor_evidence": {

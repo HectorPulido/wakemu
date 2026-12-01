@@ -1,0 +1,142 @@
+[
+    {
+        "aHe": "GetRealLevel() >= 10 and (IsAfter(12,10,2026,10,00,00) and IsBefore(13,10,2026,10,00,00))",
+        "aeV": 5,
+        "aqb": false,
+        "bwX": 531,
+        "cjG": 113,
+        "cjH": true,
+        "cjI": "GetRealLevel() >= 10 and (IsAfter(12,10,2026,10,00,00) and IsBefore(13,10,2026,10,00,00))",
+        "cjJ": [
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 1538,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 1539,
+                "native_class": "aJN"
+            }
+        ],
+        "cjK": [
+            {
+                "aeV": 6,
+                "ckk": false,
+                "ckl": [
+                    20000
+                ],
+                "d": 1029,
+                "native_class": "aJP"
+            },
+            {
+                "aeV": 5,
+                "ckk": false,
+                "ckl": [
+                    14168,
+                    5
+                ],
+                "d": 1030,
+                "native_class": "aJP"
+            }
+        ],
+        "cjL": 0,
+        "cjM": false,
+        "cjN": false,
+        "cjO": false,
+        "cjP": 10,
+        "cjQ": 1,
+        "cjR": true,
+        "cjS": 0,
+        "cjT": 0,
+        "cjU": 0,
+        "cjV": false,
+        "cjW": false,
+        "cjX": 0,
+        "cjY": 0,
+        "cjZ": 0,
+        "cka": "",
+        "d": 739,
+        "getDuration": 0,
+        "isVisible": true,
+        "native_class": "aJM"
+    },
+    {
+        "aHe": "GetRealLevel() >= 10 and (IsAfter(26,11,2026,10,00,00) and IsBefore(27,11,2026,10,00,00))",
+        "aeV": 5,
+        "aqb": false,
+        "bwX": 531,
+        "cjG": 113,
+        "cjH": true,
+        "cjI": "GetRealLevel() >= 10 and (IsAfter(26,11,2026,10,00,00) and IsBefore(27,11,2026,10,00,00))",
+        "cjJ": [
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 1540,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 1541,
+                "native_class": "aJN"
+            }
+        ],
+        "cjK": [
+            {
+                "aeV": 6,
+                "ckk": false,
+                "ckl": [
+                    20000
+                ],
+                "d": 1031,
+                "native_class": "aJP"
+            },
+            {
+                "aeV": 5,
+                "ckk": false,
+                "ckl": [
+                    14168,
+                    3
+                ],
+                "d": 1032,
+                "native_class": "aJP"
+            }
+        ],
+        "cjL": 0,
+        "cjM": false,
+        "cjN": false,
+        "cjO": false,
+        "cjP": 10,
+        "cjQ": 1,
+        "cjR": true,
+        "cjS": 3,
+        "cjT": 0,
+        "cjU": 0,
+        "cjV": false,
+        "cjW": false,
+        "cjX": 0,
+        "cjY": 0,
+        "cjZ": 1,
+        "cka": "",
+        "d": 740,
+        "getDuration": 0,
+        "isVisible": true,
+        "native_class": "aJM"
+    }
+]

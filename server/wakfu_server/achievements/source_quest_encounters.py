@@ -24,13 +24,22 @@ from . import (
     native_effective_eligibility,
 )
 from .service import _owner
+from wakfu_server import kwismas_clothing
+from wakfu_server.objectives import local_pirate_crew
 from . import (
     amakna_sample_encounter,
     eliocalypse_pact,
+    kelba_mercenary_smuggler,
+    local_fleaster,
+    madrague_sand_hunt,
+    neo_feca_outing,
     pandalucia_ghost_ambush,
     resonance_defense,
+    ruel_red_makhar,
     sadida_sylargh_encounter,
     srambad_eminence_encounter,
+    zwombbit_encounters,
+    red_eyes,
 )
 
 SCHEMA = "owned-quest-source-encounters-v1"
@@ -500,7 +509,14 @@ def _read_document(path):
                 "PositionTrigger",
                 "Teleporter",
                 REGIONAL_HUNT,
+                ruel_red_makhar.SOURCE_TYPE,
+                local_pirate_crew.SOURCE_TYPE,
+                local_fleaster.SOURCE_TYPE,
+                kwismas_clothing.SOURCE_TYPE,
+                neo_feca_outing.SOURCE_TYPE,
+                madrague_sand_hunt.SOURCE_TYPE,
                 pandalucia_ghost_ambush.SOURCE_TYPE,
+                zwombbit_encounters.SOURCE_TYPE,
             )
             and row["id"] not in (eliocalypse_pact.BINDING, resonance_defense.BINDING)
             or source["auto"] is not False
@@ -517,10 +533,26 @@ def _read_document(path):
         dialogue_handoff = source["type"] == pandalucia_ghost_ambush.SOURCE_TYPE
         resonance_handoff = row["id"] == resonance_defense.BINDING
         pact_handoff = row["id"] == eliocalypse_pact.BINDING
-        if source["type"] == REGIONAL_HUNT:
+        if source["type"] == zwombbit_encounters.SOURCE_TYPE:
+            zwombbit_encounters.validate_binding(row)
+        elif source["type"] == ruel_red_makhar.SOURCE_TYPE:
+            ruel_red_makhar.validate_binding(row, definitions[row["quest_id"]])
+        elif source["type"] == local_pirate_crew.SOURCE_TYPE:
+            local_pirate_crew.validate_binding(row, definitions[row["quest_id"]])
+        elif source["type"] == local_fleaster.SOURCE_TYPE:
+            local_fleaster.validate_binding(row, definitions[row["quest_id"]])
+        elif source["type"] == kwismas_clothing.SOURCE_TYPE:
+            kwismas_clothing.validate_binding(row, definitions[row["quest_id"]])
+        elif source["type"] == neo_feca_outing.SOURCE_TYPE:
+            neo_feca_outing.validate_binding(row, definitions[row["quest_id"]])
+        elif source["type"] == madrague_sand_hunt.SOURCE_TYPE:
+            madrague_sand_hunt.validate_binding(row, definitions[row["quest_id"]])
+        elif source["type"] == REGIONAL_HUNT:
             _regional_hunt(row, definitions)
         elif dialogue_handoff:
-            if row["id"] == sadida_sylargh_encounter.BINDING:
+            if row["id"] == kelba_mercenary_smuggler.BINDING:
+                kelba_mercenary_smuggler.validate_binding(row)
+            elif row["id"] == sadida_sylargh_encounter.BINDING:
                 sadida_sylargh_encounter.validate_binding(row)
             elif row["id"] in srambad_eminence_encounter.BINDINGS:
                 srambad_eminence_encounter.validate_binding(row)
@@ -601,10 +633,17 @@ def _read_document(path):
             amakna_sample_encounter.validate_binding(row)
         ordinary_handoff = (
             source["type"] == REGIONAL_HUNT
+            or source["type"] == ruel_red_makhar.SOURCE_TYPE
+            or source["type"] == local_pirate_crew.SOURCE_TYPE
+            or source["type"] == local_fleaster.SOURCE_TYPE
+            or source["type"] == kwismas_clothing.SOURCE_TYPE
+            or source["type"] == neo_feca_outing.SOURCE_TYPE
+            or source["type"] == madrague_sand_hunt.SOURCE_TYPE
             or book_handoff
             or plantala_lure
             or amakna_sample
             or dialogue_handoff
+            or source["type"] == zwombbit_encounters.SOURCE_TYPE
             or resonance_handoff
             or pact_handoff
             or _despair_handoff(row)
@@ -723,12 +762,18 @@ def registered_documents():
         SOURCE.with_name("astrub-magnum-well.v1.json"),
         SOURCE.with_name("wild-estate-burger.v1.json"),
         SOURCE.with_name("kelba-2550-crates.v1.json"),
+        SOURCE.with_name("kelba-mercenary-lands.v1.json"),
+        SOURCE.with_name("kelba-mercenary-peaks-signs.v1.json"),
+        SOURCE.with_name("kelba-mercenary-peaks-growling.v1.json"),
+        SOURCE.with_name("kelba-mercenary-bridge.v1.json"),
         SOURCE.with_name("zinit-lower-slope-henchmen.v1.json"),
         SOURCE.with_name("osamosa-mine-dolls.v1.json"),
         SOURCE.with_name("plantiguard-honey.v1.json"),
         SOURCE.with_name("brakmar-sidimote-inspections.v1.json"),
         SOURCE.with_name("moon-mercenary-inspections.v1.json"),
         SOURCE.with_name("zinit-lower-slope-mercenary.v1.json"),
+        SOURCE.with_name("zinit-schnek-mercenary.v1.json"),
+        SOURCE.with_name("zinit-wild-beach-mishell.v1.json"),
         SOURCE.with_name("moon-zinit-archmonsters.v1.json"),
         SOURCE.with_name("1975-timed-alley.source-quest.json"),
         SOURCE.with_name("zinit-summit-noxine-3684.v1.json"),
@@ -750,12 +795,25 @@ def registered_documents():
         SOURCE.with_name("misty-isle-5334-heart-archives.v1.json"),
         SOURCE.with_name("misty-isle-canyon-5343.v1.json"),
         SOURCE.with_name("misty-isle-5474-bulak.v1.json"),
+        SOURCE.with_name("zwombbit-laboratory.v1.json"),
+        SOURCE.with_name("ruel-wild-estate-3984.v1.json"),
+        SOURCE.with_name("astrub-dock-pirate-crew-4165.v1.json"),
+        SOURCE.with_name("fair-fleaster-counter.v1.json"),
+        SOURCE.with_name("kwismas-garments.v1.json"),
+        SOURCE.with_name("neo-feca-outing.v1.json"),
+        SOURCE.with_name("madrague-sand-hunts.v1.json"),
+        SOURCE.with_name("red-eyes-terminal.v1.json"),
     )
     documents = (document(), *(_read_document(path) for path in paths if path.exists()))
     seen_ids, seen_objects = set(), set()
     for value in documents:
         for row in value["bindings"]:
-            key = row["source"]["map_id"], row["source"]["id"]
+            key = (
+                row["source"]["map_id"],
+                row["source"]["id"],
+                row["action"].get("wire_action"),
+                row["action"].get("parameter", 0),
+            )
             if row["id"] in seen_ids or key in seen_objects:
                 raise ValueError("Conflicting registered quest-source identity")
             seen_ids.add(row["id"])
@@ -824,8 +882,26 @@ def publish(db, value, revision):
                 native=native,
             )
             continue
-        if source["type"] == pandalucia_ghost_ambush.SOURCE_TYPE:
-            if row["id"] == sadida_sylargh_encounter.BINDING:
+        if source["type"] == zwombbit_encounters.SOURCE_TYPE:
+            zwombbit_encounters.validate_native_source()
+        elif source["type"] == ruel_red_makhar.SOURCE_TYPE:
+            ruel_red_makhar.validate_terrain()
+        elif source["type"] == local_pirate_crew.SOURCE_TYPE:
+            local_pirate_crew.validate_terrain()
+        elif source["type"] == local_fleaster.SOURCE_TYPE:
+            local_fleaster.validate_counter(db)
+            local_fleaster.validate_terrain()
+        elif source["type"] == kwismas_clothing.SOURCE_TYPE:
+            kwismas_clothing.native_node()
+            kwismas_clothing.validate_terrain()
+        elif source["type"] == neo_feca_outing.SOURCE_TYPE:
+            neo_feca_outing.validate_source()
+        elif source["type"] == madrague_sand_hunt.SOURCE_TYPE:
+            madrague_sand_hunt.validate_source(row)
+        elif source["type"] == pandalucia_ghost_ambush.SOURCE_TYPE:
+            if row["id"] == kelba_mercenary_smuggler.BINDING:
+                kelba_mercenary_smuggler.validate_native_source()
+            elif row["id"] == sadida_sylargh_encounter.BINDING:
                 sadida_sylargh_encounter.validate_native_source()
             elif row["id"] in srambad_eminence_encounter.BINDINGS:
                 srambad_eminence_encounter.validate_native_source()
@@ -920,24 +996,45 @@ def _publication(db, row=None):
     return publication
 
 
-def recognizes(map_id, body):
+def _interaction_binding(map_id, body):
     if type(body) is not bytes or len(body) != 12:
-        return False
-    identity, action, parameter = struct.unpack(">qHH", body)
-    return any(
-        row["source"]["type"]
-        not in (REGIONAL_HUNT, "Teleporter", pandalucia_ghost_ambush.SOURCE_TYPE)
-        and row["id"]
-        not in (PANDALUCIA_LIBRARY_ENCOUNTER, resonance_defense.BINDING, TEMPLE_BULAK)
-        and row["id"] != MISTY_ASSAULT_NOX
-        and row["source"]["map_id"] == map_id
-        and row["source"]["id"] == identity
-        and (action, parameter)
-        == (
-            row["action"]["wire_action"],
-            row["action"].get("parameter", 0),
-        )
-        for row in _all_bindings()
+        return None
+    identity = struct.unpack_from(">q", body)[0]
+    return next(
+        (
+            row
+            for row in _all_bindings()
+            if row["source"]["type"]
+            not in (
+                REGIONAL_HUNT,
+                ruel_red_makhar.SOURCE_TYPE,
+                local_pirate_crew.SOURCE_TYPE,
+                local_fleaster.SOURCE_TYPE,
+                kwismas_clothing.SOURCE_TYPE,
+                neo_feca_outing.SOURCE_TYPE,
+                madrague_sand_hunt.SOURCE_TYPE,
+                "Teleporter",
+                pandalucia_ghost_ambush.SOURCE_TYPE,
+                zwombbit_encounters.SOURCE_TYPE,
+            )
+            and row["id"]
+            not in (
+                PANDALUCIA_LIBRARY_ENCOUNTER,
+                resonance_defense.BINDING,
+                TEMPLE_BULAK,
+            )
+            and row["id"] != MISTY_ASSAULT_NOX
+            and row["source"]["map_id"] == map_id
+            and row["source"]["id"] == identity
+            and _source_body(row) == body
+        ),
+        None,
+    )
+
+
+def recognizes(map_id, body):
+    return zwombbit_encounters.recognizes(map_id, body) or (
+        _interaction_binding(map_id, body) is not None
     )
 
 
@@ -1003,10 +1100,16 @@ def _eligible(db, store, character, row, *, repeat_lure=False, activating_pledge
     from wakfu_server.dungeon_achievement_authority import queries_from_state
 
     state = storage.load_locked(db, character["id"])
+    if row["id"] == neo_feca_outing.BINDING:
+        if not neo_feca_outing.eligible(db, store, character, state):
+            return None
+        (definition,) = _document_for(row)["definitions"]
+        return state, definition
     if (
         row["quest_id"] not in state["running"]
         or row["objective_id"] in state["objectives"]
         and not (repeat_lure and row["id"] == PANDALUCIA_PLANTALA_LURE)
+        and row["id"] != kwismas_clothing.BINDING
     ):
         return None
     if row["quest_id"] == 1975 and row["source"]["map_id"] == 844:
@@ -1044,6 +1147,47 @@ def _eligible(db, store, character, row, *, repeat_lure=False, activating_pledge
     hero = _hero(db, character)
     if not source_guard(row["action"]["criterion"], state, is_hero=hero):
         return None
+    if row["id"] == local_pirate_crew.BINDING:
+        if (character["map_id"], character["instance_id"]) == (
+            local_pirate_crew.MAP,
+            0,
+        ) and local_pirate_crew.current_scope(db, character) is not None:
+            return state, definition
+        return None
+    if row["id"] == local_fleaster.BINDING:
+        return (
+            (state, definition)
+            if (character["map_id"], character["instance_id"])
+            == (local_fleaster.MAP, 0)
+            else None
+        )
+    if row["id"] == kwismas_clothing.BINDING:
+        if (character["map_id"], character["instance_id"]) == (
+            kwismas_clothing.MAP,
+            0,
+        ) and (
+            kwismas_clothing.current_hunt_cycle(db, store, character, state) is not None
+        ):
+            return state, definition
+        return None
+    if row["source"]["type"] == madrague_sand_hunt.SOURCE_TYPE:
+        if (character["map_id"], character["instance_id"]) == (
+            madrague_sand_hunt.MAP,
+            0,
+        ) and madrague_sand_hunt.current_cycle(
+            db, store, character, state, definition
+        ) is not None:
+            return state, definition
+        return None
+    if row["id"] == ruel_red_makhar.BINDING:
+        if (
+            _publication(db, row) is not None
+            and (character["map_id"], character["instance_id"])
+            == (ruel_red_makhar.MAP, 0)
+            and ruel_red_makhar.assigned(db, character, _source_digest(row))
+        ):
+            return state, definition
+        return None
     if row["id"] == eliocalypse_pact.BINDING:
         if (
             activating_pledge
@@ -1068,6 +1212,7 @@ def _eligible(db, store, character, row, *, repeat_lure=False, activating_pledge
     if row["source"]["type"] in (
         REGIONAL_HUNT,
         pandalucia_ghost_ambush.SOURCE_TYPE,
+        zwombbit_encounters.SOURCE_TYPE,
     ) or row["id"] in (
         PANDALUCIA_LIBRARY_ENCOUNTER,
         amakna_sample_encounter.BINDING,
@@ -1160,6 +1305,10 @@ def _advance(db, store, character, row, *, event_key, evidence):
         return []
     before, definition = qualified
     now_ms = int(store.now().timestamp() * 1000)
+    if row["id"] == ruel_red_makhar.BINDING:
+        from wakfu_server import hunter_rotation
+
+        now_ms = hunter_rotation.effective_ms(db, now_ms)
     planned = mission_progress.advance_objective(
         before,
         definition,
@@ -1170,6 +1319,10 @@ def _advance(db, store, character, row, *, event_key, evidence):
     )
     if not planned[2]:
         return []
+    if row["id"] == ruel_red_makhar.BINDING and planned[3]:
+        from .ruel_hunts import count_completion
+
+        count_completion(planned[0])
     if not storage.record_event(db, character["id"], event_key, evidence):
         raise ValueError("Quest source receipt conflicts with missing progress")
     result = mission_dependencies.settle(
@@ -1185,8 +1338,12 @@ def _advance(db, store, character, row, *, event_key, evidence):
     return result["packets"]
 
 
-def _spawn_key(binding, instance_id=0):
+def _spawn_key(binding, instance_id=0, *, red_eyes_week=None):
     key = "quest-source-created:" + binding["id"]
+    if binding["id"] == "red-eyes-4486-terminal-victory":
+        if type(red_eyes_week) is not int or red_eyes_week < 0:
+            raise ValueError("Red Eyes encounter requires its current weekly cycle")
+        return f"{key}:{red_eyes_week}"
     if binding["id"] == PANDALUCIA_LIBRARY_ENCOUNTER:
         if type(instance_id) is not int or instance_id <= 0:
             raise ValueError("Library encounter requires its private Tower visit")
@@ -1233,6 +1390,66 @@ def on_native_public_arrival(db, store, source, saved, route):
         ):
             _spawn(db, store, PersistentGroups(store), saved, row)
         return
+
+
+def _expire_prior_red_eyes_groups(db, character, week):
+    """Remove only this owner's stale available Red Eyes copies on rollover."""
+    rows = db.execute(
+        "SELECT payload FROM character_achievement_events WHERE character_id=%s "
+        "AND event_key LIKE %s AND payload->>'binding'=%s "
+        "AND (payload->>'red_eyes_week')::bigint < %s",
+        (
+            character["id"],
+            "quest-source-created:red-eyes-4486-terminal-victory:%",
+            "red-eyes-4486-terminal-victory",
+            week,
+        ),
+    ).fetchall()
+    for saved in rows:
+        payload = saved["payload"]
+        key = payload.get("group_key")
+        members = payload.get("members")
+        if (
+            not isinstance(key, list)
+            or len(key) != 3
+            or key[:2] != [1210, 0]
+            or not isinstance(members, list)
+        ):
+            continue
+        db.execute(
+            "DELETE FROM combat_groups WHERE map_id=%s AND instance_id=%s "
+            "AND group_id=%s AND status='available' AND members=%s",
+            (*key, Jsonb(members)),
+        )
+
+
+def on_red_eyes_passage(db, store, character):
+    """Spawn the owner-only Red Eyes fight inside the committed D150 exit."""
+    from wakfu_server.combat_group_store import PersistentGroups
+    from . import red_eyes_passage
+
+    binding_id = "red-eyes-4486-terminal-victory"
+    row = next((item for item in _all_bindings() if item["id"] == binding_id), None)
+    if row is None:
+        return None
+    passage = red_eyes_passage.current_passage(db, store, character)
+    if passage is None or (
+        character["map_id"],
+        character["instance_id"],
+        character["x"],
+        character["y"],
+        character["z"],
+    ) != (1210, 0, 45, -103, -39):
+        return None
+    week = red_eyes.current_week(int(store.now().timestamp() * 1000))
+    if passage.get("week") != week:
+        return None
+    if _publication(db, row) is None or _eligible(db, store, character, row) is None:
+        return None
+    _expire_prior_red_eyes_groups(db, character, week)
+    return _finish_action(
+        db, store, PersistentGroups(store), character, row, red_eyes_week=week
+    )
 
 
 def _source_position(
@@ -1338,15 +1555,26 @@ def interact(
     from wakfu_server.paid_containers import _leased_owner
     from wakfu_server.environment_interactions import _guard
 
-    if blocked or not loaded or not recognizes(location["map_id"], body):
+    laboratory = (
+        loaded
+        and not blocked
+        and zwombbit_encounters.recognizes(location["map_id"], body)
+    )
+    row = (
+        None
+        if laboratory or blocked or not loaded
+        else _interaction_binding(location["map_id"], body)
+    )
+    if row is None and not laboratory:
         raise ValueError("Quest-source interaction is unavailable")
-    identity = struct.unpack_from(">q", body)[0]
-    row = next(row for row in _all_bindings() if row["source"]["id"] == identity)
+    identity = None if laboratory else row["source"]["id"]
     with groups.lock, store.connection() as db:
         _leased_owner(store, db, account_id, generation, location)
         _guard(db, location["id"])
         character = store.character(account_id, location["id"], db)
         _owner(db, character)
+        if laboratory:
+            return zwombbit_encounters.interact(db, store, groups, character, body)
         if _publication(db, row) is None:
             return dict(handled=False, character=character, packets=[], target=None)
         _source_position(
@@ -1512,7 +1740,17 @@ def start_misty_nox(store, groups, account_id, generation, location):
         return _finish_action(db, store, groups, character, row)
 
 
-def _finish_action(db, store, groups, character, row, *, operation=None):
+def _finish_action(
+    db,
+    store,
+    groups,
+    character,
+    row,
+    *,
+    operation=None,
+    spawn_origin=None,
+    red_eyes_week=None,
+):
     identity = row["source"]["id"]
     if row["quest_id"] == 1975 and row["source"]["map_id"] == 844:
         from wakfu_server import srambad_hunt
@@ -1611,12 +1849,29 @@ def _finish_action(db, store, groups, character, row, *, operation=None):
         result = _encounter_result(character, row, receipt, receipt["members"])
         result["packets"].append(instructions())
         return result
+    key = _spawn_key(row, red_eyes_week=red_eyes_week)
+    pirate_acceptance = None
+    if row["id"] == local_pirate_crew.BINDING:
+        pirate_acceptance = local_pirate_crew.current_scope(db, character)
+        if pirate_acceptance is None:
+            raise ValueError("Missing current personal pirate challenge acceptance")
+        key = f"{key}:{pirate_acceptance['period']}"
     old = db.execute(
         "SELECT payload FROM character_achievement_events WHERE character_id=%s AND event_key=%s",
-        (character["id"], _spawn_key(row)),
+        (character["id"], key),
     ).fetchone()
     if old is not None:
         receipt = old["payload"]
+        if (
+            pirate_acceptance is not None
+            and receipt.get("pirate_acceptance") != pirate_acceptance
+        ):
+            raise ValueError("The private pirate crew belongs to another acceptance")
+        if (
+            row["id"] == "red-eyes-4486-terminal-victory"
+            and receipt.get("red_eyes_week") != red_eyes_week
+        ):
+            raise ValueError("The Red Eyes group belongs to another weekly acceptance")
         group = db.execute(
             "SELECT members,status FROM combat_groups WHERE map_id=%s AND instance_id=%s AND group_id=%s",
             tuple(receipt["group_key"]),
@@ -1629,7 +1884,22 @@ def _finish_action(db, store, groups, character, row, *, operation=None):
             raise ValueError("Quest-source original group is not available for retry")
         members = group["members"]
     else:
-        receipt = _spawn(db, store, groups, character, row)
+        receipt = _spawn(
+            db,
+            store,
+            groups,
+            character,
+            row,
+            spawn_key=(
+                key
+                if pirate_acceptance is not None
+                or row["id"] == "red-eyes-4486-terminal-victory"
+                else None
+            ),
+            spawn_origin=spawn_origin,
+            pirate_acceptance=pirate_acceptance,
+            red_eyes_week=red_eyes_week,
+        )
         members = receipt["members"]
     return _encounter_result(character, row, receipt, members)
 
@@ -1947,7 +2217,21 @@ def ordinary_source_formation(
     return [tuple(member[k] for k in ("x", "y", "z")) for member in members]
 
 
-def _spawn(db, store, groups, character, row, *, spawn_key=None):
+def _spawn(
+    db,
+    store,
+    groups,
+    character,
+    row,
+    *,
+    spawn_key=None,
+    spawn_origin=None,
+    craft_receipt=None,
+    pirate_acceptance=None,
+    kwismas_cycle=None,
+    madrague_cycle=None,
+    red_eyes_week=None,
+):
     from wakfu_server import monsters
     from wakfu_server.combat_geometry import published_geometry
     from wakfu_server.combat_actor_snapshot import native_actor_catalog
@@ -1960,8 +2244,17 @@ def _spawn(db, store, groups, character, row, *, spawn_key=None):
     )
     if spawn_key is None:
         spawn_key = _spawn_key(row, instance_id)
-    geometry = published_geometry(character["map_id"])
     origin = tuple(character[k] for k in ("x", "y", "z"))
+    if spawn_origin is not None and (
+        row["id"] != kelba_mercenary_smuggler.BINDING
+        or (character["map_id"], character["instance_id"])
+        != (kelba_mercenary_smuggler.MAP, 0)
+        or spawn_origin != kelba_mercenary_smuggler.FIGHT_APPROACH
+    ):
+        raise ValueError("Quest source cannot override its ordinary spawn origin")
+    geometry = published_geometry(character["map_id"])
+    if spawn_origin is not None:
+        origin = kelba_mercenary_smuggler.spawn_origin(geometry, origin)
     profiles = native_actor_catalog()
     by_xy = {}
     for cell in geometry.cells:
@@ -2018,6 +2311,25 @@ def _spawn(db, store, groups, character, row, *, spawn_key=None):
         group_key=list(key),
         members=members,
     )
+    if craft_receipt is not None:
+        payload["craft_receipt"] = craft_receipt
+    if pirate_acceptance is not None:
+        if not local_pirate_crew.valid_formation(members):
+            raise ValueError("The pirate crew lost its exact installed native levels")
+        payload["pirate_acceptance"] = pirate_acceptance
+    if row["id"] == kwismas_clothing.BINDING:
+        if type(kwismas_cycle) is not int or kwismas_cycle < 0:
+            raise ValueError("Kwismas group lacks its current hunt cycle")
+        payload["kwismas_cycle"] = kwismas_cycle
+    if row["id"] == "red-eyes-4486-terminal-victory":
+        if type(red_eyes_week) is not int or red_eyes_week < 0:
+            raise ValueError("Red Eyes encounter lacks its weekly acceptance")
+        payload["red_eyes_week"] = red_eyes_week
+    if row["source"]["type"] == madrague_sand_hunt.SOURCE_TYPE:
+        if type(madrague_cycle) is not int or madrague_cycle < 0:
+            raise ValueError("Bilbiza sand group lacks its current hunt cycle")
+        payload["madrague_cycle"] = madrague_cycle
+        payload["madrague_quest"] = row["quest_id"]
     if not storage.record_event(db, character["id"], spawn_key, payload):
         raise ValueError("Quest-source group creation raced")
     for member in members:
@@ -2123,6 +2435,11 @@ def is_source_owned_group(db, key, members):
     """Identify the frozen group without relying on its current positions."""
     from .ruel_story import trace_group_owners
 
+    if tuple(key[:2]) == (1409, 0):
+        from wakfu_server import misty_sanctuary_controller
+
+        if misty_sanctuary_controller.is_source_group(db, key, members):
+            return True
     if trace_group_owners(db, [dict(key=key, members=members)]):
         return True
     from wakfu_server.npc_actor_identity import MAXIMUM, MINIMUM
@@ -2213,6 +2530,22 @@ def solo_source_group(db, character, monsters, group_key):
         bindings = (MISTY_ASSAULT_NOX,)
     elif scene == (1417, 0):
         bindings = (TEMPLE_BULAK,)
+    elif scene == (zwombbit_encounters.MAP, 0):
+        bindings = zwombbit_encounters.BINDINGS
+    elif scene == (ruel_red_makhar.MAP, 0):
+        bindings = (ruel_red_makhar.BINDING,)
+    elif scene == (local_pirate_crew.MAP, 0):
+        bindings = (local_pirate_crew.BINDING,)
+    elif scene == (local_fleaster.MAP, 0):
+        bindings = (local_fleaster.BINDING,)
+    elif scene == (kwismas_clothing.MAP, 0):
+        bindings = (kwismas_clothing.BINDING,)
+    elif scene == (neo_feca_outing.MAP, 0):
+        bindings = (neo_feca_outing.BINDING,)
+    elif scene == (madrague_sand_hunt.MAP, 0):
+        bindings = madrague_sand_hunt.BY_BINDING
+    elif scene == (1210, 0):
+        bindings = ("red-eyes-4486-terminal-victory",)
     else:
         return False
     if not monsters:
@@ -2266,14 +2599,125 @@ def bind_fight(db, store, character, fight_id, monsters, group_key, *, generatio
             raise ValueError("Library combat requires its original owned Tower group")
     if _publication(db, row) is None:
         raise ValueError("Quest-source encounter is not published")
-    if _eligible(db, store, character, row, repeat_lure=True) is None:
+    eligibility = _eligible(db, store, character, row, repeat_lure=True)
+    if eligibility is None:
         raise ValueError("Quest-source fight no longer has its active objective")
+    if row["id"] == kwismas_clothing.BINDING and payload.get(
+        "kwismas_cycle"
+    ) != kwismas_clothing.current_hunt_cycle(db, store, character, eligibility[0]):
+        raise ValueError("The Kwismas group belongs to a previous hunt cycle")
+    if row["id"] == "red-eyes-4486-terminal-victory":
+        from . import red_eyes_passage
+
+        passage = red_eyes_passage.current_passage(db, store, character)
+        if (
+            passage is None
+            or passage.get("week") != payload.get("red_eyes_week")
+            or payload.get("red_eyes_week")
+            != red_eyes.current_week(int(store.now().timestamp() * 1000))
+        ):
+            raise ValueError("The Red Eyes group belongs to another weekly passage")
+    if row["source"]["type"] == madrague_sand_hunt.SOURCE_TYPE and (
+        payload.get("source_sha256") != _source_digest(row)
+        or payload.get("madrague_quest") != row["quest_id"]
+        or type(payload.get("madrague_cycle")) is not int
+        or payload["madrague_cycle"]
+        != madrague_sand_hunt.current_cycle(db, store, character, *eligibility)
+    ):
+        raise ValueError("The Bilbiza sand group lacks its current hunt cycle")
+    if row["id"] == local_pirate_crew.BINDING and (
+        not payload.get("pirate_acceptance")
+        or payload["pirate_acceptance"]
+        != local_pirate_crew.current_scope(db, character)
+        or not local_pirate_crew.valid_formation(monsters)
+    ):
+        raise ValueError("The pirate challenge fight lacks its current acceptance")
+    if row["source"]["type"] == zwombbit_encounters.SOURCE_TYPE:
+        zwombbit_encounters.validate_retained_craft(db, character, row, payload)
     storage.record_event(
         db,
         character["id"],
         f"quest-source-fight:{fight_id}",
         dict(payload, fight_id=fight_id),
     )
+
+
+def _settle_red_eyes(db, store, character, row, fight, payload, original):
+    """Finish this owner's native 4486 objective under its exact week receipt."""
+    from . import mission_dependencies, red_eyes_passage
+
+    passage = red_eyes_passage.current_passage(db, store, character)
+    now_ms = int(store.now().timestamp() * 1000)
+    week = red_eyes.current_week(now_ms)
+    if (
+        passage is None
+        or passage.get("week") != week
+        or payload.get("red_eyes_week") != week
+    ):
+        return []
+    qualified = _eligible(db, store, character, row)
+    if qualified is None:
+        return []
+    before, definition = qualified
+    planned = mission_progress.advance_objective(
+        before,
+        definition,
+        red_eyes.VICTORY,
+        character=character,
+        store=store,
+        now_ms=now_ms,
+    )
+    after, intents, objectives, completed = planned
+    if red_eyes.QUEST in completed:
+        cycle = db.execute(
+            "SELECT cycle_index FROM character_recurring_mission_cycles "
+            "WHERE character_id=%s AND definition_id=%s AND cycle_index=%s "
+            "AND completed_at_ms IS NULL",
+            (character["id"], red_eyes.QUEST, week),
+        ).fetchone()
+        if cycle is None:
+            return []
+    event_key = f"quest-source-victory:{row['id']}:{week}"
+    if not storage.record_event(
+        db,
+        character["id"],
+        event_key,
+        dict(
+            schema=SCHEMA,
+            kind=(
+                "administrative_original_encounter_victory"
+                if winning_team_operator_victory(fight)
+                else "genuine_original_encounter_victory"
+            ),
+            fight_id=fight.id,
+            group_key=payload["group_key"],
+            source_object=row["source"]["id"],
+            weekly_cycle=week,
+            original_actor_ids=sorted(original),
+            owner=character["id"],
+        ),
+    ):
+        raise ValueError(
+            "Red Eyes weekly victory receipt conflicts with missing progress"
+        )
+    result = mission_dependencies.settle(
+        db,
+        store,
+        character,
+        before,
+        planned,
+        {definition["d"]: definition},
+        (),
+        now_ms=now_ms,
+        reward_cycles={red_eyes.QUEST: week},
+    )
+    return result["packets"]
+
+
+def winning_team_operator_victory(fight):
+    from wakfu_server.combat_test_commands import winning_team_administrative_victory
+
+    return winning_team_administrative_victory(fight)
 
 
 def settle(db, store, character, fight, original_monsters):
@@ -2305,13 +2749,15 @@ def settle(db, store, character, fight, original_monsters):
     deaths = {
         event.get("actor_id") for event in fight.events if event.get("kind") == "death"
     }
-    from wakfu_server.combat_test_commands import administrative_victory
+    from wakfu_server.combat_test_commands import winning_team_administrative_victory
 
-    operator_victory = administrative_victory(
-        fight, account_id=character["account_id"], character_id=character["id"]
+    operator_victory = (
+        owner.owner_id == character["account_id"]
+        and not getattr(owner, "pve_withdrawn", False)
+        and winning_team_administrative_victory(fight)
     )
     if row["id"] == PANDALUCIA_LIBRARY_ENCOUNTER:
-        if operator_victory or owner.owner_id != character["account_id"]:
+        if owner.owner_id != character["account_id"]:
             return []
         if getattr(owner, "pve_withdrawn", False):
             return []
@@ -2332,8 +2778,7 @@ def settle(db, store, character, fight, original_monsters):
         *_DESPAIR_ENCOUNTERS,
         *_VOID_PILLAR_DEFENSES,
     ) and (
-        operator_victory
-        or owner.owner_id != character["account_id"]
+        owner.owner_id != character["account_id"]
         or getattr(owner, "pve_withdrawn", False)
     ):
         return []
@@ -2367,6 +2812,58 @@ def settle(db, store, character, fight, original_monsters):
             payload["group_key"][:2] != [1407, 0]
             or character["map_id"] != 1407
             or character["instance_id"] != 0
+            or len([actor for actor in fight.actors.values() if actor.controlled]) != 1
+        ):
+            raise ValueError("Laboratory victory requires the original owner and scene")
+    if row["id"] == "red-eyes-4486-terminal-victory":
+        if owner.owner_id != character["account_id"] or getattr(
+            owner, "pve_withdrawn", False
+        ):
+            return []
+        if (
+            payload["group_key"][:2] != [1210, 0]
+            or (character["map_id"], character["instance_id"]) != (1210, 0)
+            or len([actor for actor in fight.actors.values() if actor.controlled]) != 1
+        ):
+            raise ValueError("Red Eyes victory requires its original selected owner")
+    if row["id"] == ruel_red_makhar.BINDING:
+        if owner.owner_id != character["account_id"] or getattr(
+            owner, "pve_withdrawn", False
+        ):
+            return []
+        if (
+            payload["group_key"][:2] != [ruel_red_makhar.MAP, 0]
+            or (character["map_id"], character["instance_id"])
+            != (ruel_red_makhar.MAP, 0)
+            or sum(actor.controlled for actor in fight.actors.values()) != 1
+        ):
+            raise ValueError(
+                "Local Red Makhar victory requires its individual owner and field"
+            )
+    if row["id"] == local_pirate_crew.BINDING:
+        if owner.owner_id != character["account_id"] or getattr(
+            owner, "pve_withdrawn", False
+        ):
+            return []
+        if (
+            payload["group_key"][:2] != [local_pirate_crew.MAP, 0]
+            or (character["map_id"], character["instance_id"])
+            != (local_pirate_crew.MAP, 0)
+            or sum(actor.controlled for actor in fight.actors.values()) != 1
+            or not local_pirate_crew.valid_formation(original_monsters)
+        ):
+            raise ValueError(
+                "The pirate challenge victory requires its individual dock owner"
+            )
+    if row["source"]["type"] == zwombbit_encounters.SOURCE_TYPE:
+        if owner.owner_id != character["account_id"] or getattr(
+            owner, "pve_withdrawn", False
+        ):
+            return []
+        if (
+            payload["group_key"][:2] != [zwombbit_encounters.MAP, 0]
+            or (character["map_id"], character["instance_id"])
+            != (zwombbit_encounters.MAP, 0)
             or len([actor for actor in fight.actors.values() if actor.controlled]) != 1
         ):
             raise ValueError("Laboratory victory requires the original owner and scene")
@@ -2438,6 +2935,8 @@ def settle(db, store, character, fight, original_monsters):
         or participant["team"] != fight.winner
     ):
         raise ValueError("Quest-source victory has no normal durable settlement")
+    if row["id"] == "red-eyes-4486-terminal-victory":
+        return _settle_red_eyes(db, store, character, row, fight, payload, original)
     if row["id"] == resonance_defense.BINDING:
         if (
             character["map_id"] != resonance_defense.MAP
@@ -2450,11 +2949,45 @@ def settle(db, store, character, fight, original_monsters):
         from .pandalucia_plantala_encounter import settle_objectives
 
         return settle_objectives(db, store, character, row, fight, original, payload)
+    if row["source"]["type"] == zwombbit_encounters.SOURCE_TYPE:
+        return zwombbit_encounters.settle(
+            db,
+            store,
+            character,
+            row,
+            fight,
+            payload,
+            original,
+            operator_victory=operator_victory,
+        )
+    if row["id"] == local_pirate_crew.BINDING:
+        return local_pirate_crew.complete(
+            db,
+            store,
+            character,
+            row,
+            fight,
+            payload,
+            original,
+            operator=operator_victory,
+        )
+    if row["source"]["type"] == madrague_sand_hunt.SOURCE_TYPE or row["id"] in (
+        local_fleaster.BINDING,
+        kwismas_clothing.BINDING,
+        neo_feca_outing.BINDING,
+    ):
+        # These outings rely on the original breed counter or ordinary drops.
+        return []
     proven_source = {"source_object": row["source"]["id"]}
     if row["source"]["type"] == REGIONAL_HUNT:
         proven_source = {"regional_hunt": row["regional_hunt"]}
     elif row["source"]["type"] == pandalucia_ghost_ambush.SOURCE_TYPE:
         proven_source = {"source_dialogue": row["source"]}
+    elif row["id"] == ruel_red_makhar.BINDING:
+        proven_source = {
+            "local_field_source": row["source"],
+            "source_sha256": payload["source_sha256"],
+        }
     packets = _advance(
         db,
         store,

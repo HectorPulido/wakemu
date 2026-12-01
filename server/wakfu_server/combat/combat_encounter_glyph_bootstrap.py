@@ -134,7 +134,7 @@ def validate_glyph_prototype(definition, *, level):
 
     Directed shapes need a separate source for their orientation. The scene
     codec retains the native null-owner direction -1, so only published point,
-    circle and cross forms whose geometry is independent of facing are admitted.
+    square, circle and cross forms independent of facing are admitted.
     """
     if definition.get("native_shape_class") == "anD":
         validate_point_prototype(definition, level=level)
@@ -144,6 +144,34 @@ def validate_glyph_prototype(definition, *, level):
     )
     description = definition.get("native_shape_description")
     maximum = definition.get("maximum_level")
+    if shape == "anG":
+        if (
+            definition.get("type") != "GLYPH"
+            or definition.get("native_class") != "bcT"
+            or parameters != [7]
+            or description != "rectangle or square-7x7"
+            or definition.get("native_area_properties") != [8]
+            or definition.get("native_fight_properties") != []
+            or definition.get("entry_masks") != [10001, 10000]
+            or definition.get("exit_masks") != [10002]
+            or definition.get("native_type_id") != 0
+            or definition.get("native_container_type") != 3
+            or definition.get("native_hour_contract") is not False
+            or definition.get("raw_bde") != -1
+            or definition.get("raw_bdf") != 0
+            or definition.get("raw_bdg") != []
+            or definition.get("raw_bdh") != []
+            or definition.get("raw_bcR") is not False
+            or definition.get("raw_bdi") is not False
+            or definition.get("raw_ckz") is not False
+            or definition.get("raw_bcS") is not False
+            or type(maximum) is not int
+            or maximum != 0
+            or type(level) is not int
+            or level != 0
+        ):
+            raise ValueError("Unsupported native neutral 7x7 glyph prototype")
+        return
     if (
         definition.get("type") != "GLYPH"
         or definition.get("native_class") != "bcT"
@@ -182,9 +210,12 @@ def glyph_cells(source, definition):
         level=source.get("level", 0),
         neutral_faw_constructor=source.get("neutral_faw_constructor"),
     )
-    return registered_area_cells(
+    cells = registered_area_cells(
         definition, tuple(source["cell"]), -1, reference=(0, 0, 0)
     )
+    if definition.get("native_shape_class") == "anG" and len(cells) != 49:
+        raise ValueError("Native 7x7 glyph geometry must contain 49 cells")
+    return cells
 
 
 def validate_point_prototype(definition, *, level):
@@ -318,7 +349,7 @@ def prepare_declared_glyphs(fight, arena, terrain_identity, definitions):
     border = arena.get("native_border_cells", getattr(fight, "native_border_cells", ()))
     forbidden = {(cell[0], cell[1]) for cell in border}
     forbidden.update(occupied)
-    result, used_cells = [], set()
+    result, used_cells = [], {}
     for index, declaration in enumerate(declarations):
         if not isinstance(declaration, dict) or set(declaration) - {
             "reference",
@@ -341,13 +372,20 @@ def prepare_declared_glyphs(fight, arena, terrain_identity, definitions):
         ):
             raise ValueError("Invalid declared native glyph reference/cell")
         cell = tuple(raw_cell)
+        definition = definitions.get(str(reference), {})
+        colocated = used_cells.get(cell[:2], ())
+        valid_shape_overlay = (
+            len(colocated) == 1
+            and colocated[0][1] == cell
+            and {colocated[0][0], definition.get("native_shape_class")}
+            == {"anD", "anG"}
+        )
         if (
             cell not in fight.walkable
             or cell[:2] in forbidden
-            or cell[:2] in used_cells
+            or (colocated and not valid_shape_overlay)
         ):
             raise ValueError("Declared native glyph cell is unavailable")
-        definition = definitions.get(str(reference), {})
         validate_environment_prototype(
             definition,
             level=level,
@@ -362,7 +400,9 @@ def prepare_declared_glyphs(fight, arena, terrain_identity, definitions):
         identity = terrain_identity - index - 1
         if identity in fight.actors or identity in fight.native_effect_areas:
             raise ValueError("Declared native glyph PV identity collision")
-        used_cells.add(cell[:2])
+        used_cells.setdefault(cell[:2], []).append(
+            (definition.get("native_shape_class"), cell)
+        )
         result.append(
             dict(
                 uid=identity,

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "wabbit-legacy-royal-passage",
+  "evidence": [
+    "Original Wakemu village survey on the installed public walking floor. Three real ordered landings yield an owner-specific prerequisite for the archived 1409 definition. A separate registry landing settles objective 2599. The installed native 1408 condition is interpreted only for 1409 during these transactions; no synthetic journal entry or reward is created for 1408."
+  ],
+  "bindings": [
+    {
+      "id": "wabbit-royal-survey-registry",
+      "quest_id": 1409,
+      "objective_id": 2599,
+      "event": {"kind": "world_walk_checkpoint", "reference": 2599},
+      "count": "operation",
+      "maps": [1384],
+      "instances": [0]
+    }
+  ],
+  "activations": [
+    {
+      "id": "wabbit-royal-survey-admission",
+      "quest_id": 1409,
+      "event": {"kind": "world_walk_checkpoint", "reference": 1408},
+      "maps": [1384],
+      "instances": [0]
+    }
+  ],
+  "links": []
+}

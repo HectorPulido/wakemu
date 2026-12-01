@@ -75,7 +75,9 @@ def validate_chunk(store, proposal):
     scope = tuple(proposal["scope"])
     from .combat_actor_snapshot import native_actor_catalog
     from .combat_obstacle_condition import footprint
+    from .combat_sn_path import NativeSnColumns
     from .combat_terrain import map_geometry
+    from .combat_walk_surface_policy import native_npc_point_placement_allowed
     from .monster_population_capacity import physical_groups, pending_growth_groups
 
     planned = read_chunk(store, proposal)
@@ -106,19 +108,26 @@ def validate_chunk(store, proposal):
             raise ValueError("Invalid native signed-byte obstacle radius")
         radii[reference] = radius
     native = {tuple(cell) for cell in map_geometry(scope[0])["cells"]}
+    columns = None
+    ineligible = set()
     for move in planned:
         occupied = set()
-        for member in move["moved_members"]:
-            actual = {
-                (x, y, member["z"])
-                for x, y in footprint(
-                    (member["x"], member["y"]), radii[str(member["ref"])]
-                )
-            }
+        for old, member in zip(move["expected_members"], move["moved_members"]):
+            point = (member["x"], member["y"], member["z"])
+            radius = radii[str(member["ref"])]
+            actual = {(x, y, member["z"]) for x, y in footprint(point[:2], radius)}
             if not actual <= native or actual & occupied:
                 raise ValueError("Idle distribution leaves native terrain or overlaps")
             occupied.update(actual)
-    return dict(proposal=deepcopy(proposal), moves=planned, radii=radii)
+            if radius != 0 or point == (old["x"], old["y"], old["z"]):
+                continue
+            if columns is None:
+                columns = NativeSnColumns.from_published(scope[0])
+            if not native_npc_point_placement_allowed(columns, point):
+                ineligible.add(move["group_id"])
+    return dict(
+        proposal=deepcopy(proposal), moves=planned, radii=radii, ineligible=ineligible
+    )
 
 
 def commit(store, groups, proposal, *, episode_current, prepared=None):
@@ -204,6 +213,15 @@ def commit(store, groups, proposal, *, episode_current, prepared=None):
         living = {row["group_id"]: cells(row["members"]) for row in living_rows}
         reserved = cells([m for r in reservations for m in r["members"]])
         for move in moves:
+            if move["group_id"] in prepared["ineligible"]:
+                db.execute(
+                    "UPDATE monster_idle_distribution_moves SET status='skipped',"
+                    "reason='native_npc_destination_ineligible',"
+                    "finished_at=clock_timestamp() WHERE run_id=%s AND ordinal=%s",
+                    (run["id"], move["ordinal"]),
+                )
+                outcomes.append(dict(group_id=move["group_id"], status="skipped"))
+                continue
             row = db.execute(
                 "SELECT members,instance_id FROM combat_groups WHERE map_id=%s "
                 "AND instance_id=%s AND group_id=%s AND status='available' FOR UPDATE",

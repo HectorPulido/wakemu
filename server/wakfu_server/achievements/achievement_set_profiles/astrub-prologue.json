@@ -1,0 +1,18 @@
+{
+  "schema": "native-achievement-completed-sets-v1",
+  "native_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "bindings": [
+    {
+      "achievement_id": 5491,
+      "objective_id": 11374,
+      "all_completed": [2170],
+      "evidence": "The installed objective names the Dark Rooms quest, 2170. Native marker 5165 controls journal visibility."
+    },
+    {
+      "achievement_id": 5491,
+      "objective_id": 11375,
+      "all_completed": [5569],
+      "evidence": "The installed objective names All Around Astrub, the category 298 quest 5569. Native marker 5165 controls journal visibility."
+    }
+  ]
+}

@@ -52,4 +52,10 @@ def from_worker(store, account_id, generation, character):
     with store.connection() as db:
         _leased_owner(store, db, account_id, generation, character)
         current = store.character(account_id, character["id"], db)
-        return settle(db, store, current)
+        packets = settle(db, store, current)
+        from wakfu_server.maps import kwismas_chain
+
+        packets.extend(
+            kwismas_chain.settle_workshop_admission(db, store, current, generation)
+        )
+        return packets

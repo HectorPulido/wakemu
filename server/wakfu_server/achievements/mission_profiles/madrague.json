@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "madrague",
+  "evidence": [
+    "Native definitions 2893, 2898, 2899, 2900, 2913, 2915 and 2916 are pinned to the installed native metadata revision. The native calendar is the strict 2027-07-27 10:00 UTC through 2027-08-31 10:00 UTC window.",
+    "After actual 2893 completion, the original native 2913 definition admits the island letter journey. Completing 2913 unlocks its follow-up rescue and the native 2899/2900 counter milestones.",
+    "Native 2899 counts variable 534 (`nbMadragueDailyQuestFinished >= 5`) and native 2900 counts variable 535 (`nbMadragueHebdoQuestFinished >= 3`). Local bindings increment those counters only on the corresponding durable native quest completion: daily 2898 for 2899, and weekly milestone 2899 for 2900.",
+    "Native objective 5989 places the 2915 rescue at the exact installed public map458 walkable cell (-64,-31,0). The local reconstruction records only an accepted public map458 movement path crossing that exact native objective marker; it does not invent an NPC, dialogue or rescue actor.",
+    "Native objective 5990 returns 2916 to Gnat's installed native dialogue node3454 choice8728.",
+    "Native 2901 objective6034 has no installed actor, object, marker, reward, or objective criterion; the local reconstruction completes it only on the selected owners next authenticated return to the already-qualified Gnat after completed2916, with its native level, strict window, and anchored recurring receipt checks enforced. It adds no dialogue choice or native wording.",
+    "The local weekly-counter producer emits madrague_weekly_counter_completed exactly once only when an authenticated 2898 Gnat turn-in causes native 2899 to cross into completed; the event is distinct from the toolkit completion observer so the monthly counter cannot double-count the same milestone."
+  ],
+  "bindings": [
+    {
+      "id": "madrague-daily-2898-to-weekly-2899",
+      "quest_id": 2899,
+      "objective_id": 5902,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2898
+      },
+      "count": "operation",
+      "variable_id": 534
+    },
+    {
+      "id": "madrague-weekly-2899-to-monthly-2900",
+      "quest_id": 2900,
+      "objective_id": 5903,
+      "event": {
+        "kind": "madrague_weekly_counter_completed",
+        "reference": 2899
+      },
+      "count": "operation",
+      "variable_id": 535
+    },
+    {
+      "id": "madrague-map458-rescue-marker",
+      "quest_id": 2915,
+      "objective_id": 5989,
+      "event": {
+        "kind": "world_walk_checkpoint",
+        "reference": 5989
+      },
+      "count": "operation",
+      "maps": [
+        458
+      ]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

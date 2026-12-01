@@ -200,7 +200,18 @@ def _prepare(store, character, members, *, kind):
         helper_policy = native.get("combat_helpers", {}).get(str(room))
         admission = None
         if kind == "room_admission" and helper_policy is not None:
-            from wakfu_server.combat_mission_allies import admit
+            from wakfu_server.combat_mission_allies import EREBORIA_FLEX_POLICY, admit
+
+            if helper_policy == EREBORIA_FLEX_POLICY:
+                from wakfu_server.achievements import storage
+
+                journal = storage.load_locked(db, character["id"])
+                if (
+                    5057 not in journal["running"]
+                    or 10514 not in journal["objectives"]
+                    or 10515 in journal["objectives"]
+                ):
+                    raise ValueError("Flex requires the owner's earned lab access")
 
             admission = admit(character, members, policy=helper_policy, room=room)
         required_steps = [

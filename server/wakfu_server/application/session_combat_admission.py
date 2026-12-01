@@ -664,7 +664,7 @@ class CombatAdmissionMixin:
             self.state.TEST_MONSTERS = tuple(self.state.selected_group["members"])
             from wakfu_server.achievements import source_quest_encounters
 
-            personal_library_group = False
+            personal_side_group = False
             if source_quest_encounters.candidate_monsters(self.state.TEST_MONSTERS):
                 with self.runtime.STORE.connection() as source_db:
                     personal_source = source_quest_encounters.admit(
@@ -772,18 +772,35 @@ class CombatAdmissionMixin:
                     if personal_source and self.state.TEST_GROUP_KEY[0] == 516:
                         from wakfu_server.achievements import pandalucia_meka_encounter
 
-                        personal_library_group = pandalucia_meka_encounter.owner_group(
+                        personal_side_group = pandalucia_meka_encounter.owner_group(
                             source_db,
                             self.state.character,
                             self.state.generation,
                             self.state.TEST_MONSTERS,
                             self.state.TEST_GROUP_KEY,
                         )
-                        if personal_library_group:
+                        if personal_side_group:
                             self.state.selected_group = dict(
                                 self.state.selected_group,
                                 world_scene_owner=self.state.character["id"],
                             )
+            if self.state.TEST_GROUP_KEY[0] == 747:
+                from wakfu_server.achievements import spring_temple
+
+                with self.runtime.STORE.connection() as source_db:
+                    personal_side_group = spring_temple.owner_group(
+                        source_db,
+                        self.runtime.STORE,
+                        self.state.character,
+                        self.state.generation,
+                        self.state.TEST_MONSTERS,
+                        self.state.TEST_GROUP_KEY,
+                    )
+                    if personal_side_group:
+                        self.state.selected_group = dict(
+                            self.state.selected_group,
+                            world_scene_owner=self.state.character["id"],
+                        )
             rii_orientation_owned = False
             rii_lesson_objective = None
             rii_guardian_owned = None
@@ -979,7 +996,7 @@ class CombatAdmissionMixin:
                 arena_room_obstacles = ()
                 if (
                     self.state.rift_start_run is None
-                    and not personal_library_group
+                    and not personal_side_group
                     and self.runtime.DUNGEON_ROOM_RUNTIME_AVAILABLE
                     and self.runtime.is_dungeon_run(
                         self.state.character.get("instance_id", 0)
@@ -1065,16 +1082,32 @@ class CombatAdmissionMixin:
                         self.state.TEST_MONSTERS,
                         self.state.map_geometry(1361),
                     )
-            self.state.arena = (
-                rii_guardian_contract.arena(
+            from wakfu_server.combat_encounter_scene_layout import (
+                prepare_encounter_scene,
+                prepare_pinned_boss_arena,
+            )
+
+            boss_arena = None
+            if (
+                rii_guardian_owned is None
+                and arena_room_scene is None
+                and scene_helper_manifest is None
+            ):
+                boss_arena = prepare_pinned_boss_arena(
+                    self.state.character, self.state.TEST_MONSTERS, arena_room_cells
+                )
+            if rii_guardian_owned is not None:
+                self.state.arena = rii_guardian_contract.arena(
                     self.state.character,
                     self.state.TEST_MONSTERS,
                     rii_guardian_owned,
                     cell_budget=arena_cell_budget,
                     size_range=arena_size_range,
                 )
-                if rii_guardian_owned is not None
-                else local_arena(
+            elif boss_arena is not None:
+                self.state.arena = boss_arena
+            else:
+                self.state.arena = local_arena(
                     self.state.character["map_id"],
                     self.state.character["id"],
                     (
@@ -1126,7 +1159,6 @@ class CombatAdmissionMixin:
                         thread_cpu_ms=round(thread_cpu_ms, 3),
                     ),
                 )
-            )
             if rii_lesson_objective is not None:
                 self.state.arena = rii_lesson_layout.arena(
                     self.state.character,
@@ -1135,10 +1167,6 @@ class CombatAdmissionMixin:
                     cell_budget=arena_cell_budget,
                     size_range=arena_size_range,
                 )
-            from wakfu_server.combat_encounter_scene_layout import (
-                prepare_encounter_scene,
-            )
-
             if scene_helper_manifest is not None:
                 from wakfu_server.combat_encounter_scene_helpers import (
                     adapt_helper_placement,
@@ -1163,9 +1191,10 @@ class CombatAdmissionMixin:
                     self.state.rift_start_run["catalog"],
                     self.state.rift_start_run["policy"],
                 )
-            self.state.arena = prepare_encounter_scene(
-                self.state.character, self.state.TEST_MONSTERS, self.state.arena
-            )
+            if boss_arena is None:
+                self.state.arena = prepare_encounter_scene(
+                    self.state.character, self.state.TEST_MONSTERS, self.state.arena
+                )
             if arena_room_scene is not None:
                 from wakfu_server.combat_encounter_scene_policy import (
                     arena_scene,
@@ -1212,7 +1241,7 @@ class CombatAdmissionMixin:
             self.state.dungeon_binding = None
             if (
                 self.state.rift_start_run is None
-                and not personal_library_group
+                and not personal_side_group
                 and self.runtime.DUNGEON_ROOM_RUNTIME_AVAILABLE
                 and self.runtime.is_dungeon_run(
                     self.state.character.get("instance_id", 0)
@@ -1257,6 +1286,45 @@ class CombatAdmissionMixin:
                     freeze_fight_configuration,
                 )
 
+                whistle = getattr(self.state, "percedal_whistle", None)
+                if whistle is not None and (
+                    whistle.character_id,
+                    whistle.account_id,
+                    whistle.generation,
+                ) == (
+                    self.state.character["id"],
+                    self.state.account_id,
+                    self.state.generation,
+                ):
+                    from wakfu_server import percedal_whistle
+
+                    self.state.entry_boundary[
+                        "percedal_training_admission"
+                    ] = percedal_whistle.bind(
+                        db,
+                        self.runtime.STORE,
+                        whistle,
+                        self.state.generation,
+                        identity,
+                        self.state.TEST_GROUP_KEY,
+                        self.state.arena.get("native_fight_model", 2),
+                        self.state.TEST_MONSTERS,
+                    )
+
+                if self.state.TEST_GROUP_KEY[:2] == (1409, 0):
+                    from wakfu_server import misty_sanctuary_controller
+
+                    self.state.entry_boundary[
+                        "sanctuary_alignment"
+                    ] = misty_sanctuary_controller.bind_fight(
+                        db,
+                        self.runtime.STORE,
+                        self.state.character,
+                        identity,
+                        self.state.TEST_MONSTERS,
+                        self.state.TEST_GROUP_KEY,
+                    )
+
                 if source_quest_encounters.candidate_monsters(self.state.TEST_MONSTERS):
                     source_quest_encounters.bind_fight(
                         db,
@@ -1266,6 +1334,18 @@ class CombatAdmissionMixin:
                         self.state.TEST_MONSTERS,
                         self.state.TEST_GROUP_KEY,
                         generation=self.state.generation,
+                    )
+                if self.state.TEST_GROUP_KEY[0] == 747:
+                    from wakfu_server.achievements import spring_temple
+
+                    spring_temple.bind_fight(
+                        db,
+                        self.runtime.STORE,
+                        self.state.character,
+                        self.state.generation,
+                        identity,
+                        self.state.TEST_MONSTERS,
+                        self.state.TEST_GROUP_KEY,
                     )
 
                 if self.state.dungeon_binding is not None:
@@ -1285,7 +1365,17 @@ class CombatAdmissionMixin:
                     (self.state.character["id"], self.state.account_id),
                 ).fetchone()
                 configuration = SimpleNamespace()
-                freeze_fight_configuration(db, configuration)
+                from wakfu_server import neo_raid_route
+
+                freeze_fight_configuration(
+                    db,
+                    configuration,
+                    scoped_neo=neo_raid_route.freeze_scoped_mode(
+                        db,
+                        self.state.character,
+                        identity,
+                    ),
+                )
                 self.state.entry_boundary[
                     "configuration"
                 ] = configuration.native_system_configuration
@@ -1497,6 +1587,11 @@ class CombatAdmissionMixin:
             self.state.candidate.native_system_configuration = (
                 self.state.entry_boundary["configuration"]
             )
+            training_admission = self.state.entry_boundary.get(
+                "percedal_training_admission"
+            )
+            if training_admission is not None:
+                self.state.candidate.percedal_training_admission = training_admission
             self.state.candidate.native_protector_registry = self.state.entry_boundary[
                 "protector_registry"
             ]
@@ -1535,6 +1630,12 @@ class CombatAdmissionMixin:
                         self.state.TEST_MONSTERS_BY_ID,
                     )
             initialization_warnings = []
+            sanctuary_alignment = self.state.entry_boundary.get("sanctuary_alignment")
+            if sanctuary_alignment is not None:
+                self.state.candidate.misty_sanctuary_alignment = {
+                    key: sanctuary_alignment[key]
+                    for key in ("fight_id", "actor_id", "object_id")
+                }
             initialize_fight_snapshots(
                 self.state.candidate,
                 characters={self.state.character["id"]: self.state.character},
@@ -1559,6 +1660,11 @@ class CombatAdmissionMixin:
                     self.state.candidate, self.state.TEST_MONSTERS_BY_ID
                 ),
             )
+            if sanctuary_alignment is not None:
+                sanctuary_alignment["packets"].extend(
+                    self.state.candidate.misty_sanctuary_alignment["shell_packets"]
+                )
+                del self.state.candidate.misty_sanctuary_alignment
             if peak_guardian is not None:
                 finish_peak_duel_initialization(
                     self.state.candidate.actors[peak_guardian]
@@ -1569,6 +1675,9 @@ class CombatAdmissionMixin:
                 )
             entry_stage("actor_snapshots_initialized")
             if scene_helper_manifest is not None:
+                from wakfu_server.combat_flex_possession import bind_placement
+
+                bind_placement(self.state.candidate)
                 from wakfu_server.combat_encounter_objective_spirit import (
                     authorize_spirit_scene,
                 )
@@ -2148,6 +2257,8 @@ class CombatAdmissionMixin:
                         )
                     )
             self.state.fight = self.state.candidate
+            if training_admission is not None:
+                self.state.percedal_whistle = None
             for hero_packet in hero_packets:
                 self.runtime.send(
                     self.state.connection, self.state.service, *hero_packet
@@ -2236,6 +2347,11 @@ class CombatAdmissionMixin:
                     )
                 )
             starter_delivery = None
+            if sanctuary_alignment is not None:
+                self.state.packets = [
+                    *self.state.packets,
+                    *sanctuary_alignment["packets"],
+                ]
             if os.environ.get("WAKFU_COMBAT_INCIDENT_DIR"):
                 try:
                     from wakfu_server.combat_delivery_observation import (

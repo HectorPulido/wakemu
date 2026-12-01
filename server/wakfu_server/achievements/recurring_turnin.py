@@ -10,8 +10,10 @@ import struct
 from . import recurring_missions, storage, wire
 
 
-def _cycle(definition, now_ms, policy):
-    return recurring_missions.cycle_index(definition, now_ms, policy=policy)
+def _cycle(definition, now_ms, policy, *, allow_counters=False):
+    return recurring_missions.cycle_index(
+        definition, now_ms, policy=policy, allow_counters=allow_counters
+    )
 
 
 def _last(db, character_id, quest_id):
@@ -22,10 +24,15 @@ def _last(db, character_id, quest_id):
     ).fetchone()
 
 
-def can_offer(db, character, definition, config, *, now_ms, state=None):
+def can_offer(db, character, definition, config, *, now_ms, state=None, counter=False):
     if character.get("level", 0) < definition["cjP"]:
         return False
-    cycle = _cycle(definition, now_ms, config["cycle_policy"])
+    cycle = _cycle(
+        definition,
+        now_ms,
+        config["cycle_policy"],
+        allow_counters=counter,
+    )
     previous = _last(db, character["id"], definition["d"])
     if previous is not None:
         return previous["cycle_index"] < cycle
@@ -49,10 +56,18 @@ def can_offer(db, character, definition, config, *, now_ms, state=None):
     )
 
 
-def accept(db, store, character, definition, config):
+def accept(db, store, character, definition, config, *, counter=False):
     now_ms = int(store.now().timestamp() * 1000)
     before = storage.load_locked(db, character["id"])
-    if not can_offer(db, character, definition, config, now_ms=now_ms, state=before):
+    if not can_offer(
+        db,
+        character,
+        definition,
+        config,
+        now_ms=now_ms,
+        state=before,
+        counter=counter,
+    ):
         raise ValueError("Recurring mission is not available")
     from wakfu_server.dungeon_achievement_authority import queries_from_state
     from wakfu_server import dungeon_criteria
@@ -73,6 +88,7 @@ def accept(db, store, character, definition, config):
         now_ms=now_ms,
         previous_cycle=None if prior is None else prior["cycle_index"],
         policy=config["cycle_policy"],
+        allow_counters=counter,
     )
     if not changed:
         return []

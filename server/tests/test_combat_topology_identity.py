@@ -104,6 +104,73 @@ class TopologyIdentityTests(PlacementPolicyTests):
         third = create(self.store, *owners[0])
         self.assertEqual(self.call(third)["instance_id"], identities[0])
 
+    def test_open_reservation_allows_other_slots_in_same_map(self):
+        from contextlib import ExitStack
+        from psycopg.types.json import Jsonb
+        from wakfu_server.combat_topology_identity import reserve
+
+        map_id = 1384
+        with self.store.connection() as db:
+            fights = [
+                db.execute(
+                    "INSERT INTO combat_fights(status) VALUES('placement') RETURNING id"
+                ).fetchone()["id"]
+                for _ in range(6)
+            ]
+
+        def claim(db, fight_id, preferred):
+            slot = reserve(db, fight_id=fight_id, map_id=map_id, preferred=preferred)
+            db.execute(
+                "INSERT INTO fight_placement_layouts(fight_id,map_id,instance_id,policy,layout) "
+                "VALUES(%s,%s,0,'{}',%s)",
+                (fight_id, map_id, Jsonb({"wire_instance_id": slot})),
+            )
+            return slot
+
+        with self.store.connection() as first:
+            self.assertEqual(claim(first, fights[0], 17), 17)
+            with self.store.connection() as second:
+                # Let PostgreSQL surface the old map-wide exclusive lock as
+                # a test failure while the first transaction stays open.
+                second.execute("SET LOCAL lock_timeout='500ms'")
+                self.assertEqual(claim(second, fights[1], 19), 19)
+                alternative = claim(second, fights[2], 17)
+                self.assertNotIn(alternative, (17, 19))
+                # The first slot is still uncommitted and unavailable to
+                # every new allocator, including a legacy map-wide writer.
+                legacy = second.execute(
+                    "SELECT pg_try_advisory_xact_lock(hashtextextended(%s,0)) AS acquired",
+                    (f"wakemu.combat-topology:{map_id}",),
+                ).fetchone()
+                self.assertFalse(legacy["acquired"])
+
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE combat_fights SET status='finished' WHERE id=%s", (fights[0],)
+            )
+            self.assertEqual(claim(db, fights[3], 17), 17)
+
+        with ExitStack() as pending_writer:
+            writer = pending_writer.enter_context(self.store.connection())
+            self.assertEqual(claim(writer, fights[4], 31), 31)
+            with self.store.connection() as reader:
+                self.assertEqual(
+                    reader.execute("SHOW transaction_isolation").fetchone()[
+                        "transaction_isolation"
+                    ],
+                    "read committed",
+                )
+
+                class CommitBeforeSlotLock:
+                    def execute(self, query, params):
+                        if query.startswith("SELECT pg_try_advisory_xact_lock("):
+                            # Release slot 31 after the reader took its first
+                            # active-layout snapshot but before it locks 31.
+                            pending_writer.close()
+                        return reader.execute(query, params)
+
+                self.assertNotEqual(claim(CommitBeforeSlotLock(), fights[5], 31), 31)
+
     def test_oversized_committed_layout_recovers_without_changing_terrain(self):
         fight_id = create(
             self.store, self.account, self.generation, self.character["id"]
@@ -129,6 +196,7 @@ def load_tests(loader, tests, pattern):
             "test_owned_high_character_serializes_and_reopens_without_actor_remap",
             "test_duel_high_fight_identity_serializes_in_common_admission",
             "test_distinct_owners_allocate_without_alias_and_release_terminal_lease",
+            "test_open_reservation_allows_other_slots_in_same_map",
             "test_oversized_committed_layout_recovers_without_changing_terrain",
         )
     )

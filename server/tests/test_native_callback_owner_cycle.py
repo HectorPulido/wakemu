@@ -64,6 +64,9 @@ class CallbackOwnerCycleTests(unittest.TestCase):
         oracle.outcome_features_provider = lambda value: None
         self.assertIs(native_boundary_owner(oracle, runtime), oracle)
         oracle.outcome_features_provider = None
+        # A World decision fingerprints the live source before committing.
+        oracle.state_identity(runtime)
+        self.assertIsNotNone(oracle._native_fingerprint_lineages)
         oracle.commit(
             dict(
                 type="cast",
@@ -76,6 +79,9 @@ class CallbackOwnerCycleTests(unittest.TestCase):
         )
         self.assertTrue(native_callbacks_known(runtime))
         self.assertIsNone(runtime.turn_start_provider.__self__.runtime)
+        self.assertNotIn(
+            "_native_fingerprint_lineages", vars(runtime.turn_start_provider.__self__)
+        )
         # Preserve the committed callback-only owner in the private clone.
         clone = deepcopy(runtime)
         self.assertTrue(native_callbacks_known(clone))

@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "id": "forfut-shadow-investigation",
+  "evidence": [
+    "The live map-enter producer identifies committed public travel to Forfut 327 and Shusnitch Reef 794. D49 achievement 2650 and real level 200 govern local quest admission before travel.",
+    "Jenry Hones is at the verified Temple of Scriptures entrance on public Astrub. Its actual NPC action 436 records arrival at that temple separately from his accepted report.",
+    "Forfut hall travel is authorized by the existing position and transport fence. The exact castle approach 327/14560/719 commits public Hall of Wagnar map 1232.",
+    "After 4272, the exact public Evil Door effect 3133 enters antechamber 1233. A separately committed native D135 ring admission at 1233/30692/3674 earns the private 1229 entry objective.",
+    "The three Old Belt receipts verify the original boss, owned mandatory final, and immutable Stasis 5 or higher snapshot at the corresponding effective level ceiling. The native drops and three transactional turn-ins stay separate."
+  ],
+  "bindings": [
+    {
+      "id": "forfut-arrival",
+      "quest_id": 4267,
+      "objective_id": 8831,
+      "event": {
+        "kind": "map_enter",
+        "reference": 327
+      },
+      "count": "operation",
+      "maps": [
+        327
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "reef-arrival",
+      "quest_id": 4271,
+      "objective_id": 8857,
+      "event": {
+        "kind": "map_enter",
+        "reference": 794
+      },
+      "count": "operation",
+      "maps": [
+        794
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "castle-hall-return",
+      "quest_id": 4272,
+      "objective_id": 8862,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 719
+      },
+      "count": "operation",
+      "maps": [
+        1232
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "forfut-temple-audience",
+      "quest_id": 4271,
+      "objective_id": 8855,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 8855
+      },
+      "count": "operation",
+      "maps": [
+        527
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "forfut-evil-door-passage",
+      "quest_id": 4273,
+      "objective_id": 8850,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 3133
+      },
+      "maps": [
+        1233
+      ],
+      "count": "operation",
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "forfut-shadofang-ring-entry",
+      "quest_id": 4273,
+      "objective_id": 8851,
+      "event": {
+        "kind": "dungeon_entered",
+        "reference": 135
+      },
+      "maps": [
+        1229
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "forfut-old-belt-dungeon-49",
+      "quest_id": 4277,
+      "objective_id": 8883,
+      "event": {
+        "kind": "forfut_qualified_dungeon_completed",
+        "reference": 49
+      },
+      "maps": [
+        330
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "forfut-old-belt-dungeon-82",
+      "quest_id": 4277,
+      "objective_id": 8888,
+      "event": {
+        "kind": "forfut_qualified_dungeon_completed",
+        "reference": 82
+      },
+      "maps": [
+        795
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "forfut-old-belt-dungeon-85",
+      "quest_id": 4277,
+      "objective_id": 8889,
+      "event": {
+        "kind": "forfut_qualified_dungeon_completed",
+        "reference": 85
+      },
+      "maps": [
+        816
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "forfut-after-predecessor",
+      "quest_id": 4267,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 2650
+      },
+      "requires_completed": [
+        2650
+      ]
+    },
+    {
+      "id": "forfut-on-ready",
+      "quest_id": 4267,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 200,
+      "requires_completed": [
+        2650
+      ],
+      "admission_evidence": "Installed mission 4267 requires real level 200 and achieved 2650."
+    },
+    {
+      "id": "shadow-report-after-predecessor",
+      "quest_id": 4271,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4267
+      },
+      "requires_completed": [
+        4267
+      ]
+    },
+    {
+      "id": "shadow-report-on-ready",
+      "quest_id": 4271,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 200,
+      "requires_completed": [
+        4267
+      ],
+      "admission_evidence": "Installed mission 4271 requires real level 200 and achieved 4267."
+    },
+    {
+      "id": "reef-research-after-predecessor",
+      "quest_id": 4272,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4271
+      },
+      "requires_completed": [
+        4271
+      ]
+    },
+    {
+      "id": "reef-research-on-ready",
+      "quest_id": 4272,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 200,
+      "requires_completed": [
+        4271
+      ],
+      "admission_evidence": "Installed mission 4272 requires real level 200 and achieved 4271."
+    },
+    {
+      "id": "shadofang-ring-after-research",
+      "quest_id": 4273,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4272
+      },
+      "requires_completed": [
+        4272
+      ]
+    },
+    {
+      "id": "shadofang-ring-on-ready",
+      "quest_id": 4273,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 200,
+      "requires_completed": [
+        4272
+      ],
+      "admission_evidence": "Installed 4273 requires real level 200 and earned 4272."
+    },
+    {
+      "id": "forfut-old-belt-after-supreme-jailer",
+      "quest_id": 4277,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4262
+      },
+      "requires_completed": [
+        4262
+      ]
+    },
+    {
+      "id": "forfut-old-belt-on-ready",
+      "quest_id": 4277,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "minimum_level": 200,
+      "requires_completed": [
+        4262
+      ],
+      "admission_evidence": "Installed 4277 requires real level 200 and earned Shadofang Supreme Jailer achievement 4262."
+    }
+  ]
+}

@@ -73,6 +73,15 @@ def on_open(store, account_id, generation, character, row, action_id, session, d
                 store, actual, criterion, authority
             ):
                 continue
+            if (binding["quest_id"], binding["objective_id"]) == (3878, 8268):
+                from . import ouginak_certificate
+
+                packets.extend(
+                    ouginak_certificate.settle(
+                        db, store, actual, state, current, action_id
+                    )
+                )
+                continue
             token = (
                 f"native-npc-spoken-actor:{current['actor_id']}"
                 if binding.get("distinct_actor")

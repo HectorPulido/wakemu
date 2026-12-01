@@ -1,6 +1,11 @@
 """Reveal published stage-bound rewards only to their eligible owner."""
 
-_STAGES = {325: {27553: 3277}, 535: {18287: 1244}, 554: {27669: 3229}}
+_STAGES = {
+    325: {27553: 3277},
+    525: {18098: 1187},
+    535: {18287: 1244},
+    554: {27669: 3229},
+}
 
 # Each private reward belongs to the literal entrance of its installed map.
 # The same protected chest can only be shown to its current durable member.

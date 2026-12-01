@@ -20,6 +20,11 @@ _REVIEWED_MORPH_SUPPLEMENTS = {
         "dc9c4c56a2ce8f177c648075628497a240ada962d661982cd9ac4b7d636fcaac",
     ),
 }
+_REVIEWED_MORPH_COMPATIBLE_PARENTS = {
+    "d19a928a1e33ff1e41dffcbc62b776930e98baa33d7b2fc50907f9dad1d0efc4": (
+        "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4"
+    )
+}
 
 
 def _morph_digest(value):
@@ -49,6 +54,15 @@ def _reviewed_morph_profiles():
 
 def _merge_reviewed_morph_profiles(document):
     revision = protocol_catalog.release()
+    pinned = _REVIEWED_MORPH_COMPATIBLE_PARENTS.get(revision, revision)
+    if pinned != revision:
+        from wakfu_server.native_catalog_compatibility import require_source_revision
+
+        require_source_revision(
+            pinned,
+            ("native-class-morph-profiles.json", "combat-state-definitions.json"),
+        )
+        revision = pinned
     supplement = _REVIEWED_MORPH_SUPPLEMENTS.get(revision)
     data = (
         _reviewed_morph_profiles()

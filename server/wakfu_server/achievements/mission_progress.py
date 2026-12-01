@@ -44,9 +44,17 @@ def seed_counters(state, definition):
     return seeded
 
 
-def advance_objective(state, definition, objective_id, *, character, store, now_ms):
+def advance_objective(
+    state,
+    definition,
+    objective_id,
+    *,
+    character,
+    store,
+    now_ms,
+    scoped_neo_intro=False,
+):
     """Advance one qualified objective; never starts a quest or invents events."""
-    from wakfu_server.dungeon_achievement_authority import queries_from_state
     from wakfu_server import dungeon_criteria
 
     if (
@@ -54,8 +62,14 @@ def advance_objective(state, definition, objective_id, *, character, store, now_
         or objective_id <= 0
         or type(now_ms) is not int
         or now_ms < 0
+        or type(scoped_neo_intro) is not bool
         or definition.get("native_class") != "aJM"
-        or definition.get("aqb") is not False
+        or (
+            definition.get("aqb") is not False
+            and not native_effective_eligibility.reviewed_hidden_mentor_definition(
+                definition
+            )
+        )
     ):
         raise ValueError("Invalid native quest objective transition")
     identity = definition["d"]
@@ -72,14 +86,25 @@ def advance_objective(state, definition, objective_id, *, character, store, now_
     from . import lifecycle
 
     lifecycle.retain_activation(candidate)
-    queries = queries_from_state(candidate)
+    queries = native_effective_eligibility.achievement_queries(
+        candidate, definition, character
+    )
     objective = objectives[objective_id]
     for criterion in (
         native_effective_eligibility.criterion(definition),
         *native_effective_eligibility.objective_criteria(definition, objective),
     ):
         if not dungeon_criteria.evaluate(
-            store, criterion, character=character, queries=queries
+            store,
+            criterion,
+            character=character,
+            queries=queries,
+            scoped_neo_intro=(
+                scoped_neo_intro
+                and identity == 5609
+                and " ".join(criterion.split())
+                == "IsNeoServer() and GetRealLevel() >= 12"
+            ),
         ):
             raise ObjectivePrerequisiteUnavailable(
                 "Native quest objective prerequisite is not met"

@@ -236,6 +236,10 @@ def terminal_event(runtime):
     # The native byte count describes client participants, not every historical
     # reinforcement kept on the server for sources and reward attribution.
     hidden = hidden_snapshot_actor_ids(fight)
+    if getattr(fight, "native_flex_possession", None) is not None:
+        from .combat_flex_possession import excluded_principal_record
+
+        hidden.discard(excluded_principal_record(fight).actor_id)
     visible = [actor for actor in fight.actors.values() if actor.id not in hidden]
     winners = [actor.id for actor in visible if actor.team == fight.winner]
     losers = [actor.id for actor in visible if actor.team != fight.winner]

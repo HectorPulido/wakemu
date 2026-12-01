@@ -2,6 +2,9 @@
 
 PUBLIC_COMMANDS_SETTING = "player_allowed_commands"
 DEFAULT_PLAYER_COMMANDS = ("!ayuda", "!pos", "!astrub")
+COMBAT_OPERATOR_COMMANDS = frozenset(
+    {"!winfight", "!losefight", "!mobhp", "!mobweak", "!mobinfo", "!mobpower"}
+)
 ADMIN_ONLY_COMMANDS = frozenset(
     {
         "!quests",
@@ -64,6 +67,10 @@ def authorize_command(store, account_id, text):
     # already-open chest; it grants no development or remote-player access.
     if command in ("!chest", "!merkamundo"):
         return
+    if command in COMBAT_OPERATOR_COMMANDS:
+        raise PermissionError(
+            "Este comando de combate requiere una cuenta administradora"
+        )
     if command in ADMIN_ONLY_COMMANDS:
         raise PermissionError(
             "Este comando de ecología requiere una cuenta administradora"

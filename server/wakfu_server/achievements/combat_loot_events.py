@@ -23,9 +23,22 @@ def settle_received(db, store, character, *, fight_id):
 
     if type(fight_id) is not int or fight_id <= 0:
         raise ValueError("Invalid delivered combat loot fight")
+    packets = []
+    if character.get("map_id") == 296 and character.get("instance_id", 0) > 0:
+        clue = db.execute(
+            "SELECT 1 FROM fight_drop_delivery_receipts "
+            "WHERE fight_id=%s AND character_id=%s AND item_reference=26511 "
+            "AND inventory_quantity>0 AND EXISTS (SELECT 1 FROM settings "
+            "WHERE name='red_eyes_weekly_enabled' AND value='true'::jsonb) LIMIT 1",
+            (fight_id, character["id"]),
+        ).fetchone()
+        if clue is not None:
+            from . import red_eyes
+
+            packets.extend(red_eyes.settle_clue(db, store, character, fight_id))
     references = indexed_references(db)
     if not references:
-        return []
+        return packets
     rows = db.execute(
         "SELECT item_reference AS reference,sum(inventory_quantity)::bigint AS quantity "
         "FROM fight_drop_delivery_receipts WHERE fight_id=%s AND character_id=%s "
@@ -33,7 +46,6 @@ def settle_received(db, store, character, *, fight_id):
         "ORDER BY item_reference",
         (fight_id, character["id"], references),
     ).fetchall()
-    packets = []
     for row in rows:
         if type(row["quantity"]) is not int or row["quantity"] <= 0:
             raise ValueError("Invalid actual delivered loot quantity")

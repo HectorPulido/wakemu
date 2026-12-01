@@ -29,6 +29,53 @@ _SUFOKIA_TUNNEL_DEFINITION = (
 _MISTY_ISLE_CANYON_DEFINITION = (
     "0172a8cc0a9d753580740939bef08c34f9cbadafa59010f4c518dc5f9c7072aa"
 )
+_WABBIT_LEGACY_DEFINITION = (
+    "eb2dda964b29de513f86b7a3430d05f11798a227422d0175b0445631db9ffcdc"
+)
+
+
+def achievement_queries(state, definition, character):
+    """Scope the original village survey to the exact archived royal quest."""
+    from wakfu_server.dungeon_achievement_authority import queries_from_state
+
+    queries = queries_from_state(state)
+    if definition["d"] == 1409:
+        from wakfu_server import wabbit_royal_survey
+        from .conversation import _digest
+
+        if (
+            wabbit_royal_survey.attested(character)
+            and _digest(definition) == _WABBIT_LEGACY_DEFINITION
+        ):
+            native_complete = queries["IsAchievementComplete"]
+            queries[
+                "IsAchievementComplete"
+            ] = lambda quest_id: quest_id == 1408 or native_complete(quest_id)
+    return queries
+
+
+def reviewed_hidden_mentor_definition(definition):
+    """Recognize only the exact hidden native mentor objectives we publish."""
+    if not isinstance(definition, dict) or definition.get("d") not in (2964, 2965):
+        return False
+    identity = definition["d"]
+    return (
+        definition.get("native_class") == "aJM"
+        and definition.get("aqb") is True
+        and definition.get("cjI") == "not IsNewPlayer()"
+        and definition.get("cjJ")
+        == [
+            {
+                "d": 6201 if identity == 2964 else 6202,
+                "ckb": True,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "native_class": "aJN",
+            }
+        ]
+    )
 
 
 def objective_criteria(definition, objective):

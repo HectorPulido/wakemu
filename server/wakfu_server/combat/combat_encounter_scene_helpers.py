@@ -293,7 +293,9 @@ def validated_manifest(manifest):
     expected_original = (
         5848
         if source["policy"] == SPIRIT_POLICY
-        else 4689 if source["policy"] == RUEL_POLICY else 3518
+        else 4689
+        if source["policy"] == RUEL_POLICY
+        else 3518
     )
     if (
         actual != expected
@@ -657,7 +659,7 @@ def reward_excluded_actor_ids(fight):
     return frozenset(excluded)
 
 
-def scene_helper_controller_records(fight):
+def scene_helper_controller_records(fight, *, include_excluded_principal=False):
     """Actual fdy rows for the native12514 codec, qualified by helper birth."""
     manifest = getattr(fight, "native_scene_helper_manifest", None)
     controls = getattr(fight, "native_scene_helper_controls", ())
@@ -718,6 +720,13 @@ def scene_helper_controller_records(fight):
         )
     if seen != set(allowed):
         raise ValueError("Controller publication lacks a required initial helper")
+    if (
+        include_excluded_principal
+        and getattr(fight, "native_flex_possession", None) is not None
+    ):
+        from .combat_flex_possession import excluded_principal_record
+
+        result.insert(0, excluded_principal_record(fight))
     return tuple(result)
 
 

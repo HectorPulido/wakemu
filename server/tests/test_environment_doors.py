@@ -470,6 +470,9 @@ class EnvironmentDoorTests(unittest.TestCase):
         self.assertTrue(any("ON CONFLICT" in sql for sql, _ in db.statements))
 
     def test_movement_blocks_closed_cells_and_diagonal_corner_but_allows_open(self):
+        native = patch.object(world_static, "objects", return_value=[self.native])
+        native.start()
+        self.addCleanup(native.stop)
         closed_row = rule(state=1)
         open_row = rule(state=0, identity=12346)
         movement = {
@@ -523,6 +526,22 @@ class EnvironmentDoorTests(unittest.TestCase):
         )
         self.assertEqual(1, struct.unpack(">h", all_packets[0][1][17:19])[0])
         self.assertEqual(0, struct.unpack(">h", all_packets[1][1][17:19])[0])
+
+    def test_doorless_wabbit_skips_sql_but_runs_native_path_validation(self):
+        character = {"map_id": 1384, "instance_id": 0}
+        movement = {
+            "start_position": {"x": -99, "y": -121, "z": 0},
+            "steps": [{"dx": 1, "dy": 0, "dz": 0}],
+        }
+        store = Mock()
+        self.assertEqual(
+            doors.validate_movement(store, character, movement), (-98, -121, 0)
+        )
+        with self.assertRaises(ValueError):
+            doors.validate_movement(
+                store, character, dict(movement, steps=[{"dx": 1, "dy": 0}])
+            )
+        store.connection.assert_not_called()
 
     def test_same_state_close_is_an_idempotent_replay(self):
         db = FakeDB(rule(state=0), state=1)

@@ -64,8 +64,10 @@ class OfferedChoiceSession:
         self._choice_id = choice_id
         self.offered = offered
         self.choose_calls = 0
+        self.previous_choice_id = None
         self.quest_nearby = lambda _character, _row: True
         self.authorize_speaker = lambda speaker, _node: speaker == actor_id
+        self.authorize_node = lambda _node: True
 
     def _node(self, node_id):
         if node_id != self.node_id:
@@ -205,6 +207,73 @@ class OtomaiConversationTurnInTests(unittest.TestCase):
             "recent": [],
             "completion_dates": {},
         }
+
+    def test_summit_potion_uses_five_separate_once_only_payments(self):
+        from wakfu_server import dungeon_criteria
+
+        self.placement = next(
+            row
+            for row in self.document["placements"]
+            if row["row"]["actor_id"] == -2251799934993682
+        )
+        self.row = dict(self.placement["row"])
+        self.character.update(
+            level=201,
+            **{name: self.row[name] for name in ("map_id", "x", "y", "z")},
+        )
+        self.assertEqual(
+            (4876, 10104),
+            (
+                self.bindings[(4273, 851, 5182, 12345)].quest_id,
+                self.bindings[(4273, 851, 5182, 12345)].objective_id,
+            ),
+        )
+        requirements = {
+            12346: (10114, 26286, 3),
+            12347: (10115, 24029, 500),
+            12348: (10116, 27093, 1000),
+            12349: (10117, 27875, 250),
+            12350: (10118, 27862, 20),
+        }
+        turnins = {
+            row["choice_id"]: row
+            for row in self.document["turnins"]
+            if (row["reference_id"], row["action_id"], row["node_id"])
+            == (4273, 851, 3966)
+        }
+        self.assertEqual(requirements.keys(), turnins.keys())
+        state = self._state_for(4882)
+        state["completed"] = [4830]
+        evaluator = dungeon_criteria.evaluate
+        with patch(
+            "wakfu_server.achievements.mission_toolkit.settle_completions",
+            return_value=[],
+        ) as complete:
+            for choice, (objective, reference, quantity) in requirements.items():
+                with self.subTest(choice=choice):
+                    turnin = turnins[choice]
+                    outcome, state, paid, _, _, receipt, claim = self._settle(
+                        turnin, state, criteria_evaluator=evaluator
+                    )
+                    self.assertEqual([objective], outcome["new_objectives"])
+                    self.assertEqual(
+                        [{"group_cod": reference, "group_coe": quantity}], paid
+                    )
+                    self.assertEqual(1, receipt.call_count)
+                    self.assertEqual(0, claim.call_count)
+                    replay, after, paid, _, _, receipt, _ = self._settle(
+                        turnin, state, criteria_evaluator=evaluator
+                    )
+                    self.assertFalse(replay["applied"])
+                    self.assertEqual(state, after)
+                    self.assertEqual([], paid)
+                    receipt.assert_not_called()
+        self.assertEqual([4830, 4882], state["completed"])
+        self.assertEqual(list(range(10114, 10119)), state["objectives"])
+        self.assertEqual(
+            [[], [], [], [], [4882]],
+            [call.args[-1] for call in complete.call_args_list],
+        )
 
     def test_all_offered_turnins_debit_the_bound_item_and_advance_only_bound_objective(
         self,

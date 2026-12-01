@@ -125,7 +125,14 @@ def admit_owned_heroes(
             or leader.team != team
         ):
             raise ValueError("Hero admission requires the actual owning main actor")
-        roster = load_roster(db, store, session.account_id, session.character_id)
+        if private_scene is None:
+            from wakfu_server.characters.heroes import follow_main
+
+            roster = follow_main(
+                db, store, session.account_id, session.generation, session.character_id
+            )
+        else:
+            roster = load_roster(db, store, session.account_id, session.character_id)
         durable_leader = roster["leader"]
         if private_scene is not None:
             from wakfu_server.haven_ranch import RanchSession
@@ -149,16 +156,7 @@ def admit_owned_heroes(
             session.instance_id,
         ):
             raise ValueError("Main character moved outside the admitted world instance")
-        from wakfu_server.characters.heroes import follow_main
-
-        companions = (
-            follow_main(
-                db, store, session.account_id, session.generation, session.character_id
-            )
-            if private_scene is None
-            else roster
-        )
-        heroes = companions["heroes"]
+        heroes = roster["heroes"]
         if frozen_members is not None:
             expected = {
                 row["id"]

@@ -19,6 +19,13 @@ from wakfu_server import owned_story_controller as controller
 
 FROZEN_NATIVE_SOURCE_CORRECTIONS = {
     (
+        "ereboria-5053-abyssal-ship-1377.native.v1.json",
+        "eb191b68adfbb140ede111ae15f50f40fc60c4f7dd0b8836a291dbdaefbb649b",
+    ): (
+        "ereboria-5053-abyssal-ship-1377.native.v2.json",
+        "bff7494196dc6d8e172c79e5bff5a194cc26ea11e6460d6879e06b897250ba53",
+    ),
+    (
         "zinit-wild-shell-cave-1138.native.v1.json",
         "ebc5da11e57f75e3e9be114c3e63165eb30e17d00ff6bc009ecf350156f5716f",
     ): (

@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "id": "kelba-mercenary-occupations",
+  "bindings": [
+    {
+      "id": "kelba-mercenary-2557-5060",
+      "quest_id": 2557,
+      "objective_id": 5060,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 25169
+      },
+      "count": "operation",
+      "maps": [
+        943
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "kelba-mercenary-2558-5073",
+      "quest_id": 2558,
+      "objective_id": 5073,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 25170
+      },
+      "count": "operation",
+      "maps": [
+        943
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "kelba-mercenary-2558-5075",
+      "quest_id": 2558,
+      "objective_id": 5075,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 25172
+      },
+      "count": "operation",
+      "maps": [
+        943
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "kelba-mercenary-2565-5079",
+      "quest_id": 2565,
+      "objective_id": 5079,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 25250
+      },
+      "count": "operation",
+      "maps": [
+        943
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "kelba-mercenary-2565-5080",
+      "quest_id": 2565,
+      "objective_id": 5080,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 25251
+      },
+      "count": "operation",
+      "maps": [
+        943
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "kelba-mercenary-2565-5081",
+      "quest_id": 2565,
+      "objective_id": 5081,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 25252
+      },
+      "count": "operation",
+      "maps": [
+        943
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "kelba-mercenary-2565-5082",
+      "quest_id": 2565,
+      "objective_id": 5082,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 25253
+      },
+      "count": "operation",
+      "maps": [
+        943
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "kelba-mercenary-2565-5209",
+      "quest_id": 2565,
+      "objective_id": 5209,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 25254
+      },
+      "count": "operation",
+      "maps": [
+        943
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "kelba-mercenary-2565-5210",
+      "quest_id": 2565,
+      "objective_id": 5210,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 25255
+      },
+      "count": "operation",
+      "maps": [
+        943
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "activations": [],
+  "links": [],
+  "evidence": [
+    "Original quest-conditioned bait, cargo and prayer actions with their installed durations."
+  ]
+}

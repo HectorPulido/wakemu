@@ -1,0 +1,123 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 118,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 131,
+            "clx": 203,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 130,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 287,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": [
+                      "false"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 318,
+                    "effect_type": 4,
+                    "criterion": "not IsAchievementActive(1216) and GetRealLevel() >= 100",
+                    "parameters": [
+                      "2299"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 24.0,
+        "y": -71.0,
+        "z": 4.0,
+        "id": 18138,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "1_-4",
+        "map_id": 507,
+        "payload_hex": "02000000000b010000000d00000101fb00000018ffffffb900040001010101000e0000000331313800ffffffff0101",
+        "native_parameters": "118",
+        "descriptor_id": 118
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "65c27c8c90ab2eb1059e42bd3d26138eb5ced3147a20629b94167f94730c8a0a",
+      "approaches": [
+        [
+          24,
+          -70,
+          1
+        ],
+        [
+          24,
+          -72,
+          1
+        ],
+        [
+          23,
+          -71,
+          1
+        ]
+      ],
+      "state": {
+        "id": 18138,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 507,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Original native cache 18138/118 loads the reusable Klime journal from qualified loot table 2299. A reconstructed owner-once policy retains the native eligibility expression and prevents duplicate journals.",
+      "loot_tables": {
+        "2299": {
+          "payload": {
+            "czg": 1,
+            "d": 2299,
+            "gBN": [
+              {
+                "aAi": 16477,
+                "bfh": 1,
+                "cmY": 1.0,
+                "cqA": false,
+                "cqy": 1,
+                "cqz": 1,
+                "csE": 1,
+                "czk": "",
+                "czl": 0,
+                "d": 2802,
+                "gBO": [],
+                "native_class": "fFe"
+              }
+            ],
+            "native_class": "fFc"
+          },
+          "source_sha256": "be2bec3838894d26bdb38697d63e7788ae1a3aaaf2642f1796a672537c898cd2"
+        }
+      },
+      "external_quest_scripts": [],
+      "script_sources": {
+        "287": "e476b13f72e3acbe6080e3c5e0c43e7b5f92b830ff390c75db9acd6c964114c2"
+      }
+    }
+  ]
+}

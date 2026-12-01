@@ -11,6 +11,43 @@ from wakfu_server.achievements import storage
 
 
 class NativeGenericRewardOccupationTests(unittest.TestCase):
+    def test_wild_beach_inspections_require_the_owners_six_second_action(self):
+        service = native_generic_rewards
+        cases = (
+            (27557, 2798, 3280, 6900),
+            (27584, 2802, 3281, 6905),
+            (27645, 2806, 3282, 6909),
+        )
+        for object_id, effect_id, quest_id, objective_id in cases:
+            with self.subTest(source=object_id):
+                action = service._timed_quest_action(1118, object_id)
+                self.assertEqual(action.quest_id, quest_id)
+                self.assertEqual(action.objective_id, objective_id)
+                effects = [(effect_id, 1, ["true"])]
+                self.assertTrue(
+                    service.timed_fixed_source(1118, object_id, 6000, effects)
+                )
+                self.assertFalse(
+                    service.timed_fixed_source(1118, object_id, 5999, effects)
+                )
+                self.assertFalse(
+                    service.timed_fixed_source(1119, object_id, 6000, effects)
+                )
+                owner = dict(id=7, map_id=1118, instance_id=0)
+                progress = dict(running=[], objectives=[])
+                with patch.object(storage, "load_locked", return_value=progress):
+                    with self.assertRaisesRegex(ValueError, "unfinished quest stage"):
+                        service._timed_stage_ready(None, owner, object_id, "lease")
+                    progress["running"] = [quest_id]
+                    service._timed_stage_ready(None, owner, object_id, "lease")
+                    with self.assertRaisesRegex(ValueError, "unfinished quest stage"):
+                        service._timed_stage_ready(
+                            None, dict(owner, instance_id=10), object_id, "lease"
+                        )
+                    progress["objectives"] = [objective_id]
+                    with self.assertRaisesRegex(ValueError, "unfinished quest stage"):
+                        service._timed_stage_ready(None, owner, object_id, "lease")
+
     def test_void_spiral_inspections_require_the_original_hold_and_visual_lanes(self):
         service = native_generic_rewards
         for object_id, descriptor, group, action, goal, effects in (

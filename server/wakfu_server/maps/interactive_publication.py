@@ -320,12 +320,12 @@ class InteractivePublication:
                                 )
                             else:
                                 resource_appearances.pop(position, None)
+                        elif resource_appearances.get(position) == body:
+                            continue
                         elif (
                             resource_cell(opcode, body, planting_only=True) is not None
                         ):
                             previous = resource_appearances.get(position)
-                            if previous == body:
-                                continue
                             before = (
                                 _resource_appearance(previous)
                                 if previous is not None

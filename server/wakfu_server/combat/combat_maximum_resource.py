@@ -31,6 +31,21 @@ from .combat_observation_delivery import evaluated_application_from_observation
 
 FAMILIES = {20: (1, None), 31: (2, 16), 41: (3, 8), 191: (4, None), 991: (14, None)}
 
+# The native eVi991 prototype is eWN with bbA=true, bbB=false and PC14.
+# Its original constructor emits Qe event 0 (ProbeNativeKOMaximum). Some
+# published releases omit only this row, so supply that exact source metadata
+# at read time. Published rows always win; this does not repair or mask a
+# conflicting authority.
+_MISSING_NATIVE_EVENT_ROWS = {
+    "991": {
+        "runner": "eWN",
+        "fixed_stat_id": 14,
+        "events": [0],
+        "bbA": True,
+        "bbB": False,
+    }
+}
+
 
 def _int32(value):
     return (value + (1 << 31)) % (1 << 32) - (1 << 31)
@@ -196,9 +211,10 @@ def maximum_calculated_amount(amount, invocation):
 
 @lru_cache(maxsize=1)
 def maximum_event_catalog():
-    return protocol_catalog.load(DATA_ROOT / "native-maximum-resource-events.json")[
+    effects = protocol_catalog.load(DATA_ROOT / "native-maximum-resource-events.json")[
         "effects"
     ]
+    return {**_MISSING_NATIVE_EVENT_ROWS, **effects}
 
 
 class NativeMaximumResourceHandler:

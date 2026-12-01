@@ -10,6 +10,9 @@ import struct
 from . import mission_dependencies, mission_progress, storage, wire
 
 MAP_ID = 1361
+PLANTING_GUIDE_MISSION = 5140
+PLANTING_GUIDE_OBJECTIVE = 10569
+PLANTING_GUIDE_RECEIPT = "incarnam-planting-guide:finished"
 ONE_TIME_PRESENTATIONS = frozenset((22354, 22524))
 STAGES = (
     (5135, 10564, "first_wodent_victory"),
@@ -198,14 +201,14 @@ def planting_guide_seen(db, character_id):
     return (
         db.execute(
             "SELECT 1 FROM character_achievement_events WHERE character_id=%s AND event_key=%s",
-            (character_id, "incarnam-planting-guide:finished"),
+            (character_id, PLANTING_GUIDE_RECEIPT),
         ).fetchone()
         is not None
     )
 
 
 def finish_planting_guide(store, account_id, generation, character_id):
-    """Persist completion of the owner connection's cinematic callback."""
+    """Settle the hidden starter planting marker at the owner's callback."""
     from wakfu_server.intro_cinematic import private_instance_id
 
     with store.connection() as db:
@@ -218,12 +221,77 @@ def finish_planting_guide(store, account_id, generation, character_id):
             or 5136 not in state["running"]
         ):
             raise ValueError("Incarnam planting guide no longer active")
-        return storage.record_event(
+        if not storage.record_event(
             db,
             character_id,
-            "incarnam-planting-guide:finished",
+            PLANTING_GUIDE_RECEIPT,
             {"kind": "incarnam_planting_guide_finished"},
-        )
+        ):
+            return []
+        now_ms = int(store.now().timestamp() * 1000)
+        planned = _planting_marker_plan(db, store, character, state, now_ms)
+        if planned is None:
+            return []
+        return mission_dependencies.settle(
+            db, store, character, state, planned, {}, (), now_ms=now_ms
+        )["packets"]
+
+
+def _planting_marker_plan(db, store, character, state, now_ms):
+    if (
+        PLANTING_GUIDE_MISSION in state["completed"]
+        or PLANTING_GUIDE_OBJECTIVE in state["objectives"]
+    ):
+        return None
+    definition = _definition(db, PLANTING_GUIDE_MISSION, PLANTING_GUIDE_OBJECTIVE)
+    if definition.get("isVisible") is not False or definition.get("cjK") != []:
+        raise ValueError("Unexpected Incarnam planting marker definition")
+    # Scenario 2500 binds mission 5140 to its 22525 callback.
+    candidate = deepcopy(state)
+    candidate["running"] = sorted(set(state["running"]) | {PLANTING_GUIDE_MISSION})
+    planned = mission_progress.advance_objective(
+        candidate,
+        definition,
+        PLANTING_GUIDE_OBJECTIVE,
+        character=character,
+        store=store,
+        now_ms=now_ms,
+    )
+    if planned[1:] != ([], [PLANTING_GUIDE_OBJECTIVE], [PLANTING_GUIDE_MISSION]):
+        raise ValueError("Unexpected Incarnam planting marker transition")
+    return planned
+
+
+def reconcile_planting_marker(db, store, character):
+    """Restore the hidden marker from the selected owner's original receipts."""
+    identity = character["id"]
+    seed_receipt = "incarnam-seeds:5136"
+    receipts = {
+        row["event_key"]: row
+        for row in db.execute(
+            "SELECT event_key,payload,created_at FROM character_achievement_events "
+            "WHERE character_id=%s AND event_key=ANY(%s)",
+            (identity, [seed_receipt, PLANTING_GUIDE_RECEIPT]),
+        ).fetchall()
+    }
+    seed = receipts.get(seed_receipt)
+    guide = receipts.get(PLANTING_GUIDE_RECEIPT)
+    if (
+        seed is None
+        or guide is None
+        or seed["payload"]
+        != {"kind": "incarnam_seed_grant", "reference": 30938, "quantity": 10}
+        or guide["payload"] != {"kind": "incarnam_planting_guide_finished"}
+        or seed["created_at"] > guide["created_at"]
+    ):
+        return
+    state = storage.load_locked(db, identity)
+    if 5136 not in state["running"] and 5136 not in state["completed"]:
+        return
+    guide_ms = int(guide["created_at"].timestamp() * 1000)
+    planned = _planting_marker_plan(db, store, character, state, guide_ms)
+    if planned is not None:
+        storage.store(db, identity, planned[0])
 
 
 def blocked_path(store, account_id, generation, location, body):

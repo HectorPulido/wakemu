@@ -503,15 +503,14 @@ def drive_active_fight(
         if snapshot.get("phase") == "finished":
             break
         actor_id = decode_turn(current, fight_id, allowed)[1]
-        if (
-            not checkpoint_turn_ready(snapshot, actor_id)
-            and snapshot.get("runtime", {}).get("awaiting_ack") is None
-        ):
+        if actor_id in peers_by_id and not checkpoint_turn_ready(snapshot, actor_id):
+            # Native 13482 can reach both peers before the asynchronous
+            # checkpoint reflects their ACK. A retained ACK from the previous
+            # actor must not make this driver skip the new owner's turn.
             snapshot = _wait_checkpoint(
                 store,
                 fight_id,
                 lambda state: state.get("phase") == "finished"
-                or state.get("runtime", {}).get("awaiting_ack") is not None
                 or checkpoint_turn_ready(state, actor_id),
                 timeout=timeout,
                 description="durable active actor matching native 13482",
@@ -535,10 +534,12 @@ def drive_active_fight(
             snapshot = checkpoint(store, fight_id)
             if snapshot.get("phase") == "finished":
                 break
-            actor = snapshot["actors"][str(actor_id)]
             peer = peers_by_id[actor_id]
             if checkpoint_turn_ready(snapshot, actor_id):
-                peer.send(12403, struct.pack(">qh", actor_id, actor["turn_count"]))
+                peer.send(
+                    12403,
+                    struct.pack(">qh", actor_id, snapshot["native_timeline_round"]),
+                )
         # A turn boundary is acknowledged by both live participants. The value
         # comes from the read-only checkpoint, not a guessed local counter.
         first_event = peer_list[0].wait_any({12502, 12755}, timeout=timeout)[0]
@@ -658,6 +659,18 @@ def _return_and_verify(
     )
 
 
+def _room_placement(peer, expected_ids, *, timeout, fight_id=None):
+    deadline = time.monotonic() + timeout
+    while (remaining := deadline - time.monotonic()) > 0:
+        event, _ = peer.wait_any({13652, 674}, timeout=remaining)
+        placed_fight, positions = _placement(placement_event(event))
+        if expected_ids <= positions.keys() and (
+            fight_id is None or placed_fight == fight_id
+        ):
+            return placed_fight, positions
+    raise AssertionError("No matching native placement for the current dungeon room")
+
+
 def fight_room(
     store, peers, character_ids, map_id, instance_id, group_record, *, timeout=90
 ):
@@ -695,13 +708,10 @@ def fight_room(
             ">qiihB", starter["id"], starter["x"], starter["y"], starter["z"], 1
         ),
     )
-    placement_body = placement_event(
-        peer_list[0].wait_any({13652, 674}, timeout=timeout)[0]
-    )
-    fight_id, positions = _placement(placement_body)
     expected_ids = {int(member["id"]) for member in members}
-    if expected_ids - set(positions):
-        raise AssertionError("native fight placement omitted a room group actor")
+    fight_id, _ = _room_placement(
+        peer_list[0], expected_ids | {character_ids[0]}, timeout=timeout
+    )
     peer_list[1].send(13241, struct.pack(">qB", character_ids[0], 0))
     (join_opcode, join_body), join_packets = peer_list[1].wait_any(
         {12847, 674}, timeout=timeout
@@ -713,16 +723,19 @@ def fight_room(
     joined_placement = next(
         (body for opcode, body in join_packets if opcode == 13652), None
     )
-    if joined_placement is None:
-        joined_placement, _ = peer_list[1].wait(13652, timeout=timeout)
-    joined_id, joined = _placement(joined_placement)
+    joined_id, joined = (
+        _placement(joined_placement) if joined_placement is not None else (None, {})
+    )
     if (
         joined_id != fight_id
         or expected_ids - set(joined)
         or set(character_ids) - set(joined)
     ):
-        raise AssertionError(
-            "second native owner did not join the full shared room fight"
+        _room_placement(
+            peer_list[1],
+            expected_ids | set(character_ids),
+            timeout=timeout,
+            fight_id=fight_id,
         )
     peer_list[0].wait(13091, timeout=timeout)
     for peer in peer_list:

@@ -58,11 +58,14 @@ def _offers(db, level, *, character_id=None):
         "FROM recurring_hunter_native_offers o2 WHERE o2.definition_id=o.definition_id)"
     ).fetchall()
     required = None
-    if character_id is not None and level >= 186:
+    if character_id is not None and level >= 56:
+        from wakfu_server.achievements import ouginak_certificate
         from wakfu_server.objectives import moon_weekly_prerequisite
 
         state = storage.load_locked(db, character_id)
-        if moon_weekly_prerequisite.pending(state):
+        if ouginak_certificate.pending(state):
+            required = ouginak_certificate.WEEKLY
+        elif level >= 186 and moon_weekly_prerequisite.pending(state):
             required = moon_weekly_prerequisite.WEEKLY
     return select_offers(rows, level, required_weekly=required)
 

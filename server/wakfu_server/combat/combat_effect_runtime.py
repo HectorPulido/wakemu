@@ -46,6 +46,21 @@ def _deliver_scene_terminal(dispatcher, fight):
     return settle_terminal(fight) or changed
 
 
+def _spirit_damage_recipient(fight, invocation, ancestry):
+    """Retain the triggering totem for cancellation and transfer damage to its passenger."""
+    if not invocation.native_explicit_target or ancestry[-2:] not in (
+        (178264, 178276),
+        (391376, 391378),
+    ):
+        return invocation
+    from .combat_carrying import carrying_relations
+
+    carrier = fight.actors.get(invocation.target_id)
+    if carrier is None or not carrying_relations(fight, carrier)["is_carrying"]:
+        return invocation
+    return replace(invocation, target_id=carrier.native_carried_actor_id)
+
+
 @dataclass(frozen=True)
 class NativeRuntimeContexts:
     """Explicit authoritative callbacks; every callback receives preview/plan.
@@ -418,6 +433,10 @@ class NativeEffectRuntimeFactory:
             area_targets,
             area_target_context,
         )
+        from .combat_ombrage_fusion import (
+            fusion_candidates,
+            permits_fusion_population,
+        )
 
         def candidates(effect, invocation):
             from .combat_native_actor_lookup import native_actor
@@ -433,6 +452,8 @@ class NativeEffectRuntimeFactory:
                 raise ValueError(
                     "Target candidates must belong to the same authoritative preview"
                 )
+            if permits_fusion_population(dispatcher, plan, effect, invocation):
+                return fusion_candidates(actors, invocation.caster_id)
             return actors + area_targets(preview)
 
         def target_contexts(effect, invocation):
@@ -501,6 +522,7 @@ class NativeEffectRuntimeFactory:
             permits_turquoise_exit_population,
             permits_turquoise_inversion_population,
         )
+        from .combat_ombrage_sun import permits_sun_end_population
         from .combat_sanctuary_exposure import permits_sanctuary_shell_population
 
         native_resolver = NativeEffectResolver(
@@ -517,6 +539,8 @@ class NativeEffectRuntimeFactory:
             or permits_event_group_population(preview, effect, invocation)
             or permits_turquoise_inversion_population(dispatcher, effect, invocation)
             or permits_turquoise_exit_population(dispatcher, effect, invocation)
+            or permits_fusion_population(dispatcher, plan, effect, invocation)
+            or permits_sun_end_population(dispatcher, effect, invocation)
             or permits_sanctuary_shell_population(dispatcher, effect, invocation),
             preserve_explicit_recipient=lambda effect, invocation: permits_native_recipient_binding(
                 preview, effect, invocation
@@ -524,6 +548,10 @@ class NativeEffectRuntimeFactory:
         )
 
         def resolver(effect, invocation):
+            if invocation.reference in (178276, 391378):
+                invocation = _spirit_damage_recipient(
+                    preview, invocation, dispatcher._active_ancestors
+                )
             if retention is not None and retention.is_subscription(effect, invocation):
                 effect = dict(effect, _native_group_registration_verified=True)
             if effect.get("effect_class") == 330 and (
@@ -1591,6 +1619,7 @@ class NativeEffectRuntimeFactory:
                 internal_ability=internal,
             )
             nested_plan["target_id"] = invocation.target_id
+            nested_plan["native_trigger_source_reference"] = invocation.reference
             # Explicit server policy for the empty installed eGj hook: fresh
             # nested PS constructor, independent of restored incoming PS.
             context_hex = constructed_execution_context().payload().hex()
@@ -1629,6 +1658,9 @@ class NativeEffectRuntimeFactory:
                         )
                 # Both outboxes stay private to the parent transaction; a
                 # nested failure propagates and aborts the entire parent cast.
+                from .combat_spell_usage import consume_queued_usage
+
+                consume_queued_usage(preview, nested_plan, invocation.reference)
                 packets.extend(nested_packets)
                 settle_triggered(preview, scene_failure)
 

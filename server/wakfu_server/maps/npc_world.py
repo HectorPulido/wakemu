@@ -26,6 +26,14 @@ def _qualified_owned_dialogue(row):
     return dialogue_placement(row)
 
 
+def _qualified_neo_jonk(row):
+    if row.get("provenance") != "local_neo_jonk_meeting_v1":
+        return False
+    from wakfu_server import neo_raid_dialogue
+
+    return neo_raid_dialogue.placement(row)
+
+
 INTERACTION_REQUEST = 13222
 MIN_ID = -4503599627370495
 MAX_ID = -2251799813685248
@@ -95,6 +103,19 @@ def validate_placements(rows, native=None):
                     for action in speaker["actions"]
                 )
             )
+        if row.get("provenance") == "local_kwismas_father_meeting":
+            from wakfu_server import kwismas_opening
+
+            direct = (
+                kwismas_opening.father_placement(row)
+                and speaker is not None
+                and speaker["actions"]
+                == [{"id": kwismas_opening.FATHER_ACTION, "type": 4, "criteria": ""}]
+            )
+        if row.get("provenance") == "local_spring_temple_side_encounter_1657":
+            from wakfu_server.achievements import spring_temple
+
+            direct = spring_temple.qualified_placement(row)
         node = nodes.get(row.get("dialogue_root"))
         if (
             speaker is None
@@ -108,6 +129,7 @@ def validate_placements(rows, native=None):
                     and npc_objective_facts.supported(node["criteria"])
                     or _qualified_quest(row)
                     or _qualified_owned_dialogue(row)
+                    or _qualified_neo_jonk(row)
                 )
             )
         ):
@@ -165,6 +187,47 @@ def load_scene(db, map_id, instance_id, *, character=None, store=None):
         ]
     elif project_templates:
         rows = [row for row in rows if row["instance_id"] == instance_id]
+    if (map_id, instance_id) == (527, 0):
+        from wakfu_server import (
+            bestial_dialogue,
+            halouine_dialogue,
+            seasonal_stuffing,
+            spring_dialogue,
+        )
+        from wakfu_server.achievements import local_etnop_daily, madrague_dialogue
+
+        etnop = local_etnop_daily.for_owner(db, store, character)
+        if etnop is not None:
+            rows = [*rows, etnop]
+        rows = [*rows, *halouine_dialogue.for_owner(db, store, character)]
+        spring = spring_dialogue.for_owner(db, store, character)
+        if spring is not None:
+            rows = [*rows, spring]
+        gnat = madrague_dialogue.for_owner(db, store, character)
+        if gnat is not None:
+            rows = [*rows, gnat]
+        rows = [*rows, *bestial_dialogue.for_owner(db, store, character)]
+        chef = seasonal_stuffing.for_owner(db, store, character)
+        if chef is not None:
+            rows = [*rows, chef]
+    if (map_id, instance_id) == (472, 0):
+        from wakfu_server import kwismas_opening
+
+        father = kwismas_opening.father_for_owner(db, store, character)
+        if father is not None:
+            rows = [*rows, father]
+    if (map_id, instance_id) == (1464, 0):
+        from wakfu_server import neo_raid_dialogue
+
+        jonk = neo_raid_dialogue.for_owner(db, character)
+        if jonk is not None:
+            rows = [*rows, jonk]
+    if map_id == 747 and instance_id > 0:
+        from wakfu_server.achievements import spring_temple
+
+        temple_actor = spring_temple.for_owner(db, store, character)
+        if temple_actor is not None:
+            rows = [*rows, temple_actor]
     return validate_placements(rows)
 
 
@@ -232,14 +295,34 @@ def spawn(row, native=None, language="es", *, enabled_actions=()):
     out += struct.pack(">qHhh", -row["actor_id"], 1, row["reference_id"], level)
     if any(action not in row["action_ids"] for action in enabled_actions):
         raise ValueError("NPC action is not available on this placement")
-    from wakfu_server import rii_dialogue_gate
-    from wakfu_server.achievements import npc_dialogue_actions
+    from wakfu_server import (
+        bestial_dialogue,
+        halouine_dialogue,
+        rii_dialogue_gate,
+        seasonal_stuffing,
+        spring_dialogue,
+    )
+    from wakfu_server.achievements import (
+        local_almanax_prayer,
+        local_etnop_daily,
+        madrague_dialogue,
+        npc_dialogue_actions,
+        spring_temple,
+    )
+    from wakfu_server import kwismas_opening
 
     disabled_actions = (
         ()
         if interactions_enabled()
         or _qualified_quest(row)
+        or _qualified_neo_jonk(row)
         or rii_dialogue_gate.qualified_placement(row)
+        or kwismas_opening.father_placement(row)
+        or local_almanax_prayer.qualified_placement(row)
+        or local_etnop_daily.qualified_placement(row)
+        or madrague_dialogue.qualified_placement(row)
+        or bestial_dialogue.placement(row)
+        or seasonal_stuffing.qualified_placement(row)
         else tuple(
             action["id"]
             for action in speaker["actions"]
@@ -250,6 +333,16 @@ def spawn(row, native=None, language="es", *, enabled_actions=()):
             )
         )
     )
+    if (
+        halouine_dialogue.qualified_placement(row)
+        or spring_dialogue.qualified_placement(row)
+        or spring_temple.qualified_placement(row)
+    ):
+        disabled_actions = tuple(
+            action["id"]
+            for action in speaker["actions"]
+            if action["id"] not in row["action_ids"]
+        )
     out += struct.pack(">hhH", -1, -1, len(disabled_actions)) + b"".join(
         struct.pack(">i", action_id) for action_id in disabled_actions
     )

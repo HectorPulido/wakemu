@@ -1,0 +1,98 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line35-regional-kelba-frigost-zwombbit-ereboria",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 398,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "e19ed8b42f280537d7152e1b516ddaf7dc557fe24841f32845fdce8cc8598f8d"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/frigost-deepboar-archive.json",
+      "sha256": "722fcf013b6f9d654a26a582d8b22479a1aa9ee0743ea2ad18b963d8103c09ac"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/frigost-deepboar-archive.json",
+      "sha256": "a62dd9235ae94bc3b62012b2cc1527575b12acdb14bee730d112519a42196a39"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zwombbit_laboratory.json",
+      "sha256": "a77980c301732f2fdacd75714fee9ba2d3d2582e9d3a2aa35a0c5d305ba07cbe"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/zwombbit-laboratory.v1.json",
+      "sha256": "3aab3c6a03650b99b08b7f6e55cd9b7aad9b9e161e212f62e3af13a410a61352"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/ereboria-216-dungeon-finals.json",
+      "sha256": "7e36075999db4e3ebbb1a487313e75465a8c3a15e93270e7170a99ac5b3e1a2a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/ereboria-5056-foggernaut-hunt.json",
+      "sha256": "f3bd5e03f4118775231f648a142aa8df6bde338305b338dbf0d39145f28ca42a"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/ereboria-5054-barrels.json",
+      "sha256": "a33f7b163d9b44a0f972293e60cd2e011a5b79e7bf2d1465e9a66d55222b4a94"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/ereboria-5053-abyssal-ship-1377.configuration.json",
+      "sha256": "eda9e673cf7c321a42d27675b9aaf2f5d789796adf12139741131658575d6fe8"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/ereboria-5054-cemetery-1378.configuration.json",
+      "sha256": "1a2e770a365d25fb06aa35b859b0c85abf294736e3a55cb32e29317067163543"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/ereboria-5057-flex-lab-1383.configuration.json",
+      "sha256": "6a853a65aed5b03c5e5f63db50f420fb981636b6031e69d4df217093f8172263"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/kelba-mercenary-occupations.json",
+      "sha256": "b052c36f50aa4cce251ab093cd5cb12095af19ae02b5d551c8bcc82d74b5b5a5"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/kelba-mercenary-occupations.json",
+      "sha256": "beab205656d7be61249a0e098ddd2cf0526baf06ecd1f180d5657981e415ec5e"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/kelba-mercenary-lands.v1.json",
+      "sha256": "e7b95c2506f2da62d27c63c224b5d0e985d82728f415b9c9b2616ad75ad62d56"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/kelba-mercenary-peaks-signs.v1.json",
+      "sha256": "1c3d5f5fc92b9cfaf20bb29126c7a9013126da9a9087d597e40d534eea481947"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/kelba-mercenary-peaks-growling.v1.json",
+      "sha256": "03b89f1f6719f66600127015c5a2cec153ffc2d32f6b7addfa2fcd8a926de2f7"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/kelba-mercenary-bridge.v1.json",
+      "sha256": "4b9186cc02b6cd530c12c86ef18b71436c2fc01eccc8f35f9d8c174aa977091c"
+    },
+    {
+      "kind": "mercenary_board",
+      "path": "wakfu_server/maps/native_mercenary_board_contracts.json",
+      "sha256": "1aba852339d85cc1463f423e20383dd35a9e5248ffc290af5584cb08df88d2f2"
+    }
+  ]
+}

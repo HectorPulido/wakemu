@@ -1,0 +1,647 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1174,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1430,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1463,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2836,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3318) and !IsAchievementObjectiveComplete(7015)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -65.0,
+        "y": 46.0,
+        "z": 18.0,
+        "id": 27824,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-4_2",
+        "map_id": 1119,
+        "payload_hex": "02000000000b010000000d000001045fffffffbf0000002e001200010101010009000000043131373400000000000101",
+        "native_parameters": "1174",
+        "descriptor_id": 1174
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "5545a9d292a57af9ccaa669bfbc5efe09a54dbaf47afc918cdf22c77ba33bd0f",
+      "approaches": [
+        [
+          -65,
+          47,
+          16
+        ],
+        [
+          -64,
+          46,
+          16
+        ]
+      ],
+      "state": {
+        "id": 27824,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1119,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Original owner-only Schnek inspection. The native 6000 ms occupation and running objective predicate qualify one physical action.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2836": "890947bc816da2a2fce7d387d002260828b56a4f17dfb55380f79edc75e3b95e"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1176,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1432,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1465,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2838,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3318) and !IsAchievementObjectiveComplete(7016)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -56.0,
+        "y": -39.0,
+        "z": 8.0,
+        "id": 27826,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-4_-3",
+        "map_id": 1119,
+        "payload_hex": "02000000000b010000000d000001045fffffffc8ffffffd9000800010101010009000000043131373600000000000101",
+        "native_parameters": "1176",
+        "descriptor_id": 1176
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "5545a9d292a57af9ccaa669bfbc5efe09a54dbaf47afc918cdf22c77ba33bd0f",
+      "approaches": [
+        [
+          -56,
+          -38,
+          8
+        ],
+        [
+          -55,
+          -39,
+          8
+        ]
+      ],
+      "state": {
+        "id": 27826,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1119,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Original owner-only Schnek inspection. The native 6000 ms occupation and running objective predicate qualify one physical action.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2838": "5cf0c6133ff7e085c27bae33202a54e21009cb9ac47b07b2890dcefa1fcb28a1"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1177,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1433,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1466,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2839,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3318) and !IsAchievementObjectiveComplete(7017)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -16.0,
+        "y": -67.0,
+        "z": 0.0,
+        "id": 27829,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-4",
+        "map_id": 1119,
+        "payload_hex": "02000000000b010000000d000001045ffffffff0ffffffbd00000001010101000f000000043131373700000000000101",
+        "native_parameters": "1177",
+        "descriptor_id": 1177
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "5545a9d292a57af9ccaa669bfbc5efe09a54dbaf47afc918cdf22c77ba33bd0f",
+      "approaches": [
+        [
+          -16,
+          -66,
+          0
+        ],
+        [
+          -16,
+          -68,
+          0
+        ],
+        [
+          -17,
+          -67,
+          0
+        ],
+        [
+          -15,
+          -67,
+          0
+        ]
+      ],
+      "state": {
+        "id": 27829,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1119,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Original owner-only Schnek inspection. The native 6000 ms occupation and running objective predicate qualify one physical action.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2839": "097f32848ce31764353a4e70116fcd90e47e8591746e77f9e7fc72e37eec47d1"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1178,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1434,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1467,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2840,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3318) and !IsAchievementObjectiveComplete(7018)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 71.0,
+        "y": 2.0,
+        "z": 8.0,
+        "id": 27828,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "3_0",
+        "map_id": 1119,
+        "payload_hex": "02000000000b010000000d000001045f000000470000000200080001010101000e000000043131373800000000000101",
+        "native_parameters": "1178",
+        "descriptor_id": 1178
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "5545a9d292a57af9ccaa669bfbc5efe09a54dbaf47afc918cdf22c77ba33bd0f",
+      "approaches": [
+        [
+          71,
+          3,
+          8
+        ],
+        [
+          71,
+          1,
+          8
+        ],
+        [
+          70,
+          2,
+          8
+        ]
+      ],
+      "state": {
+        "id": 27828,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1119,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Original owner-only Schnek inspection. The native 6000 ms occupation and running objective predicate qualify one physical action.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2840": "0198e995143f7c56d9ee183d2f50859ffbbe8bcf07c2dbf81b9b6e7899c2dbda"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1183,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1439,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1472,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2845,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3320) and !IsAchievementObjectiveComplete(7022)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -40.0,
+        "y": -50.0,
+        "z": 9.0,
+        "id": 27834,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-3_-3",
+        "map_id": 1119,
+        "payload_hex": "02000000000b010000000d000001045fffffffd8ffffffce000900010101010008000000043131383300000000000101",
+        "native_parameters": "1183",
+        "descriptor_id": 1183
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "5545a9d292a57af9ccaa669bfbc5efe09a54dbaf47afc918cdf22c77ba33bd0f",
+      "approaches": [
+        [
+          -40,
+          -49,
+          8
+        ]
+      ],
+      "state": {
+        "id": 27834,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1119,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Original owner-only Schnek inspection. The native 6000 ms occupation and running objective predicate qualify one physical action.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2845": "edc7d7fbbeafe347b3530eadd357537a86b02359f67b40ee404b69172739002b"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1184,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1440,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1473,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2846,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3320) and !IsAchievementObjectiveComplete(7023)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 40.0,
+        "y": 22.0,
+        "z": 9.0,
+        "id": 27835,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "2_1",
+        "map_id": 1119,
+        "payload_hex": "02000000000b010000000d000001045f0000002800000016000900010101010009000000043131383400000000000101",
+        "native_parameters": "1184",
+        "descriptor_id": 1184
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "5545a9d292a57af9ccaa669bfbc5efe09a54dbaf47afc918cdf22c77ba33bd0f",
+      "approaches": [
+        [
+          40,
+          23,
+          8
+        ],
+        [
+          41,
+          22,
+          8
+        ]
+      ],
+      "state": {
+        "id": 27835,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1119,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Original owner-only Schnek inspection. The native 6000 ms occupation and running objective predicate qualify one physical action.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2846": "6494b520cbc2abd56d86ed3f76489f61d16ceaf5b83d73c1b0e0b74cc45ba1d9"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1185,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1441,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1474,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2847,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3320) and !IsAchievementObjectiveComplete(7024)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 47.0,
+        "y": -32.0,
+        "z": 17.0,
+        "id": 27836,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "2_-2",
+        "map_id": 1119,
+        "payload_hex": "02000000000b010000000d000001045f0000002fffffffe0001100010101010008000000043131383500000000000101",
+        "native_parameters": "1185",
+        "descriptor_id": 1185
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "5545a9d292a57af9ccaa669bfbc5efe09a54dbaf47afc918cdf22c77ba33bd0f",
+      "approaches": [
+        [
+          47,
+          -31,
+          16
+        ]
+      ],
+      "state": {
+        "id": 27836,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1119,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Original owner-only Schnek inspection. The native 6000 ms occupation and running objective predicate qualify one physical action.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2847": "011cb4554c8fb78f7fa49ad0dcf6d65725c4098989eafe044fb1a920ee4b1179"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1186,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1442,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1475,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2848,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3320) and !IsAchievementObjectiveComplete(7025)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 10.0,
+        "y": -49.0,
+        "z": 10.0,
+        "id": 27838,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_-3",
+        "map_id": 1119,
+        "payload_hex": "02000000000b010000000d000001045f0000000affffffcf000a0001010101000b000000043131383600000000000101",
+        "native_parameters": "1186",
+        "descriptor_id": 1186
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "5545a9d292a57af9ccaa669bfbc5efe09a54dbaf47afc918cdf22c77ba33bd0f",
+      "approaches": [
+        [
+          10,
+          -48,
+          8
+        ],
+        [
+          9,
+          -49,
+          8
+        ],
+        [
+          11,
+          -49,
+          8
+        ]
+      ],
+      "state": {
+        "id": 27838,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1119,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Original owner-only Schnek inspection. The native 6000 ms occupation and running objective predicate qualify one physical action.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2848": "e06fb1f0c10cb443843d7950af639642f2d082a01aaac22f19a8c7e692ead119"
+      }
+    }
+  ]
+}

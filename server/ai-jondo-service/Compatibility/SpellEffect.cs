@@ -19,6 +19,9 @@ namespace Jondo.Unity.Server.Managers
         public int NativeCoefficientMask { get; init; } = 3;
         public IReadOnlyList<int> NativeDamageFlags { get; init; } = Array.Empty<int>();
         public bool NativeLocalization { get; init; }
+        public bool? NativeTargetSummon { get; init; }
+        public bool MatchesSummonStatus(Jondo.Unity.World.Fights.Fighter target)
+            => NativeTargetSummon is not bool required || target.EsInvocado == required;
 
         /// <summary>A copy of the row, for changing what firing or arming it reads -- its delay, its mask.</summary>
         internal SpellEffect Copia() => (SpellEffect)MemberwiseClone();
@@ -34,6 +37,7 @@ namespace Jondo.Unity.Server.Managers
             NativeCoefficientMask = NativeCoefficientMask,
             NativeDamageFlags = NativeDamageFlags,
             NativeLocalization = NativeLocalization,
+            NativeTargetSummon = NativeTargetSummon,
             EffectUid = EffectUid,
             Value = Value,
             DiceNum = DiceNum,

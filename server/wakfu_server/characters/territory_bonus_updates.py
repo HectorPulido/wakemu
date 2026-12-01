@@ -148,6 +148,95 @@ class RegionalBonusUpdates:
     def _identity(character, generation, peer):
         return (character["id"], generation, id(peer))
 
+    def unchanged_walk_projection(self, character, generation, peer, region):
+        """Prove an already-published regional projection still owns this walk."""
+        scope = _scope(character)
+        with self.lock:
+            snapshot = self.snapshots.get(scope)
+        if snapshot is None or self.clock() - snapshot.received_at > 10:
+            return False
+
+        state = snapshot.region_states.get(region)
+        bonuses = snapshot.regions.get(region)
+        applied = character.get("territory_health_projection")
+        if (
+            state is None
+            or bonuses is None
+            or 1 not in bonuses
+            or character.get("territory_stat_bonuses") != bonuses
+            or character.get("_published_territory_stat_bonuses") != bonuses
+            or character.get("territory_state_id") != state
+            or character.get("_published_territory_state_id") != state
+            or applied is None
+            or applied.get("region_id") != region
+            or applied.get("state_id") != state
+            or applied.get("applied_flat") != bonuses[1]
+            or (applied.get("map_id"), applied.get("instance_id")) != scope
+            or not self._fence(character, generation, peer)
+        ):
+            return False
+
+        # Observe revision, selected lease and the owner projections in the
+        # same PostgreSQL snapshot. No character rows are modified on this path.
+        with self.store.connection() as db:
+            row = db.execute(
+                "SELECT COALESCE(d.revision,0) AS ecology_revision,"
+                "p.revision AS territory_revision,e.revision AS equipment_revision,"
+                "COALESCE(b.active_index,0) AS active_build_index,policy.value AS health_policy,"
+                "c.hp,c.max_hp,c.hp_damage,c.health_dead,c.hp_zero_valid "
+                "FROM sessions s JOIN characters c ON c.id=s.character_id "
+                "AND c.account_id=s.account_id AND c.deleted_at IS NULL "
+                "JOIN character_territory_health_projection p ON p.character_id=c.id "
+                "LEFT JOIN character_equipment_hp_projection e ON e.character_id=c.id "
+                "LEFT JOIN character_build_selection b ON b.character_id=c.id "
+                "LEFT JOIN ecology_dirty_scopes d ON (d.map_id,d.instance_id)=(%s,%s) "
+                "JOIN settings policy ON policy.name='territory_control_health_policy' "
+                "WHERE s.account_id=%s AND s.generation=%s AND s.character_id=%s "
+                "AND s.expires_at>%s AND (p.map_id,p.instance_id)=(%s,%s) "
+                "AND p.region_id=%s AND p.state_id=%s AND p.applied_flat=%s",
+                (
+                    *scope,
+                    character["account_id"],
+                    generation,
+                    character["id"],
+                    self.store.now(),
+                    *scope,
+                    region,
+                    state,
+                    bonuses[1],
+                ),
+            ).fetchone()
+        if row is None or row["ecology_revision"] != snapshot.revision:
+            return False
+
+        from wakfu_server.territory_bonuses import _validated_control_health_policy
+
+        try:
+            policy = _validated_control_health_policy(row["health_policy"])
+        except ValueError:
+            return False
+        fields = (
+            "hp",
+            "max_hp",
+            "hp_damage",
+            "health_dead",
+            "hp_zero_valid",
+            "active_build_index",
+        )
+        equipment = character.get("equipment_hp_projection")
+        equipment_revision = None if equipment is None else equipment.get("revision")
+        if (
+            policy[str(state)] != bonuses[1]
+            or row["territory_revision"] != applied.get("revision")
+            or (equipment is not None and equipment_revision is None)
+            or row["equipment_revision"] != equipment_revision
+            or any(character.get(key) != row[key] for key in fields)
+        ):
+            return False
+        with self.lock:
+            current = self.snapshots.get(scope) is snapshot
+        return current and self._fence(character, generation, peer)
+
     def packets_for(self, character, generation, peer):
         """Serialize the owner session's current build and HP, never worker copies.
 

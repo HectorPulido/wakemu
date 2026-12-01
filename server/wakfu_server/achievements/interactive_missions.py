@@ -74,6 +74,19 @@ def interact(store, account_id, generation, location, body, *, loaded, blocked):
         character = store.character(account_id, location["id"], db)
         _owner(db, character)
         location = character
+        scoped_neo_intro = False
+        if rule["quest_id"] == 5609 and rule["objective_id"] == 11565:
+            from . import neo_intro_5609
+
+            allowed, scoped_neo_intro = neo_intro_5609.access(db, store, character)
+            if not allowed:
+                return dict(
+                    applied=False,
+                    handled=False,
+                    packets=[],
+                    character=character,
+                    completed=[],
+                )
         if location.get("instance_id", 0) != 0:
             raise ValueError("Mission interaction requires the configured map instance")
         interaction = world_static.interaction(location, body)
@@ -123,12 +136,22 @@ def interact(store, account_id, generation, location, body, *, loaded, blocked):
                 )
         visual = _visual(character["id"], object_id, rule.get("script_id", 0))
         definition = rule["data"]["native"]
+        from . import frigost_freezepop_cart
+
+        is_freezepop_cart = frigost_freezepop_cart.matches(rule)
         if rule["quest_id"] not in before["running"]:
+            recovery = (
+                frigost_freezepop_cart.recover_key(db, store, character, before)
+                if is_freezepop_cart
+                else []
+            )
             return dict(
-                applied=False,
-                handled=bool(visual),
-                packets=visual,
-                character=character,
+                applied=bool(recovery),
+                handled=bool(visual or recovery),
+                packets=visual + recovery,
+                character=store.character(account_id, location["id"], db)
+                if recovery
+                else character,
                 completed=[],
             )
         try:
@@ -139,6 +162,7 @@ def interact(store, account_id, generation, location, body, *, loaded, blocked):
                 character=character,
                 store=store,
                 now_ms=now_ms,
+                scoped_neo_intro=scoped_neo_intro,
             )
         except ValueError as error:
             # A readable object remains readable when its objective is locked.
@@ -175,6 +199,10 @@ def interact(store, account_id, generation, location, body, *, loaded, blocked):
                 "group_coe": rule["required_quantity"],
             },
         )
+        if is_freezepop_cart:
+            payment_packets.extend(
+                frigost_freezepop_cart.completed_cart(db, store, character)
+            )
         fact = {
             "kind": "configured_quest_interactive_v1",
             "map_id": rule["map_id"],

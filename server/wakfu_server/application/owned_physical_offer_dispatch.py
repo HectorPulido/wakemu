@@ -45,10 +45,11 @@ def handle(app):
         dungeon_runtime,
         dungeon_transport,
         npc_world,
+        protozetime_daily_trial,
         teleporter_approach,
     )
-    from wakfu_server.combat_geometry import prepare_geometry
     from wakfu_server.combat_terrain import map_geometry
+    from wakfu_server.npc_approach_target import exploration_geometry
 
     try:
         if (
@@ -85,9 +86,10 @@ def handle(app):
                     tuple(point[k] for k in ("x", "y", "z"))
                     for point in source["approach_positions"]
                 )
+                geometry, _ = exploration_geometry(current["map_id"])
                 if app.approach_actor(
                     goals.__contains__,
-                    geometry=prepare_geometry(map_geometry(current["map_id"])),
+                    geometry=geometry,
                 ):
                     return True
                 raise ValueError("Physical entrance is outside its native approach")
@@ -108,6 +110,13 @@ def handle(app):
                     )
 
                 def initialize(entry_db, owned_session):
+                    if actual["route"].key == protozetime_daily_trial.ROUTE:
+                        protozetime_daily_trial.require_entry(
+                            entry_db,
+                            owned_session,
+                            account_id=state.account_id,
+                            character_id=current["id"],
+                        )
                     dungeon_runtime.initialize_instance(
                         entry_db,
                         owned_session,

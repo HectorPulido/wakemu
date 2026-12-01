@@ -13,7 +13,7 @@ from .inventory_move import STACKS
 from .monsters import owned_instance, statistics, reference as monster_reference
 from .combat_monster_world import spawn_group
 
-HELP = "!help | !position | !astrub | !level level [target] | !teleport map x y z [target] | !item reference quantity [target] | !monster reference level quantity [target] | !kamas amount [target] | !buscar [item|mob] name [--pagina N] | !quests [text] [--page N] | !quest-assign id [target] | !quest-complete id [target] | !chest depositall | !checkpoint [receipt] | !resultado receipt | !perfil [informe|estado|iniciar seconds|detener|reiniciar] | !equip uid slot | !unequip slot | !exitdungeon | !winfight | !losefight | !nuke | !nuke-all | !genesis [count] | !genesis-all [count] | !eco-status | !nuke-all-flora | !genesis-all-flora"
+HELP = "!help | !position | !astrub | !level level [target] | !teleport map x y z [target] | !item reference quantity [target] | !monster reference level quantity [target] | !kamas amount [target] | !buscar [item|mob] name [--pagina N] | !quests [text] [--page N] | !quest-assign id [target] | !quest-complete id [target] | !chest depositall | !checkpoint [receipt] | !resultado receipt | !perfil [informe|estado|iniciar seconds|detener|reiniciar] | !equip uid slot | !unequip slot | !exitdungeon | !winfight | !losefight | !mobinfo | !mobhp <1-100> [id] | !mobweak <id|all> <fire|earth|water|air|all> <points> | !mobpower <id|all> <fire|earth|water|air|all> <maximum> | !nuke | !nuke-all | !genesis [count] | !genesis-all [count] | !eco-status | !nuke-all-flora | !genesis-all-flora"
 
 TARGET_ARITY = {
     "!nivel": 1,

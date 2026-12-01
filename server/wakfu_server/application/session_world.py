@@ -294,7 +294,9 @@ class WorldSessionMixin:
         )
 
     @PROFILER.profile("world.snapshot")
-    def send_loaded_world_snapshot(self, *, reconcile_markers=True):
+    def send_loaded_world_snapshot(
+        self, *, reconcile_markers=True, replay_players=True
+    ):
         """Rebuild the current loaded map for this peer after scene transitions."""
         if (
             self.state.character is None
@@ -312,24 +314,31 @@ class WorldSessionMixin:
         ):
             raise ValueError("World snapshot session is stale")
         if not self.runtime.WORLD.resynchronize(
-            self.state.generation, self.state.connection, self.state.character
+            self.state.generation,
+            self.state.connection,
+            self.state.character,
+            include_other_players=replay_players,
         ):
             raise ValueError("Player snapshot delivery failed")
-        for packet in self.runtime.HAVEN_BAG_EXTERIORS.snapshots(self.state.character):
-            self.runtime.send(self.state.connection, self.state.service, *packet)
+        self.runtime.send_batch(
+            self.state.connection,
+            self.state.service,
+            self.runtime.HAVEN_BAG_EXTERIORS.snapshots(self.state.character),
+        )
         # This is a complete current-map snapshot, so it also validates the
         # static-object load. Do not leave the independent retry timer armed
         # to resend the same 13984 packets after the world replay.
         self.sync_static_world(force=True, validated=True)
         self.runtime.send_planting_context(self.state.connection, self.state.character)
-        for packet in self.runtime.PLANTINGS.snapshots(
+        resource_packets = self.runtime.PLANTINGS.snapshots(
             self.state.character["map_id"],
             self.state.character.get("instance_id", 0),
             position=self.state.character,
-        ):
-            self.runtime.send(self.state.connection, self.state.service, *packet)
+        )
+        self.runtime.send_batch(
+            self.state.connection, self.state.service, resource_packets
+        )
         if self.runtime.COMBAT_TEST:
-            from wakfu_server.combat_monster_world import spawn_group
             from wakfu_server.combat_world_group_cleanup import defeated_snapshot
 
             with self.runtime.COMBAT_GROUPS.lock:
@@ -338,30 +347,26 @@ class WorldSessionMixin:
                         scene_cleanup,
                     )
 
-                    for packet in scene_cleanup(
-                        db,
-                        self.state.character["map_id"],
-                        self.state.character.get("instance_id", 0),
-                    ):
-                        self.runtime.send(
-                            self.state.connection, self.state.service, *packet
-                        )
-                    for packet in defeated_snapshot(
-                        db,
-                        self.state.character["map_id"],
-                        self.state.character.get("instance_id", 0),
-                    ):
-                        self.runtime.send(
-                            self.state.connection, self.state.service, *packet
-                        )
-                for packet in self.runtime.monster_corpse_snapshot(
+                    cleanup = (
+                        *scene_cleanup(
+                            db,
+                            self.state.character["map_id"],
+                            self.state.character.get("instance_id", 0),
+                        ),
+                        *defeated_snapshot(
+                            db,
+                            self.state.character["map_id"],
+                            self.state.character.get("instance_id", 0),
+                        ),
+                    )
+                corpses = self.runtime.monster_corpse_snapshot(
                     self.state.character["map_id"],
                     self.state.character.get("instance_id", 0),
                     peer=self.state.connection,
-                ):
-                    self.runtime.send(
-                        self.state.connection, self.state.service, *packet
-                    )
+                )
+                self.runtime.send_batch(
+                    self.state.connection, self.state.service, (*cleanup, *corpses)
+                )
                 groups = self.runtime.COMBAT_GROUPS.available(
                     self.state.character["map_id"],
                     self.state.character.get("instance_id", 0),
@@ -380,19 +385,27 @@ class WorldSessionMixin:
                         groups = source_quest_encounters.visible_groups(
                             db, groups, self.state.character["id"]
                         )
-                for group in groups:
-                    self.runtime.send(
-                        self.state.connection,
-                        self.state.service,
-                        12608,
-                        self.runtime.owned_scene_spawn_group(
-                            group["members"], group_id=group["key"][2]
-                        ),
-                    )
-        for packet in self.runtime.HARVESTS.availability_snapshot(
-            self.state.character["map_id"], self.state.character.get("instance_id", 0)
-        ):
-            self.runtime.send(self.state.connection, self.state.service, *packet)
+                self.runtime.send_batch(
+                    self.state.connection,
+                    self.state.service,
+                    (
+                        (
+                            12608,
+                            self.runtime.owned_scene_spawn_group(
+                                group["members"], group_id=group["key"][2]
+                            ),
+                        )
+                        for group in groups
+                    ),
+                )
+        self.runtime.send_batch(
+            self.state.connection,
+            self.state.service,
+            self.runtime.HARVESTS.availability_snapshot(
+                self.state.character["map_id"],
+                self.state.character.get("instance_id", 0),
+            ),
+        )
         if self.runtime.COMBAT_TEST:
             # bvU restores retained external contexts before sending 12154.
             # Serialize selection with actual writes so concurrent new markers
@@ -454,8 +467,16 @@ class WorldSessionMixin:
             return False
         if not force and time.monotonic() < self.state.world_snapshot_due:
             return False
+        roster_request = getattr(self.state, "world_snapshot_roster_request", None)
+        self.state.world_snapshot_roster_request = None
+        replay_players = True
+        if force and roster_request is not None:
+            from wakfu_server.request_diagnostics import current_request
+
+            request = current_request()
+            replay_players = request is None or request.id != roster_request
         try:
-            self.send_loaded_world_snapshot()
+            self.send_loaded_world_snapshot(replay_players=replay_players)
         except ValueError as error:
             self.runtime.record(
                 event="world_snapshot_resynchronization_failed",
@@ -485,7 +506,9 @@ class WorldSessionMixin:
         self.send_loaded_world_snapshot(reconcile_markers=True)
         self.state.world_snapshot_pending = False
 
-    def mark_static_sync_pending(self, *, world_ready=False):
+    def mark_static_sync_pending(
+        self, *, world_ready=False, player_roster_delivered=False
+    ):
         self.state.scene_sync.arm(
             self.state.character["map_id"],
             self.state.character.get("instance_id", 0),
@@ -505,6 +528,13 @@ class WorldSessionMixin:
             self.state.character["map_id"],
             self.state.character.get("instance_id", 0),
         )
+        self.state.world_snapshot_roster_request = None
+        if player_roster_delivered:
+            from wakfu_server.request_diagnostics import current_request
+
+            request = current_request()
+            if request is not None:
+                self.state.world_snapshot_roster_request = request.id
 
     def handle_position_save(self):
         from wakfu_server.position_buffer import PositionOwnerBusy
@@ -795,13 +825,17 @@ class WorldSessionMixin:
                     != self.state.character["id"]
                 ):
                     raise ValueError("Incarnam planting guide is not pending")
-                self.state.incarnam_tutorial.finish_planting_guide(
+                packets = self.state.incarnam_tutorial.finish_planting_guide(
                     self.runtime.STORE,
                     self.state.account_id,
                     self.state.generation,
                     self.state.character["id"],
                 )
                 self.state.connection.pending_incarnam_seed_guide = None
+                for packet in packets:
+                    self.runtime.send(
+                        self.state.connection, self.state.service, *packet
+                    )
                 self.runtime.send(
                     self.state.connection,
                     self.state.service,
@@ -1243,7 +1277,7 @@ class WorldSessionMixin:
             )
         return DispatchResult.FALLTHROUGH
 
-    def handle_world_movement(self):
+    def handle_world_movement(self, *, automated_approach=False):
         movement_started = time.monotonic()
         movement_timings = {}
         self.runtime.PLANTINGS.cancel(self.state.character["id"], self.state.generation)
@@ -1553,6 +1587,19 @@ class WorldSessionMixin:
                     for axis in ("x", "y", "z")
                 }
             )
+        if self.state.character["map_id"] == 458:
+            from wakfu_server.achievements import madrague_dialogue
+
+            try:
+                self.publish_settled_quest_packets(
+                    madrague_dialogue.walk_checkpoint(self, scene_path)
+                )
+            except ValueError as error:
+                self.runtime.record(
+                    event="madrague_rescue_checkpoint_rejected",
+                    actor_id=self.state.character["id"],
+                    reason=str(error),
+                )
         if self.state.character["map_id"] == 1361 and any(
             (cell["x"], cell["y"], cell["z"])
             in ((5, 0, -4), (12, 0, -16), (12, -9, -16))
@@ -1578,6 +1625,20 @@ class WorldSessionMixin:
         from . import owned_story_dispatch
 
         owned_story_dispatch.arm_movement(self, scene_path)
+        if self.state.character["map_id"] == 474 and self.state.character.get(
+            "instance_id", 0
+        ):
+            from wakfu_server.maps import kwismas_chain
+
+            try:
+                for packet in kwismas_chain.visit_storeroom(self, scene_path):
+                    self.runtime.send(
+                        self.state.connection, self.state.service, *packet
+                    )
+            except ValueError as error:
+                self.runtime.record(
+                    event="kwismas_storeroom_visit_rejected", reason=str(error)
+                )
         if self.state.character["map_id"] == 840:
             from wakfu_server import enurado_opening_exit
 
@@ -1623,6 +1684,15 @@ class WorldSessionMixin:
             from . import crimson_cave_dispatch
 
             crimson_cave_dispatch.movement(self, scene_path)
+        if not automated_approach and self.state.character["map_id"] == 1384:
+            from wakfu_server import wabbit_royal_survey
+
+            try:
+                wabbit_royal_survey.handle(self, scene_path)
+            except ValueError as error:
+                self.runtime.record(
+                    event="wabbit_royal_survey_rejected", reason=str(error)
+                )
         if self.state.character["map_id"] == 1401:
             from wakfu_server import misty_isle_dazzlosaurus, misty_isle_puzzle
 
@@ -1637,6 +1707,24 @@ class WorldSessionMixin:
             except ValueError as error:
                 self.runtime.record(
                     event="misty_isle_dungeon_approach_rejected", reason=str(error)
+                )
+        if self.state.character["map_id"] in (527, 1134, 1135, 1136):
+            from wakfu_server.achievements import neo_intro_5609
+
+            try:
+                neo_intro_5609.handle_walk(self, scene_path)
+            except ValueError as error:
+                self.runtime.record(
+                    event="neo_intro_ship_walk_rejected", reason=str(error)
+                )
+        if self.state.character["map_id"] == 527:
+            from wakfu_server import astrub_port_walk
+
+            try:
+                astrub_port_walk.handle(self, scene_path)
+            except ValueError as error:
+                self.runtime.record(
+                    event="astrub_port_walk_rejected", reason=str(error)
                 )
         if self.state.character["map_id"] == 1264:
             from wakfu_server import sadida_regional_walk
@@ -1659,6 +1747,10 @@ class WorldSessionMixin:
         self.state.response = self.runtime.wire.movement_path(
             self.state.character["id"], self.state.body
         )
+        world_broadcast_started = time.monotonic()
+        movement_timings["world_prebroadcast_ms"] = round(
+            (world_broadcast_started - world_publish_started) * 1000, 3
+        )
         if self.state.character.pop("_emote_packet", None) is not None:
             from wakfu_server.emotes import stopped
 
@@ -1675,17 +1767,19 @@ class WorldSessionMixin:
             self.state.response,
             include_sender=False,
         )
+        published = time.monotonic()
+        movement_timings["world_broadcast_ms"] = round(
+            (published - world_broadcast_started) * 1000, 3
+        )
         movement_timings["world_publish_ms"] = round(
-            (time.monotonic() - world_publish_started) * 1000, 3
+            (published - world_publish_started) * 1000, 3
         )
         ecology_context_started = time.monotonic()
         if self.state.bag_session is None:
             self.runtime.send_planting_context(
                 self.state.connection,
                 self.state.character,
-                include_weather=self.runtime.territory_weather_region_changed(
-                    self.state.character["map_id"], start, end
-                ),
+                movement_from=start,
             )
         self.runtime.record(
             event="movement",

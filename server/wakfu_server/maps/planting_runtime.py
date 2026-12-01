@@ -245,7 +245,8 @@ class Plantings:
                 or position.get("instance_id", 0) != instance_id
             ):
                 raise ValueError("Resource snapshot position belongs to another scene")
-            visible_chunks = neighborhood(chunk(position))
+            if chunks is None:
+                visible_chunks = neighborhood(chunk(position))
         if chunks is not None:
             if (
                 type(map_id) is not int
@@ -271,10 +272,20 @@ class Plantings:
         predicate = ""
         parameters = [map_id, instance_id]
         if visible_chunks is not None:
+            ordered = sorted(visible_chunks)
+            x_start, x_end = ordered[0][0], ordered[-1][0] + 1
+            y_start = min(y for _, y in ordered)
+            y_end = max(y for _, y in ordered) + 1
+            # The native 3x3 neighborhood already fills this rectangle. Keep
+            # sparse path checkpoints exact rather than reading an entire box.
+            if len(ordered) == (x_end - x_start) * (y_end - y_start):
+                regions = [(x_start, x_end, y_start, y_end)]
+            else:
+                regions = [(x, x + 1, y, y + 1) for x, y in ordered]
             bounds = []
-            for cx, cy in sorted(visible_chunks):
+            for region in regions:
                 bounds.append("(x >= %s AND x < %s AND y >= %s AND y < %s)")
-                parameters.extend((cx * 18, cx * 18 + 18, cy * 18, cy * 18 + 18))
+                parameters.extend(axis * 18 for axis in region)
             predicate = " AND (" + " OR ".join(bounds) + ")"
         with self.store.connection() as db:
             rows = list(
@@ -286,9 +297,13 @@ class Plantings:
                     tuple(parameters),
                 )
             )
+        if not rows:
+            return []
         from .scene_wire_native import resource_packets
 
-        return resource_packets(rows, visible_chunks)
+        return resource_packets(
+            rows, visible_chunks, share_snapshot=visible_chunks is not None
+        )
 
     def apply_growth_candidates(
         self,

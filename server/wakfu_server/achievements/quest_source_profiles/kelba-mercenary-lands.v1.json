@@ -1,0 +1,674 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Exact installed interaction, occupation and scenario callbacks. The local formations reuse installed quest-relevant creatures at their original catalog levels. Counts and composition are reviewed local encounter design.",
+  "definitions": [
+    {
+      "d": 2558,
+      "aHe": "IsAchievementActive(2558)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 322,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5073,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -90,
+              "ckh": 28,
+              "cki": -50,
+              "ckj": 943,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5074,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -120,
+              "ckh": 9,
+              "cki": -50,
+              "ckj": 943,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5075,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -121,
+              "ckh": -27,
+              "cki": -50,
+              "ckj": 943,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 5076,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -76,
+              "ckh": -33,
+              "cki": -47,
+              "ckj": 943,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4126,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            339451
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6282,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21002,
+            4
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 66,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 1,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 2560,
+      "aHe": "IsAchievementActive(2560)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 322,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 5078,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -94,
+              "ckh": -44,
+              "cki": -24,
+              "ckj": 943,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4128,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            339451
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6284,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21002,
+            8
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 66,
+      "cjQ": 3,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 3,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "kelba-mercenary-2558-5074",
+      "quest_id": 2558,
+      "objective_id": 5074,
+      "mode": "encounter",
+      "source": {
+        "x": -120.0,
+        "y": 9.0,
+        "z": -50.0,
+        "id": 25171,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-7_0",
+        "map_id": 943,
+        "payload_hex": "02000000000b010000000d00000103afffffff8800000009ffce0001010101000d0000000338353700000000000101",
+        "native_parameters": "857",
+        "descriptor_id": 857
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 857,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1067,
+            "clx": 264,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1087,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2243,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2558) and !IsAchievementObjectiveComplete(5074) and !IsHero()",
+                    "parameters": []
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2244,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(2558) and !IsAchievementObjectiveComplete(5074) and !IsHero()",
+                    "parameters": [
+                      "1973"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1067,
+        "clx": 264,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1087,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2243,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2558) and !IsAchievementObjectiveComplete(5074) and !IsHero()",
+                "parameters": []
+              },
+              {
+                "native_class": "aLm",
+                "action_reference": 2244,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(2558) and !IsAchievementObjectiveComplete(5074) and !IsHero()",
+                "parameters": [
+                  "1973"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1087,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2243,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2558) and !IsAchievementObjectiveComplete(5074) and !IsHero()",
+            "parameters": []
+          },
+          {
+            "native_class": "aLm",
+            "action_reference": 2244,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(2558) and !IsAchievementObjectiveComplete(5074) and !IsHero()",
+            "parameters": [
+              "1973"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -120,
+          8,
+          -50
+        ],
+        [
+          -120,
+          10,
+          -50
+        ],
+        [
+          -119,
+          9,
+          -50
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [
+        {
+          "reference": 1152,
+          "count": 1
+        },
+        {
+          "reference": 1153,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 1973,
+        "begin_event": 15728,
+        "win_event": 15730,
+        "loss_event": 15731,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "4368e42af2d747b8cc3555a79120dbec44e531001fac2353b79ab99329451a6c",
+      "timing_basis": "The native group occupation starts on the exact selected public source.",
+      "native_feedback": [
+        2243
+      ],
+      "evidence": "Exact installed interaction, occupation and scenario callbacks. The local formations reuse installed quest-relevant creatures at their original catalog levels. Counts and composition are reviewed local encounter design."
+    },
+    {
+      "id": "kelba-mercenary-2558-5076",
+      "quest_id": 2558,
+      "objective_id": 5076,
+      "mode": "encounter",
+      "source": {
+        "x": -76.0,
+        "y": -33.0,
+        "z": -47.0,
+        "id": 25173,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-5_-2",
+        "map_id": 943,
+        "payload_hex": "02000000000b010000000d00000103afffffffb4ffffffdfffd1000101010100030000000338353900000000000101",
+        "native_parameters": "859",
+        "descriptor_id": 859
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 859,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1069,
+            "clx": 264,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1089,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2247,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2558) and !IsAchievementObjectiveComplete(5076) and !IsHero()",
+                    "parameters": []
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2248,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(2558) and !IsAchievementObjectiveComplete(5076) and !IsHero()",
+                    "parameters": [
+                      "1974"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1069,
+        "clx": 264,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1089,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2247,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2558) and !IsAchievementObjectiveComplete(5076) and !IsHero()",
+                "parameters": []
+              },
+              {
+                "native_class": "aLm",
+                "action_reference": 2248,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(2558) and !IsAchievementObjectiveComplete(5076) and !IsHero()",
+                "parameters": [
+                  "1974"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1089,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2247,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2558) and !IsAchievementObjectiveComplete(5076) and !IsHero()",
+            "parameters": []
+          },
+          {
+            "native_class": "aLm",
+            "action_reference": 2248,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(2558) and !IsAchievementObjectiveComplete(5076) and !IsHero()",
+            "parameters": [
+              "1974"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -77,
+          -33,
+          -50
+        ],
+        [
+          -75,
+          -33,
+          -50
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [
+        {
+          "reference": 1152,
+          "count": 2
+        }
+      ],
+      "scenario": {
+        "id": 1974,
+        "begin_event": 15738,
+        "win_event": 15740,
+        "loss_event": 15741,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "4368e42af2d747b8cc3555a79120dbec44e531001fac2353b79ab99329451a6c",
+      "timing_basis": "The native group occupation starts on the exact selected public source.",
+      "native_feedback": [
+        2247
+      ],
+      "evidence": "Exact installed interaction, occupation and scenario callbacks. The local formations reuse installed quest-relevant creatures at their original catalog levels. Counts and composition are reviewed local encounter design."
+    },
+    {
+      "id": "kelba-mercenary-2560-5078",
+      "quest_id": 2560,
+      "objective_id": 5078,
+      "mode": "encounter",
+      "source": {
+        "x": -94.0,
+        "y": -44.0,
+        "z": -24.0,
+        "id": 25174,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-6_-3",
+        "map_id": 943,
+        "payload_hex": "02000000000b010000000d00000103afffffffa2ffffffd4ffe8000101010100020000000338363000000000000101",
+        "native_parameters": "860",
+        "descriptor_id": 860
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 860,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1070,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1090,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2249,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2560) and !IsHero()",
+                    "parameters": []
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2250,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(2560) and !IsHero()",
+                    "parameters": [
+                      "1976"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1070,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1090,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2249,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2560) and !IsHero()",
+                "parameters": []
+              },
+              {
+                "native_class": "aLm",
+                "action_reference": 2250,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(2560) and !IsHero()",
+                "parameters": [
+                  "1976"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1090,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2249,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2560) and !IsHero()",
+            "parameters": []
+          },
+          {
+            "native_class": "aLm",
+            "action_reference": 2250,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(2560) and !IsHero()",
+            "parameters": [
+              "1976"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -95,
+          -44,
+          -24
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [
+        {
+          "reference": 1152,
+          "count": 2
+        },
+        {
+          "reference": 1155,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 1976,
+        "begin_event": 15748,
+        "win_event": 15750,
+        "loss_event": 15751,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "33b5816b311ed57ba7d3985847d452b7a271dd1f262e98f63dec08263ab27986",
+      "timing_basis": "The native group occupation starts on the exact selected public source.",
+      "native_feedback": [
+        2249
+      ],
+      "evidence": "Exact installed interaction, occupation and scenario callbacks. The local formations reuse installed quest-relevant creatures at their original catalog levels. Counts and composition are reviewed local encounter design."
+    }
+  ]
+}

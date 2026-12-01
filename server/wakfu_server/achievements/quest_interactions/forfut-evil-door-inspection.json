@@ -1,0 +1,30 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1232,
+      "object_id": 30698,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -3,
+      "y": -1,
+      "z": 0,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        -3,
+        -1,
+        0
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "script_id": 0,
+      "quest_id": 4267,
+      "objective_id": 8844,
+      "native_criterion": "IsAchievementRunning(4267) and IsAchievementObjectiveComplete(8843) and not IsAchievementObjectiveComplete(8844)",
+      "native_effect_reference": 3134,
+      "evidence": "Installed Hall Evil Door object 30698, descriptor 1373, group 1669, authentic wire action 0 and inspection effect 3134. Its native center-only QV approach is nine reachable Sm6 movement steps from the native hall arrival. Inspection is separate from the later teleport branch."
+    }
+  ]
+}

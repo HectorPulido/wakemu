@@ -247,9 +247,20 @@ def refresh_snapshots(body):
     return _unpack_list(_call(14, buffers=(body,)))
 
 
-def resource_packets(rows, chunks=None):
+def _encode_resource_packets(integers):
+    return tuple((13135, body) for body in _unpack_list(_call(15, integers=integers)))
+
+
+@lru_cache(maxsize=128)
+def _shared_resource_packets(integers):
+    return _encode_resource_packets(integers)
+
+
+def resource_packets(rows, chunks=None, *, share_snapshot=False):
     rows = tuple(rows)
     selected = () if chunks is None else tuple(chunks)
+    if share_snapshot:
+        selected = tuple(sorted(selected))
     integers = (
         -1 if chunks is None else len(selected),
         len(rows),
@@ -260,4 +271,15 @@ def resource_packets(rows, chunks=None):
             for key in ("resource_reference", "x", "y", "z", "stage")
         ),
     )
-    return [(13135, body) for body in _unpack_list(_call(15, integers=integers))]
+    # Replay bytes are pure functions of the fresh SQL rows and their selection.
+    # Bound the retained inputs and leave large or one-off encodes uncached.
+    encode = (
+        _shared_resource_packets
+        if (
+            share_snapshot
+            and len(integers) <= 2048
+            and all(type(value) is int for value in integers)
+        )
+        else _encode_resource_packets
+    )
+    return list(encode(integers))

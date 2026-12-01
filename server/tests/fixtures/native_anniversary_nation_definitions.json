@@ -1,0 +1,438 @@
+[
+    {
+        "aHe": "(IsAfter(21,02,2017,10,00,00) and IsBefore(06,03,2017,10,00,00))",
+        "aeV": 5,
+        "aqb": true,
+        "bwX": 1020,
+        "cjG": 531,
+        "cjH": true,
+        "cjI": "(IsAfter(21,02,2017,10,00,00) and IsBefore(06,03,2017,10,00,00))",
+        "cjJ": [
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6796,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6797,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6798,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6799,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6800,
+                "native_class": "aJN"
+            }
+        ],
+        "cjK": [
+            {
+                "aeV": 2,
+                "ckk": false,
+                "ckl": [
+                    452
+                ],
+                "d": 5501,
+                "native_class": "aJP"
+            }
+        ],
+        "cjL": 0,
+        "cjM": false,
+        "cjN": false,
+        "cjO": false,
+        "cjP": 25,
+        "cjQ": 1,
+        "cjR": true,
+        "cjS": -1,
+        "cjT": 0,
+        "cjU": 0,
+        "cjV": false,
+        "cjW": false,
+        "cjX": 0,
+        "cjY": 0,
+        "cjZ": 1,
+        "cka": "",
+        "d": 3246,
+        "getDuration": 0,
+        "isVisible": true,
+        "native_class": "aJM"
+    },
+    {
+        "aHe": "(IsAfter(21,02,2017,10,00,00) and IsBefore(06,03,2017,10,00,00))",
+        "aeV": 5,
+        "aqb": true,
+        "bwX": 1020,
+        "cjG": 531,
+        "cjH": true,
+        "cjI": "(IsAfter(21,02,2017,10,00,00) and IsBefore(06,03,2017,10,00,00))",
+        "cjJ": [
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6801,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6802,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6803,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6804,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6805,
+                "native_class": "aJN"
+            }
+        ],
+        "cjK": [
+            {
+                "aeV": 2,
+                "ckk": false,
+                "ckl": [
+                    453
+                ],
+                "d": 5502,
+                "native_class": "aJP"
+            }
+        ],
+        "cjL": 0,
+        "cjM": false,
+        "cjN": false,
+        "cjO": false,
+        "cjP": 25,
+        "cjQ": 1,
+        "cjR": true,
+        "cjS": -1,
+        "cjT": 0,
+        "cjU": 0,
+        "cjV": false,
+        "cjW": false,
+        "cjX": 0,
+        "cjY": 0,
+        "cjZ": 2,
+        "cka": "",
+        "d": 3247,
+        "getDuration": 0,
+        "isVisible": true,
+        "native_class": "aJM"
+    },
+    {
+        "aHe": "(IsAfter(21,02,2017,10,00,00) and IsBefore(06,03,2017,10,00,00))",
+        "aeV": 5,
+        "aqb": true,
+        "bwX": 1020,
+        "cjG": 531,
+        "cjH": true,
+        "cjI": "(IsAfter(21,02,2017,10,00,00) and IsBefore(06,03,2017,10,00,00))",
+        "cjJ": [
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6806,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6807,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6808,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6809,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6810,
+                "native_class": "aJN"
+            }
+        ],
+        "cjK": [
+            {
+                "aeV": 2,
+                "ckk": false,
+                "ckl": [
+                    454
+                ],
+                "d": 5503,
+                "native_class": "aJP"
+            }
+        ],
+        "cjL": 0,
+        "cjM": false,
+        "cjN": false,
+        "cjO": false,
+        "cjP": 25,
+        "cjQ": 1,
+        "cjR": true,
+        "cjS": -1,
+        "cjT": 0,
+        "cjU": 0,
+        "cjV": false,
+        "cjW": false,
+        "cjX": 0,
+        "cjY": 0,
+        "cjZ": 3,
+        "cka": "",
+        "d": 3248,
+        "getDuration": 0,
+        "isVisible": true,
+        "native_class": "aJM"
+    },
+    {
+        "aHe": "(IsAfter(21,02,2017,10,00,00) and IsBefore(06,03,2017,10,00,00))",
+        "aeV": 5,
+        "aqb": true,
+        "bwX": 1020,
+        "cjG": 531,
+        "cjH": true,
+        "cjI": "(IsAfter(21,02,2017,10,00,00) and IsBefore(06,03,2017,10,00,00))",
+        "cjJ": [
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6811,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6812,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6813,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6814,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6815,
+                "native_class": "aJN"
+            }
+        ],
+        "cjK": [
+            {
+                "aeV": 2,
+                "ckk": false,
+                "ckl": [
+                    455
+                ],
+                "d": 5504,
+                "native_class": "aJP"
+            }
+        ],
+        "cjL": 0,
+        "cjM": false,
+        "cjN": false,
+        "cjO": false,
+        "cjP": 25,
+        "cjQ": 1,
+        "cjR": true,
+        "cjS": -1,
+        "cjT": 0,
+        "cjU": 0,
+        "cjV": false,
+        "cjW": false,
+        "cjX": 0,
+        "cjY": 0,
+        "cjZ": 4,
+        "cka": "",
+        "d": 3249,
+        "getDuration": 0,
+        "isVisible": true,
+        "native_class": "aJM"
+    },
+    {
+        "aHe": "(IsAfter(21,02,2017,10,00,00) and IsBefore(06,03,2017,10,00,00))",
+        "aeV": 5,
+        "aqb": true,
+        "bwX": 1020,
+        "cjG": 531,
+        "cjH": true,
+        "cjI": "(IsAfter(21,02,2017,10,00,00) and IsBefore(06,03,2017,10,00,00))",
+        "cjJ": [
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6816,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6817,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6818,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6819,
+                "native_class": "aJN"
+            },
+            {
+                "ckb": true,
+                "ckc": "",
+                "ckd": [],
+                "cke": "",
+                "ckf": [],
+                "d": 6820,
+                "native_class": "aJN"
+            }
+        ],
+        "cjK": [
+            {
+                "aeV": 5,
+                "ckk": false,
+                "ckl": [
+                    21184,
+                    1
+                ],
+                "d": 5500,
+                "native_class": "aJP"
+            }
+        ],
+        "cjL": 0,
+        "cjM": false,
+        "cjN": false,
+        "cjO": false,
+        "cjP": 25,
+        "cjQ": 1,
+        "cjR": true,
+        "cjS": 1,
+        "cjT": 0,
+        "cjU": 0,
+        "cjV": false,
+        "cjW": false,
+        "cjX": 0,
+        "cjY": 0,
+        "cjZ": 5,
+        "cka": "",
+        "d": 3250,
+        "getDuration": 0,
+        "isVisible": true,
+        "native_class": "aJM"
+    }
+]

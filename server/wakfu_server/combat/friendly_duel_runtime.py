@@ -1,7 +1,86 @@
 """Construct owned player companies in a placement runtime for a consented duel."""
 import secrets
 import time
+from dataclasses import dataclass
 from .combat_orientation import INITIAL_PLAYER_DIRECTION
+from .combat_placement_cells import opposing_starts
+from .combat_terrain import PreparedTerrain
+
+
+@dataclass(frozen=True)
+class PreparedDuelTerrain(PreparedTerrain):
+    invitation_key: tuple
+    cell_budget: int
+    selected_arena: dict
+    starts: dict
+
+
+def _invitation_key(invitation):
+    return tuple(
+        invitation[key]
+        for key in (
+            "id",
+            "map_id",
+            "instance_id",
+            "challenger_account_id",
+            "target_account_id",
+            "challenger_x",
+            "challenger_y",
+            "challenger_z",
+            "target_x",
+            "target_y",
+            "target_z",
+        )
+    )
+
+
+def _select_arena(map_id, fight_id, challenger, target, same_owner, terrain, budget):
+    from .combat_terrain import local_arena
+
+    selected = local_arena(
+        map_id,
+        fight_id,
+        challenger,
+        [target],
+        relocate_monsters=same_owner,
+        compact=True,
+        minimum_dimensions=(30, 30),
+        prepared_terrain=terrain,
+        automatic_cell_budget=budget,
+    )
+    starts = opposing_starts(
+        selected["validated_cells"],
+        selected["valid_edges"],
+        selected["placement_cells"],
+        avoid_cells=selected.get("native_border_cells", ()),
+    )
+    return dict(selected, participant_positions=[]), starts
+
+
+def propose_duel_terrain(terrain, invitation, budget):
+    """Select a candidate from the invitation before acquiring gameplay locks."""
+    if not isinstance(terrain, PreparedTerrain):
+        return terrain
+    selected, starts = _select_arena(
+        invitation["map_id"],
+        invitation["id"],
+        tuple(invitation[f"challenger_{key}"] for key in ("x", "y", "z")),
+        tuple(invitation[f"target_{key}"] for key in ("x", "y", "z")),
+        invitation["challenger_account_id"] == invitation["target_account_id"],
+        terrain,
+        budget,
+    )
+    return PreparedDuelTerrain(
+        terrain.revision,
+        terrain.map_id,
+        terrain.geometry,
+        terrain.surfaces,
+        terrain.provenance,
+        _invitation_key(invitation),
+        budget,
+        selected,
+        starts,
+    )
 
 
 def enable_friendly_bot_ai(fight, participant_ids, bot_character_id):
@@ -45,7 +124,6 @@ def prepare_and_register(
     from wakfu_server.combat_state import Actor, Fight
     from wakfu_server.combat_shared import Session
     from wakfu_server.combat_runtime_messages import RuntimeMessages
-    from wakfu_server.combat_terrain import local_arena
     from wakfu_server.combat_geometry_snapshot import freeze_terrain
     from wakfu_server.combat_placement_policy import freeze
     from wakfu_server.equipment_stats import combat_resources
@@ -78,27 +156,33 @@ def prepare_and_register(
         raise ValueError("Invalid PostgreSQL placement duration")
 
     from wakfu_server.combat_arena_policy import cell_budget
+    from wakfu_server.native_catalog import release
 
-    selected = local_arena(
-        map_id,
-        fight_id,
-        (challenger["x"], challenger["y"], challenger["z"]),
-        [(target["x"], target["y"], target["z"])],
-        relocate_monsters=challenger["account_id"] == target["account_id"],
-        compact=True,
-        minimum_dimensions=(30, 30),
-        prepared_terrain=prepared_terrain,
-        automatic_cell_budget=cell_budget(db),
-    )
-    from wakfu_server.combat_placement_cells import opposing_starts
-
-    combat_positions = opposing_starts(
-        selected["validated_cells"],
-        selected["valid_edges"],
-        selected["placement_cells"],
-        avoid_cells=selected.get("native_border_cells", ()),
-    )
-    selected = dict(selected, participant_positions=[])
+    budget = cell_budget(db)
+    if (
+        isinstance(prepared_terrain, PreparedDuelTerrain)
+        and prepared_terrain.invitation_key == _invitation_key(invitation)
+        and prepared_terrain.cell_budget == budget
+        and prepared_terrain.revision == release()
+        and all(
+            character[key] == invitation[f"{role}_{key}"]
+            for role, character in (("challenger", challenger), ("target", target))
+            for key in ("x", "y", "z")
+        )
+    ):
+        # The selector's identity is wire metadata, never an input to geometry.
+        selected = dict(prepared_terrain.selected_arena, instance_id=fight_id)
+        combat_positions = prepared_terrain.starts
+    else:
+        selected, combat_positions = _select_arena(
+            map_id,
+            fight_id,
+            tuple(challenger[key] for key in ("x", "y", "z")),
+            tuple(target[key] for key in ("x", "y", "z")),
+            challenger["account_id"] == target["account_id"],
+            prepared_terrain,
+            budget,
+        )
     arena = freeze(
         store,
         account_id=challenger["account_id"],
@@ -267,6 +351,7 @@ def prepare_and_register(
             next(
                 session for session in sessions if session.account_id == actor.owner_id
             ),
+            character=characters[actor.id],
         )
         for actor in fight.actors.values()
     }

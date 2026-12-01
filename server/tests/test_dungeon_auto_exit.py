@@ -1,13 +1,18 @@
 """Final-victory party return is atomic and idempotent in isolated PostgreSQL."""
+
 from types import SimpleNamespace
 from contextlib import nullcontext
 import struct
 import unittest
 from unittest.mock import Mock, patch
 
+from psycopg.types.json import Jsonb
 from postgres_case import PostgresCase
 from test_dungeon_progression import DungeonProgressionPostgresTests as Fixture
-from wakfu_server.maps import dungeon_auto_exit
+from test_mission_toolkit_settlement_postgres import objective, quest
+from wakfu_server import dungeon_instances, heroes
+from wakfu_server.achievements import mission_toolkit, storage
+from wakfu_server.maps import dungeon_auto_exit, dungeon_exit
 
 
 class AutomaticDungeonExitContractTests(unittest.TestCase):
@@ -183,6 +188,166 @@ class AutomaticDungeonExitPostgresTests(PostgresCase):
             ).fetchall()
         return instance, progress, members, characters, outbox
 
+    def install_arrival(self):
+        revision = "e" * 64
+        with self.store.connection() as db:
+            db.execute(
+                "INSERT INTO native_quest_metadata_releases"
+                "(revision,source_sha256,source_export,definition_count) "
+                "VALUES(%s,%s,%s,1)",
+                (revision, Jsonb({"fixture": "dungeon return"}), b"dungeon return"),
+            )
+            db.execute(
+                "INSERT INTO native_quest_metadata_definitions"
+                "(revision,definition_id,data) VALUES(%s,910001,%s)",
+                (revision, Jsonb({"native": quest(910001, [objective(910011)])})),
+            )
+            arrival = dict(
+                quest_id=910001,
+                event=dict(kind="map_enter", reference=527),
+                maps=[527],
+                instances=[0],
+            )
+            mission_toolkit.install(
+                db,
+                dict(
+                    id="dungeon-return",
+                    version=1,
+                    evidence=["Authenticated public return in isolated PostgreSQL."],
+                    bindings=[
+                        dict(
+                            arrival, id="arrive", objective_id=910011, count="operation"
+                        )
+                    ],
+                    links=[],
+                    activations=[dict(arrival, id="activate")],
+                ),
+                activate=True,
+            )
+
+    def arrival_receipts(self):
+        with self.store.connection() as db:
+            receipts = db.execute(
+                "SELECT character_id,event_key,payload FROM character_achievement_events "
+                "WHERE event_key LIKE 'mission-toolkit:map_enter:527:%' "
+                "ORDER BY character_id,event_key"
+            ).fetchall()
+            for row in receipts:
+                self.assertEqual(
+                    {
+                        "kind": "map_enter",
+                        "quantity": 1,
+                        "reference": 527,
+                        "map_id": 527,
+                    },
+                    row["payload"],
+                )
+                self.assertIn(
+                    910011, storage.load_locked(db, row["character_id"])["objectives"]
+                )
+        return receipts
+
+    def test_same_map_exit_commits_each_public_arrival_and_retains_original_packets(
+        self,
+    ):
+        fight_id, _ = self.final_victory()
+        self.install_arrival()
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE characters SET map_id=527 WHERE instance_id=%s",
+                (self.instance_id,),
+            )
+        self.assertEqual(self.arrival_receipts(), [])
+
+        topology = dict(self.topology, asset_map_id=527)
+        self.assertFalse(self.complete(fight_id, topology=topology)["replay"])
+        receipts = self.arrival_receipts()
+        self.assertEqual(
+            [member["character"]["id"] for member in self.members],
+            [receipt["character_id"] for receipt in receipts],
+        )
+        self.assertTrue(self.complete(fight_id, topology=topology)["replay"])
+        self.assertEqual(self.arrival_receipts(), receipts)
+        for member in self.members:
+            args = (
+                self.store,
+                member["account"],
+                member["generation"],
+                member["character"]["id"],
+            )
+            (event,) = dungeon_instances.pending_transitions(*args)
+            self.assertEqual(
+                (527, self.instance_id, 527, 0),
+                (
+                    event["source_map_id"],
+                    event["source_instance_id"],
+                    event["destination_map_id"],
+                    event["destination_instance_id"],
+                ),
+            )
+            self.assertTrue(event["mission_packets"])
+            self.assertIn(
+                [13832, struct.pack(">qi", args[-1], 910011).hex()],
+                event["mission_packets"],
+            )
+            self.assertEqual(
+                dungeon_instances.pending_transitions(*args)[0]["mission_packets"],
+                event["mission_packets"],
+            )
+
+    def test_manual_exit_delivers_leader_and_moved_hero_arrivals_to_selected_worker(
+        self,
+    ):
+        member = self.player()
+        character_id = member["character"]["id"]
+        hero_id = self.store.create_character(member["account"], "Arrival Hero")["id"]
+        heroes.add(
+            self.store, member["account"], member["generation"], character_id, hero_id
+        )
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE characters SET map_id=527,instance_id=0,x=-245,y=-90,z=2 "
+                "WHERE id=%s",
+                (hero_id,),
+            )
+        run = self.create(member)
+        self.assertIn(hero_id, run["members"])
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE characters SET map_id=1086,instance_id=%s,x=4,y=-12,z=0 "
+                "WHERE id=ANY(%s)",
+                (run["instance_id"], [character_id, hero_id]),
+            )
+        self.install_arrival()
+        self.assertEqual(self.arrival_receipts(), [])
+        with patch.object(
+            dungeon_exit,
+            "resolve",
+            return_value={"map_id": 527, "x": -245, "y": -89, "z": 0},
+        ):
+            result = dungeon_exit.leave(
+                self.store,
+                member["account"],
+                member["generation"],
+                character_id,
+                b"",
+                source_allowed=lambda *_args: True,
+                in_fight=lambda _identity: False,
+            )
+        self.assertEqual(result["instance_id"], 0)
+        self.assertEqual(
+            [row["character_id"] for row in self.arrival_receipts()],
+            [character_id, hero_id],
+        )
+        (event,) = dungeon_instances.pending_transitions(
+            self.store, member["account"], member["generation"], character_id
+        )
+        for owner in (character_id, hero_id):
+            self.assertIn(
+                [13832, struct.pack(">qi", owner, 910011).hex()],
+                event["mission_packets"],
+            )
+
     def test_final_settlement_leaves_instance_active_then_returns_whole_party_once(
         self,
     ):
@@ -284,6 +449,7 @@ class AutomaticDungeonExitPostgresTests(PostgresCase):
 
     def test_outbox_failure_rolls_back_locations_membership_run_and_receipt(self):
         fight_id, _ = self.final_victory()
+        self.install_arrival()
         before = self.party_state()
         with self.store.connection() as db:
             db.execute(
@@ -299,6 +465,7 @@ class AutomaticDungeonExitPostgresTests(PostgresCase):
         with self.assertRaisesRegex(Exception, "automatic exit rejected"):
             self.complete(fight_id)
         self.assertEqual(before, self.party_state())
+        self.assertEqual(self.arrival_receipts(), [])
         with self.store.connection() as db:
             db.execute(
                 "DROP TRIGGER reject_automatic_dungeon_exit ON dungeon_transition_outbox"

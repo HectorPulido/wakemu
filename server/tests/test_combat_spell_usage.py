@@ -29,6 +29,49 @@ class UsageTests(unittest.TestCase):
         rule = validate_usage(fight, caster, reference, 20, cell)
         consume_usage(fight, dict(actor_id=7, spell_id=reference, native_usage=rule))
 
+    def test_shadofang_queued_burns_share_turn_and_target_limits_with_ordinary_casts(
+        self,
+    ):
+        from wakfu_server.combat_spell_usage import consume_queued_usage
+        from wakfu_server.combat_global_pv_collections import register_global_fighter
+        from wakfu_server.wakia_bridge.wakfu_ai.bridge.jondo_snapshot import usage_rows
+
+        for producer, queued in ((268934, 3), (268987, 1)):
+            with self.subTest(producer=producer, queued=queued):
+                fight, caster = self.fixture()
+                fight.events = []
+                targets = [fight.actors[-8]]
+                for identity in (-9, -10, -11):
+                    target = deepcopy(targets[0])
+                    target.id = identity
+                    target.position = (len(targets) + 1, 0, 0)
+                    fight.actors[identity] = target
+                    register_global_fighter(fight, identity)
+                    targets.append(target)
+
+                plan = dict(actor_id=caster.id, spell_id=6589, evaluation_level=200)
+                consume_queued_usage(fight, dict(plan, target_id=-8), 0)
+                consume_queued_usage(
+                    fight, dict(plan, spell_id=6588, target_id=-8), producer
+                )
+                self.assertEqual(fight.native_spell_usage, {})
+                for target in targets[:queued]:
+                    consume_queued_usage(
+                        fight, dict(plan, target_id=target.id), producer
+                    )
+
+                projected = usage_rows(fight, caster, [dict(id=6589)])
+                self.assertEqual(projected[0]["count"], queued)
+                with self.assertRaisesRegex(ValueError, "per target|per turn"):
+                    validate_usage(fight, caster, 6589, 200, targets[0].position)
+                for target in targets[queued:3]:
+                    rule = validate_usage(fight, caster, 6589, 200, target.position)
+                    consume_usage(fight, dict(plan, native_usage=rule))
+                with self.assertRaisesRegex(ValueError, "per turn"):
+                    validate_usage(fight, caster, 6589, 200, targets[3].position)
+                caster.turn_count += 1
+                validate_usage(fight, caster, 6589, 200, targets[0].position)
+
     def test_juicio_third_same_target_rejected_other_target_allowed(self):
         fight, caster = self.fixture()
         self.assertEqual(limits(4776, 20), dict(per_target=2, per_turn=4, interval=0))

@@ -49,6 +49,7 @@ def prepare(map_id, region_id):
 @lru_cache(maxsize=64)
 def _prepare(revision, map_id, region_id):
     from .monster_initial_population import REGIONS
+    from .monster_minigame_policy import effective_ordinary_summon_only_references
     from .monster_maturation import CATALOG
     from .monsters import owned_instance, reference
     from .combat_terrain import map_geometry
@@ -60,6 +61,7 @@ def _prepare(revision, map_id, region_id):
 
         raise EcologyAdminFailure("no_monster_habitat")
     allowed = {row["family_id"] for row in region["monster_families"]}
+    summon_only = effective_ordinary_summon_only_references()
     candidates, all_candidates = {}, {}
     for family in CATALOG["families"]:
         if family["family_id"] not in allowed:
@@ -70,6 +72,7 @@ def _prepare(revision, map_id, region_id):
                     row
                     for row in tier["candidates"]
                     if row["boss_classification"] == "regular"
+                    and row["reference"] not in summon_only
                 ),
                 key=lambda row: row["reference"],
             )

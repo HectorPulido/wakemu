@@ -79,8 +79,48 @@ def _correct_misty_temple_approach(sources):
         }
 
 
+def _correct_neo_hq_return(sources):
+    # The native return from the Neo HQ lands on a disconnected 1461 stub
+    # (-2,0,0). Land beside its only outgoing HQ door, where the installed
+    # directed graph has the one-step walk (-3,-3,-8) -> (-2,-3,-8).
+    key = (1464, 35322)
+    source = sources.get(key)
+    if source is None or len(source["destinations"]) != 1:
+        return
+    target = source["destinations"][0]
+    if (
+        source["definition_id"] == 4446
+        and (source["x"], source["y"], source["z"]) == (1.0, -6.0, 0.0)
+        and (
+            target["destination_id"],
+            target["map_id"],
+            target["x"],
+            target["y"],
+            target["z"],
+        )
+        == (4742, 1461, -2, 0, 0)
+        and not target["criterion"]
+        and target["cyZ"] < 0
+        and not (target["cyW"] or target["cyX"])
+    ):
+        sources[key] = {
+            **source,
+            "destinations": [
+                {
+                    **target,
+                    "x": -3,
+                    "y": -3,
+                    "z": -8,
+                    "arrival_heights": [-8],
+                    "native_altitude_walkable": True,
+                }
+            ],
+        }
+
+
 _correct_peak_exit(_SOURCES)
 _correct_misty_temple_approach(_SOURCES)
+_correct_neo_hq_return(_SOURCES)
 # Bootstrap enumerates the catalog while interaction resolves by source ID.
 # Both paths must publish the same effective source and endpoint.
 _CATALOG = [_SOURCES[row["map_id"], row["id"]] for row in _CATALOG]

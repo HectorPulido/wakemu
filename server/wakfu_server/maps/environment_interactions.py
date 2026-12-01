@@ -216,14 +216,18 @@ def toggle(store, account_id, generation, character, body, *, blocked=False):
         )
 
 
-def snapshots(store, map_id):
+def snapshots(store, map_id, *, object_ids=None):
     """Return modified light states, applying native timed reversions atomically."""
+    if object_ids is not None and not object_ids:
+        return ()
+    scope = "" if object_ids is None else " AND s.object_id=ANY(%s)"
+    parameters = (map_id,) if object_ids is None else (map_id, sorted(object_ids))
     with store.connection() as db:
         rows = db.execute(
             "SELECT s.state,s.expires_at,d.* FROM environment_interaction_states s "
             "JOIN environment_interaction_definitions d USING(map_id,object_id) "
-            "WHERE s.map_id=%s ORDER BY s.object_id FOR UPDATE OF s",
-            (map_id,),
+            "WHERE s.map_id=%s" + scope + " ORDER BY s.object_id FOR UPDATE OF s",
+            parameters,
         ).fetchall()
         packets = []
         for row in rows:

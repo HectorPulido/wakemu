@@ -290,6 +290,10 @@ def _prepare_spell_transaction(
     from .combat_spell_usage import consume_usage
 
     consume_usage(preview, plan)
+    if getattr(preview, "native_flex_possession", None) is not None:
+        from .combat_flex_possession import observe_cast
+
+        observe_cast(preview, caster.id, plan["spell_uid"], plan["spell_id"])
     if caster.effect_stats is not None and 4 in caster.effect_stats:
         wp_remaining = caster.effect_stats[4]
     return seal_entry_transaction(

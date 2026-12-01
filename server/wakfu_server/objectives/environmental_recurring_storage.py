@@ -1,7 +1,7 @@
 """Owned recurring hunter acceptance, durable victories and native rewards.
 
 All operations share the caller's transaction. Source contracts never activate
-quests: acceptance requires a stored, source-qualified original NPC/share event.
+quests: acceptance requires a stored event from a qualified offer.
 Original story, Almanax and guild daily quests are outside this module.
 """
 
@@ -12,7 +12,8 @@ import struct
 
 from wakfu_server.achievements import lifecycle, storage, wire
 from wakfu_server.achievements.service import _owner, drain_rewards
-from . import moon_weekly_prerequisite
+from wakfu_server.hunter_rotation import DAY_MS, effective_ms
+from . import environmental_daily_boss_groups, moon_weekly_prerequisite
 from .environmental_recurring_contracts import (
     HunterContract,
     NativeReward,
@@ -21,7 +22,11 @@ from .environmental_recurring_contracts import (
 
 DAILY_POLICY = "wakemu.daily-hunter-public-final-room-v1"
 DAILY_NATIVE_POLICY = "wakemu.daily-hunter-native-objective-final-room-v1"
+DAILY_GROUP_POLICY = environmental_daily_boss_groups.POLICY
+DAILY_GROUP_POLICIES = environmental_daily_boss_groups.POLICIES
+ROTATING_DAILY_POLICIES = (DAILY_POLICY, DAILY_NATIVE_POLICY, *DAILY_GROUP_POLICIES)
 MODULOX_POLICY = "wakemu.modulox-native-adjusted-final-room-v1"
+_PERIOD_CLOCK = "CASE WHEN c.interpretation_policy=ANY(%s) THEN %s ELSE %s END"
 
 
 @lru_cache(maxsize=256)
@@ -37,6 +42,7 @@ def _daily_source(
     final_order,
     *,
     native_property_id=None,
+    native_family_id=None,
     target_occurrences=(),
 ):
     """Attest immutable published records without loading a monster catalog."""
@@ -72,7 +78,7 @@ def _daily_source(
         or final["order"] != final_order
     ):
         raise ValueError("Daily hunter final-room authority changed")
-    if native_property_id is None:
+    if native_property_id is None and native_family_id is None:
         if target_occurrences or {
             row["ref_id"] for row in final["monsters"] if row["role"] == "boss"
         } != {boss}:
@@ -84,16 +90,23 @@ def _daily_source(
             if row["ref_id"] == boss
         )
         properties = monster.get("raw_visual_arrays", {}).get("csc", [])
-        if (
-            type(native_property_id) is not int
-            or native_property_id != 43
-            or not isinstance(properties, (list, tuple))
-            or 43 not in properties
-            or not target_occurrences
-            or actual != target_occurrences
-        ):
+        if native_family_id is None:
+            qualified = type(native_property_id) is int and native_property_id == 43
+            if not isinstance(properties, (list, tuple)) or 43 not in properties:
+                qualified = False
+        else:
+            qualified = (
+                native_property_id is None
+                and type(native_family_id) is int
+                and native_family_id > 0
+                and monster.get("family_id") == native_family_id
+                and isinstance(properties, (list, tuple))
+                and 43 not in properties
+                and all(role == "monster" for _, role, _ in actual)
+            )
+        if not qualified or not target_occurrences or actual != target_occurrences:
             raise ValueError(
-                "Modulox native boss property or target occurrences changed"
+                "Daily hunter native property, family or target occurrences changed"
             )
     return True
 
@@ -152,7 +165,15 @@ def _load(db, definition_id, version=None):
     ):
         raise ValueError("Incomplete immutable recurring hunter contract")
     if row["period_ms"] == 86400000:
-        if row["interpretation_policy"] == MODULOX_POLICY:
+        from . import local_maine_goon_hunt, local_pirate_crew
+
+        if row["interpretation_policy"] == local_maine_goon_hunt.POLICY:
+            authority = local_maine_goon_hunt.load(
+                db, row, targets, rewards, attest=_daily_source
+            )
+        elif row["interpretation_policy"] == local_pirate_crew.POLICY:
+            authority = local_pirate_crew.load(db, row, targets, rewards)
+        elif row["interpretation_policy"] == MODULOX_POLICY:
             from .environmental_modulox_contracts import load
 
             authority = load(db, row, targets, rewards, attest=_daily_source)
@@ -185,6 +206,10 @@ def _load(db, definition_id, version=None):
                     "Daily hunter lacks its exact original native objective authority"
                 )
             attest_authority(db, authority, attest=_daily_source, kind="daily")
+        elif row["interpretation_policy"] in DAILY_GROUP_POLICIES:
+            authority = environmental_daily_boss_groups.load(
+                db, row, targets, rewards, attest=_daily_source
+            )
         else:
             authority = db.execute(
                 "SELECT * FROM recurring_hunter_target_authority "
@@ -213,10 +238,11 @@ def _load(db, definition_id, version=None):
         # record/configuration attestation below is already cached.
         from wakfu_server.native_catalog_compatibility import require_source_revision
 
-        require_source_revision(
-            authority["native_catalog_revision"], (authority["monsters_path"],)
-        )
-        if row["interpretation_policy"] not in (MODULOX_POLICY, DAILY_NATIVE_POLICY):
+        if row["interpretation_policy"] != local_pirate_crew.POLICY:
+            require_source_revision(
+                authority["native_catalog_revision"], (authority["monsters_path"],)
+            )
+        if row["interpretation_policy"] == DAILY_POLICY:
             _daily_source(
                 authority["native_catalog_revision"],
                 authority["monsters_path"],
@@ -273,11 +299,12 @@ def synchronize(db, store, character):
     """Reset only this family's expired journal projections; keep all receipts."""
     _owner(db, character)
     now_ms = _now(db)
+    rotation_ms = effective_ms(db, now_ms)
     rows = db.execute(
         "SELECT a.*,c.objective_id AS expired_objective_id FROM recurring_hunter_acceptances a JOIN recurring_hunter_contracts c "
         "USING(definition_id,version) WHERE a.character_id=%s AND a.expired_at_ms IS NULL "
-        "AND c.anchor_ms+(a.period_index+1)*c.period_ms<=%s FOR UPDATE OF a",
-        (character["id"], now_ms),
+        f"AND c.anchor_ms+(a.period_index+1)*c.period_ms<={_PERIOD_CLOCK} FOR UPDATE OF a",
+        (character["id"], list(ROTATING_DAILY_POLICIES), rotation_ms, now_ms),
     ).fetchall()
     if not rows:
         return []
@@ -366,7 +393,7 @@ def synchronize_owned(
 
 
 def accept_from_receipt(db, store, character, definition_id, *, receipt_key):
-    """Consume an actual server acceptance after its native action is validated.
+    """Consume an actual server acceptance after its offer is validated.
 
     There is deliberately no client packet decoder or automatic acceptance. The
     original producer writes the achievement event in this same transaction and
@@ -384,15 +411,42 @@ def accept_from_receipt(db, store, character, definition_id, *, receipt_key):
     if receipt is None:
         raise ValueError("Missing durable owned native acceptance")
     fact = receipt["payload"]
+    from . import local_maine_goon_hunt, local_pirate_crew
+
+    local_offers = (local_maine_goon_hunt, local_pirate_crew)
+    local_fact = (
+        type(fact) is dict and fact.get("kind") == local_maine_goon_hunt.RECEIPT_KIND
+    )
+    local_offer = (
+        next(
+            (offer for offer in local_offers if offer.DEFINITION == definition_id), None
+        )
+        if local_fact
+        else None
+    )
     if (
         type(fact) is not dict
-        or fact.get("kind") != "native_recurring_acceptance"
         or fact.get("definition_id") != definition_id
         or type(fact.get("definition_id")) is not int
-        or fact.get("source_kind") not in ("npc_dialogue", "native_share")
+        or (
+            not local_offer
+            and (
+                fact.get("kind") != "native_recurring_acceptance"
+                or fact.get("source_kind") not in ("npc_dialogue", "native_share")
+            )
+        )
+        or (local_fact and local_offer is None)
     ):
         raise ValueError("Unqualified original recurring acceptance event")
     accepted_at = _milliseconds(receipt["created_at"])
+    now_ms = _now(db)
+    rotation_ms = effective_ms(db, now_ms)
+    selection_day = fact.get("selected_utc_day", accepted_at // DAY_MS)
+    if (
+        type(selection_day) is not int
+        or not 0 <= selection_day <= (2**63 - 1) // DAY_MS
+    ):
+        raise ValueError("Invalid selected daily hunter day")
     replay = db.execute(
         "SELECT definition_id,version,period_index FROM recurring_hunter_acceptances "
         "WHERE character_id=%s AND acceptance_event_key=%s",
@@ -400,46 +454,75 @@ def accept_from_receipt(db, store, character, definition_id, *, receipt_key):
     ).fetchone()
     if replay is not None and replay["definition_id"] != definition_id:
         raise ValueError("Recurring acceptance identity changed")
-    choices = db.execute(
-        "SELECT version FROM recurring_hunter_daily_choices "
-        "WHERE definition_id=%s AND utc_day=%s",
-        (definition_id, accepted_at // 86400000),
-    ).fetchall()
-    if len(choices) > 1:
-        raise ValueError("Ambiguous daily hunter selected source version")
+    choices = []
+    if not local_offer:
+        choices = db.execute(
+            "SELECT version FROM recurring_hunter_daily_choices "
+            "WHERE definition_id=%s AND utc_day=%s",
+            (definition_id, selection_day),
+        ).fetchall()
+        if len(choices) > 1:
+            raise ValueError("Ambiguous daily hunter selected source version")
     # A newer published contract cannot replace today's issued offer or the
     # immutable version already consumed by this owner's acceptance receipt.
-    pinned_version = (
-        replay["version"]
-        if replay is not None
-        else choices[0]["version"]
-        if choices
-        else None
-    )
+    if replay is not None:
+        pinned_version = replay["version"]
+    elif local_offer:
+        pinned_version = local_offer.VERSION
+    else:
+        pinned_version = choices[0]["version"] if choices else None
     row, contract, _ = _load(db, definition_id, pinned_version)
-    reference = _positive(fact.get("source_reference"), "acceptance source")
-    action_id = _positive(fact.get("action_id"), "acceptance action")
-    qualified = db.execute(
-        "SELECT 1 FROM recurring_hunter_acceptance_sources WHERE definition_id=%s AND version=%s "
-        "AND source_kind=%s AND source_reference=%s AND action_id=%s",
-        (definition_id, row["version"], fact["source_kind"], reference, action_id),
-    ).fetchone()
-    if qualified is None:
-        raise ValueError("Original hunter acceptance producer has not been recovered")
+    local_policy = next(
+        (
+            offer
+            for offer in local_offers
+            if offer.POLICY == row["interpretation_policy"]
+        ),
+        None,
+    )
+    if local_offer is not local_policy:
+        raise ValueError("Recurring hunter receipt differs from its offer policy")
+    if not local_offer:
+        reference = _positive(fact.get("source_reference"), "acceptance source")
+        action_id = _positive(fact.get("action_id"), "acceptance action")
+        qualified = db.execute(
+            "SELECT 1 FROM recurring_hunter_acceptance_sources WHERE definition_id=%s AND version=%s "
+            "AND source_kind=%s AND source_reference=%s AND action_id=%s",
+            (definition_id, row["version"], fact["source_kind"], reference, action_id),
+        ).fetchone()
+        if qualified is None:
+            raise ValueError(
+                "Original hunter acceptance producer has not been recovered"
+            )
     owner = db.execute(
         "SELECT level FROM characters WHERE id=%s AND account_id=%s",
         (character["id"], character["account_id"]),
     ).fetchone()
-    now_ms = _now(db)
-    if accepted_at > now_ms or contract.period(accepted_at) != contract.period(now_ms):
+    rotating = row["interpretation_policy"] in ROTATING_DAILY_POLICIES
+    accepted_clock = (
+        max(accepted_at, selection_day * DAY_MS) if rotating else accepted_at
+    )
+    current_clock = rotation_ms if rotating else now_ms
+    if accepted_at > now_ms or contract.period(accepted_clock) != contract.period(
+        current_clock
+    ):
         raise ValueError("Acceptance requires its current owned native period")
-    if contract.period_ms == 86400000:
+    if local_offer:
+        local_offer.validate_acceptance(
+            db,
+            dict(character, level=owner["level"]),
+            contract,
+            fact,
+            key=receipt_key,
+            accepted_at=accepted_at,
+        )
+    elif contract.period_ms == 86400000:
         from .environmental_daily_selection import chosen_for_receipt
 
         choice = chosen_for_receipt(
             db,
             category_id=row["daily_target_authority"]["category_id"],
-            occurred_at_ms=accepted_at,
+            occurred_at_ms=accepted_clock,
             definition_id=definition_id,
             version=row["version"],
         )
@@ -466,7 +549,7 @@ def accept_from_receipt(db, store, character, definition_id, *, receipt_key):
         contract,
         character_id=character["id"],
         real_level=owner["level"],
-        at_ms=accepted_at,
+        at_ms=accepted_clock,
         acceptance_receipt_key=receipt_key,
     )
     period = progress.acceptance.period
@@ -526,13 +609,16 @@ def accept_from_receipt(db, store, character, definition_id, *, receipt_key):
 
 def activation_dates(db, character_id):
     """Native journal bootstrap dates for current actually accepted periods."""
+    now_ms = _now(db)
+    rotation_ms = effective_ms(db, now_ms)
     rows = db.execute(
         "SELECT a.definition_id,a.accepted_at_ms FROM recurring_hunter_acceptances a "
         "JOIN recurring_hunter_contracts c USING(definition_id,version) "
+        f"CROSS JOIN LATERAL (SELECT {_PERIOD_CLOCK} AS now_ms) period_clock "
         "WHERE a.character_id=%s AND a.expired_at_ms IS NULL "
-        "AND c.anchor_ms+a.period_index*c.period_ms<=floor(EXTRACT(EPOCH FROM CURRENT_TIMESTAMP)*1000) "
-        "AND c.anchor_ms+(a.period_index+1)*c.period_ms>floor(EXTRACT(EPOCH FROM CURRENT_TIMESTAMP)*1000)",
-        (character_id,),
+        "AND c.anchor_ms+a.period_index*c.period_ms<=period_clock.now_ms "
+        "AND c.anchor_ms+(a.period_index+1)*c.period_ms>period_clock.now_ms",
+        (list(ROTATING_DAILY_POLICIES), rotation_ms, now_ms, character_id),
     ).fetchall()
     return {r["definition_id"]: r["accepted_at_ms"] for r in rows}
 
@@ -568,8 +654,10 @@ def settle_combat(db, store, character, fight, event):
     if event["completed_dungeon_id"] is None:
         return dict(packets=packets, completed=[], credited=[])
     run = db.execute(
-        "SELECT r.rooms,e.room_order FROM dungeon_room_encounters e "
+        "SELECT r.rooms,r.catalog_hash,r.branch_key,e.room_order,i.context_route_key,"
+        "i.context_policy_version,i.definition_id FROM dungeon_room_encounters e "
         "JOIN dungeon_room_runs r ON r.instance_id=e.instance_id "
+        "JOIN dungeon_instances i ON i.instance_id=e.instance_id "
         "WHERE e.fight_id=%s AND e.status='victory' AND r.status='completed'",
         (fight.id,),
     ).fetchone()
@@ -584,6 +672,7 @@ def settle_combat(db, store, character, fight, event):
     defeated = bosses & {reference for _, reference in event["original_monsters"]}
     occurred = _milliseconds(receipt["created_at"])
     now_ms = _now(db)
+    rotation_ms = effective_ms(db, now_ms)
     rows = db.execute(
         "SELECT * FROM recurring_hunter_acceptances WHERE character_id=%s "
         "AND expired_at_ms IS NULL AND completed_at_ms IS NULL FOR UPDATE",
@@ -592,13 +681,21 @@ def settle_combat(db, store, character, fight, event):
     before = storage.load_locked(db, character["id"])
     after = deepcopy(before)
     completed, objectives, credited = [], [], []
+    from . import local_maine_goon_hunt, local_pirate_crew
+
     for accepted in rows:
         identity, period = accepted["definition_id"], accepted["period_index"]
         source, contract, rewards = _load(db, identity, accepted["version"])
+        if source["interpretation_policy"] == local_pirate_crew.POLICY:
+            # Its independent personal source settles only its own exact fight.
+            continue
+        rotating = source["interpretation_policy"] in ROTATING_DAILY_POLICIES
+        occurred_clock = rotation_ms if rotating and rotation_ms > now_ms else occurred
+        current_clock = rotation_ms if rotating else now_ms
         if (
             occurred < accepted["accepted_at_ms"]
-            or contract.period(occurred) != period
-            or contract.period(now_ms) != period
+            or contract.period(occurred_clock) != period
+            or contract.period(current_clock) != period
         ):
             continue
         if identity not in before["running"]:
@@ -630,6 +727,7 @@ def settle_combat(db, store, character, fight, event):
                 room,
                 room_order=run["room_order"],
                 kind=native_kind,
+                daily_run=run if native_kind == "daily" else None,
             )
             if native_targets is not None:
                 contract_defeated = native_targets
@@ -639,6 +737,18 @@ def settle_combat(db, store, character, fight, event):
             if not contract_defeated.intersection(contract.boss_references):
                 continue
             if not victory(db, character, fight, source["daily_target_authority"]):
+                continue
+        local_offer = source["interpretation_policy"] == local_maine_goon_hunt.POLICY
+        if local_offer and run["branch_key"] is not None:
+            continue
+        group_daily = (
+            local_offer or source["interpretation_policy"] in DAILY_GROUP_POLICIES
+        )
+        if group_daily:
+            contract_defeated = environmental_daily_boss_groups.winning_targets(
+                fight.id, event, source["daily_target_authority"], run
+            )
+            if not contract_defeated:
                 continue
         for boss in sorted(contract_defeated & set(contract.boss_references)):
             inserted = db.execute(
@@ -663,6 +773,12 @@ def settle_combat(db, store, character, fight, event):
         if identity == moon_weekly_prerequisite.WEEKLY:
             bosses = moon_weekly_prerequisite.active_bosses(db, character["id"], period)
             count = moon_weekly_prerequisite.project_progress(after, bosses)
+        elif group_daily:
+            count = db.execute(
+                "SELECT COUNT(DISTINCT boss_reference)::integer AS total FROM recurring_hunter_victories "
+                "WHERE character_id=%s AND definition_id=%s AND period_index=%s AND fight_id=%s",
+                (character["id"], identity, period, fight.id),
+            ).fetchone()["total"]
         else:
             count = db.execute(
                 "SELECT COUNT(DISTINCT boss_reference)::integer AS total FROM recurring_hunter_victories "

@@ -22,6 +22,25 @@ class TransportCriteriaTests(unittest.TestCase):
     def allowed(self, expression, **kwargs):
         return criteria.evaluate(expression, self.character, now_ms=self.now, **kwargs)
 
+    def test_native_nation_return_checks_the_selected_character_nation(self):
+        from wakfu_server.maps import transport_criteria
+
+        character = dict(self.character, nation_id=30)
+        self.assertTrue(
+            transport_criteria.evaluate(
+                "GetNationId() == 30", character, now_ms=self.now
+            )
+        )
+        self.assertFalse(
+            transport_criteria.evaluate(
+                "GetNationId() == 33", character, now_ms=self.now
+            )
+        )
+        with self.assertRaises(ValueError):
+            transport_criteria.evaluate(
+                "GetNationId(30) == 33", character, now_ms=self.now
+            )
+
     def test_all_installed_boat_criteria_accredited_without_waiving_false(self):
         catalog = json.loads(
             Path("docs/reports/NATIVE-BOAT-CONTRACTS-20261011.json").read_text()

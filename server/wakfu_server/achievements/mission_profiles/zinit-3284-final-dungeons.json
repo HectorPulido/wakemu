@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "zinit-3284-final-dungeons",
+  "evidence": [
+    "The installed objectives name the original Royal Selachii and Kralaboss. Exact normal dungeon definitions 41 and 34 respectively produce the authenticated final-room completion event on maps 467 and 466.",
+    "The original category 534 rank-3 contract is accepted from board 27818 after all four rank-1 and rank-2 contracts, including 3283. This profile adds no alternative admission or historical victory credit."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-dry-selachii-6925",
+      "quest_id": 3284,
+      "objective_id": 6925,
+      "maps": [
+        467
+      ],
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 41
+      },
+      "count": "operation"
+    },
+    {
+      "id": "zinit-mollusky-6926",
+      "quest_id": 3284,
+      "objective_id": 6926,
+      "maps": [
+        466
+      ],
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 34
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

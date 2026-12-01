@@ -99,6 +99,7 @@ class CompanyExplorationRegenerationTests(PostgresCase):
             WORLD=world,
             health=health,
             record=Mock(),
+            _poll_optional=lambda _name, operation: operation(),
         )
         exec(code, context)
         self.main = context["character"]

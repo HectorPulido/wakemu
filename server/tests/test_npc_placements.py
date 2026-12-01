@@ -4,6 +4,7 @@ import ast
 import copy
 import struct
 import unittest
+from unittest.mock import Mock, patch
 from source_view import WorldSourcePath as Path
 
 from wakfu_server.maps import npc_placements
@@ -219,6 +220,60 @@ def decode_spawn(packet):
 
 
 class NpcPlacementTests(unittest.TestCase):
+    def test_bay_toven_only_offers_chat_to_own_running_quest(self):
+        from wakfu_server import quest_npc
+
+        bay = dict(
+            next(row for row in EXPECTED if row["reference_id"] == 4069),
+            instance_id=0,
+            enabled=True,
+            native_action_ids=[798, 999],
+        )
+        placed = dict(bay, action_ids=[798])
+        item = {
+            "row": placed,
+            "existing_native_actor": {
+                "quest_ids": [3881],
+                "source_sha256": bay["source_sha256"],
+            },
+        }
+        document = {"placements": [item]}
+        db = Mock()
+        rows = db.execute.return_value
+        rows.fetchall.return_value = [bay]
+
+        for owner, running, snapshot_exists, expected in (
+            (389, [3881], True, [999]),
+            (390, [], True, [798, 999]),
+            (391, [3881], False, [798, 999]),
+        ):
+            with (
+                self.subTest(owner=owner),
+                patch.object(quest_npc, "_reviewed_source", return_value=document),
+                patch.object(quest_npc, "publication", return_value=(document, {}, {})),
+            ):
+                rows.fetchone.return_value = (
+                    {
+                        "snapshot": {
+                            "running": running,
+                            "completed": [],
+                            "objectives": [],
+                        }
+                    }
+                    if snapshot_exists
+                    else None
+                )
+                (actor,) = npc_placements.load_scene(
+                    db,
+                    527,
+                    0,
+                    character={"id": owner, "account_id": owner + 1, "map_id": 527},
+                )
+                db.execute.assert_called_with(unittest.mock.ANY, (owner, owner + 1))
+                decoded = decode_spawn(npc_placements.spawn(actor))
+                self.assertEqual(decoded["actor_id"], bay["actor_id"])
+                self.assertEqual(decoded["masked_actions"], expected)
+
     def test_all_ten_source_positions_and_native_sR_action_masks(self):
         for expected in EXPECTED:
             with self.subTest(actor_id=expected["actor_id"]):

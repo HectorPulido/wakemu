@@ -1365,6 +1365,8 @@ class SharedFightStorageTests(PostgresCase):
             )
 
     def test_session_adapter_persists_join_before_publishing_shared_batches(self):
+        from unittest.mock import patch
+
         # Session world coordinates must agree with the durable admission
         # authority; newly created test characters otherwise retain spawn map.
         with self.store.connection() as db:
@@ -1399,12 +1401,19 @@ class SharedFightStorageTests(PostgresCase):
         from wakfu_server.combat_orientation import INITIAL_PLAYER_DIRECTION
 
         self.assertEqual(actor.direction, INITIAL_PLAYER_DIRECTION)
-        joined = adapter.join(
-            right,
-            struct.pack(">qB", self.left_char, 0),
-            actor,
-            bootstrap_packets=lambda *_: [(12847, b"native-placement")],
-        )
+        load_character = self.store.character
+
+        def transaction_character(account_id, character_id, db=None):
+            self.assertIsNotNone(db)
+            return load_character(account_id, character_id, db)
+
+        with patch.object(self.store, "character", transaction_character):
+            joined = adapter.join(
+                right,
+                struct.pack(">qB", self.left_char, 0),
+                actor,
+                bootstrap_packets=lambda *_: [(12847, b"native-placement")],
+            )
         self.assertIs(joined, shared)
         joined_actor = shared.fight.actors[self.right_char]
         payload, _effects = adapter.actor_payload(shared.fight, joined_actor, right)

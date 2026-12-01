@@ -84,7 +84,9 @@ def _component(native, origin, *, allowed=None):
     return frozenset(visited)
 
 
-def _layout(native, reference, board, source, anchor, *, platform=(), direction=3):
+def _layout(
+    native, reference, board, source, anchor, *, platform=(), direction=3, reserved=()
+):
     declaration = SCENE_POLICIES[reference]
     if native.map_id != declaration["map_id"]:
         raise ValueError("Ultimate scene native map identity mismatch")
@@ -103,7 +105,8 @@ def _layout(native, reference, board, source, anchor, *, platform=(), direction=
     interior = [
         cell
         for cell in reached
-        if sum(
+        if cell not in reserved
+        and sum(
             (cell, adjacent) in native.edges and adjacent in reached
             for adjacent in (
                 (cell[0] + 1, cell[1], cell[2]),
@@ -166,6 +169,8 @@ def reconstructed_dragon_pig_scene(geometry):
 
 def reconstructed_nogord_scene(geometry):
     """Fit the guide's isolated 3x3 boss island beside the main floor."""
+    from .combat_nogord_lateral_zones import lateral_zone_records
+
     native = prepare_geometry(geometry)
     source = (-17, 0, 0)
     platform = frozenset((x, y, 0) for x in range(-18, -15) for y in range(-1, 2))
@@ -178,9 +183,38 @@ def reconstructed_nogord_scene(geometry):
         raise ValueError(
             "Native Nogord floor differs from its guide-qualified main board"
         )
-    return _layout(
-        native, 3433, board, source, (0, 5, 0), platform=platform, direction=1
+    # The raised 3x3 landing pad is ten cells from the boss's nearest edge.
+    center = (-6, 0, 2)
+    landing = {
+        (center[0] + x, center[1] + y, center[2])
+        for x in (-1, 0, 1)
+        for y in (-1, 0, 1)
+    }
+    if not landing <= board:
+        raise ValueError(
+            "Nogord's elemental confluence requires its raised landing pad"
+        )
+    glyphs = [
+        dict(reference=1141, cell=center, level=0),
+        *lateral_zone_records(native, center=center),
+    ]
+    layout = _layout(
+        native,
+        3433,
+        board,
+        source,
+        (0, 5, 0),
+        platform=platform,
+        direction=1,
+        reserved={row["cell"] for row in glyphs},
     )
+    layout.update(
+        native_initial_glyphs=glyphs,
+        native_initial_glyph_policy="wakemu.nogord.elemental-confluence.v1",
+        native_initial_glyph_authority="reconstructed_central_cell_on_native_landing_pad",
+        native_initial_glyph_source_url="https://methodwakfu.com/pvm/boss-ultimes/antre-de-nogord-l-ezarele/",
+    )
+    return layout
 
 
 def reconstructed_ombrage_scene(geometry):

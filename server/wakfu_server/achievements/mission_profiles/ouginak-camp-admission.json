@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "id": "ouginak-camp-admission",
+  "evidence": [
+    "Opening the original Ohwymi Karlin action 922 records native conversation 8195. The riddle route then enters public 1157 through the separate authentic position-fenced journey.",
+    "The native 8196 prerequisite is already-earned 8195. Entering 1157 completes 3876 and enables the level-56 native successor 3878.",
+    "Native 8274 requires having spoken to Ezam 8203 and travel to public Ereboria 455 or the Wild Estate 711.",
+    "Only the physically authenticated native regional issuers matter. A certificate is earned by the same owner from a completed accepted Guild of Hunters level-51\u201365 contract with a durable qualifying victory."
+  ],
+  "bindings": [
+    {
+      "id": "speak-to-karlin",
+      "quest_id": 3876,
+      "objective_id": 8195,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 8195
+      },
+      "count": "operation",
+      "maps": [
+        792
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "ouginak-camp-entry",
+      "quest_id": 3876,
+      "objective_id": 8196,
+      "event": {
+        "kind": "map_enter",
+        "reference": 1157
+      },
+      "count": "operation",
+      "maps": [
+        1157
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "ouginak-ereboria-travel",
+      "quest_id": 3878,
+      "objective_id": 8274,
+      "event": {
+        "kind": "map_enter",
+        "reference": 455
+      },
+      "count": "operation",
+      "maps": [
+        455
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "ouginak-wild-estate-travel",
+      "quest_id": 3878,
+      "objective_id": 8274,
+      "event": {
+        "kind": "map_enter",
+        "reference": 711
+      },
+      "count": "operation",
+      "maps": [
+        711
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "ouginak-certificate-black-ink",
+      "quest_id": 3878,
+      "objective_id": 8268,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 8268
+      },
+      "count": "operation",
+      "maps": [
+        455
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "ouginak-certificate-van-der-lonrifle",
+      "quest_id": 3878,
+      "objective_id": 8268,
+      "event": {
+        "kind": "npc_spoken",
+        "reference": 8268
+      },
+      "count": "operation",
+      "maps": [
+        711
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "activations": [
+    {
+      "id": "ouginak-truce-start",
+      "quest_id": 3878,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 3876
+      },
+      "requires_completed": [
+        3876
+      ]
+    }
+  ],
+  "links": []
+}

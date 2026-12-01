@@ -1,0 +1,83 @@
+{
+  "schema": "native-story-conversations-v1",
+  "evidence": "Father Deepboar's reviewed local conversation uses existing native nodes and choices. The certificate chain starts on accepting the archive errand and requires the original certificate source.",
+  "speakers": [
+    {
+      "actor_id": -2251799934991217,
+      "action_id": 304,
+      "quest_ids": [
+        1207,
+        1208
+      ],
+      "placement": {
+        "row": {
+          "action_ids": [
+            304
+          ],
+          "actor_id": -2251799934991217,
+          "dialogue_root": 1986,
+          "direction": 3,
+          "enabled": true,
+          "instance_id": 0,
+          "interaction_range": 4,
+          "map_id": 507,
+          "provenance": "wakemu.qualified-quest-conversation.v1: reconstructed Father Doby NPC using native protector position, mission text and dialogue; exact original actor and edges not recovered",
+          "reference_id": 2421,
+          "x": 9,
+          "y": -13,
+          "z": 4
+        },
+        "choice_starts": [
+          {
+            "quest_id": 1207,
+            "node_id": 1999,
+            "choice_id": 4603,
+            "criterion": "not IsAchievementActive(1207) and not IsAchievementComplete(1207) and GetItemQuantity(15932) == 0",
+            "evidence": "Reviewed terminal reply accepts the native archive errand after dialogue option 4600; final native eligibility still requires real level 105."
+          }
+        ],
+        "choice_criteria": [
+          {
+            "node_id": 1986,
+            "choice_id": 4605,
+            "criterion": "IsAchievementRunning(1208) and IsAchievementComplete(1207) and GetItemQuantity(15932) >= 1",
+            "evidence": "The native certificate reply can settle only the owned sequel after the archive objective. Showing the certificate leaves it in the quest inventory."
+          }
+        ]
+      },
+      "objectives": [],
+      "graph": [
+        [
+          1986,
+          4600,
+          1998
+        ],
+        [
+          1998,
+          4601,
+          1999
+        ],
+        [
+          1999,
+          4603,
+          0
+        ],
+        [
+          1986,
+          4605,
+          2000
+        ],
+        [
+          2000,
+          4606,
+          2001
+        ],
+        [
+          2001,
+          4608,
+          0
+        ]
+      ]
+    }
+  ]
+}

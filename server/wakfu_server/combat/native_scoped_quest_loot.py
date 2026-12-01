@@ -2,6 +2,8 @@
 
 from collections import defaultdict
 
+from wakfu_server.combat_test_commands import winning_team_administrative_victory
+
 KIND = "native_loot_objective"
 PROFILE = "zinit-lower-slope-mercenary-relic-fire"
 
@@ -70,8 +72,9 @@ def validate_active_consumer(db, row):
 
 def qualifies(db, row, group, roster, *, fight):
     """Check original membership, using the settlement transaction's fixed clock."""
-    if fight is None or any(
-        e.get("kind") == "administrative_outcome" for e in fight.events
+    if fight is None or (
+        any(e.get("kind") == "administrative_outcome" for e in fight.events)
+        and not winning_team_administrative_victory(fight)
     ):
         return False
     scope = row["public_group"]["source_scope"]

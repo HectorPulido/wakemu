@@ -42,8 +42,10 @@ NO_RESOURCE_PRODUCER_REASON = "unpayable_native_book_without_resource_producer"
 # These additional published307 targets have native world property116,
 # eHQ.SUMMON_WITH_DROP. Keep the explicit positive inventory: ordinary Tofu6
 # and other dual natural/summon forms do not acquire this exclusion.
+# Miluba 5112 carries state 6174: effect 293383 creates its Moon 5115.
+# Its state 6175 removes the Moon when the last carrier of 6174 dies.
 NPC_SUMMON_ONLY_BLOCKED_REFERENCES = frozenset(
-    {4189, 4194, 4195, 4196, 4539, 5034, 5403, 5404}
+    {4189, 4194, 4195, 4196, 4539, 5034, 5115, 5403, 5404}
 )
 NPC_SUMMON_ONLY_REASON = "npc_summon_only"
 

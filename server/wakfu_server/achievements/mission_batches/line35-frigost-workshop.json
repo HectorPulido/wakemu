@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "line35-frigost-workshop",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 398,
+  "entries": [
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/achievements/mission_batches/frigost-freezepop-cart.json",
+      "sha256": "5acd2d317d89d2d315a9024e2c818fad7453eb7ff212acaeaa7c80310a9d418b"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/frigost-freezepop-lab-522.configuration.json",
+      "sha256": "9e190956f23302e99f02d00969e979428682b4f4219924943030d7490faebff1"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/frigost-freezepop-lab.json",
+      "sha256": "53b49f4be87ba7447897835a59f90f2ccbd557c81928ab8850764d811640c9f5"
+    }
+  ]
+}

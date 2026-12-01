@@ -2547,15 +2547,39 @@ class Registry:
                 self._member(shared, session)
             if not shared.settlement_ready:
                 raise ValueError("Fight settlement has not been published")
-            shared.returned.add(session.account_id)
-            shared.connected.discard(session.account_id)
-            shared.outboxes[session.account_id].clear()
-            shared.reconnect_presentations.pop(session.account_id, None)
-            shared.completed_reconnect_presentations.pop(session.account_id, None)
-            self._release_owner_actor_indices_locked(shared, session)
-            if shared.returned != set(shared.participants):
+            return self._return_owner_locked(shared, session)
+
+    def recover_acknowledged_duel(self, fight_id, session, acknowledged):
+        """Release a returning owner whose native acknowledgement already committed."""
+        self._live(session)
+        with self._locked_fight(fight_id, registry=False) as shared:
+            if shared is None:
                 return False
-            self._remove_locked(self, shared)
+            previous = shared.participants.get(session.account_id)
+            if (
+                not getattr(shared, "is_duel", False)
+                or not shared.settlement_ready
+                or shared.fight.phase != "finished"
+                or previous is None
+                or previous.character_id != session.character_id
+                or session.account_id in shared.returned
+                or not acknowledged(previous)
+            ):
+                return False
+            with self.lock:
+                self._return_owner_locked(shared, previous)
+            return True
+
+    def _return_owner_locked(self, shared, session):
+        shared.returned.add(session.account_id)
+        shared.connected.discard(session.account_id)
+        shared.outboxes[session.account_id].clear()
+        shared.reconnect_presentations.pop(session.account_id, None)
+        shared.completed_reconnect_presentations.pop(session.account_id, None)
+        self._release_owner_actor_indices_locked(shared, session)
+        if shared.returned != set(shared.participants):
+            return False
+        self._remove_locked(self, shared)
         return True
 
     def _release_owner_actor_indices_locked(self, shared, session):
@@ -2574,6 +2598,8 @@ class Registry:
                 continue
             if self.by_actor.get(actor.id) == fight_id:
                 self.by_actor.pop(actor.id, None)
+            if self.by_character.get(actor.id) == fight_id:
+                self.by_character.pop(actor.id, None)
 
     def recover_settled_world(self, session, persist, *, pending_world_recovery=None):
         """Complete one settled PvE owner directly into a freshly loaded world.

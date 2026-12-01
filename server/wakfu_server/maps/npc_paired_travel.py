@@ -14,7 +14,7 @@ def validate_paired_arrival(placements, source_item, declaration, *, check_floor
     }
     if (
         not isinstance(declaration, dict)
-        or set(declaration) != required
+        or not required <= set(declaration) <= required | {"target_action_id"}
         or any(
             type(declaration.get(key)) is not int or declaration[key] <= 0
             for key in ("node_id", "choice_id")
@@ -36,10 +36,45 @@ def validate_paired_arrival(placements, source_item, declaration, *, check_floor
         raise ValueError("Paired NPC journey has no unique published counterpart")
     target = targets[0]
     source_row, target_row = source_item["row"], target["row"]
+    alternate_action = declaration.get("target_action_id")
+    if "target_action_id" in declaration:
+        from wakfu_server import npc_dialogue
+
+        source_actions = source_row["action_ids"]
+        target_actions = target_row["action_ids"]
+        speaker = next(
+            (
+                entry
+                for entry in npc_dialogue.catalog()["speakers"]
+                if entry["ref"] == source_row["reference_id"]
+            ),
+            None,
+        )
+        criteria = {
+            action["id"]: action["criteria"]
+            for action in (speaker or {}).get("actions", ())
+        }
+        if (
+            type(alternate_action) is not int
+            or source_row["map_id"] == target_row["map_id"]
+            or len(source_actions) != 1
+            or target_actions != [alternate_action]
+            or alternate_action in source_actions
+            or criteria.get(source_actions[0])
+            != f'GetInstanceId() == {source_row["map_id"]}'
+            or criteria.get(alternate_action)
+            != f'GetInstanceId() == {target_row["map_id"]}'
+        ):
+            raise ValueError(
+                "Paired NPC actions lack their exact native map predicates"
+            )
     if (
         source_row["actor_id"] == target_row["actor_id"]
         or source_row["reference_id"] != target_row["reference_id"]
-        or not set(source_row["action_ids"]) & set(target_row["action_ids"])
+        or (
+            alternate_action is None
+            and not set(source_row["action_ids"]) & set(target_row["action_ids"])
+        )
         or source_row["instance_id"] != 0
         or target_row["instance_id"] != 0
         or conversation.placement_signature(target_row)
@@ -90,7 +125,9 @@ def qualify(db, store, character, published, row, item, declaration, *, action_i
     # _row checks the live enabled projection/overlay against this publication.
     if (
         target_item is None
-        or action_id not in target_row["action_ids"]
+        or action_id not in row["action_ids"]
+        or declaration.get("target_action_id", action_id)
+        not in target_row["action_ids"]
         or not quest_npc._nearby_placement(character, row, item)
         or character.get("instance_id", 0) != 0
         or character["map_id"] != row["map_id"]

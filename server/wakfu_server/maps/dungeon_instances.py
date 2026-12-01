@@ -63,12 +63,22 @@ def _load_routes(rows=None):
         "native_template_id",
         "native_localization_key",
     }
-    from wakfu_server import desolation_factory_trial
+    from wakfu_server import (
+        desolation_factory_trial,
+        neo_raid_route,
+        protozetime_daily_trial,
+    )
+
+    reviewed_offers = {
+        declaration.REGISTRATION: declaration
+        for declaration in (desolation_factory_trial, protozetime_daily_trial)
+    }
 
     for raw in rows:
         factory_offer = (
-            isinstance(raw, dict)
-            and raw.get("registration_policy") == desolation_factory_trial.REGISTRATION
+            reviewed_offers.get(raw.get("registration_policy"))
+            if isinstance(raw, dict) and isinstance(raw.get("registration_policy"), str)
+            else None
         )
         generic_choice = (
             isinstance(raw, dict)
@@ -78,11 +88,21 @@ def _load_routes(rows=None):
             isinstance(raw, dict)
             and raw.get("registration_policy") == "native_npc_choice"
         )
+        local_spirit_offer = (
+            isinstance(raw, dict)
+            and raw.get("registration_policy") == "local_last_glimmer_site_offer"
+        )
+        scoped_neo = (
+            isinstance(raw, dict)
+            and raw.get("registration_policy") == neo_raid_route.REGISTRATION
+        )
         legacy = isinstance(raw, dict) and raw.get("registration_policy") in (
             "local_legacy_map_registry",
             "native_npc_choice",
             "native_generic_choice",
-            desolation_factory_trial.REGISTRATION,
+            "local_last_glimmer_site_offer",
+            neo_raid_route.REGISTRATION,
+            *reviewed_offers,
         )
         if not isinstance(raw, dict) or set(raw) != (
             required
@@ -114,6 +134,25 @@ def _load_routes(rows=None):
             if entrance in entrances:
                 raise RuntimeError("Duplicate dungeon native entrance")
             entrances.add(entrance)
+        if local_spirit_offer:
+            from wakfu_server import spirit_glimmer_route
+
+            if raw != spirit_glimmer_route.route_document():
+                raise ValueError("Last Glimmer entry differs from its local offer")
+            result[raw["key"]] = EntryRoute(
+                **{field: raw[field] for field in required}, offer_only=True
+            )
+            continue
+        if scoped_neo:
+            if raw != neo_raid_route.route_document(raw["definition_id"]):
+                raise ValueError(
+                    "Isolated Neo raid entry differs from its native source"
+                )
+            result[raw["key"]] = EntryRoute(
+                **{field: raw[field] for field in required},
+                native_template_id=raw["native_template_id"],
+            )
+            continue
         if npc_choice or generic_choice:
             if generic_choice:
                 from wakfu_server.owned_story_generic_entry import validate_route
@@ -140,7 +179,7 @@ def _load_routes(rows=None):
             )
         )
         if factory_offer:
-            desolation_factory_trial.validate_route(raw, destination)
+            factory_offer.validate_route(raw, destination)
             result[raw["key"]] = EntryRoute(
                 **{field: raw[field] for field in required},
                 native_template_id=raw["native_template_id"],
@@ -1121,6 +1160,19 @@ def pending_transitions(store, account_id, generation, character_id):
     if not isinstance(generation, str) or not generation:
         raise ValueError("Invalid dungeon session generation")
     with store.connection() as db:
+        # Most exploration requests have no transition to deliver. Check the
+        # selected lease and outbox together without joining the writer queue.
+        no_work = db.execute(
+            "SELECT 1 FROM sessions s JOIN characters c ON c.id=s.character_id "
+            "AND c.account_id=s.account_id AND c.deleted_at IS NULL "
+            "WHERE s.account_id=%s AND s.generation=%s AND s.character_id=%s "
+            "AND s.expires_at>%s AND NOT EXISTS (SELECT 1 "
+            "FROM dungeon_transition_outbox o "
+            "WHERE o.character_id=s.character_id AND o.status='pending')",
+            (account_id, generation, character_id, store.now()),
+        ).fetchone()
+        if no_work is not None:
+            return ()
         db.execute("SET LOCAL lock_timeout = '250ms'")
         store.lock_character(db, account_id, generation, character_id)
         db.execute(

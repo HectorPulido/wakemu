@@ -945,6 +945,30 @@ class NativeEventReplay:
                     source_target=source.target_id,
                     source_present=isinstance(source, NativeEventSource),
                 )
+                # The reviewed NPC table publisher owns its manager and the
+                # live area that installed this listener. Resolve manager /
+                # original-caster operands without manufacturing a source Qe.
+                if (
+                    isinstance(source, NativeExternalEvent)
+                    and source.event_ids == (1003,)
+                    and source.channel == 61
+                    and definition["event_caster_code"] == 2
+                    and definition["event_target_code"] == 3
+                ):
+                    fight = self.retention.fight
+                    area = getattr(fight, "native_effect_areas", {}).get(
+                        original.caster_id
+                    )
+                    if area is not None and area["owner_id"] == entry.manager_id:
+                        record = getattr(
+                            fight, "native_encounter_scene_round_starts", {}
+                        ).get(str(fight.native_timeline_round), {})
+                        if any(
+                            delivery["actor_id"] == entry.manager_id
+                            and entry.uid in delivery["eligible_uids"]
+                            for delivery in record.get("deliveries", ())
+                        ):
+                            caster, target = entry.manager_id, original.caster_id
                 from .combat_encounter_scene_external_participant import (
                     replay_external_participant,
                 )
@@ -1101,6 +1125,17 @@ class NativeEventReplay:
                     target_id=target,
                     cell=cell,
                     base_uid=entry.uid,
+                    # A retained spell listener already selected its variant
+                    # on cast. Its children run inside a later turn dispatcher.
+                    native_replayed_spell_variant=(
+                        self.dispatcher.effects[str(original.reference)]["variant"]
+                        if isinstance(source, NativeExternalEvent)
+                        and source.turn_boundary_context is not None
+                        and retained_container is not None
+                        and retained_container.get("is_spell") is True
+                        and original.state_uid is None
+                        else None
+                    ),
                     wakemu_fresh_child_selection=False,
                     native_trigger_context=(source_context),
                     native_turn_boundary_context=(

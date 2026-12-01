@@ -1,5 +1,6 @@
 """Persistent ordinary native doors; dungeon progression owns its own gates."""
 
+from functools import lru_cache
 import hashlib
 import math
 import struct
@@ -212,6 +213,17 @@ def interact(store, account_id, generation, character, body, *, blocked=False):
     with store.connection() as db:
         _lease(store, db, account_id, generation, character["id"])
         _guard(db, character["id"])
+        if character["map_id"] == 1409:
+            from wakfu_server import (
+                misty_sanctuary_barriers,
+                misty_sanctuary_controller,
+            )
+
+            if (
+                identity in misty_sanctuary_barriers.DOOR_IDS
+                and misty_sanctuary_controller.enabled(db)
+            ):
+                raise ValueError("The crucible controls this sanctuary door")
         rule = _definition(db, character["map_id"], identity)
         _position(character, rule)
         db.execute("SELECT pg_advisory_xact_lock(%s,%s)", (rule["map_id"], identity))
@@ -249,16 +261,22 @@ def interact(store, account_id, generation, character, body, *, blocked=False):
         }
 
 
-def _states(store, map_id, instance_id):
+def _states(store, map_id, instance_id, object_ids=None):
     if type(instance_id) is not int or instance_id != 0:
         return ()
+    if object_ids is not None and not object_ids:
+        return ()
+    scope = "" if object_ids is None else " AND d.object_id=ANY(%s)"
+    parameters = (instance_id, map_id)
+    if object_ids is not None:
+        parameters += (sorted(object_ids),)
     with store.connection() as db:
         rows = db.execute(
             "SELECT d.*,COALESCE(s.state,d.initial_state) AS current_state "
             "FROM environment_door_definitions d LEFT JOIN environment_door_states s "
             "ON s.map_id=d.map_id AND s.object_id=d.object_id AND s.instance_id=%s "
-            "WHERE d.map_id=%s ORDER BY d.object_id",
-            (instance_id, map_id),
+            "WHERE d.map_id=%s" + scope + " ORDER BY d.object_id",
+            parameters,
         ).fetchall()
         return tuple(
             (_qualified(r, map_id, r["object_id"]), r["current_state"]) for r in rows
@@ -268,12 +286,26 @@ def _states(store, map_id, instance_id):
 def snapshots(store, map_id, instance_id, object_ids=None):
     return tuple(
         state_packet(rule, state)
-        for rule, state in _states(store, map_id, instance_id)
+        for rule, state in _states(store, map_id, instance_id, object_ids)
         if object_ids is None or rule["object_id"] in object_ids
     )
 
 
+@lru_cache(maxsize=128)
+def _has_installed_door(map_id):
+    return any(
+        row["type"] == "Door" for row in world_static._MAPS.get(map_id, {}).values()
+    )
+
+
 def blocked_cells(store, map_id, instance_id):
+    # Ordinary rows qualify only with an installed native Door placement.
+    # Story passages and sanctuary collision are checked separately below.
+    if (
+        world_static.objects is world_static._IMMUTABLE_OBJECT_PROVIDER
+        and not _has_installed_door(map_id)
+    ):
+        return frozenset()
     return frozenset(
         (rule["x"], rule["y"], rule["z"])
         for rule, state in _states(store, map_id, instance_id)
@@ -294,6 +326,12 @@ def validate_movement(store, character, movement):
         quest_id, doors, _ = passage
         if not _passage_open(store, character, quest_id):
             blocked = blocked.union(doors.values())
+    if character["map_id"] == 1409 and character.get("instance_id", 0) == 0:
+        from wakfu_server.misty_sanctuary_barriers import DOOR_CELLS, closed_cells
+
+        sanctuary = closed_cells(store, character, movement)
+        if sanctuary is not None:
+            blocked = (blocked - DOOR_CELLS).union(sanctuary)
     from wakfu_server.spatial_native import get_spatial
 
     return tuple(

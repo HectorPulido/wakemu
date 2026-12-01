@@ -208,7 +208,7 @@ class PlantalaLureTests(unittest.TestCase):
                     retained, self.receipt if status == "available" else None
                 )
 
-    def test_only_durable_natural_win_and_actual_owner_damage_credit_objectives(self):
+    def test_durable_win_credits_victory_and_requires_actual_owner_damage(self):
         owner = SimpleNamespace(controlled=True, owner_id=2, team=0)
         enemy = SimpleNamespace(controlled=False, team=1, hp=0)
         deaths = [dict(kind="death", actor_id=row["id"]) for row in self.members]
@@ -257,7 +257,7 @@ class PlantalaLureTests(unittest.TestCase):
                 advance.call_args.kwargs["evidence"]["damage"]["sequence"], 9
             )
             advance.reset_mock()
-            fight.events += [
+            fight.events = [
                 dict(
                     kind="administrative_outcome",
                     command="!winfight",
@@ -266,6 +266,13 @@ class PlantalaLureTests(unittest.TestCase):
                     character_id=7,
                 )
             ]
-            self.db.execute.return_value.fetchone.side_effect = [saved]
+            self.db.execute.return_value.fetchone.side_effect = [
+                saved,
+                settled,
+                participant,
+            ]
             source.settle(self.db, self.store, self.owner, fight, self.members)
-            advance.assert_not_called()
+            self.assertEqual(
+                [call.args[3]["objective_id"] for call in advance.call_args_list],
+                [9611],
+            )

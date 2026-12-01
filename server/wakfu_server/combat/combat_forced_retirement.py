@@ -10,6 +10,7 @@ from .combat_global_pv_collections import (
 from .combat_trove_long_map import NativeTroveLongMap
 
 SOURCE = "native.eXl934.eGj_dnu.v1"
+PLACEMENT_SOURCE = "wakemu.owned-scene.placement-exclusion.v1"
 _TRANSITIONS = ContextVar("native_eGj_dnu_transitions", default=())
 
 
@@ -46,13 +47,17 @@ def retired_forced_fighter_ids(fight, *, pv_view=None):
     result = set()
     for key, row in records.items():
         actor = fight.actors.get(int(key))
+        source = row.get("source") if isinstance(row, dict) else None
+        if source == PLACEMENT_SOURCE:
+            from .combat_flex_possession import verifies_exclusion
+
+            origin = verifies_exclusion(fight, actor, row)
+        else:
+            origin = source == SOURCE and type(row.get("uid")) is int and row["uid"] > 0
         if (
             actor is None
-            or not isinstance(row, dict)
-            or row.get("source") != SOURCE
+            or not origin
             or row.get("actor_id") != actor.id
-            or type(row.get("uid")) is not int
-            or row["uid"] <= 0
             or actor.native_obstacle_id != -1
             or getattr(actor, "native_forced_retirement", None) != row
             or not (
@@ -69,6 +74,44 @@ def retired_forced_fighter_ids(fight, *, pv_view=None):
             raise ValueError("Missing actual native eXl retirement authority")
         result.add(actor.id)
     return frozenset(result)
+
+
+def exclude_initial_scene_principal(fight, actor, admission_digest):
+    """Remove the placement body, retaining fdt identity for delegated input."""
+    from .combat_carrying import _publish_registry
+    from .combat_qi_fight import current_registry
+    from .combat_flex_possession import verifies_exclusion
+
+    row = dict(
+        source=PLACEMENT_SOURCE,
+        actor_id=actor.id,
+        admission_digest=admission_digest,
+        previous_slot=actor.native_obstacle_id,
+        hp_before=actor.hp,
+    )
+    if (
+        fight.phase != "placement"
+        or fight.order
+        or actor.turn_count
+        or actor.state_ledger.entries
+        or actor.native_obstacle_id < 0
+        or global_fighter_guards(fight, actor.id)
+        != dict(baF=True, baG=False, baK=False)
+        or not verifies_exclusion(fight, actor, row)
+    ):
+        raise ValueError("Scene principal was not at its qualified exclusion boundary")
+
+    registry = current_registry(fight)
+    set_global_fighter_status(fight, actor.id, "OUT_OF_PLAY")
+    registry.remove(row["previous_slot"], ("actor", actor.id))
+    actor.native_obstacle_id = -1
+    actor.native_forced_retirement = row
+    fight.native_forced_retirements = {
+        **getattr(fight, "native_forced_retirements", {}),
+        str(actor.id): row,
+    }
+    _publish_registry(fight, registry)
+    return row
 
 
 def linked_fighter_order(fight, retiring_id):

@@ -1,0 +1,77 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1368,
+      "object_id": 33807,
+      "action_id": 0,
+      "parameter": 0,
+      "x": 74,
+      "y": -10,
+      "z": -12,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        74,
+        -11,
+        -12
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "quest_id": 5054,
+      "objective_id": 10424,
+      "native_effect_reference": 3418,
+      "native_criterion": "",
+      "evidence": "Installed descriptor 1517 uses wire action 0 and source effect 3418. Scenario 2527 event 22250 identifies this interaction as native objective 10424. The installed QV approach and owned running quest are required."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 1368,
+      "object_id": 33808,
+      "action_id": 0,
+      "parameter": 0,
+      "x": 81,
+      "y": -17,
+      "z": -12,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        81,
+        -16,
+        -12
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "quest_id": 5054,
+      "objective_id": 10424,
+      "native_effect_reference": 3418,
+      "native_criterion": "",
+      "evidence": "Installed descriptor 1517 uses wire action 0 and source effect 3418. Scenario 2527 event 22250 identifies this interaction as native objective 10424. The installed QV approach and owned running quest are required."
+    },
+    {
+      "status": "reviewed",
+      "map_id": 1368,
+      "object_id": 33809,
+      "action_id": 0,
+      "parameter": 0,
+      "x": 73,
+      "y": -26,
+      "z": -12,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [
+        73,
+        -25,
+        -12
+      ],
+      "required_item": 0,
+      "required_quantity": 0,
+      "quest_id": 5054,
+      "objective_id": 10424,
+      "native_effect_reference": 3418,
+      "native_criterion": "",
+      "evidence": "Installed descriptor 1517 uses wire action 0 and source effect 3418. Scenario 2527 event 22250 identifies this interaction as native objective 10424. The installed QV approach and owned running quest are required."
+    }
+  ]
+}

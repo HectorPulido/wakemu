@@ -63,6 +63,27 @@ class MissionWireOrderTests(unittest.TestCase):
             packets = wire.changes(7, before, after, [], [], 1, definitions=definitions)
             self.assertNotIn(13205, [op for op, _ in packets])
 
+    def test_new_mission_objective_follows_reset_and_activation(self):
+        before = state(running=[10])
+        after = state(
+            running=[20], completed=[10], tracking=[20], objectives=[101, 201]
+        )
+        definitions = {10: definition(10, 101), 20: definition(20, 201)}
+        packets = wire.changes(
+            7, before, after, [101, 201], [10], 1, definitions=definitions
+        )
+        self.assertEqual(
+            [(op, *struct.unpack_from(">qi", body)) for op, body in packets],
+            [
+                (13832, 7, 101),
+                (13422, 7, 10),
+                (13205, 7, 20),
+                (13312, 7, 20),
+                (13832, 7, 201),
+                (13371, 7, 20),
+            ],
+        )
+
     def test_unknown_definition_never_resets(self):
         packets = wire.changes(
             7, state(objectives=[55]), state(running=[10], tracking=[10]), [], [], 1

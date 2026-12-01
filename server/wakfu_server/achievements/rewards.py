@@ -6,6 +6,20 @@ commit and publication. Capacity errors do not mutate inventory. Item rewards pr
 
 from psycopg.pq import TransactionStatus
 
+HAVEN_RANCH_STARTER_REWARDS = {
+    10591: 33032,
+    10592: 33077,
+    10593: 33116,
+    10594: 33111,
+    10595: 33112,
+}
+WABBIT_ROYAL_ITEM_REWARDS = {
+    2731: (1409, 17527, 9728),
+    3399: (1409, 18385, 9729),
+    9728: (5169, 17527, 2731),
+    9729: (5169, 18385, 3399),
+}
+
 
 class RewardCapacity(ValueError):
     """The native reward fits no eligible inventory capacity; retry later."""
@@ -16,6 +30,12 @@ def validate(reward):
     if not isinstance(reward, dict):
         raise ValueError("Invalid achievement reward")
     kind, parameters = reward.get("aeV"), reward.get("ckl")
+    if type(kind) is int and kind == 10:
+        from . import frigost_klime_recipes
+
+        if not frigost_klime_recipes.valid_reward(reward):
+            raise ValueError("Unreviewed native recipe reward")
+        return kind, tuple(parameters)
     if type(kind) is not int or kind not in (2, 3, 5, 6, 11, 12, 15, 16, 17):
         raise ValueError("Unsupported native achievement reward")
     if not isinstance(parameters, (list, tuple)) or len(parameters) not in (
@@ -44,6 +64,8 @@ def validate(reward):
 
         if parameters[0] not in COMMON_ITEM_SPELLS:
             raise ValueError("Native spell reward has no reviewed ownership domain")
+        if parameters[0] == 6327 and reward.get("d") != 6908:
+            raise ValueError("Marrow Bone requires its original native reward")
         if (
             reward.get("ckk") is not False
             or type(reward.get("d")) is not int
@@ -71,6 +93,10 @@ def grant(db, store, character, reward, *, entitlement=None):
     if db.info.transaction_status != TransactionStatus.INTRANS:
         raise ValueError("Achievement rewards require an active transaction")
     kind, parameters = validate(reward)
+    if kind == 10:
+        from . import frigost_klime_recipes
+
+        return frigost_klime_recipes.learn(db, character["account_id"])
     if kind == 11:
         return _kamas(db, character, reward, entitlement)
     if kind == 12:
@@ -98,7 +124,59 @@ def grant(db, store, character, reward, *, entitlement=None):
         # before delivery retries or other XP rewards can change the level.
         earned = amount(db, character, reward, entitlement)
         return [] if earned is None else _xp(db, store, character, earned)
+    reward_id = reward.get("d")
+    if kind == 5 and type(reward_id) is int and reward_id in WABBIT_ROYAL_ITEM_REWARDS:
+        if not _wabbit_item_required(db, character, reward, entitlement):
+            return []
+    if (
+        kind == 5
+        and type(reward_id) is int
+        and reward_id in HAVEN_RANCH_STARTER_REWARDS
+    ):
+        if (
+            reward.get("ckk") is not True
+            or parameters != (HAVEN_RANCH_STARTER_REWARDS[reward_id], 1)
+            or not isinstance(entitlement, dict)
+            or entitlement.get("achievement_id") != 5708
+            or entitlement.get("cycle_key") != "once"
+        ):
+            raise ValueError("Invalid native Haven Place starter reward entitlement")
+        if not _reserve_native_reward(db, character, reward, entitlement):
+            return []
     return _item(db, store, character, *parameters)
+
+
+def _wabbit_item_required(db, character, reward, entitlement):
+    """Resolve a shared royal reward against exact delivered account history."""
+    quest, reference, counterpart_key = WABBIT_ROYAL_ITEM_REWARDS[reward["d"]]
+    if (
+        reward["ckl"] != [reference, 1]
+        or reward["ckk"] is not False
+        or not isinstance(entitlement, dict)
+        or entitlement.get("achievement_id") != quest
+        or entitlement.get("cycle_key") != "once"
+    ):
+        raise ValueError("Invalid Wabbit royal item reward entitlement")
+    if not _reserve_native_reward(db, character, reward, entitlement):
+        return False
+    keys = [str(counterpart_key)]
+    # The legacy offer is once per account for each shared item. A modern-only
+    # account retains the original payout on each qualifying character.
+    if quest == 1409:
+        keys.append(str(reward["d"]))
+    return (
+        db.execute(
+            "SELECT 1 FROM characters c JOIN character_achievement_reward_outbox r "
+            "ON r.character_id=c.id WHERE c.account_id=%s AND r.cycle_key='once' "
+            "AND r.reward_key=ANY(%s) AND r.delivered_at IS NOT NULL "
+            "AND ((r.achievement_id=1409 AND r.reward_key IN ('2731','3399')) "
+            "OR (r.achievement_id=5169 AND r.reward_key IN ('9728','9729'))) "
+            "AND r.payload->'aeV'='5'::jsonb AND r.payload->'ckk'='false'::jsonb "
+            "AND r.payload->'ckl'=jsonb_build_array(%s::integer,1) LIMIT 1",
+            (character["account_id"], keys, reference),
+        ).fetchone()
+        is None
+    )
 
 
 def _kamas(db, character, reward, entitlement):
@@ -109,9 +187,24 @@ def _kamas(db, character, reward, entitlement):
     the caller transaction/savepoint. An existing account claim still permits
     this character's other reward rows to drain normally.
     """
+    from wakfu_server.wire import account_kamas_update
+
+    if not _reserve_native_reward(db, character, reward, entitlement):
+        return []
+    amount = reward["ckl"][0]
+    wallet = db.execute(
+        "UPDATE account_wallets SET kamas=kamas+%s WHERE account_id=%s AND kamas<=%s RETURNING kamas",
+        (amount, character["account_id"], (2**63 - 1) - amount),
+    ).fetchone()
+    if wallet is None:
+        raise ValueError("Native currency wallet missing or overflowing")
+    return [(12753, account_kamas_update(wallet["kamas"]))]
+
+
+def _reserve_native_reward(db, character, reward, entitlement):
+    """Verify the pending outbox entry and reserve its account scope if needed."""
     from . import storage
     from psycopg.types.json import Jsonb
-    from wakfu_server.wire import account_kamas_update
 
     if (
         not isinstance(entitlement, dict)
@@ -119,7 +212,7 @@ def _kamas(db, character, reward, entitlement):
         or entitlement.get("reward_key") != str(reward["d"])
         or entitlement.get("payload") != reward
     ):
-        raise ValueError("Native currency requires its durable reward entitlement")
+        raise ValueError("Native reward requires its durable outbox entitlement")
     account = db.execute(
         "SELECT id FROM accounts WHERE id=%s FOR UPDATE", (character["account_id"],)
     ).fetchone()
@@ -129,7 +222,7 @@ def _kamas(db, character, reward, entitlement):
         (character["id"], character["account_id"]),
     ).fetchone()
     if account is None or owner is None:
-        raise ValueError("Native currency requires an owned character")
+        raise ValueError("Native reward requires an owned character")
     pending = db.execute(
         "SELECT payload,delivered_at FROM character_achievement_reward_outbox "
         "WHERE character_id=%s AND achievement_id=%s AND cycle_key=%s AND reward_key=%s FOR UPDATE",
@@ -141,9 +234,9 @@ def _kamas(db, character, reward, entitlement):
         ),
     ).fetchone()
     if pending is None or storage._json(pending["payload"]) != storage._json(reward):
-        raise ValueError("Missing native currency reservation")
+        raise ValueError("Missing native reward reservation")
     if pending["delivered_at"] is not None:
-        return []
+        return False
     if reward["ckk"]:
         inserted = db.execute(
             "INSERT INTO account_achievement_reward_claims "
@@ -163,17 +256,12 @@ def _kamas(db, character, reward, entitlement):
                 "WHERE account_id=%s AND reward_id=%s",
                 (character["account_id"], reward["d"]),
             ).fetchone()
-            if storage._json(previous["payload"]) != storage._json(reward):
+            if previous is None or storage._json(previous["payload"]) != storage._json(
+                reward
+            ):
                 raise ValueError("Native account reward identity changed")
-            return []
-    amount = reward["ckl"][0]
-    wallet = db.execute(
-        "UPDATE account_wallets SET kamas=kamas+%s WHERE account_id=%s AND kamas<=%s RETURNING kamas",
-        (amount, character["account_id"], (2**63 - 1) - amount),
-    ).fetchone()
-    if wallet is None:
-        raise ValueError("Native currency wallet missing or overflowing")
-    return [(12753, account_kamas_update(wallet["kamas"]))]
+            return False
+    return True
 
 
 def _item(db, store, character, reference, quantity, binding_type=None):
@@ -378,6 +466,7 @@ def _spell(db, character, reward, entitlement):
         not isinstance(entitlement, dict)
         or entitlement.get("payload") != reward
         or entitlement.get("reward_key") != str(reward["d"])
+        or (reference == 6327 and entitlement.get("achievement_id") != 3886)
     ):
         raise ValueError("Native spell reward requires its earned outbox entitlement")
     pending = db.execute(

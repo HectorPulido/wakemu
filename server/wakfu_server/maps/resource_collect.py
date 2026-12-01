@@ -9,6 +9,7 @@ import struct
 import uuid
 from datetime import timedelta
 from psycopg.types.json import Jsonb
+from wakfu_server.objectives import lenaldix_expedition
 
 from .planting import RESOURCES
 from .wire import proto_fields
@@ -732,6 +733,22 @@ def complete(store, ticket, body, *, location_context=None, on_dungeon_unlocked=
                 now,
             ),
         )
+        if (
+            resource["map_id"],
+            resource["resource_reference"],
+        ) in lenaldix_expedition.HARVEST_SITES:
+            packets.extend(
+                lenaldix_expedition.optional(
+                    db,
+                    lenaldix_expedition.harvested,
+                    store,
+                    character,
+                    resource,
+                    token,
+                    action_id=rule["action_id"],
+                    outcome=outcome,
+                )
+            )
         from wakfu_server.achievements import mission_toolkit
 
         if fruit_action:

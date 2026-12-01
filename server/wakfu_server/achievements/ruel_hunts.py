@@ -142,12 +142,16 @@ def complete(state, hunts, definitions, event, *, character, store, now_ms):
         now_ms=now_ms,
     )
     if completed:
-        key = str(VARIABLE)
-        value = after["variables"].get(key, 0)
-        if type(value) is not int or not 0 <= value < 2**63 - 1:
-            raise ValueError("Invalid Ruel completion counter")
-        after["variables"][key] = value + 1
+        count_completion(after)
     return after, rewards, objectives, completed
+
+
+def count_completion(state):
+    key = str(VARIABLE)
+    value = state["variables"].get(key, 0)
+    if type(value) is not int or not 0 <= value < 2**63 - 1:
+        raise ValueError("Invalid Ruel completion counter")
+    state["variables"][key] = value + 1
 
 
 SETTING = "reconstructed_ruel_hunt_v1"
@@ -198,7 +202,9 @@ def settle(db, store, character, event):
         or [o.get("d") for o in definition.get("cjJ", [])] != [hunt["objective_id"]]
     ):
         raise ValueError("Pinned Ruel hunt definition changed")
-    now_ms = int(store.now().timestamp() * 1000)
+    from wakfu_server import hunter_rotation
+
+    now_ms = hunter_rotation.effective_ms(db, int(store.now().timestamp() * 1000))
     after, intents, objectives, completed = complete(
         state,
         hunts,

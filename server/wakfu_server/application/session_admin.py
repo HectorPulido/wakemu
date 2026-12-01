@@ -1,10 +1,118 @@
 """Admin operations for one lease-bound World session."""
 
+from functools import partial
+
 from wakfu_server.performance_profiler import PROFILER
 from .dispatch_result import DispatchResult
 
 
 class AdminSessionMixin:
+    def execute_combat_adjustment(self, command, args, issuer):
+        from wakfu_server.combat_command_recovery import apply_adjustment
+        from wakfu_server.combat_test_adjustments import (
+            cap_monster_mastery,
+            inspect_monsters,
+            lower_monster_hp,
+            weaken_monster,
+        )
+        from wakfu_server.custom_tasks import external as objectives_mode
+
+        state = self.state
+        if issuer != state.account_id or state.fight is None:
+            raise ValueError("The command requires your own active PvE fight")
+        owner = dict(account_id=issuer, character_id=state.character["id"])
+        if command == "!mobinfo":
+            if args:
+                raise ValueError("Usage: !mobinfo")
+            if state.combat_session is not None:
+                self.refresh_shared_combat()
+            monsters = inspect_monsters(state.fight, **owner)
+            answer = (
+                " | ".join(
+                    f"{actor.id} · {actor.hp}/{actor.max_hp} HP" for actor in monsters
+                )
+                or "No living enemy monsters."
+            )
+            self.runtime.send(
+                state.connection, state.service, *state.information(answer)
+            )
+            return {"message": answer}
+        if command == "!mobhp":
+            if len(args) not in (1, 2):
+                raise ValueError("Usage: !mobhp <1-100> [id]")
+            adjust = partial(
+                lower_monster_hp,
+                percentage=int(args[0]),
+                target=int(args[1]) if len(args) == 2 else "all",
+                **owner,
+            )
+        else:
+            mastery = command == "!mobpower"
+            if len(args) != 3:
+                if mastery:
+                    raise ValueError(
+                        "Usage: !mobpower <id|all> <fire|earth|water|air|all> <maximum>"
+                    )
+                raise ValueError(
+                    "Usage: !mobweak <id|all> <fire|earth|water|air|all> <points>"
+                )
+            target, element, points = args
+            aliases = {
+                "fuego": "fire",
+                "tierra": "earth",
+                "agua": "water",
+                "aire": "air",
+                "todos": "all",
+            }
+            target = target.lower()
+            element = element.lower()
+            adjust = partial(
+                cap_monster_mastery if mastery else weaken_monster,
+                target="all" if target in ("all", "todos") else int(target),
+                element=aliases.get(element, element),
+                **{"maximum" if mastery else "points": int(points)},
+                **owner,
+            )
+
+        def mark_weekly_test(fight):
+            if objectives_mode.enabled():
+                from wakfu_server.objectives.challenges import mark_test_fight
+
+                with self.runtime.STORE.connection() as db:
+                    mark_test_fight(db, fight.id)
+
+        if state.combat_session is not None:
+            changes = apply_adjustment(
+                self.runtime.COMBAT_SESSIONS.registry,
+                state.combat_session,
+                adjust,
+                before_publication=mark_weekly_test,
+            )
+            self.refresh_shared_combat()
+            self.checkpoint_fight(accepted_publication=True)
+        else:
+            transition = adjust(state.fight, state.fight_messages)
+            changes = ()
+            if transition.fight is not state.fight:
+                changes = transition.fight.events[-1]["changes"]
+                mark_weekly_test(transition.fight)
+                state.fight, state.fight_messages = transition.fight, transition.runtime
+                self.checkpoint_fight()
+                self.runtime.send_batch(
+                    state.connection, state.service, transition.packets
+                )
+        self.runtime.record(
+            event="test_console_combat_adjustment",
+            command=command,
+            fight_id=state.fight.id,
+            changes=changes,
+            **owner,
+        )
+        count = len({change["actor_id"] for change in changes})
+        answer = f"Monsters adjusted: {count}."
+        self.runtime.send(state.connection, state.service, *state.information(answer))
+        return {"message": answer}
+
     @PROFILER.profile("admin.command")
     def execute_test_command(self, text, *, authorized_by=None):
         from wakfu_server.test_console import execute, parse_target
@@ -20,6 +128,8 @@ class AdminSessionMixin:
             authorize_command(self.runtime.STORE, issuer, text)
             text, target = parse_target(text)
             command = canonical_command(text.split()[0])
+            if command in ("!mobhp", "!mobweak", "!mobinfo", "!mobpower"):
+                return self.execute_combat_adjustment(command, text.split()[1:], issuer)
             if (
                 command == "!astrub"
                 and target is None
@@ -324,44 +434,6 @@ class AdminSessionMixin:
                         *self.state.information(answer),
                     )
                     return {"message": answer}
-                if (
-                    command == "!winfight"
-                    and self.state.fight is not None
-                    and self.state.character["map_id"]
-                    in (516, 527, 848, 1134, 1137, 1252, 1264, 1309, 1350, 1351)
-                ):
-                    from wakfu_server.achievements import (
-                        amakna_sample_encounter,
-                        eliocalypse_pact,
-                        pandalucia_ghost_ambush,
-                        pandalucia_meka_encounter,
-                        resonance_defense,
-                        sadida_sylargh_encounter,
-                        srambad_eminence_encounter,
-                        source_quest_encounters,
-                    )
-
-                    encounters = {
-                        516: pandalucia_meka_encounter,
-                        eliocalypse_pact.MAP: eliocalypse_pact,
-                        1134: amakna_sample_encounter,
-                        1137: resonance_defense,
-                        1252: pandalucia_ghost_ambush,
-                        1264: sadida_sylargh_encounter,
-                        848: srambad_eminence_encounter,
-                        1309: source_quest_encounters,
-                        1350: source_quest_encounters,
-                        1351: source_quest_encounters,
-                    }
-                    encounter = encounters[self.state.character["map_id"]]
-
-                    with self.runtime.STORE.connection() as db:
-                        if encounter.requires_normal_victory(
-                            db, self.state.character["id"], self.state.fight.id
-                        ):
-                            raise ValueError(
-                                "This encounter requires a normal victory."
-                            )
                 from wakfu_server.custom_tasks import external as objectives_mode
 
                 if objectives_mode.enabled() and self.state.fight is not None:

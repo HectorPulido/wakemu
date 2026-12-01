@@ -9,13 +9,25 @@ from wakfu_server import ruel_hunt_npc as npc
 class Store:
     def __init__(self, character):
         self.value = character
+        self.rotation_day = None
 
     @contextmanager
     def connection(self):
         yield self
 
-    def execute(self, *args):
-        return None
+    def execute(self, sql, *args):
+        class Result:
+            def __init__(self, value):
+                self.value = value
+
+            def fetchone(self):
+                return self.value
+
+        if "SELECT value FROM settings" in sql:
+            return Result(
+                None if self.rotation_day is None else {"value": self.rotation_day}
+            )
+        return Result(None)
 
     def lock_character(self, *args, **kwargs):
         pass
@@ -154,6 +166,7 @@ class RuelNpcTest(unittest.TestCase):
             save.assert_not_called()
 
     def test_offer_and_assignment_respects_session_and_records(self):
+        self.store.rotation_day = 50_000
         session, packets = npc.begin(
             self.store,
             8,
@@ -193,6 +206,7 @@ class RuelNpcTest(unittest.TestCase):
         self.assertEqual(1, len(after["running"]))
         self.assertEqual(after["running"], after["tracking"])
         self.assertEqual(after["running"][0], receipt.call_args.args[3]["quest_id"])
+        self.assertEqual(50_000, receipt.call_args.args[3]["day"])
         self.assertIn(13312, [row[0] for row in result["packets"]])
 
     def test_no_prerequisite_no_offer_and_out_of_range(self):

@@ -17,14 +17,17 @@ def _transaction(db):
         raise ValueError("Environmental operations require an owned transaction")
 
 
-def _scope_lock(db, map_id, world_instance_id):
+def _scope_lock(db, map_id, world_instance_id, *, wait=True):
     # Owner locks precede this scope lock everywhere. It orders multi-profile
     # admission, expiry, roster binding and contribution across player owners.
     digest = sha256(f"environmental:{map_id}:{world_instance_id}".encode()).digest()
-    db.execute(
-        "SELECT pg_advisory_xact_lock(%s)",
-        (int.from_bytes(digest[:8], "big", signed=True),),
-    )
+    key = int.from_bytes(digest[:8], "big", signed=True)
+    if not wait:
+        return db.execute(
+            "SELECT pg_try_advisory_xact_lock(%s) AS acquired", (key,)
+        ).fetchone()["acquired"]
+    db.execute("SELECT pg_advisory_xact_lock(%s)", (key,))
+    return True
 
 
 def _objectives(db, profile):
@@ -719,13 +722,20 @@ def _view(db, event, profile, participant, now_ms):
     )
 
 
-def refresh(db, *, account_id, character_id, location, now_ms, groups=None):
+def refresh(
+    db, *, account_id, character_id, location, now_ms, groups=None, wait_for_scope=True
+):
     """Resume instances and admit eligible owners only through enabled profiles."""
     _transaction(db)
     occupied = presence.capture(location["map_id"], location["instance_id"])
     if occupied is None:
         return dict(instances=[], deliveries=[], inactive_scope=True)
-    _scope_lock(db, location["map_id"], location["instance_id"])
+    if not _scope_lock(
+        db, location["map_id"], location["instance_id"], wait=wait_for_scope
+    ):
+        # The worker will retry on an ordinary poll. Release the owner's row
+        # locks before another player's refresh can make gameplay queue here.
+        return dict(instances=[], deliveries=[], inactive_scope=True)
     if not presence.current(occupied, location["map_id"], location["instance_id"]):
         return dict(instances=[], deliveries=[], inactive_scope=True)
     expired = db.execute(

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "ereboria-216-dungeon-finals",
+  "evidence": [
+    "Quest 5055 objective 10425 requires the final victory in the native dungeon 187 on map 1370. Its route enters through map 1368 object 33622 destination 4500.",
+    "Quest 5058 objective 10428 requires the final victory in the native dungeon 188 on map 1373. Its route enters through map 1365 object 33633 destination 4525.",
+    "The dungeon completion producer credits the actual eligible participants after the final room settles. Open-world monster defeats and prior dungeon rooms never qualify."
+  ],
+  "bindings": [
+    {
+      "id": "ereboria-5055-dungeon-187-final",
+      "quest_id": 5055,
+      "objective_id": 10425,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 187
+      },
+      "maps": [1370],
+      "count": "operation"
+    },
+    {
+      "id": "ereboria-5058-dungeon-188-final",
+      "quest_id": 5058,
+      "objective_id": 10428,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 188
+      },
+      "maps": [1373],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

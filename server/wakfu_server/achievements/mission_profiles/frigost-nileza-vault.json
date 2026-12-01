@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "id": "frigost-nileza-vault",
+  "evidence": [
+    "Native 1189 objective 2147 uses counter variable 257, whose installed predicate is nbFrigostFrozbotkilled >= 5. The retained native population plan places two level-110 Frozbot breed 2350 on public map 508, region 60801, instance 0. The quest reward is the original item 15854 Makeshift Diving Equipment.",
+    "Native 1190 objectives 2149 and 2311 are actual Key of Life 15859 and Key of Death 15860 drops. Installed monster records identify Slimsis 2388 as a 20-percent source of 15859 and Nileza's Assistant 2390 as a guaranteed source of 15860.",
+    "The exact installed complex loot row for Slimsis2388→Key of Life15859 has 20-percent probability, quantity1, and one roll. The scoped owned-vault contract preserves that chance and retries on real repeat encounters while the 2149 objective remains unfinished and no key is held. Nileza's Assistant2390 keeps its simple native guaranteed Key of Death15860 drop.",
+    "Native objective 2313 names Porous Slimsis2392 as the Key of Immortality15861 source, but the installed monster record has no loot rows or native abilities. The compiled vault has a source-pinned exception only for exact ref2392 (AP6/MP6/HP20, no abilities) in its sealed first room, alongside active native Slimsis2388 and Assistant2390 defenders. The local adapter grants exactly one personal QUEST key15861 only on an authenticated actual 2392 death while objective2313 is unfinished; no native loot table or other combat drops are altered.",
+    "Installed native sources resolve the route and chest: map508 object18090 descriptor110 has native effects264/266 and type-3 target parameters {-17,-16,-5}, map524, facing5; map524 object18089 returns to map508. The exact extracted Sm6 graph connects entry, the 12-cell repeatable room and return. Chest18088 descriptor109 wire0 has native effect534 while quest1190 is incomplete and effect305 after completion. Its local interaction requires and atomically consumes personal QUEST items15859/15860/15861, then settles objective2315."
+  ],
+  "bindings": [
+    {
+      "id": "frigost-nileza-five-frozbots",
+      "quest_id": 1189,
+      "objective_id": 2147,
+      "variable_id": 257,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 2350
+      },
+      "maps": [
+        508
+      ],
+      "instances": [
+        0
+      ],
+      "count": "quantity"
+    },
+    {
+      "id": "frigost-nileza-key-of-life",
+      "quest_id": 1190,
+      "objective_id": 2149,
+      "event": {
+        "kind": "combat_loot",
+        "reference": 15859
+      },
+      "count": "operation",
+      "maps": [
+        524
+      ]
+    },
+    {
+      "id": "frigost-nileza-key-of-death",
+      "quest_id": 1190,
+      "objective_id": 2311,
+      "event": {
+        "kind": "combat_loot",
+        "reference": 15860
+      },
+      "count": "operation"
+    },
+    {
+      "id": "frigost-nileza-key-of-immortality",
+      "quest_id": 1190,
+      "objective_id": 2313,
+      "event": {
+        "kind": "combat_loot",
+        "reference": 15861
+      },
+      "count": "operation",
+      "maps": [
+        524
+      ]
+    },
+    {
+      "id": "frigost-nileza-use-three-keys",
+      "quest_id": 1190,
+      "objective_id": 2315,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 18088
+      },
+      "count": "operation",
+      "maps": [
+        524
+      ]
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "frigost-nileza-five-frozbots-after-1186",
+      "quest_id": 1189,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1186
+      },
+      "requires_completed": [
+        1186
+      ]
+    },
+    {
+      "id": "frigost-nileza-five-frozbots-on-public-arrival",
+      "quest_id": 1189,
+      "event": {
+        "kind": "map_enter",
+        "reference": 508
+      },
+      "maps": [
+        508
+      ],
+      "instances": [
+        0
+      ],
+      "requires_completed": [
+        1186
+      ]
+    },
+    {
+      "id": "frigost-nileza-reselect-five-frozbots",
+      "quest_id": 1189,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "maps": [
+        508
+      ],
+      "instances": [
+        0
+      ],
+      "requires_completed": [
+        1186
+      ],
+      "minimum_level": 110,
+      "admission_evidence": "Reconcile eligible completed1186 owners already on public map508 when the native 1189 objective is not yet active."
+    },
+    {
+      "id": "frigost-nileza-mask-quest-after-1189",
+      "quest_id": 1190,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 1189
+      },
+      "requires_completed": [
+        1189
+      ]
+    },
+    {
+      "id": "frigost-nileza-reselect-vault-quest",
+      "quest_id": 1190,
+      "event": {
+        "kind": "character_ready",
+        "reference": 0
+      },
+      "maps": [
+        508
+      ],
+      "instances": [
+        0
+      ],
+      "requires_completed": [
+        1189
+      ],
+      "minimum_level": 110,
+      "admission_evidence": "Reconcile eligible completed1189 owners on public map508 so the original mask-guarded entrance remains usable."
+    }
+  ]
+}

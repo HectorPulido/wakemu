@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "frigost-klime-boots",
+  "evidence": [
+    "The native public cache 507/18138 grants journal 16477 from table 2299 at its original criterion; an authenticated read of its reusable book action 3778 admits quest 1216 with its native real-level requirement. Committed craft 3206 at the original Frostwork station is the producer for 2177."
+  ],
+  "bindings": [
+    {
+      "id": "klime-boot-craft",
+      "quest_id": 1216,
+      "objective_id": 2177,
+      "event": {
+        "kind": "craft_completed",
+        "reference": 3206
+      },
+      "maps": [
+        507
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "read-klime-journal",
+      "quest_id": 1216,
+      "event": {
+        "kind": "item_action_completed",
+        "reference": 3778
+      }
+    }
+  ]
+}

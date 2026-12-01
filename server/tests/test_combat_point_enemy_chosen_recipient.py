@@ -187,3 +187,70 @@ class PointEnemyChosenRecipientTests(unittest.TestCase):
                         )
                     )
                 self.assertEqual(seen, [(i, (i, 0, 0)) for i in (1, 3, 5)])
+
+    def test_frenetic_attack_damage_children_do_not_multiply_enemy_population(self):
+        # 7493/7494 use an fcE mask-8 ordered group, then two anA enemy
+        # damage leaves.  Each leaf must keep the recipient selected by the
+        # parent; re-running the enemy selector at each leaf creates n² hits.
+        parent = dict(
+            self.effect,
+            effect_class=330,
+            parameters=[],
+            parameter_count=0,
+            children=[407771, 407772],
+            area_class="anA",
+            native_target_selector={"class": "fcE", "mask": 8},
+        )
+        leaves = {
+            "407771": dict(
+                self.effect,
+                effect_class=3,
+                children=[],
+                area_class="anA",
+                native_target_selector={"class": "fcE", "mask": 8},
+            ),
+            "407772": dict(
+                self.effect,
+                effect_class=4,
+                children=[],
+                area_class="anA",
+                native_target_selector={"class": "fcE", "mask": 8},
+            ),
+        }
+        effects = {"90": parent, **leaves}
+        self.policies.update(
+            {
+                "90": [330, False, False],
+                "407771": [3, False, False],
+                "407772": [4, False, False],
+            }
+        )
+        seen = {407771: [], 407772: []}
+        dispatcher = EffectDispatcher(
+            effects,
+            {
+                3: lambda _e, _v, i: seen[407771].append(i.target_id) or True,
+                4: lambda _e, _v, i: seen[407772].append(i.target_id) or True,
+            },
+            resolve=self.resolver,
+            condition_context=lambda _i: ConditionContext({}),
+            probability_accepts=lambda *_a: True,
+            group_cells=lambda *_a: (),
+            actor_position=lambda identity: next(
+                actor.position for actor in self.actors if actor.id == identity
+            ),
+        )
+
+        self.assertTrue(
+            dispatcher.execute(
+                replace(
+                    self.invocation,
+                    reference=90,
+                    target_id=None,
+                    native_explicit_target=False,
+                    wakemu_fresh_child_selection=False,
+                )
+            )
+        )
+        for recipients in seen.values():
+            self.assertEqual(recipients, list(range(1, 7)))

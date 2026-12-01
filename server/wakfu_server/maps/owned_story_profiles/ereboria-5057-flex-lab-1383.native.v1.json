@@ -1,0 +1,292 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1383,
+  "objects": [
+    {
+      "chunk": "-1_-1",
+      "id": 33792,
+      "payload_hex": "02000000000b010000000d0000010567fffffffefffffff80000000101010100000000000000000000000101",
+      "x": -2.0,
+      "y": -8.0,
+      "map_id": 1383,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "-1_-1",
+      "id": 33793,
+      "payload_hex": "02000000000b010000000d0000010567fffffffffffffff80000000101010100000000000000000000000100",
+      "x": -1.0,
+      "y": -8.0,
+      "map_id": 1383,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "0_-1",
+      "id": 33796,
+      "payload_hex": "02000000000b010000000d000001056700000002fffffff80000000101010100000000000000000000000100",
+      "x": 2.0,
+      "y": -8.0,
+      "map_id": 1383,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "0_-1",
+      "id": 33794,
+      "payload_hex": "02000000000b010000000d000001056700000000fffffff80000000101010100000000000000000000000100",
+      "x": 0.0,
+      "y": -8.0,
+      "map_id": 1383,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "0_-1",
+      "id": 33795,
+      "payload_hex": "02000000000b010000000d000001056700000001fffffff80000000101010100000000000000000000000100",
+      "x": 1.0,
+      "y": -8.0,
+      "map_id": 1383,
+      "z": 0.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "0_0",
+      "id": 33774,
+      "payload_hex": "02000000000b010000000d0000010567000000000000000100000001010101000000010000000000000001000000043432363000000000000000",
+      "x": 0.0,
+      "y": 1.0,
+      "map_id": 1383,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    },
+    {
+      "chunk": "1_-2",
+      "id": 33767,
+      "payload_hex": "02000000000b010000000d000001056700000012ffffffddfffe000100000100000000000000000000000101",
+      "x": 18.0,
+      "y": -35.0,
+      "map_id": 1383,
+      "z": -2.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-2",
+      "id": 33766,
+      "payload_hex": "02000000000b010000000d000001056700000012ffffffdefffe000100000100000000000000000000000101",
+      "x": 18.0,
+      "y": -34.0,
+      "map_id": 1383,
+      "z": -2.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-2",
+      "id": 33769,
+      "payload_hex": "02000000000b010000000d000001056700000014ffffffddfffe000100000100000000000000000000000101",
+      "x": 20.0,
+      "y": -35.0,
+      "map_id": 1383,
+      "z": -2.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-2",
+      "id": 33765,
+      "payload_hex": "02000000000b010000000d000001056700000012ffffffdffffe000100000100000000000000000000000101",
+      "x": 18.0,
+      "y": -33.0,
+      "map_id": 1383,
+      "z": -2.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-2",
+      "id": 33770,
+      "payload_hex": "02000000000b010000000d000001056700000014ffffffdefffe000100000100000000000000000000000101",
+      "x": 20.0,
+      "y": -34.0,
+      "map_id": 1383,
+      "z": -2.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-2",
+      "id": 33768,
+      "payload_hex": "02000000000b010000000d000001056700000013ffffffddfffe000100000100000000000000000000000101",
+      "x": 19.0,
+      "y": -35.0,
+      "map_id": 1383,
+      "z": -2.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-2",
+      "id": 33773,
+      "payload_hex": "02000000000b010000000d000001056700000013ffffffdefffe000100000100000000000000000000000101",
+      "x": 19.0,
+      "y": -34.0,
+      "map_id": 1383,
+      "z": -2.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-2",
+      "id": 33771,
+      "payload_hex": "02000000000b010000000d000001056700000014ffffffdffffe000100000100000000000000000000000101",
+      "x": 20.0,
+      "y": -33.0,
+      "map_id": 1383,
+      "z": -2.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-2",
+      "id": 33772,
+      "payload_hex": "02000000000b010000000d000001056700000013ffffffdffffe000100000100000000000000000000000101",
+      "x": 19.0,
+      "y": -33.0,
+      "map_id": 1383,
+      "z": -2.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-3",
+      "id": 33764,
+      "payload_hex": "02000000000b010000000d000001056700000018ffffffcaffff000100000100000000000000000000000101",
+      "x": 24.0,
+      "y": -54.0,
+      "map_id": 1383,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-3",
+      "id": 33758,
+      "payload_hex": "02000000000b010000000d00000105670000001affffffcaffff000100000100000000000000000000000101",
+      "x": 26.0,
+      "y": -54.0,
+      "map_id": 1383,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-3",
+      "id": 33759,
+      "payload_hex": "02000000000b010000000d000001056700000019ffffffcaffff000100000100000000000000000000000101",
+      "x": 25.0,
+      "y": -54.0,
+      "map_id": 1383,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-4",
+      "id": 33762,
+      "payload_hex": "02000000000b010000000d000001056700000018ffffffc8ffff000100000100000000000000000000000101",
+      "x": 24.0,
+      "y": -56.0,
+      "map_id": 1383,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-4",
+      "id": 33763,
+      "payload_hex": "02000000000b010000000d000001056700000018ffffffc9ffff000100000100000000000000000000000101",
+      "x": 24.0,
+      "y": -55.0,
+      "map_id": 1383,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-4",
+      "id": 33761,
+      "payload_hex": "02000000000b010000000d000001056700000019ffffffc8ffff000100000100000000000000000000000101",
+      "x": 25.0,
+      "y": -56.0,
+      "map_id": 1383,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-4",
+      "id": 33760,
+      "payload_hex": "02000000000b010000000d000001056700000019ffffffc9ffff000100000100000000000000000000000101",
+      "x": 25.0,
+      "y": -55.0,
+      "map_id": 1383,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-4",
+      "id": 33756,
+      "payload_hex": "02000000000b010000000d00000105670000001affffffc8ffff000100000100000000000000000000000101",
+      "x": 26.0,
+      "y": -56.0,
+      "map_id": 1383,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-4",
+      "id": 33757,
+      "payload_hex": "02000000000b010000000d00000105670000001affffffc9ffff000100000100000000000000000000000101",
+      "x": 26.0,
+      "y": -55.0,
+      "map_id": 1383,
+      "z": -1.0,
+      "auto": false,
+      "type": "Door"
+    },
+    {
+      "chunk": "1_-4",
+      "id": 33775,
+      "payload_hex": "02000000000b010000000d000001056700000021ffffffc0000000010101010000000100000021ffffffc0000000043432363000000000000000",
+      "x": 33.0,
+      "y": -64.0,
+      "map_id": 1383,
+      "z": 0.0,
+      "auto": false,
+      "type": "Teleporter"
+    }
+  ],
+  "scenario_events": [],
+  "presentations": [],
+  "combat_helpers": {
+    "1": "wakemu.ereboria-5057.flex-possession.v1",
+    "2": "wakemu.ereboria-5057.flex-possession.v1",
+    "3": "wakemu.ereboria-5057.flex-possession.v1"
+  },
+  "native_source_sha256": {
+    "scenario/2524.lua": "1933933a56559fd33856a0b7cf3d5388c2f6187508528ca9aa5123f2f798d83a"
+  },
+  "provenance": "Installed scenario 2524 identifies three distinct native guard formations and the placement-end transition to actual 5400 Flex control. Reviewed local entry assembly preserves original NPC data, excluding the player's tactical body while retaining journal ownership. Three genuine source victories are required. The cinematic is represented by ordinary owned combat presentation."
+}

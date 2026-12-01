@@ -74,7 +74,7 @@ def _snapshot(actor):
     return actor.effect_stats
 
 
-def _wall_target(fight, identity):
+def _wall_target(fight, identity, *, allow_completed=False):
     """Resolve a registered HP-owning area without inserting it into actors."""
     row = getattr(fight, "native_effect_areas", {}).get(identity)
     if not isinstance(row, dict) or row.get("native_area_contract") not in (
@@ -101,7 +101,7 @@ def _wall_target(fight, identity):
         constructor = verified_wall_constructor(row, definition)
         snapshot = wall_damage_snapshot(row, definition)
     guards = area_guards(fight, identity)
-    if guards["baG"] is not False or guards["baK"] is not False:
+    if not allow_completed and (guards["baG"] or guards["baK"]):
         raise ValueError("Native fbd damage target is not an active Qq PV")
     target = next((item for item in area_targets(fight) if item.id == identity), None)
     if target is None:

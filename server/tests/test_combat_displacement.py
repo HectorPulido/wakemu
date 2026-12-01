@@ -460,6 +460,35 @@ class NativeDisplacementTests(unittest.TestCase):
         self.assertEqual(self.packets, [])
         self.assertEqual(self.preview.native_effect_uid_next, 200)
 
+    def test_shadofang_swap_skips_registered_off_play_caster(self):
+        from wakfu_server import native_catalog
+        from wakfu_server.combat_global_pv_collections import (
+            initialize_global_pv_collections,
+        )
+        from wakfu_server.paths import DATA_ROOT
+
+        fight = self.preview
+        self.authority.characters[7]["map_id"] = 1233
+        self.authority.monsters[8]["map_id"] = 1233
+        initialize_global_pv_collections(fight, tuple(fight.actors))
+        effect = native_catalog.record(
+            DATA_ROOT / "native-npc-spell-effect-trees.json", "effects", "268604"
+        )
+        caster, target = fight.actors[7], fight.actors[8]
+        positions = caster.position, target.position
+        with fight.effect_resolution():
+            fight.apply_effect_damage(-7, caster.id, caster.hp)
+            self.assertTrue(self.authority(fight, caster).targeting["baG"])
+            self.assertFalse(
+                self.handler(
+                    effect,
+                    None,
+                    EffectInvocation(268604, 1, caster.id, target.id, target.position),
+                )
+            )
+        self.assertEqual((caster.position, target.position), positions)
+        self.assertEqual(self.packets, [])
+
     def test_carried_caster_does_not_prevent_forced_target_movement(self):
         original = self.authority
 

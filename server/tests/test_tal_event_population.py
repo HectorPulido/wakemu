@@ -184,6 +184,21 @@ class TalEventPopulationTests(PostgresCase):
             policy.permits_event_group_population(fight, effect, invocation)
         )
         fight.native_owned_group_effects[3] = original
+        pc = fight.actors[invocation.caster_id]
+        pc.owner_id = 70
+        carrier = fight.actors[-200].state_ledger.entries[0]
+        carrier.caster_id = pc.id
+        self.assertFalse(
+            policy.permits_event_group_population(fight, effect, invocation)
+        )
+        original["invocation"]["caster_id"] = pc.id
+        self.assertTrue(
+            policy.permits_event_group_population(fight, effect, invocation)
+        )
+        carrier.caster_id = original["invocation"]["caster_id"] = 2
+        self.assertFalse(
+            policy.permits_event_group_population(fight, effect, invocation)
+        )
         fight.native_encounter_event_population = None
         self.assertEqual(
             [row.target_id for row in f.resolver(effect, invocation)], [-200]

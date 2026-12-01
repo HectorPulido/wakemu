@@ -1,6 +1,7 @@
 """Focused native combat mission transitions for bosses, dungeons and mobs."""
 import copy
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -29,6 +30,89 @@ def definition(quest_id, objective_ids, *, rewards=()):
         ],
         "cjK": [{"d": reward_id} for reward_id in rewards],
     }
+
+
+def ruel_category_mixed_mission_data():
+    ruel = definition(4002, [8487])
+    ruel["cjG"] = 681
+    sibling = definition(5000, [9001])
+    return (
+        [
+            {
+                "quest_id": 4002,
+                "objective_id": 8487,
+                "kind": "monster",
+                "target_id": 2630,
+                "count": 1,
+                "acceptance": "explicit",
+                "evidence": "Native category 681 Ruel hunt.",
+            },
+            {
+                "quest_id": 5000,
+                "objective_id": 9001,
+                "kind": "monster",
+                "target_id": 2630,
+                "count": 1,
+                "evidence": "Unrelated generic sibling mission.",
+            },
+        ],
+        {4002: ruel, 5000: sibling},
+    )
+
+
+class _Cursor:
+    def __init__(self, rows=()):
+        self.rows = list(rows) if isinstance(rows, (list, tuple)) else [rows]
+
+    def fetchone(self):
+        return self.rows[0] if self.rows else None
+
+    def fetchall(self):
+        return self.rows
+
+
+class _CombatMissionReceiptDB:
+    def __init__(self, publication=None, definitions=None, receipt=None):
+        self.publication = publication
+        self.definitions = definitions or {}
+        self.receipt = receipt
+        self.inserted_payload = None
+        self.receipt_completed = False
+
+    def execute(self, query, params=()):
+        if "SELECT value FROM settings" in query:
+            return _Cursor(
+                None if self.publication is None else {"value": self.publication}
+            )
+        if "FROM native_quest_metadata_definitions" in query:
+            _, identities = params
+            return _Cursor(
+                [
+                    {
+                        "definition_id": identity,
+                        "data": {"native": self.definitions[identity]},
+                    }
+                    for identity in identities
+                    if identity in self.definitions
+                ]
+            )
+        if query.startswith("INSERT INTO character_combat_mission_counts"):
+            return _Cursor()
+        if query.startswith("INSERT INTO character_combat_mission_receipts"):
+            self.inserted_payload = params[2].obj
+            self.receipt = {
+                "payload": self.inserted_payload,
+                "completed_at": None,
+            }
+            return _Cursor({"fight_id": params[1]})
+        if query.startswith("SELECT payload,completed_at"):
+            return _Cursor(self.receipt)
+        if query.startswith("SELECT objective_id,count"):
+            return _Cursor([])
+        if query.startswith("UPDATE character_combat_mission_receipts"):
+            self.receipt_completed = True
+            return _Cursor()
+        raise AssertionError(f"Unexpected combat mission SQL: {query}")
 
 
 class CombatMissionTransitionTests(unittest.TestCase):
@@ -578,6 +662,113 @@ class CombatMissionTransitionTests(unittest.TestCase):
                         {"schema": combat_missions.SETTING, "bindings": [invalid]},
                         {2692: native},
                     )
+
+    def test_native_ruel_category_is_excluded_from_same_fight_generic_start_and_settle(
+        self,
+    ):
+        rules, definitions = ruel_category_mixed_mission_data()
+        document = {
+            "schema": combat_missions.SETTING,
+            "revision": "a" * 64,
+            "bindings": rules,
+        }
+        event = {
+            "fight_id": 100,
+            "original_breeds": [2630],
+            "completed_dungeon_id": None,
+        }
+        db = _CombatMissionReceiptDB(publication=document, definitions=definitions)
+        character = {"id": 5, "account_id": 6, "level": 150}
+        initial = {
+            "variables": {},
+            "objectives": [],
+            "running": [],
+            "completed": [],
+            "tracking": [],
+            "recent": [],
+            "completion_dates": {},
+        }
+        store = SimpleNamespace(now=lambda: datetime.fromtimestamp(100, timezone.utc))
+        from wakfu_server.achievements import storage, wire, mission_toolkit
+
+        with (
+            patch.object(
+                storage,
+                "load_locked",
+                side_effect=[copy.deepcopy(initial), copy.deepcopy(initial)],
+            ),
+            patch.object(storage, "store") as persist,
+            patch.object(wire, "changes", return_value=[]),
+            patch.object(mission_toolkit, "settle_completions", return_value=[]),
+            patch("wakfu_server.dungeon_criteria.evaluate", return_value=True),
+        ):
+            self.assertTrue(combat_missions.stage(db, store, character, event))
+            self.assertEqual(
+                [
+                    (rule["quest_id"], rule["objective_id"])
+                    for rule in db.inserted_payload["rules"]
+                ],
+                [(5000, 9001)],
+            )
+            self.assertEqual(db.inserted_payload["started"], [5000])
+            self.assertNotIn(4002, db.inserted_payload["definitions"])
+
+            combat_missions.settle(db, store, character, event)
+
+        self.assertTrue(db.receipt_completed)
+        saved = persist.call_args.args[2]
+        self.assertEqual(saved["completed"], [5000])
+        self.assertEqual(saved["objectives"], [9001])
+        self.assertNotIn(4002, saved["running"])
+        self.assertNotIn(8487, saved["objectives"])
+
+    def test_legacy_mixed_receipt_replay_drops_ruel_and_keeps_generic_sibling(self):
+        rules, definitions = ruel_category_mixed_mission_data()
+        event = {
+            "fight_id": 101,
+            "original_breeds": [2630],
+            "completed_dungeon_id": None,
+        }
+        legacy_payload = {
+            "event": event,
+            "rules": rules,
+            "definitions": {
+                str(identity): native for identity, native in definitions.items()
+            },
+            "started": [4002, 5000],
+            "occurred_at_ms": 2000,
+        }
+        db = _CombatMissionReceiptDB(
+            receipt={"payload": legacy_payload, "completed_at": None}
+        )
+        character = {"id": 5, "account_id": 6, "level": 150}
+        initial = {
+            "variables": {},
+            "objectives": [],
+            "running": [],
+            "completed": [],
+            "tracking": [],
+            "recent": [],
+            "completion_dates": {},
+        }
+        store = SimpleNamespace(now=lambda: datetime.fromtimestamp(200, timezone.utc))
+        from wakfu_server.achievements import storage, wire, mission_toolkit
+
+        with (
+            patch.object(storage, "load_locked", return_value=copy.deepcopy(initial)),
+            patch.object(storage, "store") as persist,
+            patch.object(wire, "changes", return_value=[]),
+            patch.object(mission_toolkit, "settle_completions", return_value=[]),
+            patch("wakfu_server.dungeon_criteria.evaluate", return_value=True),
+        ):
+            combat_missions.settle(db, store, character, event)
+
+        self.assertTrue(db.receipt_completed)
+        saved = persist.call_args.args[2]
+        self.assertEqual(saved["completed"], [5000])
+        self.assertEqual(saved["objectives"], [9001])
+        self.assertNotIn(4002, saved["running"])
+        self.assertNotIn(8487, saved["objectives"])
 
 
 if __name__ == "__main__":

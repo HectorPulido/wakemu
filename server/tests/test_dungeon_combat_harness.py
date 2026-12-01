@@ -1,7 +1,7 @@
 """Offline safety and tactical selection checks for the dungeon TLS driver."""
 import unittest
 import struct
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from tools.dungeon_combat_harness import (
     current_actor,
@@ -12,7 +12,9 @@ from tools.dungeon_combat_harness import (
     living_enemies,
     placement_event,
     _peer_map,
+    _room_placement,
     decode_turn_boundary,
+    drive_active_fight,
     validate_post_ack_transitions,
 )
 
@@ -77,6 +79,41 @@ class DungeonCombatHarnessSelectionTests(unittest.TestCase):
         self.assertFalse(checkpoint_turn_ready(active, -1001))
         active["turn_index"] = 4
         self.assertFalse(checkpoint_turn_ready(active, 501))
+
+    def test_new_owned_turn_waits_for_previous_ack_checkpoint_to_clear(self):
+        pending = {
+            **self.snapshot,
+            "phase": "active",
+            "turn_index": 2,
+            "runtime": {"awaiting_ack": 1, "native_action_id": 9},
+        }
+        ready = {**pending, "runtime": {"awaiting_ack": None, "native_action_id": 10}}
+        turn = struct.pack(">iiiqq", 44, 10, -1, 202, 30000)
+        peers = {identity: Mock() for identity in (101, 202)}
+        for peer in peers.values():
+            peer.wait.return_value = b"native return", []
+
+        def settle(_store, _fight, predicate, **_kwargs):
+            self.assertFalse(predicate(pending))
+            self.assertTrue(predicate(ready))
+            return ready
+
+        module = "tools.dungeon_combat_harness"
+        with (
+            patch(
+                f"{module}.checkpoint",
+                side_effect=[pending, pending, {"phase": "finished"}],
+            ),
+            patch(f"{module}._wait_checkpoint", side_effect=settle) as wait,
+            patch(f"{module}.attack_owned_turn", return_value=()) as attack,
+            patch(f"{module}._return_and_verify", return_value={"finished": True}),
+        ):
+            result = drive_active_fight(
+                None, peers, (101, 202), 44, 312, initial_turn=turn
+            )
+        wait.assert_called_once()
+        attack.assert_called_once_with(None, peers, 44, 312, turn, 202, timeout=45)
+        self.assertEqual(result, {"finished": True})
 
     def test_action_checkpoint_tracks_logical_commit_without_requiring_turn_change(
         self,
@@ -215,6 +252,25 @@ class DungeonCombatHarnessSelectionTests(unittest.TestCase):
         self.assertEqual(_peer_map(peers, [501, 502]), {501: peers[0], 502: peers[1]})
         with self.assertRaisesRegex(ValueError, "match"):
             _peer_map(peers[:1], [501, 502])
+
+    def test_room_placement_discards_previous_roster_and_requires_fight_id(self):
+        def placement(fight_id, monster_id):
+            entries = b"".join(
+                struct.pack(">qiih", actor_id, 0, 0, 0)
+                for actor_id in (101, monster_id)
+            )
+            return (13652, struct.pack(">ih", fight_id, 2) + entries + b"\x00"), ()
+
+        peer = Mock()
+        peer.wait_any.side_effect = [
+            placement(43, -70),
+            placement(43, -71),
+            placement(44, -71),
+        ]
+        fight_id, positions = _room_placement(peer, {101, -71}, timeout=1, fight_id=44)
+        self.assertEqual(fight_id, 44)
+        self.assertEqual(set(positions), {101, -71})
+        self.assertEqual(peer.wait_any.call_count, 3)
 
     def test_native_group_attack_rejection_is_reported_without_placement_timeout(self):
         self.assertEqual(placement_event((13652, b"placement")), b"placement")

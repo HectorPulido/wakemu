@@ -61,8 +61,8 @@ def source_destination(source):
     return destination
 
 
-def resolve_offer(route, source):
-    if not route.offer_only or route.key != ROUTE or route.criterion != CRITERION:
+def resolve_offer(route, source, *, key=ROUTE, criterion=CRITERION):
+    if not route.offer_only or route.key != key or route.criterion != criterion:
         raise ValueError("Factory trial needs its explicit confirmed private offer")
     target = source_destination(source)
     return dict(

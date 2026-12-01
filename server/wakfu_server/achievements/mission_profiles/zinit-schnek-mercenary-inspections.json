@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "id": "zinit-schnek-mercenary-inspections",
+  "evidence": [
+    "Category 538 and original cave object predicates define the four puddles and four walls. Each owner must complete the native 6000 ms occupation."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-schnek-3318-7015",
+      "quest_id": 3318,
+      "objective_id": 7015,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27824
+      },
+      "count": "operation",
+      "maps": [
+        1119
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-schnek-3318-7016",
+      "quest_id": 3318,
+      "objective_id": 7016,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27826
+      },
+      "count": "operation",
+      "maps": [
+        1119
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-schnek-3318-7017",
+      "quest_id": 3318,
+      "objective_id": 7017,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27829
+      },
+      "count": "operation",
+      "maps": [
+        1119
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-schnek-3318-7018",
+      "quest_id": 3318,
+      "objective_id": 7018,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27828
+      },
+      "count": "operation",
+      "maps": [
+        1119
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-schnek-3320-7022",
+      "quest_id": 3320,
+      "objective_id": 7022,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27834
+      },
+      "count": "operation",
+      "maps": [
+        1119
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-schnek-3320-7023",
+      "quest_id": 3320,
+      "objective_id": 7023,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27835
+      },
+      "count": "operation",
+      "maps": [
+        1119
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-schnek-3320-7024",
+      "quest_id": 3320,
+      "objective_id": 7024,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27836
+      },
+      "count": "operation",
+      "maps": [
+        1119
+      ],
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "zinit-schnek-3320-7025",
+      "quest_id": 3320,
+      "objective_id": 7025,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27838
+      },
+      "count": "operation",
+      "maps": [
+        1119
+      ],
+      "instances": [
+        0
+      ]
+    }
+  ],
+  "activations": [],
+  "links": []
+}

@@ -12,23 +12,37 @@ def _inactive():
     )
 
 
-def _lock_owner(store, db, account_id, generation, character_id):
+def _lock_owner(store, db, account_id, generation, character_id, *, background=False):
     """Match hero selection's account -> session -> character lock prefix."""
+    # An optional read/refresh must not hold one owner row while queued for
+    # another. NO KEY UPDATE also lets gameplay insert rows referencing it.
+    lock = " FOR NO KEY UPDATE NOWAIT" if background else " FOR UPDATE"
     if (
         db.execute(
-            "SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,)
+            "SELECT id FROM accounts WHERE id=%s" + lock, (account_id,)
         ).fetchone()
         is None
     ):
         raise ValueError("Missing environmental owner account")
     lease = db.execute(
         "SELECT character_id FROM sessions WHERE account_id=%s AND generation=%s "
-        "AND expires_at>%s FOR UPDATE",
+        "AND expires_at>%s" + lock,
         (account_id, generation, store.now()),
     ).fetchone()
     if lease is None or lease["character_id"] != character_id:
         raise ValueError("Invalid environmental owner session")
-    store.lock_character(db, account_id, generation, character_id)
+    if background:
+        if (
+            db.execute(
+                "SELECT id FROM characters WHERE id=%s AND account_id=%s "
+                "AND deleted_at IS NULL" + lock,
+                (character_id, account_id),
+            ).fetchone()
+            is None
+        ):
+            raise ValueError("Invalid environmental owner character")
+    else:
+        store.lock_character(db, account_id, generation, character_id)
 
 
 def _clock(store, now_ms):
@@ -48,7 +62,15 @@ def _location(location):
 
 
 def refresh(
-    store, account_id, generation, character_id, *, location, now_ms=None, groups=None
+    store,
+    account_id,
+    generation,
+    character_id,
+    *,
+    location,
+    now_ms=None,
+    groups=None,
+    background=False,
 ):
     """Resume/expire persisted instances and claim rewards under one owner lock."""
     from . import (
@@ -64,10 +86,15 @@ def refresh(
     if occupied is None:
         return _inactive()
     with store.connection() as db:
-        _lock_owner(store, db, account_id, generation, character_id)
+        _lock_owner(
+            store, db, account_id, generation, character_id, background=background
+        )
         if not presence.current(occupied, location["map_id"], location["instance_id"]):
             return _inactive()
         hero_ids = environmental_company.loaded_ids(db, account_id, character_id)
+        if background and hero_ids:
+            # Company publication can update the roster and active inventories.
+            return {"requires_owner_delivery": True}
         for hero_id in sorted(hero_ids):
             store.lock_character(db, account_id, generation, hero_id, selected=False)
         if (
@@ -88,16 +115,35 @@ def refresh(
             location=location,
             now_ms=now_ms,
             groups=groups,
+            wait_for_scope=not background,
         )
         if snapshot.get("inactive_scope"):
             return _inactive()
-        rewards = environmental_storage.claim_pending(
-            db,
-            store,
-            account_id=account_id,
-            character_id=character_id,
-            now_ms=now_ms,
-        )
+        if background:
+            # Inventory replacements and mission completion belong to the
+            # socket owner. They must not be prepared before a later action.
+            if (
+                any(
+                    row["kind"] not in ("snapshot", "expired")
+                    for row in snapshot["deliveries"]
+                )
+                or db.execute(
+                    "SELECT 1 FROM environmental_reward_entitlements "
+                    "WHERE account_id=%s AND character_id=%s AND claimed_at_ms IS NULL LIMIT 1",
+                    (account_id, character_id),
+                ).fetchone()
+                is not None
+            ):
+                return {"requires_owner_delivery": True}
+            rewards = dict(delivered=[], capacity_pending=[], character=None)
+        else:
+            rewards = environmental_storage.claim_pending(
+                db,
+                store,
+                account_id=account_id,
+                character_id=character_id,
+                now_ms=now_ms,
+            )
         result = dict(snapshot, rewards=rewards)
         if rewards["delivered"]:
             # Include the newly committed claim's outbox in this same response.
@@ -271,7 +317,7 @@ def acknowledge_resources(
     *,
     location,
     publication_ids,
-    now_ms=None
+    now_ms=None,
 ):
     from . import environmental_resource_population
 

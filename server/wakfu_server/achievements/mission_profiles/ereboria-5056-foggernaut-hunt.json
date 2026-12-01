@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "ereboria-5056-foggernaut-hunt",
+  "evidence": [
+    "Native 5056 objective 10509 requires variable 754 nbSteamersKilled to reach 10 after Cyross briefing 10426. Count defeated original Foggernauts from the installed native Mine habitat on public map 1365. Only the three native ordinary breeds and its dominant count. Instance battles, summoned copies, and unrelated monster families do not qualify."
+  ],
+  "bindings": [
+    {
+      "id": "ereboria-5056-foggernaut-5397",
+      "quest_id": 5056,
+      "objective_id": 10509,
+      "variable_id": 754,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 5397
+      },
+      "maps": [
+        1365
+      ],
+      "instances": [
+        0
+      ],
+      "count": "quantity"
+    },
+    {
+      "id": "ereboria-5056-foggernaut-5398",
+      "quest_id": 5056,
+      "objective_id": 10509,
+      "variable_id": 754,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 5398
+      },
+      "maps": [
+        1365
+      ],
+      "instances": [
+        0
+      ],
+      "count": "quantity"
+    },
+    {
+      "id": "ereboria-5056-foggernaut-5399",
+      "quest_id": 5056,
+      "objective_id": 10509,
+      "variable_id": 754,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 5399
+      },
+      "maps": [
+        1365
+      ],
+      "instances": [
+        0
+      ],
+      "count": "quantity"
+    },
+    {
+      "id": "ereboria-5056-foggernaut-5401",
+      "quest_id": 5056,
+      "objective_id": 10509,
+      "variable_id": 754,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 5401
+      },
+      "maps": [
+        1365
+      ],
+      "instances": [
+        0
+      ],
+      "count": "quantity"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

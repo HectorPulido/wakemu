@@ -158,6 +158,10 @@ def project_snapshot_bodies(store, map_id, bodies, *, character=None):
             from wakfu_server.environment_doors import project_quest_snapshots
 
             project_quest_snapshots(store, character, projected)
+        elif map_id == 1409:
+            from wakfu_server.misty_sanctuary_barriers import project
+
+            project(store, character, projected)
         encoded = bytearray(struct.pack(">h", len(projected)))
         for row in projected:
             payload = bytes.fromhex(row["payload_hex"])

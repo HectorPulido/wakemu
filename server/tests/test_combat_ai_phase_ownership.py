@@ -155,5 +155,69 @@ class ScriptedPhaseOwnershipTests(unittest.TestCase):
             callbacks.deliberate_spells(self.fight, {7503: 100}, self.monsters)
 
 
+class SpiritPhaseOwnershipTests(unittest.TestCase):
+    def setUp(self):
+        self.boss = SimpleNamespace(id=-200, controlled=False, effective_level=200)
+        self.fight = SimpleNamespace(current=self.boss)
+        self.monsters = {-200: {"id": -200, "ref": 5848}}
+        self.scripted = {8496, 8497, 8498, 8499, 8500}
+        self.owned = {spell: 200 for spell in self.scripted}
+        self.source = dict(map_id=1476, original_actor_id=-200, original_reference=5848)
+        self.admission = self.enterContext(
+            patch(
+                "wakfu_server.combat_encounter_objective_spirit.spirit_admission",
+                return_value={"source": self.source},
+            )
+        )
+        self.enterContext(
+            patch(
+                "wakfu_server.combat_encounter_actor_contract.validate_actor_bindings",
+                return_value={"boss": {"actor_id": -200}},
+            )
+        )
+        self.constructor = self.enterContext(
+            patch.object(callbacks, "_original_constructor", return_value=True)
+        )
+        self.qualify = self.enterContext(
+            patch.object(
+                callbacks, "_qualified_spirit_callbacks", return_value=self.scripted
+            )
+        )
+        self.enterContext(
+            patch("wakfu_server.native_catalog.release", return_value="a" * 64)
+        )
+
+    def test_admitted_boss_keeps_owned_callbacks_but_cannot_recommend_them(self):
+        self.fight.native_spirit_scene_admission = {"source": self.source}
+        before = self.owned.copy()
+        self.assertEqual(
+            callbacks.deliberate_spells(self.fight, self.owned, self.monsters), {}
+        )
+        self.assertEqual(self.owned, before)
+        self.qualify.assert_called_once_with("a" * 64)
+
+    def test_unqualified_spirit_and_other_map_keep_their_normal_advice(self):
+        self.assertEqual(
+            callbacks.deliberate_spells(self.fight, self.owned, self.monsters),
+            self.owned,
+        )
+        self.admission.assert_not_called()
+
+        self.fight.native_spirit_scene_admission = {"source": self.source}
+        self.source["map_id"] = 999
+        self.assertEqual(
+            callbacks.deliberate_spells(self.fight, self.owned, self.monsters),
+            self.owned,
+        )
+        self.qualify.assert_not_called()
+
+    def test_admitted_spirit_cannot_filter_without_its_exact_constructor(self):
+        self.fight.native_spirit_scene_admission = {"source": self.source}
+        self.constructor.return_value = False
+        with self.assertRaisesRegex(ValueError, "original boss constructor"):
+            callbacks.deliberate_spells(self.fight, self.owned, self.monsters)
+        self.qualify.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

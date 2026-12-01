@@ -1,0 +1,724 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 855,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1065,
+            "clx": 19,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1085,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2239,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2557) and !IsAchievementObjectiveComplete(5060)",
+                    "parameters": []
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2240,
+                    "effect_type": 4,
+                    "criterion": "IsAchievementRunning(2557) and !IsAchievementObjectiveComplete(5060)",
+                    "parameters": [
+                      "2479"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 6.0,
+        "y": 0.0,
+        "z": -78.0,
+        "id": 25169,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_0",
+        "map_id": 943,
+        "payload_hex": "02000000000b010000000d00000103af0000000600000000ffb20001010101000a0000000338353500000000000101",
+        "native_parameters": "855",
+        "descriptor_id": 855
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "26ccda82976f46bd81cab394f1b5e05f5a9ac1a5e2970fb76a392d7642b9f26e",
+      "approaches": [
+        [
+          5,
+          0,
+          -80
+        ],
+        [
+          6,
+          1,
+          -80
+        ]
+      ],
+      "state": {
+        "id": 25169,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 943,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Exact installed Kelba 943 occupation and running objective criterion.",
+      "loot_tables": {
+        "2479": {
+          "payload": {
+            "czg": 1,
+            "d": 2479,
+            "gBN": [
+              {
+                "aAi": 19311,
+                "bfh": 1,
+                "cmY": 1.0,
+                "cqA": false,
+                "cqy": 2,
+                "cqz": 2,
+                "csE": 1,
+                "czk": "",
+                "czl": 0,
+                "d": 3338,
+                "gBO": [],
+                "native_class": "fFe"
+              }
+            ],
+            "native_class": "fFc"
+          },
+          "source_sha256": "be2bec3838894d26bdb38697d63e7788ae1a3aaaf2642f1796a672537c898cd2"
+        }
+      },
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2239": "97ffcd5fa0a966c07c52ed9f217f4b9d15db5897d20660ad208b89d36a9845ce"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 856,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1066,
+            "clx": 264,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1086,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2241,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2558) and !IsAchievementObjectiveComplete(5073)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -90.0,
+        "y": 28.0,
+        "z": -50.0,
+        "id": 25170,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-5_1",
+        "map_id": 943,
+        "payload_hex": "02000000000b010000000d00000103afffffffa60000001cffce0001010101000b0000000338353600000000000101",
+        "native_parameters": "856",
+        "descriptor_id": 856
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "26ccda82976f46bd81cab394f1b5e05f5a9ac1a5e2970fb76a392d7642b9f26e",
+      "approaches": [
+        [
+          -91,
+          28,
+          -50
+        ],
+        [
+          -90,
+          29,
+          -50
+        ],
+        [
+          -89,
+          28,
+          -50
+        ]
+      ],
+      "state": {
+        "id": 25170,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 943,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Exact installed Kelba 943 occupation and running objective criterion.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2241": "a6f0e90fdbfaaec4769cfd6dbf3958076bf55f3288dcf26206f594dd1da9bb1f"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 858,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1068,
+            "clx": 264,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1088,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2245,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2558) and !IsAchievementObjectiveComplete(5075)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -121.0,
+        "y": -27.0,
+        "z": -50.0,
+        "id": 25172,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-7_-2",
+        "map_id": 943,
+        "payload_hex": "02000000000b010000000d00000103afffffff87ffffffe5ffce0001010101000d0000000338353800000000000101",
+        "native_parameters": "858",
+        "descriptor_id": 858
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "26ccda82976f46bd81cab394f1b5e05f5a9ac1a5e2970fb76a392d7642b9f26e",
+      "approaches": [
+        [
+          -121,
+          -28,
+          -50
+        ],
+        [
+          -121,
+          -26,
+          -50
+        ],
+        [
+          -120,
+          -27,
+          -50
+        ]
+      ],
+      "state": {
+        "id": 25172,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 943,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Exact installed Kelba 943 occupation and running objective criterion.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2245": "65aeb95f1bfc1da754435c0e36ae99f2dceb1418e34110aa1841cf6003312d67"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 870,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1079,
+            "clx": 233,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1099,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2264,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2565) and !IsAchievementObjectiveComplete(5079)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -184.0,
+        "y": -29.0,
+        "z": -20.0,
+        "id": 25250,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-11_-2",
+        "map_id": 943,
+        "payload_hex": "02000000000b010000000d00000103afffffff48ffffffe3ffec000101010100010000000338373000000000000101",
+        "native_parameters": "870",
+        "descriptor_id": 870
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "26ccda82976f46bd81cab394f1b5e05f5a9ac1a5e2970fb76a392d7642b9f26e",
+      "approaches": [
+        [
+          -183,
+          -29,
+          -20
+        ]
+      ],
+      "state": {
+        "id": 25250,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 943,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Exact installed Kelba 943 occupation and running objective criterion.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2264": "4c5069170007c77a2bf756cb04a6cb1318c5466b3cfda2f01d3e9311178b5ece"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 871,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1080,
+            "clx": 233,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1100,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2265,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2565) and !IsAchievementObjectiveComplete(5080)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -184.0,
+        "y": -35.0,
+        "z": -20.0,
+        "id": 25251,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-11_-2",
+        "map_id": 943,
+        "payload_hex": "02000000000b010000000d00000103afffffff48ffffffddffec000101010100080000000338373100000000000101",
+        "native_parameters": "871",
+        "descriptor_id": 871
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "26ccda82976f46bd81cab394f1b5e05f5a9ac1a5e2970fb76a392d7642b9f26e",
+      "approaches": [
+        [
+          -184,
+          -34,
+          -20
+        ]
+      ],
+      "state": {
+        "id": 25251,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 943,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Exact installed Kelba 943 occupation and running objective criterion.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2265": "aafaa9e76e667bd772bc37092df2a95b1ab6170cc230189f2afa5f1b62bc4bc5"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 872,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1081,
+            "clx": 233,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1101,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2266,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2565) and !IsAchievementObjectiveComplete(5081)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -209.0,
+        "y": -35.0,
+        "z": 1.0,
+        "id": 25252,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-12_-2",
+        "map_id": 943,
+        "payload_hex": "02000000000b010000000d00000103afffffff2fffffffdd0001000101010300010000000338373200000000000101",
+        "native_parameters": "872",
+        "descriptor_id": 872
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "26ccda82976f46bd81cab394f1b5e05f5a9ac1a5e2970fb76a392d7642b9f26e",
+      "approaches": [
+        [
+          -209,
+          -34,
+          0
+        ]
+      ],
+      "state": {
+        "id": 25252,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 943,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Exact installed Kelba 943 occupation and running objective criterion.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2266": "602c51a14c250bcb5b1f33515b8a1a2edf26383be2ca9342db30b27f4e79b4e6"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 873,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1082,
+            "clx": 233,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1102,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2267,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2565) and !IsAchievementObjectiveComplete(5082)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -202.0,
+        "y": -6.0,
+        "z": -13.0,
+        "id": 25253,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-12_-1",
+        "map_id": 943,
+        "payload_hex": "02000000000b010000000d00000103afffffff36fffffffafff3000101010300010000000338373300000000000101",
+        "native_parameters": "873",
+        "descriptor_id": 873
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "26ccda82976f46bd81cab394f1b5e05f5a9ac1a5e2970fb76a392d7642b9f26e",
+      "approaches": [
+        [
+          -202,
+          -5,
+          -15
+        ]
+      ],
+      "state": {
+        "id": 25253,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 943,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Exact installed Kelba 943 occupation and running objective criterion.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2267": "49c4de6195f1a9824b8fc72855914bc21a6653d3a920633f018821082fcbf002"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 874,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1083,
+            "clx": 233,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1103,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2268,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2565) and !IsAchievementObjectiveComplete(5209)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -139.0,
+        "y": -40.0,
+        "z": -47.0,
+        "id": 25254,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-8_-3",
+        "map_id": 943,
+        "payload_hex": "02000000000b010000000d00000103afffffff75ffffffd8ffd1000101010300010000000338373400000000000101",
+        "native_parameters": "874",
+        "descriptor_id": 874
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "26ccda82976f46bd81cab394f1b5e05f5a9ac1a5e2970fb76a392d7642b9f26e",
+      "approaches": [
+        [
+          -139,
+          -39,
+          -50
+        ]
+      ],
+      "state": {
+        "id": 25254,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 943,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Exact installed Kelba 943 occupation and running objective criterion.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2268": "6e36dfe6717271f24bd4b4436b2d880e129f308bc0d85bdc61f5599bb2cdbcaf"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 875,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1084,
+            "clx": 233,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 5000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1104,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2269,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2565) and !IsAchievementObjectiveComplete(5210)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -194.0,
+        "y": 30.0,
+        "z": -50.0,
+        "id": 25255,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-11_1",
+        "map_id": 943,
+        "payload_hex": "02000000000b010000000d00000103afffffff3e0000001effce000101010100010000000338373500000000000101",
+        "native_parameters": "875",
+        "descriptor_id": 875
+      },
+      "catalog_revision": "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "26ccda82976f46bd81cab394f1b5e05f5a9ac1a5e2970fb76a392d7642b9f26e",
+      "approaches": [
+        [
+          -193,
+          30,
+          -50
+        ]
+      ],
+      "state": {
+        "id": 25255,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 943,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "Exact installed Kelba 943 occupation and running objective criterion.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "2269": "1210b1f78f5d57a63b52aed852446a8156b1a2532b5506b55fef52748bf9ce3d"
+      }
+    }
+  ]
+}

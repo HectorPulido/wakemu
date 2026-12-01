@@ -589,50 +589,16 @@ class CrowPaidJondoTerminalTests(PostgresCase):
                     if runtime.fight.current.controlled:
                         advance_actual_turn(runtime)
                         return
-                    import time
-                    import uuid
-                    from wakfu_server.wakia_bridge.wakfu_ai.native.native_oracle import (
-                        NativeOracle,
-                    )
-                    from wakfu_server.wakia_bridge.wakfu_ai.native.native_stats import (
-                        NativeStats,
-                    )
-                    from wakfu_server.wakia_bridge.wakfu_ai.transport.framed import (
-                        FramedClient,
-                    )
-                    from wakfu_server.wakia_bridge.wakfu_ai.transport.endpoint import (
-                        tcp_address,
+                    from wakfu_server.wakia_bridge.wakfu_ai.bridge.backend_selection import (
+                        pin_backend,
                     )
                     from wakfu_server.wakia_bridge.wakfu_ai.bridge.jondo_entry import (
-                        run_prepared_turn,
+                        run_npc_turn,
                     )
 
                     actor = runtime.fight.current
                     original_turn = runtime.fight.turn_id
-                    if not getattr(runtime, "tactical_encounter_id", None):
-                        runtime.tactical_encounter_id = uuid.uuid4().hex
-                    oracle = NativeOracle(
-                        runtime,
-                        characters=characters,
-                        monsters=monsters,
-                        decks=decks,
-                        excluded_decks={
-                            identity: frozenset() for identity in characters
-                        },
-                        viewer_id=first,
-                        flags=dict(
-                            native_area_callbacks=True, native_start_events=True
-                        ),
-                    )
-                    serializer = NativeStats(
-                        characters=characters,
-                        monsters=monsters,
-                        fight_id=runtime.fight.id,
-                        map_id=scene["map_id"],
-                    )
-                    channel = FramedClient(
-                        *tcp_address("tcp://ai-jondo:8091"), timeout=20
-                    )
+                    pin_backend(runtime)
                     source = getattr(actor, "native_summon_source", None)
                     row = dict(
                         actor=actor.id,
@@ -647,24 +613,33 @@ class CrowPaidJondoTerminalTests(PostgresCase):
                     )
                     receipt.setdefault("actual_jondo_turns", []).append(row)
                     try:
-                        for packets, diagnostic in run_prepared_turn(
+                        for packets, diagnostic in run_npc_turn(
                             runtime,
-                            oracle,
-                            serializer,
-                            channel,
-                            deadline=time.monotonic() + 20,
-                            max_actions=12,
+                            store=self.store,
+                            viewer_character=characters[first],
+                            monsters=monsters,
+                            stats_serializer=stats,
                         ):
                             row["actions"].append(
-                                dict(action=diagnostic["action"], packets=len(packets))
+                                dict(
+                                    action=diagnostic["action"],
+                                    packets=len(packets),
+                                    reason=diagnostic.get("reason"),
+                                    error=diagnostic.get("error"),
+                                )
                             )
+                            if (
+                                diagnostic.get("reason")
+                                == "jondo_native_bridge_rejected"
+                            ):
+                                self.assertEqual(
+                                    diagnostic.get("error"), "TimeoutError", diagnostic
+                                )
                     except Exception as error:
                         row["error"] = dict(
                             type=type(error).__name__, message=str(error)
                         )
                         raise
-                    finally:
-                        channel.close()
                     for _ in range(32):
                         if runtime.awaiting_ack is None:
                             break

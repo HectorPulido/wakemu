@@ -1,0 +1,25 @@
+{
+  "schema": "combat_mission_bindings_v1",
+  "revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "bindings": [
+    {
+      "kind": "dungeon",
+      "count": 1,
+      "evidence": "Native board contract accepted at level 66 after both lower ranks. Preserve the exact original dungeon terminal.",
+      "quest_id": 2561,
+      "target_id": 88,
+      "objective_id": 5059,
+      "acceptance": "explicit"
+    },
+    {
+      "kind": "boss",
+      "count": 1,
+      "evidence": "Native board contract accepted at level 66 after both lower ranks. Preserve the exact original dungeon terminal.",
+      "quest_id": 2674,
+      "target_id": 3587,
+      "dungeon_id": 99,
+      "objective_id": 5283,
+      "acceptance": "explicit"
+    }
+  ]
+}

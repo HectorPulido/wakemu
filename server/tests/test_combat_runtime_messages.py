@@ -205,6 +205,168 @@ class RuntimeMessageTests(unittest.TestCase):
         self.assertNotIn(12053, [opcode for opcode, _ in acknowledged])
         self.assertEqual(fight.turn_id, 2)
 
+    def test_multiowner_initial_summon_births_are_not_duplicated_before_modulated_hero(
+        self,
+    ):
+        """START births are excluded before their 307 packets and appear once in SU."""
+        from copy import deepcopy
+        from wakfu_server.combat_summon import (
+            SummonSpecification,
+            fresh_summon_insertion,
+        )
+        from wakfu_server.combat_summon_codec import summon_application
+        from wakfu_server.combat_timeline_snapshot import insert
+
+        actors = [
+            Actor(-200, 1, (0, 0, 0), 100, 6, 3, 10000, 95),  # boss
+            Actor(265, 1, (1, 0, 0), 80, 6, 3, 9000, 95),
+            Actor(263, 1, (2, 0, 0), 80, 6, 3, 8000, 95),
+            # 76 is a level-129 hero using a legal build projected to 95.
+            Actor(76, 0, (3, 0, 0), 500, 6, 3, 7000, 95, 2, True),
+            Actor(78, 0, (4, 0, 0), 500, 6, 3, 6000, 95, 2, True),
+            Actor(63, 0, (5, 0, 0), 500, 6, 3, 5000, 95, 1, True),
+            Actor(25, 0, (6, 0, 0), 500, 6, 3, 4000, 95, 1, True),
+        ]
+        fight = Fight(
+            693,
+            actors,
+            {(x, 0, 0) for x in range(12)},
+            {
+                0: {(x, 0, 0) for x in (3, 4, 5, 6)},
+                1: {(x, 0, 0) for x in (0, 1, 2, 7, 8)},
+            },
+        )
+        fight.ready(1)
+        fight.ready(2)
+        # Pin the native baseline order observed in combat693. Init sorting is
+        # exercised elsewhere; this test isolates START births and their wire order.
+        fight.order = [-200, 265, 263, 76, 78, 63, 25]
+        fight.turn_index = 0
+        fight.native_timeline_member_counters = {
+            str(identity): 0 for identity in fight.order
+        }
+        for actor in actors:
+            actor.turn_count = int(actor.id == -200)
+        self.assertEqual(fight.current.id, -200)
+        # The captured client list had 261 and259 once from12053 and once again
+        # from their later12613 deliveries; these two births account for the
+        # four pre-hero entries in that duplicate sequence.
+        birth_ids = (261, 259)
+        birth_packets = []
+
+        def summon_on_first_start(candidate, *, actor_id, action_id):
+            if actor_id != -200 or getattr(candidate, "maxilubo_births_added", False):
+                return candidate, []
+            candidate.maxilubo_births_added = True
+            candidate.native_summon_registrations = {}
+            candidate.native_summon_creation_deliveries = {}
+            for offset, identity in enumerate(birth_ids):
+                cell = (7 + offset, 0, 0)
+                specification = SummonSpecification(
+                    2382, 95, False, 0, 1, "start", 3 + offset
+                )
+                actor = Actor(
+                    identity,
+                    1,
+                    cell,
+                    80,
+                    4,
+                    2,
+                    7500 - offset * 500,
+                    95,
+                )
+                actor.native_summon_source = {
+                    "ref": specification.reference,
+                    "caster_id": actor_id,
+                }
+                order, current_index = fresh_summon_insertion(
+                    candidate,
+                    specification,
+                    caster_id=actor_id,
+                    actor_id=identity,
+                )
+                candidate.actors[identity] = actor
+                candidate.order = order
+                candidate.turn_index = current_index
+                insert(candidate, identity, order.index(identity))
+                packet = summon_application(
+                    candidate.id,
+                    action_id,
+                    uid=identity + 1000,
+                    base_uid=identity + 1000,
+                    effect_reference=96363,
+                    caster_id=actor_id,
+                    cell=cell,
+                    specification=specification,
+                    actor_id=identity,
+                    obstacle_index=10 + offset,
+                    properties=(),
+                    timing_payload=b"",
+                    container_type=1,
+                    container_id=3799,
+                )
+                candidate.native_summon_registrations[identity] = {
+                    "actor_id": identity,
+                    "fight_properties": frozenset(),
+                }
+                candidate.native_summon_creation_deliveries[identity] = {
+                    "opcode": packet[0],
+                    "payload_hex": packet[1].hex(),
+                }
+                birth_packets.append(packet)
+            return candidate, birth_packets
+
+        runtime = RuntimeMessages(
+            fight,
+            clock=lambda: 0.0,
+            turn_start_provider=summon_on_first_start,
+        )
+        baseline = {actor.id: (b"stats", b"effects") for actor in actors}
+        packets = runtime.combat_started(baseline)
+        opcodes = [opcode for opcode, _ in packets]
+        timeline_body = next(body for opcode, body in packets if opcode == 12053)
+        restored = timeline_body[15:]
+        cursor = struct.calcsize(">hiBq")
+        baseline_count = struct.unpack_from(">b", restored, cursor)[0]
+        cursor += 1
+        baseline_order = tuple(
+            struct.unpack_from(">q", restored, cursor + i * 8)[0]
+            for i in range(baseline_count)
+        )
+        self.assertEqual(
+            baseline_order,
+            tuple(identity for identity in fight.order if identity not in birth_ids),
+        )
+        self.assertTrue(set(birth_ids).isdisjoint(baseline_order))
+        creation_packets = [packet for packet in packets if packet[0] == 12613]
+        self.assertEqual(len(creation_packets), len(birth_ids))
+        self.assertEqual(len({body for _, body in creation_packets}), len(birth_ids))
+        recovery_index = opcodes.index(12053)
+        preparation_index = opcodes.index(13337)
+        begin_index = opcodes.index(13482)
+        last_birth_index = max(
+            index for index, (opcode, _) in enumerate(packets) if opcode == 12613
+        )
+        self.assertLess(recovery_index, preparation_index)
+        self.assertLess(preparation_index, last_birth_index)
+        self.assertLess(last_birth_index, begin_index)
+        self.assertEqual(len(fight.order), len(set(fight.order)))
+        self.assertEqual(fight.order, [-200, 265, 263, 261, 259, 76, 78, 63, 25])
+        self.assertEqual(
+            [fight.order.count(identity) for identity in birth_ids], [1, 1]
+        )
+        self.assertEqual(fight.current.id, -200)
+
+        # The four AI turns resolve once apiece; hero76 is the first controlled
+        # successor, and a modulated build does not change its server ownership.
+        while fight.current.id != 76:
+            actor = fight.current
+            self.assertFalse(actor.controlled)
+            runtime.end_server_turn(actor.id, fight.turn_id)
+            runtime.acknowledge_turn(struct.pack(">i", runtime.awaiting_ack))
+        self.assertEqual((fight.current.id, fight.current.effective_level), (76, 95))
+        self.assertEqual(fight.order.count(76), 1)
+
     def test_multiowner_start_reaction_can_finish_before_timeline_restore(self):
         players = [
             Actor(100, 0, (0, 0, 0), 60, 6, 3, 100, 1, 1, True),

@@ -48,6 +48,10 @@ def remove_owned_hour_area(fight, uid, *, callbacks=None, removal_target_id=None
     retired = getattr(fight, "native_retired_area_managers", {})
     if uid in retired:
         raise ValueError("Duplicate retired native area manager")
+    if row.get("native_area_contract") == "faP":
+        from .combat_battleground_border import record_battleground_retirement
+
+        record_battleground_retirement(fight, row)
     has_registered_obstacle = (
         row.get("native_area_contract") == "faW"
         and row.get("native_faw_constructor", {}).get("obstacle")
