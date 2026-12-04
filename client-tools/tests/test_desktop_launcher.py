@@ -124,7 +124,9 @@ class DesktopLauncherPrepareTests(unittest.TestCase):
                         "desktop-fix.jar",
                         "open-planting.jar",
                     ):
-                        bundle.writestr("mini-launcher/agents/" + name, b"fixture agent")
+                        bundle.writestr(
+                            "mini-launcher/agents/" + name, b"fixture agent"
+                        )
 
             builder = mock.Mock()
             builder.build.side_effect = build

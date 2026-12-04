@@ -5,6 +5,10 @@ behind terminal cleanup can orphan that queued work. The official Rii capture
 publishes them after the authenticated 12925 callback instead. Persistence and
 reward settlement still happen at victory; a fresh login uses its authoritative
 quest bootstrap if the original socket disconnects before returning.
+
+Reconcile quest XP from the absolute owned-actor snapshots on this path. The
+native client queues an exploration XP notice separately from those snapshots
+and can add the notice's delta to an absolute total that already includes it.
 """
 
 
@@ -31,4 +35,9 @@ def after_return(fight, account_id, generation, character_id):
         # The replacement connection already loaded authoritative quest state.
         # Do not replay its predecessor's notifications or obstruct its return.
         return ()
-    return row[4]
+    packets = row[4]
+    if any(opcode == 13613 for opcode, _ in packets):
+        # Keep the native quest completion and its reward summary. The
+        # return's authoritative progression carries the XP itself.
+        return tuple(packet for packet in packets if packet[0] != 13613)
+    return packets

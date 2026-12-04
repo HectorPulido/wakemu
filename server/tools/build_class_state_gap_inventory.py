@@ -221,7 +221,9 @@ def main():
             else (
                 "broken"
                 if violations
-                else "partial" if gaps else "pending_verification"
+                else "partial"
+                if gaps
+                else "pending_verification"
             )
         )
         row = dict(

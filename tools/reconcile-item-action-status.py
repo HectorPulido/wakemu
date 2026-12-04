@@ -40,9 +40,9 @@ def current_presentation(row):
         and row["source_status"]
         in ("implemented", "implemented_contextual", "implemented_limited")
     ):
-        row["route"] = (
-            "13220 native inventory action; subsequent domain protocol where applicable"
-        )
+        row[
+            "route"
+        ] = "13220 native inventory action; subsequent domain protocol where applicable"
     return row
 
 
@@ -1981,14 +1981,14 @@ def main():
         row = rows[action["item_ref"]]
         row["local_status"] = "loaded" if herd_loaded else "not_loaded"
         if not herd_loaded:
-            row["delivery_note"] = (
-                "Whole herd source route present; requires schema237 and exact domain, catalog, component18/scene and World source deployment"
-            )
+            row[
+                "delivery_note"
+            ] = "Whole herd source route present; requires schema237 and exact domain, catalog, component18/scene and World source deployment"
         # The historical baseline described a missing herd. Preserve that
         # historical column, but do not append its obsolete limitation here.
-        row["limitation"] = (
-            "Explicit Wakemu seeded constructor baseline; no native genetics, breeding, growth, production or lifecycle rewards"
-        )
+        row[
+            "limitation"
+        ] = "Explicit Wakemu seeded constructor baseline; no native genetics, breeding, growth, production or lifecycle rewards"
     QUALIFICATIONS["ranch_seeded_herd237_source_route"] = dict(
         source_sha256=herd_hashes,
         source_migration=237,
@@ -2516,9 +2516,9 @@ def main():
         row = rows[reference]
         if not assembly_deployed:
             row["local_status"] = "not_loaded"
-            row["delivery_note"] = (
-                "Current shared assembly repair is source-present; current deployed engine has a known import regression. Final62def34f metadata selector passed; await matching deployment."
-            )
+            row[
+                "delivery_note"
+            ] = "Current shared assembly repair is source-present; current deployed engine has a known import regression. Final62def34f metadata selector passed; await matching deployment."
         row["qualification"] = (
             "shared_assembly_final_source_qualified"
             if assembly_final_qualified
@@ -2534,9 +2534,9 @@ def main():
             "current_source_sha256"
         )
     historical_journal["historical_receipts_only"] = True
-    historical_journal["current_source_qualification"] = (
-        "See shared_assembly31_current_source_delivery; historical receipts are not final-hash accreditation"
-    )
+    historical_journal[
+        "current_source_qualification"
+    ] = "See shared_assembly31_current_source_delivery; historical receipts are not final-hash accreditation"
     QUALIFICATIONS["shared_assembly31_current_source_delivery"] = dict(
         source_path=assembly_path,
         current_source_sha256=assembly_digest,

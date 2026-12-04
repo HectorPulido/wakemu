@@ -87,8 +87,14 @@ fn validate_achievement_projection(state: &Value, full: bool) -> Result<()> {
     } else {
         &["running", "completed", "objectives"]
     };
+    // The tutorial requires a running quest. The Python journal also stores
+    // independent active flags and clocks, which do not authorize planting.
+    let lifecycle = ["active", "active_periods", "active_unknown"];
     ensure!(
-        object.len() == required.len() && required.iter().all(|key| object.contains_key(*key)),
+        required.iter().all(|key| object.contains_key(*key))
+            && object
+                .keys()
+                .all(|key| required.contains(&key.as_str()) || lifecycle.contains(&key.as_str())),
         "Missing or malformed achievement authority"
     );
     let mut projections = std::collections::HashMap::new();
@@ -759,6 +765,23 @@ mod tests {
         )
         .is_err());
         assert!(validate_achievement_projection(&state, true).is_err());
+    }
+    #[test]
+    fn achievement_authority_accepts_current_journal_and_projection() {
+        let projection = json!({
+            "running":[5136], "completed":[5135], "objectives":[10564],
+            "active":[5135,5136], "active_periods":{}, "active_unknown":[]
+        });
+        assert!(validate_achievement_projection(&projection, false).is_ok());
+
+        let mut journal = projection;
+        journal["variables"] = json!({});
+        journal["tracking"] = json!([5136]);
+        journal["recent"] = json!([]);
+        journal["completion_dates"] = json!({"5135":1});
+        assert!(validate_achievement_projection(&journal, true).is_ok());
+        journal["unexpected"] = json!([]);
+        assert!(validate_achievement_projection(&journal, true).is_err());
     }
     fn projected_intent() -> (Value, Value, Vec<u8>) {
         let body = vec![1u8; 20];

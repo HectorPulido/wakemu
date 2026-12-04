@@ -167,14 +167,15 @@ def load_scene(db, map_id, instance_id, *, character=None, store=None):
     ).fetchall()
     from wakfu_server import quest_dungeon_scope, quest_npc
 
-    if any(row.get("provenance", "").startswith(quest_npc.PREFIX) for row in rows):
-        published = quest_npc.publication(db)
+    def is_quest_actor(row):
+        return row.get("provenance", "").startswith(quest_npc.PREFIX)
+
+    published = (
+        quest_npc.scene_publication(db) if any(map(is_quest_actor, rows)) else None
+    )
+    if published is not None:
         rows = [
-            (
-                dict(row, _quest_publication=published)
-                if row.get("provenance", "").startswith(quest_npc.PREFIX)
-                else row
-            )
+            (dict(row, _quest_publication=published) if is_quest_actor(row) else row)
             for row in rows
         ]
         rows = [
@@ -185,8 +186,12 @@ def load_scene(db, map_id, instance_id, *, character=None, store=None):
             if (offer := quest_npc.personal_offer(row)) is None
             or quest_npc.personal_offer_visible(db, store, character, offer)
         ]
-    elif project_templates:
-        rows = [row for row in rows if row["instance_id"] == instance_id]
+    else:
+        rows = [
+            row
+            for row in rows
+            if row["instance_id"] == instance_id and not is_quest_actor(row)
+        ]
     if (map_id, instance_id) == (527, 0):
         from wakfu_server import (
             bestial_dialogue,

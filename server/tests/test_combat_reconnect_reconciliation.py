@@ -418,7 +418,7 @@ class ReconnectReconciliationTests(unittest.TestCase):
         self.assertEqual(self.shared.runtime.pending, [self.pending_begin])
 
     def test_placement_reconnect_bootstrap_is_owned_and_does_not_change_fight(self):
-        from wakfu_server.combat.combat_session_adapter import CombatSessionAdapter
+        from wakfu_server.combat_wire import decode_bootstrap
 
         self.shared.join_context = {
             "arena": {
@@ -441,15 +441,19 @@ class ReconnectReconciliationTests(unittest.TestCase):
                 b"current-effects",
             ),
         }
-        before = self._fight_state(self.shared)
-        packets = CombatSessionAdapter.placement_bootstrap(
-            self.fight, self.shared, Session(1, 10, "generation-new", 1134, 0)
-        )
-        self.assertEqual(
-            [opcode for opcode, _ in packets], [13652, 12847, 13684, 13026]
-        )
-        self.assertEqual(self._fight_state(self.shared), before)
-        self.assertEqual(self.fight.native_fight_model, 2)
+        for model in (2, 14, 71):
+            with self.subTest(model=model):
+                self.fight.native_fight_model = model
+                before = self._fight_state(self.shared)
+                packets = CombatSessionAdapter.placement_bootstrap(
+                    self.fight, self.shared, Session(1, 10, "generation-new", 1134, 0)
+                )
+                self.assertEqual(
+                    [opcode for opcode, _ in packets], [13652, 12847, 13684, 13026]
+                )
+                self.assertEqual(decode_bootstrap(packets[1][1])["kind"], model)
+                self.assertEqual(self._fight_state(self.shared), before)
+                self.assertEqual(self.fight.native_fight_model, model)
 
     def test_active_reconnect_snapshot_replays_retained_uid_without_reexecuting_effect(
         self,

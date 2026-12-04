@@ -1,5 +1,9 @@
 import struct
 import unittest
+from contextlib import contextmanager, nullcontext
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
 from wakfu_server.npc_dialogue import (
     DialogueSession,
     UnavailableDialogueChoice,
@@ -36,6 +40,76 @@ class NpcDialogueTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 session.choose(node, choice)
         self.assertEqual(session.node_id, 1)
+
+    def test_world_reply_closes_modal_after_speaker_leaves_range(self):
+        from wakfu_server.application.session_objectives import ObjectivesSessionMixin
+        from wakfu_server.rii_ecosystem_dialogue import SPEAKER
+
+        events = []
+
+        @contextmanager
+        def transaction():
+            try:
+                yield Mock()
+            except ValueError:
+                events.append("rollback")
+                raise
+
+        app = ObjectivesSessionMixin()
+        app.state = SimpleNamespace(
+            opcode=12058,
+            body=struct.pack(">ii", 1, 99),
+            connection=object(),
+            service=object(),
+            account_id=7,
+            generation="current",
+            character={"id": 8, "account_id": 7, "map_id": 1385, "instance_id": 0},
+            fight=None,
+            spectator_session=None,
+            bag_session=None,
+        )
+        app.runtime = SimpleNamespace(
+            STORE=SimpleNamespace(connection=transaction, lock_character=Mock()),
+            POSITIONS=SimpleNamespace(account_barrier=lambda _: nullcontext()),
+            flush_positions=Mock(),
+            record=Mock(),
+            send=Mock(
+                side_effect=lambda _connection, _service, op, _: events.append(op)
+            ),
+        )
+        app.publish_settled_quest_packets = Mock()
+        dialogue = DialogueSession(self.nodes, {(1, 5): 2})
+        in_range = True
+        dialogue.open(1, SPEAKER, lambda *_: in_range)
+        app.state.npc_dialogue_session = dialogue
+        with patch(
+            "wakfu_server.achievements.mission_toolkit.settle", return_value=[]
+        ) as settle:
+            app.handle_world_dialogue()
+            self.assertIs(app.state.npc_dialogue_session, dialogue)
+            self.assertNotIn(12218, events)
+            settle.assert_not_called()
+
+            in_range = False
+            app.state.body = struct.pack(">ii", 1, 5)
+            events.clear()
+            app.handle_world_dialogue()
+            self.assertEqual(events[:2], ["rollback", 12218])
+            app.runtime.send.assert_any_call(
+                app.state.connection, app.state.service, 12218, bytes(4)
+            )
+            self.assertIsNone(app.state.npc_dialogue_session)
+            self.assertIsNone(dialogue.node_id)
+            settle.assert_not_called()
+
+            in_range = True
+            dialogue.open(1, SPEAKER, lambda *_: in_range)
+            app.state.npc_dialogue_session = dialogue
+            app.handle_world_dialogue()
+            app.runtime.send.assert_called_with(
+                app.state.connection, app.state.service, 12218, struct.pack(">i", 2)
+            )
+            settle.assert_called_once()
 
     def test_never_infers_native_graph_or_ignores_criteria(self):
         session = DialogueSession(self.nodes)

@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from unittest.mock import Mock, patch
 
 from wakfu_server import rii_ecosystem_dialogue as dialogue
+from wakfu_server.npc_dialogue import DialogueSpeakerUnavailable
 from test_npc_observed_dialogue import captured_row
 
 
@@ -98,6 +99,24 @@ class RiiReturnTests(unittest.TestCase):
                     session.choose(root, leave), (12218, struct.pack(">i", 0))
                 )
                 self.assertEqual(original, self.state)
+
+    def test_turnin_rejects_a_stale_speaker_without_settlement(self):
+        session, _ = self.begin(0)
+        session.choose(5799, 13360)
+        self.character.update(x=16, y=27)
+        with patch(
+            "wakfu_server.achievements.mission_progress.advance_objective"
+        ) as settle, self.assertRaises(DialogueSpeakerUnavailable):
+            dialogue.choose(
+                self.store,
+                2,
+                "current",
+                self.character,
+                session,
+                {"node_id": 5788, "choice_id": 13338},
+            )
+        self.assertEqual(session.node_id, 5788)
+        settle.assert_not_called()
 
     def test_return_settles_child_and_parent_once(self):
         session, _ = self.begin(0)

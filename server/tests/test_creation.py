@@ -9,11 +9,21 @@ from wakfu_server.wire import appearance_section
 
 class CreationTests(PostgresCase):
     def test_intro_choice_only_affects_new_characters(self):
+        from wakfu_server.achievements import storage
         from wakfu_server.intro_cinematic import private_instance_id
 
         account = self.store.register("intro-creator", "creation-password")["id"]
         revision = "f" * 64
         definitions = {
+            5135: {
+                "d": 5135,
+                "native_class": "aJM",
+                "aqb": False,
+                "cjI": "",
+                "cjU": 0,
+                "getDuration": 0,
+                "cjJ": [{"d": 10564, "ckc": "", "cke": ""}],
+            },
             5160: {
                 "d": 5160,
                 "native_class": "aJM",
@@ -74,6 +84,21 @@ class CreationTests(PostgresCase):
         self.assertEqual(
             tuple(previous[key] for key in keys), tuple(current[key] for key in keys)
         )
+        with self.store.connection() as db:
+            self.assertNotIn(5135, storage.load_locked(db, created["id"])["running"])
+            db.execute(
+                "UPDATE characters SET map_id=1465, instance_id=%s, x=1, y=34 "
+                "WHERE id=%s",
+                (private_instance_id(previous["id"]), previous["id"]),
+            )
+        generation = self.store.begin_session(account)
+        recovered = self.store.select_character(account, generation, previous["id"])
+        self.assertEqual(
+            tuple(recovered[key] for key in keys),
+            (1361, private_instance_id(previous["id"]), 0, 0, 0),
+        )
+        with self.store.connection() as db:
+            self.assertIn(5135, storage.load_locked(db, previous["id"])["running"])
 
     def test_creation_auto_selection_rebinds_existing_company_before_world_join(self):
         store = self.store

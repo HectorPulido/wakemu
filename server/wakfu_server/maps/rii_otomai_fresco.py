@@ -9,6 +9,7 @@ from copy import deepcopy
 
 from wakfu_server import npc_observed_dialogue, npc_protectors, npc_world
 from wakfu_server.achievements import mission_dependencies, mission_progress, storage
+from wakfu_server.npc_dialogue import DialogueSpeakerUnavailable
 
 EDGES = {
     (5763, 13287): 5775,
@@ -61,7 +62,9 @@ def choose(store, account_id, generation, character, session, request):
             )
             current = store.character(account_id, character["id"], db)
             if (current["map_id"], current["instance_id"]) != (1385, 0):
-                raise ValueError("Otomai is outside the original Rii scene")
+                raise DialogueSpeakerUnavailable(
+                    "Otomai is outside the original Rii scene"
+                )
             rows = npc_world.load_scene(db, 1385, 0)
             matches = [
                 row
@@ -69,7 +72,9 @@ def choose(store, account_id, generation, character, session, request):
                 if row["reference_id"] == 5459 and npc_protectors.speaker(row)[1] == 424
             ]
             if len(matches) != 1 or not npc_world.nearby(current, matches[0]):
-                raise ValueError("Otomai is unavailable or out of range")
+                raise DialogueSpeakerUnavailable(
+                    "Otomai is unavailable or out of range"
+                )
             row = matches[0]
             observed = npc_observed_dialogue.graph(row, session.nodes)
             if (

@@ -18,9 +18,15 @@ class _FrozenList(list):
         list.__init__(self, values)
         object.__setattr__(self, "_initialized", True)
 
-    __setitem__ = __delitem__ = append = clear = extend = insert = pop = remove = (
-        reverse
-    ) = sort = __iadd__ = __imul__ = _immutable
+    __setitem__ = (
+        __delitem__
+    ) = (
+        append
+    ) = (
+        clear
+    ) = (
+        extend
+    ) = insert = pop = remove = reverse = sort = __iadd__ = __imul__ = _immutable
 
     def __deepcopy__(self, memo):
         return self
@@ -30,9 +36,9 @@ class FrozenGeometry(dict):
     """JSON-compatible snapshot created only after dungeon evidence validation."""
 
     __slots__ = ("_authority",)
-    __setitem__ = __delitem__ = clear = pop = popitem = setdefault = update = (
-        __ior__
-    ) = _immutable
+    __setitem__ = (
+        __delitem__
+    ) = clear = pop = popitem = setdefault = update = __ior__ = _immutable
     __setattr__ = __delattr__ = _immutable
 
     def __init__(self, geometry, authority):

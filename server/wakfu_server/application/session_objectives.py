@@ -952,6 +952,19 @@ class ObjectivesSessionMixin:
         )
         return DispatchResult.FALLTHROUGH
 
+    def close_unavailable_npc_dialogue(self, error):
+        npc_dialogue = self.state.npc_dialogue
+        session = self.state.npc_dialogue_session
+        if (
+            self.state.opcode != npc_dialogue.CHOICE_REQUEST
+            or not isinstance(error, npc_dialogue.DialogueSpeakerUnavailable)
+            or session is None
+        ):
+            return
+        packet = npc_dialogue.disabled_response(session)
+        self.state.npc_dialogue_session = None
+        self.runtime.send(self.state.connection, self.state.service, *packet)
+
     def handle_world_dialogue(self):
         from wakfu_server import npc_dialogue, npc_world
 
@@ -1593,6 +1606,7 @@ class ObjectivesSessionMixin:
                 detail=str(error) if isinstance(error, ValueError) else None,
                 **context,
             )
+            self.close_unavailable_npc_dialogue(error)
             return DispatchResult.CONTINUE
 
         from wakfu_server import rii_dialogue_gate
@@ -2235,6 +2249,7 @@ class ObjectivesSessionMixin:
             self.state.DatabaseError,
             self.state.PoolTimeout,
         ) as error:
+            self.close_unavailable_npc_dialogue(error)
             self.runtime.send(
                 self.state.connection,
                 self.state.service,

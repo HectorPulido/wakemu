@@ -487,6 +487,7 @@ def complete(store, ticket, body, *, location_context=None, on_dungeon_unlocked=
         environmental_action = _authorize_owned_action(
             store, db, account, generation, character, resource, rule
         )
+        recovered_seed = False
         from .planting_runtime import state_packet
 
         if environmental_action is not None:
@@ -561,7 +562,20 @@ def complete(store, ticket, body, *, location_context=None, on_dungeon_unlocked=
                     quantity_percent,
                     operation=f"flora:{token}:{item_reference}",
                 )
-                product = grant(db, character, item_reference, quantity)
+                if rule["action_id"] == 2271:
+                    from wakfu_server.achievements import rii_starter_seed
+
+                    recovered_seed = rii_starter_seed.can_recover_from_cut(
+                        db, character, resource, rule
+                    )
+                if recovered_seed:
+                    from .harvest_inventory import grant_products
+
+                    product = grant_products(
+                        db, character, {item_reference: quantity, 31007: 1}
+                    )
+                else:
+                    product = grant(db, character, item_reference, quantity)
                 packets.extend(product["packets"])
             from wakfu_server.territory_bonuses import (
                 current_region,
@@ -705,6 +719,8 @@ def complete(store, ticket, body, *, location_context=None, on_dungeon_unlocked=
         )
         if product:
             outcome["item_grants"] = product["grants"]
+        if recovered_seed:
+            outcome["native_products"] = {31007: 1}
         if dungeon_action:
             outcome["dungeon_resource_action"] = environmental_action
             outcome["consumed"] = consumed
@@ -780,6 +796,17 @@ def complete(store, ticket, body, *, location_context=None, on_dungeon_unlocked=
                     quantity=quantity,
                 )
             )
+            if recovered_seed:
+                packets.extend(
+                    mission_toolkit.settle(
+                        db,
+                        store,
+                        character,
+                        token=f"rii-flower-cut-seed:{resource['resource_uid']}",
+                        kind="resource_harvest",
+                        reference=31007,
+                    )
+                )
             if resource["map_id"] == 1361 and resource["resource_reference"] == 824:
                 from wakfu_server.achievements import incarnam_resources
 

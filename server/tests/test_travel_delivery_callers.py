@@ -72,9 +72,9 @@ class TravelDeliveryCallerTests(base.RiftTransitionRecoveryCallerTests):
         ns["POSITIONS"].account_barrier.side_effect = PositionOwnerBusy("busy owner")
         self.assertFalse(deliver())
         ns["WORLD"].leave.assert_not_called()
-        ns["POSITIONS"].account_barrier.side_effect = (
-            lambda *args, **kwargs: nullcontext()
-        )
+        ns[
+            "POSITIONS"
+        ].account_barrier.side_effect = lambda *args, **kwargs: nullcontext()
         ns["POSITIONS"].attach.side_effect = PositionBaselineChanged("new movement")
         self.assertFalse(deliver())
         ns["WORLD"].leave.assert_not_called()

@@ -103,7 +103,9 @@ def prepare_finish(
                 selected_policy = (
                     policy_resolver(db)
                     if policy_resolver is not None
-                    else policy_from_env() if policy is None else policy
+                    else policy_from_env()
+                    if policy is None
+                    else policy
                 )
                 reward = combat_rewards.award(
                     store,

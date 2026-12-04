@@ -702,8 +702,10 @@ class WorldItemActionPublicationTests(unittest.TestCase):
             join_world=lambda *_: events.append("join"),
             mark_static_sync_pending=Mock(),
         )
-        b["send"].side_effect = (
-            lambda _connection, _service, opcode, _body: events.append(opcode)
+        b[
+            "send"
+        ].side_effect = lambda _connection, _service, opcode, _body: events.append(
+            opcode
         )
         with patch(
             "wakfu_server.item_teleports.action_class", return_value="bIr"

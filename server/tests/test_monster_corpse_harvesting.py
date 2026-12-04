@@ -531,7 +531,9 @@ class MonsterCorpseHarvestTests(PostgresCase):
                 "SELECT actor_id FROM monster_corpses WHERE fight_id=%s", (fight_id,)
             ).fetchone()["actor_id"]
         corpse = dict(member, id=corpse_id, hp=0, corpse=True)
-        request = proto_field(8, self.action_id) + proto_field(16, corpse_id % (2**64))
+        request = proto_field(8, self.action_id) + proto_field(
+            16, corpse_id % (2**64)
+        )
         projected = []
 
         def project(fresh):

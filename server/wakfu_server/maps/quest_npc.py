@@ -12,6 +12,7 @@ import hashlib
 import json
 from pathlib import Path
 from functools import lru_cache
+import logging
 
 from wakfu_server.achievements import (
     brakmar_factory_daily,
@@ -39,6 +40,20 @@ _MISHELL_EARNED_ARTIFACT_CHOICES = {
     (-2251799934994305, 848, 3846, 9724): 21599,
 }
 SOURCE_SHA256 = "37c7c9763dc56a2fb29a1be608b52da817564670a40265008c54a2662e563df3"
+LOGGER = logging.getLogger(__name__)
+
+
+class StaleConversationPublication(ValueError):
+    """The database and running World have different conversation revisions."""
+
+
+def scene_publication(db):
+    """Keep the native scene and its base interactions available during revision drift."""
+    try:
+        return publication(db)
+    except StaleConversationPublication as error:
+        LOGGER.warning("%s", error)
+        return None
 
 
 @lru_cache(maxsize=1)
@@ -140,7 +155,7 @@ def publication(db):
         return None
     value = row["value"]
     if conversation._digest(value) != source_contract_digest():
-        raise ValueError(
+        raise StaleConversationPublication(
             "Published quest conversation differs from its reviewed source"
         )
     definitions, bindings = conversation.validate_rules(value)
@@ -993,7 +1008,7 @@ def try_native_overlay(
     from a translated name, an unoffered native root or a display level.
     """
     with store.connection() as db:
-        published = publication(db)
+        published = scene_publication(db)
         if published is None:
             return None
         providers = (

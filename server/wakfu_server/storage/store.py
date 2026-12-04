@@ -881,7 +881,9 @@ class Store:
         ):
             raise ValueError("Personaje no encontrado.")
 
-    def select_character(self, account_id, generation, character_id):
+    def select_character(
+        self, account_id, generation, character_id, *, just_created=False
+    ):
         with self.connection() as db:
             # Shared cosmetic writers lock account before character.
             db.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,))
@@ -907,6 +909,13 @@ class Store:
             character = self.character(account_id, character_id, db)
             if character.get("recustomization"):
                 raise ValueError("Character requires pending recustomization")
+            from wakfu_server.intro_cinematic import recover_stalled_intro
+
+            if not just_created and recover_stalled_intro(db, character):
+                from wakfu_server.achievements import incarnam_tutorial
+
+                character = self.character(account_id, character_id, db)
+                incarnam_tutorial.enter(db, self, character, previous_map=1465)
             # Expired recurring missions must be reconciled before generating
             # the absolute login snapshot. Otherwise their tracker remains
             # active while their missing cycle date hides them from the journal.

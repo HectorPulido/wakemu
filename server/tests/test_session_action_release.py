@@ -80,7 +80,8 @@ class SessionActionReleaseTests(unittest.TestCase):
             fight, {}, 0, (), (), (), snapshot, 1
         )
         refs = tuple(weakref.ref(value) for value in (transaction, fight, snapshot))
-        factory = ast.parse("""
+        factory = ast.parse(
+            """
 def connection_scope(value, request, preserve_return):
     transaction = value
     action_results = {'transaction': value}
@@ -93,7 +94,8 @@ def connection_scope(value, request, preserve_return):
     def finish_return():
         nonlocal return_owner
         return_owner = None
-""").body[0]
+"""
+        ).body[0]
         if cleanup is not None:
             factory.body.append(deepcopy(cleanup))
         completion = ast.parse(

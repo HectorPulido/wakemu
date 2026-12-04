@@ -622,6 +622,7 @@ class CombatSessionAdapter:
             terrain_effect_id=context["terrain_effect_id"],
             terrain_instance_id=context["terrain_instance_id"],
             leaders=context["leaders"],
+            kind=fight.native_fight_model,
             duration_ms=context["duration_ms"],
             viewer_id=session.character_id,
         )

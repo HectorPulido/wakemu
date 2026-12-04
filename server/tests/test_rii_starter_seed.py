@@ -14,6 +14,45 @@ class RiiStarterSeedTests(unittest.TestCase):
         self.character = {"id": 17, "account_id": 19}
         self.store = Mock()
 
+    def test_overripe_cut_recovers_seed_only_from_owned_flower_with_deficit(self):
+        character = dict(self.character, map_id=1385, instance_id=0)
+        resource = dict(
+            resource_uid=44,
+            map_id=1385,
+            instance_id=0,
+            resource_reference=825,
+            stage=4,
+        )
+        cut = dict(action_id=2271, item_reference=31006, raw_getters={"cvF": 0})
+        state = {"running": [5155], "objectives": [], "variables": {"759": 2}}
+        with patch.object(rii_starter_seed.storage, "load_locked", return_value=state):
+            self.db.execute.return_value.fetchone.return_value = (1,)
+            self.assertTrue(
+                rii_starter_seed.can_recover_from_cut(self.db, character, resource, cut)
+            )
+            self.assertEqual(self.db.execute.call_args.args[-1], (44, 17))
+            self.db.execute.return_value.fetchone.return_value = None
+            self.assertFalse(
+                rii_starter_seed.can_recover_from_cut(self.db, character, resource, cut)
+            )
+            self.db.execute.reset_mock()
+            for other in (dict(resource, stage=3), dict(resource, map_id=527)):
+                self.assertFalse(
+                    rii_starter_seed.can_recover_from_cut(
+                        self.db, character, other, cut
+                    )
+                )
+            state["objectives"] = [10598]
+            self.assertFalse(
+                rii_starter_seed.can_recover_from_cut(self.db, character, resource, cut)
+            )
+            state["objectives"] = []
+            state["variables"]["759"] = 3
+            self.assertFalse(
+                rii_starter_seed.can_recover_from_cut(self.db, character, resource, cut)
+            )
+            self.db.execute.assert_not_called()
+
     def test_missing_seed_records_receipt_before_grant(self):
         with patch.object(
             rii_starter_seed.storage, "record_event", return_value=True

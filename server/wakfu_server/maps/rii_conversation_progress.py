@@ -6,6 +6,7 @@ reconstruction: the original quest side effects were not captured.
 """
 from wakfu_server import npc_observed_dialogue, npc_protectors, npc_world
 from wakfu_server.achievements import mission_dependencies, mission_progress, storage
+from wakfu_server.npc_dialogue import DialogueSpeakerUnavailable
 
 
 # Native reference, captured speaker, final node/choice, scene and objective.
@@ -42,7 +43,9 @@ def choose(store, account_id, generation, character, session, request):
             )
             current = store.character(account_id, character["id"], db)
             if (current["map_id"], current["instance_id"]) != (map_id, 0):
-                raise ValueError("Rii conversation is outside its original scene")
+                raise DialogueSpeakerUnavailable(
+                    "Rii conversation is outside its original scene"
+                )
             rows = npc_world.load_scene(db, map_id, 0)
             matches = [
                 row
@@ -51,7 +54,9 @@ def choose(store, account_id, generation, character, session, request):
                 and npc_protectors.speaker(row)[1] == key[0]
             ]
             if len(matches) != 1 or not npc_world.nearby(current, matches[0]):
-                raise ValueError("Rii speaker is unavailable or out of range")
+                raise DialogueSpeakerUnavailable(
+                    "Rii speaker is unavailable or out of range"
+                )
             row = matches[0]
             target = 5756 if key[1:] == (5755, 13258) else 0
             if key == (424, 5774, 13307) and session.graph.get(key[1:]) == 5775:

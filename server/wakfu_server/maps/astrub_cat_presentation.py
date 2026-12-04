@@ -106,7 +106,8 @@ def _identities(values, expected):
         len(values) != expected
         or len(set(values)) != expected
         or any(
-            type(value) is not int or not -(2**53 - 1) <= value < 0 for value in values
+            type(value) is not int or not -(2**53 - 1) <= value < 0
+            for value in values
         )
     ):
         raise ValueError(

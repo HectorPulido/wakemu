@@ -18,6 +18,10 @@ class UnavailableDialogueChoice(ValueError):
     """A native option is visible but its server transition is not available."""
 
 
+class DialogueSpeakerUnavailable(ValueError):
+    """The current speaker can no longer authorize the conversation."""
+
+
 def interactions_enabled():
     """Keep NPC appearance while unqualified conversations remain disabled."""
     return False
@@ -170,7 +174,9 @@ class DialogueSession:
             raise ValueError("Stale or unsolicited dialogue choice")
         if not self.authorize_speaker(self.speaker_id, node_id):
             self.close()
-            raise ValueError("NPC is no longer available or in interaction range")
+            raise DialogueSpeakerUnavailable(
+                "NPC is no longer available or in interaction range"
+            )
         node = self._node(node_id)
         # Native UI emits -1 for a terminal node; -2 only advances local text.
         if choice_id == -1 and not node["choices"]:

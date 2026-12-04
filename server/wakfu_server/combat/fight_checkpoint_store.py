@@ -31,6 +31,14 @@ EPHEMERAL_FIGHT_FIELDS = frozenset(
 )
 
 
+class StaleCheckpointSession(ValueError):
+    """A writer lost its authenticated login while a checkpoint was queued."""
+
+    def __init__(self, account_id):
+        super().__init__("Fight checkpoint session is stale")
+        self.account_id = account_id
+
+
 def checkpoint_digest(state):
     """Stable identity for reconciling an uncertain write without retaining its FSM."""
     return hashlib.sha256(
@@ -493,7 +501,7 @@ class Checkpoints:
             (account_id, generation, self.store.now()),
         ).fetchone()
         if row is None:
-            raise ValueError("Fight checkpoint session is stale")
+            raise StaleCheckpointSession(account_id)
         return row
 
     @staticmethod

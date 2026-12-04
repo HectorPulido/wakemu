@@ -64,7 +64,7 @@ def _overlay_actions(db, rows, character):
         for item in quest_npc._reviewed_source()["placements"]
     ):
         return {}
-    published = quest_npc.publication(db)
+    published = quest_npc.scene_publication(db)
     if published is None:
         return {}
     state = db.execute(

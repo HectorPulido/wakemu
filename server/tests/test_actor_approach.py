@@ -636,6 +636,72 @@ class NpcApproachTargetTests(unittest.TestCase):
                 with self.assertRaises(ApproachUnavailable):
                     approach_path(terrain, stance, foreign.__contains__)
 
+    def test_huly_is_reachable_from_both_adjacent_walkable_cells(self):
+        row = dict(
+            self.row,
+            actor_id=-1706442046308322,
+            reference_id=5461,
+            map_id=1385,
+            x=-17,
+            y=-4,
+            z=17,
+            interaction_range=4,
+        )
+        terrain, physical = npc_approach_target.exploration_geometry(row["map_id"])
+        self.assertTrue(physical)
+        self.assertFalse(terrain.incoming.get((-17, -4, 17)))
+        goals = npc_approach_target.exploration_approach_cells(terrain, row)
+        for stance in ((-17, -3, 17), (-16, -4, 17)):
+            with self.subTest(stance=stance):
+                self.assertEqual(
+                    approach_path(terrain, stance, goals.__contains__), (stance,)
+                )
+
+    def test_kheperalia_is_reachable_from_the_main_rii_path(self):
+        row = dict(
+            self.row,
+            actor_id=-1706442046308328,
+            reference_id=5467,
+            map_id=1385,
+            x=12,
+            y=32,
+            z=1,
+            interaction_range=4,
+        )
+        terrain, physical = npc_approach_target.exploration_geometry(row["map_id"])
+        self.assertTrue(physical)
+        self.assertFalse(terrain.incoming.get((12, 32, 1)))
+        goals = npc_approach_target.exploration_approach_cells(terrain, row)
+        self.assertIn((11, 32, 1), goals)
+        path = approach_path(terrain, (9, 25, 1), goals.__contains__)
+        self.assertIn(path[-1], goals)
+        self.assertLessEqual(len(path), 7)
+
+    def test_astrub_grandmother_is_reachable_after_the_arrival_cinematic(self):
+        from wakfu_server import astrub_arrival_scene as arrival
+
+        x, y, z = arrival.GRANDMOTHER_POSITION
+        row = dict(
+            self.row,
+            actor_id=-1776810787923716,
+            reference_id=arrival.GRANDMOTHER_REFERENCE_ID,
+            map_id=arrival.MAP_ID,
+            instance_id=arrival.INSTANCE_ID,
+            x=x,
+            y=y,
+            z=z,
+            interaction_range=4,
+        )
+        terrain, physical = npc_approach_target.exploration_geometry(row["map_id"])
+        self.assertTrue(physical)
+        self.assertFalse(terrain.incoming.get(arrival.GRANDMOTHER_POSITION))
+        goals = npc_approach_target.exploration_approach_cells(terrain, row)
+        self.assertIn((-1, -2, 0), goals)
+        self.assertEqual(
+            approach_path(terrain, arrival.FINISH_POSITION, goals.__contains__),
+            (arrival.FINISH_POSITION, (-3, -3, 0)),
+        )
+
     def test_malformed_and_choice_packets_do_not_resolve_or_access_store(self):
         for opcode, body in ((13222, b"short"), (12535, bytes(12)), (12058, bytes(8))):
             with self.subTest(opcode=opcode):
@@ -667,6 +733,55 @@ class NpcApproachTargetTests(unittest.TestCase):
                         ),
                         self.row,
                     )
+
+    def test_stale_quest_publication_does_not_block_native_rii_npc_clicks(self):
+        from contextlib import nullcontext
+        from wakfu_server import quest_npc, rii_dialogue_gate
+
+        character = dict(self.character, map_id=1385)
+        self.store.connection.side_effect = lambda: nullcontext(self.db)
+        self.db.execute.return_value.fetchone.return_value = {"value": {}}
+        with (
+            patch.object(quest_npc, "source_contract_digest", return_value="current"),
+            patch.object(quest_npc.LOGGER, "warning"),
+            patch.object(npc_approach_target.npc_world, "load_scene") as load_scene,
+        ):
+            for actor, reference, action in (
+                (-1706442046308322, 5461, 1243),
+                (-1706442046308328, 5467, 1255),
+            ):
+                with self.subTest(actor=actor):
+                    row = dict(
+                        self.row,
+                        actor_id=actor,
+                        reference_id=reference,
+                        map_id=1385,
+                        action_ids=[action],
+                    )
+                    load_scene.return_value = [row]
+                    body = struct.pack(">qq", actor, action)
+                    self.assertEqual(
+                        npc_approach_target.resolve(self.store, character, 13222, body),
+                        row,
+                    )
+                    self.assertIsNone(
+                        quest_npc.try_native_overlay(
+                            self.store,
+                            1,
+                            "current",
+                            character,
+                            actor,
+                            action,
+                            character_provider=lambda: character,
+                            provider_field=None,
+                        )
+                    )
+                    self.assertTrue(
+                        rii_dialogue_gate.allow(13222, body, character, None)
+                    )
+            self.store.lock_character.assert_not_called()
+            with self.assertRaises(quest_npc.StaleConversationPublication):
+                quest_npc.publication(self.db)
 
     def test_quest_target_uses_published_interaction_anchor(self):
         from contextlib import nullcontext

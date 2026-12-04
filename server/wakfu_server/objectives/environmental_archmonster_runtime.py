@@ -15,6 +15,10 @@ from .environmental_runtime import integer
 
 CONTRACT = "wakemu.native-count-archmonster-world-birth.v1"
 REGION_PAUSE_MS = 70000  # Declared 10-second announcement plus 60-second separation.
+RII_SCOPE = (1385, 0, 93601)
+RII_FLOWER = 825
+# Wakemu enables only these two disabled source memberships for the Rii achievement.
+RII_MEMBERSHIPS = {(-2107, 5526): (">", 130), (-2108, 5527): ("<", 10)}
 
 
 def _digest(value):
@@ -92,9 +96,49 @@ def _counts(db, map_id, instance_id, region_id):
     return counts
 
 
-def _eligible(db, source, counts):
-    if source["blocked_by_membership"]:
+def _rii_flower_count(db):
+    from wakfu_server.planting_cells import surface
+
+    map_id, instance_id, region_id = RII_SCOPE
+    if not db.execute(
+        "SELECT pg_try_advisory_xact_lock(hashtextextended(%s,0)) AS held",
+        (f"flora-population:{map_id}:{instance_id}",),
+    ).fetchone()["held"]:
+        return None
+    flowers = 0
+    for row in db.execute(
+        "SELECT x,y,z FROM planted_resources WHERE map_id=%s AND instance_id=%s "
+        "AND resource_reference=%s AND stage NOT IN (0,16)",
+        (map_id, instance_id, RII_FLOWER),
+    ):
+        try:
+            found = surface(map_id, row["x"], row["y"], row["z"])["region_id"]
+        except ValueError:
+            return None
+        if type(found) is not int or found == 0 or found < -1:
+            return None
+        flowers += found == region_id
+    return flowers
+
+
+def _eligible(db, source, counts, *, scope=None, flowers=None):
+    rii_membership = None
+    if (
+        source["blocked_by_membership"]
+        and scope == RII_SCOPE
+        and source["source_key"] == "installed-environmental-source-v1"
+    ):
+        rii_membership = RII_MEMBERSHIPS.get(
+            (source["scenario_id"], source["monster_reference"])
+        )
+    if source["blocked_by_membership"] and rii_membership is None:
         return False
+    if rii_membership is not None:
+        if flowers is None or counts[source["monster_reference"]] >= 1:
+            return False
+        comparison, threshold = rii_membership
+        if not (flowers < threshold if comparison == "<" else flowers > threshold):
+            return False
     members = db.execute(
         "SELECT * FROM archmonster_spawn_memberships WHERE source_key=%s "
         "AND scenario_id=%s ORDER BY group_id",
@@ -102,15 +146,41 @@ def _eligible(db, source, counts):
     ).fetchall()
     if not members:
         raise ValueError("Archmonster lacks original membership predicates")
+    if rii_membership is not None and len(members) != 1:
+        raise ValueError("Rii archmonster has unexpected memberships")
     eligible = False
     for member in members:
-        if member["literal_false"]:
+        if member["literal_false"] and rii_membership is None:
             continue
         predicates = db.execute(
             "SELECT * FROM archmonster_spawn_predicates WHERE source_key=%s "
             "AND scenario_id=%s AND group_id=%s ORDER BY ordinal",
             (source["source_key"], source["scenario_id"], member["group_id"]),
         ).fetchall()
+        if rii_membership is not None:
+            breed = source["monster_reference"]
+            expected = [
+                ("GetResourceCountInZone", RII_FLOWER, comparison, threshold),
+                ("GetMonsterCountInZone", breed, "<", 1),
+                ("GetNbMonstersInZone", breed, "<", 1),
+            ]
+            predicate_fields = ("function_name", "reference", "comparison", "threshold")
+            original = "and".join(
+                f"{function}({reference}){operator}{limit}"
+                for function, reference, operator, limit in expected
+            )
+            if (
+                member["group_id"] != 431
+                or member["literal_false"] is not True
+                or [tuple(p[key] for key in predicate_fields) for p in predicates]
+                != expected
+                or re.sub(r"\s+", "", member["original_criterion"])
+                != original + "andFalse"
+            ):
+                raise ValueError(
+                    "Rii archmonster membership differs from original evidence"
+                )
+            return True
         if (
             len(predicates) != 2
             or {p["function_name"] for p in predicates}
@@ -173,8 +243,9 @@ def _birth(db, store, groups, location, now_ms, occupied):
         "WHERE b.map_id=%s AND b.region_id=%s ORDER BY s.scenario_id",
         (policy["cooldown_ms"], policy["policy_version"], scope[0], scope[2]),
     ).fetchall()
+    flowers = _rii_flower_count(db) if scope == RII_SCOPE else None
     for source in sources:
-        if not _eligible(db, source, counts):
+        if not _eligible(db, source, counts, scope=scope, flowers=flowers):
             continue
         if (
             source["requested_group_count"] != 1

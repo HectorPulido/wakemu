@@ -282,9 +282,9 @@ def main():
         Path("client/lib/wakfu-client.jar").read_bytes()
     ).hexdigest()
     catalog["jar_sha256"] = jarhash
-    catalog["scope"] = (
-        "Nt/Nx descendants with a literal opcode in d(); excludes internal UI messages; may omit dynamic/inherited opcode classes."
-    )
+    catalog[
+        "scope"
+    ] = "Nt/Nx descendants with a literal opcode in d(); excludes internal UI messages; may omit dynamic/inherited opcode classes."
     Path("database/protocol/catalog.json").write_text(
         json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"
     )

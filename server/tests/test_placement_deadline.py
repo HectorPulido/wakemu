@@ -197,7 +197,8 @@ class PlacementDeadlinePolicyPostgresTests(PostgresCase):
 
         fight_id = create_fight(self.store, account, generation, character["id"])
         with self.store.connection() as db:
-            db.execute("""
+            db.execute(
+                """
                 CREATE FUNCTION reject_active_fight_for_test() RETURNS trigger
                 LANGUAGE plpgsql AS $$
                 BEGIN
@@ -206,12 +207,15 @@ class PlacementDeadlinePolicyPostgresTests(PostgresCase):
                     END IF;
                     RETURN NEW;
                 END $$
-            """)
-            db.execute("""
+            """
+            )
+            db.execute(
+                """
                 CREATE TRIGGER reject_active_fight_for_test
                 BEFORE UPDATE OF status ON combat_fights
                 FOR EACH ROW EXECUTE FUNCTION reject_active_fight_for_test()
-            """)
+            """
+            )
 
         original_fight = SimpleNamespace(id=fight_id, phase="placement")
         original_messages = SimpleNamespace(native_action_id=4)

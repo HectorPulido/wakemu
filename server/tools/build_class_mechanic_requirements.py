@@ -470,9 +470,9 @@ def build(output, evidence_path=None):
                 "root_samples",
             )
         }
-        record["requirements"][key]["zero_casting_flags_costs_verified"] = (
-            referenced_manifest["zero_casting_verified"]
-        )
+        record["requirements"][key][
+            "zero_casting_flags_costs_verified"
+        ] = referenced_manifest["zero_casting_verified"]
         attach(record, key)
 
     for structure in conditions["native_structural_classes"]:

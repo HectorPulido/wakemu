@@ -9,6 +9,7 @@ from wakfu_server.intro_cinematic import (
     ogrest_actor,
     private_instance_id,
     assign_new_character,
+    recover_stalled_intro,
 )
 
 
@@ -55,6 +56,21 @@ class IntroCinematicTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             assign_new_character(db, 42, 123, tutorial=1)
 
+    def test_recovery_targets_only_the_owned_intro_instance(self):
+        db = Mock()
+        db.execute.return_value.rowcount = 1
+        owner = {"id": 7, "account_id": 42, "map_id": 1465}
+        self.assertFalse(
+            recover_stalled_intro(db, {**owner, "instance_id": private_instance_id(8)})
+        )
+        db.execute.assert_not_called()
+        self.assertTrue(
+            recover_stalled_intro(db, {**owner, "instance_id": private_instance_id(7)})
+        )
+        self.assertEqual(
+            db.execute.call_args.args[1], (1361, 7, 42, 1465, private_instance_id(7))
+        )
+
     def test_character_creation_request_passes_native_tutorial_choice(self):
         from wakfu_server.creation import create
 
@@ -72,29 +88,38 @@ class IntroCinematicTest(unittest.TestCase):
             self.assertEqual(create(store, 42, 9, body), (0, {"id": 123}))
             self.assertIs(store.create_character.call_args.kwargs["tutorial"], flag)
 
-    def test_capture_sequence_and_scoped_callbacks(self):
+    def test_ready_starts_the_video_without_waiting_for_another_map_load(self):
         ogrest = -123456789
         scene = IntroCinematic(ogrest)
-        self.assertEqual(
-            scene.start(), (13411, struct.pack(">BiiB", 0, 23908, 2698, 0))
-        )
+        self.assertEqual(scene.start(100), scenario_event(23909, 2698))
         callback = lambda value: struct.pack(">i", value)
-        self.assertIsNone(scene.receive(callback(23909), map_id=1465))
-        self.assertIsNone(scene.receive(callback(23908), map_id=527))
+        self.assertIsNone(scene.receive(callback(23908), map_id=1465, now=101))
+        self.assertIsNone(scene.receive(callback(23909), map_id=527, now=102))
         self.assertEqual(
-            scene.receive(callback(23908), map_id=1465), scenario_event(23909, 2698)
-        )
-        self.assertEqual(
-            scene.receive(callback(23909), map_id=1465),
+            scene.receive(callback(23909), map_id=1465, now=158),
             scenario_event(23910, 2698, ogrest),
         )
+        self.assertIsNone(scene.receive(callback(23909), map_id=1465, now=159))
         self.assertEqual(
-            scene.receive(callback(23910), map_id=1465), scenario_event(23912, 2698)
+            scene.receive(callback(23910), map_id=1465, now=234),
+            scenario_event(23912, 2698),
         )
         self.assertEqual(
-            scene.receive(callback(23912), map_id=1465), ("enter_incarnam", 1361)
+            scene.receive(callback(23912), map_id=1465, now=276),
+            ("enter_incarnam", 1361),
         )
-        self.assertIsNone(scene.receive(callback(23912), map_id=1465))
+        self.assertIsNone(scene.receive(callback(23912), map_id=1465, now=277))
+        self.assertFalse(scene.expired(1000))
+
+    def test_missing_callback_expires_only_after_the_stage_can_finish(self):
+        scene = IntroCinematic(ogrest_actor(99)[0])
+        self.assertFalse(scene.expired(100))
+        scene.start(100)
+        self.assertFalse(scene.expired(179))
+        self.assertTrue(scene.expired(180))
+        scene.receive(struct.pack(">i", 23909), map_id=1465, now=160)
+        self.assertFalse(scene.expired(254))
+        self.assertTrue(scene.expired(255))
 
     def test_rejects_malformed_and_too_many_arguments(self):
         for body in (b"", b"\x00" * 3, b"\x00" * 5):
@@ -103,35 +128,22 @@ class IntroCinematicTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             scenario_event(1, 2, *range(256))
 
-    def test_reconnect_restarts_and_duplicate_callbacks_do_not_repeat_events(self):
-        callback = lambda value: struct.pack(">i", value)
-        first = IntroCinematic(ogrest_actor(99)[0])
-        self.assertEqual(first.start(), scenario_event(23908, 2698))
-        first.receive(callback(23908), map_id=1465)
-        first.receive(callback(23909), map_id=1465)
-        self.assertIsNone(first.receive(callback(23909), map_id=1465))
-        reconnected = IntroCinematic(ogrest_actor(99)[0])
-        self.assertEqual(reconnected.start(), scenario_event(23908, 2698))
-        self.assertIsNone(reconnected.receive(callback(23910), map_id=1465))
-        self.assertEqual(
-            reconnected.receive(callback(23908), map_id=1465),
-            scenario_event(23909, 2698),
-        )
-
     def test_failed_final_transition_can_retry_without_replaying_videos(self):
         callback = lambda value: struct.pack(">i", value)
         scene = IntroCinematic(ogrest_actor(99)[0])
         with self.assertRaises(ValueError):
             scene.retry_completion()
-        for event in (23908, 23909, 23910):
-            scene.receive(callback(event), map_id=1465)
+        for event in (23909, 23910):
+            scene.receive(callback(event), map_id=1465, now=100)
         self.assertEqual(
-            scene.receive(callback(23912), map_id=1465), ("enter_incarnam", 1361)
+            scene.receive(callback(23912), map_id=1465, now=100),
+            ("enter_incarnam", 1361),
         )
-        self.assertIsNone(scene.receive(callback(23912), map_id=1465))
+        self.assertIsNone(scene.receive(callback(23912), map_id=1465, now=100))
         scene.retry_completion()
         self.assertEqual(
-            scene.receive(callback(23912), map_id=1465), ("enter_incarnam", 1361)
+            scene.receive(callback(23912), map_id=1465, now=100),
+            ("enter_incarnam", 1361),
         )
 
 

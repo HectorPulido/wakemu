@@ -315,6 +315,9 @@ class SessionSchedulerMixin:
             now = time.monotonic()
             if not self._observe_session_health(now):
                 return False
+            scene = self.state.intro_cinematic_scene
+            if scene is not None and scene.expired(now):
+                self.finish_intro_cinematic(recovered=True)
             if self.state.hero_switch_pending is not None:
                 # The selected hero joins World only after its native ACK.
                 # Keep the account lease alive while deferring all actor

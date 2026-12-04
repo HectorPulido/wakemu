@@ -615,9 +615,9 @@ class PublicationRecoverySocketAdapterTests(unittest.TestCase):
                             funcs["complete_aborted_native_return"].__closure__,
                         )
                     )
-                    completion_cells["execute_test_command"].cell_contents = (
-                        command_after_ack
-                    )
+                    completion_cells[
+                        "execute_test_command"
+                    ].cell_contents = command_after_ack
                 store.busy = True
                 self.assertEqual(
                     funcs["receiver_native_return"](

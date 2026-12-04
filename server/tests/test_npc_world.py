@@ -1,9 +1,11 @@
 import struct
 import unittest
+from unittest.mock import Mock, patch
 
 from wakfu_server.maps.npc_world import (
     begin,
     decode_interaction,
+    load_scene,
     nearby,
     spawn,
     validate_placements,
@@ -46,6 +48,27 @@ class NpcWorldTests(unittest.TestCase):
             ],
             "translations": {"es": {"content.7.2986": "Arh Kayuh"}},
         }
+
+    def test_stale_quest_catalog_keeps_ordinary_scene_actors_available(self):
+        from wakfu_server import quest_npc
+
+        stale_actor = dict(
+            self.row,
+            actor_id=self.row["actor_id"] - 1,
+            x=self.row["x"] - 1,
+            provenance=quest_npc.PREFIX + "test",
+        )
+        db = Mock()
+        db.execute.return_value.fetchall.return_value = [self.row, stale_actor]
+        db.execute.return_value.fetchone.return_value = {"value": {}}
+        with (
+            patch.object(quest_npc, "source_contract_digest", return_value="current"),
+            patch("wakfu_server.maps.npc_world.catalog", return_value=self.native),
+            self.assertLogs("wakfu_server.quest_npc", level="WARNING"),
+        ):
+            self.assertEqual(load_scene(db, 1134, 0), (self.row,))
+            with self.assertRaises(quest_npc.StaleConversationPublication):
+                quest_npc.publication(db)
 
     def test_visible_native_actor_packet_and_click_contract(self):
         opcode, body = spawn(self.row, self.native)

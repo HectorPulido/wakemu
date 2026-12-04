@@ -143,7 +143,7 @@ def _published_native_anchor(db, character, actor, action, request):
     """Reattest an existing provider before projecting its published approach."""
     from wakfu_server import quest_npc
 
-    published = quest_npc.publication(db)
+    published = quest_npc.scene_publication(db)
     if published is None:
         return None
     item = next(

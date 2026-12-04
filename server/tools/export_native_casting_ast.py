@@ -157,7 +157,9 @@ def main():
                     else (
                         "native_only"
                         if native_success
-                        else "local_only" if local_success else "both_reject"
+                        else "local_only"
+                        if local_success
+                        else "both_reject"
                     )
                 )
                 counts[row["parse_comparison"]] += 1

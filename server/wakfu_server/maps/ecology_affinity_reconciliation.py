@@ -43,7 +43,9 @@ def evaluate(receipt):
     expected = (
         policy["balance_delta"]
         if new_distance < old_distance
-        else policy["imbalance_delta"] if new_distance > old_distance else 0
+        else policy["imbalance_delta"]
+        if new_distance > old_distance
+        else 0
     )
     expected_applied = (
         max(-LIMIT, min(LIMIT, receipt["before_value"] + expected))

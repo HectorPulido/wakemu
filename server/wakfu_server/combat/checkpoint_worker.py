@@ -436,6 +436,8 @@ class CheckpointWorker:
         Called only before registry takeover, never under its fight lock. SQL
         remains on the worker; repeated idle probes cannot reset retry budgets.
         """
+        from .fight_checkpoint_store import StaleCheckpointSession
+
         deadline = time.monotonic() + timeout
         key = (account_id, generation)
         with self.condition:
@@ -458,11 +460,18 @@ class CheckpointWorker:
                 if (
                     state is None
                     or state["error"] is None
-                    or not self._transient(state["error"])
                     or key in state["takeover_attempts"]
                     or generation == previous_generation
                     or state["recovery"] is None
                 ):
+                    raise
+                error = state["error"]
+                stale_owner_session = (
+                    isinstance(error, StaleCheckpointSession)
+                    and error.account_id == account_id
+                    and state["recovery"]["account_id"] == account_id
+                )
+                if not self._transient(error) and not stale_owner_session:
                     raise
                 state["takeover_attempts"].add(key)
                 state["takeover_previous"][key] = previous_generation

@@ -51,9 +51,9 @@ def native_effect(row):
             raise ValueError("Missing original native fKP contract")
         # Installed eVE.fKP returns rzi||rzj; eVy/eVH do not override it.
         effect["native_active_effect"] = fields["eVE.rzi"] or fields["eVE.rzj"]
-        effect["native_active_effect_source"] = (
-            "original eVE.fKP:rzi||rzj, eVy/eVH inherited; raw native fields"
-        )
+        effect[
+            "native_active_effect_source"
+        ] = "original eVE.fKP:rzi||rzj, eVy/eVH inherited; raw native fields"
     effect["native_timing_checks"] = {
         level: samples[level]["timing"] for level in ("0", "1", "200", "32767")
     }

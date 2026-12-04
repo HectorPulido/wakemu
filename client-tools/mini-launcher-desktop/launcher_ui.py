@@ -258,7 +258,8 @@ class Launcher(QMainWindow):
             self.request("state", {}, self.state_loaded)
 
     def build_ui(self):
-        self.setStyleSheet("""
+        self.setStyleSheet(
+            """
             QMainWindow, QDialog { background: #f5f8fa; color: #173746; }
             QWidget { color: #173746; font-size: 14px; }
             QLineEdit, QComboBox { background: white; padding: 7px; border: 1px solid #d4dde1; border-radius: 5px; }
@@ -272,7 +273,8 @@ class Launcher(QMainWindow):
             QCheckBox::indicator { width: 17px; height: 17px; border: 1px solid #a6b8c0; border-radius: 3px; background: white; }
             QCheckBox::indicator:checked { background: #287c81; }
             QScrollArea, QScrollArea > QWidget > QWidget { background: #f5f8fa; border: 0; }
-        """)
+        """
+        )
         outer = QWidget()
         self.setCentralWidget(outer)
         layout = QVBoxLayout(outer)

@@ -231,9 +231,9 @@ class SessionCleanupFinallyTests(unittest.TestCase):
         namespace["fight"] = SimpleNamespace(id=77, phase="active")
         # This retry scenario releases an obsolete generation. A still-active
         # generation deliberately retains its combat group in production.
-        namespace["COMBAT_SESSIONS"].registry.lease_generation_active = (
-            lambda _generation: False
-        )
+        namespace[
+            "COMBAT_SESSIONS"
+        ].registry.lease_generation_active = lambda _generation: False
         checkpoint_calls = []
 
         def checkpoint(status):

@@ -99,7 +99,11 @@ def new_group_probability(group_size, configuration):
     odds = (
         0.08
         if group_size < 4
-        else 0.55 if group_size == 4 else 0.90 if group_size == 5 else 0.98
+        else 0.55
+        if group_size == 4
+        else 0.90
+        if group_size == 5
+        else 0.98
     )
     if baseline in (0, 1):
         return float(baseline)

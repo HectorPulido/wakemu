@@ -441,9 +441,9 @@ class WithdrawalDispatcherTests(unittest.TestCase):
                     actual_publish(candidate)
                     publication_order.append("marker-published")
 
-                context["COMBAT_SESSIONS"].withdraw_pve.side_effect = (
-                    committed_withdrawal
-                )
+                context[
+                    "COMBAT_SESSIONS"
+                ].withdraw_pve.side_effect = committed_withdrawal
                 context["publish_external_marker"] = Mock(side_effect=observe_publish)
 
                 def prepare(*args):

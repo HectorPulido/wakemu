@@ -1,4 +1,4 @@
-"""One-time reconstructed seed supply for Rii's ecosystem lesson.
+"""Seed supply and recovery for Rii's ecosystem lesson.
 
 This is a local recovery policy, not a recovered original NPC reward. The
 caller starts quest 5155 in the same owned-character transaction; planting and
@@ -6,6 +6,37 @@ harvesting still use their ordinary native mechanics.
 """
 
 from . import rewards, storage
+
+
+def can_recover_from_cut(db, character, resource, rule):
+    """Recover a seed from a student's own overripe flower once it is cut."""
+    if (
+        (character["map_id"], character["instance_id"]) != (1385, 0)
+        or (resource["map_id"], resource["instance_id"]) != (1385, 0)
+        or (resource["resource_reference"], resource["stage"]) != (825, 4)
+        or rule["action_id"] != 2271
+        or rule["item_reference"] != 31006
+        or rule["raw_getters"]["cvF"] != 0
+    ):
+        return False
+    state = storage.load_locked(db, character["id"])
+    if (
+        5155 not in state["running"]
+        or 10598 in state["objectives"]
+        or state["variables"].get("759", 0) >= 3
+    ):
+        return False
+    return (
+        db.execute(
+            "SELECT 1 FROM planting_receipts p WHERE p.resource_uid=%s "
+            "AND p.character_id=%s AND p.success "
+            "AND NOT EXISTS (SELECT 1 FROM resource_harvest_receipts h "
+            "WHERE h.resource_uid=p.resource_uid AND h.character_id=p.character_id "
+            "AND h.action_id=2269)",
+            (resource["resource_uid"], character["id"]),
+        ).fetchone()
+        is not None
+    )
 
 
 def grant_if_missing(db, store, character):

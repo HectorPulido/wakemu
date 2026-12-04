@@ -46,6 +46,10 @@ _REVIEWED_REPLY_REVISIONS = {
         "388c1ab7d8d3c0d836bf36ab6aca41fa9116c6ff05c2edb99bdaa5d173c0da26",
     ),
     (
+        "388c1ab7d8d3c0d836bf36ab6aca41fa9116c6ff05c2edb99bdaa5d173c0da26",
+        "274cb2c17e6ead8503d3738407116c81be682251d7fb09c23d762643c02c861a",
+    ),
+    (
         "2a97425d1b487098d1404dc6e29ccb29e96c51ea5ac6135d414631a29a00e37a",
         "0e411f95ec714bae60b9518aba2eb3845821f0e26e66e4f5a54dca1a8fcb2822",
     ),

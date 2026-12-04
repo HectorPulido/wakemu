@@ -407,6 +407,40 @@ class CheckpointWorkerTests(unittest.TestCase):
                 worker.flush_for_takeover(1, 1, "old", "new", timeout=1)
         self.assertEqual(len(attempts), 6)
 
+    def test_reconnect_rebinds_checkpoint_from_expired_login_without_retrying_it(self):
+        from wakfu_server.fight_checkpoint_store import StaleCheckpointSession
+
+        worker, database = self.worker(workers=1)
+        database.release.set()
+        original = database.save_prepared
+        writes, transfers = [], []
+
+        def save(account, generation, *args, **kwargs):
+            writes.append((account, generation))
+            if generation == "old":
+                raise StaleCheckpointSession(account)
+            return original(account, generation, *args, **kwargs)
+
+        def recover(account, old, new, fight, receipt, **kwargs):
+            transfers.append((account, old, new))
+            self.assertEqual((receipt["account_id"], receipt["generation"]), (1, "old"))
+            return dict(committed=False)
+
+        database.save_prepared = save
+        database.recover_write_for_takeover = recover
+        value = shared()
+        worker.submit(value, 2, "peer")
+        self.assertTrue(worker.flush_fight(1, timeout=1))
+        worker.submit(value, 1, "old")
+        with self.assertRaisesRegex(ValueError, "checkpoint failed"):
+            worker.flush_for_takeover(1, 2, "peer", "peer-new", timeout=1)
+        self.assertEqual(transfers, [])
+        self.assertTrue(worker.flush_for_takeover(1, 1, "old", "new", timeout=1))
+        worker.takeover_writer(1, 1, "old", "new")
+        self.assertEqual(writes, [(2, "peer"), (1, "old"), (1, "new")])
+        self.assertEqual(transfers, [(1, "old", "new")])
+        self.assertEqual(worker.states[1]["owners"], {1: "new", 2: "peer"})
+
     def test_later_login_reconciles_lost_membership_transfer_responses(self):
         worker, database = self.worker(workers=1)
         database.release.set()

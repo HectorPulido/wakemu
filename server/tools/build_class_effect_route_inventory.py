@@ -240,7 +240,9 @@ def build(output=None):
         status = (
             "registered"
             if any(not b["construction_guards"] for b in bindings)
-            else "gated" if bindings else "no_handler"
+            else "gated"
+            if bindings
+            else "no_handler"
         )
         membership = {
             domain: sorted({breed for key, _ in nodes for breed in owners[key][domain]})

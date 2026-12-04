@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from psycopg import DatabaseError
+from postgres_case import PostgresCase
 from wakfu_server.combat_group_store import PersistentGroups
 from wakfu_server.combat_actor_snapshot import native_actor_catalog
 from wakfu_server.combat_obstacle_condition import footprint
@@ -13,6 +14,113 @@ from wakfu_server.monsters import owned_instance, reference
 from wakfu_server.npc_actor_identity import allocate_block
 from wakfu_server.objectives import environmental_archmonster_geometry as geometry
 from wakfu_server.objectives import environmental_archmonster_runtime as runtime
+
+
+class RiiCelestialArchmonsterTests(PostgresCase):
+    def test_both_rii_species_keep_flower_boundaries_live_cap_and_cooldown(self):
+        from wakfu_server.objectives import environmental_presence as presence
+        from wakfu_server.planting import RESOURCES
+        from wakfu_server.planting_cells import cells, suitability
+        from wakfu_server.world import World
+
+        map_id, instance_id, region_id = runtime.RII_SCOPE
+        location = dict(map_id=map_id, instance_id=instance_id, region_id=region_id)
+        account = self.store.register("rii-celestial-test", "test-password")["id"]
+        character = self.store.create_character(account, "Celestial Tester")
+        generation = self.store.begin_session(account)
+        self.store.select_character(account, generation, character["id"])
+        character.update(location, x=12, y=29, z=1)
+        world = World(
+            lambda _: b"", lambda _: b"", lambda *_: True, deliver_batch=lambda *_: True
+        )
+        world.join(generation, SimpleNamespace(shutdown=lambda *_: None), character)
+        registry = PersistentGroups(self.store)
+        self.enterContext(patch.object(presence, "_world", world))
+        points = [
+            (x, y, surfaces[0]["z"])
+            for (x, y), surfaces in cells(map_id).items()
+            if len(surfaces) == 1
+            and surfaces[0]["region_id"] == region_id
+            and suitability(surfaces[0]["ground_id"], RESOURCES[runtime.RII_FLOWER])
+        ][:131]
+        self.assertEqual(len(points), 131)
+        now = int(self.store.now().timestamp() * 1000)
+
+        def poll(at):
+            return runtime.poll(
+                self.store, world, registry, location=location, now_ms=at
+            )
+
+        def plant(start, stop):
+            with self.store.connection() as db:
+                for i in range(start, stop):
+                    db.execute(
+                        "INSERT INTO planted_resources "
+                        "(resource_uid,map_id,instance_id,x,y,z,resource_reference,stage,creation_time) "
+                        "VALUES(%s,%s,%s,%s,%s,%s,%s,4,%s)",
+                        (
+                            500000 + i,
+                            map_id,
+                            instance_id,
+                            *points[i],
+                            runtime.RII_FLOWER,
+                            now,
+                        ),
+                    )
+
+        def birth(at, breed):
+            (identity,) = poll(at)
+            with self.store.connection() as db:
+                result = db.execute(
+                    "SELECT * FROM archmonster_spawn_births WHERE spawn_id=%s",
+                    (identity,),
+                ).fetchone()
+            self.assertEqual(result["monster_reference"], breed)
+            self.assertEqual(result["native_level"], 8)
+            return result
+
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE archmonster_spawn_active SET enabled=true WHERE singleton"
+            )
+            source = db.execute(
+                "SELECT * FROM archmonster_spawn_sources WHERE scenario_id=-2108"
+            ).fetchone()
+            for fake_scope, fake_source in (
+                ((1385, 7, 93601), source),
+                (runtime.RII_SCOPE, dict(source, scenario_id=-2109)),
+            ):
+                self.assertFalse(
+                    runtime._eligible(
+                        db, fake_source, Counter(), scope=fake_scope, flowers=0
+                    )
+                )
+
+        plant(0, 10)
+        self.assertEqual(poll(now), ())
+        with self.store.connection() as db:
+            db.execute("DELETE FROM planted_resources WHERE resource_uid=500009")
+        dark = birth(now + 1, 5527)
+        with self.store.connection() as db:
+            fight_id = db.execute(
+                "INSERT INTO combat_fights(status,fight_kind) VALUES('active','pve') RETURNING id"
+            ).fetchone()["id"]
+        group = (map_id, instance_id, dark["group_id"])
+        lease, _ = registry.claim(group, generation, fight_id)
+        self.assertTrue(registry.finish(lease, defeated=True))
+        self.assertEqual(poll(dark["cooldown_until_ms"] - 1), ())
+        second = birth(dark["cooldown_until_ms"], 5527)
+        # The living group still blocks a birth after the cooldown.
+        self.assertEqual(poll(second["cooldown_until_ms"]), ())
+
+        plant(9, 130)
+        next_poll = second["cooldown_until_ms"] + 1
+        self.assertEqual(poll(next_poll), ())
+        plant(130, 131)
+        celestial = birth(next_poll + 1, 5526)
+        groups = registry.available(map_id, instance_id)
+        member = next(row for row in groups if row["key"][2] == celestial["group_id"])
+        self.assertEqual([actor["ref"] for actor in member["members"]], [5526])
 
 
 class EnvironmentalArchmonsterRuntimeTests(unittest.TestCase):

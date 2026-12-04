@@ -6,7 +6,11 @@ native localized question/answer text; they were not captured in the session.
 """
 
 from wakfu_server import npc_world, npc_protectors, npc_observed_dialogue
-from wakfu_server.npc_dialogue import DialogueSession, catalog
+from wakfu_server.npc_dialogue import (
+    DialogueSession,
+    DialogueSpeakerUnavailable,
+    catalog,
+)
 from wakfu_server.dungeon_achievement_authority import queries_from_state
 from wakfu_server import dungeon_criteria
 
@@ -193,7 +197,7 @@ def choose(store, account_id, generation, character, session, request):
                 or row["reference_id"] != 5467
                 or not npc_world.nearby(current, row)
             ):
-                raise ValueError("Rii NPC unavailable or out of range")
+                raise DialogueSpeakerUnavailable("Rii NPC unavailable or out of range")
             packet = session.choose(**request)
             before = storage.load_locked(db, current["id"])
 

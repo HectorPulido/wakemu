@@ -600,6 +600,60 @@ class WorldSessionMixin:
             )
         return DispatchResult.FALLTHROUGH
 
+    def finish_intro_cinematic(self, *, recovered=False):
+        from wakfu_server import intro_cinematic, mission_transport
+        from wakfu_server.achievements import incarnam_tutorial, storage
+
+        state = self.state
+        character_id = state.character["id"]
+        instance_id = intro_cinematic.private_instance_id(character_id)
+        try:
+            with self.runtime.POSITIONS.account_barrier(state.account_id):
+                self.runtime.flush_positions(
+                    account_id=state.account_id,
+                    generation=state.generation,
+                    character_id=character_id,
+                )
+                source = self.runtime.STORE.character(state.account_id, character_id)
+                if (source["map_id"], source["instance_id"]) != (
+                    intro_cinematic.INTRO_WORLD_ID,
+                    instance_id,
+                ):
+                    state.intro_cinematic_scene = None
+                    return
+                route = {
+                    "direction": 0,
+                    "destination": {
+                        "map_id": intro_cinematic.INCARNAM_WORLD_ID,
+                        "instance_id": instance_id,
+                        "x": 0,
+                        "y": 0,
+                        "z": 0,
+                    },
+                }
+                saved, packets = mission_transport.transition(
+                    self.runtime.STORE,
+                    state.account_id,
+                    state.generation,
+                    source,
+                    route,
+                    native_zaap=False,
+                )
+                state.intro_cinematic_scene = None
+                self.publish_public_transport(route, saved, generic_route=True)
+                for packet in packets:
+                    self.runtime.send(state.connection, state.service, *packet)
+                with self.runtime.STORE.connection() as db:
+                    tutorial_state = storage.load_locked(db, saved["id"])
+                if not recovered:
+                    state.connection.pending_incarnam_arrival = (saved["id"], 21800)
+                for packet in incarnam_tutorial.initial_packets(tutorial_state):
+                    self.runtime.send(state.connection, state.service, *packet)
+        except Exception:
+            if state.intro_cinematic_scene is not None and not recovered:
+                state.intro_cinematic_scene.retry_completion()
+            raise
+
     def handle_world_loaded(self):
         from wakfu_server import zinit_antidote_stage
         from wakfu_server.achievements import rii_dojo_arrival
@@ -629,109 +683,21 @@ class WorldSessionMixin:
 
             if owned_story_dispatch.handle_callback(self):
                 return DispatchResult.CONTINUE
-            if (
-                scenario_callback in (23908, 23909, 23910, 23912)
-                and self.state.intro_cinematic_scene is not None
-            ):
-                self.state.action = self.state.intro_cinematic_scene.receive(
-                    self.state.body, map_id=self.state.character["map_id"]
-                )
-                if (
-                    self.state.action is not None
-                    and self.state.action[0] == "enter_incarnam"
-                ):
-                    from wakfu_server import (
-                        intro_cinematic,
-                        mission_transport,
+            if scenario_callback in (23908, 23909, 23910, 23912):
+                scene = self.state.intro_cinematic_scene
+                if scene is not None:
+                    action = scene.receive(
+                        self.state.body,
+                        map_id=self.state.character["map_id"],
+                        now=time.monotonic(),
                     )
-
-                    self.state.intro_cinematic = intro_cinematic
-                    self.state.mission_transport = mission_transport
-
-                    try:
-                        with self.runtime.POSITIONS.account_barrier(
-                            self.state.account_id
-                        ):
-                            self.runtime.flush_positions(
-                                account_id=self.state.account_id,
-                                generation=self.state.generation,
-                                character_id=self.state.character["id"],
-                            )
-                            self.state.source = self.runtime.STORE.character(
-                                self.state.account_id, self.state.character["id"]
-                            )
-                            if self.state.source["map_id"] != 1465:
-                                raise ValueError(
-                                    "Introductory scene is no longer active"
-                                )
-                            self.state.route = {
-                                "direction": 0,
-                                "destination": {
-                                    "map_id": 1361,
-                                    "instance_id": self.state.intro_cinematic.private_instance_id(
-                                        self.state.source["id"]
-                                    ),
-                                    "x": 0,
-                                    "y": 0,
-                                    "z": 0,
-                                },
-                            }
-                            (
-                                self.state.saved,
-                                self.state.packets,
-                            ) = self.state.mission_transport.transition(
-                                self.runtime.STORE,
-                                self.state.account_id,
-                                self.state.generation,
-                                self.state.source,
-                                self.state.route,
-                                native_zaap=False,
-                            )
-                            self.publish_public_transport(
-                                self.state.route, self.state.saved, generic_route=True
-                            )
-                            for self.state.packet in self.state.packets:
-                                self.runtime.send(
-                                    self.state.connection,
-                                    self.state.service,
-                                    *self.state.packet,
-                                )
-                            from wakfu_server.achievements import (
-                                incarnam_tutorial,
-                                storage,
-                            )
-
-                            self.state.incarnam_tutorial = incarnam_tutorial
-                            self.state.storage = storage
-
-                            with self.runtime.STORE.connection() as self.state.db:
-                                self.state.tutorial_state = (
-                                    self.state.storage.load_locked(
-                                        self.state.db, self.state.saved["id"]
-                                    )
-                                )
-                            self.state.connection.pending_incarnam_arrival = (
-                                self.state.saved["id"],
-                                21800,
-                            )
-                            for (
-                                self.state.packet
-                            ) in self.state.incarnam_tutorial.initial_packets(
-                                self.state.tutorial_state
-                            ):
-                                self.runtime.send(
-                                    self.state.connection,
-                                    self.state.service,
-                                    *self.state.packet,
-                                )
-                    except Exception:
-                        self.state.intro_cinematic_scene.retry_completion()
-                        raise
-                    self.state.intro_cinematic_scene = None
-                elif self.state.action is not None:
-                    self.runtime.send(
-                        self.state.connection, self.state.service, *self.state.action
-                    )
+                    if action is not None and action[0] == "enter_incarnam":
+                        self.finish_intro_cinematic()
+                    elif action is not None:
+                        self.runtime.send(
+                            self.state.connection, self.state.service, *action
+                        )
+                return DispatchResult.CONTINUE
             elif scenario_callback in (21800, 22519, 22521):
                 from wakfu_server.achievements import incarnam_tutorial
 

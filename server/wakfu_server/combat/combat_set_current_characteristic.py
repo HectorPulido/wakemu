@@ -226,7 +226,9 @@ class NativeSetCurrentCharacteristicHandler:
         changed_event = (
             row["gain_event"]
             if caster_change > 0
-            else row["loss_event"] if caster_change < 0 else -1
+            else row["loss_event"]
+            if caster_change < 0
+            else -1
         )
         events = self._events(effect, () if changed_event < 0 else (changed_event,))
 

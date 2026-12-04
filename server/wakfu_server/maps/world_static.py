@@ -144,7 +144,9 @@ def interaction(character, body):
         route = (
             "transport_registration"
             if name == "REGISTER"
-            else "transport_menu" if name == "ACTIVATE" else "unsupported"
+            else "transport_menu"
+            if name == "ACTIVATE"
+            else "unsupported"
         )
     elif row["type"] == "Door":
         route = "door_state"

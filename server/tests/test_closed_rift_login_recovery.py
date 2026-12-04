@@ -131,7 +131,9 @@ class ClosedRiftLoginRecoveryTests(PostgresCase):
                         (
                             "placement"
                             if state == "entered"
-                            else "active" if state == "running" else "finished"
+                            else "active"
+                            if state == "running"
+                            else "finished"
                         ),
                         fight_id,
                     ),

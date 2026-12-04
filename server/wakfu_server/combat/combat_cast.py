@@ -147,7 +147,9 @@ def _resolve_actor_spell_action(request, character, fight, actor, deck_blob, own
     evaluation_level = (
         temporary["level"]
         if granted
-        else summon_level if summon_level is not None else actor.effective_level
+        else summon_level
+        if summon_level is not None
+        else actor.effective_level
     )
     return actor, spell_id, evaluation_level
 

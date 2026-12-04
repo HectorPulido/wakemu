@@ -3,6 +3,7 @@
 import socket
 import struct
 import subprocess
+import time
 from .dispatch_result import DispatchResult
 
 
@@ -883,7 +884,7 @@ class ProtocolSessionMixin:
                 self.runtime.send(
                     self.state.connection,
                     self.state.service,
-                    *self.state.intro_cinematic_scene.start(),
+                    *self.state.intro_cinematic_scene.start(time.monotonic()),
                 )
             if (
                 self.state.character["map_id"] == 1361
