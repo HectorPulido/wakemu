@@ -56,7 +56,7 @@ docker compose ps
 
 For an [existing installation](docs/getting-started.md#existing-installations), preserve your configuration, secrets and database volumes. Start existing images with `docker compose up -d`. Inspect startup with `docker compose logs --tail=100 postgres world web`.
 
-When `web` is healthy, open `http://127.0.0.1:18086/player/`. The clean seed account `admin` with password `admin` goes directly to [Administration](docs/administration.md) until it has a character. Change the default password before sharing access.
+On a fresh installation, [set the initial administrator password](docs/administration.md#first-login-after-a-clean-restore) before signing in at `http://127.0.0.1:18086/player/`. An administrator with no character goes directly to Administration.
 
 To play, supply your own legally obtained **Wakfu 1.93.1+79** client. **1.93.1+81** has partial, unverified compatibility. See [launcher requirements and client placement](docs/getting-started.md#5-optional-install-and-launch-the-client). Start the launcher with `python3 client-tools/desktop-launcher.py` on macOS or Linux, or `py -3 client-tools/desktop-launcher.py` on Windows. Select **Wakemu Local** and use **Register** to create a player account or **Play** to sign in. After creating a character, choose **Achievements and dungeons → Open achievements** for Adventures.
 

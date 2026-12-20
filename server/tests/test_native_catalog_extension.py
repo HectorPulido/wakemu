@@ -1,4 +1,5 @@
 """Immutable catalog staging on small isolated PostgreSQL releases."""
+
 import hashlib
 import json
 import tempfile

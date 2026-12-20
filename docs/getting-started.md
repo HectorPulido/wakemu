@@ -57,7 +57,7 @@ The archive is approximately **240 MB**. It contains the native catalogs and the
 | --- | --- | --- |
 | `admin` | `admin` | Administrator |
 
-The account starts with no characters and a zero wallet. The same account opens [Administration](administration.md) in a browser. Change the default password as soon as the portal is ready.
+The account starts with no characters and a zero wallet. The same account opens [Administration](administration.md) in a browser. The portal requires at least eight characters. [Change the initial password](administration.md#first-login-after-a-clean-restore) before the first browser sign-in.
 
 In a **new checkout with no existing server data**, prepare the configuration and start the stack:
 
@@ -93,7 +93,7 @@ The services should be running and healthy. On the server machine, you can also 
 | `http://127.0.0.1:18086/player/` | Adventures and shared sign-in |
 | `http://127.0.0.1:18086/admin/` | Administration for authorized accounts |
 
-Open **Adventures** in a browser and sign in with the clean seed account. With no character yet, you should land directly in Administration. Change the password under **Accounts** and sign in again. Once you create a character in the game, you can switch from Adventures to **Administration** in the same tab. See [Administration](administration.md) for the full procedure.
+Follow the [first login instructions](administration.md#first-login-after-a-clean-restore). Open **Adventures** in a browser and use the new password. With no character yet, you should land directly in Administration. Once you create a character in the game, you can switch from Adventures to **Administration** in the same tab. See [Administration](administration.md) for the full procedure.
 
 The native game, dispatcher and chat ports are `15556`, `15558` and `16337`. By default, the host ports are bound to localhost. On a remote machine, `127.0.0.1` means that server, not your desktop; this command does not publish an internet-facing game server.
 

@@ -106,6 +106,7 @@ services:
     build:
       context: ./server
       dockerfile: web-service/Dockerfile
+    user: "${WAKFU_SERVICE_UID:-1000}:${WAKFU_SERVICE_GID:-1000}"
     init: true
     depends_on:
       postgres:
