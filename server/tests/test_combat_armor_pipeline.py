@@ -110,7 +110,9 @@ class NativeArmorPipelineTests(unittest.TestCase):
             )
         self.assertEqual({(row[5], row[6]) for row in seen}, {(7, 7)})
         self.assertEqual(len({row[2] for row in seen}), 1)
-        self.assertTrue(all(0 in row[3] for row in seen))
+        for row in seen:
+            self.assertEqual(tuple(row[3]).count(0), 1)
+            self.assertEqual(tuple(row[3]).count(2235), 1)
         self.assertIn(13497, [opcode for opcode, _ in result.packets])
 
         # Source controller wiring is exercised through actual emitted replay.

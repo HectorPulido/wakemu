@@ -457,6 +457,34 @@ class NativeArmorTests(unittest.TestCase):
                 )
                 self.assertFalse(handler.runner_amounts)
 
+    def test_full_player_filters_only_the_implicit_armor_event_on_preparation(self):
+        from unittest.mock import patch
+        from wakfu_server.combat_ordinary_events import (
+            OrdinaryArmorEvents,
+            OrdinaryHealingEvents,
+        )
+
+        lifecycle = OrdinaryArmorEvents.__new__(OrdinaryArmorEvents)
+        lifecycle.preview = SimpleNamespace(actors={-33: self.target})
+        invocation = EffectInvocation(123456, 1, 22, -33, (1, 0, 0))
+        self.target.effect_stats.update({88: 50, 97: 50})
+        for player, bypass, extras, expected in (
+            (True, False, [801], (0, 801)),
+            (True, False, [801, 2235], (0, 801, 2235)),
+            (True, True, [801], (0, 801, 2235)),
+            (False, False, [801], (0, 801, 2235)),
+        ):
+            with self.subTest(player=player, bypass=bypass, extras=extras):
+                lifecycle.adapter = SimpleNamespace(
+                    actor_authority=lambda *_: SimpleNamespace(is_player=player)
+                )
+                effect = dict(self.effect, target_masks=[None] * 6 + [extras])
+                if bypass:
+                    effect["parameters"] = [100, 0, 0, 0, 0, 0, 2, 0]
+                with patch.object(OrdinaryHealingEvents, "phase") as phase:
+                    lifecycle.phase(effect, invocation, uid=901, value=0, channel=1)
+                self.assertEqual(phase.call_args.kwargs["_event_ids"], expected)
+
     def test_armor_source_events_preserve_native_masks_and_accumulator(self):
         from unittest.mock import patch
         from wakfu_server.combat_ordinary_events import (
@@ -486,7 +514,7 @@ class NativeArmorTests(unittest.TestCase):
                 )
             self.assertEqual(phase.call_count, 4)
             for call in phase.call_args_list:
-                self.assertEqual(call.kwargs["_event_ids"], (0, 801))
+                self.assertEqual(call.kwargs["_event_ids"], (0, 801, 2235))
                 self.assertIs(call.kwargs["final_modifier"], modifier)
         with self.assertRaisesRegex(ValueError, "masks"):
             lifecycle.phase(self.effect, invocation, uid=901, value=0, channel=1)

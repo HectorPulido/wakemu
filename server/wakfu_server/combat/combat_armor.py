@@ -24,6 +24,30 @@ def _scaled(value, bonus):
     return max(-(1 << 31), min((1 << 31) - 1, math.floor(result)))
 
 
+def _armor_room(target, stats, *, capped_player, bypass):
+    maximum = (1 << 31) - 1
+    if capped_player and 88 in stats and not bypass:
+        multiplied = _i32(target.effect_maxima[1] * stats[88])
+        fraction = _float32(_float32(multiplied) / 100)
+        maximum = max(-(1 << 31), min((1 << 31) - 1, math.floor(fraction + 0.5)))
+    return max(0, _i32(maximum - stats.get(97, 0)))
+
+
+def player_armor_full(target, effect, level):
+    """The player cap is independent of the pre-calculation armor bonuses."""
+    raw = effect["parameters"]
+    return (
+        88 in target.effect_stats
+        and _armor_room(
+            target,
+            target.effect_stats,
+            capped_player=True,
+            bypass=len(raw) >= 8 and parameter_value(raw, 3, level) == 2,
+        )
+        == 0
+    )
+
+
 def armor_amount(
     effect,
     level,
@@ -102,16 +126,12 @@ def armor_amount(
     # fNk resets this transient faq accumulator; mode0 ignores it entirely.
     if mode != 0:
         value = _scaled(value, additional_final)
-    maximum = (1 << 31) - 1
-    if (
-        capped_player
-        and 88 in target_stats
-        and not (len(values) > 3 and values[3] == 2)
-    ):
-        multiplied = _i32(target.effect_maxima[1] * target_stats[88])
-        fraction = _float32(_float32(multiplied) / 100)
-        maximum = max(-(1 << 31), min((1 << 31) - 1, math.floor(fraction + 0.5)))
-    room = max(0, _i32(maximum - target_stats.get(97, 0)))
+    room = _armor_room(
+        target,
+        target_stats,
+        capped_player=capped_player,
+        bypass=len(values) > 3 and values[3] == 2,
+    )
     return dict(requested=min(room, max(0, value)), room=room)
 
 

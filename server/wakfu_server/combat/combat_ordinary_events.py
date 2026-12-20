@@ -1251,7 +1251,7 @@ class OrdinaryResourceLossEvents(OrdinaryHealingEvents):
 
 
 class OrdinaryArmorEvents(OrdinaryDamageEvents):
-    """eWW constructor/fNk call Qe.bbx (event0); bbw adds PK.aZO."""
+    """eWx inherits eWQ.bbx for ARMOR, even when PK.aZO is empty."""
 
     def phase(
         self,
@@ -1264,12 +1264,24 @@ class OrdinaryArmorEvents(OrdinaryDamageEvents):
         final_modifier=None,
         runner_modifier=None,
     ):
+        from .combat_current_stat_consumer import current_stat_source_events
+
         if effect["effect_class"] != 1013:
             raise ValueError("Native armor source requires eWx")
-        masks = effect.get("target_masks")
-        if not isinstance(masks, (list, tuple)) or len(masks) < 7:
-            raise ValueError("Missing native armor source event masks")
-        events = tuple(sorted({0, *(masks[6] or ())}))
+        events = current_stat_source_events(effect, runner="eWx")
+        if channel == 1 and value == 0 and 2235 not in (effect["target_masks"][6] or ()):
+            from .combat_armor import player_armor_full
+
+            # Wakemu policy: an already full player cannot gain armor. eWW.bbH
+            # would skip L3/L4, leaving temporary L1 modifiers on the fighters.
+            # Keep event 0 and all explicit PK.aZO events, including 2235.
+            target = native_actor(self.preview, invocation.target_id)
+            if (
+                target is not None
+                and self.adapter.actor_authority(self.preview, target).is_player
+                and player_armor_full(target, effect, invocation.level)
+            ):
+                events.discard(2235)
         return OrdinaryHealingEvents.phase(
             self,
             effect,
@@ -1277,7 +1289,7 @@ class OrdinaryArmorEvents(OrdinaryDamageEvents):
             uid=uid,
             value=value,
             channel=channel,
-            _event_ids=events,
+            _event_ids=tuple(sorted(events)),
             final_modifier=final_modifier,
             runner_modifier=runner_modifier,
         )

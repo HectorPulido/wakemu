@@ -162,7 +162,48 @@ class MovementDangerTests(unittest.TestCase):
         row.update(reference=910, owner_id=None, native_fight_affiliation=-1)
         self.assertEqual(movement_danger(fight, actor, indices), [])
 
-    def test_actual_sram_trap_778_projects_damage_on_interior_cells(self):
+    @patch(
+        "wakfu_server.combat_trap_area.trap_characteristics",
+        return_value={
+            "characteristics": {"18": dict(current=0, minimum=0, maximum=100)}
+        },
+    )
+    def test_trap_danger_depends_on_visibility_and_ownership(self, _catalog):
+        from wakfu_server.combat_trap_area import install_trap_characteristics
+
+        risk = [dict(cell=0, cost=3)]
+        for relation, parameters, expected in (
+            ("enemy", [1, 0], []),
+            ("missing", [1, 0], []),
+            ("enemy", [1, 1], risk),
+            ("ally", [1, 0], risk),
+            ("owner", [1, 0], risk),
+            ("owner", [0, 0], []),
+        ):
+            with self.subTest(relation=relation, parameters=parameters):
+                fixture = self.glyph_fixture(
+                    traveler_team=1 if relation in ("owner", "ally") else 0
+                )
+                fight, actor, _, definition, _ = fixture
+                definition.update(
+                    type="TRAP",
+                    native_class="bcY",
+                    native_type_id=3,
+                    native_container_type=3,
+                    raw_bdh=parameters,
+                )
+                row = fight.native_effect_areas[-200]
+                row.update(native_area_contract="fbc", native_type_id=3)
+                if relation == "owner":
+                    row["owner_id"] = actor.id
+                elif relation == "missing":
+                    del fight.actors[row["owner_id"]]
+                install_trap_characteristics(row, definition)
+                before = deepcopy(vars(fight))
+                self.assertEqual(self.classify_fixture(fixture), expected)
+                self.assertEqual(vars(fight), before)
+
+    def test_actual_sram_trap_778_is_hidden_from_enemy_movement_planning(self):
         from wakfu_server.combat_effect_area import native_effect_areas
         from wakfu_server.combat_trap_area import install_trap_characteristics
 
@@ -170,8 +211,9 @@ class MovementDangerTests(unittest.TestCase):
         row = fight.native_effect_areas[-200]
         row.update(reference=778, native_area_contract="fbc", native_type_id=3)
         install_trap_characteristics(row, native_effect_areas()["778"])
+        self.assertTrue(row["native_trap_constructor"]["fqx"])
         before = deepcopy(vars(fight)), deepcopy(vars(actor))
-        self.assertEqual(movement_danger(fight, actor, indices), [dict(cell=0, cost=3)])
+        self.assertEqual(movement_danger(fight, actor, indices), [])
         self.assertEqual((vars(fight), vars(actor)), before)
 
 

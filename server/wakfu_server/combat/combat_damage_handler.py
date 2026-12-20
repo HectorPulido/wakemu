@@ -274,6 +274,10 @@ class NativeDamageHandler:
         # change to this runner. Owned KO/revival lifecycle remains guarded.
         # eVl.rwA (3) is DONT_DISPLAY_ZONE, consumed only by aJs
         # client zone preview. eXt calculation/gates and wire remain identical.
+        # eVl.rwX (27), DONT_SPOT_INVI_IN_AI, suppresses AI position updates
+        # for hidden fighters. eXt does not read it. Retain it on the source.
+        # AI observations already omit hidden opponents, including damage
+        # evidence involving them (jondo_snapshot and world_bridge).
         # eVl.rxb (31), BOMB_EFFECT, classifies the source. Native eXt has
         # no arithmetic or event override for this tag; keep it on the source.
         unknown = set(interpreted["unhandled_flags"]) - {
@@ -286,6 +290,7 @@ class NativeDamageHandler:
             22,
             23,
             24,
+            27,
             31,
         }
         ordering_flags = unknown.intersection({8, 14, 26})

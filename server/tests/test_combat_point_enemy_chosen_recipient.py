@@ -10,6 +10,7 @@ from wakfu_server.combat_effect_dispatch import EffectDispatcher, EffectInvocati
 from wakfu_server.combat_effect_resolver import (
     NativeEffectResolver,
     EffectResolutionContext,
+    UnknownEffectResolution,
 )
 
 
@@ -74,6 +75,17 @@ class PointEnemyChosenRecipientTests(unittest.TestCase):
                 self.invocation if invocation is None else invocation,
             )
         ]
+
+    def test_point_relation_choice_requires_a_boolean(self):
+        for value in (0, 1, None):
+            with self.subTest(value=value), self.assertRaisesRegex(
+                UnknownEffectResolution, "Invalid point relationship selection policy"
+            ):
+                self.targets(
+                    invocation=replace(
+                        self.invocation, wakemu_point_relation_choice=value
+                    )
+                )
 
     def test_original_polary_ordered_child_keeps_transmitted_killer(self):
         # Project the AP child of the zero-parameter original actor-group

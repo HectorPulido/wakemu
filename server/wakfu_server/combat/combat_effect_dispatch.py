@@ -69,6 +69,43 @@ class EffectInvocation:
     native_target_cell_argument: bool = (
         False  # Criterion received raw aBn, not selected PV.
     )
+    wakemu_point_relation_choice: bool = False
+    wakemu_point_displacement_center: bool = False
+
+
+def _opposed_point_leaves(effects, children):
+    """Two point leaves offering mutually exclusive ally and enemy outcomes."""
+    if len(children) != 2:
+        return False
+    masks = set()
+    for reference in children:
+        leaf = effects.get(str(reference), {})
+        selector = leaf.get("native_target_selector")
+        if (
+            leaf.get("children")
+            or leaf.get("area_class") != "anD"
+            or not isinstance(selector, dict)
+            or selector.get("class") != "fcE"
+            or selector.get("mask") not in (5, 9)
+        ):
+            return False
+        masks.add(selector["mask"])
+    return masks == {5, 9}
+
+
+def _cell_centered_displacement(effect, level):
+    """Mode 5 measures push/pull from the center cell excluded by the ring."""
+    from .combat_effect_targets import area_offsets
+    from .combat_parameters import parameter_value
+
+    return (
+        effect.get("effect_class") in (300, 301)
+        and effect.get("area_class") == "anH"
+        and effect.get("native_target_selector") == {"class": "fcE", "mask": 1}
+        and effect.get("parameter_count") == 3
+        and parameter_value(effect["parameters"], 2, level) & 255 == 5
+        and (0, 0) not in area_offsets(effect)
+    )
 
 
 class EffectDispatcher:
@@ -1027,6 +1064,28 @@ class EffectDispatcher:
                     ).hex()
 
                 count_child_executions = mode.limit > 0 and mode.count_successes
+                fresh_point = (
+                    activation is None
+                    and selected.native_trigger_context is None
+                    and selected.native_delayed_uid is None
+                    and not preselected_parent
+                    and mode.on_target
+                    and mode.transmit_target
+                    and mode.actor_rebind == 0
+                    and effect.get("area_class") == "anD"
+                    and isinstance(effect.get("native_target_selector"), dict)
+                    and effect["native_target_selector"].get("class") == "fcE"
+                )
+                point_relation_choice = (
+                    fresh_point
+                    and mode.limit == 1
+                    and mode.count_successes
+                    and not relative
+                    and not selected.native_explicit_target
+                    and effect.get("native_target_selector")
+                    == {"class": "fcE", "mask": 1}
+                    and _opposed_point_leaves(self.effects, children)
+                )
                 transmits_enemy = (
                     mode.on_target
                     and mode.transmit_target
@@ -1069,20 +1128,18 @@ class EffectDispatcher:
                                 mode.on_target and mode.transmit_target
                             ),
                             wakemu_fresh_child_selection=fresh_selection,
-                            wakemu_transmitted_point_self=(
-                                activation is None
-                                and selected.native_trigger_context is None
-                                and selected.native_delayed_uid is None
-                                and not preselected_parent
-                                and mode.on_target
-                                and mode.transmit_target
-                                and mode.actor_rebind == 0
-                                and effect.get("area_class") == "anD"
-                                and isinstance(
-                                    effect.get("native_target_selector"), dict
+                            wakemu_point_relation_choice=point_relation_choice,
+                            wakemu_point_displacement_center=(
+                                fresh_point
+                                and not selected.native_explicit_target
+                                and not selected.wakemu_rebound_child_selection
+                                and effect["native_target_selector"].get("mask") == 5
+                                and _cell_centered_displacement(
+                                    self.effects.get(str(child.child_id), {}), child_level
                                 )
-                                and effect["native_target_selector"].get("class")
-                                == "fcE"
+                            ),
+                            wakemu_transmitted_point_self=(
+                                fresh_point
                                 and bool(
                                     effect["native_target_selector"].get("mask", 0) & 2
                                 )
@@ -1144,6 +1201,16 @@ class EffectDispatcher:
                     execute_ordered_group(
                         mode,
                         children,
+                        entry_report=(
+                            self._active_pt
+                            if self._active_pt is not None
+                            and not ancestors
+                            and effect["effect_class"] == 330
+                            and children
+                            and self.effects.get(str(children[0]), {}).get("effect_class")
+                            == 341
+                            else None
+                        ),
                         caster_id=selected.caster_id,
                         target_id=selected.target_id,
                         # eYg.a actor branch passes bfs.bcz/bcA/bcB, not the

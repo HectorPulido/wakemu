@@ -9,7 +9,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from .combat_effect_dispatch import EffectInvocation
+from .combat_effect_dispatch import EffectDispatcher, EffectInvocation
 from .combat_geometry_snapshot import source_snapshot
 
 
@@ -136,6 +136,13 @@ def execute_entry_roots(
 
             policies = native_direct_target_policies()
         outcomes = []
+        # Scope the lottery prerequisite to this owned cast's immediate
+        # roots. Nested listeners and NPC actions keep their own eYg policy.
+        entry_report = None
+        dispatch_kwargs = {}
+        if pay_resources is not None and isinstance(dispatcher, EffectDispatcher):
+            entry_report = {"accepted_count": 0}
+            dispatch_kwargs["_pt_report"] = entry_report
         # Player payment/cast reactions precede the historical root-list read.
         ordered_roots = roots if roots_source is None else roots_source()
         for reference in ordered_roots:
@@ -186,9 +193,16 @@ def execute_entry_roots(
                         target_id,
                         cell,
                         **kwargs,
-                    )
+                    ),
+                    **dispatch_kwargs,
                 )
             )
+        if entry_report and "empty_first_draw" in entry_report and not any(outcomes):
+            # An accepted PT can still have returned without a single draw.
+            # Reject before the post-cast boundary and discard the preview.
+            from .combat_random_group import NativeEmptyRandomPool
+
+            raise NativeEmptyRandomPool(entry_report["empty_first_draw"])
         return tuple(outcomes)
 
 

@@ -43,8 +43,12 @@ def warning_text(warning):
 def safe_rejection_text(error):
     """Bound and escape native diagnostic text for a client chat label."""
     import html
+    from .combat_random_group import NativeEmptyRandomPool
 
-    message = _line_of_sight_rejection(error) or str(error)
+    if isinstance(error, NativeEmptyRandomPool):
+        message = "There is nothing available to draw."
+    else:
+        message = _line_of_sight_rejection(error) or str(error)
     text = "".join(c if c.isprintable() else " " for c in message)
     return "Acción rechazada: " + html.escape(text[:480], quote=False)
 

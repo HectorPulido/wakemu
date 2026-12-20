@@ -64,7 +64,9 @@ def cast_boundary_context(fight, plan):
     )
 
 
-def _deliver(dispatcher, plan, event_id, context=None, *, removal=False):
+def _deliver(
+    dispatcher, plan, event_id, context=None, *, removal=False, eligible_uids=None
+):
     from .combat_external_read_pass import external_read_pass
 
     with external_read_pass(
@@ -73,10 +75,15 @@ def _deliver(dispatcher, plan, event_id, context=None, *, removal=False):
         dispatcher.native_clone_authority,
         dispatcher.native_retention,
     ):
-        return _deliver_scoped(dispatcher, plan, event_id, context, removal=removal)
+        return _deliver_scoped(
+            dispatcher, plan, event_id, context,
+            removal=removal, eligible_uids=eligible_uids,
+        )
 
 
-def _deliver_scoped(dispatcher, plan, event_id, context=None, *, removal=False):
+def _deliver_scoped(
+    dispatcher, plan, event_id, context=None, *, removal=False, eligible_uids=None
+):
     fight = dispatcher.native_retention.fight
     authority = dispatcher.native_clone_authority
     caster_id = plan["actor_id"]
@@ -86,6 +93,7 @@ def _deliver_scoped(dispatcher, plan, event_id, context=None, *, removal=False):
     # at separately established owner boundaries as explicit Wakemu policy.
     if removal and event_id not in (500, 1016, 1024, 1025):
         raise ValueError("Unknown owned cast/critical removal boundary")
+    replay_options = {} if eligible_uids is None else {"eligible_uids": eligible_uids}
     global_channel = 41 if removal else 61
     for channel in (4, 40) if removal else (6, 60):
         outcomes.extend(
@@ -94,6 +102,7 @@ def _deliver_scoped(dispatcher, plan, event_id, context=None, *, removal=False):
                     caster_id, (event_id,), channel, cast_boundary_context=context
                 ),
                 authority=authority,
+                **replay_options,
             )
         )
     if hasattr(fight, "native_global_pv_collections"):
@@ -122,6 +131,7 @@ def _deliver_scoped(dispatcher, plan, event_id, context=None, *, removal=False):
                                 cast_boundary_context=context,
                             ),
                             authority=authority,
+                            **replay_options,
                         )
                     )
     else:
@@ -131,6 +141,8 @@ def _deliver_scoped(dispatcher, plan, event_id, context=None, *, removal=False):
 
         retention = dispatcher.native_retention
         for entry in retention.view().entries:
+            if eligible_uids is not None and entry.uid not in eligible_uids:
+                continue
             row = fight.native_owned_group_effects.get(entry.uid)
             if row is None:
                 continue
@@ -191,11 +203,20 @@ def cast_event_scope(dispatcher, plan, *, origin="normal"):
     )
 
     with attack_preparation_scope(fight, caster_id):
-        _deliver(dispatcher, plan, 1024, context)
-        from .combat_external_event_removal import has_removal_subscription
+        from .combat_external_event_removal import (
+            has_removal_subscription,
+            removal_subscription_uids,
+        )
 
-        if has_removal_subscription(dispatcher, 1024):
-            _deliver(dispatcher, plan, 1024, context, removal=True)
+        # Activation and removal are two deliveries of the same boundary.
+        # An effect installed by 1024 can expire at the next 1024, never at
+        # the event that created it. Keep prior markers readable by activation.
+        expiring = frozenset(removal_subscription_uids(dispatcher, 1024))
+        _deliver(dispatcher, plan, 1024, context)
+        if expiring:
+            _deliver(
+                dispatcher, plan, 1024, context, removal=True, eligible_uids=expiring
+            )
         yield
         # An exception in any root exits before the successful-after boundary.
         settle_attack_preparation(dispatcher)

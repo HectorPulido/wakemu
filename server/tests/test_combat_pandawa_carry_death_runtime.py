@@ -205,6 +205,86 @@ class PandawaCarryDeathRuntimeTests(unittest.TestCase):
             fight = runtime.fight
         self.fail("Owned actor did not receive a real turn")
 
+    def test_move_with_ally_then_throw_once_and_reject_empty_throw(self):
+        from wakfu_server.combat_area_transaction import prepare_area_movement
+        from wakfu_server.combat_carrying import carrying_relations
+        from wakfu_server.combat_los import authoritative_visible
+        from wakfu_server.combat_movement_runtime import apply_client
+        from wakfu_server.combat_qi_fight import current_registry
+        from wakfu_server.combat_runtime_messages import RuntimeMessages
+        from wakfu_server.combat_server_spell import prepare_server_spell
+        from wakfu_server.combat_snapshot_wire import snapshot_characteristics
+        from wakfu_server.combat_spell_grant import granted_spells
+        from wakfu_server.fight_checkpoint_store import snapshot
+
+        fight, characters, decks = self.fixture(
+            carrier_level=200,
+            carried_level=200,
+            attacker_distance=3,
+            pandawa_actives=(4702, 4712),
+        )
+        runtime = RuntimeMessages(self.reach(fight, characters, decks, 7))
+        rng = random.Random(17)
+        common = dict(player_characters=characters, deck_blobs=decks, rng=rng)
+
+        def cast(reference, target):
+            uid = granted_spells(runtime.fight, 7)[reference]["uid"]
+            tx = prepare_server_spell(
+                struct.pack(">qqiih", 7, uid, *target),
+                characters[7],
+                {},
+                runtime.fight,
+                3,
+                decks[7],
+                action_id=runtime.action_id + 1,
+                line_of_sight=lambda a, b, state: authoritative_visible(
+                    1134, a, b, state
+                ),
+                critical=False,
+                **common
+            )
+            runtime.fight = tx.fight
+            runtime.action_id = tx.action_id
+            return tx.fight
+
+        origin = runtime.fight.actors[7].position
+        pickup = runtime.fight.actors[8].position
+        slot = runtime.fight.actors[8].native_obstacle_id
+        carried = cast(6847, pickup)
+        self.assertEqual(carried.current.ap, 5)
+        self.assertTrue(carrying_relations(carried, carried.actors[8])["is_carried"])
+        self.assertFalse(current_registry(carried).snapshot().U(*pickup[:2]))
+        step = (-8, -8, -1)
+        apply_client(
+            runtime,
+            3,
+            struct.pack(">qiih", 7, *step),
+            snapshot_characteristics,
+            area_provider=lambda state, **kw: prepare_area_movement(
+                characters[7], {}, state, decks[7], **common, **kw
+            ),
+        )
+        moved = runtime.fight
+        self.assertEqual((moved.current.position, moved.current.mp), (step, 2))
+        self.assertEqual(moved.actors[8].position, step)
+        self.assertFalse(current_registry(moved).slots[slot]["indexed"])
+        landing = (-6, -8, -1)
+        thrown = cast(6848, landing)
+        self.assertEqual(thrown.current.ap, 4)
+        self.assertFalse(carrying_relations(thrown, thrown.current)["is_carrying"])
+        self.assertFalse(carrying_relations(thrown, thrown.actors[8])["is_carried"])
+        self.assertEqual(thrown.actors[8].position, landing)
+        grid = current_registry(thrown).snapshot()
+        self.assertFalse(grid.U(*origin[:2]))
+        self.assertFalse(grid.U(*pickup[:2]))
+        self.assertEqual(grid.U(*step[:2]), {thrown.current.native_obstacle_id})
+        self.assertEqual(grid.U(*landing[:2]), {slot})
+        before = snapshot(thrown), rng.getstate()
+        with self.assertRaisesRegex(ValueError, "twV"):
+            cast(6848, (-7, -8, -1))
+        self.assertEqual((snapshot(runtime.fight), rng.getstate()), before)
+        self.assertEqual(cast(8592, step).current.effect_stats[4], 5)
+
     def test_actual_third_attacker_clears_pair_after_carried_or_carrier_death(self):
         from wakfu_server.combat_server_spell import prepare_server_spell
         from wakfu_server.combat_spell_grant import granted_spells

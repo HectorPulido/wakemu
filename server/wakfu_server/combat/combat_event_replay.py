@@ -1043,8 +1043,21 @@ class NativeEventReplay:
                 from .combat_external_turn_recipient import (
                     external_turn_recipient,
                     external_turn_caster,
+                    owned_turn_state_pair,
                 )
 
+                state_pair = owned_turn_state_pair(
+                    self.retention.fight,
+                    source,
+                    entry=entry,
+                    original=original,
+                    definition=definition,
+                )
+                if state_pair is not None:
+                    caster, target = state_pair
+                    recipient = self.retention.fight.actors.get(target)
+                    if recipient is None or recipient.hp <= 0:
+                        continue
                 caster = external_turn_caster(
                     self.retention.fight,
                     source,

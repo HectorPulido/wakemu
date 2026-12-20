@@ -255,7 +255,9 @@ class FecaProtectionPipelineTests(unittest.TestCase):
         self.assertGreaterEqual(hit.fight.actors[7].effect_stats[97], 0)
 
     def test_egida_and_owned_shield_magnetism_use_real_ally_context(self):
+        from wakfu_server.combat_los import authoritative_visible
         from wakfu_server.combat_server_spell import prepare_server_spell
+        from wakfu_server.fight_checkpoint_store import snapshot
 
         for spells in ((6986,), (6972, 6987)):
             with self.subTest(spells=spells):
@@ -264,9 +266,12 @@ class FecaProtectionPipelineTests(unittest.TestCase):
                     caster_breed=1,
                     level=200,
                     caster_aptitudes=(),
+                    third_player_position=(-6, -7, -1),
+                    enemy_position=(-4, -8, -1),
                 )
+                rng = random.Random(7)
 
-                def cast(spell):
+                def cast(spell, action_id=10):
                     return prepare_server_spell(
                         struct.pack(
                             ">qqiih", 7, (7 << 32) | spell, *fight.actors[8].position
@@ -276,17 +281,23 @@ class FecaProtectionPipelineTests(unittest.TestCase):
                         fight,
                         3,
                         decks[7],
-                        action_id=10,
-                        line_of_sight=lambda *args: True,
+                        action_id=action_id,
+                        line_of_sight=lambda a, b, f: authoritative_visible(
+                            1134, a, b, f
+                        ),
                         critical=False,
-                        rng=random.Random(7),
+                        rng=rng,
                         player_characters=characters,
                         deck_blobs=decks,
                     )
 
                 if len(spells) > 1:
+                    before = snapshot(fight), rng.getstate()
+                    with self.assertRaisesRegex(ValueError, "twV"):
+                        cast(6987)
+                    self.assertEqual((snapshot(fight), rng.getstate()), before)
                     fight = cast(6972).fight
-                tx = cast(spells[-1])
+                tx = cast(spells[-1], 11)
                 if spells[-1] == 6986:
                     self.assertIn(
                         6365,
@@ -294,10 +305,14 @@ class FecaProtectionPipelineTests(unittest.TestCase):
                     )
                     self.assertEqual(tx.plan["costs"]["wp"], 1)
                 else:
+                    self.assertEqual(tx.fight.actors[7].ap, fight.actors[7].ap - 2)
                     self.assertEqual(tx.fight.actors[7].position, (-10, -7, -1))
-                    self.assertEqual(
-                        tx.fight.actors[8].position, fight.actors[8].position
-                    )
+                    self.assertEqual(tx.fight.actors[9].position, (-4, -7, -1))
+                    for actor_id in (8, -7):
+                        self.assertEqual(
+                            tx.fight.actors[actor_id].position,
+                            fight.actors[actor_id].position,
+                        )
 
     def test_maestro_escudos_caps_real_additive_carrier_without_cycle(self):
         from wakfu_server.combat_server_spell import prepare_server_spell

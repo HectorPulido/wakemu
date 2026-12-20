@@ -3,6 +3,16 @@
 import struct
 
 
+def can_restore_round_boundary(fight):
+    # Tc.bhP promotes the next order and resets its cursor to -1.
+    # This must reproduce the exact board just before the first preparation.
+    return (
+        fight.native_timeline_round > 1
+        and fight.turn_index == 0
+        and getattr(fight, "native_base_turn_order", None) in (None, fight.order)
+    )
+
+
 def timeline(
     fight,
     *,
@@ -10,10 +20,11 @@ def timeline(
     bonus_counts=None,
     excluded_actor_ids=(),
     new_turn=False,
+    before_round_advance=False,
     pending_start_packets=(),
     pending_summon_animations=(),
 ):
-    if type(new_turn) is not bool:
+    if type(new_turn) is not bool or type(before_round_advance) is not bool:
         raise ValueError("Invalid native recovery turn phase")
     if fight.phase != "active" or fight.current is None:
         raise ValueError("Recovery requires an active fight")
@@ -128,6 +139,12 @@ def timeline(
         or not 0 < fight.turn_id < 2**31
     ):
         raise ValueError("Invalid live native timeline counters")
+    if before_round_advance:
+        if not new_turn or excluded or not can_restore_round_boundary(fight):
+            raise ValueError("Invalid native round boundary recovery")
+        # SU.bhO requires BETWEEN with no fighters left. The following
+        # 13477 advances the round and notifies currentTableTurn exactly once.
+        round_number -= 1
     # A new turn must run both native preparation (SU.eD) and begin (SU.eE).
     # Restore BETWEEN with the cursor immediately before the owned successor:
     # eD validates the next identity, advances Tc.bin and notifies the selected
@@ -163,7 +180,10 @@ def timeline(
     projected_turn_index = sum(
         1 for identity in fight.order[: fight.turn_index] if identity not in excluded
     )
-    out += struct.pack(">b", projected_turn_index - int(new_turn))
+    cursor = (
+        len(order) - 1 if before_round_advance else projected_turn_index - int(new_turn)
+    )
+    out += struct.pack(">b", cursor)
     removed = getattr(fight, "native_timeline_removed", None)
     if not isinstance(removed, list):
         raise ValueError("Missing authoritative native removal statuses")
@@ -209,6 +229,7 @@ def recovery_packet(
     bonus_counts=None,
     excluded_actor_ids=(),
     new_turn=False,
+    before_round_advance=False,
     pending_start_packets=(),
     pending_summon_animations=(),
 ):
@@ -220,6 +241,7 @@ def recovery_packet(
         bonus_counts=bonus_counts,
         excluded_actor_ids=excluded_actor_ids,
         new_turn=new_turn,
+        before_round_advance=before_round_advance,
         pending_start_packets=pending_start_packets,
         pending_summon_animations=pending_summon_animations,
     )

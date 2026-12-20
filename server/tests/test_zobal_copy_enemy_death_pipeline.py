@@ -112,13 +112,13 @@ class ZobalCopyEnemyDeathPipelineTests(unittest.TestCase):
 
     def test_actual_enemy_spell_kills_copy_and_owner_with_foreign_owner_unchanged(self):
         helper = zobal_lifecycle.ZobalCopiedActionLifecycleTests()
-        for kill_owner in (False, True):
-            with self.subTest(kill_owner=kill_owner):
-                fight, characters, monster, decks, clone_id = helper.create()
-                victim = 7 if kill_owner else clone_id
-                # Set a lawful wounded starting state; the zero-HP transition,
-                # class link and QI retirement must come from owned NPC7962.
-                set_hp_raw_current(fight.actors[victim], 1)
+        base = helper.create()
+        for hit_owner, hp in ((False, 100), (False, 1), (True, 1)):
+            with self.subTest(hit_owner=hit_owner, initial_hp=hp):
+                fight, characters, monster, decks, clone_id = deepcopy(base)
+                victim = 7 if hit_owner else clone_id
+                # Only the initial injury is configured. NPC 7962 deals 5 damage.
+                set_hp_raw_current(fight.actors[victim], hp)
                 fight = helper.reach(fight, characters, monster, decks, -7)
                 self.assertNotIn(clone_id, retired_summon_ids(fight))
                 fight = self.approach(fight, characters, monster, decks, victim)
@@ -147,80 +147,24 @@ class ZobalCopyEnemyDeathPipelineTests(unittest.TestCase):
                     )
                 self.assertEqual(snapshot(fight), original)
                 self.assertTrue(any(tx.outcomes))
-                self.assertEqual(tx.fight.actors[victim].hp, 0)
-                if kill_owner:
-                    # Native OFF_PLAY KO does not call fcb.E's recursive final
-                    # controller unregister. Preserve the living copy's QI/PV.
-                    from wakfu_server.combat_global_pv_collections import (
-                        global_fighter_guards,
-                    )
-
-                    self.assertEqual(
-                        global_fighter_guards(tx.fight, 7),
-                        dict(baF=False, baG=True, baK=False),
-                    )
-                    self.assertNotIn(clone_id, retired_summon_ids(tx.fight))
-                    self.assertIn(clone_id, tx.fight.order)
-                    self.assertGreaterEqual(
-                        tx.fight.actors[clone_id].native_obstacle_id, 0
-                    )
-                    self.assertEqual(
-                        global_fighter_guards(tx.fight, clone_id),
-                        dict(baF=True, baG=False, baK=False),
-                    )
-                    # The owned server producer currently emits1010 after
-                    # OFF_PLAY. Native314659's own1010 mask admits its replay;
-                    # child314660 has fKQ=false and no bcd bypass, so it must
-                    # remain ineligible rather than acquire its parent's mask.
-                    self.assertIn(
-                        3813,
-                        {
-                            entry.reference
-                            for entry in tx.fight.actors[7].state_ledger.entries
-                        },
-                    )
-                    self.assertTrue(
-                        any(
-                            event.get("effect_reference") == 314659
-                            and event.get("caster_id") == 7
-                            and event.get("target_id") == 7
-                            for event in trace
-                        ),
-                        trace,
-                    )
-                    self.assertTrue(
-                        any(
-                            event.get("effect_reference") == 314660
-                            and event.get("status") == "skipped_native_eligibility"
-                            and event.get("caster_id") == 7
-                            and event.get("target_id") == 7
-                            for event in trace
-                        ),
-                        trace,
-                    )
-                    self.assertTrue(
-                        any(
-                            receipt.get("actor_id") == 7
-                            and receipt.get("ko_event_id") == 1010
-                            for receipt in tx.fight.native_death_event_deliveries.values()
-                        )
-                    )
-                else:
-                    self.assertIn(clone_id, retired_summon_ids(tx.fight))
-                    self.assertNotIn(clone_id, tx.fight.order)
-                    self.assertEqual(tx.fight.actors[clone_id].native_obstacle_id, -1)
                 self.assertEqual(snapshot(tx.fight)["actors"]["8"], foreign_before)
                 self.assertEqual(tx.fight.phase, "active")
                 current_registry(tx.fight)
-                if kill_owner:
+                owner = tx.fight.actors[7]
+                copy = tx.fight.actors[clone_id]
+                owner_states = {entry.reference for entry in owner.state_ledger.entries}
+                if hp == 100:
+                    self.assertEqual(copy.hp, 95)
+                    self.assertEqual(owner.hp, fight.actors[7].hp - 5)
+                    self.assertIn(3813, owner_states)
+                    self.assertNotIn(clone_id, retired_summon_ids(tx.fight))
+                    self.assertIn(clone_id, tx.fight.order)
+                    self.assertGreaterEqual(copy.native_obstacle_id, 0)
                     from wakfu_server.combat_summon_spellbook import actor_action_book
 
                     continued = helper.reach(
                         tx.fight, characters, monster, decks, clone_id
                     )
-                    # Native7066 is linear, range1..3 with LOS. The enemy
-                    # moved diagonally to hit the owner; pay a lawful aligned
-                    # approach instead of disabling casting alignment checks.
                     continued = self.approach(
                         continued, characters, monster, decks, -7, actor_id=clone_id
                     )
@@ -248,3 +192,55 @@ class ZobalCopyEnemyDeathPipelineTests(unittest.TestCase):
                         snapshot(paid.fight)["actors"]["8"],
                         snapshot(continued)["actors"]["8"],
                     )
+                    continue
+
+                self.assertEqual(copy.hp, 0)
+                self.assertIn(clone_id, retired_summon_ids(tx.fight))
+                self.assertNotIn(clone_id, tx.fight.order)
+                self.assertEqual(copy.native_obstacle_id, -1)
+                if hit_owner:
+                    # The owner retains reversible KO while the dependent
+                    # summon retires through Wakemu's settled owner KO policy.
+                    from wakfu_server.combat_global_pv_collections import (
+                        global_fighter_guards,
+                    )
+
+                    self.assertEqual(owner.hp, 0)
+                    self.assertEqual(
+                        global_fighter_guards(tx.fight, 7),
+                        dict(baF=False, baG=True, baK=False),
+                    )
+                    # The owned server producer currently emits1010 after
+                    # OFF_PLAY. Native314659's own1010 mask admits its replay;
+                    # child314660 has fKQ=false and no bcd bypass, so it must
+                    # remain ineligible rather than acquire its parent's mask.
+                    self.assertIn(3813, owner_states)
+                    self.assertTrue(
+                        any(
+                            event.get("effect_reference") == 314659
+                            and event.get("caster_id") == 7
+                            and event.get("target_id") == 7
+                            for event in trace
+                        ),
+                        trace,
+                    )
+                    self.assertTrue(
+                        any(
+                            event.get("effect_reference") == 314660
+                            and event.get("status") == "skipped_native_eligibility"
+                            and event.get("caster_id") == 7
+                            and event.get("target_id") == 7
+                            for event in trace
+                        ),
+                        trace,
+                    )
+                    self.assertTrue(
+                        any(
+                            receipt.get("actor_id") == 7
+                            and receipt.get("ko_event_id") == 1010
+                            for receipt in tx.fight.native_death_event_deliveries.values()
+                        )
+                    )
+                else:
+                    self.assertNotIn(3813, owner_states)
+                    self.assertGreater(owner.hp, 0)

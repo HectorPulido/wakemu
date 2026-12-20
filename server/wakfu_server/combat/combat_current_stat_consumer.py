@@ -81,17 +81,22 @@ def _context(handler, effect, invocation):
     return target, context
 
 
-def _events(handler, effect, *, invocation=None, plan=None):
+def current_stat_source_events(effect, *, runner):
+    """Combine the constructor's eWQ/eWR.bbx events with PK.aZO extras."""
     row = _EVENTS.get(str(effect["effect_class"]))
-    registry = handler.registry[str(effect["effect_class"])]
-    if row is None or row["runner"] != registry.get(
-        "native_prototype_runner", registry["runner"]
-    ):
+    if row is None or row["runner"] != runner:
         raise ValueError("Missing original current-stat event prototype")
     masks = effect.get("target_masks")
     if not isinstance(masks, (list, tuple)) or len(masks) < 7:
         raise ValueError("Missing current-stat source event masks")
-    events = {*row["events"], *(masks[6] or ())}
+    return {*row["events"], *(masks[6] or ())}
+
+
+def _events(handler, effect, *, invocation=None, plan=None):
+    registry = handler.registry[str(effect["effect_class"])]
+    events = current_stat_source_events(
+        effect, runner=registry.get("native_prototype_runner", registry["runner"])
+    )
     if plan is not None and effect["effect_class"] == 40:
         from .combat_dynamic_current_loss_events import resolved_current_loss_events
 

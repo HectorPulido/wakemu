@@ -8,7 +8,7 @@ import os
 import random
 import uuid
 
-from ..native.native_control import effective_affiliation
+from ..native.native_control import effective_affiliation, trap_hidden_from
 from ..native.native_deadline import check, clock_now
 
 _MECHANIC_MONSTERS = frozenset(
@@ -405,6 +405,10 @@ def movement_danger(fight, actor, indices):
                 current_id=actor.id,
                 event_ids=(10001, 10008),
             ):
+                continue
+            # The movement guard verified the fbc constructor. Do not reveal
+            # an unseen trap's footprint through the planner's route costs.
+            if trap_hidden_from(fight, actor, row):
                 continue
         if effects is None:
             from wakfu_server.combat_effect_area_catalog import area_effect_catalog

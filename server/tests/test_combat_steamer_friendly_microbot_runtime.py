@@ -1,4 +1,4 @@
-"""A different real allied player is excluded from the Hot Wheels enemy guard."""
+"""Allied Microbot transfers, turret removal and the Hot Wheels enemy guard."""
 import os
 import random
 import struct
@@ -16,6 +16,81 @@ class SteamerFriendlyMicrobotRuntimeTests(unittest.TestCase):
 
         AptitudeHealingRuntimeTests.setUpClass()
         cls.fixture_factory = AptitudeHealingRuntimeTests
+
+    def test_transition_moves_one_recipient_and_surge_releases_owned_turret(self):
+        from wakfu_server.combat_los import authoritative_visible
+        from wakfu_server.combat_qi_fight import current_registry
+        from wakfu_server.combat_server_spell import prepare_server_spell
+        from wakfu_server.combat_spell_grant import granted_spells
+
+        fight, characters, monster, decks = self.fixture_factory().fixture(
+            caster_breed=16,
+            level=200,
+            caster_aptitudes=(),
+            active_spells=(6921, 6918),
+            second_player_position=(-7, -8, -1),
+            enemy_position=(-4, -7, -1),
+        )
+        rng = random.Random(7)
+
+        def cast(before, spell, cell, action_id):
+            uid = granted_spells(before, 7).get(spell, {}).get("uid", (7 << 32) | spell)
+            return prepare_server_spell(
+                struct.pack(">qqiih", 7, uid, *cell),
+                characters[7],
+                {-7: monster},
+                before,
+                3,
+                decks[7],
+                action_id=action_id,
+                line_of_sight=lambda a, b, f: authoritative_visible(1134, a, b, f),
+                critical=False,
+                rng=rng,
+                player_characters=characters,
+                deck_blobs=decks,
+            ).fight
+
+        bot, tower = (-7, -7, -1), (-6, -7, -1)
+        placed = cast(fight, 7008, bot, 10)
+        built = cast(placed, 7700, tower, 11)
+        (turret_id,) = set(built.actors) - set(placed.actors)
+        turret = built.actors[turret_id]
+        self.assertEqual(turret.native_controller_id, 7)
+        self.assertNotIn(turret_id, built.order)
+        self.assertTrue(current_registry(built).snapshot().U(*tower[:2]))
+
+        # Take independent branches from the same unoccupied Microbot.
+        for source, target, moved in (
+            (placed, placed.actors[8].position, 8),
+            (built, bot, turret_id),
+        ):
+            with self.subTest(moved=moved):
+                result = cast(source, 6921, target, 12)
+                expected = {key: actor.position for key, actor in source.actors.items()}
+                expected[moved] = bot
+                self.assertEqual(
+                    {key: actor.position for key, actor in result.actors.items()},
+                    expected,
+                )
+                owner = result.actors[7]
+                self.assertEqual(owner.ap, source.actors[7].ap - 1)
+                self.assertEqual(
+                    owner.effect_stats[4], source.actors[7].effect_stats[4] - 1
+                )
+
+        paid = cast(built, 6918, tower, 12)
+        before, after = built.actors[7], paid.actors[7]
+        self.assertLess(before.effect_stats[4], before.effect_maxima[4])
+        self.assertEqual(after.ap, before.ap - 3)
+        self.assertEqual(after.effect_stats[123], before.effect_stats[123] - 2)
+        self.assertEqual(
+            after.effect_stats[4],
+            min(before.effect_stats[4] + 2, before.effect_maxima[4]),
+        )
+        self.assertEqual(paid.actors[turret_id].hp, 0)
+        self.assertEqual(paid.actors[turret_id].native_obstacle_id, -1)
+        self.assertFalse(current_registry(paid).snapshot().U(*tower[:2]))
+        self.assertEqual(paid.order, fight.order)
 
     def test_other_owned_allied_player_entry_and_turn_do_not_trigger_enemy_damage(self):
         from wakfu_server.combat_server_spell import (

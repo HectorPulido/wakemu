@@ -28,13 +28,13 @@ class ZobalCopiedActionLifecycleTests(unittest.TestCase):
     def setUpClass(cls):
         allied_fixture.AptitudeHealingRuntimeTests.setUpClass()
 
-    def fixture(self):
+    def fixture(self, active_spells=(7066,)):
         helper = allied_fixture.AptitudeHealingRuntimeTests()
         helper.active_retained_metadata = (
             allied_fixture.AptitudeHealingRuntimeTests.active_retained_metadata
         )
         fight, characters, monster, decks = helper.fixture(
-            active_spells=(7066,),
+            active_spells=active_spells,
             caster_breed=14,
             level=200,
             injury=0,
@@ -93,7 +93,19 @@ class ZobalCopiedActionLifecycleTests(unittest.TestCase):
             advance_actual_turn(runtime)
         self.fail("Actual copied actor turn not reached")
 
-    def cast(self, fight, characters, monster, decks, actor_id, uid, target, action):
+    def cast(
+        self,
+        fight,
+        characters,
+        monster,
+        decks,
+        actor_id,
+        uid,
+        target,
+        action,
+        *,
+        critical=False
+    ):
         original = snapshot(fight)
         tx = prepare_server_spell(
             struct.pack(">qqiih", actor_id, uid, *target),
@@ -104,7 +116,7 @@ class ZobalCopiedActionLifecycleTests(unittest.TestCase):
             decks[7],
             action_id=action,
             line_of_sight=lambda *args: True,
-            critical=False,
+            critical=critical,
             rng=random.Random(17),
             player_characters=characters,
             deck_blobs=decks,
@@ -112,10 +124,10 @@ class ZobalCopiedActionLifecycleTests(unittest.TestCase):
         self.assertEqual(snapshot(fight), original)
         return tx
 
-    def create(self):
+    def create(self, active_spells=(7066,)):
         from class_spell_eligible_targets import eligible_cast_targets
 
-        fight, characters, monster, decks = self.fixture()
+        fight, characters, monster, decks = self.fixture(active_spells)
         fight = self.reach(fight, characters, monster, decks, 7)
         grant = grant_record(fight, 7, 8559)
         self.assertIsNotNone(grant, "Actual native Ready must grant8559")
@@ -190,6 +202,109 @@ class ZobalCopiedActionLifecycleTests(unittest.TestCase):
             (action["uid"], 7066, action["level"]),
         )
 
+    def test_copy_pays_entrechoque_after_attack_without_mutating_owner_wp(self):
+        from wakfu_server.combat_copied_pa import copied_raw_current
+        from wakfu_server.combat_snapshot_wire import snapshot_characteristics
+
+        fight, characters, monster, decks, clone_id = self.create((7066, 7067, 7084))
+        fight = self.reach(fight, characters, monster, decks, clone_id)
+        uids = {
+            row["reference"]: row["uid"]
+            for row in actor_action_book(fight.current)["actions"]
+        }
+
+        def attack(before, spell, action, target):
+            return self.cast(
+                before,
+                characters,
+                monster,
+                decks,
+                clone_id,
+                uids[spell],
+                target,
+                action,
+            )
+
+        adjacent = fight.actors[-7].position
+        fight = attack(fight, 7066, 40, adjacent).fight
+        for followup in (False, True):
+            with self.subTest(after_second_attack=followup):
+                # Use the same adjacent cell for the optional second attack.
+                before = attack(fight, 7067, 41, adjacent).fight if followup else fight
+                caster = before.actors[clone_id]
+                owner_wp = before.actors[7].effect_stats[4]
+                before_wp = copied_raw_current(caster, 4)
+                tx = attack(before, 7084, 42, before.actors[-7].position)
+                paid = tx.fight.actors[clone_id]
+                self.assertEqual(tx.plan["costs"]["wp"], 1)
+                self.assertEqual(copied_raw_current(paid, 4), before_wp - 1)
+                self.assertEqual(paid.effect_stats[4], before_wp - 1)
+                self.assertEqual((paid.ap, paid.mp), (caster.ap, caster.mp))
+                self.assertEqual(tx.fight.actors[7].effect_stats[4], owner_wp)
+                self.assertIn(
+                    (9246, 50),
+                    {
+                        (s.reference, s.level)
+                        for s in tx.fight.actors[-7].state_ledger.entries
+                    },
+                )
+                self.assertTrue(snapshot_characteristics(paid))
+
+    def test_copied_7071_heals_only_chosen_ally_or_damages_only_chosen_enemy(self):
+        from wakfu_server.combat_diagnostics import combat_diagnostic_scope
+        from wakfu_server.combat_hp_raw import set_hp_raw_current
+
+        fight, characters, monster, decks, clone_id = self.create((7071,))
+        fight = self.reach(fight, characters, monster, decks, clone_id)
+        uid = next(
+            row["uid"]
+            for row in actor_action_book(fight.current)["actions"]
+            if row["reference"] == 7071
+        )
+        # A full-health bystander would hide an unintended extra heal.
+        for identity in (7, 8, 9, clone_id):
+            actor = fight.actors[identity]
+            set_hp_raw_current(actor, actor.hp - 200)
+        for critical, target, effect, delta in (
+            (False, 7, 307523, 30),
+            (False, 8, 307523, 34),
+            (False, -7, 307522, -72),
+            (True, 7, 307525, 37),
+            (True, 8, 307525, 41),
+            (True, -7, 307524, -90),
+        ):
+            with self.subTest(target=target, critical=critical):
+                trace = []
+                with combat_diagnostic_scope(lambda **row: trace.append(row)):
+                    tx = self.cast(
+                        fight,
+                        characters,
+                        monster,
+                        decks,
+                        clone_id,
+                        uid,
+                        fight.actors[target].position,
+                        40,
+                        critical=critical,
+                    )
+                self.assertEqual(tx.fight.current.ap, fight.current.ap - 2)
+                self.assertEqual(
+                    [
+                        (row["effect_reference"], row["caster_id"], row["target_id"])
+                        for row in trace
+                        if row.get("effect_reference")
+                        in (307522, 307523, 307524, 307525)
+                        and row.get("status") == "completed"
+                    ],
+                    [(effect, clone_id, target)],
+                )
+                for identity, actor in fight.actors.items():
+                    self.assertEqual(
+                        tx.fight.actors[identity].hp - actor.hp,
+                        delta if identity == target else 0,
+                        identity,
+                    )
+
     def test_actual_copy_retirement_isolated_under_trusted_pa_death_stress(self):
         from wakfu_server.combat_hp_raw import hp_raw_current
         from wakfu_server.combat_cast import resolve_owned_spell_action
@@ -212,21 +327,26 @@ class ZobalCopiedActionLifecycleTests(unittest.TestCase):
                         -7, victim, hp_raw_current(preview.actors[victim])
                     )
                 self.assertEqual(snapshot(preview)["actors"]["8"], foreign_before)
-                if victim == clone_id:
-                    self.assertIn(clone_id, retired_summon_ids(preview))
-                    self.assertNotIn(clone_id, preview.order)
-                    self.assertEqual(preview.actors[clone_id].native_obstacle_id, -1)
-                    with self.assertRaises(ValueError):
-                        resolve_owned_spell_action(
-                            dict(actor_id=clone_id, spell_uid=action["uid"]),
-                            characters[7],
-                            preview,
-                            characters[7]["account_id"],
-                            decks[7],
-                        )
-                else:
-                    # fcb.aC OFF_PLAY is reversible KO. Recursive controller
-                    # removal belongs to fcb.E, not this HP-zero transition.
+                self.assertIn(clone_id, retired_summon_ids(preview))
+                self.assertNotIn(clone_id, preview.order)
+                self.assertEqual(preview.actors[clone_id].native_obstacle_id, -1)
+                with self.assertRaises(ValueError):
+                    resolve_owned_spell_action(
+                        dict(actor_id=clone_id, spell_uid=action["uid"]),
+                        characters[7],
+                        preview,
+                        characters[7]["account_id"],
+                        decks[7],
+                    )
+                cascade = [
+                    (event["source_id"], event["target_id"])
+                    for event in preview.events
+                    if event["kind"] == "owner_death_hp_minimum_update"
+                ]
+                self.assertEqual(cascade, [(7, clone_id)] if victim == 7 else [])
+                if victim == 7:
+                    # Wakemu retires dependent summons on settled owner KO.
+                    # The owner still has reversible OFF_PLAY status.
                     from wakfu_server.combat_global_pv_collections import (
                         global_fighter_guards,
                     )
@@ -234,13 +354,4 @@ class ZobalCopiedActionLifecycleTests(unittest.TestCase):
                     self.assertEqual(
                         global_fighter_guards(preview, 7),
                         dict(baF=False, baG=True, baK=False),
-                    )
-                    self.assertNotIn(clone_id, retired_summon_ids(preview))
-                    self.assertIn(clone_id, preview.order)
-                    self.assertGreaterEqual(
-                        preview.actors[clone_id].native_obstacle_id, 0
-                    )
-                    self.assertEqual(
-                        global_fighter_guards(preview, clone_id),
-                        dict(baF=True, baG=False, baK=False),
                     )

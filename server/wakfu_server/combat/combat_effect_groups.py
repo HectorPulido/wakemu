@@ -65,6 +65,7 @@ def execute_ordered_group(
     execute_child: Callable[[GroupInvocation], bool],
     cell_targets: Sequence[tuple[int, int, int]] | None = None,
     caster_cell: tuple[int, int, int] | None = None,
+    entry_report=None,
 ) -> tuple[GroupInvocation, ...]:
     """Run native ordered calls; callback returns whether PT.bas()>0.
 
@@ -94,7 +95,7 @@ def execute_ordered_group(
         return ()
     if not mode.on_target and cell_targets is None:
         raise UnsupportedEffectGroup("Cell class330 requires the native parent area")
-    from .combat_random_group import NativeRandomProbabilityExhausted
+    from .combat_random_group import NativeEmptyRandomPool, NativeRandomProbabilityExhausted
     import logging
 
     calls = []
@@ -123,6 +124,15 @@ def execute_ordered_group(
             except NativeRandomProbabilityExhausted as error:
                 # Original eYg catches child.a exceptions, logs and returns.
                 # Keep native random rejection; never swallow authority errors.
+                if (
+                    entry_report is not None
+                    and not calls
+                    and mode.on_target
+                    and isinstance(error, NativeEmptyRandomPool)
+                ):
+                    # Preserve native group termination. Only the enclosing
+                    # paid entry can decide whether another root succeeded.
+                    entry_report["empty_first_draw"] = str(error)
                 logging.getLogger(__name__).error(
                     "Native ordered group stopped at child %s: %s", child_id, error
                 )

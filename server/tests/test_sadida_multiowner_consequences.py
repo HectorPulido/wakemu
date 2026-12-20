@@ -152,6 +152,35 @@ class SadidaMultiownerConsequencesTests(unittest.TestCase):
             and actor_action_book(a)["profile"] == profile
         )
 
+    def test_ranged_doll_attack_pays_only_the_doll_and_reaches_next_turn(self):
+        data = self.fixture()
+        fight = data[0]
+        self.reach(*data[:4], 8, data[4])
+        seed = fight.actors[8].position
+        fight.move(fight.actors[8].owner_id, 8, [(-6, -8, -1)])
+        data, _ = self.cast(data, 8, 8137, seed)
+        data, _ = self.cast(data, 8, 921, seed)
+        doll = self.summon(data[0], 8, 3748)
+        self.reach(*data[:4], doll.id, data[4])
+        before = data[0].actors
+        self.assertEqual(before[doll.id].position, (-6, -7, -1))
+        self.assertEqual(before[-7].position, (-4, -7, -1))
+
+        def resources(actor):
+            return actor.hp, actor.ap, actor.mp, actor.effect_stats[4]
+
+        data, _ = self.cast(data, doll.id, 5023, before[-7].position)
+        after = data[0].actors
+        self.assertLess(after[-7].hp, before[-7].hp)
+        self.assertEqual(after[doll.id].ap, before[doll.id].ap - 3)
+        for key in (7, 8, 9):
+            self.assertEqual(resources(after[key]), resources(before[key]))
+        self.reach(*data[:4], 8, data[4])
+        self.reach(*data[:4], doll.id, data[4])
+        # Chain Reaction can increase the doll's budget at the turn boundary.
+        self.assertEqual(data[0].current.ap, data[0].current.max_ap)
+        self.assertGreaterEqual(data[0].current.ap, before[doll.id].ap)
+
     def test_absorption_and_explosion_preserve_other_owners_doll(self):
         from wakfu_server.combat_qi_fight import current_registry
 
@@ -305,3 +334,33 @@ class SadidaMultiownerConsequencesTests(unittest.TestCase):
                 actor.effect_stats[97] - old[2],
                 expected_armor if identity in eligible else 0,
             )
+
+        from wakfu_server.combat_tactical_ai import NativeProvider
+
+        self.reach(*data[:4], -7, data[4])
+        fight, characters, monster, decks, _ = data
+        fight.server_move(-7, [(-5, -7, -1)])
+        recipient = fight.actors[8]
+        hp, armor = recipient.hp, recipient.effect_stats[97]
+        self.assertGreater(armor, 0)
+        provider = NativeProvider(
+            characters[7],
+            {-7: monster},
+            decks[7],
+            player_characters=characters,
+            deck_blobs=decks,
+        )
+        hit = provider.preview(
+            fight,
+            dict(
+                type="cast",
+                spellId=7962,
+                level=1,
+                targetId=8,
+                target=recipient.position,
+            ),
+            90,
+            forecast=True,
+        )
+        self.assertEqual(hit.fight.actors[8].hp, hp)
+        self.assertLess(hit.fight.actors[8].effect_stats[97], armor)

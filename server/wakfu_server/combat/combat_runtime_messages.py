@@ -266,6 +266,9 @@ class RuntimeMessages:
     def _flush(self):
         return (13420, struct.pack(">i", self.fight.id))
 
+    def _round_advance(self, round_number):
+        return (13477, self._prefix() + struct.pack(">h", round_number)), self._flush()
+
     def _changed_stat_packets(self, before, *, state=None, exclude=()):
         from .combat_characteristic_reconciliation import changed_characteristic_packets
 
@@ -404,6 +407,7 @@ class RuntimeMessages:
         initial_recovery = restore_initial and self.fight.turn_id == 1
         initial_actors = set(self.fight.actors) if initial_recovery else set()
         previous_round = self.round
+        first_turn_id = self.fight.turn_id
         # A lethal START can pick a successor before a playable turn has been
         # published. Prepare that successor in the same transaction, including
         # its completed-round delivery when the native timeline has wrapped.
@@ -515,24 +519,25 @@ class RuntimeMessages:
             if restore and not initial_recovery
             else ()
         )
-        # Every 12053 below installs the current round directly. A queued
-        # 13477 increments SU again or reaches bhO after the successor has
-        # entered ON_FIGHTER_TURN, even with a flush between the packets.
+        # Never queue an advance before 12053. Its asynchronous bhO could
+        # otherwise run against the replacement timeline.
         if new_round and not restore:
-            packets.extend(
-                [
-                    (13477, self._prefix() + struct.pack(">h", current_round)),
-                    self._flush(),
-                ]
-            )
+            packets.extend(self._round_advance(current_round))
         if restore:
             # Native aTS overlaps death animation: its queue resumes after
             # 250ms, while SU removal waits for the full animation callback.
             # Restore the authoritative current SU instead of incrementing a
             # client timeline that may still contain those defeated actors.
-            from .combat_recovery import recovery_packet
+            from .combat_recovery import can_restore_round_boundary, recovery_packet
             from .combat_turn_duration import current_turn_duration
 
+            advance_after_restore = (
+                not restore_initial
+                and not start_births
+                and current_round == previous_round + 1
+                and self.fight.turn_id == first_turn_id
+                and can_restore_round_boundary(self.fight)
+            )
             excluded = start_births
             if initial_recovery:
                 # Ready replays initialization and first-START callbacks after
@@ -559,6 +564,7 @@ class RuntimeMessages:
                         deadline_ms=int(wall_time("runtime.turn_started.wall") * 1000)
                         + current_turn_duration(self.fight, self.duration),
                         new_turn=True,
+                        before_round_advance=advance_after_restore,
                         excluded_actor_ids=excluded,
                         pending_start_packets=callbacks,
                     ),
@@ -582,6 +588,8 @@ class RuntimeMessages:
             # Reentering ACTION during an ongoing fight repeats ckv.eDR's649
             # shortcut insertion. Only initial placement needs that transition.
             packets.append(self._flush())
+            if advance_after_restore:
+                packets.extend(self._round_advance(current_round))
             # A replacement born during the lethal START must exist before
             # its own preparation. Other START callbacks keep their normal
             # position after preparation, including initial Ready births.
@@ -1111,12 +1119,16 @@ class RuntimeMessages:
             from .combat_recovery import recovery_packet
             from .combat_turn_duration import current_turn_duration
 
+            # Refresh the deadline and removal markers without consuming
+            # the queued round advance. A birth fence can replace both frames.
+            boundaries = [op for op, _ in packets if op in (12053, 13477)]
             restored = recovery_packet(
                 self.fight,
                 struct.pack(">i", self.fight.id),
                 deadline_ms=int(wall_time("runtime.acknowledge_turn.wall") * 1000)
                 + current_turn_duration(self.fight, self.duration),
                 new_turn=True,
+                before_round_advance=boundaries == [12053, 13477],
                 excluded_actor_ids=self._unpublished_start_births(packets),
                 pending_start_packets=packets,
                 pending_summon_animations=getattr(

@@ -523,6 +523,7 @@ class NativeEffectRuntimeFactory:
             permits_turquoise_inversion_population,
         )
         from .combat_ombrage_sun import permits_sun_end_population
+        from .combat_external_turn_recipient import permits_owned_swap_population
         from .combat_sanctuary_exposure import permits_sanctuary_shell_population
 
         def fresh_group_population(dispatcher, effect, invocation):
@@ -535,6 +536,7 @@ class NativeEffectRuntimeFactory:
                 or permits_turquoise_exit_population(dispatcher, effect, invocation)
                 or permits_fusion_population(dispatcher, plan, effect, invocation)
                 or permits_sun_end_population(dispatcher, effect, invocation)
+                or permits_owned_swap_population(dispatcher, effect, invocation)
                 or permits_sanctuary_shell_population(dispatcher, effect, invocation)
             )
 

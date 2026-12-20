@@ -202,6 +202,39 @@ class RogueRuntimePipelineTests(unittest.TestCase):
                     self.cast(data, 6495, bomb.position, action_id=13)
                 self.assertEqual(snapshot(data[2]), before)
 
+    def test_elemental_bomb_damages_enemy_once_and_releases_cell_for_reuse(self):
+        from wakfu_server.combat_qi_fight import current_registry
+
+        cell = (-6, -7, -1)
+        data, _ = self.cast(self.fixture(), 6473, cell)
+        (bomb,) = self.summons(data[2], (3795,))
+        self.assertEqual(bomb.position, cell)
+        self.assertEqual(data[2].actors[-7].position, (-5, -7, -1))
+        hp = data[2].actors[-7].hp
+        data, tx = self.cast(data, 6495, cell, action_id=11)
+        damage = [
+            event["amount"]
+            for event in tx.events
+            if event["kind"] == "damage" and event["target_id"] == -7
+        ]
+        self.assertEqual(len(damage), 1)
+        self.assertGreater(damage[0], 0)
+        self.assertEqual(data[2].actors[-7].hp, hp - damage[0])
+        self.assertEqual(data[2].actors[bomb.id].hp, 0)
+        self.assertNotIn(bomb.id, data[2].order)
+        self.assertFalse(current_registry(data[2]).snapshot().U(*cell[:2]))
+
+        turns.AniripsaGrantSummonPipelineTests().next_player_turn(data[2], data)
+        data, _ = self.cast(data, 6473, cell, action_id=20)
+        (replacement,) = self.summons(data[2], (3795,))
+        self.assertNotEqual(replacement.id, bomb.id)
+        self.assertEqual(replacement.position, cell)
+        self.assertEqual(data[2].actors[-7].hp, hp - damage[0])
+        self.assertEqual(
+            current_registry(data[2]).snapshot().U(*cell[:2]),
+            {replacement.native_obstacle_id},
+        )
+
     def test_actual_tymobot_controlled_turn_uses_original_four_action_book(self):
         data = self.fixture()
         data, _ = self.cast(data, 7906)

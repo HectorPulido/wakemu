@@ -170,7 +170,7 @@ def triggered_spell_plan(
 
 
 def consume_triggered_costs(actor, plan, *, fight=None):
-    from .combat_spell_resource_costs import pay_extra_resources
+    from .combat_spell_resource_costs import pay_extra_resources, pay_spell_wp
 
     plan["extra_resource_payment"] = pay_extra_resources(
         actor, plan["costs"]["extra_resource_deltas"], fight=fight
@@ -184,9 +184,8 @@ def consume_triggered_costs(actor, plan, *, fight=None):
             shift_resource_current(
                 fight, actor, stat, plan["costs"][name], subtract=True
             )
-        actor.effect_stats[4] -= plan["costs"]["wp"]
-        return
-    for name, stat in (("ap", 2), ("mp", 3)):
-        setattr(actor, name, getattr(actor, name) - plan["costs"][name])
-        actor.effect_stats[stat] = getattr(actor, name)
-    actor.effect_stats[4] -= plan["costs"]["wp"]
+    else:
+        for name, stat in (("ap", 2), ("mp", 3)):
+            setattr(actor, name, getattr(actor, name) - plan["costs"][name])
+            actor.effect_stats[stat] = getattr(actor, name)
+    pay_spell_wp(fight, actor, plan["costs"]["wp"])

@@ -65,6 +65,9 @@ class EliotropeRuntimeTests(unittest.TestCase):
 
     def test_actual_exaltation_toggle_restores_calm_without_duplicate_carrier(self):
         data = self.fixture()
+        initial = [s.reference for s in data[2].actors[7].state_ledger.entries]
+        self.assertEqual(initial.count(3386), 1)
+        self.assertNotIn(3303, initial)
         first = self.cast(data, 4682, target=data[2].actors[7].position)
         states = [s.reference for s in first.fight.actors[7].state_ledger.entries]
         self.assertIn(3303, states)
@@ -75,6 +78,10 @@ class EliotropeRuntimeTests(unittest.TestCase):
         states = [s.reference for s in second.fight.actors[7].state_ledger.entries]
         self.assertNotIn(3303, states)
         self.assertEqual(states.count(3386), 1)
+        data = (*data[:2], second.fight, *data[3:])
+        target = second.fight.actors[-7]
+        followup = self.cast(data, 4692, target=target.position, action_id=21)
+        self.assertLess(followup.fight.actors[-7].hp, target.hp)
 
     def test_calm_aegis_rejects_occupied_target_atomically(self):
         from wakfu_server.fight_checkpoint_store import snapshot
@@ -192,6 +199,26 @@ class EliotropeRuntimeTests(unittest.TestCase):
         hp = data[2].actors[-7].hp
         attack = self.cast(data, 4692, target=target, action_id=20)
         self.assertLess(attack.fight.actors[-7].hp, hp)
+        hits = [
+            row["amount"]
+            for row in attack.events
+            if row["kind"] == "damage" and row["target_id"] == -7
+        ]
+        self.assertEqual(hits, [hp - attack.fight.actors[-7].hp])
+        self.assertEqual(
+            attack.fight.actors[7].ap,
+            data[2].actors[7].ap - attack.plan["costs"]["ap"],
+        )
+        data = (*data[:2], attack.fight, *data[3:])
+        removed = self.cast(data, 4678, target=tuple(gates[0]["cell"]), action_id=21)
+        data = (*data[:2], removed.fight, *data[3:])
+        self.assertNotIn(gates[0]["uid"], data[2].native_effect_areas)
+        self.assertIn(gates[1]["uid"], data[2].native_effect_areas)
+        self.next_owned_turn(data)
+        before = snapshot(data[2]), data[4].getstate()
+        with self.assertRaisesRegex(ValueError, "twI"):
+            self.cast(data, 4692, target=target, action_id=30)
+        self.assertEqual((snapshot(data[2]), data[4].getstate()), before)
 
     def test_recasting_owned_portal_cell_removes_it_without_mutating_source(self):
         data = self.fixture()

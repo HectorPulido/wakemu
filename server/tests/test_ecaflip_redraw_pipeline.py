@@ -12,7 +12,7 @@ import test_ecaflip_tarot_pipeline as tarot
 class EcaflipRedrawPipelineTests(unittest.TestCase):
     fixture = tarot.EcaflipTarotPipelineTests.fixture
 
-    def cast(self, data, reference, cell):
+    def cast(self, data, reference, cell, *, critical=False):
         from wakfu_server.combat_server_spell import prepare_server_spell
 
         character, monster, fight, deck, rng = data
@@ -30,9 +30,35 @@ class EcaflipRedrawPipelineTests(unittest.TestCase):
             deck,
             action_id=10,
             line_of_sight=lambda *args: True,
-            critical=False,
+            critical=critical,
             rng=rng,
         )
+
+    def test_mala_suerte_without_discard_still_allows_enemy_target(self):
+        from wakfu_server.combat_spell_grant import granted_spells
+        from wakfu_server.fight_checkpoint_store import snapshot
+
+        data = self.fixture(seed=7)
+        _, _, fight, _, rng = data
+        before, rng_before = snapshot(fight), rng.getstate()
+        with self.assertRaisesRegex(ValueError, "positive remaining probability total"):
+            self.cast(data, 2079, fight.actors[7].position, critical=True)
+        self.assertEqual(snapshot(fight), before)
+        self.assertEqual(rng.getstate(), rng_before)
+        cards = set(range(7938, 7951))
+        opening = set(granted_spells(fight, 7)) & cards
+        self.assertEqual(len(opening), 3)
+        for critical in (False, True):
+            with self.subTest(critical=critical):
+                tx = self.cast(data, 2079, fight.actors[-7].position, critical=critical)
+                self.assertLess(tx.fight.actors[-7].hp, fight.actors[-7].hp)
+                self.assertEqual(set(granted_spells(tx.fight, 7)) & cards, opening)
+                self.assertEqual(tx.fight.actors[7].ap, fight.actors[7].ap - 1)
+                self.assertEqual(
+                    tx.fight.actors[7].effect_stats[4],
+                    fight.actors[7].effect_stats[4] - 1,
+                )
+                self.assertEqual(snapshot(fight), before)
 
     def test_mala_suerte_recovers_a_played_card_but_not_an_empty_pool(self):
         from class_spell_eligible_targets import eligible_cast_targets

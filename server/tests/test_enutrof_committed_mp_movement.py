@@ -342,6 +342,33 @@ class EnutrofCommittedMPMovementTests(unittest.TestCase):
                 )
                 self.assertEqual(actor.effect_stats[3], actor.mp)
 
+    def test_perforserker_exit_after_movement_restores_next_turn_move_and_attack(self):
+        from tools.combat_audit_turns import advance_actual_turn
+
+        data = self.fixture()
+        runtime = data["runtime"]
+        origin = runtime.fight.current.position
+        initial_mp = runtime.fight.current.mp
+        self.move(data, self.destination(data))
+        self.assertEqual(runtime.fight.current.mp, initial_mp - 1)
+        self.cast(data, 2038, runtime.fight.current.position)
+        self.assertEqual(runtime.fight.current.mp, 0)
+        self.assertEqual(self.levels(runtime.fight.current, 702), 0)
+
+        for _ in range(20):
+            advance_actual_turn(runtime)
+            if runtime.fight.current.id == 7:
+                break
+        self.assertEqual(runtime.fight.current.id, 7)
+        self.assertEqual((runtime.fight.current.ap, runtime.fight.current.mp), (6, 3))
+        self.move(data, origin)
+        self.assertEqual(runtime.fight.current.position, origin)
+        self.assertEqual(runtime.fight.current.mp, 2)
+        self.cast(data, 2014, runtime.fight.actors[-7].position)
+        self.assertEqual(runtime.fight.actors[7].ap, 3)
+        self.assertEqual(runtime.fight.actors[-7].hp, 0)
+        self.assertEqual(runtime.fight.phase, "finished")
+
     def test_foreign_control_cannot_pay_or_publish_owner_movement(self):
         data = self.fixture()
         runtime = data["runtime"]

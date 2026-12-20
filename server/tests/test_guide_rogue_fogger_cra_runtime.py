@@ -29,7 +29,7 @@ from tools.combat_audit_turns import advance_actual_turn
 
 
 class PaidSequence:
-    def __init__(self, case, breed, *, two_owners=False, active=()):
+    def __init__(self, case, breed, *, two_owners=False, active=(), passives=()):
         self.case = case
         self.rng = random.Random(17)
         if two_owners:
@@ -43,6 +43,7 @@ class PaidSequence:
                 second_player_breed=breed,
                 level=200,
                 active_spells=active,
+                passive_spells=passives,
                 second_player_spells=active,
                 compact_arena=False,
                 second_player_position=(-7, -7, -1),
@@ -65,7 +66,7 @@ class PaidSequence:
                 variation_seed=17,
             )
             self.characters = {7: character}
-            self.decks = {7: encode_deck(active, ())}
+            self.decks = {7: encode_deck(active, passives)}
             fight, _ = prepare_server_initialization(
                 character,
                 {-7: self.monster},
@@ -431,6 +432,44 @@ class FoggerGuideDepartureTests(unittest.TestCase):
     os.environ.get("WAKFU_TEST_GRANTEDCAST") == "1", "native runtime opt-in"
 )
 class CraGuideEarnedPrecisionTests(unittest.TestCase):
+
+    def test_earned_arrow_mark_survives_creation_until_consumed_or_next_cast(self):
+        from wakfu_server.combat_retained_runtime import (
+            native_retained_condition_reader,
+        )
+
+        for passives in ((), (6962,)):
+            with self.subTest(passives=passives):
+                seq = PaidSequence(
+                    self, 9, active=(4816, 4820, 4810), passives=passives
+                )
+                seq.reach(7)
+                target = seq.fight.actors[-7].position
+                for spell in (4816, 4820, 4816, 4820):
+                    if seq.fight.actors[7].ap < 3:
+                        seq.reach(7, next_cycle=True)
+                    seq.cast(7, spell, target)
+                seq.reach(7, next_cycle=True)
+                self.assertEqual((seq.state(7, 3431), seq.state(7, 8897)), (1, 1))
+                before = tuple(seq.fight.actors[key].mp for key in (7, -7))
+
+                def marks():
+                    reader = native_retained_condition_reader(seq.fight)
+                    return {row[0] for row in reader(-7)} & {395230, 395712}
+
+                self.assertFalse(marks())
+                seq.cast(7, 4820, target)
+                self.assertEqual((seq.state(7, 3431), seq.state(7, 8897)), (0, 1))
+                after = tuple(seq.fight.actors[key].mp for key in (7, -7))
+                if passives:
+                    self.assertEqual(after, (before[0] - 1, before[1] - 1))
+                    self.assertEqual(marks(), {395712})
+                else:
+                    self.assertEqual(after, before)
+                    self.assertEqual(marks(), {395230})
+                    seq.cast(7, 4816, target)
+                    self.assertFalse(marks())
+
     def test_earned_threshold_free_beacon_then_precision_consumption_and_bad_target_rollback(
         self,
     ):

@@ -19,6 +19,118 @@ KNOWN_RELEASES = {
 
 
 class HupperOrderedUsageTests(unittest.TestCase):
+    def test_fire_rune_light_arrow_breeze_recovery_and_final_enemy(self):
+        from tools.combat_audit_turns import advance_actual_turn
+        from wakfu_server.combat_actor import (
+            actual_actor_stats,
+            actual_monster_actor_stats,
+        )
+        from wakfu_server.combat_death import death_messages
+        from wakfu_server.combat_hp_raw import set_hp_raw_current
+        from wakfu_server.combat_runtime_messages import RuntimeMessages
+        from wakfu_server.combat_server_spell import (
+            prepare_server_turn_end,
+            prepare_server_turn_start,
+            server_runtime,
+        )
+        from wakfu_server.combat_spell_commit import commit_spell_transaction
+
+        with hupper_constructor():
+            character, monster, fight, deck, rng = (
+                fixtures.HuppermageRuntimeTests().fixture((5562, 5594))
+            )
+        assert_native_enemy(self, fight, monster)
+        monster = dict(monster, level=fight.actors[-7].effective_level)
+        # The only starting injury lets the enemy survive the arrow and die
+        # on the next turn, after the natural Breeze refill.
+        set_hp_raw_current(fight.actors[-7], 150)
+        enemies = {-7: monster}
+        runtime = RuntimeMessages(
+            fight,
+            turn_end_provider=lambda state, **kw: prepare_server_turn_end(
+                character, enemies, state, deck, rng=rng, **kw
+            ),
+            turn_start_provider=lambda state, **kw: prepare_server_turn_start(
+                character, enemies, state, deck, rng=rng, **kw
+            ),
+            expiration_runtime_factory=lambda *, action_id: server_runtime(
+                character, enemies, deck, action_id=action_id, critical=False, rng=rng
+            )[0],
+        )
+
+        def serialize(actor, state):
+            source, encoder = (
+                (character, actual_actor_stats)
+                if actor.id == 7
+                else (monster, actual_monster_actor_stats)
+            )
+            return encoder(
+                source,
+                actor,
+                state.id,
+                wp_current=actor.effect_stats[4],
+                wp_maximum=actor.effect_maxima[4],
+            )
+
+        def cast(reference):
+            state = runtime.fight
+            tx = prepare_server_spell(
+                struct.pack(
+                    ">qqiih", 7, (7 << 32) | reference, *state.actors[-7].position
+                ),
+                character,
+                enemies,
+                state,
+                3,
+                deck,
+                action_id=runtime.action_id + 1,
+                line_of_sight=lambda a, b, p: authoritative_visible(1134, a, b, p),
+                critical=False,
+                rng=rng,
+            )
+            packets = commit_spell_transaction(runtime, tx, stats_serializer=serialize)
+            self.assertIn(12873, [opcode for opcode, _ in packets])
+            return tx
+
+        def next_turn():
+            for expected in (-7, 7):
+                advance_actual_turn(runtime)
+                self.assertIsNone(runtime.awaiting_ack)
+                self.assertEqual(runtime.fight.current.id, expected)
+
+        cast(5562)
+        self.assertIn(
+            4064, {s.reference for s in runtime.fight.actors[7].state_ledger.entries}
+        )
+        self.assertLess(runtime.fight.actors[-7].hp, 150)
+        next_turn()
+        before = runtime.fight.actors[7]
+        self.assertEqual(before.effect_stats[111], 500)
+        hp = runtime.fight.actors[-7].hp
+        arrow = cast(5594)
+        self.assertEqual(
+            arrow.plan["extra_resource_payment"],
+            (dict(stat_id=111, requested_delta=-200, actual_delta=-200),),
+        )
+        caster = runtime.fight.actors[7]
+        self.assertEqual((caster.ap, caster.mp), (before.ap - 6, before.mp))
+        self.assertEqual(caster.effect_stats[111], before.effect_stats[111] - 200)
+        self.assertTrue(0 < runtime.fight.actors[-7].hp < hp)
+        next_turn()
+        caster = runtime.fight.actors[7]
+        self.assertEqual(caster.effect_stats[111], caster.effect_maxima[111])
+        final = cast(5562)
+        self.assertEqual((runtime.fight.phase, runtime.fight.winner), ("finished", 0))
+        self.assertEqual(
+            [e["actor_id"] for e in final.events if e["kind"] == "death"], [-7]
+        )
+        packets = runtime.prepare_delivery(death_messages(runtime, -7))
+        self.assertEqual(
+            [struct.unpack(">qB", body[-9:]) for op, body in packets if op == 12727],
+            [(-7, 0), (-7, 2)],
+        )
+        self.assertNotIn(-7, runtime.fight.order)
+
     def test_earned_runes_runification_then_conditional_light_arrow_without_topups(
         self,
     ):

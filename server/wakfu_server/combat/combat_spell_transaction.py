@@ -156,9 +156,12 @@ def _prepare_spell_transaction(
             or available_wp < plan["costs"]["wp"]
         ):
             raise ValueError("Spell resources changed before owned payment")
-        wp_remaining = available_wp - plan["costs"]["wp"]
+        from .combat_spell_resource_costs import pay_extra_resources, pay_spell_wp
+
         if caster.effect_stats is not None and 4 in caster.effect_stats:
-            caster.effect_stats[4] = wp_remaining
+            pay_spell_wp(preview, caster, plan["costs"]["wp"])
+        else:
+            wp_remaining = available_wp - plan["costs"]["wp"]
         from .combat_resource_pa_notifications import notify_resource_pa
 
         if getattr(caster, "effect_resource_raw_currents", None) is not None:
@@ -179,8 +182,6 @@ def _prepare_spell_transaction(
             caster.mp -= plan["costs"]["mp"]
             if caster.effect_stats is not None and 3 in caster.effect_stats:
                 caster.effect_stats[3] = caster.mp
-        from .combat_spell_resource_costs import pay_extra_resources
-
         plan["extra_resource_payment"] = pay_extra_resources(
             caster, plan["costs"]["extra_resource_deltas"], fight=preview
         )

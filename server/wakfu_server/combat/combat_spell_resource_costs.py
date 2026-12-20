@@ -142,6 +142,21 @@ def validate_extra_resources(actor, deltas):
             raise error
 
 
+def pay_spell_wp(fight, actor, cost):
+    """Debit WP once, retaining the copied PC 4 raw value used by snapshots."""
+    if not cost:
+        return
+    if getattr(actor, "native_copy_pa_source", None) is None:
+        actor.effect_stats[4] -= cost
+        return
+    if fight is None or fight.actors.get(actor.id) is not actor:
+        raise ValueError("Missing owned copied WP payment context")
+    from .combat_copied_pa import shift_copied_current
+
+    if shift_copied_current(fight, actor, 4, cost, subtract=True) != cost:
+        raise ValueError("Copied WP payment could not debit the admitted cost")
+
+
 def pay_extra_resources(actor, deltas, *, fight=None):
     """Wakemu atomic cast policy: bounded PA current delta, no synthetic Qe.
 

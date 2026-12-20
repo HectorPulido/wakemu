@@ -1,4 +1,4 @@
-"""Native BOMB_EFFECT31 preserves eXt damage and original source metadata."""
+"""Native source tags preserve eXt damage and original source metadata."""
 import unittest
 
 import test_combat_damage_handler as damage_fixture
@@ -10,6 +10,8 @@ class BombDamageFlagTests(unittest.TestCase):
     def execute(self, family, flags):
         fixture = damage_fixture.DamageHandlerTests()
         fixture.setUp()
+        if family == 1083:
+            fixture.fight.actors[7].effect_stats.update({21: 0, 22: 10, 23: 0, 24: 0})
         effect = dict(
             fixture.effect,
             effect_class=family,
@@ -43,28 +45,40 @@ class BombDamageFlagTests(unittest.TestCase):
         ]
         return snapshot(fixture.fight), tuple(fixture.packets), phases, events, effect
 
-    def test_bomb_tag_preserves_damage_absorption_events_and_wire(self):
-        for family in (1, 2, 3, 4, 5):
+    def assert_source_tag_preserved(self, flag, families):
+        for family in families:
             with self.subTest(element_family=family):
                 plain = self.execute(family, ())
-                bomb = self.execute(family, (31,))
-                self.assertEqual(bomb[:2], plain[:2])
-                self.assertEqual(bomb[3], plain[3])
+                tagged = self.execute(family, (flag,))
+                self.assertEqual(tagged[:2], plain[:2])
+                self.assertEqual(tagged[3], plain[3])
                 self.assertEqual(
-                    [(p, v) for p, v, _ in bomb[2]], [(p, v) for p, v, _ in plain[2]]
+                    [(p, v) for p, v, _ in tagged[2]], [(p, v) for p, v, _ in plain[2]]
                 )
-                self.assertTrue(bomb[2])
-                self.assertTrue(all(flags == (31,) for _, _, flags in bomb[2]))
-                self.assertEqual(bomb[4]["native_effect_flags"], [31])
+                self.assertTrue(tagged[2])
+                self.assertTrue(all(flags == (flag,) for _, _, flags in tagged[2]))
+                self.assertEqual(tagged[4]["native_effect_flags"], [flag])
 
-    def test_known_bomb_tag_does_not_authorize_unknown_flags(self):
+    def test_bomb_tag_preserves_damage_absorption_events_and_wire(self):
+        self.assert_source_tag_preserved(31, (1, 2, 3, 4, 5))
+
+    def test_dont_spot_invi_in_ai_preserves_damage_absorption_events_and_wire(self):
+        self.assert_source_tag_preserved(27, (1083,))
+
+    def assert_unknown_tag_rejected(self, flag):
         fixture = damage_fixture.DamageHandlerTests()
         fixture.setUp()
         before = snapshot(fixture.fight)
-        effect = dict(fixture.effect, native_effect_flags=[31, 123])
+        effect = dict(fixture.effect, native_effect_flags=[flag, 123])
         with self.assertRaisesRegex(
             ValueError, "Unsupported native damage flags:.*123"
         ):
             fixture.handler(effect, {}, fixture.invocation)
         self.assertEqual(snapshot(fixture.fight), before)
         self.assertEqual(fixture.packets, [])
+
+    def test_known_bomb_tag_does_not_authorize_unknown_flags(self):
+        self.assert_unknown_tag_rejected(31)
+
+    def test_dont_spot_invi_in_ai_does_not_authorize_unknown_flags(self):
+        self.assert_unknown_tag_rejected(27)

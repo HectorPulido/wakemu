@@ -48,6 +48,10 @@ class NativeRandomProbabilityExhausted(ValueError):
     """
 
 
+class NativeEmptyRandomPool(NativeRandomProbabilityExhausted):
+    """No candidate passed eligibility before the first requested draw."""
+
+
 def weighted_children(candidates, count, *, draw_integer):
     rows = tuple(candidates)
     if (
@@ -73,7 +77,8 @@ def weighted_children(candidates, count, *, draw_integer):
     selected = []
     for _ in range(max(0, count)):
         if total <= 0:
-            raise NativeRandomProbabilityExhausted(
+            failure = NativeRandomProbabilityExhausted if rows else NativeEmptyRandomPool
+            raise failure(
                 "Native GS.ne requires positive remaining probability total"
             )
         roll = draw_integer(total)

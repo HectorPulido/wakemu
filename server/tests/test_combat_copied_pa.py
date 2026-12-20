@@ -84,6 +84,15 @@ class CopiedPATests(unittest.TestCase):
         result = copied_current_stat_result(actor, 1, 50, family="eWR", percent=True)
         self.assertEqual((result["raw_current"], result["actual"]), (84, 41))
 
+    def test_triggered_cost_debits_copied_wp_once(self):
+        from wakfu_server.combat_triggered_spell import consume_triggered_costs
+
+        fight, actor, _, _ = self.fixture()
+        set_copied_current(fight, actor, 4, 5)
+        plan = dict(costs=dict(ap=0, mp=0, wp=1, extra_resource_deltas={}))
+        consume_triggered_costs(actor, plan, fight=fight)
+        self.assertEqual((copied_raw_current(actor, 4), actor.effect_stats[4]), (4, 4))
+
     def test_actual_wp_forced_setter_keeps_full_pool_and_wire_consistent(self):
         from wakfu_server.combat_force_characteristic import (
             NativeForcedCharacteristicHandler,

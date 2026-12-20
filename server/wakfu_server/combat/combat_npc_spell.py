@@ -270,7 +270,9 @@ def prepare_validated_npc_spell(
 
         notify_resource_pa(preview, caster, 2, before_current=before_ap)
         caster.mp -= rule["costs"]["mp"]
-    caster.effect_stats[4] -= rule["costs"]["wp"]
+    from .combat_spell_resource_costs import pay_spell_wp
+
+    pay_spell_wp(preview, caster, rule["costs"]["wp"])
     preview._sync_resources(caster)
     facing_packets = begin_cast_facing(caster, plan, fight=preview, action_id=action_id)
     from .combat_ai_cast_history import record_authorized_cast

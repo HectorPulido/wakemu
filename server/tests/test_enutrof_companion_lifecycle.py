@@ -363,6 +363,7 @@ class EnutrofCompanionLifecycleTests(unittest.TestCase):
             npc_spell_catalog,
         )
         from wakfu_server.monsters import reference
+        from wakfu_server.combat_summon_spellbook import actor_action_book
 
         (
             character,
@@ -477,6 +478,8 @@ class EnutrofCompanionLifecycleTests(unittest.TestCase):
                 break
             helper.end_current_turn(fight, fixture)
         self.assertEqual(fight.current.id, 7)
+        self.assertNotIn(old_id, fight.order)
+        self.assertEqual(fight.actors[old_id].native_obstacle_id, -1)
         uid = granted_spells(fight, 7)[2027]["uid"]
         _, adapter = server_runtime(
             character, {-7: monster}, deck, action_id=40, critical=False, rng=rng
@@ -504,3 +507,14 @@ class EnutrofCompanionLifecycleTests(unittest.TestCase):
         self.assertEqual(replacements[0].owner_id, 3)
         self.assertEqual(replacements[0].native_summon_source["controller_id"], 7)
         snapshot(tx.fight)
+        replacement_id = replacements[0].id
+        for _ in range(20):
+            if tx.fight.current.id == replacement_id:
+                break
+            helper.end_current_turn(tx.fight, (character, monster, tx.fight, deck, rng))
+        self.assertEqual(tx.fight.current.id, replacement_id)
+        self.assertEqual(tx.fight.order.count(replacement_id), 1)
+        self.assertNotIn(old_id, tx.fight.order)
+        self.assertGreater(tx.fight.current.ap, 0)
+        book = actor_action_book(tx.fight.current)
+        self.assertIn(3541, {row["reference"] for row in book["actions"]})

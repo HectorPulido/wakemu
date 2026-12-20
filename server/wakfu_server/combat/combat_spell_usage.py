@@ -52,6 +52,22 @@ def limits(reference, level, context=None):
     return dict(per_target=per_target, per_turn=per_turn, interval=interval)
 
 
+def _shared_interval(row, interval):
+    # fyS records each cast by reference. Carnaval explicitly shares its
+    # conditional interval between masks, including the replacement mask.
+    # Equal cooldowns alone do not establish a shared group.
+    if not row or row["limits"][3] != 0 or len(row["conditional"]) != 1:
+        return None
+    alternative = row["conditional"][0]
+    criterion = alternative["criteria"]
+    if (
+        criterion == 'IsSpellInDeck(7098, "casterController")'
+        and alternative["limits"] == [0, 0, 0, interval]
+    ):
+        return criterion
+    return None
+
+
 def validate_usage(fight, caster, reference, level, cell, context=None):
     callback = getattr(context, "native_usage_context_query", None)
     null_context = callback(None, reference, level) if callable(callback) else context
@@ -60,7 +76,21 @@ def validate_usage(fight, caster, reference, level, cell, context=None):
     state = rows.get(str(caster.id), {})
     same_turn = state.get("turn") == caster.turn_count
     key = str(reference)
-    last = state.get("last", {}).get(key)
+    definition = native_limits()[key]
+    history = state.get("last", {})
+    last = history.get(key)
+    if history and rule["interval"] > 0:
+        shared = _shared_interval(definition, rule["interval"])
+        if shared is not None:
+            last = max(
+                (
+                    turn
+                    for other, turn in history.items()
+                    if _shared_interval(native_limits().get(other), rule["interval"])
+                    == shared
+                ),
+                default=last,
+            )
     if last is not None and rule["interval"] != 0:
         if rule["interval"] < 0 or fight.native_table_turn - last < rule["interval"]:
             raise ValueError("Native spell cast interval has not elapsed")
@@ -71,7 +101,6 @@ def validate_usage(fight, caster, reference, level, cell, context=None):
     ):
         raise ValueError("Native spell maximum casts per turn reached")
     targets = []
-    definition = native_limits()[str(reference)]
     has_target_limit = rule["per_target"] > 0 or any(
         alternative["limits"][0] > 0 for alternative in definition["conditional"]
     )

@@ -250,6 +250,10 @@ class NativeEffectResolver:
             raise UnknownEffectResolution("Invalid fresh rebound selection policy")
         if type(invocation.wakemu_transmitted_point_self) is not bool:
             raise UnknownEffectResolution("Invalid fresh group-center provenance")
+        if type(invocation.wakemu_point_relation_choice) is not bool:
+            raise UnknownEffectResolution("Invalid point relationship selection policy")
+        if type(invocation.wakemu_point_displacement_center) is not bool:
+            raise UnknownEffectResolution("Invalid displacement center provenance")
         # Explicit Wakemu reconstruction: after a fresh actor swap, a criterion
         # group without its own rebind selects candidates in the new source
         # context. Native chosen-PV replay and swap-owning groups stay bound.
@@ -348,12 +352,20 @@ class NativeEffectResolver:
             # Explicit scoped server reconstruction; never reinterpret8192 or
             # change the ordinary native chosen-PV contract.
             server_fresh_selection = True
+        # An unqualified point picked the recipient, but did not choose between
+        # the two opposing relationships. Check fcE on that PV alone before
+        # consuming the group's only success, even if other actors overlap it.
+        point_choice = direct and invocation.wakemu_point_relation_choice
+        if point_choice:
+            actors = tuple(actor for actor in actors if actor.id == invocation.target_id)
+            invocation = replace(invocation, wakemu_point_relation_choice=False)
         # eYg transmits its chosen PV to leaf runners. Native
         # Qe.a(PV, aZX=false) -> g(PV) does not enumerate a leaf's area again.
         # Keep actor groups and explicit relationship/Qq reconstruction separate.
         if (
             direct
             and not ko_cleanup
+            and not point_choice
             and invocation.native_explicit_target
             and policy is not None
             and len(policy) == 3
@@ -374,9 +386,10 @@ class NativeEffectResolver:
                 or (
                     selector["mask"] == 1
                     and effect.get("area_class") not in (None, "anA", "anD")
-                    # A point SELF group supplied an area center, not one of
-                    # this fresh child's recipients. Enumerate its native area.
+                    # Fresh groups can supply the center of a new area. This
+                    # includes an ally anchoring a radial displacement.
                     and not invocation.wakemu_transmitted_point_self
+                    and not invocation.wakemu_point_displacement_center
                     and not _owned_turn_area_center(invocation, actors)
                 )
             )

@@ -106,29 +106,93 @@ class RecoveryTests(unittest.TestCase):
         return f, RuntimeMessages(f, turn_duration_ms=30000)
 
     def test_death_at_round_boundary_restores_the_round_without_a_second_advance(self):
+        from copy import deepcopy
+
         fight, runtime = self.state()
         runtime.turn_started()
         ending_turn = fight.turn_id
         ending_round = fight.native_timeline_round
-        # Retire the last opponent in this cycle. The next round starts
-        # without any summon births, as in Ogrest's turn 15 in fight 3726.
+        # Fight 3726 needs one advance, while 3816 also needs the round
+        # notification. Restore the exhausted cursor before that notification.
         victim = next(identity for identity in reversed(fight.order) if identity != 5)
         fight.apply_damage(5, victim, 12)
         runtime.end_turn(9, 5, ending_round)
         self.assertEqual(fight.native_timeline_round, ending_round + 1)
         self.assertEqual(runtime.awaiting_ack, ending_turn)
+        self.assertEqual(fight.turn_index, 0)
+        members = dict(fight.native_timeline_member_counters)
+        self.assertNotIn(str(victim), members)
+        retry = deepcopy(runtime)
         queued = list(runtime.pending)
+        with self.assertRaises(ValueError):
+            runtime.acknowledge_turn(struct.pack(">i", ending_turn - 1))
+        self.assertEqual(runtime.pending, queued)
         delivered = runtime.acknowledge_turn(struct.pack(">i", ending_turn))
         for packets in (queued, delivered):
             self.assertEqual(
-                [op for op, _ in packets if op in (13477, 12053, 13337, 13482)],
-                [12053, 13337, 13482],
+                [op for op, _ in packets],
+                [12053, 13420, 13477, 13420, 13337, 13420, 13482, 13420],
             )
-            state = next(body[15:] for op, body in packets if op == 12053)
+            state = bytearray(packets[0][1][15:])
             self.assertEqual(
-                struct.unpack_from(">hiB", state), (ending_round + 1, ending_turn, 2)
+                struct.unpack_from(">hiB", state), (ending_round, ending_turn, 2)
             )
+            cursor = 15 + 3 + len(members) * (8 + 8 + 10)
+            self.assertEqual(state[cursor], len(fight.order) - 1)
+            self.assertEqual(
+                struct.unpack_from(">h", packets[2][1], 12)[0], ending_round + 1
+            )
+            for index in (4, 6):
+                self.assertEqual(
+                    struct.unpack_from(">q", packets[index][1], 12)[0], fight.current.id
+                )
+            # Round advance increments SU and resets its cursor. Every
+            # member counter and removal must match the authoritative SU.
+            struct.pack_into(">h", state, 0, ending_round + 1)
+            struct.pack_into(">b", state, cursor, -1)
+            deadline = struct.unpack_from(">q", state, 7)[0]
+            self.assertEqual(
+                state, timeline(fight, deadline_ms=deadline, new_turn=True)
+            )
+        with self.assertRaises(ValueError):
+            runtime.acknowledge_turn(struct.pack(">i", ending_turn))
+        self.assertIsNone(runtime.awaiting_ack)
+        self.assertEqual(runtime.pending, [])
         self.assertEqual(fight.turn_id, ending_turn + 1)
+        self.assertEqual(fight.native_timeline_round, ending_round + 1)
+        self.assertEqual(fight.native_timeline_member_counters, members)
+
+        # A recovery request supersedes the pending ACK and installs the
+        # current round directly. It must not replay the queued increment.
+        packets = retry.recover(9, struct.pack(">i", fight.id), now_ms=1000)
+        self.assertEqual(
+            [op for op, _ in packets if op != 13420], [12053, 13337, 13482]
+        )
+        raw = next(body for op, body in packets if op == 12053)
+        self.assertEqual(raw[15:], timeline(fight, deadline_ms=31000, new_turn=True))
+        self.assertEqual(retry.fight.native_timeline_member_counters, members)
+        with self.assertRaises(ValueError):
+            retry.acknowledge_turn(struct.pack(">i", ending_turn))
+
+    def test_round_projection_rejects_initial_midturn_and_reordered_timeline(self):
+        fight, _ = self.state()
+        for round_number, index, new_turn, following in (
+            (1, 0, True, None),
+            (2, 1, True, None),
+            (2, 0, False, None),
+            (2, 0, True, list(reversed(fight.order))),
+        ):
+            with self.subTest(round=round_number, index=index, new_turn=new_turn):
+                fight.native_timeline_round = round_number
+                fight.turn_index = index
+                fight.native_base_turn_order = following
+                with self.assertRaisesRegex(ValueError, "round boundary"):
+                    timeline(
+                        fight,
+                        deadline_ms=100,
+                        new_turn=new_turn,
+                        before_round_advance=True,
+                    )
 
     def test_death_recovery_preserves_live_turn_and_exact_ack(self):
         f, r = self.state()

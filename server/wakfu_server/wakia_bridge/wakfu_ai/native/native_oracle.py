@@ -7,8 +7,8 @@ The stable world shim supplies the encounter and complete authority maps once.
 
 from ..native.native_control import (
     effective_server_controlled,
-    effective_affiliation,
     effective_input_owner,
+    trap_hidden_from,
 )
 from copy import deepcopy
 import hashlib
@@ -201,12 +201,7 @@ class NativeOracle:
             if definition is None:
                 raise ValueError("Missing native observer trap prototype")
             verified_trap_characteristics(row, definition)
-            owner = runtime.fight.actors.get(row["owner_id"])
-            if row["native_trap_constructor"]["fqx"] and (
-                owner is None
-                or effective_affiliation(runtime.fight, owner)
-                != effective_affiliation(runtime.fight, observer)
-            ):
+            if trap_hidden_from(runtime.fight, observer, row):
                 result.add(row["uid"])
         return frozenset(result)
 

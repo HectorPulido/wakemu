@@ -149,6 +149,30 @@ class DevelopmentInitializationTests(unittest.TestCase):
         self.assertIn("&lt;b&gt;", text)
         self.assertLess(len(text), 560)
 
+    def test_only_an_empty_first_draw_gets_player_facing_feedback(self):
+        from wakfu_server.combat_initialization_policy import safe_rejection_text
+        from wakfu_server.combat_random_group import (
+            NativeEmptyRandomPool,
+            NativeRandomProbabilityExhausted,
+            weighted_children,
+        )
+
+        with self.assertRaises(NativeEmptyRandomPool) as empty:
+            weighted_children((), 1, draw_integer=lambda total: 0)
+        with self.assertRaises(NativeRandomProbabilityExhausted) as exhausted:
+            weighted_children(((7939, 100),), 2, draw_integer=lambda total: 0)
+        self.assertNotIsInstance(exhausted.exception, NativeEmptyRandomPool)
+        diagnostic = str(exhausted.exception)
+        self.assertEqual(str(empty.exception), diagnostic)
+        self.assertEqual(
+            safe_rejection_text(empty.exception),
+            "Acción rechazada: There is nothing available to draw.",
+        )
+        self.assertEqual(str(empty.exception), diagnostic)
+        self.assertEqual(
+            safe_rejection_text(exhausted.exception), "Acción rechazada: " + diagnostic
+        )
+
     def test_native_los_feedback_reports_only_qualified_blocked_cells(self):
         from wakfu_server.combat_initialization_policy import safe_rejection_text
 

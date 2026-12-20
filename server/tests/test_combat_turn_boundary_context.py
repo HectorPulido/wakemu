@@ -59,6 +59,47 @@ class TurnBoundaryContextTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "already delivered"):
             deliver_turn_start(dispatcher, actor_id=7)
 
+    def test_partner_selection_requires_the_owners_end_and_a_paired_swap(self):
+        from wakfu_server.combat_effect_dispatch import EffectInvocation
+        from wakfu_server.combat_external_turn_recipient import (
+            permits_owned_swap_population,
+        )
+        from wakfu_server.spell_audit import catalog
+
+        effects = catalog()["effects"]
+        dispatcher = SimpleNamespace(effects=effects)
+        effect = effects["340147"]
+        end = dict(self.context(), phase="end", event_id=1002)
+        invocation = EffectInvocation(
+            340147,
+            1,
+            7,
+            7,
+            (0, 0, -1),
+            native_explicit_target=True,
+            native_replayed_spell_variant=0,
+            native_turn_boundary_context=end,
+        )
+        self.assertTrue(permits_owned_swap_population(dispatcher, effect, invocation))
+        for change in (
+            dict(native_turn_boundary_context=self.context()),
+            dict(native_turn_boundary_context=dict(end, actor_id=8)),
+            dict(native_trigger_context={}),
+            dict(native_replayed_spell_variant=None),
+            dict(target_id=8),
+        ):
+            with self.subTest(change=change):
+                self.assertFalse(
+                    permits_owned_swap_population(
+                        dispatcher, effect, replace(invocation, **change)
+                    )
+                )
+        self.assertFalse(
+            permits_owned_swap_population(
+                dispatcher, dict(effect, children=[340146, 340149]), invocation
+            )
+        )
+
     def test_foreign_actor_stale_turn_and_wrong_phase_fail(self):
         fight = SimpleNamespace(
             current=SimpleNamespace(id=7), phase="active", turn_id=12

@@ -51,21 +51,26 @@ def applied_removal_contract(dispatcher, retention, entry):
 
 def has_removal_subscription(dispatcher, event_id):
     """Cheap live interest check; replay still validates complete Qf authority."""
+    return next(removal_subscription_uids(dispatcher, event_id), None) is not None
+
+
+def removal_subscription_uids(dispatcher, event_id):
+    """Enumerate candidates before role and manager selection by Qf replay."""
     if type(event_id) is not int or event_id < 0:
         raise ValueError("Native removal event ID required")
     retention = dispatcher.native_retention
     fight = retention.fight
-    for row in getattr(fight, "native_owned_group_effects", {}).values():
+    for uid, row in getattr(fight, "native_owned_group_effects", {}).items():
         masks = row.get("native_subscription_masks")
         if (
             isinstance(masks, (list, tuple))
             and len(masks) == 7
             and event_id in (masks[2] or ())
         ):
-            return True
+            yield uid
     effects = getattr(dispatcher, "effects", None)
     if effects is None:
-        return False
+        return
     # Records identify original definitions without decoding payloads or making
     # a complete retained view merely to determine whether L4 has any listener.
     records = getattr(fight, "native_retained_records", {})
@@ -82,8 +87,7 @@ def has_removal_subscription(dispatcher, event_id):
             and len(masks) == 7
             and event_id in (masks[2] or ())
         ):
-            return True
-    return False
+            yield uid
 
 
 def removal_recipients(recipients):
