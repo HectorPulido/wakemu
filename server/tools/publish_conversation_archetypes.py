@@ -53,6 +53,12 @@ _REVIEWED_REPLY_REVISIONS = {
         "274cb2c17e6ead8503d3738407116c81be682251d7fb09c23d762643c02c861a",
         "34b6c97ebbf06d5502a84154c0be1b5dbf508c6a4f551ce05367e5bff415b711",
     ),
+    # The same two Magnum replies when upgrading directly from 9076d347
+    # to the cumulative national contracts and Latatouille audience.
+    (
+        "274cb2c17e6ead8503d3738407116c81be682251d7fb09c23d762643c02c861a",
+        "c3d6b7b4480c698e2e7c6e1768cb6ed87cbaa0320624efc9f4b920fe3a497832",
+    ),
     (
         "2a97425d1b487098d1404dc6e29ccb29e96c51ea5ac6135d414631a29a00e37a",
         "0e411f95ec714bae60b9518aba2eb3845821f0e26e66e4f5a54dca1a8fcb2822",

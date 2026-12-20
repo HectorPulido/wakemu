@@ -1,0 +1,223 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "rii-eliocalypse-incremental-9076d347",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 418,
+  "entries": [
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/astrub-reserve-ambush.v1.json",
+      "sha256": "2d94ab50116c85fd5939b3688345169f9a5694ebd032cb9aa23439d93d253f44"
+    },
+    {
+      "kind": "encounter_roles",
+      "path": "wakfu_server/maps/owned_story_profiles/bovis-lair-1002.roles.v2.json",
+      "sha256": "c24bfac56a9b7bbbd7fafc2f0a7743a10129801f38b55af2243da90b6e914588"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/bovis-lair-1002.configuration.v2.json",
+      "sha256": "abf02755d9e1b6706d714a21f7f4659fb4bf0c8095f5f018e482f1e52ea0525b"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/astrub-city-2141.v1.json",
+      "sha256": "5ae78429c55e8597f89d0210b4d20c2646d5780b56018e090b2835fcdc6e9a91"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/astrub-city-2142.v1.json",
+      "sha256": "fb4ff94c504cf0675efc66911cfdcab507aa10287642a671fab4867329061bb4"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/astrub-city-2137-morfor.json",
+      "sha256": "9ba177f575f703e4053e88065e78d5274213c5608ab69bf5f7240b3d6e9e19e6"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/amakna-4250.v1.json",
+      "sha256": "6e1b59ff6f0e180aa82b5afb1f3cc97fefc5cd355d3ec3157316bcddff42b95c"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/amakna-4250.json",
+      "sha256": "af9029bbf4eef33e987973ee476b66cba4b7b85b247fd226a8d6c3caa017a495"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/amakna-4276.v1.json",
+      "sha256": "921bcd5b020a2730756f80324da081226a8f18c3456ff691cfe0e1f1f5623116"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/amakna-4276.json",
+      "sha256": "90c048d1c8b2e3a9f6b723e92bc7d108e390ca0362d1acc0eda1797865b2beba"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/sufokia-kokokobana-4294.v1.json",
+      "sha256": "8d6b879d8da2259a841e046d8025aab74599a04641a7b063dd9bc8411bec74e9"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/sufokia-kokokobana-4280.json",
+      "sha256": "4c15c34f05b6b4cd369213c216953dbba2786ebe0b5683c415bb6536e15d9fa6"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/bonta-cania-4693.v1.json",
+      "sha256": "30f9b4c48c4fd1f28191d934cc62ed867996d7b8e1e9036ec71619cc7bc62060"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/bonta-cania-4692.json",
+      "sha256": "a82191728968cad91f153018c65bbcdbe7ee49f90266528afa27addc7bda83e3"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/amakna-riktus-1158.configuration.json",
+      "sha256": "ada59c5cd9bb23383c1af0bb896f973b1521fb8a69c2f77b7217d6898907049a"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/forfut-mercenary-81.v1.json",
+      "sha256": "87d0851b923f882e67e0bf819a060685abb4792d1f32c128e3290eb6d74cf221"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/forfut-mercenary-81.json",
+      "sha256": "eb2c8d0a5f33e2ae0b6168d90ac01f98f956f8967e09c15c511c40a40171a807"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/amakna-riktus-4257.json",
+      "sha256": "4a6be86fe2702880588b52f4b587c8e85592311fa1bcb008bc6b034279bb18e8"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/sufokia-golden-api-4230.v1.json",
+      "sha256": "a85f72558498b01080ad7e601dd58a53ccccd2f3776b059f4d6c85ec41faa11e"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/sufokia-golden-api-4230.json",
+      "sha256": "e8fca5ee098c9760ece5c45c3033c53973dcad7dca58b1af8be4e4dc34e58ac6"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/xelorium-mercenary-156.v1.json",
+      "sha256": "2a7ee79e29c517ef5c1879e8330abf63a1bd1c7c0560955c97c855e035ea9dde"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/xelorium-mercenary-2513.json",
+      "sha256": "081bc8e1d066092d1b024672a6af1b1295cb07b0a130a25f81140bc2962112d7"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/xelorium-observatory-2497.v1.json",
+      "sha256": "8428fde0eea9f1032af2022095a3b22d360e3acc876fd60eea3d0aa5e14eea15"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/xelorium-mercenary-2498.json",
+      "sha256": "5c3d0828445259e3b34d5e07e8adc01df8caee268c16dc6d883c77c82361fc5f"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/zinit-north-mercenary.v1.json",
+      "sha256": "19bee516a4b4c8446f9fc5ac02813f0e5cbc43b639099f2f4c149a58d582e297"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-north-mercenary.json",
+      "sha256": "6bb3d6729fbeedc857de5a7bdfe5551f262e8bd8cd0cd5b6369be4398495bc6d"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/zinit-dormor-mercenary.v1.json",
+      "sha256": "549a59e2e87b57e8ed515ed4b5e90944080a62bdc4f85906b7da0bb56da43c5d"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-dormor-mercenary.json",
+      "sha256": "094ddab668078c020f876edb971250e5609896c7e4bbbc443283c95e163b48ff"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/zinit-summit-mercenary.v1.json",
+      "sha256": "447b94c7f608abcf5a7ed0b9cb42fa70fad4dd672a177fcffd8cb082f80b8874"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-summit-mercenary.json",
+      "sha256": "5627266c2ec617bca8f60dfd2625fa6f585e08cd0bd5f25c99c7f8765194493f"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/amakna-mine-4266.v1.json",
+      "sha256": "3b17b8286f9ead0e63a59db38826cbc779cb112884a37984fb11899f250e4139"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/amakna-mine-4275.v1.json",
+      "sha256": "edf557cc6d90efc0b643573aba655c8fb3ff21026e1c2ecfb891d57e1b3f6c54"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/amakna-sworn-enemy-4265.json",
+      "sha256": "d71e8db464849eed821257db6e22a9354c9dea07266074aba4d40deae8d0efec"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/sufokia-honor-among-thieves-4285.json",
+      "sha256": "46dd0d06d0b302b28a14da39b5fb32b587658ecd42aad3f2fa7a7f28e495929a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/sufokia-4295.json",
+      "sha256": "d6ff195f1bc139f31f77e9973133f4e19aee6f6ea84e5b22ed2cf2227296133d"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/achievements/mission_batches/sufokia-4295.native-generic.json",
+      "sha256": "9526c2e9b17d139ae706abb0c11583fe24af039033eb51d21f54f24cdc731e9f"
+    },
+    {
+      "kind": "encounter_roles",
+      "path": "wakfu_server/maps/owned_story_profiles/huppermage-seed-1018.roles.json",
+      "sha256": "b43182e3cc64538b34077b8a5ea58ea72f47894d66d641ea479443850c42225d"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/wabbit-latatouille.json",
+      "sha256": "ae440fa62f311432c1837eea6a1f1c97d5d9a831918f10f4c1910b8ec7c4b72c"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/wabbit-latatouille.json",
+      "sha256": "8658bf81589b48a11a67d0ed13a0eb39560d275947ef0ba89c2bac0c91524a66"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/maps/native_generic_profiles/frigost-hot-instructions.json",
+      "sha256": "a036e97ec35cca5ec01573f7d6d69237837a7538f4af77238beb0b0c3a1e8b63"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/zinit-schnek-cave-pool.json",
+      "sha256": "16b6f77b2460d948f2328034f71015d75dabceaa40f9e51072f47698dba71440"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ba7fc6a8027f8ead84244354190f8f06ce707819f5c3be9088b417d61333e323"
+    },
+    {
+      "kind": "mercenary_board",
+      "path": "wakfu_server/maps/native_mercenary_board_contracts.json",
+      "sha256": "7c81778523c2a70c354df678f3b36cecfc41d047f1cf6ca1a850ab86ac5f85cb"
+    }
+  ]
+}
