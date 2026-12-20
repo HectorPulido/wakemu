@@ -1,9 +1,10 @@
 """Publish reconstructed combat quest bindings without modifying player progress.
 
 Input is generated/reviewed JSON; acceptance on a matching victory is a local
-reconstruction. Existing bindings are preserved and incompatible revisions or
-changed bindings are rejected. The default mode validates without writing.
+reconstruction. Only reviewed transitions to explicit board acceptance may
+replace a binding. The default mode validates without writing.
 """
+
 import argparse
 import json
 import os
@@ -32,6 +33,24 @@ def _document(value):
     return value
 
 
+def _reviewed_board_upgrade(previous, current, incoming):
+    """Allow the exact legacy victory rules to move to the Kelba board."""
+    if current.get("acceptance") != "explicit" or "acceptance" in previous:
+        return False
+    profiles = (
+        Path(__file__).resolve().parents[1]
+        / "wakfu_server/achievements/combat_mission_profiles"
+    )
+    board = json.loads((profiles / "kelba-mercenary-finals.json").read_bytes())
+    if incoming != board or current not in board["bindings"]:
+        return False
+    legacy = json.loads((profiles / "one-shot-native-targets.json").read_bytes())
+    return (
+        previous in legacy["bindings"]
+        and previous["objective_id"] == current["objective_id"]
+    )
+
+
 def prepare(db, document, existing=None):
     """Merge compatible entries, validating against pinned client definitions."""
     incoming = _document(document)
@@ -45,7 +64,11 @@ def prepare(db, document, existing=None):
         if not isinstance(row, dict) or type(row.get("objective_id")) is not int:
             raise ValueError("Invalid combat mission binding")
         identity = row["objective_id"]
-        if identity in combined and combined[identity] != row:
+        if (
+            identity in combined
+            and combined[identity] != row
+            and not _reviewed_board_upgrade(combined[identity], row, incoming)
+        ):
             raise ValueError("Conflicting existing combat objective binding")
         combined[identity] = row
     merged = {
