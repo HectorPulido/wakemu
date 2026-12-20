@@ -1,4 +1,4 @@
-"""Expose native-account Adventures without exposing operator routes or credentials."""
+"""Public launcher, Adventures and authenticated web portal gateway."""
 
 import hashlib
 import http.client
@@ -45,10 +45,40 @@ JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
 UPSTREAM_HOST = os.environ.get("OBJECTIVES_HOST", "objectives")
 UPSTREAM_PORT = int(os.environ.get("OBJECTIVES_PORT", "8094"))
 TOKEN_FILE = os.environ.get("OBJECTIVES_TOKEN_FILE", "/run/secrets/objectives-token")
-STATIC = re.compile(r"/player/(?:adventures\.(?:js|css)|fonts/[A-Za-z0-9_.-]+)?\Z")
-API = re.compile(
-    r"/player-api/(?:config|session|adventures|actions(?:/[a-fA-F0-9-]{36})?)\Z"
+STATIC = re.compile(
+    r"/player/(?:adventures\.(?:js|css)|trail\.svg|fonts/nunito\.ttf)?\Z"
 )
+API = re.compile(
+    r"/player-api/(?:config|session|access|logout|adventures|actions(?:/[a-fA-F0-9-]{36})?)\Z"
+)
+ADMIN_STATIC = {
+    "/admin/",
+    "/admin/index.html",
+    "/admin/static/admin.js",
+    "/admin/static/admin.css",
+    "/admin/static/lighthouse.svg",
+}
+# Only portal routes. Never proxy a bare API, service login, health or broker path.
+ADMIN_API = {
+    "GET": re.compile(
+        r"session|dashboard|profiler|audit|items|(?:accounts|maps|characters)(?:/[0-9]+)?"
+        r"|shop/(?:articles|categories|orders)|actions/[A-Za-z0-9_-]{1,100}"
+        r"|operations/(?:services|[0-9a-f]{32})|settings(?:/[A-Za-z0-9_.:-]{1,240})?"
+        r"|objectives/(?:health|definitions|progress|events|rewards|reward-policies|rankings|challenge-profiles)"
+    ),
+    "POST": re.compile(
+        r"logout|operations/restart|accounts(?:/[0-9]+/(?:ban|unban))?"
+        r"|characters/[0-9]+/(?:items|teleport)|shop/(?:articles|categories)"
+        r"|objectives/(?:player-launch|events/[0-9]+/retry)"
+    ),
+    "PATCH": re.compile(
+        r"(?:accounts|maps|shop/(?:articles|categories))/[0-9]+|settings/[A-Za-z0-9_.:-]{1,240}"
+    ),
+    "PUT": re.compile(
+        r"objectives/(?:definitions|reward-policies|challenge-profiles)/[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}"
+    ),
+    "DELETE": re.compile(r"shop/(?:articles|categories)/[0-9]+"),
+}
 CAPACITY = threading.BoundedSemaphore(24)
 
 
@@ -92,6 +122,7 @@ def read_upstream(connection, method, path, body, headers, maximum=MAX_RESPONSE)
             for name in (
                 "Content-Type",
                 "Content-Security-Policy",
+                "X-Frame-Options",
                 "Referrer-Policy",
                 "X-Content-Type-Options",
                 "Retry-After",
@@ -216,7 +247,7 @@ class Handler(BaseHTTPRequestHandler):
             "Content-Type",
             headers.get("Content-Type", "application/json; charset=utf-8"),
         )
-        for name in ("Content-Security-Policy",):
+        for name in ("Content-Security-Policy", "X-Frame-Options"):
             if name in headers:
                 self.send_header(name, headers[name])
         if status == 429:
@@ -240,21 +271,87 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("Incomplete request")
         return raw
 
-    def body(self):
+    def body(self, maximum=MAX_BODY):
         if (
             self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
             != "application/json"
         ):
             raise ValueError("JSON is required")
-        return self.raw_body()
+        return self.raw_body(maximum)
 
     def request_origin(self):
+        if len(self.headers.get_all("Host", [])) != 1:
+            return None
         host = self.headers.get("Host", "").lower()
         for origin in (PUBLIC_ORIGIN, UNIFIED_ORIGIN):
+            if urlsplit(origin).scheme != "https":
+                continue
             expected = urlsplit(origin).netloc.lower()
             if host in (expected, expected + ":443"):
                 return origin
         return None
+
+    def same_origin(self, origin, *, required=False):
+        # The TLS ingress terminates HTTPS. Native clients may omit Origin.
+        supplied = self.headers.get_all("Origin", [])
+        return (
+            (supplied == [origin] or (not required and not supplied))
+            and self.headers.get("Sec-Fetch-Site") != "cross-site"
+            and self.headers.get_all("X-Forwarded-Proto", ["https"]) == ["https"]
+        )
+
+    def redirect(self, path):
+        self.send_response(308)
+        self.send_header("Location", path)
+        self.send_header("Content-Length", "0")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
+    def administration(self, parsed):
+        path = parsed.path
+        if not self.same_origin(UNIFIED_ORIGIN, required=self.command != "GET"):
+            return self.reply(403, {"error": "Use the secure portal origin"})
+        if self.command == "GET" and not parsed.query:
+            if path == "/admin":
+                return self.redirect("/admin/")
+            if path in ADMIN_STATIC:
+                status, raw, safe = upstream("GET", path, None, {})
+                return self.reply(status, raw=raw, headers=safe)
+        pattern = ADMIN_API.get(self.command)
+        # encodeURIComponent escapes colons in setting and objective keys.
+        key = re.sub("%3[aA]", ":", path.removeprefix("/admin/api/"))
+        if (
+            not path.startswith("/admin/api/")
+            or not pattern
+            or not pattern.fullmatch(key)
+            or key.endswith(("/.", "/.."))
+            or (parsed.query and self.command != "GET")
+        ):
+            return self.reply(404, {"error": "Route not found"})
+        # The web server rechecks this bearer against the current account,
+        # role, expiry and bans. No legacy admin cookie crosses the gateway.
+        auth = self.headers.get_all("Authorization", [])
+        if len(auth) != 1 or not re.fullmatch(r"Bearer [A-Za-z0-9_-]{43}", auth[0]):
+            return self.reply(401, {"error": "Sign in to the portal"})
+        headers = {"Authorization": auth[0]}
+        raw = None
+        if self.command != "GET":
+            csrf = self.headers.get_all("X-CSRF-Token", [])
+            if len(csrf) != 1 or not re.fullmatch(r"[A-Za-z0-9_-]{43}", csrf[0]):
+                return self.reply(403, {"error": "A CSRF token is required"})
+            headers["X-CSRF-Token"] = csrf[0]
+            if self.command == "DELETE" or key == "logout":
+                self.raw_body(0, required=False)
+            else:
+                maximum = (
+                    8 * 1024 * 1024
+                    if key.startswith("settings/")
+                    else 256 * 1024 if self.command == "PUT" else 32768
+                )
+                raw = self.body(maximum)
+                headers["Content-Type"] = "application/json"
+        status, raw, safe = upstream(self.command, self.path, raw, headers)
+        return self.reply(status, raw=raw, headers=safe)
 
     def dispatch(self):
         if not CAPACITY.acquire(blocking=False):
@@ -288,6 +385,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(421, {"error": "Host is not allowed"})
         if sum(len(key) + len(value) for key, value in self.headers.items()) > 65536:
             raise ValueError("Headers exceed their bound")
+        if public_origin == UNIFIED_ORIGIN and (
+            path == "/admin" or path.startswith("/admin/")
+        ):
+            return self.administration(parsed)
         if (
             public_origin == UNIFIED_ORIGIN
             and SHOP_PATH.fullmatch(path)
@@ -326,8 +427,7 @@ class Handler(BaseHTTPRequestHandler):
             and path in AUTH_PATHS
             and self.command == "POST"
         ):
-            origin = self.headers.get("Origin")
-            if origin is not None and origin != public_origin:
+            if not self.same_origin(public_origin):
                 return self.reply(403, {"error": "Origin is not allowed"})
             raw = self.body()
             request = json.loads(raw)
@@ -344,9 +444,9 @@ class Handler(BaseHTTPRequestHandler):
             }
             status, raw, safe = auth_upstream(self.command, path, raw, headers)
             return self.reply(status, raw=raw, headers=safe)
-        if path == "/launcher/login" and self.command == "POST":
-            origin = self.headers.get("Origin")
-            if origin is not None and origin != public_origin:
+        browser_login = path == "/player-api/login" and public_origin == UNIFIED_ORIGIN
+        if (path == "/launcher/login" or browser_login) and self.command == "POST":
+            if not self.same_origin(public_origin, required=browser_login):
                 return self.reply(403, {"error": "Origin is not allowed"})
             request = json.loads(self.body())
             if type(request) is not dict or set(request) != {"username", "password"}:
@@ -363,6 +463,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(
                     429, {"error": "Too many login attempts; wait one minute"}
                 )
+            if browser_login:
+                status, raw, safe = upstream(
+                    "POST",
+                    path,
+                    json.dumps(request).encode(),
+                    {"Content-Type": "application/json"},
+                )
+                return self.reply(status, raw=raw, headers=safe)
             token = Path(TOKEN_FILE).read_text().strip()
             if not token:
                 raise OSError("Missing bridge credential")
@@ -404,26 +512,33 @@ class Handler(BaseHTTPRequestHandler):
                 },
             )
         if path == "/player" and self.command == "GET":
-            self.send_response(308)
-            self.send_header("Location", "/player/")
-            self.send_header("Content-Length", "0")
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            return
+            return self.redirect("/player/")
         static = STATIC.fullmatch(path) is not None and self.command == "GET"
         api = API.fullmatch(path) is not None
         allowed_api = api and (
             self.command == "GET"
             and (
-                path in ("/player-api/config", "/player-api/adventures")
+                path
+                in (
+                    "/player-api/config",
+                    "/player-api/adventures",
+                    "/player-api/access",
+                )
                 or path.startswith("/player-api/actions/")
             )
             or self.command == "POST"
-            and path in ("/player-api/session", "/player-api/actions")
+            and path
+            in ("/player-api/session", "/player-api/actions", "/player-api/logout")
         )
         if not static and not allowed_api:
             return self.reply(404, {"error": "Route not found"})
-        raw = self.body() if self.command == "POST" else None
+        if api and not self.same_origin(public_origin):
+            return self.reply(403, {"error": "Origin is not allowed"})
+        if path == "/player-api/logout":
+            self.raw_body(0, required=False)
+            raw = None
+        else:
+            raw = self.body() if self.command == "POST" else None
         headers = {
             name: self.headers[name]
             for name in ("Authorization", "Content-Type", "Accept")

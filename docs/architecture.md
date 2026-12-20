@@ -12,17 +12,27 @@ The supplied client connects to Wakemu through project-written launch and compat
 
 | Service | Responsibility |
 | --- | --- |
-| `world` | Game connections, sessions, authoritative gameplay, and the local login API. |
+| `world` | Native game, dispatcher and chat connections, gameplay sessions and internal World operations. |
 | `postgres` | Durable accounts, characters, catalogs, settings, and gameplay records. |
 | `redis` | Versioned catalog caching and the movement position journal. |
-| `ai` | Tactical planning using the combat engine's legal action previews. |
+| `wakia` | WakIA tactical planning for monsters. |
 | `ecology` | Background planning for resource, population, and weather changes. |
-| `cron` | Scheduled background work through the world scheduler interface. |
-| `shop` | Local shop catalog and its web interface. |
-| `admin` | Browser-based administration. |
-| `admin-control` | Authenticated service lifecycle operations for the admin panel. |
+| `web` | Account and launcher APIs, Adventures, administration, the objectives worker and the in-game shop. |
+| `admin-control` | Private broker for service status and restarts requested through the panel. |
 
 The optional profiler is configured separately. Compose publishes local endpoints on loopback by default and keeps worker communication on internal networks.
+
+## Web and launcher connections
+
+The desktop launcher uses `web` for registration and login. The game client then connects directly to `world` over the dispatcher, game and chat ports. In the default Compose installation, `web` waits for World, PostgreSQL and Redis to be healthy. Its HTTP listeners and objectives worker share one process and one application database pool.
+
+| Host port | What connects here |
+| --- | --- |
+| `18081` | The local launcher uses the account API and exchanges a short-lived launch token for player access to Adventures. The health endpoint checks PostgreSQL and World. |
+| `18083` and `18080` | Both reach the same in-game shop API. |
+| `18086` | The browser portal serves Adventures at `/player/` and Administration at `/admin/`. |
+
+A direct browser login can grant both views to an administrator. The panel checks the account's current permissions on each request and requires a CSRF token for changes. Launches from the desktop or game grant player access only. The private `admin-control` container holds the Docker socket and limits restart requests to managed services. See [Administration](administration.md) for sign-in and service checks.
 
 ## Who owns the truth?
 

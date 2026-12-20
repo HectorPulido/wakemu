@@ -12,7 +12,7 @@ A personal experiment in understanding game protocols and building a Python serv
 - **Professions:** harvesting, planting, crafting, and profession experience.
 - **Ecology:** plant growth, monster maturation and reproduction, and Wakfu/Stasis progression.
 - **Progression and rewards:** combat experience, leveling, and supported loot and currency rules.
-- **Local administration:** a web panel for accounts, maps, sessions, settings, and shop catalogs.
+- **Web portal** with Adventures for players and a shared sign-in for administrators managing accounts, maps, sessions, settings and the shop.
 - **Developer tools:** protocol inspection, client diagnostics, automated tests, and Docker services.
 
 ## Screenshots
@@ -45,22 +45,20 @@ For more information, explore the [documentation](docs/README.md): follow the [s
 
 ## Run locally
 
-Requires Docker Compose, Git LFS, Python 3.10–3.14, JDK 21+, and macOS, Windows, or Linux with a graphical session for the integrated launcher. See [Getting started](docs/getting-started.md#5-optional-install-and-launch-the-client) for platform requirements.
+Follow [Getting started](docs/getting-started.md) to prepare the host and download the clean PostgreSQL backup with Git LFS. The server can start without the game client. For a **new installation** with the backup in place, run these commands from the repository root.
 
-1. Supply your own lawfully obtained **Wakfu 1.93.1+79** client in `client/`, with `config.properties`, `classpath`, `contents/`, `lib/`, and `jre/` directly inside it. **1.93.1+79** is the fully supported client version. **1.93.1+81** has partial, unverified compatibility; use +79 for the supported experience. Other versions are unsupported.
-2. **Setup is not yet self-contained:** world requires catalogs and verified bootstrap records in PostgreSQL, plus matching private credentials at the configured service mounts. Follow the [setup prerequisites](docs/getting-started.md#current-setup-requirements) and [database guide](database/README.md) before starting. Runtime preparation alone does not supply all inputs.
-3. From the repository root:
+```sh
+cp .env.example .env
+python3 tools/prepare-local-runtime.py --runtime-root .local-state/wakemu/world
+docker compose up -d --build
+docker compose ps
+```
 
-   ```sh
-   git lfs pull
-   python3 tools/prepare-local-runtime.py
-   bash tools/build-local.sh
-   docker compose up -d --build
-   docker compose ps
-   bash client-tools/client.sh play
-   ```
+For an [existing installation](docs/getting-started.md#existing-installations), preserve your configuration, secrets and database volumes. Start existing images with `docker compose up -d`. Inspect startup with `docker compose logs --tail=100 postgres world web`.
 
-The launcher requests local login when needed. See [client tools](client-tools/README.md) for launcher options and additional profiles. Inspect failures with `docker compose logs -f world`.
+When `web` is healthy, open `http://127.0.0.1:18086/player/`. The clean seed account `admin` with password `admin` goes directly to [Administration](docs/administration.md) until it has a character. Change the default password before sharing access.
+
+To play, supply your own legally obtained **Wakfu 1.93.1+79** client. **1.93.1+81** has partial, unverified compatibility. See [launcher requirements and client placement](docs/getting-started.md#5-optional-install-and-launch-the-client). Start the launcher with `python3 client-tools/desktop-launcher.py` on macOS or Linux, or `py -3 client-tools/desktop-launcher.py` on Windows. Select **Wakemu Local** and use **Register** to create a player account or **Play** to sign in. After creating a character, choose **Achievements and dungeons → Open achievements** for Adventures.
 
 ## Client and third-party material
 

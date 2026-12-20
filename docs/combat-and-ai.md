@@ -1,27 +1,39 @@
 # Combat and AI
 
-[Wiki home](README.md) · Related: [Characters and items](characters-and-items.md)
+[Wiki home](README.md) · [Characters and items](characters-and-items.md) · [World and ecology](world-and-ecology.md)
 
 ## From the world to a fight
 
-A fight creates its own actors, teams, placement area, and turn order. Arena selection uses the map's terrain and valid cells. Placement lets participants choose positions before the active turn sequence begins. Joining, spectating, and returning to the world have their own synchronization paths.
+Select the sword on a wild group to approach it. The group can briefly pause its wandering while you close the distance. Choosing another destination cancels the approach. If the group becomes unavailable, select another target.
 
-During a turn, world checks ownership, available resources, movement, range, targeting, and line of sight. Client animation acknowledgements are part of action sequencing: a successful calculation alone does not mean every participant has finished displaying it.
+The server builds the arena from connected terrain and checks that each fighter fits without overlapping another. A bridge can support movement while excluding monster starting positions. If a wild group needs a larger arena, the server tries to keep the two sides close enough to engage. Story fights can reserve specific cells for actors or glyphs.
+
+During placement, choose an available starting cell and select **Ready**. Some encounters begin when you walk into a trigger, finish a conversation or use an object. Follow the journal if the target has no usable sword.
+
+## Taking a turn
+
+Check the highlighted fighter and the available action points (AP) and movement points (MP). The server checks who controls that fighter, the cost, the movement path, range, target and line of sight. A spell that accepts an empty cell can spend AP even if it hits nobody. When models overlap, check the highlighted target before confirming the cast.
+
+Quest fights sometimes change the controls for the duration of the encounter.
+
+| Encounter | What to look for |
+| --- | --- |
+| Mount training | After Ready, use the trainer's temporary skills to capture the mount. Your usual spell deck returns after the fight. |
+| Bilbyza DJ challenge | Look for two temporary bars with four commands each. Match the current sequence and the colored floor pads. If a new sequence appears, start at its first command. |
+| Vertox | Hit a clock to create the timed zone. Start your turn inside the zone to gain Timely, then attack Vertox while the state is active. |
 
 ## Spells are shared building blocks
 
-The main spell path prepares a transaction on a copy of the fight. It validates costs and executes ordered effects on that preview before committing the result and publishing packets. An unsupported eligible effect rejects that transaction rather than leaving earlier damage or costs partly applied.
+The server previews the main spell action on a copy of the fight. It checks costs and processes the effects in order. If a required effect cannot run, the server rejects the action without applying partial damage or charging part of the cost.
 
-The effect dispatcher handles reusable operations such as damage, healing, displacement, resource changes, states, and summons. Conditions decide when an operation is eligible; triggers react to events such as movement, damage, or turn boundaries. States can retain effects beyond the original cast. Player and monster spells use these shared foundations, although some specialized paths remain.
-
-Catalog definitions describe spell behavior; code supplies the supported operations. Having a spell in a catalog does not prove that its complete behavior is executable.
+Players and monsters share rules for damage, healing, displacement, resource changes, states and summons. Effects can trigger on movement, damage or a turn boundary. This is why stepping on a trap and starting a turn on a glyph can have different results. Some encounters also let you target objects such as clocks and pillars directly.
 
 ## Monster decisions
 
-The separate AI service evaluates movement and spell choices using the fight context and previews from the combat engine. It searches within a time budget, then returns a proposed action. World keeps final authority over execution and synchronization.
-
-This is a tactical planner, not a conversational AI service. Missing monster casting prerequisites can restrict an actor to movement; a visible monster is not proof that its attacks are supported.
+The AI service uses combat previews to compare moves and spells within a time budget. The world server checks each proposed action against the current fight. Some monsters retreat at low health. Some boss abilities require a specific encounter event. For example, Vaal'Enthia's Disintegration depends on the corruption mechanic and cannot be freely chosen as an opening attack.
 
 ## Ending and recovering fights
 
-Death, withdrawal, surrender, rewards, and world return are distinct steps. Checkpoints support recovery, while reward ownership and delivery records help prevent duplicate settlement. Changes must preserve multiplayer views, summons, reconnect behavior, and the same shared spell rules used by AI.
+The server waits for participating clients to confirm turn animations. A timer at zero can mean a previous turn is still finishing. If the game says it is waiting for **your client** to finish an enemy turn and the fight stays frozen, reconnect and select the same character. The server can restore an active fight from its saved state, including the current turn and surviving summons. The warning does not end the turn for you.
+
+After the result, give the world scene time to load. A story may continue with a conversation or cinematic, even after a scripted defeat. Check the journal before leaving the room. Reconnecting does not grant a second set of rewards.

@@ -6,14 +6,14 @@ Wakemu is an experimental Python server for a separately supplied Wakfu client. 
 
 | Guide | What you will learn |
 | --- | --- |
-| [Getting started](getting-started.md) | Client placement, prerequisites, startup, and first login. |
-| [Architecture](architecture.md) | How the client, world server, workers, and database connect. |
+| [Getting started](getting-started.md) | Start the local services, sign in to the browser portal and launch the game. |
+| [Architecture](architecture.md) | How the launcher, unified web service, World, workers and database connect. |
 | [Protocol and server internals](protocol/README.md) | Connections, binary layouts, request handling, and client synchronization. |
 | [Combat and AI](combat-and-ai.md) | How fights, spells, states, and monster decisions work. |
 | [World and ecology](world-and-ecology.md) | Maps, transport, resources, monsters, and dungeons. |
 | [Quests](TODOs/quests.md) | Where to start each quest route and what to check as you play. |
 | [Characters and items](characters-and-items.md) | Progression, inventory, builds, crafting, and social systems. |
-| [Administration](administration.md) | Local tools, settings, persistence, backups, and troubleshooting. |
+| [Administration](administration.md) | Adventures and administrator access, local addresses, settings, restarts and troubleshooting. |
 | [Contributing](contributing.md) | Where to change code and how to verify a contribution. |
 | [Limitations](limitations.md) | What remains incomplete and where help is useful. |
 

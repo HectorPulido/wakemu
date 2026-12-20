@@ -57,18 +57,17 @@ The archive is approximately **240 MB**. It contains the native catalogs and the
 | --- | --- | --- |
 | `admin` | `admin` | Administrator |
 
-The account starts with no characters and a zero wallet. The administration website has separate locally generated credentials; see [Administration](administration.md).
+The account starts with no characters and a zero wallet. The same account opens [Administration](administration.md) in a browser. Change the default password as soon as the portal is ready.
 
 In a **new checkout with no existing server data**, prepare the configuration and start the stack:
 
 ```sh
 cp .env.example .env
 python3 tools/prepare-local-runtime.py --runtime-root .local-state/wakemu/world
-cp -R database/shop-assets/. .database/shop-assets/
 sudo docker compose up -d --build
 ```
 
-Preparation creates private service secrets and matches service permissions to their owner. The example configuration selects the catalog revision included in the backup. The copy command installs the shop images shipped with the repository.
+Preparation creates private service secrets and matches service permissions to their owner. The example configuration selects the catalog revision included in the backup. Compose mounts the included shop images directly from `database/shop-assets/` in read-only mode.
 
 PostgreSQL restores and validates the archive only when its data volume is empty. Existing volumes are never overwritten on restart. World then applies any newer migrations and builds the omitted compiled catalogs on its first startup; allow several minutes for this initial publication before game connections become available. Later unchanged starts reuse those publications. Ecology generates a new population from the static rules.
 
@@ -80,7 +79,7 @@ Use the repository's standard Compose configuration:
 
 ```sh
 sudo docker compose ps
-sudo docker compose logs --tail=100 postgres world
+sudo docker compose logs --tail=100 postgres world web
 ```
 
 PostgreSQL logs should include `Wakemu clean seed restored (admin/admin)`. World should become healthy after its first compiled publication. Normal restarts use `sudo docker compose up -d`; rebuilding is needed only when delivering code changes.
@@ -89,10 +88,14 @@ The services should be running and healthy. On the server machine, you can also 
 
 | Address | What it provides |
 | --- | --- |
-| `http://127.0.0.1:18081/health` | World health response |
-| `http://127.0.0.1:18083` | Shop |
+| `http://127.0.0.1:18081/health` | Account API, PostgreSQL and World readiness |
+| `http://127.0.0.1:18083/health` | In-game shop readiness |
+| `http://127.0.0.1:18086/player/` | Adventures and shared sign-in |
+| `http://127.0.0.1:18086/admin/` | Administration for authorized accounts |
 
-The native game and dispatcher ports are `15556` and `15558`. By default, the host ports are bound to localhost. On a remote machine, `127.0.0.1` means that server, not your desktop; this command does not publish an internet-facing game server.
+Open **Adventures** in a browser and sign in with the clean seed account. With no character yet, you should land directly in Administration. Change the password under **Accounts** and sign in again. Once you create a character in the game, you can switch from Adventures to **Administration** in the same tab. See [Administration](administration.md) for the full procedure.
+
+The native game, dispatcher and chat ports are `15556`, `15558` and `16337`. By default, the host ports are bound to localhost. On a remote machine, `127.0.0.1` means that server, not your desktop; this command does not publish an internet-facing game server.
 
 Gameplay events are written to the World data directory:
 
@@ -106,8 +109,8 @@ The default local paths are:
 
 ```text
 .env                         Compose configuration and image references
-.database/secrets/           Private service and administration credentials
-.database/shop-assets/       Shop images copied from the repository
+.database/secrets/           Private service credentials
+database/shop-assets/        Shop images supplied by the repository
 .local-state/wakemu/world/   World runtime files and logs
 ```
 
@@ -115,7 +118,7 @@ PostgreSQL and Redis data are stored in Docker volumes. Keep those volumes, `.da
 
 ### If installation stops
 
-Inspect `sudo docker compose logs --tail=100 postgres world`. If the backup is missing or is still an LFS pointer, repeat the targeted LFS download and checksum check before continuing. Keep existing volumes and inspect any restore error; do not delete a volume containing player data to force initialization.
+Inspect `sudo docker compose logs --tail=100 postgres world web`. If the backup is missing or is still an LFS pointer, repeat the targeted LFS download and checksum check before continuing. Keep existing volumes and inspect any restore error; do not delete a volume containing player data to force initialization.
 
 The first compiled publication can take several minutes. A later unchanged start should report `compiled_publication_reused` instead of recompiling the catalogs. See [Administration](administration.md#troubleshooting) for further diagnosis.
 
@@ -158,7 +161,9 @@ Enter your native account on the selected private server and press **Play**, or 
 
 **Save account and password** uses macOS Keychain, Windows DPAPI, or Linux Secret Service. Linux requires an unlocked compatible keyring, such as GNOME Keyring or KWallet. When secure storage is unavailable, leave password saving disabled; passwords are never saved in plaintext. Existing player data is unchanged, and credentials from other launcher folders are not imported. **Forget saved sign-in** removes the selected account's saved credentials.
 
-The **Achievements and dungeons** tab opens the selected server's existing authenticated portal. This requires that server's `/launcher/login` gateway; local World alone does not provide it. The web page uses the language provided by that server and has no access to the launcher's native account controls. Switching accounts or servers clears the embedded web session. Closing the launcher leaves the game running.
+After creating a character, select the account under **Play**, switch to **Achievements and dungeons** and click **Open achievements**. **Wakemu Local** uses the `web` service at `http://127.0.0.1:18081` for both the account API and `/launcher/login`. The launcher opens a player session for the selected account. Connect the character in World to use in-game actions. Use the [browser portal](administration.md) on port `18086` for administrator access.
+
+Switching accounts or servers clears the embedded web session. Closing the launcher leaves the game running.
 
 For a second isolated launcher profile:
 
@@ -191,4 +196,6 @@ The steps above are for a new installation. The clean backup is an installation 
 
 The older local stack uses `.database/` for persistent credentials and administration state, and `.runtime/` for generated logs, agents and temporary files. Preserve its secrets before running preparation. If migrating from the former `database/secrets/` or `.runtime/local/secrets/` directories, copy the existing values into `.database/secrets/` without overwriting files, and keep the originals until the services are verified. An existing PostgreSQL volume must keep its matching password.
 
-Read [Database setup](../database/README.md) for recovery and [Administration](administration.md) for operation. [Bootstrap internals](protocol/world-synchronization.md) explains the protocol templates; it is not a prerequisite for following the backup-based steps above.
+When upgrading from separate `shop`, `objectives` and `admin` containers, stop those old services using their original Compose configuration before starting `web`. This frees the published ports. Keep `admin-control` for private restart operations. Use a game account with administrator permissions to sign in at `http://127.0.0.1:18086/player/`.
+
+Read [Database setup](../database/README.md) for recovery and [Administration](administration.md) for operation. [Bootstrap internals](protocol/world-synchronization.md) explains the protocol templates used by the backup.

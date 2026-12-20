@@ -36,7 +36,7 @@ class UpstreamHandler(BaseHTTPRequestHandler):
         self.wfile.write(response)
 
     do_GET = route
-    do_POST = route
+    do_POST = do_PUT = do_PATCH = do_DELETE = route
 
 
 class GatewayTests(unittest.TestCase):
@@ -387,11 +387,14 @@ class GatewayTests(unittest.TestCase):
             ("GET", "/player/", None),
             ("GET", "/player/adventures.js", None),
             ("GET", "/player/adventures.css", None),
+            ("GET", "/player/trail.svg", None),
             ("GET", "/player/fonts/nunito.ttf", None),
             ("GET", "/player-api/config", None),
+            ("GET", "/player-api/access", None),
             ("GET", "/player-api/adventures", None),
             ("GET", "/player-api/actions/12345678-1234-1234-1234-123456789abc", None),
             ("POST", "/player-api/session", {"token": "fixture"}),
+            ("POST", "/player-api/logout", None),
             (
                 "POST",
                 "/player-api/actions",
@@ -425,6 +428,179 @@ class GatewayTests(unittest.TestCase):
                 )
                 if value is not None:
                     self.assertEqual(json.loads(body), value)
+
+    def test_portal_signin_and_resume_are_distinct_from_launcher_and_cookie_auth(self):
+        origin = gateway.UNIFIED_ORIGIN
+        headers = {
+            "Host": urlsplit(origin).netloc,
+            "Origin": origin,
+            "X-Forwarded-Proto": "https",
+            "Cookie": "wakemu_admin=old",
+            "Authorization": "Bearer stale",
+        }
+        credentials = {"username": "fixture", "password": "test-password"}
+        token = "x" * 43
+        self.upstream.answer = (
+            200,
+            json.dumps({"token": token, "is_admin": True}).encode(),
+            {"Set-Cookie": "wakemu_admin=legacy"},
+        )
+        with patch.object(gateway, "auth_upstream") as native:
+            status, body, returned = self.request(
+                "POST", "/player-api/login", credentials, headers
+            )
+            native.assert_not_called()
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body)["token"], token)
+        self.assertNotIn("Set-Cookie", returned)
+        method, path, sent, raw = self.upstream.calls.pop()
+        self.assertEqual(
+            (method, path, json.loads(raw)), ("POST", "/player-api/login", credentials)
+        )
+        self.assertFalse({"Cookie", "Authorization", "X-Forwarded-Proto"} & sent.keys())
+        headers["Authorization"] = "Bearer " + token
+        self.upstream.answer = (204, b"", {})
+        self.assertEqual(
+            self.request("POST", "/player-api/logout", headers=headers)[:2], (204, b"")
+        )
+        _, _, sent, raw = self.upstream.calls.pop()
+        self.assertEqual(sent["Authorization"], "Bearer " + token)
+        self.assertEqual(raw, b"")
+        self.assertNotIn("Cookie", sent)
+        for bad in (
+            {"Origin": "https://foreign.example"},
+            {"Origin": "null"},
+            {"X-Forwarded-Proto": "http"},
+            {"Sec-Fetch-Site": "cross-site"},
+        ):
+            for method, path in (
+                ("POST", "/player-api/login"),
+                ("GET", "/player-api/access"),
+                ("POST", "/player-api/logout"),
+                ("POST", "/launcher/login"),
+                ("POST", "/login"),
+            ):
+                with self.subTest(path=path, bad=bad), patch.object(
+                    gateway, "auth_upstream"
+                ) as native:
+                    self.assertEqual(
+                        self.request(method, path, credentials, {**headers, **bad})[0],
+                        403,
+                    )
+                    native.assert_not_called()
+        del headers["Origin"]
+        self.assertEqual(
+            self.request("POST", "/player-api/login", credentials, headers)[0], 403
+        )
+        self.assertFalse(self.upstream.calls)
+
+    def test_operator_shell_scoped_queries_and_mutations_forward_only_bearer_and_csrf(
+        self,
+    ):
+        origin = gateway.UNIFIED_ORIGIN
+        headers = {
+            "Host": urlsplit(origin).netloc,
+            "Origin": origin,
+            "Cookie": "wakemu_admin=legacy",
+            "X-Forwarded-For": "fixture",
+            "Authorization": "Bearer " + "x" * 43,
+            "X-CSRF-Token": "y" * 43,
+        }
+        status, _, returned = self.request("GET", "/admin", headers=headers)
+        self.assertEqual((status, returned["Location"]), (308, "/admin/"))
+        self.upstream.answer = (
+            200,
+            b"{}",
+            {"X-Frame-Options": "DENY", "Set-Cookie": "private=fixture"},
+        )
+        for path in (
+            "/admin/",
+            "/admin/static/admin.js",
+            "/admin/static/admin.css",
+            "/admin/static/lighthouse.svg",
+        ):
+            status, _, out = self.request("GET", path, headers=headers)
+            self.assertEqual((status, out["X-Frame-Options"]), (200, "DENY"))
+            _, _, sent, _ = self.upstream.calls.pop()
+            self.assertFalse({"Cookie", "Authorization", "X-CSRF-Token"} & sent.keys())
+        for method, path, value in (
+            ("GET", "session", None),
+            ("GET", "accounts?limit=10&search=J%C3%B6rg", None),
+            ("GET", "operations/services", None),
+            ("POST", "operations/restart", {"service": "web"}),
+            ("PATCH", "settings/level%3Aone", {"value": 1}),
+            ("PUT", "objectives/definitions/test%3Akey", {"definition": {}}),
+            ("DELETE", "shop/articles/3", None),
+            ("POST", "logout", None),
+        ):
+            path = "/admin/api/" + path
+            with self.subTest(method=method, path=path):
+                status, _, out = self.request(method, path, value, headers)
+                self.assertEqual(status, 200)
+                self.assertNotIn("Set-Cookie", out)
+                verb, target, sent, body = self.upstream.calls.pop()
+                self.assertEqual((verb, target), (method, path))
+                self.assertEqual(sent["Authorization"], headers["Authorization"])
+                self.assertEqual(
+                    sent.get("X-CSRF-Token"),
+                    headers["X-CSRF-Token"] if method != "GET" else None,
+                )
+                self.assertFalse({"Cookie", "X-Forwarded-For", "Origin"} & sent.keys())
+                self.assertEqual(json.loads(body) if body else None, value)
+        self.upstream.answer = (403, b'{"error":"Administrator access required"}', {})
+        self.assertEqual(
+            self.request("GET", "/admin/api/session", headers=headers)[0], 403
+        )
+
+    def test_portal_rejects_legacy_cookie_missing_csrf_and_non_public_routes(self):
+        origin = gateway.UNIFIED_ORIGIN
+        headers = {
+            "Host": urlsplit(origin).netloc,
+            "Origin": origin,
+            "Cookie": "wakemu_admin=legacy",
+            "Authorization": "Bearer " + "x" * 43,
+            "X-CSRF-Token": "y" * 43,
+        }
+        for key, code in (
+            ("Authorization", 401),
+            ("X-CSRF-Token", 403),
+            ("Origin", 403),
+        ):
+            limited = {k: v for k, v in headers.items() if k != key}
+            self.assertEqual(
+                self.request("POST", "/admin/api/operations/restart", {}, limited)[0],
+                code,
+            )
+        for bad in (
+            {"Origin": "https://foreign.example"},
+            {"X-Forwarded-Proto": "http"},
+            {"Sec-Fetch-Site": "cross-site"},
+        ):
+            self.assertEqual(
+                self.request("POST", "/admin/api/logout", headers={**headers, **bad})[
+                    0
+                ],
+                403,
+            )
+        for method, path in (
+            ("GET", "/admin/health"),
+            ("GET", "/admin/api/../health"),
+            ("POST", "/admin/api/login"),
+            ("GET", "/admin/api/settings/%2fprivate"),
+            ("GET", "/admin/api/settings/.."),
+            ("PATCH", "/admin/api/maps/4?unsafe"),
+            ("GET", "/admin/api/world"),
+            ("POST", "/admin/api/services/restart"),
+            ("GET", "/admin/static/../api/session"),
+            ("GET", "/admin/api/logout"),
+            ("GET", "/v1/events"),
+            ("GET", "/api/session"),
+            ("POST", "/test/command"),
+        ):
+            with self.subTest(method=method, path=path):
+                self.assertEqual(self.request(method, path, headers=headers)[0], 404)
+        self.assertEqual(self.request("GET", "/admin/api/session")[0], 404)
+        self.assertFalse(self.upstream.calls)
 
     def test_allowlist_excludes_operator_routes_query_strings_traversal_and_wrong_methods(
         self,
