@@ -70,9 +70,9 @@
       "sha256": "6826badb9793d834057483ea1028f0ccc5ff333f118cc1b0e18bd4d6bf88d81d"
     },
     {
-      "kind": "interactive",
-      "path": "wakfu_server/achievements/quest_interactions/astrub-reserve.json",
-      "sha256": "7cfe09000c9cd96147433939518e8f8e214f6c92cac4a8ffbde561bb0a5bdc3a"
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/astrub-reserve-ambush.v1.json",
+      "sha256": "2d94ab50116c85fd5939b3688345169f9a5694ebd032cb9aa23439d93d253f44"
     },
     {
       "kind": "mercenary_board",
@@ -613,6 +613,11 @@
       "kind": "owned_instance",
       "path": "wakfu_server/maps/owned_story_profiles/ereboria-cire-1366.configuration.json",
       "sha256": "8ead3c1b41ef2691d5184da19f8b252b6b04a82a486d69572e24c25630c43f2b"
+    },
+    {
+      "kind": "encounter_roles",
+      "path": "wakfu_server/maps/owned_story_profiles/huppermage-seed-1018.roles.json",
+      "sha256": "b43182e3cc64538b34077b8a5ea58ea72f47894d66d641ea479443850c42225d"
     }
   ]
 }

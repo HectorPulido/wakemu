@@ -1,4 +1,5 @@
 """Callback-free retained scans reuse views without hiding later mutations."""
+
 import ast
 from copy import deepcopy
 from dataclasses import replace
@@ -84,7 +85,11 @@ class EventReplayReadPassTests(unittest.TestCase):
                 observed.append((len(view.entries), len(chosen)))
                 return chosen
 
-            with patch.object(NativeRetainedEffectView, "manager_entries", entries):
+            # Exercise the actual complete-view index. A native replay may
+            # otherwise satisfy this request from a manager-local query alone.
+            with patch.object(
+                f.retention, "view", wraps=f.retention.view
+            ), patch.object(NativeRetainedEffectView, "manager_entries", entries):
                 outcome = f.replay(f.source(), authority=f.authority)
             self.assertTrue(observed)
             results.append(
@@ -104,6 +109,10 @@ class EventReplayReadPassTests(unittest.TestCase):
         from wakfu_server.combat_state_ledger import StateLedger
 
         row["state_ledger"] = StateLedger(901)
+        # The synthetic fight uses a plain dictionary. An owned row without
+        # its native collection bindings must take the guarded path.
+        self.assertFalse(_pure_area_recipient_read(fight, 901))
+        row = fight.native_effect_areas[901] = dict(row)
         self.assertTrue(_pure_area_recipient_read(fight, 901))
 
         row["native_area_contract"] = "faN"
@@ -347,7 +356,8 @@ class EventReplayReadPassTests(unittest.TestCase):
                         metadata=f.retention.metadata,
                         view=f.retention.view,
                     )
-                instance = SimpleNamespace(
+                instance = object.__new__(ordinary_module.OrdinaryHealingEvents)
+                vars(instance).update(
                     preview=f.fight,
                     adapter=SimpleNamespace(actor_authority=authority),
                     replay=replay,
@@ -368,7 +378,8 @@ class EventReplayReadPassTests(unittest.TestCase):
                 )
                 returned = []
 
-                def verify(identity):
+                def verify(identity, *, checked_area):
+                    self.assertFalse(checked_area)
                     returned.append(identity)
                     if identity == 99:
                         self.assertIsNone(replay._read_pass["view"])

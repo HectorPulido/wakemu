@@ -129,11 +129,16 @@ def poll_defense(app):
     from wakfu_server.position_buffer import PositionOwnerBusy
 
     state, runtime = app.state, app.runtime
+    # The session polls before consuming the queued 13130. During that
+    # handoff there is no active fight yet, but its prelude already ended.
     if (
-        not _ready(app)
+        getattr(state, "pending_guardian_attack", None) is not None
+        or not _ready(app)
         or not resonance_defense.near_site(state.character)
-        or _pending(app)
     ):
+        return
+    previous = _pending(app)
+    if previous is not None and previous.scene != scenes.DEFENSE:
         return
     now = time.monotonic()
     if now < getattr(state, "resonance_defense_poll_at", 0):
@@ -147,12 +152,19 @@ def poll_defense(app):
                 character_id=state.character["id"],
             )
             pending, packets = resonance_defense.offer(
-                runtime.STORE, state.account_id, state.generation, state.character
+                runtime.STORE,
+                state.account_id,
+                state.generation,
+                state.character,
+                aftermath_only=previous is not None,
             )
     except (ValueError, PositionOwnerBusy) as error:
         runtime.record(event="resonance_defense_offer_rejected", reason=str(error))
         return
-    state.connection.pending_resonance_scene = pending
+    # A verified win supersedes a stale prelude. Otherwise leave the current
+    # callback armed without offering it again or extending its deadline.
+    if pending is not None:
+        state.connection.pending_resonance_scene = pending
     if packets:
         app.publish_settled_quest_packets(packets)
 

@@ -270,9 +270,17 @@ class CompiledCatalogBackend:
                     self._redis_probe = False
 
     @contextmanager
-    def connection(self):
+    def connection(self, *, single_read=False):
         provider = self.database_provider
         database = provider() if callable(provider) else provider
+        if single_read:
+            from wakfu_server.postgres import Database
+
+            # Only the native pool owns this mode. Preserve custom providers.
+            if type(database) is Database:
+                with database.connection(single_read=True) as db:
+                    yield db
+                return
         with database.connection() as db:
             yield db
 
@@ -485,7 +493,7 @@ class CompiledCatalogBackend:
         # does not invalidate an existing local link from that immutable source.
         metadata = []
         if metadata_pending:
-            with self.connection() as db:
+            with self.connection(single_read=True) as db:
                 metadata = db.execute(
                     "SELECT record_key,ordinal,sha256,octet_length(raw) AS source_bytes FROM native_compiled_catalog_records "
                     "WHERE generation=%s AND collection=%s AND record_key=ANY(%s)",
@@ -556,7 +564,7 @@ class CompiledCatalogBackend:
                 missing.append(key)
         filled = []
         if missing:
-            with self.connection() as db:
+            with self.connection(single_read=True) as db:
                 rows = db.execute(
                     "SELECT record_key,ordinal,raw,sha256 FROM native_compiled_catalog_records "
                     "WHERE generation=%s AND collection=%s AND record_key=ANY(%s) AND octet_length(raw)<=%s",
@@ -635,9 +643,7 @@ class PublishedCollectionReader:
             collection = (
                 value
                 if type(value) is str
-                else value.get("collection")
-                if type(value) is dict
-                else None
+                else value.get("collection") if type(value) is dict else None
             )
             if collection == self._descriptor["collection"]:
                 matching.append(name)

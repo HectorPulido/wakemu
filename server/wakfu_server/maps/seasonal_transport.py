@@ -9,12 +9,39 @@ from . import seasonal_access, transport_criteria
 _REUSABLE_PAID_ADMISSIONS = frozenset(
     {(458, 18986, 1194, 553, 16834, 1)}  # The one-time Bilbyza show pass.
 )
+REUSABLE_ADMISSION_MAPS = frozenset(route[0] for route in _REUSABLE_PAID_ADMISSIONS)
 _STORY_PAID_ADMISSIONS = {
     (507, 18284, 1142, 535, 16105, 1): (1025, (0, 0, 0), 1236, 2209, (1237, 1244)),
     (1384, 19414, 1259, 601, 17435, 1): (1138, (0, 0, 9), 1419, 2609, ()),
     (792, 21917, 1594, 815, 18193, 1): (1448, (-11, -43, 0), 1749, 3848, (1846,)),
     (1390, 19891, 1370, 591, 17538, 1): (1249, (-6, 1, 0), 5168, 10646, (5169,)),
 }
+
+
+def paid_passes(db, account_id, map_id):
+    """Expose an exact paid admission to the client-side ticket check only."""
+    if map_id not in REUSABLE_ADMISSION_MAPS:
+        return {}
+    rows = db.execute(
+        "SELECT source_id,destination_id,destination_map_id,item_reference "
+        "FROM paid_public_transport_admissions WHERE account_id=%s AND source_map_id=%s",
+        (account_id, map_id),
+    )
+    receipts = {
+        (
+            map_id,
+            row["source_id"],
+            row["destination_id"],
+            row["destination_map_id"],
+            row["item_reference"],
+        )
+        for row in rows
+    }
+    return {
+        route[4]: route[5]
+        for route in _REUSABLE_PAID_ADMISSIONS
+        if route[:-1] in receipts
+    }
 
 
 def evaluate(

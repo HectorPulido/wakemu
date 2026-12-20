@@ -13,6 +13,29 @@ from wakfu_server.objectives.environmental_world import (
 
 
 class EnvironmentalBackgroundPollTests(unittest.TestCase):
+    def test_shared_map_waits_outside_sql_and_another_map_can_progress(self):
+        release = Event()
+        entered = Event()
+        polls = EnvironmentalPolls(workers=2, capacity=3)
+        try:
+            first = polls.submit(release.wait, scope=(527, 0))
+            queued = polls.submit(entered.set, scope=(527, 0))
+            independent = polls.submit(lambda: "ready", scope=(527, 3))
+            self.assertEqual(independent.result(timeout=2), "ready")
+            self.assertFalse(entered.is_set())
+            self.assertTrue(queued.cancel())
+            next_job = polls.submit(entered.set, scope=(527, 0))
+            self.assertFalse(entered.is_set())
+            release.set()
+            self.assertTrue(first.result(timeout=2))
+            next_job.result(timeout=2)
+            self.assertTrue(entered.is_set())
+        finally:
+            release.set()
+            polls.shutdown()
+        self.assertEqual(polls._scopes, {})
+        self.assertEqual(polls._load, [0, 0])
+
     def test_busy_worker_keeps_socket_free_and_bounds_submissions(self):
         release = Event()
         polls = EnvironmentalPolls(workers=1, capacity=1)
@@ -58,6 +81,7 @@ class EnvironmentalBackgroundPollTests(unittest.TestCase):
         )
         events.publish_prepared.assert_not_called()
         jobs.submit.assert_called_once()
+        self.assertEqual(jobs.submit.call_args.kwargs["scope"], (527, 0))
 
     def test_prepared_snapshot_cannot_publish_after_scope_reopens(self):
         world = Mock()

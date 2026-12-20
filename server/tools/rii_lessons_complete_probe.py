@@ -21,6 +21,7 @@ from psycopg.conninfo import conninfo_to_dict
 from psycopg.types.json import Jsonb
 
 from tools.rii_lesson_parity_probe import LocalPeer, OBJECTIVES
+from tools.rii_probe_turn import action_observed, movement_correction, owns_turn
 from tools.candidate_friendly_duel_socket_smoke import login, placement
 from wakfu_server.achievements import storage
 from wakfu_server.combat_protocol_reconstruction import decode_packet
@@ -163,10 +164,7 @@ class Run:
                 self.peer.send(13510, struct.pack(">i", ack))
                 time.sleep(0.1)
                 continue
-            if (
-                snap["phase"] == "active"
-                and snap["order"][snap["turn_index"]] == self.char["id"]
-            ):
+            if owns_turn(snap, self.char["id"]):
                 return snap
             time.sleep(0.07)
         raise AssertionError("No owned input turn")
@@ -175,31 +173,27 @@ class Run:
         before = self.ready_for_input()
         if before["phase"] == "finished":
             return before
-        prior = before.get("runtime", {}).get("action_id", 0)
-        prior_native = before.get("runtime", {}).get("native_action_id", 0)
         with self.peer.observation_lock:
             wire_start = len(self.peer.records)
         self.peer.send(opcode, body)
         deadline = time.monotonic() + 6
         while time.monotonic() < deadline:
             after = self.checkpoint()
-            if after and (
-                after["phase"] == "finished"
-                or after.get("runtime", {}).get("action_id", 0) > prior
-                or after.get("runtime", {}).get("native_action_id", 0) > prior_native
-                or after.get("actors") != before.get("actors")
-            ):
-                time.sleep(0.08)
-                return after
             with self.peer.observation_lock:
-                rejected = [
-                    raw for op, raw in self.peer.records[wire_start:] if op == 674
-                ]
+                messages = self.peer.records[wire_start:]
+            if opcode == 12161:
+                position = movement_correction(messages, self.fight_id, self.char["id"])
+                if position is not None:
+                    raise AssertionError(("Movement corrected", label, position))
+            rejected = [raw for op, raw in messages if op == 674]
             if rejected:
                 raise AssertionError(
                     "Action rejected %s: %s"
                     % (label, rejected[-1].decode("utf8", "replace"))
                 )
+            if action_observed(before, after, opcode, body, self.fight_id, messages):
+                time.sleep(0.08)
+                return after
             time.sleep(0.07)
         messages = []
         with self.peer.observation_lock:

@@ -92,6 +92,7 @@ class Connection:
         self.runtime = runtime
         self.socket = socket
         self.write_lock = threading.RLock()
+        self.world_disconnected = False
         self.item_spell_uids = set()
         from wakfu_server.combat_instance_publication import InstancePublicationTracker
         from wakfu_server.combat_external_markers import MarkerPublications
@@ -110,6 +111,11 @@ class Connection:
 
     def __getattr__(self, name):
         return getattr(self.socket, name)
+
+    def end_world_delivery(self):
+        # Fence the TLS close against an in-flight World membership write.
+        with self.write_lock:
+            self.world_disconnected = True
 
     def queue_movement(self, frame, schedule, on_sent):
         """Keep the exact movement in the socket's ordered outgoing stream."""

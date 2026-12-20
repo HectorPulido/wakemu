@@ -25,6 +25,14 @@ class RewardCapacity(ValueError):
     """The native reward fits no eligible inventory capacity; retry later."""
 
 
+class BagRewardCapacity(RewardCapacity):
+    """Ordinary bag space can unblock this reward, unlike quest inventory."""
+
+    def __init__(self, message, *, available=None):
+        super().__init__(message)
+        self.available = available
+
+
 def validate(reward):
     """Validate the installed aJP representation without coercing native values."""
     if not isinstance(reward, dict):
@@ -310,7 +318,6 @@ def _item(db, store, character, reference, quantity, binding_type=None):
     from wakfu_server.combat_drop_delivery import (
         _container_can_hold,
         _effective_bound,
-        _equipped_uids,
         _identified_uids,
         _save_binding,
         _template_bound,
@@ -340,7 +347,19 @@ def _item(db, store, character, reference, quantity, binding_type=None):
     )
     hydrate_bindings(db, items)
     bindings = {item["uid"]: item.get("bound", False) for item in items}
-    excluded = _equipped_uids(store, character["account_id"], character["id"], db)
+    # Only saved equipment is needed here. Reloading the complete character
+    # also rebuilds the journal, pets, social state and inventory for each item.
+    from wakfu_server.craft_planner import _equipped_uids
+
+    builds = db.execute(
+        "SELECT encode(b.equipment,'hex') AS equipment FROM characters c "
+        "LEFT JOIN character_builds b ON b.character_id=c.id "
+        "WHERE c.id=%s AND c.account_id=%s AND c.deleted_at IS NULL",
+        (character["id"], character["account_id"]),
+    ).fetchall()
+    if not builds:
+        raise ValueError("Missing owned reward character")
+    excluded = _equipped_uids(row for row in builds if row["equipment"] is not None)
     excluded.update(_identified_uids(db, items))
     selection = create(reference)
     selected_masks = None if selection is None else masks(selection)
@@ -439,8 +458,9 @@ def _plan_item_capacity(containers, items, compatible, quantity, maximum):
             placements.append((bag, slot, amount))
             remaining -= amount
     if remaining:
-        raise RewardCapacity(
-            "Insufficient eligible inventory capacity for achievement reward"
+        raise BagRewardCapacity(
+            "Insufficient eligible inventory capacity for achievement reward",
+            available=quantity - remaining,
         )
     return merges, placements
 

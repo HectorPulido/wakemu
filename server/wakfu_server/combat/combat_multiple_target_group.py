@@ -1,5 +1,27 @@
 """eYC345: criterion-per-PV, shuffle, stable spiral sort, count."""
+
 import math
+from contextlib import nullcontext
+
+
+def selection_values(effect, invocation, ancestors, values):
+    # Riktus Trap (6634) casts on its owner. This is the only native NPC
+    # eYC with IsChallenger that omits per-candidate filtering. The wrapper
+    # cell therefore tests the monster itself before any candidate is read.
+    # Apply the equivalent 269486 targeting policy to this exact child only.
+    if (
+        invocation.reference == 270411
+        and ancestors == (282120,)
+        and invocation.state_uid is None
+        and effect.get("criteria") == 'IsChallenger("target")'
+        and effect.get("area_native") == "circle-10"
+        and effect.get("native_target_selector", {}).get("mask") == 1125899906842633
+        and tuple(effect.get("children", ())) == (270412,)
+        and tuple(effect.get("parameters", ())) == (1, 0)
+        and values["parameters"] == [1]
+    ):
+        return dict(values, parameters=[1, 1])
+    return values
 
 
 def multiple_target_spec(values):
@@ -19,7 +41,14 @@ def multiple_target_spec(values):
 
 
 def select_multiple_targets(
-    values, candidates, *, caster_position, position, condition, rng
+    values,
+    candidates,
+    *,
+    caster_position,
+    position,
+    condition,
+    rng,
+    condition_scope=None
 ):
     count, filtered, shuffled, order = multiple_target_spec(values)
     candidates = list(candidates)
@@ -27,7 +56,12 @@ def select_multiple_targets(
     if None in identities or len(identities) != len(set(identities)):
         raise ValueError("Invalid native eYC candidate identities")
     if filtered:
-        candidates = [item for item in candidates if condition(item)]
+        with (
+            condition_scope(candidates)
+            if condition_scope is not None
+            else nullcontext()
+        ):
+            candidates = [item for item in candidates if condition(item)]
     if shuffled:
         if not callable(rng):
             raise ValueError("Missing transaction-owned eYC shuffle RNG")

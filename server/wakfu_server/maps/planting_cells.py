@@ -3,9 +3,12 @@
 Open local-test policy relaxes species territory and ground suitability,
 including ground zero. Native height resolution and occupancy still apply.
 """
+
 from wakfu_server import native_catalog as protocol_catalog
+from wakfu_server.native_source_singleflight import NativeSourceFlights
 import json
 from functools import lru_cache
+from types import MappingProxyType
 from .paths import DATA_ROOT
 from .planting_context import region, bootstrap, display_families
 
@@ -13,6 +16,7 @@ GROUNDS = {
     r["ground_id"]: r
     for r in protocol_catalog.load(DATA_ROOT / "planting-grounds.json")
 }
+_cell_flights = NativeSourceFlights("catalog.planting_cells.singleflight_wait")
 
 
 @lru_cache(maxsize=8)
@@ -20,12 +24,32 @@ def cells(map_id):
     path = DATA_ROOT / "planting-maps" / f"{int(map_id)}.json"
     if not protocol_catalog.exists(path):
         raise ValueError("Native planting surfaces unavailable")
-    rows = protocol_catalog.load(path)["cells"]
-    result = {}
-    for x, y, z, partition, ground, territory in rows:
-        result.setdefault((x, y), []).append(
-            dict(z=z, ground_id=ground, region_id=territory)
-        )
+    return _cell_flights.run(path, lambda: _index_cells(path))
+
+
+def _index_cells(path):
+    """Retain only the per-map index and share identical immutable surfaces."""
+    rows = json.loads(protocol_catalog.read_bytes(path))["cells"]
+    numbers, surfaces, result = {}, {}, {}
+    for x, y, z, _partition, ground, territory in rows:
+        if (
+            type(x) is not int
+            or type(y) is not int
+            or type(z) is not int
+            or type(ground) is not int
+            or type(territory) is not int
+        ):
+            raise ValueError("Invalid native planting surface")
+        key = z, ground, territory
+        column = surfaces.get(key)
+        if column is None:
+            column = surfaces[key] = (
+                MappingProxyType(dict(z=z, ground_id=ground, region_id=territory)),
+            )
+        point = numbers.setdefault(x, x), numbers.setdefault(y, y)
+        # Keep every height in native order, including repeated surfaces.
+        prior = result.get(point)
+        result[point] = column if prior is None else prior + column
     return result
 
 

@@ -1,9 +1,99 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>Wakemu · Administration</title><link rel="stylesheet" href="/static/admin.css"><script defer src="/static/admin.js"></script></head>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="referrer" content="no-referrer">
+    <title>Wakemu · Administration</title>
+    <link rel="stylesheet" href="./static/admin.css">
+    <script defer src="./static/admin.js"></script>
+</head>
 <body>
-<a class="skip" href="#content">Skip to content</a>
-<div id="login" hidden><main class="login-panel"><div class="brand-mark" aria-hidden="true">W</div><p class="login-brand">Wakemu</p><h1>World administration</h1><p class="muted">Sign in to manage the server and its shop.</p><form id="login-form"><label>Username<input name="username" autocomplete="username" required autofocus></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button type="submit" class="primary">Sign in</button><p id="login-error" class="error" role="alert"></p></form></main><p class="login-foot">The World of Twelve, in your care.</p></div>
-<div id="shell" hidden><aside class="sidebar"><a href="#dashboard" class="brand"><span class="brand-mark" aria-hidden="true">W</span><span>Wakemu<small>Administration</small></span></a><nav aria-label="Administration"><a href="#dashboard" data-page="dashboard">◈ <span>Server overview</span></a><a href="#accounts" data-page="accounts">◎ <span>Accounts</span></a><a href="#characters" data-page="characters">♙ <span>Characters</span></a><a href="#maps" data-page="maps">⌘ <span>Maps</span></a><span class="nav-label">Shop</span><a href="#articles" data-page="articles">◇ <span>Articles</span></a><a href="#categories" data-page="categories">▦ <span>Categories</span></a><a href="#profiler" data-page="profiler">◉ <span>Profiler</span></a><span class="nav-label">Gameplay</span><a href="#objectives" data-page="objectives">◇ <span>Objectives &amp; missions</span></a><span class="nav-label">Control</span><a href="#settings" data-page="settings">⚙ <span>Settings</span></a><a href="#audit" data-page="audit">◷ <span>Change history</span></a></nav><div class="sidebar-bottom"><span id="server-health">Status pending</span><button id="logout" class="quiet">Sign out</button></div></aside><div class="workspace"><header class="topbar"><span>Control center</span><div><span id="identity"></span><button id="refresh" class="quiet">↻ Refresh</button></div></header><main id="content" tabindex="-1"><div class="page-heading"><div><h1 id="page-title">Server overview</h1><p id="page-description" class="muted"></p></div><div id="page-actions"></div></div><div id="notice" role="status" aria-live="polite" hidden></div><div id="view" aria-live="polite"></div></main><footer>Wakemu <span>Administration panel</span></footer></div></div>
-<dialog id="editor"><form id="editor-form"><div class="dialog-heading"><h2 id="editor-title"></h2><button type="button" class="quiet" id="close-editor" aria-label="Close">✕</button></div><div id="editor-fields"></div><p id="editor-error" class="error" role="alert"></p><div class="dialog-actions"><button type="button" id="cancel-editor">Cancel</button><button type="submit" class="primary">Save changes</button></div></form></dialog>
-</body></html>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="crest" viewBox="0 0 40 40">
+            <path fill="#e2a845" d="M20 0 37 10v20L20 40 3 30V10z"/>
+            <path fill="#12383f" d="M20 3 34 11v17L20 36 6 28V11z"/>
+            <path fill="none" stroke="#fff8dc" stroke-width="3" stroke-linejoin="round" d="m10 14 5 12 5-10 5 10 5-12"/>
+            <path fill="#e2a845" d="m20 7 3 3-3 3-3-3z"/>
+        </symbol>
+    </svg>
+    <div id="session-check" class="login-panel">
+        <p role="status">Checking your session…</p>
+        <button type="button" id="retry-session" hidden>Try again</button>
+    </div>
+    <div id="login" hidden>
+        <div class="login-scene" aria-hidden="true"></div>
+        <main class="login-panel">
+            <div class="brand"><svg aria-hidden="true"><use href="#crest"/></svg>Wakemu</div>
+            <h1>Admin sign in</h1>
+            <form id="login-form">
+                <label>Username<input name="username" autocomplete="username" required autofocus></label>
+                <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+                <p id="login-error" class="error" role="alert"></p>
+                <button type="submit" class="primary">Sign in</button>
+            </form>
+        </main>
+    </div>
+    <div id="shell" hidden>
+        <a class="skip" href="#page-title">Skip to content</a>
+        <aside class="sidebar">
+            <div class="nav-heading">
+                <a href="#dashboard" class="brand"><svg aria-hidden="true"><use href="#crest"/></svg>Wakemu</a>
+                <button id="menu-toggle" class="quiet" aria-expanded="false" aria-controls="navigation">Menu</button>
+            </div>
+            <nav id="navigation" aria-label="Administration">
+                <a id="my-adventures" href="../player/" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>My Adventures</a>
+                <a href="#dashboard" data-page="dashboard"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overview</a>
+                <span class="nav-label">World</span>
+                <a href="#characters" data-page="characters"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6 12 2l8 4v7q0 5-8 9-8-4-8-9zM12 2v20M4 6l8 4 8-4"/></svg>Characters</a>
+                <a href="#accounts" data-page="accounts"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20v-2c1-6 13-6 14 0v2m0-16q6 4 0 8m2 2q3 1 3 6"/></svg>Accounts</a>
+                <a href="#maps" data-page="maps"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg>Maps</a>
+                <a href="#objectives" data-page="objectives"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V4q4-3 8 0t7 0v10q-3 3-7 0t-8 0"/></svg>Objectives</a>
+                <span class="nav-label">Shop</span>
+                <a href="#articles" data-page="articles"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18l-1 14H4zM8 10V7a4 4 0 1 1 8 0v3"/></svg>Articles</a>
+                <a href="#categories" data-page="categories"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12z"/><circle cx="8" cy="8" r="1.3"/></svg>Categories</a>
+                <span class="nav-label">Server</span>
+                <a href="#profiler" data-page="profiler"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-9h5"/></svg>Performance</a>
+                <a href="#settings" data-page="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/></svg>Settings</a>
+                <a href="#audit" data-page="audit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l4 2"/></svg>Change history</a>
+            </nav>
+        </aside>
+        <div class="workspace">
+            <header class="topbar">
+                <span>Administration</span>
+                <div>
+                    <button id="refresh" class="quiet"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4v6h-6m6 0a9 9 0 1 0-1 7"/></svg>Refresh</button>
+                    <span id="identity"></span>
+                    <button id="logout" class="quiet">Sign out</button>
+                </div>
+            </header>
+            <main id="content">
+                <div class="page-heading">
+                    <div>
+                        <h1 id="page-title" tabindex="-1">Server overview</h1>
+                        <p id="page-description" class="muted"></p>
+                    </div>
+                    <div id="page-actions"></div>
+                </div>
+                <div id="notice" role="status" aria-live="polite" hidden></div>
+                <div id="view"></div>
+            </main>
+        </div>
+    </div>
+    <dialog id="editor" aria-labelledby="editor-title">
+        <form id="editor-form">
+            <div class="dialog-heading">
+                <h2 id="editor-title"></h2>
+                <button type="button" class="quiet" id="close-editor" aria-label="Close">✕</button>
+            </div>
+            <div id="editor-fields"></div>
+            <p id="editor-error" class="error" role="alert"></p>
+            <div class="dialog-actions">
+                <button type="button" id="cancel-editor">Cancel</button>
+                <button type="submit" class="primary">Save changes</button>
+            </div>
+        </form>
+    </dialog>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "sufokia-kokokobana-4280",
+  "evidence": [
+    "Kokompanion Adventure and Survival Training are the two child quests explicitly named by objectives 8907 and 8909.",
+    "Dungeon 141 is the native Kokokobana route 1135/14590/744. Its fourth required encounter on map 295 includes Lokoko 4731. Only its authenticated completion qualifies."
+  ],
+  "bindings": [
+    {
+      "id": "sufokia-kokokobana-lokoko",
+      "quest_id": 4280,
+      "objective_id": 8910,
+      "maps": [
+        295
+      ],
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 141
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [
+    {
+      "parent_quest_id": 4280,
+      "objective_id": 8907,
+      "child_quest_id": 4281
+    },
+    {
+      "parent_quest_id": 4280,
+      "objective_id": 8909,
+      "child_quest_id": 4294
+    }
+  ],
+  "activations": []
+}

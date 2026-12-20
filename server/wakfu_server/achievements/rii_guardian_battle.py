@@ -327,7 +327,7 @@ def finish_cinematic(store, account_id, generation, source):
 
     destination = {"map_id": 1385, "instance_id": 0, "x": -19, "y": 25, "z": 5}
     with store.connection() as db:
-        store.lock_character(db, account_id, generation, source["id"], selected=True)
+        store.lock_transition_owner(db, account_id, generation, source["id"])
         character = store.character(account_id, source["id"], db)
         keys = ("map_id", "instance_id", "x", "y", "z")
         if any(character[k] != source[k] for k in keys) or not pending_cinematic(

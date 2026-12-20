@@ -1,4 +1,5 @@
 """eWF303: native orientation modes, no reversal when the effect is removed."""
+
 from dataclasses import replace
 
 from .combat_source_parent_index import OwnedStateSourceRow
@@ -65,11 +66,7 @@ def orientation_transition(
             direction = (
                 (direction + 4) % 8
                 if direction < 8 and direction >= 0
-                else 9
-                if direction == 8
-                else 8
-                if direction == 9
-                else -1
+                else 9 if direction == 8 else 8 if direction == 9 else -1
             )
         elif mode == 10:
             if direction < 0:
@@ -90,11 +87,7 @@ def orientation_transition(
         direction = (
             (direction + 4) % 8
             if direction < 8 and direction >= 0
-            else 9
-            if direction == 8
-            else 8
-            if direction == 9
-            else -1
+            else 9 if direction == 8 else 8 if direction == 9 else -1
         )
     else:
         direction = -1
@@ -117,24 +110,26 @@ class NativeOrientationHandler:
         # Original eWF.C reads parameter0 only; extra pairs are unused.
         caster = native_actor(self.fight, invocation.caster_id)
         target = native_actor(self.fight, invocation.target_id)
-        from .combat_area_orientation import orientation_area_pv, set_area_direction
+        from .combat_area_orientation import creation_area_pv, set_area_direction
 
+        # eWF reads the facing of either PV before rebinding and checking for
+        # an unchanged direction. Only a real write needs the fbb setter.
         if caster is None and invocation.caster_id is not None:
-            caster = orientation_area_pv(self.fight, invocation.caster_id)
+            caster = creation_area_pv(self.fight, invocation.caster_id)
         if target is None and invocation.target_id is not None:
-            target = orientation_area_pv(self.fight, invocation.target_id)
+            target = creation_area_pv(self.fight, invocation.target_id)
         if invocation.target_id is not None and target is None:
             raise ValueError("Unknown native orientation PV target")
         rebind, direction = orientation_transition(
             values["parameters"][0],
             caster_position=None if caster is None else caster.position,
-            caster_direction=None
-            if caster is None
-            else getattr(caster, "direction", None),
+            caster_direction=(
+                None if caster is None else getattr(caster, "direction", None)
+            ),
             target_position=None if target is None else target.position,
-            target_direction=None
-            if target is None
-            else getattr(target, "direction", None),
+            target_direction=(
+                None if target is None else getattr(target, "direction", None)
+            ),
             cell=invocation.cell,
             draw_mode=lambda: self.draw_mode(effect, invocation),
         )

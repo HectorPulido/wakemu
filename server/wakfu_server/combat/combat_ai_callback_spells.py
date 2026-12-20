@@ -399,12 +399,72 @@ def _spirit_deliberate_spells(fight, owned, monsters):
     return {spell: level for spell, level in owned.items() if spell not in excluded}
 
 
+_DISINTEGRATION = 7265
+
+
+@lru_cache(maxsize=4)
+def _qualified_despair_callbacks(revision):
+    # 6952 already schedules the wipe at seven corruption levels (six with
+    # Anathar). 318769 is the condition, 318770 the native queued cast.
+    record = dict(
+        actor_reference=5277,
+        initial_state=6952,
+        native_revision=revision,
+        source_closure_sha256="be36900f65af2e32613d71813c0ce56cc8c6c29f2c83d338e49d48c96362f9b9",
+        paths=[
+            [
+                ["state", 6952],
+                ["effect", 318165],
+                ["effect", 318769],
+                ["effect", 318770],
+                ["spell", _DISINTEGRATION],
+            ]
+        ],
+    )
+    return _qualified(_canonical(record), revision)
+
+
+def _despair_callbacks(fight, monsters):
+    actor = fight.current
+    record = getattr(fight, "native_encounter_roles", None)
+    if (
+        actor is None
+        or actor.controlled
+        or not isinstance(record, dict)
+        or record.get("map_id") != 1308
+        or getattr(actor, "native_summon_source", None) is not None
+        or (monsters.get(actor.id) or {}).get("ref") != 5277
+    ):
+        return ()
+    from .combat_encounter_roles import frozen_roles
+    from wakfu_server import native_catalog
+
+    roles = frozen_roles(fight)
+    if (
+        5277 not in roles.monster_references
+        or actor.team != roles.npc_team
+        or not _original_constructor(fight, monsters[actor.id], actor, 5277)
+    ):
+        raise ValueError("Despair callback lacks its original boss role")
+    return _qualified_despair_callbacks(native_catalog.release())
+
+
+def check_deliberate_cast(fight, monsters, spell):
+    """An unsolicited planner reply must not bypass the native wipe trigger."""
+    if spell == _DISINTEGRATION and spell in _despair_callbacks(fight, monsters):
+        raise ValueError("Disintegration requires its native corruption callback")
+
+
 def deliberate_spells(fight, owned, monsters):
     """Return advisory candidates; never change authoritative ownership."""
     from .combat_encounter_scene_policy import frozen_scene, scene_actor_binding
 
     owned = _layout_deliberate_spells(fight, owned, monsters)
     owned = _spirit_deliberate_spells(fight, owned, monsters)
+    if _DISINTEGRATION in owned and (callbacks := _despair_callbacks(fight, monsters)):
+        owned = {
+            spell: level for spell, level in owned.items() if spell not in callbacks
+        }
     scene = frozen_scene(fight)
     if not isinstance(scene, dict) or "callback_owned_spells" not in scene:
         return owned

@@ -1,0 +1,1029 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Sufokia Golden Api contract. Four timed barrel repairs using one Durable Plank each, two ordered lookout actions, then the native mountain approach and a Taur battle.",
+  "definitions": [
+    {
+      "d": 4232,
+      "aHe": "IsAchievementActive(4232)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 717,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 8735,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -88,
+              "ckh": -39,
+              "cki": 0,
+              "ckj": 1135,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 8736,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -66,
+              "ckh": -68,
+              "cki": 0,
+              "ckj": 1135,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 8737,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -55,
+              "ckh": -96,
+              "cki": 0,
+              "ckj": 1135,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 8738,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -101,
+              "ckh": -77,
+              "cki": 90,
+              "ckj": 1135,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 7970,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21005,
+            8
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 7969,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            5296529
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 111,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 5,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 4233,
+      "aHe": "IsAchievementActive(4233)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 717,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 8760,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -63,
+              "ckh": -102,
+              "cki": 60,
+              "ckj": 1135,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 8739,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8760)",
+          "ckd": [
+            {
+              "ckg": -100,
+              "ckh": -31,
+              "cki": 90,
+              "ckj": 1135,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 8740,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8739)",
+          "ckd": [
+            {
+              "ckg": -75,
+              "ckh": 36,
+              "cki": 0,
+              "ckj": 1135,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 8741,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8740)",
+          "ckd": [
+            {
+              "ckg": -76,
+              "ckh": 35,
+              "cki": 0,
+              "ckj": 1135,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 7972,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21005,
+            8
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 7971,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            5296529
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 111,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 6,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "sufokia-golden-api-30000",
+      "quest_id": 4232,
+      "objective_id": 8735,
+      "mode": "gather",
+      "source": {
+        "x": -88.0,
+        "y": -39.0,
+        "z": 0.0,
+        "id": 30000,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-5_-3",
+        "map_id": 1135,
+        "payload_hex": "02000000000b010000000d000001046fffffffa8ffffffd900000001010101000d000000043133353300000000000101",
+        "native_parameters": "1353",
+        "descriptor_id": 1353
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1353,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1644,
+            "clx": 320,
+            "cod": 21653,
+            "coe": 1,
+            "cof": true,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1685,
+                "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8735)",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3098,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8735)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1644,
+        "clx": 320,
+        "cod": 21653,
+        "coe": 1,
+        "cof": true,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1685,
+            "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8735)",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3098,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8735)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1685,
+        "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8735)",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3098,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8735)",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -87,
+          -39,
+          0
+        ],
+        [
+          -88,
+          -40,
+          0
+        ],
+        [
+          -88,
+          -38,
+          0
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "ee696988106d34d45c217b1ff1385314ef3fde38da11bc96520d74fccef87825",
+      "timing_basis": "Original native action group duration.",
+      "evidence": "Native Sufokia object 30000 and callback 3098. Only a completed occupation qualifies."
+    },
+    {
+      "id": "sufokia-golden-api-30001",
+      "quest_id": 4232,
+      "objective_id": 8736,
+      "mode": "gather",
+      "source": {
+        "x": -66.0,
+        "y": -68.0,
+        "z": 0.0,
+        "id": 30001,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-4_-4",
+        "map_id": 1135,
+        "payload_hex": "02000000000b010000000d000001046fffffffbeffffffbc000000010101010001000000043133353400000000000101",
+        "native_parameters": "1354",
+        "descriptor_id": 1354
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1354,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1645,
+            "clx": 320,
+            "cod": 21653,
+            "coe": 1,
+            "cof": true,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1686,
+                "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8736)",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3099,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8736)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1645,
+        "clx": 320,
+        "cod": 21653,
+        "coe": 1,
+        "cof": true,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1686,
+            "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8736)",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3099,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8736)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1686,
+        "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8736)",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3099,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8736)",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -65,
+          -68,
+          0
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "ee696988106d34d45c217b1ff1385314ef3fde38da11bc96520d74fccef87825",
+      "timing_basis": "Original native action group duration.",
+      "evidence": "Native Sufokia object 30001 and callback 3099. Only a completed occupation qualifies."
+    },
+    {
+      "id": "sufokia-golden-api-30002",
+      "quest_id": 4232,
+      "objective_id": 8737,
+      "mode": "gather",
+      "source": {
+        "x": -55.0,
+        "y": -96.0,
+        "z": 0.0,
+        "id": 30002,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-4_-6",
+        "map_id": 1135,
+        "payload_hex": "02000000000b010000000d000001046fffffffc9ffffffa0000000010101010001000000043133353500000000000101",
+        "native_parameters": "1355",
+        "descriptor_id": 1355
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1355,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1646,
+            "clx": 320,
+            "cod": 21653,
+            "coe": 1,
+            "cof": true,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1687,
+                "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8737)",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3100,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8737)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1646,
+        "clx": 320,
+        "cod": 21653,
+        "coe": 1,
+        "cof": true,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1687,
+            "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8737)",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3100,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8737)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1687,
+        "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8737)",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3100,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8737)",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -54,
+          -96,
+          0
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "ee696988106d34d45c217b1ff1385314ef3fde38da11bc96520d74fccef87825",
+      "timing_basis": "Original native action group duration.",
+      "evidence": "Native Sufokia object 30002 and callback 3100. Only a completed occupation qualifies."
+    },
+    {
+      "id": "sufokia-golden-api-30003",
+      "quest_id": 4232,
+      "objective_id": 8738,
+      "mode": "gather",
+      "source": {
+        "x": -101.0,
+        "y": -77.0,
+        "z": 90.0,
+        "id": 30003,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-6_-5",
+        "map_id": 1135,
+        "payload_hex": "02000000000b010000000d000001046fffffff9bffffffb3005a00010101010009000000043133353600000000000101",
+        "native_parameters": "1356",
+        "descriptor_id": 1356
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1356,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1647,
+            "clx": 320,
+            "cod": 21653,
+            "coe": 1,
+            "cof": true,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1688,
+                "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8738)",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3101,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8738)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1647,
+        "clx": 320,
+        "cod": 21653,
+        "coe": 1,
+        "cof": true,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1688,
+            "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8738)",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3101,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8738)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1688,
+        "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8738)",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3101,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4232)\r\nand not IsAchievementObjectiveComplete(8738)",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -100,
+          -77,
+          90
+        ],
+        [
+          -101,
+          -76,
+          90
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "ee696988106d34d45c217b1ff1385314ef3fde38da11bc96520d74fccef87825",
+      "timing_basis": "Original native action group duration.",
+      "evidence": "Native Sufokia object 30003 and callback 3101. Only a completed occupation qualifies."
+    },
+    {
+      "id": "sufokia-golden-api-30090",
+      "quest_id": 4233,
+      "objective_id": 8760,
+      "mode": "gather",
+      "source": {
+        "x": -63.0,
+        "y": -102.0,
+        "z": 60.0,
+        "id": 30090,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-4_-6",
+        "map_id": 1135,
+        "payload_hex": "02000000000b010000000d000001046fffffffc1ffffff9a003c00010101010100000000043133363000000000000000",
+        "native_parameters": "1360",
+        "descriptor_id": 1360
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1360,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1652,
+            "clx": 370,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 4000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1693,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3106,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4233)\r\nand not IsAchievementObjectiveComplete(8760)",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1652,
+        "clx": 370,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 4000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1693,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3106,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4233)\r\nand not IsAchievementObjectiveComplete(8760)",
+                "parameters": [
+                  "false"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1693,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3106,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4233)\r\nand not IsAchievementObjectiveComplete(8760)",
+            "parameters": [
+              "false"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -63,
+          -102,
+          60
+        ]
+      ],
+      "native_occupation_ms": 4000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "846ad2c0fc5841f5207d193174adb7977ab8945db47ad4a703a460b69a0e69a1",
+      "timing_basis": "Original native action group duration.",
+      "evidence": "Native Sufokia object 30090 and callback 3106. Only a completed occupation qualifies."
+    },
+    {
+      "id": "sufokia-golden-api-30004",
+      "quest_id": 4233,
+      "objective_id": 8739,
+      "mode": "gather",
+      "source": {
+        "x": -100.0,
+        "y": -31.0,
+        "z": 90.0,
+        "id": 30004,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-6_-2",
+        "map_id": 1135,
+        "payload_hex": "02000000000b010000000d000001046fffffff9cffffffe1005a00010101010100000000043133353700000000000000",
+        "native_parameters": "1357",
+        "descriptor_id": 1357
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1357,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1648,
+            "clx": 370,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 4000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1689,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3102,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4233)\r\nand IsAchievementObjectiveComplete(8760)\r\nand not IsAchievementObjectiveComplete(8739)",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1648,
+        "clx": 370,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 4000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1689,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3102,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4233)\r\nand IsAchievementObjectiveComplete(8760)\r\nand not IsAchievementObjectiveComplete(8739)",
+                "parameters": [
+                  "false"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1689,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3102,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4233)\r\nand IsAchievementObjectiveComplete(8760)\r\nand not IsAchievementObjectiveComplete(8739)",
+            "parameters": [
+              "false"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -100,
+          -31,
+          90
+        ]
+      ],
+      "native_occupation_ms": 4000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "846ad2c0fc5841f5207d193174adb7977ab8945db47ad4a703a460b69a0e69a1",
+      "timing_basis": "Original native action group duration.",
+      "evidence": "Native Sufokia object 30004 and callback 3102. Only a completed occupation qualifies."
+    },
+    {
+      "id": "sufokia-golden-api-taur",
+      "quest_id": 4233,
+      "objective_id": 8741,
+      "prelude_objective_id": 8740,
+      "mode": "encounter",
+      "source": {
+        "chunk": "-4_2",
+        "id": 30089,
+        "payload_hex": "02000000000b010000000d000001046fffffffc40000002c000000010001010000000affffffb7000000150000ffffffb8000000150000ffffffb9000000150000ffffffc40000002a0000ffffffc40000002b0000ffffffc40000002c0000ffffffc40000002d0000ffffffc40000002e0000ffffffc50000002a0000ffffffc50000002e0000000000000000000000",
+        "x": -60.0,
+        "y": 44.0,
+        "map_id": 1135,
+        "z": 0.0,
+        "auto": false,
+        "type": "PositionTrigger"
+      },
+      "activation_cells": [
+        [
+          -73,
+          21,
+          0
+        ],
+        [
+          -72,
+          21,
+          0
+        ],
+        [
+          -71,
+          21,
+          0
+        ],
+        [
+          -60,
+          42,
+          0
+        ],
+        [
+          -60,
+          43,
+          0
+        ],
+        [
+          -60,
+          44,
+          0
+        ],
+        [
+          -60,
+          45,
+          0
+        ],
+        [
+          -60,
+          46,
+          0
+        ],
+        [
+          -59,
+          42,
+          0
+        ],
+        [
+          -59,
+          46,
+          0
+        ]
+      ],
+      "approaches": [],
+      "native_occupation_ms": 0,
+      "scenario": null,
+      "roster": [
+        {
+          "reference": 4925,
+          "count": 1
+        }
+      ],
+      "action": {
+        "wire_action": 5,
+        "parameter": 0,
+        "effects": [],
+        "criterion": "IsAchievementRunning(4230) and IsAchievementRunning(4233) and IsAchievementObjectiveComplete(8739) and not IsAchievementObjectiveComplete(8741) and not IsHero()"
+      },
+      "native_definition_sha256": "846ad2c0fc5841f5207d193174adb7977ab8945db47ad4a703a460b69a0e69a1",
+      "ordinary_position_encounter": {
+        "native_scenario": 2337,
+        "native_event": 19774,
+        "script_sha256": "5ee3ac83c49065826f3698679fa5241e7798411fcab27d32ff715a14c95f664d",
+        "evidence": "19774 shows one Taur facing the White Puddly. 19775 starts combat. 19777 names the victory and objective 8741. Reconstructed as one ordinary native Massive Taur, species 4925."
+      },
+      "evidence": "The original 30089 trigger covers the two approaches into the White Puddly area on Sufokia. Only a real owner victory earns 8741."
+    }
+  ]
+}

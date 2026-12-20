@@ -148,7 +148,7 @@ internal static class HostProjectionCases
                           target=preparation?"self":"enemy",fixedCells=new[]{new[]{0,0}}}}};
     }
     private static JsonElement ResourceRequest(string encounter,int ap,int mp,int wp,int target,
-                                              object[] spells,int actorCell=0)
+                                              object[] spells,int actorCell=0,object[]? tackle=null)
     {
         return JsonSerializer.SerializeToElement(new
         {
@@ -158,6 +158,7 @@ internal static class HostProjectionCases
             {
                 cells=Enumerable.Range(0,4).Select(id=>new{id,xyz=new[]{id,0,0}}).ToArray(),
                 edges=Enumerable.Range(0,3).SelectMany(x=>new[]{new[]{x,x+1},new[]{x+1,x}}).ToArray(),
+                tackle=tackle??Array.Empty<object>(),
                 actors=new[]{new{id=1L,team=1,cell=actorCell,hp=66,maxHp=66,ap,mp,wp,maxAp=6,maxMp=3,level=10},
                              new{id=2L,team=0,cell=target,hp=100,maxHp=100,ap=6,mp=0,wp=0,maxAp=6,maxMp=3,level=10}},
             },spells,native=new{usage=Array.Empty<object>()},excludedActions=Array.Empty<string>(),limits=new{budgetMs=1000},
@@ -189,6 +190,15 @@ internal static class HostProjectionCases
         Check(walkingAffordable.GetProperty("action").GetProperty("type").GetString()=="move"
               && walkingAffordable.GetProperty("action").GetProperty("path").GetArrayLength()==1,
               "one MP walk plus one MP cast retains the legal move-attack prefix");
+        var large=Decide(ResourceRequest("large-once",6,5,0,3,new[]{ResourceSpell(2,30,5,mp:1)},
+            tackle:new object[]{
+                new{cell=0,ap=1,mp=2,once=1,after=new[]{new[]{1,0,0}}},
+                new{cell=1,ap=1,mp=2,once=1,after=new[]{new[]{1,0,0}}},
+            }));
+        Check(large.GetProperty("action").GetProperty("type").GetString()=="move"
+              && large.GetProperty("action").GetProperty("path").GetArrayLength()==2
+              && large.GetProperty("plannedCasts").GetInt32()>=1,
+              "large tackler charges once on the two-step walk, preserving five AP and one MP to cast");
         var preparation=Decide(ResourceRequest("ap-preparation-preserved",6,0,0,1,
             new[]{ResourceSpell(2,30,4),ResourceSpell(3,0,2,preparation:true)}));
         Check(IsSpell(preparation.GetProperty("action"),3) && preparation.GetProperty("plannedCasts").GetInt32()>=3,

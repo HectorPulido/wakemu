@@ -4,6 +4,7 @@ The original server-side producer is unavailable. Explicit source-sealed scene
 policy binds the native action to a pinned ordinary encounter; it never removes
 world properties, changes the roster, or grants a spell/resource/state.
 """
+
 from collections import Counter
 from functools import lru_cache
 import hashlib
@@ -11,7 +12,7 @@ import json
 from pathlib import Path
 import struct
 
-_POLICY_SHA256 = "586ff5b577f5f76c210741f1a12b733497af35dfef8e4d6eefc815dd534598ba"
+_POLICY_SHA256 = "77f2d842e4abf77da7ddad12d48e1e5fe13ff5bf58f8efd6d92943073f5f2a4a"
 _AUTHORITY = "authorized_wakemu_native_encounter_action_reconstruction"
 
 

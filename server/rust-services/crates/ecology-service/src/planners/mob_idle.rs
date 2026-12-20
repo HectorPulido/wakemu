@@ -497,6 +497,10 @@ async fn cancel(ctx: &Context, epoch: &str, scope: [i64; 2], generation: i64) ->
 pub async fn validate_idle_proposal(ctx: &Context, p: &Value) -> Result<bool> {
     let scope = scope(p)?;
     let planned = read_chunk(ctx, p).await?;
+    // World can cancel the entire run while sibling chunks are still queued.
+    if planned.is_empty() {
+        return Ok(false);
+    }
     let mut groups = Vec::new();
     for m in &planned {
         validate_move(m, scope)?;

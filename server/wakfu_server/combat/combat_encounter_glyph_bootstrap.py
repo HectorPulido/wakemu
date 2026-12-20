@@ -4,6 +4,7 @@ The scene policy supplies positions and original prototype references. Native
 bcT definitions still own geometry, properties, effects and event masks. Entity
 UIDs belong to the server's initial PV namespace, not to a fabricated Qe.
 """
+
 import struct
 
 from .combat_obstacle_condition import footprint
@@ -495,7 +496,7 @@ def glyph_row(source, definition):
             from .combat_state_ledger import StateLedger
 
             # faW.bkU is null before an actual a(aAS) setter. The inherited
-            # Qq.bcy null-owner getter returns NORTH_EAST7; visual fec keeps-1.
+            # Qq.bcy null-owner getter returns NORTH_EAST7 independently of fec.
             row["native_faw_stored_direction"] = None
             install_fake_fighter_hp(row, definition)
             if constructor["running_effect_manager"]:
@@ -508,8 +509,7 @@ def glyph_row(source, definition):
     return row
 
 
-def point_glyph_section(source, *, cell, visual_owner):
-    """Native fec/myK faY appearance; authoritative ownership stays neutral."""
+def _environment_header(source, cell, visual_owner, *, direction=-1, obstacle=-1):
     return struct.pack(
         ">qqiihqhib",
         source["reference"],
@@ -517,21 +517,54 @@ def point_glyph_section(source, *, cell, visual_owner):
         *cell,
         visual_owner,
         source.get("level", 0),
-        -1,
-        -1,
-    ) + struct.pack(">Biihb", 0, 0, 0, 0, -1)
+        direction,
+        obstacle,
+    )
+
+
+def point_glyph_section(source, *, cell, visual_owner):
+    """Native fec/myK faY appearance; authoritative ownership stays neutral."""
+    return _environment_header(source, cell, visual_owner) + struct.pack(
+        ">Biihb", 0, 0, 0, 0, -1
+    )
 
 
 def environment_section(source, *, cell, visual_owner, row=None):
     """fec header plus the actual subtype appearance (fbc has no suffix)."""
-    section = point_glyph_section(source, cell=cell, visual_owner=visual_owner)
-    if source.get("source") in (TRAP_SOURCE, FAKE_FIGHTER_SOURCE):
-        section = section[: struct.calcsize(">qqiihqhib")]
-        if source.get("source") == FAKE_FIGHTER_SOURCE:
-            # Before first QI insertion the native fbm constructor owns -1.
-            # Reconnect uses the actual committed QI.f slot of the same Qq.
-            section = section[:-1] + struct.pack(
-                ">b", -1 if row is None else row["native_obstacle_id"]
-            )
-        return section
-    return section
+    if source.get("source") == TRAP_SOURCE:
+        return _environment_header(source, cell, visual_owner)
+    if source.get("source") != FAKE_FIGHTER_SOURCE:
+        return point_glyph_section(source, cell=cell, visual_owner=visual_owner)
+    # Initial placement precedes QI insertion. Reconnect uses the committed slot.
+    obstacle = -1 if row is None else row["native_obstacle_id"]
+    direction, appearance = -1, b""
+    if source.get("neutral_faw_constructor") is not None:
+        from .combat_effect_area import native_effect_areas
+        from .combat_fake_fighter_resources import fake_fighter_hp_wire
+
+        definition = native_effect_areas()[str(source["reference"])]
+        # The symmetric pillar and beer casks have frames for 1 and 5 only.
+        # Project a valid animation without changing neutral QI facing.
+        visual = definition.get("visual")
+        if visual and (source["reference"], visual[0]) in (
+            (986, "10103"),
+            (630, "10145"),
+            (633, "10145"),
+        ):
+            direction = 1
+        # faW.fA reads sgC maximum and current after the obstacle byte.
+        if row is None:
+            row = glyph_row(source, definition)
+        appearance = fake_fighter_hp_wire(row, definition)
+    elif source.get("policy") == "wakemu.reviewed-native-order-layout-v1" and source[
+        "reference"
+    ] in (769, 770, 771):
+        # Ingredient barrels 8423/8421/8422 have 5_AnimStatique and
+        # 1_AnimStatique, no -1 frame. Keep the neutral QI row unchanged.
+        direction = 5
+    return (
+        _environment_header(
+            source, cell, visual_owner, direction=direction, obstacle=obstacle
+        )
+        + appearance
+    )

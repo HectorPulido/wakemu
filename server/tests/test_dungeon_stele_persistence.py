@@ -1,4 +1,5 @@
 """Durable boss-room stele authority, costs and immutable encounter receipts."""
+
 from types import SimpleNamespace
 import unittest
 
@@ -140,7 +141,7 @@ class DungeonStelePersistenceTests(PostgresCase):
         return row["quantity"]
 
     def bind_fight(self):
-        from wakfu_server.maps.dungeon_fight_binding import bind_room_group
+        from wakfu_server.dungeon_fight_binding import bind_room_group
 
         fight_id = self.make_fight(self.member)
         with self.store.connection() as db:
@@ -153,35 +154,53 @@ class DungeonStelePersistenceTests(PostgresCase):
             )
         return fight_id
 
-    def test_activation_cost_is_exact_once_and_cumulative_until_encounter(self):
-        self.grant(self.OPTION_ITEM, self.OPTION_COST, 0)
-        self.grant(self.ACTIVATION_ITEM, 2, 1)
-        self.browse()
-
-        first = self.activate()
-        self.assertEqual(self.quantity(self.OPTION_ITEM), 0)
-        self.assertEqual(self.quantity(self.ACTIVATION_ITEM), 1)
+    def saved_selection(self):
         with self.store.connection() as db:
-            saved = db.execute(
+            return db.execute(
                 "SELECT revision,selection FROM dungeon_stele_selections "
                 "WHERE instance_id=%s AND stele_id=%s",
                 (self.instance_id, self.STELE_ID),
             ).fetchone()
+
+    def assert_replay(self, first, body=None):
+        replay = self.activate(body)
+        self.assertEqual([op for op, _ in replay], [12344, 13326])
+        self.assertEqual(replay, first[-2:])
+
+    def test_activation_charges_once_and_locks_the_paid_selection(self):
+        self.grant(self.OPTION_ITEM, self.OPTION_COST, 0)
+        self.grant(self.ACTIVATION_ITEM, 2, 1)
+        self.browse()
+        empty = self.request_body(difficulties=(), rewards=())
+        self.assertNotIn(12470, [op for op, _ in self.activate(empty)])
+        self.assertIsNone(self.saved_selection())
+        self.assertEqual(self.quantity(self.OPTION_ITEM), self.OPTION_COST)
+        self.assertEqual(self.quantity(self.ACTIVATION_ITEM), 2)
+
+        first = self.activate()
+        self.assertEqual(self.quantity(self.OPTION_ITEM), 0)
+        self.assertEqual(self.quantity(self.ACTIVATION_ITEM), 1)
+        saved = self.saved_selection()
         self.assertEqual(saved["revision"], 1)
         self.assertEqual(saved["selection"]["difficulty_ids"], [self.DIFFICULTY])
         self.assertEqual(saved["selection"]["reward_ids"], list(self.REWARDS))
 
-        replay = self.activate()
-        self.assertEqual(replay, [first[-1]])
+        self.assert_replay(first)
+        for changed in (
+            empty,
+            self.request_body(difficulties=()),
+            self.request_body(difficulties=(20, 21)),
+            self.request_body(difficulties=(21,)),
+            self.request_body(rewards=(45,)),
+            self.request_body(rewards=(45, 51, 52)),
+        ):
+            with self.subTest(body=changed), self.assertRaisesRegex(
+                ValueError, "locked"
+            ):
+                self.activate(changed)
+        self.assertEqual(self.saved_selection(), saved)
         self.assertEqual(self.quantity(self.OPTION_ITEM), 0)
         self.assertEqual(self.quantity(self.ACTIVATION_ITEM), 1)
-
-        self.activate(self.request_body(difficulties=(20, 21)))
-        self.assertEqual(self.quantity(self.ACTIVATION_ITEM), 0)
-        self.assertEqual(self.quantity(self.OPTION_ITEM), 0)
-        with self.assertRaisesRegex(ValueError, "cumulative"):
-            self.activate(self.request_body(rewards=(45,)))
-        self.assertEqual(self.quantity(self.ACTIVATION_ITEM), 0)
 
     def test_insufficient_later_resource_rolls_back_prior_item_consumption(self):
         self.grant(self.OPTION_ITEM, self.OPTION_COST, 0)
@@ -194,13 +213,71 @@ class DungeonStelePersistenceTests(PostgresCase):
 
         self.assertEqual(self.quantity(self.OPTION_ITEM), self.OPTION_COST)
         self.assertEqual(self.quantity(self.ACTIVATION_ITEM), 0)
+        self.assertIsNone(self.saved_selection())
+        self.grant(self.ACTIVATION_ITEM, 1, 1)
+        first = self.activate()
+        self.assert_replay(first)
+        self.assertEqual(self.quantity(self.OPTION_ITEM), 0)
+        self.assertEqual(self.quantity(self.ACTIVATION_ITEM), 0)
+        self.assertEqual(self.saved_selection()["revision"], 1)
+
+    def place_raised_stele(self):
+        self.OBJECT_ID, self.STELE_ID = 34869, 22
+        owner = self.member["character"]["id"]
         with self.store.connection() as db:
-            self.assertIsNone(
-                db.execute(
-                    "SELECT 1 FROM dungeon_stele_selections WHERE instance_id=%s",
-                    (self.instance_id,),
-                ).fetchone()
+            db.execute(
+                "UPDATE combat_groups SET map_id=1000 WHERE instance_id=%s AND group_id=%s",
+                (self.instance_id, self.GROUP_ID),
             )
+            db.execute(
+                "UPDATE dungeon_room_spawn_receipts SET asset_map_id=1000 "
+                "WHERE instance_id=%s AND room_order=2",
+                (self.instance_id,),
+            )
+            db.execute(
+                "UPDATE characters SET map_id=1000,x=-39,y=-98,z=0 WHERE id=%s",
+                (owner,),
+            )
+
+    def test_moon_pair_costs_one_mask_without_powder_and_replays_for_free(self):
+        self.place_raised_stele()
+        self.grant(32967, 1, 0)
+        self.assertEqual(self.quantity(self.OPTION_ITEM), 0)
+        self.browse()
+        body = self.request_body(difficulties=(69, 70), rewards=(330, 331))
+        first = self.activate(body)
+        self.assertEqual([op for op, _ in first], [12470, 12344, 13326])
+        self.assertEqual(self.quantity(32967), 0)
+        saved = self.saved_selection()
+        self.assertEqual(saved["revision"], 1)
+        self.assertEqual(saved["selection"]["difficulty_ids"], [69, 70])
+        self.assertEqual(saved["selection"]["reward_ids"], [330, 331])
+        self.assertEqual(saved["selection"]["paid_options"], 0)
+        self.assert_replay(first, body)
+        self.assertEqual(self.saved_selection(), saved)
+        self.assertEqual(self.quantity(self.OPTION_ITEM), 0)
+        self.assertEqual(self.browse(), first[-2:])
+        with self.store.connection() as db:
+            scope = dict(map_id=1000, instance_id=self.instance_id)
+            self.assertEqual(dungeon_stele.restore_packets(db, scope), (first[-2],))
+            for other in (dict(scope, instance_id=0), dict(scope, map_id=self.MAP_ID)):
+                self.assertEqual(dungeon_stele.restore_packets(db, other), ())
+
+    def test_raised_stele_requires_its_masked_floor_at_browse_and_activation(self):
+        self.place_raised_stele()
+        owner = self.member["character"]["id"]
+        # D104's only approach is two levels below the stele at (-39,-99,2).
+        self.assertEqual(self.browse()[0][0], 13326)
+        body = self.request_body(difficulties=(), rewards=())
+        self.assertEqual(self.activate(body)[-1][0], 13326)
+        for position in ((-38, -99, 0), (-39, -98, -1), (-39, -94, 2)):
+            with self.store.connection() as db:
+                db.execute(
+                    "UPDATE characters SET x=%s,y=%s,z=%s WHERE id=%s",
+                    (*position, owner),
+                )
+            with self.assertRaisesRegex(ValueError, "interaction range"):
+                self.activate(body)
 
     def test_browse_requires_live_leader_lease_and_current_boss_room(self):
         with self.assertRaisesRegex(ValueError, "Invalid inventory session"):
@@ -350,11 +427,11 @@ class DungeonStelePersistenceTests(PostgresCase):
                 ).fetchone()
             )
 
-    def test_aborted_attempt_preserves_selection_and_charges_only_upgrade_delta(self):
+    def test_aborted_attempt_preserves_locked_selection_without_another_charge(self):
         self.grant(self.OPTION_ITEM, self.OPTION_COST * 2, 0)
         self.grant(self.ACTIVATION_ITEM, 2, 1)
         self.browse()
-        self.activate()
+        first = self.activate()
         first_fight = self.bind_fight()
         self.assertEqual(self.quantity(self.ACTIVATION_ITEM), 1)
         self.assertEqual(self.quantity(self.OPTION_ITEM), self.OPTION_COST)
@@ -366,25 +443,24 @@ class DungeonStelePersistenceTests(PostgresCase):
         # Browsing performs the owned aborted-encounter reconciliation before
         # checking the active-encounter fence and creates a fresh stele lease.
         self.browse()
-        self.activate()
+        self.assert_replay(first)
         self.assertEqual(self.quantity(self.ACTIVATION_ITEM), 1)
         self.assertEqual(self.quantity(self.OPTION_ITEM), self.OPTION_COST)
 
-        # A new difficulty and an extra tier-one reward add exactly one
-        # activation token and one option cost; already-paid choices stay free.
-        self.activate(
-            self.request_body(difficulties=(20, 21), rewards=(45, 46, 51, 52))
-        )
-        self.assertEqual(self.quantity(self.ACTIVATION_ITEM), 0)
-        self.assertEqual(self.quantity(self.OPTION_ITEM), 0)
+        # Even with enough inventory for an upgrade, this is the same visit.
+        with self.assertRaisesRegex(ValueError, "locked"):
+            self.activate(
+                self.request_body(difficulties=(20, 21), rewards=(45, 46, 51, 52))
+            )
+        self.assertEqual(self.quantity(self.ACTIVATION_ITEM), 1)
+        self.assertEqual(self.quantity(self.OPTION_ITEM), self.OPTION_COST)
         second_fight = self.bind_fight()
         with self.store.connection() as db:
             previous = dungeon_stele.encounter_snapshot(db, first_fight)
             current = dungeon_stele.encounter_snapshot(db, second_fight)
             self.assertEqual(previous["selections"][0]["difficulty_ids"], [20])
             self.assertEqual(previous["selections"][0]["reward_ids"], [45, 51])
-            self.assertEqual(current["selections"][0]["difficulty_ids"], [20, 21])
-            self.assertEqual(current["selections"][0]["reward_ids"], [45, 46, 51, 52])
+            self.assertEqual(current["selections"], previous["selections"])
             self.assertNotEqual(previous["fight_id"], current["fight_id"])
             self.assertEqual(
                 db.execute(
@@ -405,14 +481,14 @@ class DungeonStelePersistenceTests(PostgresCase):
         self.grant(self.OPTION_ITEM, self.OPTION_COST, 0)
         self.grant(self.ACTIVATION_ITEM, 1, 1)
         self.browse()
-        self.activate()
+        first = self.activate()
         first_fight = self.bind_fight()
         first_snapshot = dungeon_stele.encounter_snapshot
         result = self.finish(first_fight, winner=1)
         self.assertFalse(result["victory"])
 
         self.browse()
-        self.activate()
+        self.assert_replay(first)
         self.assertEqual(self.quantity(self.ACTIVATION_ITEM), 0)
         self.assertEqual(self.quantity(self.OPTION_ITEM), 0)
         second_fight = self.bind_fight()

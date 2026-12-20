@@ -289,9 +289,7 @@ def _area_harmful(fight, actor, row, definition, effects, registry):
     relation = (
         "self"
         if actor.id == caster_id
-        else "ally"
-        if effective_affiliation(fight, actor) == team
-        else "enemy"
+        else "ally" if effective_affiliation(fight, actor) == team else "enemy"
     )
     state_catalog = None
 
@@ -1149,7 +1147,73 @@ def _coordination_projection(runtime, actor, visible_ids, indices):
     return empty
 
 
+def _tackle_departure(fight, traveler, neighbor, cell, contact_bits, remaining):
+    """Project native loss after prior large-body contacts on the same walk."""
+    from wakfu_server.combat_tackle_movement import (
+        movement_tackle_cost,
+        native_tackle_loss,
+    )
+
+    if not contact_bits or remaining <= 0:
+        ap, mp = movement_tackle_cost(fight, traveler, [neighbor])
+        return dict(cell=cell, ap=ap, mp=mp)
+    capture = []
+    ap, mp = movement_tackle_cost(fight, traveler, [neighbor], capture=capture)
+    row = dict(cell=cell, ap=ap, mp=mp)
+    if not capture:
+        return row
+    identities = capture[0]["causer_ids"]
+    mask = 0
+    for identity in identities:
+        mask |= contact_bits.get(identity, 0)
+    # Keep the ordinary aggregate on crowded cells or exhausted snapshots.
+    # At most seven extra costs per cell, regardless of the encounter size.
+    if not mask or mask.bit_count() > 3 or (1 << mask.bit_count()) - 1 > remaining:
+        return row
+    if len(identities) == 1:
+        return dict(row, once=mask, after=[[mask, 0, 0]])
+
+    from wakfu_server.combat_ordinary_authority import native_facing
+
+    contacts = [
+        (
+            contact_bits.get(i, 0),
+            fight.actors[i].effect_stats[7],
+            native_facing(traveler, fight.actors[i]),
+        )
+        for i in identities
+    ]
+    # Native lock weights and the strongest facing both change when a
+    # contact drops out. Subtracting its individual AP/MP would be incorrect.
+    after = []
+    paid = mask
+    while paid:
+        locks, facings = [], set()
+        for bit, lock, facing in contacts:
+            if not paid & bit:
+                locks.append(lock)
+                facings.add(facing)
+        heading = (
+            "FRONT" if "FRONT" in facings else "SIDE" if "SIDE" in facings else "BACK"
+        )
+        loss = native_tackle_loss(
+            locks, traveler.effect_stats[8], traveler.effective_level, heading
+        )
+        after.append([paid, *loss])
+        paid = (paid - 1) & mask
+    return dict(row, once=mask, after=after)
+
+
 def build_snapshot(oracle, *, excluded_actions=(), budget_ms=500):
+    from wakfu_server.combat_source_parent_index import read_only_source_parents
+
+    with read_only_source_parents(oracle.runtime.fight):
+        return _build_snapshot(
+            oracle, excluded_actions=excluded_actions, budget_ms=budget_ms
+        )
+
+
+def _build_snapshot(oracle, *, excluded_actions, budget_ms):
     from .jondo_native_hp import readonly_hp_projection, readonly_healing_projection
     from wakfu_server.combat_spell_usage import limits
     from wakfu_server.combat_native_spell_casting import (
@@ -1484,6 +1548,12 @@ def build_snapshot(oracle, *, excluded_actions=(), budget_ms=500):
     aim_cells = special_aim_cells(actor, indices, visible, spells) if special else []
     areas = mechanic_areas(fight, actor, indices, hidden=hidden) if special else []
     los, tackle, static_los_blocked = [], [], []
+    # Mask bits are opaque within one decision. Legacy planners read ap/mp.
+    large = [
+        a.id for a in visible if a.id != actor.id and a.hp > 0 and a.physical_radius > 0
+    ]
+    contact_bits = {identity: 1 << i for i, identity in enumerate(large[:31])}
+    remaining_costs = 256
     has_direct_los = any(spell.get("nativeDirectLosRule") is True for spell in spells)
     actual_origin = tuple(actor.position)
     source_metadata = actor_contexts.get(actor.id, (None, None))[0]
@@ -1572,8 +1642,20 @@ def build_snapshot(oracle, *, excluded_actions=(), budget_ms=500):
                 continue
         neighbors = adjacency.get(origin, ())
         if neighbors:
-            ap, mp = movement_tackle_cost(private, traveler, [neighbors[0]])
-            tackle.append(dict(cell=indices[origin], ap=ap, mp=mp))
+            if contact_bits and remaining_costs:
+                departure = _tackle_departure(
+                    private,
+                    traveler,
+                    neighbors[0],
+                    indices[origin],
+                    contact_bits,
+                    remaining_costs,
+                )
+                tackle.append(departure)
+                remaining_costs -= len(departure.get("after", ()))
+            else:
+                ap, mp = movement_tackle_cost(private, traveler, [neighbors[0]])
+                tackle.append(dict(cell=indices[origin], ap=ap, mp=mp))
     # Preserve all established rays/tackle observations before optional empty
     # AoE centers. Missing or expired supplemental evidence remains unknown.
     from .jondo_aoe_los import inverse_aoe_pairs

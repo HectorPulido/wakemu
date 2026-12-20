@@ -3,6 +3,7 @@
 Positive native breed parameters constrain membership, not original type74
 quantities. The caller owns transaction/commit and native outbox publication.
 """
+
 from collections import Counter, defaultdict
 from hashlib import sha256
 import json
@@ -414,9 +415,9 @@ def _remaining_destroy_members(db, owned, group):
     return verify_group_roster(db, owned, group)
 
 
-def cleanup(db, *, map_id, instance_id, now_ms, limit=64):
+def cleanup(db, *, map_id, instance_id, now_ms, limit=64, vacancy=None):
     """Retire only authenticated owned groups; never delete a live fight lease."""
-    occupied = presence.capture(map_id, instance_id)
+    occupied = presence.capture_cleanup(map_id, instance_id, vacancy=vacancy)
     if occupied is None:
         return ()
     storage._transaction(db)
@@ -435,8 +436,9 @@ def cleanup(db, *, map_id, instance_id, now_ms, limit=64):
     rows = db.execute(
         "SELECT o.* FROM environmental_owned_groups o JOIN environmental_event_instances e USING(instance_id) "
         "WHERE o.map_id=%s AND o.world_instance_id=%s AND e.state IN ('completed','expired','cancelled') "
+        "AND o.instance_id=COALESCE(%s::bigint,o.instance_id) "
         "AND o.retired_at_ms IS NULL ORDER BY o.instance_id,o.group_ordinal LIMIT %s FOR UPDATE OF o SKIP LOCKED",
-        (map_id, instance_id, limit),
+        (map_id, instance_id, vacancy and vacancy["instance_id"], limit),
     ).fetchall()
     retired = []
     for owned in rows:

@@ -776,11 +776,19 @@ class NativeDamageHandler:
                 replace(invocation, native_running_uid=uid),
                 initial_value=result["value"],
             )
+        wire_reference = invocation.reference
+        if pending_retained is None and wire_reference in (171290, 171291):
+            # Only the already evaluated cvX (execute=false) uses the visual.
+            from .combat_scene_area_states import pillar_damage_visual
+
+            wire_reference = pillar_damage_visual(
+                self.fight, invocation, effect["effect_class"]
+            )
         packet = direct_damage(
             self.fight.id,
             self.action_id,
             uid=uid,
-            generic_effect=invocation.reference,
+            generic_effect=wire_reference,
             element=effect["effect_class"],
             caster_id=source.id,
             target_id=invocation.target_id,

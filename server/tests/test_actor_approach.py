@@ -71,6 +71,55 @@ class ActorApproachPathTests(unittest.TestCase):
         character = dict(row, **dict(zip("xyz", landing)))
         self.assertTrue(quest_npc._nearby_placement(character, row, placement))
 
+    def test_chillberg_can_be_reached_from_frigost_dock_and_pirate_return(self):
+        from wakfu_server import quest_npc
+        from wakfu_server.npc_interaction_anchors import interaction_anchor
+
+        placement = next(
+            item
+            for item in quest_npc._reviewed_source()["placements"]
+            if item["row"]["actor_id"] == -2251799934991108
+        )
+        row = placement["row"]
+        center = (6, -8, 5)
+        terrain, exact = npc_approach_target.exploration_geometry(504)
+        self.assertTrue(exact)
+        self.assertEqual(tuple(row[axis] for axis in "xyz"), center)
+        self.assertFalse(terrain.incoming.get(center))
+        goals = npc_approach_target.exploration_approach_cells(terrain, row)
+        for start in ((4, 2, 9), (25, -63, 9), (51, -7, 0)):
+            path = approach_path(terrain, start, goals.__contains__)
+            self.assertNotIn(center, path)
+            character = dict(row, **dict(zip("xyz", path[-1])))
+            self.assertTrue(quest_npc._nearby_placement(character, row, placement))
+        self.assertIn((5, -8, 5), goals)
+        self.assertIsNone(interaction_anchor(dict(row, instance_id=1)))
+        self.assertIsNone(interaction_anchor(dict(row, x=7)))
+
+    def test_madrague_gnat_uses_the_public_courtyard_below_his_marker(self):
+        from wakfu_server import npc_world
+        from wakfu_server.achievements import madrague_dialogue as madrague
+        from wakfu_server.npc_interaction_anchors import interaction_anchor
+
+        row = madrague.PLACEMENT
+        center = (-9, 3, 3)
+        floor = (-9, 1, 0)
+        terrain, exact = npc_approach_target.exploration_geometry(527)
+        self.assertTrue(exact)
+        self.assertFalse(terrain.incoming.get(center))
+        goals = npc_approach_target.exploration_approach_cells(terrain, row)
+        self.assertIn(floor, goals)
+        for start in ((-22, 2, 0), (-5, 3, 0)):
+            path = approach_path(terrain, start, goals.__contains__)
+            self.assertNotIn(center, path)
+            character = dict(row, **dict(zip("xyz", path[-1])))
+            self.assertTrue(npc_world.nearby(character, row))
+            self.assertFalse(npc_world.nearby(dict(character, z=26), row))
+            self.assertFalse(npc_world.nearby(dict(character, instance_id=1), row))
+        self.assertFalse(npc_world.nearby(dict(row, x=-4, z=0), row))
+        self.assertIsNone(interaction_anchor(dict(row, instance_id=1)))
+        self.assertIsNone(interaction_anchor(dict(row, x=-8)))
+
     def test_real_detour_and_directed_edges(self):
         cells = [(0, 0, 0), (0, 1, 0), (1, 1, 0), (2, 1, 0), (2, 0, 0)]
         terrain = graph(cells, list(zip(cells, cells[1:])))
@@ -173,11 +222,14 @@ class CombatClickApproachTests(unittest.TestCase):
         db.execute.return_value = query
         character = dict(map_id=728, instance_id=91, x=1, y=20, z=0)
         group_key = (728, 91, 77)
-        with patch.object(
-            dungeon_runtime,
-            "configuration_for_instance",
-            return_value=(None, configuration),
-        ), patch.object(dungeon_runtime, "combat_room_scene", return_value=None):
+        with (
+            patch.object(
+                dungeon_runtime,
+                "configuration_for_instance",
+                return_value=(None, configuration),
+            ),
+            patch.object(dungeon_runtime, "combat_room_scene", return_value=None),
+        ):
             allowed = ordinary_owned_attack_goal_filter(
                 db, character, group_key, [member], 0
             )
@@ -366,16 +418,18 @@ class ActorApproachSessionTests(unittest.TestCase):
     def test_approach_reuses_validator_echoes_owner_and_restores_request(self):
         session = self.session()
         path = ((0, 0, 0), (1, 0, 0))
-        with patch(
-            "wakfu_server.actor_approach.approach_path", return_value=path
-        ), patch(
-            "wakfu_server.combat_terrain.map_geometry",
-            return_value=dict(map_id=527, cells=path, edges=[path]),
-        ), patch(
-            "wakfu_server.application.session_actor_approach.time.monotonic",
-            return_value=5,
+        with (
+            patch(
+                "wakfu_server.combat_geometry.published_geometry",
+                return_value=graph(path, [path]),
+            ) as published,
+            patch(
+                "wakfu_server.application.session_actor_approach.time.monotonic",
+                return_value=5,
+            ),
         ):
             self.assertTrue(session.approach_actor(lambda cell: cell == path[-1]))
+        published.assert_called_once_with(527)
         session.handle_world_movement.assert_called_once_with(automated_approach=True)
         session.runtime.send.assert_called_once_with(
             session.state.connection, "world", 13852, b"relay"
@@ -437,6 +491,59 @@ class ActorApproachSessionTests(unittest.TestCase):
         self.assertEqual(session.state.pending_actor_approach["position"], target)
         self.assertEqual(session.state.pending_actor_approach["opcode"], 13130)
 
+    def test_public_attack_follows_one_validated_walk_and_never_chains_a_pursuit(self):
+        from wakfu_server.combat_group_store import PersistentGroups
+
+        groups = PersistentGroups(None)
+        key = (527, 0, 1135)
+        terrain = corridor(40)
+        for steps, arrival in ((7, 7), (36, 36), (36, 39)):
+            with (
+                self.subTest(steps=steps, arrival=arrival),
+                patch(
+                    "wakfu_server.application.session_actor_approach.time.monotonic",
+                    return_value=5,
+                ) as clock,
+            ):
+                session = self.session()
+                session.state.opcode = 13130
+                self.assertTrue(
+                    session.approach_actor(
+                        (steps, 0, 0).__eq__,
+                        geometry=terrain,
+                        allow_unreachable=True,
+                        approach_pause=groups.pause_wander(key),
+                    )
+                )
+                self.assertEqual(
+                    session.state.pending_actor_approach["position"], (steps, 0, 0)
+                )
+                session.state.character["x"] = steps
+
+                def revalidate():
+                    self.assertEqual(session.state.resuming_attack_group, key)
+                    return session.approach_actor(
+                        (arrival, 0, 0).__eq__,
+                        geometry=terrain,
+                        allow_unreachable=True,
+                        approach_pause=groups.pause_wander(key),
+                    )
+
+                session.dispatch_request.side_effect = revalidate
+                clock.return_value += steps * 0.5 + 1
+                if steps == arrival:
+                    session.resume_actor_approach()
+                else:
+                    with self.assertRaisesRegex(ApproachUnavailable, "group moved"):
+                        session.resume_actor_approach()
+                session.dispatch_request.assert_called_once()
+                session.handle_world_movement.assert_called_once_with(
+                    automated_approach=True
+                )
+                self.assertEqual(session.runtime.send.call_count, 1)
+                self.assertIsNone(session.state.pending_actor_approach)
+                self.assertIsNone(session.state.resuming_attack_group)
+
     def test_attack_fallback_does_not_hide_other_planner_value_errors(self):
         session = self.session()
 
@@ -458,12 +565,11 @@ class ActorApproachSessionTests(unittest.TestCase):
         session.handle_world_movement.return_value = DispatchResult.CONTINUE
         path = ((0, 0, 0), (1, 0, 0))
         with patch(
-            "wakfu_server.actor_approach.approach_path", return_value=path
-        ), patch(
-            "wakfu_server.combat_terrain.map_geometry",
-            return_value=dict(map_id=527, cells=path, edges=[path]),
-        ):
+            "wakfu_server.combat_geometry.published_geometry",
+            return_value=graph(path, [path]),
+        ) as published:
             self.assertTrue(session.approach_actor(lambda cell: cell == path[-1]))
+        published.assert_called_once_with(527)
         session.runtime.send.assert_not_called()
         self.assertIsNone(session.state.pending_actor_approach)
 
@@ -498,9 +604,12 @@ class ActorApproachSessionTests(unittest.TestCase):
             session = self.session()
             session.state.pending_actor_approach = self.pending(session)
             session.state.character.update(change)
-            with self.subTest(change=change), patch(
-                "wakfu_server.application.session_actor_approach.time.monotonic",
-                return_value=11,
+            with (
+                self.subTest(change=change),
+                patch(
+                    "wakfu_server.application.session_actor_approach.time.monotonic",
+                    return_value=11,
+                ),
             ):
                 session.resume_actor_approach()
                 session.dispatch_request.assert_not_called()
@@ -509,9 +618,12 @@ class ActorApproachSessionTests(unittest.TestCase):
             session = self.session()
             session.state.pending_actor_approach = self.pending(session)
             setattr(session.state, field, object())
-            with self.subTest(field=field), patch(
-                "wakfu_server.application.session_actor_approach.time.monotonic",
-                return_value=11,
+            with (
+                self.subTest(field=field),
+                patch(
+                    "wakfu_server.application.session_actor_approach.time.monotonic",
+                    return_value=11,
+                ),
             ):
                 session.resume_actor_approach()
                 session.dispatch_request.assert_not_called()
@@ -557,9 +669,12 @@ class ActorApproachCancellationTests(unittest.TestCase):
             session.state.pending_actor_approach = fixtures.pending(session)
             session.state.generation = generation
             session.prepare_request.return_value = preparation
-            with self.subTest(generation=generation, preparation=preparation), patch(
-                "wakfu_server.application.session_actor_approach.time.monotonic",
-                return_value=11,
+            with (
+                self.subTest(generation=generation, preparation=preparation),
+                patch(
+                    "wakfu_server.application.session_actor_approach.time.monotonic",
+                    return_value=11,
+                ),
             ):
                 session.resume_actor_approach()
                 session.dispatch_request.assert_not_called()
@@ -718,9 +833,10 @@ class NpcApproachTargetTests(unittest.TestCase):
         self.store.connection.return_value = nullcontext(self.db)
         from wakfu_server import quest_npc
 
-        with patch(
-            "wakfu_server.npc_world.load_scene", return_value=[self.row]
-        ), patch.object(quest_npc, "publication", return_value=None):
+        with (
+            patch("wakfu_server.npc_world.load_scene", return_value=[self.row]),
+            patch.object(quest_npc, "publication", return_value=None),
+        ):
             for opcode, body in (
                 (13222, struct.pack(">qq", self.row["actor_id"], 42)),
                 (12535, struct.pack(">ibq", 10, 2, self.row["actor_id"])),
@@ -803,6 +919,291 @@ class NpcApproachTargetTests(unittest.TestCase):
         self.assertEqual(tuple(result[key] for key in ("x", "y", "z")), (8, 0, 1))
         self.assertEqual(row["x"], 9)
 
+    def test_sewer_mercenary_accepts_adjacent_platform_and_ground_anchor(self):
+        from contextlib import nullcontext
+        from wakfu_server import quest_npc
+
+        actor = -2251799934978333
+        publication = quest_npc._reviewed_source()
+        item = next(
+            p for p in publication["placements"] if p["row"]["actor_id"] == actor
+        )
+        row = dict(item["row"], _quest_publication=(publication,))
+        geometry, exact = npc_approach_target.exploration_geometry(546)
+        self.assertTrue(exact)
+        self.assertFalse(geometry.incoming.get((-26, 15, 8)))
+        body = struct.pack(">qq", actor, 598)
+        self.store.connection.side_effect = lambda: nullcontext(self.db)
+        with patch("wakfu_server.npc_world.load_scene", return_value=[row]):
+            for start in ((-26, 16, 8), (-28, 19, 0)):
+                character = dict(self.character, map_id=546, **dict(zip("xyz", start)))
+                target = npc_approach_target.resolve(self.store, character, 13222, body)
+                goals = npc_approach_target.exploration_approach_cells(geometry, target)
+                self.assertEqual(
+                    approach_path(geometry, start, goals.__contains__), (start,)
+                )
+                self.assertTrue(quest_npc._nearby_placement(character, row, item))
+                if start[2] == 8:
+                    self.assertEqual(goals, {start})
+        for change in (
+            dict(y=17),
+            dict(x=-25),
+            dict(x=-27, y=15),
+            dict(z=7),
+            dict(map_id=527),
+            dict(instance_id=1),
+        ):
+            character = dict(
+                dict(self.character, map_id=546, x=-26, y=16, z=8), **change
+            )
+            self.assertFalse(quest_npc._nearby_placement(character, row, item), change)
+
+    def test_jenry_spawns_and_accepts_dialogue_on_land_clear_of_the_astrub_boat(self):
+        from contextlib import nullcontext
+        from wakfu_server import generic_transports, npc_world, quest_npc
+        from wakfu_server.achievements.conversation import placement_signature
+        from wakfu_server.objectives.environmental_random_rosters import _scene_cells
+
+        actor = -2251799934992048
+        contract = quest_npc._reviewed_source()
+        item = next(p for p in contract["placements"] if p["row"]["actor_id"] == actor)
+        row = dict(item["row"], _quest_publication=(contract,))
+        evidence = placement_signature(row)
+        opcode, packet = npc_world.spawn(row)
+        self.assertEqual(opcode, 12608)
+        self.assertEqual(struct.unpack_from(">q", packet, 3)[0], actor)
+        length = struct.unpack_from(">H", packet, 31)[0]
+        self.assertEqual(
+            struct.unpack_from(">hiihqB", packet, 33 + length),
+            (2805, -145, 119, 0, 527, 3),
+        )
+        character = dict(self.character, x=-145, y=120)
+        self.store.connection.return_value = nullcontext(self.db)
+        with (
+            patch.object(npc_world, "load_scene", return_value=[row]),
+            patch("wakfu_server.npc_placements.load_scene", return_value=[]),
+        ):
+            target = npc_approach_target.resolve(
+                self.store, character, 13222, struct.pack(">qq", actor, 436)
+            )
+            self.assertIn((-145, 119), _scene_cells(self.db, 527, 0))
+        floor = (-145, 119, 0)
+        start = (-145, 120, 0)
+        geometry, exact = npc_approach_target.exploration_geometry(527)
+        self.assertTrue(exact)
+        self.assertIn(start, geometry.incoming[floor])
+        goals = npc_approach_target.exploration_approach_cells(geometry, target)
+        self.assertEqual(approach_path(geometry, start, goals.__contains__), (start,))
+        self.assertTrue(quest_npc._nearby_placement(character, row, item))
+        self.assertFalse(quest_npc._nearby_placement(dict(character, z=-4), row, item))
+        boat = generic_transports.source(527, 26910)
+        self.assertEqual(boat["approach_positions"], [dict(x=-145, y=122, z=-3)])
+        self.assertEqual(boat["destinations"][0]["map_id"], 1089)
+        self.assertEqual(placement_signature(row), evidence)
+        self.assertTrue(quest_npc.qualified_placement(row, published=(contract,)))
+        changed = dict(row, direction=7)
+        self.assertIs(npc_world.physical_placement(changed), changed)
+
+    def test_sufokia_laura_faces_open_sand_and_keeps_her_scientist_dialogue(self):
+        from contextlib import nullcontext
+        from wakfu_server import npc_world, quest_npc
+        from wakfu_server.achievements.conversation import placement_signature
+
+        actor = -2251799934992704
+        contract = quest_npc._reviewed_source()
+        item = next(p for p in contract["placements"] if p["row"]["actor_id"] == actor)
+        row = dict(item["row"], _quest_publication=(contract,))
+        evidence = placement_signature(row)
+        opcode, payload = npc_world.spawn(row)
+        self.assertEqual(opcode, 12608)
+        length = struct.unpack_from(">H", payload, 31)[0]
+        self.assertEqual(
+            struct.unpack_from(">hiihqB", payload, 33 + length),
+            (3827, -7, -1, -15, 1003, 3),
+        )
+        character = dict(self.character, map_id=1003, x=-8, y=-1, z=-15)
+        self.store.connection.return_value = nullcontext(self.db)
+        with patch.object(npc_world, "load_scene", return_value=[row]):
+            target = npc_approach_target.resolve(
+                self.store, character, 13222, struct.pack(">qq", actor, 704)
+            )
+        self.assertEqual(tuple(target[k] for k in "xyz"), (-7, -1, -15))
+        geometry, exact = npc_approach_target.exploration_geometry(1003)
+        self.assertTrue(exact)
+        self.assertEqual(len(geometry.incoming[(-7, -1, -15)]), 4)
+        goals = npc_approach_target.exploration_approach_cells(geometry, target)
+        self.assertIn((-8, -1, -15), goals)
+        self.assertTrue(quest_npc._nearby_placement(character, row, item))
+        self.assertEqual(placement_signature(row), evidence)
+        self.assertEqual(item["running_roots"]["2704"], 3227)
+        self.assertIn([3273, 8072, 0], item["graph"])
+        changed = dict(row, instance_id=1)
+        self.assertIs(npc_world.physical_placement(changed), changed)
+
+    def test_school_thomas_clears_the_arch_and_keeps_the_sword_trial_approach(self):
+        from contextlib import nullcontext
+        from wakfu_server import npc_world, quest_npc
+
+        actor = -2251799934952785
+        contract = quest_npc._reviewed_source()
+        item = next(p for p in contract["placements"] if p["row"]["actor_id"] == actor)
+        row = dict(item["row"], _quest_publication=(contract,))
+        opcode, payload = npc_world.spawn(row)
+        self.assertEqual(opcode, 12608)
+        length = struct.unpack_from(">H", payload, 31)[0]
+        self.assertEqual(
+            struct.unpack_from(">hiihqB", payload, 33 + length),
+            (3917, 57, -1, 0, 1019, 3),
+        )
+        character = dict(self.character, map_id=1019, **item["interaction_anchor"])
+        self.store.connection.return_value = nullcontext(self.db)
+        with patch.object(npc_world, "load_scene", return_value=[row]):
+            target = npc_approach_target.resolve(
+                self.store, character, 13222, struct.pack(">qq", actor, 725)
+            )
+        self.assertEqual(tuple(target[k] for k in "xyz"), (57, -1, 0))
+        geometry, exact = npc_approach_target.exploration_geometry(1019)
+        self.assertTrue(exact)
+        self.assertIn((58, -1, 0), geometry.incoming[(57, -1, 0)])
+        goals = npc_approach_target.exploration_approach_cells(geometry, target)
+        self.assertIn((58, -1, 0), goals)
+        self.assertTrue(quest_npc._nearby_placement(character, row, item))
+        self.assertTrue(quest_npc._nearby_placement(dict(character, x=53), row, item))
+        self.assertFalse(quest_npc._nearby_placement(dict(character, x=52), row, item))
+        self.assertEqual(row["x"], 59)
+        self.assertIn([3324, 8229, 3326], item["graph"])
+        for changed in (
+            dict(row, x=58),
+            dict(row, actor_id=actor - 1),
+            dict(row, instance_id=1),
+        ):
+            self.assertIs(npc_world.physical_placement(changed), changed)
+
+    def test_rushu_both_palace_audiences_use_the_open_floor_outside_the_arch(self):
+        from contextlib import nullcontext
+        from wakfu_server import npc_world, quest_npc
+        from wakfu_server.combat_geometry import reachable
+
+        actor = -2251799934995763
+        contract = quest_npc._reviewed_source()
+        item = next(p for p in contract["placements"] if p["row"]["actor_id"] == actor)
+        row = dict(item["row"], _quest_publication=(contract,))
+        opcode, payload = npc_world.spawn(row)
+        self.assertEqual(opcode, 12608)
+        length = struct.unpack_from(">H", payload, 31)[0]
+        self.assertEqual(
+            struct.unpack_from(">hiihqB", payload, 33 + length),
+            (5763, -50, 8, -4, 1391, 5),
+        )
+        stance = (-49, 8, -4)
+        character = dict(self.character, map_id=1391, **dict(zip("xyz", stance)))
+        self.store.connection.return_value = nullcontext(self.db)
+        with patch.object(npc_world, "load_scene", return_value=[row]):
+            target = npc_approach_target.resolve(
+                self.store, character, 13222, struct.pack(">qq", actor, 1386)
+            )
+        floor = (-50, 8, -4)
+        self.assertEqual(tuple(target[k] for k in "xyz"), floor)
+        geometry, exact = npc_approach_target.exploration_geometry(1391)
+        self.assertTrue(exact)
+        self.assertIn(stance, geometry.incoming[floor])
+        self.assertIn(
+            stance, npc_approach_target.exploration_approach_cells(geometry, target)
+        )
+        for arrival in ((-46, 6, -4), (-47, 6, -4)):
+            self.assertIn(
+                stance, reachable(arrival, geometry.cells - {floor}, geometry.outgoing)
+            )
+        self.assertTrue(quest_npc._nearby_placement(character, row, item))
+        for change in (dict(x=-48), dict(z=58), dict(instance_id=1)):
+            self.assertFalse(
+                quest_npc._nearby_placement(dict(character, **change), row, item)
+            )
+        self.assertTrue(quest_npc.qualified_placement(row, published=(contract,)))
+        self.assertEqual(
+            [b["root"] for b in item["running_root_branches"]["4996"]], [5609, 6268]
+        )
+        for changed in (dict(row, instance_id=1), dict(row, z=-4)):
+            self.assertIs(npc_world.physical_placement(changed), changed)
+
+    def test_smooth_wall_ullu_keeps_the_personal_approach_and_visible_idle(self):
+        from wakfu_server import npc_world, quest_npc
+
+        contract = quest_npc._reviewed_source()
+        for quest, pose, signed in (
+            (3236, (-86, -6, 0), 3),
+            (3241, (-152, -31, 0), 4),
+        ):
+            actor = -2251799934990000 - quest
+            item = next(
+                p for p in contract["placements"] if p["row"]["actor_id"] == actor
+            )
+            row = dict(item["row"], _quest_publication=(contract,))
+            opcode, payload = npc_world.spawn(row)
+            self.assertEqual(opcode, 12608)
+            length = struct.unpack_from(">H", payload, 31)[0]
+            self.assertEqual(
+                struct.unpack_from(">hiihqB", payload, 33 + length),
+                (4274, *pose, 1120, 3),
+            )
+            self.assertEqual(row["direction"], signed)
+            self.assertEqual(row["action_ids"], [864])
+            character = dict(self.character, map_id=1120, **item["interaction_anchor"])
+            self.assertTrue(quest_npc._nearby_placement(character, row, item))
+            self.assertFalse(
+                quest_npc._nearby_placement(dict(character, x=0), row, item)
+            )
+
+    def test_village_karlin_clears_the_gate_and_preserves_paired_travel(self):
+        from contextlib import nullcontext
+        from wakfu_server import npc_world, quest_npc
+        from wakfu_server.npc_paired_travel import validate_paired_arrival
+
+        contract = quest_npc._reviewed_source()
+        placements = contract["placements"]
+        actor = -2251799934854552
+        inside = next(p for p in placements if p["row"]["actor_id"] == actor)
+        outside = next(p for p in placements if p["row"]["actor_id"] == actor + 1)
+        row = dict(inside["row"], _quest_publication=(contract,))
+        opcode, payload = npc_world.spawn(row)
+        self.assertEqual(opcode, 12608)
+        length = struct.unpack_from(">H", payload, 31)[0]
+        self.assertEqual(
+            struct.unpack_from(">hiihqB", payload, 33 + length),
+            (4551, -4, -4, 0, 1157, 3),
+        )
+        character = dict(self.character, map_id=1157, **inside["interaction_anchor"])
+        self.store.connection.return_value = nullcontext(self.db)
+        with patch.object(npc_world, "load_scene", return_value=[row]):
+            target = npc_approach_target.resolve(
+                self.store, character, 13222, struct.pack(">qq", actor, 926)
+            )
+        self.assertEqual(tuple(target[k] for k in "xyz"), (-4, -4, 0))
+        geometry, exact = npc_approach_target.exploration_geometry(1157)
+        self.assertTrue(exact)
+        goals = npc_approach_target.exploration_approach_cells(geometry, target)
+        self.assertIn((-4, 0, 0), goals)
+        self.assertTrue(quest_npc._nearby_placement(character, row, inside))
+        self.assertFalse(quest_npc._nearby_placement(dict(character, y=1), row, inside))
+        for anchor in ((-1, 2, 0), (-32, -29, 40)):
+            path = approach_path(
+                geometry, (-4, 0, 0), anchor.__eq__, blocked=[(-4, -4, 0)]
+            )
+            self.assertEqual(path[-1], anchor)
+        for source, replies, destination in (
+            (outside, {10154, 10141}, dict(map_id=1157, instance_id=0, x=-4, y=0, z=0)),
+            (inside, {10240}, dict(map_id=792, instance_id=0, x=-116, y=-123, z=-80)),
+        ):
+            arrivals = source["choice_paired_arrivals"]
+            self.assertEqual({a["choice_id"] for a in arrivals}, replies)
+            for declaration in arrivals:
+                self.assertEqual(
+                    validate_paired_arrival(placements, source, declaration),
+                    destination,
+                )
+        for unchanged in (outside["row"], dict(row, instance_id=1), dict(row, x=-3)):
+            self.assertIs(npc_world.physical_placement(unchanged), unchanged)
+
     def test_native_magnum_story_overlay_uses_attested_anchor_and_real_floor(self):
         import json
         from contextlib import nullcontext
@@ -855,9 +1256,10 @@ class NpcApproachTargetTests(unittest.TestCase):
         self.character = dict(id=7, map_id=1134, instance_id=0, x=15, y=7, z=0)
         self.store.connection.return_value = nullcontext(self.db)
         self.db.execute.return_value.fetchone.return_value = native_source
-        with patch(
-            "wakfu_server.npc_world.load_scene", return_value=[native]
-        ), patch.object(quest_npc, "publication", return_value=(contract,)):
+        with (
+            patch("wakfu_server.npc_world.load_scene", return_value=[native]),
+            patch.object(quest_npc, "publication", return_value=(contract,)),
+        ):
             result = npc_approach_target.resolve(
                 self.store,
                 self.character,
@@ -882,12 +1284,10 @@ class NpcApproachTargetTests(unittest.TestCase):
         # the published overlay can redirect a click.
         changed_source = dict(native_source, x=17)
         self.db.execute.return_value.fetchone.return_value = changed_source
-        with patch(
-            "wakfu_server.npc_world.load_scene", return_value=[native]
-        ), patch.object(
-            quest_npc, "publication", return_value=(contract,)
-        ), self.assertRaisesRegex(
-            ValueError, "source changed"
+        with (
+            patch("wakfu_server.npc_world.load_scene", return_value=[native]),
+            patch.object(quest_npc, "publication", return_value=(contract,)),
+            self.assertRaisesRegex(ValueError, "source changed"),
         ):
             npc_approach_target.resolve(
                 self.store,
@@ -900,9 +1300,10 @@ class NpcApproachTargetTests(unittest.TestCase):
         self.db.execute.return_value.fetchone.return_value = native_source
         from wakfu_server import weekly_hunter_npc
 
-        with patch.object(
-            weekly_hunter_npc, "_actor", return_value=native_source
-        ), patch.object(quest_npc, "publication", return_value=None):
+        with (
+            patch.object(weekly_hunter_npc, "_actor", return_value=native_source),
+            patch.object(quest_npc, "publication", return_value=None),
+        ):
             fallback = npc_approach_target.resolve(
                 self.store,
                 self.character,
@@ -924,8 +1325,9 @@ class NpcApproachTargetTests(unittest.TestCase):
             (True, row["map_id"] + 1, None),
         ):
             self.store.connection.return_value = nullcontext(self.db)
-            with self.subTest(enabled=enabled, scene=scene), patch(
-                "wakfu_server.ruel_hunt_npc._enabled", return_value=enabled
+            with (
+                self.subTest(enabled=enabled, scene=scene),
+                patch("wakfu_server.ruel_hunt_npc._enabled", return_value=enabled),
             ):
                 self.assertEqual(
                     npc_approach_target.resolve(

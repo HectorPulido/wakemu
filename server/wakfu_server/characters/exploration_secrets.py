@@ -4,6 +4,7 @@ The installed client stores all eleven artifacts in ACCOUNT_QUEST inventory
 (type 21), not character QUEST inventory. The global policy is projected on
 canonical character loads, covering old and newly created characters alike.
 """
+
 import struct
 
 SETTING = "exploration_secret_access_policy"
@@ -24,6 +25,9 @@ SECRETS = (
 ITEM_REFS = tuple(record[2] for record in SECRETS)
 # eHQ native enum; all have no fight-property fallback (fxg == -1).
 MOVEMENT_PROPERTIES = (85, 105, 117, 118)
+# Native Jumpin' Gap Jacks and Luminescent Amulet movement abilities.
+# The account owns these even when universal exploration access is disabled.
+_EARNED_MOVEMENT = {18103: 85, 21599: 118}
 
 
 def validate_policy(value):
@@ -62,6 +66,23 @@ def world_properties(character):
         or len(set(selected)) != len(selected)
     ):
         raise ValueError("Invalid owned exploration movement properties")
+    if character.get("account_quest_items") and len(selected) < len(
+        MOVEMENT_PROPERTIES
+    ):
+        from wakfu_server.items.account_quest_inventory import validate
+
+        earned = set()
+        for row in character["account_quest_items"]:
+            if row["reference"] in _EARNED_MOVEMENT:
+                validate(row["account_id"], row["reference"], row["quantity"])
+                if row["account_id"] != character.get("account_id"):
+                    raise ValueError("Foreign native account quest item")
+                earned.add(_EARNED_MOVEMENT[row["reference"]])
+        selected = tuple(
+            identity
+            for identity in MOVEMENT_PROPERTIES
+            if identity in selected or identity in earned
+        )
     if not selected:
         return b"\x00"
     return (
@@ -71,17 +92,23 @@ def world_properties(character):
     )
 
 
-def account_packet(db, account_id=None):
+def account_packet(db, account_id=None, *, omit_projected=None, admission_map=None):
     """13873/eDS.INVENTORY/flY absolute account quest-item snapshot.
 
     Projected exploration artifacts and persisted owned account quest items
     share the native snapshot. Neither uses bag slots or equipment sheets.
     """
     selected = load(db)["account_item_refs"]
-    quantities = {identity: 1 for identity in selected}
+    # A private artifact chest tests the client's item count before showing
+    # its action. Exclude only the travel grant, never the earned account item.
+    quantities = {identity: 1 for identity in selected if identity != omit_projected}
     if account_id is not None:
         from wakfu_server.items.account_quest_inventory import load as load_owned
 
+        if admission_map is not None:
+            from wakfu_server.seasonal_transport import paid_passes
+
+            quantities.update(paid_passes(db, account_id, admission_map))
         for item in load_owned(db, account_id):
             quantities[item["reference"]] = max(
                 quantities.get(item["reference"], 0), item["quantity"]

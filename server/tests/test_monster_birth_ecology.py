@@ -264,7 +264,7 @@ class MonsterBirthEcologyTests(PostgresCase):
         self.assertEqual(1, len(result["packets"]))
         self.assertEqual(result["packets"][0][0], 13574)
         self.assertIsInstance(result["information"], str)
-        self.assertIn("población", result["information"])
+        self.assertIn("Population", result["information"])
         self.assertEqual(
             {"ecology_value": 25, "ecology_revision": 1},
             dict(self._ecology(birth["character_id"])),

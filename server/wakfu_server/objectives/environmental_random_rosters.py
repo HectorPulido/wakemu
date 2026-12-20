@@ -3,6 +3,7 @@
 Ordinary ecology's declared sizing policy is pinned in normalized SQL. Neither
 zone families nor challenge/player levels supply extra species or actor levels.
 """
+
 from collections import defaultdict, deque
 from functools import lru_cache
 from hashlib import sha256
@@ -316,11 +317,13 @@ def _scene_cells(db, map_id, instance_id):
     """Respect the same enabled NPCs and installed interactive scene geometry."""
     from wakfu_server import npc_world, npc_placements, world_static
     from wakfu_server.native_interactive_components import components
+    from wakfu_server.npc_interaction_anchors import physical_placement
 
+    dialogue = npc_world.load_scene(db, map_id, instance_id)
     result = {
         (r["x"], r["y"])
         for r in (
-            *npc_world.load_scene(db, map_id, instance_id),
+            *map(physical_placement, dialogue),
             *npc_placements.load_scene(db, map_id, instance_id),
         )
     }
@@ -362,9 +365,7 @@ def plan(db, event, profile, policy, *, taken):
     expected_family = (
         "monster_destroy"
         if policy["native_type"] == 5
-        else "group_defeat"
-        if policy["native_type"] == 7
-        else "monster_defeat"
+        else "group_defeat" if policy["native_type"] == 7 else "monster_defeat"
     )
     if (
         policy["policy_contract"] != CONTRACT

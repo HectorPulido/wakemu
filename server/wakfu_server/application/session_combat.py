@@ -72,9 +72,9 @@ class CombatSessionMixin:
             self.state.fight is not None and self.state.fight.id != old_fight_id
         ):
             return False
-        self.state.fight = (
-            self.state.fight_messages
-        ) = self.state.combat_session = self.state.group_lease = None
+        self.state.fight = self.state.fight_messages = self.state.combat_session = (
+            self.state.group_lease
+        ) = None
         if self.state.checkpoint_id == old_fight_id:
             self.state.checkpoint_id = self.state.checkpoint_revision = None
             self.state.checkpoint_terminal = True
@@ -110,7 +110,7 @@ class CombatSessionMixin:
         )
         return True
 
-    def publish_entry_inventory(self, before):
+    def publish_entry_inventory(self, before, *, personal_quests_loaded=False):
         """Publish committed bag, personal and account entrance-item quantities."""
         from wakfu_server.inventory_move import synchronization
         from wakfu_server.quest_inventory import changes as quest_changes
@@ -126,8 +126,9 @@ class CombatSessionMixin:
             self.state.service,
             *self.runtime.rich_inventory_packet(self.state.character),
         )
-        for packet in quest_changes(before, self.state.character):
-            self.runtime.send(self.state.connection, self.state.service, *packet)
+        if not personal_quests_loaded:
+            for packet in quest_changes(before, self.state.character):
+                self.runtime.send(self.state.connection, self.state.service, *packet)
         with self.runtime.STORE.connection() as db:
             packet = account_packet(db, self.state.account_id)
         self.runtime.send(self.state.connection, self.state.service, *packet)
@@ -690,6 +691,27 @@ class CombatSessionMixin:
             shared = self.refresh_shared_combat()
             if shared is None:
                 raise ValueError("Shared fight registry entry is unavailable")
+            # A successor's START can end the fight while its effects are still
+            # behind the previous actor's 12502. Let the final real 13510 (or
+            # the existing disconnect/retry path) publish them before 12238
+            # removes the client's fight. Never hold the socket reader here.
+            # An explicit operator outcome can own a lost presentation.
+            if (
+                shared.fight.phase == "finished"
+                and not shared.settlement_ready
+                and not getattr(shared, "is_duel", False)
+                and getattr(shared, "command_outcome_owner", None)
+                != self.state.combat_session
+                and getattr(shared.runtime, "awaiting_ack", None) is not None
+            ):
+                return
+            if getattr(shared.fight, "native_order_trial", None) is not None:
+                from wakfu_server.combat_terminal_retry import order_checkpoint_ready
+
+                if not order_checkpoint_ready(
+                    shared, self.state.combat_session, self.runtime.CHECKPOINT_WRITER
+                ):
+                    return
             owner_characters, _ = self.runtime.COMBAT_SESSIONS.player_sources(
                 self.state.fight
             )
@@ -1675,6 +1697,90 @@ class CombatSessionMixin:
 
         return invoke
 
+    def recover_stalled_placement(self):
+        """Cancel through the durable abort path without acting for an absent owner."""
+        from wakfu_server.combat_command_recovery import cancel
+        from wakfu_server.placement_deadline import missing_ready_owner
+
+        owner = self.state.combat_session
+        registry = self.runtime.COMBAT_SESSIONS.registry
+        fight_id = self.state.fight.id
+        try:
+            shared = registry.lookup(fight_id, blocking=False)
+            if shared is None or not shared.lock.acquire(blocking=False):
+                return False
+            try:
+                if not missing_ready_owner(shared, owner):
+                    return False
+            finally:
+                shared.lock.release()
+            if not self.runtime.CHECKPOINT_WRITER.flush_fight(fight_id, timeout=1):
+                return True
+            result = cancel(
+                self.runtime.STORE,
+                registry,
+                owner,
+                groups=self.runtime.COMBAT_GROUPS,
+                expired_placement=shared,
+            )
+            if result is None:
+                return False
+            self.runtime.record(
+                event="combat_placement_cancelled_missing_owner",
+                actor_id=owner.character_id,
+                fight_id=fight_id,
+            )
+            self.publish_cancelled_group(shared)
+            observers = self.runtime.SPECTATORS
+            current = observers.fights.get(fight_id)
+            if current is not None:
+                # Placement has no active runtime yet. The aborted return codec
+                # builds the same public terminal packets as the owner's cleanup.
+                observers.publish_terminal(
+                    fight_id,
+                    revision=max(shared.sequence, current.revision + 1),
+                    event_packets=self.runtime.AbortedNativeReturn(
+                        owner, shared
+                    ).packets(),
+                )
+            self.runtime.send(
+                self.state.connection,
+                self.state.service,
+                *self.state.information(
+                    "The fight was canceled because a participant disconnected "
+                    "before they were ready. You can try again."
+                ),
+            )
+            self.consume_command_combat_recovery()
+        except (
+            ValueError,
+            self.state.DatabaseError,
+            self.state.PoolTimeout,
+            TimeoutError,
+        ) as error:
+            self.runtime.record(
+                event="combat_placement_recovery_pending",
+                actor_id=owner.character_id,
+                fight_id=fight_id,
+                reason=str(error),
+            )
+        return True
+
+    def publish_cancelled_group(self, shared):
+        marker = self.runtime.EXTERNAL_FIGHT_MARKERS.remove(shared.fight.id)
+        if marker is not None:
+            self.runtime.WORLD.emit_location(
+                shared.map_id,
+                shared.instance_id,
+                *marker,
+                exclude_sessions=tuple(
+                    (participant.character_id, participant.generation)
+                    for participant in shared.participants.values()
+                ),
+            )
+        if shared.group_lease is not None:
+            self.publish_full_abandon_group(shared, {"group_restored": True})
+
     def emergency_exit_current_combat(self, *, expired_presentation=None):
         """Commit an explicit escape before travel, independently of native ACKs."""
         from wakfu_server.combat_command_recovery import (
@@ -1768,19 +1874,7 @@ class CombatSessionMixin:
                 groups=self.runtime.COMBAT_GROUPS,
                 checkpoint_writer=self.runtime.CHECKPOINT_WRITER,
             )
-            marker = self.runtime.EXTERNAL_FIGHT_MARKERS.remove(shared.fight.id)
-            if marker is not None:
-                self.runtime.WORLD.emit_location(
-                    shared.map_id,
-                    shared.instance_id,
-                    *marker,
-                    exclude_sessions=tuple(
-                        (participant.character_id, participant.generation)
-                        for participant in shared.participants.values()
-                    ),
-                )
-            if shared.group_lease is not None:
-                self.publish_full_abandon_group(shared, {"group_restored": True})
+            self.publish_cancelled_group(shared)
         if result is None:
             return False
         take_cancelled(self.runtime.COMBAT_SESSIONS.registry, owner)
@@ -1941,8 +2035,12 @@ class CombatSessionMixin:
                 fight=current_fight,
             )
         if actor.controlled:
+            # The live characteristic snapshot above owns all combat stats.
+            # Refresh identity, earned XP and world position for each packet.
             source = (
-                self.runtime.STORE.character(actor.owner_id, actor.id)
+                self.runtime.STORE.combat_public_character(
+                    actor.owner_id, actor.id, include_world=True
+                )
                 if self.runtime.COMBAT_TEST
                 else self.state.character
             )
@@ -2690,9 +2788,9 @@ class CombatSessionMixin:
             native_fight_attached=False,
         )
         self.state.pending_terminal_world_recovery = None
-        self.state.combat_session = (
-            self.state.fight
-        ) = self.state.fight_messages = self.state.group_lease = None
+        self.state.combat_session = self.state.fight = self.state.fight_messages = (
+            self.state.group_lease
+        ) = None
         self.state.checkpoint_id = self.state.checkpoint_revision = None
         self.state.checkpoint_terminal = False
         return True
@@ -2979,9 +3077,9 @@ class CombatSessionMixin:
             key: self.state.character[key] for key in ("x", "y", "z")
         }
         self.state.movement_state = self.runtime.Movement(self.state.position)
-        self.state.fight = (
-            self.state.fight_messages
-        ) = self.state.combat_session = self.state.group_lease = None
+        self.state.fight = self.state.fight_messages = self.state.combat_session = (
+            self.state.group_lease
+        ) = None
         self.state.checkpoint_id = self.state.checkpoint_revision = None
         self.state.checkpoint_terminal = False
         self.state.pending_terminal_world_recovery = None
@@ -3546,23 +3644,21 @@ class CombatSessionMixin:
 
     def release_completed_combat_action_results(self):
         """Drop synchronous action receipts after request diagnostics finish."""
-        self.state.transaction = (
-            self.state.action_results
-        ) = (
-            self.state.delivery
-        ) = self.state.shared_cast = self.state.shared_weapon = None
+        self.state.transaction = self.state.action_results = self.state.delivery = (
+            self.state.shared_cast
+        ) = self.state.shared_weapon = None
 
     def release_completed_combat_return_aliases(self):
         """Release socket-frame battle aliases after successful world delivery."""
-        self.state.shared_state = (
-            self.state.shared
-        ) = self.state.shared_selection = self.state.shared_rift = None
-        self.state.candidate = (
-            self.state.hero_admission
-        ) = self.state.companion_admission = None
-        self.state.selection_runtime = (
-            self.state.orientation_runtime
-        ) = self.state.checkpoint_local_shared = None
+        self.state.shared_state = self.state.shared = self.state.shared_selection = (
+            self.state.shared_rift
+        ) = None
+        self.state.candidate = self.state.hero_admission = (
+            self.state.companion_admission
+        ) = None
+        self.state.selection_runtime = self.state.orientation_runtime = (
+            self.state.checkpoint_local_shared
+        ) = None
         self.state.pending = self.state.returned = None
         self.state.finish_return = self.state.abandon_messages = None
 
@@ -3720,7 +3816,6 @@ class CombatSessionMixin:
             self.runtime.COMBAT_SESSIONS.mark_returned(
                 self.state.combat_session, self.state.fight.id
             )
-            self.runtime.COMBAT_SESSIONS.disconnect(self.state.combat_session)
         else:
             self.checkpoint_fight("aborted" if abandoned else "ended")
         self.runtime.record(

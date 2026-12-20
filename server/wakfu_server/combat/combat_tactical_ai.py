@@ -3,6 +3,7 @@
 Only world certifies forecasts and commits actions. Service plans are advisory.
 WakIA does not own or commit native combat rules.
 """
+
 from wakfu_server import native_catalog as protocol_catalog
 from collections import deque
 from copy import deepcopy
@@ -207,11 +208,14 @@ class NativeProvider:
                 monsters=self.monsters,
                 deck=self.deck.hex(),
                 player_characters=self.player_characters,
-                deck_blobs=None
-                if self.deck_blobs is None
-                else {
-                    identity: blob.hex() for identity, blob in self.deck_blobs.items()
-                },
+                deck_blobs=(
+                    None
+                    if self.deck_blobs is None
+                    else {
+                        identity: blob.hex()
+                        for identity, blob in self.deck_blobs.items()
+                    }
+                ),
                 policy=self.policy,
                 forecast_limits=self.forecast_limits,
                 policy_version=self.policy_version,
@@ -570,6 +574,9 @@ class NativeProvider:
                     ),
                 )
             else:
+                from .combat_ai_callback_spells import check_deliberate_cast
+
+                check_deliberate_cast(fight, self.monsters, action.get("spellId"))
                 transaction = prepare_npc_spell(
                     fight,
                     action,

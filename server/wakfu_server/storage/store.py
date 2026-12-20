@@ -483,20 +483,23 @@ class Store:
             )
             return self.character(account_id, character_id, db)
 
-    def combat_public_character(self, account_id, character_id, db=None):
-        """Read fresh identity for a public fighter with complete live stats.
+    def combat_public_character(
+        self, account_id, character_id, db=None, *, include_world=False
+    ):
+        """Read fresh identity for a fighter with complete live stats.
 
         Resources and equipment characteristics belong to the validated live
         actor snapshot. Public membership needs no inventory, achievement or
         cosmetic hydration, but ownership and earned XP remain authoritative.
+        In-fight updates also require the signed Haven World position, if any.
         """
         if db is None:
             with self.connection() as connection:
                 return self.combat_public_character(
-                    account_id, character_id, connection
+                    account_id, character_id, connection, include_world=include_world
                 )
         row = db.execute(
-            "SELECT c.id,c.account_id,c.level,c.breed,c.map_id,p.xp,"
+            "SELECT c.id,c.account_id,c.level,c.breed,c.map_id,c.instance_id,p.xp,"
             "w.account_id AS wallet_owner FROM characters c "
             "JOIN accounts a ON a.id=c.account_id "
             "LEFT JOIN character_progression p ON p.character_id=c.id "
@@ -509,6 +512,11 @@ class Store:
         result = dict(row)
         if result.pop("wallet_owner") is None or result["xp"] is None:
             raise ValueError("Missing character progression or account wallet")
+        if include_world and result["instance_id"] > 0:
+            from wakfu_server.guild_haven_world import project_character
+
+            return project_character(db, result)
+        result.pop("instance_id")
         return result
 
     def character(self, account_id, character_id, db=None):
@@ -881,6 +889,16 @@ class Store:
         ):
             raise ValueError("Personaje no encontrado.")
 
+    def lock_transition_owner(self, db, account_id, generation, character_id):
+        """Take the full owner lock prefix before preparing a map transition.
+
+        Composed journeys must use the same order as their final departure
+        and Intergame. Taking the session alone first can deadlock with a
+        heartbeat holding the account while it checks that session.
+        """
+        db.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,))
+        self.lock_character(db, account_id, generation, character_id)
+
     def select_character(
         self, account_id, generation, character_id, *, just_created=False
     ):
@@ -925,7 +943,7 @@ class Store:
 
             if synchronize_recurring_missions(db, self, character):
                 character = self.character(account_id, character_id, db)
-            from wakfu_server.achievements.service import drain_rewards
+            from wakfu_server.achievements.service import retry_rewards
 
             # Selection publishes a fresh absolute bootstrap. Retry earned
             # entitlements first, then reload XP, inventory and account unlocks;
@@ -941,7 +959,7 @@ class Store:
             )
 
             recover_completed_sets(db, self, character)
-            drain_rewards(db, self, character)
+            _, bag_full = retry_rewards(db, self, character)
             character = self.character(account_id, character_id, db)
             from wakfu_server.characters.cosmetic_store import load as load_cosmetics
             from psycopg.types.json import Jsonb
@@ -970,7 +988,14 @@ class Store:
                 "UPDATE sessions SET character_id=%s WHERE account_id=%s AND generation=%s",
                 (character_id, account_id, generation),
             )
+            # Creation and normal selection share one lease and one company.
+            # Reject a frozen sidekick transfer before committing either change.
+            from wakfu_server import companions
+
             heroes.select_main(self, account_id, generation, character_id, db=db)
+            companions.select_main(db, account_id, character_id)
+            if bag_full:
+                character["_pending_bag_reward"] = True
             return character
 
     def move(self, account_id, generation, character_id, start, end):
@@ -1033,9 +1058,29 @@ class Store:
             is not None
         )
 
+    def _reconcile_build_health(self, db, before, selected):
+        """Preserve wounds and rebase an enabled exploration clock on the new maximum."""
+        from wakfu_server.equipment_hp_lifecycle import reconcile_selected_build
+        from wakfu_server.equipment_stats import effective_character
+        from wakfu_server.health import exploration_coefficient
+        from wakfu_server.health_policy import reconfigure
+
+        account_id, character_id = before["account_id"], before["id"]
+        reconcile_selected_build(db, selected)
+        selected = self.character(account_id, character_id, db)
+        maximum = effective_character(selected)["max_hp"]
+        hp = reconfigure(db, selected, maximum)
+        if hp != before["hp"] or maximum != before["max_hp"]:
+            now = self.now()
+            db.execute(
+                "UPDATE character_regeneration SET initial_hp=%s,started_at=%s,last_at=%s,"
+                "coefficient=CASE WHEN coefficient=0 THEN 0 ELSE %s END WHERE character_id=%s",
+                (hp, now, now, exploration_coefficient(maximum, hp), character_id),
+            )
+        return self.character(account_id, character_id, db)
+
     def activate_build(self, account_id, generation, character_id, index, *, in_fight):
         from wakfu_server.builds import valid_index, catalog_indices
-        from wakfu_server.equipment_stats import effective_character
 
         if type(in_fight) is not bool or in_fight:
             raise ValueError("Build activation requires an outside-combat character")
@@ -1110,29 +1155,12 @@ class Store:
             if reconcile_equipment(db, current, selected):
                 selected = self.character(account_id, character_id, db)
 
-            from wakfu_server.equipment_hp_lifecycle import reconcile_selected_build
-
-            reconcile_selected_build(db, selected)
-            selected = self.character(account_id, character_id, db)
-            effective = effective_character(selected)
-            maximum = effective["max_hp"]
-            from wakfu_server.health_policy import reconfigure
-
-            hp = reconfigure(db, selected, maximum)
-
-            if hp != current["hp"] or maximum != current["max_hp"]:
-                now = self.now()
-                db.execute(
-                    "UPDATE character_regeneration SET initial_hp=%s,started_at=%s,last_at=%s WHERE character_id=%s",
-                    (hp, now, now, character_id),
-                )
-            return self.character(account_id, character_id, db)
+            return self._reconcile_build_health(db, current, selected)
 
     def delete_build(self, account_id, generation, character_id, index, *, in_fight):
         """Delete an owned sheet, selection and health in one transaction."""
         from wakfu_server.builds import valid_index
         from wakfu_server.wire import proto_fields
-        from wakfu_server.equipment_stats import effective_character
 
         if type(in_fight) is not bool:
             raise ValueError("Invalid build combat state")
@@ -1186,21 +1214,7 @@ class Store:
                     (active, character_id),
                 )
             selected = self.character(account_id, character_id, db)
-            from wakfu_server.equipment_hp_lifecycle import reconcile_selected_build
-
-            reconcile_selected_build(db, selected)
-            selected = self.character(account_id, character_id, db)
-            effective = effective_character(selected)
-            from wakfu_server.health_policy import reconfigure
-
-            hp = reconfigure(db, selected, effective["max_hp"])
-            if hp != current["hp"] or effective["max_hp"] != current["max_hp"]:
-                now = self.now()
-                db.execute(
-                    "UPDATE character_regeneration SET initial_hp=%s,started_at=%s,last_at=%s WHERE character_id=%s",
-                    (hp, now, now, character_id),
-                )
-            return self.character(account_id, character_id, db)
+            return self._reconcile_build_health(db, current, selected)
 
     def save_build(self, account_id, generation, character_id, build_index, blobs):
         with self.connection() as db:
@@ -1281,24 +1295,7 @@ class Store:
             from wakfu_server.mount_state import reconcile_equipment
 
             reconcile_equipment(db, character, updated)
-            from wakfu_server.equipment_hp_lifecycle import reconcile_selected_build
-
-            reconcile_selected_build(db, updated)
-            updated = self.character(account_id, character_id, db)
-            from wakfu_server.equipment_stats import effective_character
-
-            effective = effective_character(updated)
-            maximum = effective["max_hp"]
-            from wakfu_server.health_policy import reconfigure
-
-            hp = reconfigure(db, updated, maximum)
-            if hp != character["hp"] or maximum != character["max_hp"]:
-                now = self.now()
-                db.execute(
-                    "UPDATE character_regeneration SET initial_hp=%s,started_at=%s,last_at=%s WHERE character_id=%s",
-                    (hp, now, now, character_id),
-                )
-            return self.character(account_id, character_id, db)
+            return self._reconcile_build_health(db, character, updated)
 
     def transition_map(self, account_id, generation, character_id, source, destination):
         """Compare-and-set an owned world location without reviving stale sessions."""
@@ -1338,8 +1335,7 @@ class Store:
             or destination["instance_id"] >= (1 << 63)
         ):
             raise ValueError("Invalid map destination")
-        db.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,))
-        self.lock_character(db, account_id, generation, character_id)
+        self.lock_transition_owner(db, account_id, generation, character_id)
         current = self.character(account_id, character_id, db)
         if any(current[key] != source[key] for key in keys):
             raise ValueError("Map origin is desynchronized")

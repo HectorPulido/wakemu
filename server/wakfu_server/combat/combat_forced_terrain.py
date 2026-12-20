@@ -1,10 +1,14 @@
 """Offline native faz.B/Sm first-surface priority, separate from walking edges."""
+
 from wakfu_server import native_catalog as protocol_catalog
 from collections.abc import Mapping
 import json
 from functools import lru_cache
 from types import MappingProxyType
+from wakfu_server.native_source_singleflight import NativeSourceFlights
 from wakfu_server.paths import DATA_ROOT
+
+_index_flights = NativeSourceFlights("catalog.forced.singleflight_wait")
 
 
 class HeightPolicy(Mapping):
@@ -36,8 +40,14 @@ def compact_index(map_id, radius, jump):
         if prepared is not None and prepared.forced_index is not None:
             return prepared.forced_index
     path = DATA_ROOT / "forced-transitions" / f"{map_id}.json"
-    data = protocol_catalog.load(path)
-    return prepare_compact_index(data, map_id, radius, jump)
+    # Cache only the finished index. The decoded JSON can be larger than the
+    # index itself, so share the whole cold build without filling the JSON LRU.
+    return _index_flights.run(
+        (map_id, radius, jump),
+        lambda: prepare_compact_index(
+            json.loads(protocol_catalog.read_bytes(path)), map_id, radius, jump
+        ),
+    )
 
 
 def prepare_compact_index(data, map_id, radius, jump):
@@ -52,13 +62,31 @@ def prepare_compact_index(data, map_id, radius, jump):
         raise ValueError("Native compact forced terrain export policy mismatch")
     full_mask = (1 << 25) - 1
     index = {}
+    # Cardinal neighbors reuse source points, target columns, masks and entire
+    # outcomes. Intern only within this build, after validating exact integers.
+    # Sharing numbers also lets Python release the decoded rows' memory arenas.
+    numbers, points, columns, outcomes = {}, {}, {}, {}
     for row in data["rows"]:
-        if len(row) != 6 or any(type(n) is not int for n in row[:5]):
+        if len(row) != 6:
             raise ValueError("Malformed native compact forced terrain query")
         x, y, z, dx, dy, variants = row
+        if (
+            type(x) is not int
+            or type(y) is not int
+            or type(z) is not int
+            or type(dx) is not int
+            or type(dy) is not int
+        ):
+            raise ValueError("Malformed native compact forced terrain query")
         if abs(dx) + abs(dy) != 1:
             raise ValueError("Non-cardinal native compact forced terrain query")
-        key = ((x, y, z), (x + dx, y + dy))
+        source = (
+            numbers.setdefault(x, x),
+            numbers.setdefault(y, y),
+            numbers.setdefault(z, z),
+        )
+        column = (x + dx, y + dy)
+        key = (points.setdefault(source, source), columns.setdefault(column, column))
         if key in index:
             raise ValueError("Duplicate native compact forced terrain query")
         covered = 0
@@ -74,15 +102,19 @@ def prepare_compact_index(data, map_id, radius, jump):
             ):
                 raise ValueError("Invalid or overlapping native forced height mask")
             covered |= mask
-            choices.append(
-                (
-                    mask,
-                    None if destination_z is None else (x + dx, y + dy, destination_z),
+            target = None
+            if destination_z is not None:
+                point = (
+                    column[0],
+                    column[1],
+                    numbers.setdefault(destination_z, destination_z),
                 )
-            )
+                target = points.setdefault(point, point)
+            choices.append((numbers.setdefault(mask, mask), target))
         if covered != full_mask:
             raise ValueError("Incomplete native forced height coverage")
-        index[key] = tuple(choices)
+        policy = tuple(choices)
+        index[key] = outcomes.setdefault(policy, policy)
     return MappingProxyType(index)
 
 

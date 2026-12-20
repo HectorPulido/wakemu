@@ -1,13 +1,16 @@
 """Verified client monster references, without implied official spawn locations."""
+
 from wakfu_server import native_catalog as protocol_catalog
 from .paths import DATA_ROOT
+from wakfu_server.compact_catalog import ReferenceIndex
 import json
 import math
 import struct
 from pathlib import Path
 
-CATALOG = protocol_catalog.load(DATA_ROOT / "monsters.json")
-REFERENCES = {monster["ref"]: monster for monster in CATALOG["monsters"]}
+REFERENCES = ReferenceIndex(
+    protocol_catalog.load, DATA_ROOT / "monsters.json", "monsters", "ref"
+)
 
 
 def reference(ref):
@@ -47,11 +50,7 @@ def owned_instance(ref, level, actor_id, *, map_id, x, y, z, team=1, instance_id
     """
     monster = reference(ref)
     stats = statistics(ref, level)
-    if (
-        type(actor_id) is not int
-        or actor_id == 0
-        or not -(2**63) <= actor_id < 2**63
-    ):
+    if type(actor_id) is not int or actor_id == 0 or not -(2**63) <= actor_id < 2**63:
         raise ValueError("Invalid owned actor ID")
     if (
         type(map_id) is not int

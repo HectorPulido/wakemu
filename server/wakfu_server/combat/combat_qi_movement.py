@@ -1,7 +1,7 @@
 """Shared client-equivalent QI cell passability for walking and NPC planning."""
 
 
-def movement_blocked_cells(fight, actor, cells):
+def movement_blocked_cells(fight, actor, cells, *, first_block=None):
     """Return blocked mover anchors using each complete destination footprint.
 
     Unknown legacy point-only populations retain the None fallback contract.
@@ -28,6 +28,7 @@ def movement_blocked_cells(fight, actor, cells):
         population,
         override=getattr(fight, "native_qi_movement_override", None),
         ignored=getattr(fight, "native_qi_ignored_slots", None),
+        first_block=first_block,
     )
 
 
@@ -92,7 +93,7 @@ def movement_blocked_cells_from_registry(registry, actor, cells, *, override, ig
 
 
 def _movement_blocked_cells(
-    registry, actor, cells, qi, population, *, override, ignored
+    registry, actor, cells, qi, population, *, override, ignored, first_block=None
 ):
     from .combat_pointer_qi_registry import registered_obstacle
 
@@ -149,6 +150,8 @@ def _movement_blocked_cells(
                     or not 0 <= index < len(qi.masks)
                     or qi.masks[index] & 768
                 ):
+                    if first_block is not None and not first_block:
+                        first_block.update(code="terrain_mask", blocked_xy=(x, y))
                     blocked.add(cell)
                     break
                 # Exact QI.g order: terrain rejection precedes biP override.
@@ -159,6 +162,12 @@ def _movement_blocked_cells(
                     and row["movement_blocking"]
                     for slot in population(x, y)
                 ):
+                    if first_block is not None and not first_block:
+                        first_block.update(
+                            code="occupied",
+                            blocked_xy=(x, y),
+                            obstacle=tuple(row["identity"]),
+                        )
                     blocked.add(cell)
                     break
             if cell in blocked:

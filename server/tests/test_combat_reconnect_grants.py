@@ -1,4 +1,5 @@
 """Reconnect installs native grants exactly once after controller restoration."""
+
 from types import SimpleNamespace
 from unittest.mock import patch
 import struct
@@ -51,6 +52,65 @@ def grant(actor_id=200, uid=901):
 
 
 class ReconnectGrantTests(unittest.TestCase):
+    def test_oversize_retired_area_history_does_not_erase_live_grants(self):
+        from test_combat_spectator_area_creator_ownership import (
+            SpectatorAreaCreatorOwnershipTests,
+        )
+        from wakfu_server import combat_reconnect_world_actors as appearances
+        from wakfu_server.combat_remote_effects import active_actor_effects
+        from wakfu_server.combat_retained_effects import RetainedEffect
+        from wakfu_server.combat_session_adapter import CombatSessionAdapter
+
+        fight, shared, _, _ = SpectatorAreaCreatorOwnershipTests().fixture(live=False)
+        shared.runtime.turn_deadline = shared.runtime.awaiting_ack = None
+        shared.join_context["monsters"] = {-200: {}}
+        for row in fight.native_retained_records.values():
+            row["container_present"] = False
+        # The distance lesson repeatedly replaces its floor. Its old Qf
+        # creators remain after Qs retirement. Use large opaque contexts to
+        # reach the same envelope boundary with only a handful of creators.
+        context = b"\x08\x01" * 3500
+        for area in fight.native_owned_area_effects.values():
+            area["payload"] += (b"\x6a" + _varint(len(context)) + context).hex()
+        fight.native_owned_area_effects[504]["executed"] = False
+        record, _ = grant(5)
+        fight.owned_stat_effects[901] = dict(
+            target_id=5, effect_class=649, state_uid=None, payload=record.payload.hex()
+        )
+        fight.native_retained_records[901] = vars(
+            RetainedEffect(901, 5, 649, 313107, manager_id=5, container_present=False)
+        )
+        fight.native_retained_order.append(901)
+        self.assertEqual(active_actor_effects(fight, 5), bytes(2))
+        before = source_snapshot(fight)
+        adapter = CombatSessionAdapter(SimpleNamespace(character=lambda *_: {"id": 5}))
+        session = SimpleNamespace(account_id=1, character_id=5)
+        with (
+            patch.object(adapter.registry, "lookup", return_value=shared),
+            patch.object(appearances, "ordinary_player_appearances", return_value=()),
+            patch.object(appearances, "ordinary_npc_appearances", return_value=()),
+            patch("wakfu_server.combat_actor.actual_actor_stats", return_value=b"pc"),
+            patch(
+                "wakfu_server.combat_actor.actual_monster_actor_stats",
+                return_value=b"npc",
+            ),
+            patch("wakfu_server.breed_resources.live_wp", return_value=(6, 6)),
+        ):
+            packets = adapter.owned_reconnect_bootstrap(fight, shared, session)
+        boot = decode_bootstrap(packets[0][1])
+        effects = next(p["myF"] for p in boot["participants"] if p["actor_id"] == 5)
+        self.assertEqual(
+            [r.payload.hex() for r in decode_remote_effects(effects)],
+            [
+                fight.native_owned_area_effects[504]["payload"],
+                fight.native_owned_group_effects[1000]["payload"],
+            ],
+        )
+        carriers = [body[19:] for opcode, body in packets if opcode == 12613]
+        self.assertEqual(carriers.count(record.payload), 1)
+        self.assertEqual(len(carriers), 3)
+        self.assertEqual(source_snapshot(fight), before)
+
     def test_bootstrap_defers_exact_grant_without_changing_other_effects(self):
         record, packet = grant()
         other = RemoteRunningEffect(310, b"unchanged-state", 77)

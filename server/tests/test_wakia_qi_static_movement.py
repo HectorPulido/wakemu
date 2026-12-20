@@ -76,6 +76,30 @@ class WakiaQIStaticMovementTests(unittest.TestCase):
         self.assertEqual(reachable[(2, 0, 0)], 3)
         self.assertNotIn((3, 1, 0), reachable)  # Native detour needs five MP.
 
+    def test_rejected_route_reports_only_its_first_failed_step_without_mutation(self):
+        from wakfu_server.combat_movement_rejection import MovementDenied
+
+        fight, (mover, corpse, target) = self.fight()
+        before = mover.position, mover.ap, mover.mp
+        path = [(x, 1, 0) for x in range(1, 5)]
+        for steps, code, index in (
+            (path, "occupied", 2),
+            ([mover.position], "same_cell", 1),
+            ([path[2]], "nonadjacent", 1),
+            ([(-1, 1, 0)], "outside_arena", 1),
+        ):
+            with self.subTest(code=code):
+                with self.assertRaisesRegex(
+                    MovementDenied, "^Invalid combat movement path$"
+                ) as result:
+                    fight._move_actor(mover, steps)
+                denial = result.exception.movement_diagnostics["movement_denial"]
+                self.assertEqual((denial["code"], denial["step"]), (code, index))
+                self.assertEqual(denial["target"], steps[index - 1])
+                if code == "occupied":
+                    self.assertEqual(denial["obstacle"], ("actor", corpse.id))
+                self.assertEqual((mover.position, mover.ap, mover.mp), before)
+
     def test_living_actor_remains_dynamic_and_native_override_is_preserved(self):
         fight, (mover, corpse, target) = self.fight()
         before = tuple(fight.native_qi_ignored_slots)

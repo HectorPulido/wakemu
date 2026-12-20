@@ -18,6 +18,7 @@ from wakfu_server import (
     native_scoped_quest_loot,
 )
 from wakfu_server.combat_test_commands import winning_team_administrative_victory
+from wakfu_server.achievements import latatouille
 
 SCHEMA = "reviewed-owned-quest-complex-loot-v1"
 SOURCE = Path(__file__).with_name("native_quest_complex_loot.json")
@@ -36,6 +37,7 @@ NYL_ARCH = {
     "source_scope": {"kind": "archmonster_habitat", "region_id": 82201},
 }
 FORFUT_DARK_PURPLE = "forfut-4277-dark-purple-v1"
+ITEM_DISCOVERY = "mission_starter_item"
 
 
 def digest(value):
@@ -132,9 +134,14 @@ def contracts():
         elif row["consumer"].get("kind") == kwismas_clothing.CONSUMER:
             if not kwismas_clothing.qualifies_loot_contract(row):
                 raise ValueError("Invalid scoped Kwismas loot contract")
+        elif row["consumer"].get("kind") == latatouille.CONSUMER:
+            if not latatouille.qualifies(row):
+                raise ValueError("Invalid Latatouille loot scope")
         elif row["consumer"].get("kind") == frigost_rum.CONSUMER:
             if not frigost_rum.qualifies_loot_contract(row):
                 raise ValueError("Invalid Frigost rum loot scope")
+        elif row["consumer"].get("kind") == ITEM_DISCOVERY:
+            _discovery_binding(row)
         elif row["consumer"].get("kind") == frigost_nileza_vault.COMPLEX_LOOT_CONSUMER:
             if not frigost_nileza_vault.qualifies_loot_contract(row):
                 raise ValueError("Invalid Nileza vault loot scope")
@@ -222,8 +229,14 @@ def validate_native(row, native_rows, *, db=None):
             raise ValueError("Invalid scoped Kwismas garment hand-in")
         kwismas_clothing.native_node()
         return
+    if consumer.get("kind") == latatouille.CONSUMER:
+        latatouille.validate_consumer(db, row)
+        return
     if consumer.get("kind") == frigost_rum.CONSUMER:
         frigost_rum.validate_distillery(db, row)
+        return
+    if consumer.get("kind") == ITEM_DISCOVERY:
+        _discovery_binding(row)
         return
     if consumer.get("kind") == frigost_nileza_vault.COMPLEX_LOOT_CONSUMER:
         frigost_nileza_vault.validate_active_loot_contract(db, row)
@@ -951,7 +964,11 @@ def dungeon_final_permission(
     db, encounter, character_id, candidates, fight, original_monsters
 ):
     """Qualify the final required boss for each actually eligible dungeon member."""
-    from wakfu_server import combat_drops, dungeon_runtime_config
+    from wakfu_server import (
+        combat_drops,
+        dungeon_aguabrial_intervention,
+        dungeon_runtime_config,
+    )
     from wakfu_server.dungeon_achievement_authority import queries_from_snapshot
     from wakfu_server.dungeon_optional_rooms import main_room_orders
     from wakfu_server.achievements import owned_quest_encounters
@@ -1012,7 +1029,7 @@ def dungeon_final_permission(
     if not eligible:
         return None
     group = db.execute(
-        "SELECT g.members FROM dungeon_room_spawn_receipts r JOIN combat_groups g "
+        "SELECT g.group_id,g.members FROM dungeon_room_spawn_receipts r JOIN combat_groups g "
         "ON g.map_id=r.asset_map_id AND g.instance_id=r.instance_id AND g.group_id=r.group_id "
         "WHERE r.instance_id=%s AND r.room_order=%s AND r.asset_map_id=%s",
         (encounter["instance_id"], room_order, encounter["start_map_id"]),
@@ -1021,6 +1038,18 @@ def dungeon_final_permission(
         return None
     originals = group["members"]
     fight_id = encounter["fight_id"]
+    # Only an extra original actor can extend a pinned room. Legacy rooms
+    # already containing Aguabrial keep their own complete roster.
+    dragon = dungeon_aguabrial_intervention.BREED
+    intervention = (
+        encounter["start_map_id"] in dungeon_aguabrial_intervention.PROFILES
+        and any(m["ref"] == dragon for m in originals)
+        and not any(m["ref_id"] == dragon for m in room["monsters"])
+    )
+    if intervention and not dungeon_aguabrial_intervention.paid_final_addition(
+        db, encounter, group, room
+    ):
+        return None
     if fight is not None:
         selected = {
             "roster": [
@@ -1028,6 +1057,17 @@ def dungeon_final_permission(
                 for monster in room["monsters"]
             ]
         }
+        if intervention:
+            owner = fight.actors.get(character_id)
+            if (
+                owner is None
+                or owner.controlled is not True
+                or owner.owner_id != encounter["account_id"]
+                or owner.team != encounter["player_team"]
+                or getattr(owner, "pve_withdrawn", False)
+            ):
+                return None
+            selected["roster"].append(dict(reference=dragon, count=1))
         if (
             fight.id != fight_id
             or fight.phase != "finished"
@@ -1203,6 +1243,64 @@ def pool_permission(db, fight_id, character_id, *, fight=None, original_monsters
     )
 
 
+def _discovery_binding(row):
+    """Only a reviewed original conversion can start a quest after the drop."""
+    from wakfu_server.achievements.item_event_missions import BINDINGS
+    from wakfu_server.simple_item_actions import native_use_contexts
+
+    if (
+        row["map_id"] != 507
+        or row["monster_reference"] not in frigost_rum.SOURCE_BREEDS
+        or row["item_reference"] != 15985
+        or row["quest_id"] != 1217
+        or row.get("public_group") != {"phase": "before_start"}
+        or "dungeon_final" in row
+        or row["consumer"]
+        != {"kind": ITEM_DISCOVERY, "action_id": 3614, "output_reference": 15986}
+    ):
+        raise ValueError("Invalid public quest discovery scope")
+    binding = BINDINGS.get(("bHS", 3614, 15985, 15986))
+    source = native_use_contexts().get(3614)
+    if (
+        not binding
+        or binding["definition_id"] != row["quest_id"]
+        or not source
+        or source["native_class"] != "bHS"
+        or source["item_ref"] != row["item_reference"]
+        or source["action_parameters"] != ["1", "15986"]
+        or source["use_criterion"] != binding["criterion"]
+        or binding["criterion"] != f'GetRealLevel() >= {binding["minimum_real_level"]}'
+    ):
+        raise ValueError("Quest discovery lost its native item action")
+    return binding
+
+
+def _can_discover(db, binding, character_id, account_id):
+    """Check the same owner and pinned metadata as the eventual item use."""
+    result = db.execute(
+        """SELECT m.data->'native' AS definition
+        FROM characters c JOIN native_quest_metadata_definitions m
+          ON m.definition_id=%s AND m.revision=%s
+        WHERE c.id=%s AND c.account_id=%s AND c.deleted_at IS NULL AND c.level>=%s""",
+        (
+            binding["definition_id"],
+            binding["revision"],
+            character_id,
+            account_id,
+            binding["minimum_real_level"],
+        ),
+    ).fetchone()
+    definition = result and result["definition"]
+    return bool(
+        definition
+        and definition.get("native_class") == "aJM"
+        and definition.get("d") == binding["definition_id"]
+        and definition.get("aqb") is False
+        and definition.get("cjI") == binding["criterion"]
+        and {obj["d"] for obj in definition["cjJ"]} == set(binding["objective_ids"])
+    )
+
+
 def public_group_permission(db, fight_id, character_id, *, fight, original_monsters):
     """Qualify exact native rows while the public group's fight lease is held."""
     from collections import Counter
@@ -1288,12 +1386,28 @@ def public_group_permission(db, fight_id, character_id, *, fight, original_monst
     complete = authority["IsAchievementObjectiveComplete"]
     rows = []
     kwismas_origin = None
+    discovery = {}
     for row in candidates:
         gate = row["public_group"]
         if (
             row["map_id"] != group["map_id"]
             or row["monster_reference"] not in roster.values()
-            or not authority["IsAchievementRunning"](row["quest_id"])
+        ):
+            continue
+        quest = row["quest_id"]
+        if row["consumer"].get("kind") == ITEM_DISCOVERY:
+            if authority["IsAchievementRunning"](quest) or authority[
+                "IsAchievementComplete"
+            ](quest):
+                continue
+            if quest not in discovery:
+                discovery[quest] = _can_discover(
+                    db, _discovery_binding(row), character_id, group["account_id"]
+                )
+            if not discovery[quest]:
+                continue
+        elif (
+            not authority["IsAchievementRunning"](quest)
             or complete(gate["loot_objective_id"])
             or not all(complete(objective) for objective in gate["required_objectives"])
         ):

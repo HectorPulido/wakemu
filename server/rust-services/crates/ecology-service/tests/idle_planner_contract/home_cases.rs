@@ -402,6 +402,10 @@ async fn old_frozen_idle_plan_outside_home_is_cancelled_before_ecology_delivery(
     )
     .await?;
     let mut snapshot = json!({"world_epoch":"frozen-home","empty_scopes":[{"map_id":map,"instance_id":0,"empty_generation":1}]});
+    let queued = json!({
+        "kind": "idle_distribution", "world_epoch": "frozen-home", "scope": [map, 0],
+        "empty_generation": 1, "run_id": run, "chunk_index": 0
+    });
     assert!(mob_idle::prepare(&f.ctx, &snapshot, 1).await?.is_empty());
     assert!(mob_idle::prepare(&f.ctx, &snapshot, 1).await?.is_empty());
     let db = f.ctx.db.get().await?;
@@ -424,6 +428,10 @@ async fn old_frozen_idle_plan_outside_home_is_cancelled_before_ecology_delivery(
         "cancelled"
     );
     drop(db);
+    // A cancelled chunk must be rejected even before map geometry is available.
+    assert!(!mob_idle::validate_idle_proposal(&f.ctx, &queued).await?);
+    let (cells, edges) = rectangle(3, 1);
+    graph(&f, map, &cells, &edges).await?;
     frozen(
         &f,
         map,
@@ -437,6 +445,8 @@ async fn old_frozen_idle_plan_outside_home_is_cancelled_before_ecology_delivery(
     let delivered = mob_idle::prepare(&f.ctx, &snapshot, 1).await?;
     assert_eq!(delivered.len(), 1);
     assert_eq!(delivered[0]["empty_generation"], 2);
+    assert!(mob_idle::validate_idle_proposal(&f.ctx, &delivered[0]).await?);
+    assert!(!mob_idle::validate_idle_proposal(&f.ctx, &queued).await?);
     let db = f.ctx.db.get().await?;
     let row = db
         .query_one(

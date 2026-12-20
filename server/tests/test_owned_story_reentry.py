@@ -126,7 +126,9 @@ class PaidStoryResumeTests(unittest.TestCase):
         if sql.startswith(("UPDATE", "INSERT")):
             self.writes.append((sql, args))
             return SimpleNamespace(rowcount=1)
-        if sql.startswith("SELECT party_id"):
+        if sql.startswith("SELECT a.snapshot"):
+            row = self.projection_owner
+        elif sql.startswith("SELECT party_id"):
             row = self.current_party
         elif sql.startswith(("SELECT i.*", "SELECT i.instance_id")):
             row = self.run
@@ -267,6 +269,40 @@ class PaidStoryResumeTests(unittest.TestCase):
         self.witness = None
         self.assertIsNone(self.prepare())
         self.assertEqual(self.writes, [])
+
+    def test_paid_menu_reads_the_same_return_evidence_without_locks_or_mutations(self):
+        self._prepare_narrative_fixture(objective_id=None)
+        self.projection_owner = dict(
+            policy_version=1, snapshot=dict(running=[], completed=[2166])
+        )
+        self.visit["payload"]["evidence"] = dict(
+            map_id=887,
+            instance_id=99,
+            route_key="fixture",
+            policy_version=1,
+            entry_map_id=747,
+            source_id=23621,
+            destination_id=4029,
+        )
+
+        def offered():
+            return resume.can_project_paid_return(self.db, 7, self.resolved)
+
+        self.assertTrue(offered())
+        self.witness = None
+        self.assertFalse(offered())
+        self.witness = dict(present=1)
+        self.visit["payload"]["owner"] = 8
+        self.assertFalse(offered())
+        self.visit["payload"]["owner"] = 7
+        self.current_party = dict(party_id=66)
+        self.assertFalse(offered())
+        self.current_party = None
+        self.projection_owner["snapshot"]["completed"] = []
+        self.assertFalse(offered())
+        self.assertEqual(self.writes, [])
+        self.assertFalse(any("FOR UPDATE" in sql for sql, _ in self.reads))
+        resume.storage.load_locked.assert_not_called()
 
     def test_paid_raft_carries_forward_only_exact_unfinished_solo_admission(self):
         self._prepare_narrative_fixture(objective_id=None)

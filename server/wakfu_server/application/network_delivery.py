@@ -1,6 +1,8 @@
 """Application domain helpers extracted from the World bootstrap."""
 
+import select
 import socket
+import time
 import struct
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
@@ -10,6 +12,34 @@ from .transport import Connection, RESOURCE_OPCODES
 
 class PendingSessionWork(Exception):
     """Yield an untouched frame boundary to already queued server work."""
+
+
+class CombatWakeup:
+    """Only the reader touches World. A worker closes its private signal socket."""
+
+    def __init__(self, deliver):
+        self.deliver = deliver
+        self.reader = self.owner = self.shared = None
+
+    def arm(self, owner, shared):
+        self.close()
+        try:
+            self.reader, writer = socket.socketpair()
+        except OSError:
+            # Ordinary idle delivery remains available under descriptor pressure.
+            return None
+        self.owner, self.shared = owner, shared
+        return writer
+
+    def consume(self):
+        owner, shared = self.owner, self.shared
+        self.close()
+        self.deliver(owner, shared)
+
+    def close(self):
+        if self.reader is not None:
+            self.reader.close()
+        self.reader = self.owner = self.shared = None
 
 
 class NetworkDelivery:
@@ -24,27 +54,49 @@ class NetworkDelivery:
 
     def receive(self, connection, count, on_idle=None, *, pending_work=None):
         data = bytearray()
+        idle_deadline = None
         while len(data) < count:
             # Only the next frame header opts in. Once any bytes have arrived,
             # finish that frame normally so queued actions cannot discard bytes.
             if not data and pending_work is not None and pending_work():
                 raise PendingSessionWork()
+            objectives_updates = getattr(connection, "objectives_updates", None)
+            wakeup = getattr(connection, "combat_wakeup", None)
+            signal = wakeup.reader if isinstance(wakeup, CombatWakeup) else None
+            if (
+                objectives_updates is not None
+                or signal is not None
+                or idle_deadline is not None
+            ) and not connection.pending():
+                readers = [connection]
+                if objectives_updates is not None:
+                    readers.append(objectives_updates.reader)
+                if signal is not None:
+                    readers.append(signal)
+                    if idle_deadline is None:
+                        idle_deadline = time.monotonic() + 1.0
+                timeout = (
+                    1.0
+                    if idle_deadline is None
+                    else max(0.0, idle_deadline - time.monotonic())
+                )
+                readable, _, _ = select.select(readers, (), (), timeout)
+                if signal is not None and signal in readable:
+                    wakeup.consume()
+                dirty = (
+                    objectives_updates is not None
+                    and objectives_updates.reader in readable
+                )
+                if dirty:
+                    objectives_updates.drain()
+                if dirty or not readable:
+                    idle_deadline = None
+                    if on_idle is not None and not on_idle():
+                        raise ValueError("Session expired or replaced")
+                if connection not in readable:
+                    continue
+            idle_deadline = None
             try:
-                objectives_updates = getattr(connection, "objectives_updates", None)
-                if objectives_updates is not None and not connection.pending():
-                    import select
-
-                    readable, _, _ = select.select(
-                        (connection, objectives_updates.reader), (), (), 1.0
-                    )
-                    if objectives_updates.reader in readable:
-                        objectives_updates.drain()
-                        if on_idle is not None and not on_idle():
-                            raise ValueError("Session expired or replaced")
-                    if connection not in readable:
-                        if not readable and on_idle is not None and not on_idle():
-                            raise ValueError("Session expired or replaced")
-                        continue
                 chunk = connection.recv(count - len(data))
             except socket.timeout:
                 if on_idle is None or not on_idle():

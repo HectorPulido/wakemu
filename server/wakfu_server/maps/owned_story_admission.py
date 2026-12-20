@@ -9,7 +9,7 @@ def scene_actor_rows(db, store, character):
     return _project_scene_actor_rows(character, selected, completed)
 
 
-def _project_scene_actor_rows(character, selected, completed):
+def _project_scene_actor_rows(character, selected, completed, *, expiring_at=None):
     from wakfu_server import owned_story_mechanics, owned_story_npcs, monsters
     from wakfu_server.combat_geometry import published_geometry
 
@@ -43,6 +43,8 @@ def _project_scene_actor_rows(character, selected, completed):
             raise ValueError("Native scene actor lacks its qualified lifecycle")
         slots.add(actor["slot"])
         roles.add(actor["role"])
+        if expiring_at is not None and expiring_at not in actor["until"]:
+            continue
         prototype = monsters.reference(actor["reference"])
         if (
             controller._digest(prototype) != actor["native_prototype_sha256"]
@@ -77,6 +79,21 @@ def _project_scene_actor_rows(character, selected, completed):
     return rows
 
 
+def retire_scene_actors(character, selected, completed, step_id):
+    """Remove only previously visible models whose lifetime ends on this step."""
+    from wakfu_server.combat_monster_world import remove_message
+
+    if not selected.get("native_sources"):
+        return []
+    expired = [
+        row["actor_id"]
+        for row in _project_scene_actor_rows(
+            character, selected, completed, expiring_at=step_id
+        )
+    ]
+    return [remove_message(expired)] if expired else []
+
+
 def scene_actor_packets(db, store, character):
     selected, completed = controller._scope(db, store, character)
     return project_scene_actor_packets(character, selected, completed)
@@ -90,6 +107,41 @@ def project_scene_actor_packets(character, selected, completed):
         owned_story_actor_operations.spawn(row, character=character, selected=selected)
         for row in _project_scene_actor_rows(character, selected, completed)
     ]
+
+
+def hydrate_scene_actors(state, selected, completed, chunks):
+    """Retry native object hydration without replacing retained actor menus."""
+    from wakfu_server import owned_story_actor_operations
+
+    character = state.character
+    publication = getattr(state.connection, "interactive_publication", None)
+    context = (
+        state.generation,
+        character["id"],
+        character["map_id"],
+        character["instance_id"],
+        selected["native_sources"]["sha256"],
+        getattr(publication, "scene_context", None),
+    )
+    previous, known = getattr(state.connection, "owned_scene_actors", (None, ()))
+    if context != previous:
+        known = ()
+    visible = getattr(publication, "visible", None)
+    retained, packets = set(), []
+    for row in _project_scene_actor_rows(character, selected, completed):
+        region = (row["x"] // 18, row["y"] // 18)
+        if visible is not None and region not in visible:
+            continue
+        if row["actor_id"] not in known:
+            if chunks is not None and region not in chunks:
+                continue
+            packets.append(
+                owned_story_actor_operations.spawn(
+                    row, character=character, selected=selected
+                )
+            )
+        retained.add(row["actor_id"])
+    return packets, (context, retained)
 
 
 def prepare(store, character, members):
@@ -119,12 +171,12 @@ def _prepare(store, character, members, *, kind):
 
             if owned_quest_pools.member_scope(db, character, members, configuration):
                 return dict(packets=[], mission_allies=None)
+        from wakfu_server import owned_story_auto_start
+
         if (
             kind == "room_admission"
-            and selected.get("automatic_room_start") is not None
+            and owned_story_auto_start.declaration(selected) is not None
         ):
-            from wakfu_server import owned_story_auto_start
-
             current = db.execute(
                 "SELECT current_room,status FROM dungeon_room_runs WHERE instance_id=%s FOR UPDATE",
                 (character["instance_id"],),
@@ -199,6 +251,7 @@ def _prepare(store, character, members, *, kind):
             )
         helper_policy = native.get("combat_helpers", {}).get(str(room))
         admission = None
+        helper_cells = None
         if kind == "room_admission" and helper_policy is not None:
             from wakfu_server.combat_mission_allies import EREBORIA_FLEX_POLICY, admit
 
@@ -212,6 +265,15 @@ def _prepare(store, character, members, *, kind):
                     or 10515 in journal["objectives"]
                 ):
                     raise ValueError("Flex requires the owner's earned lab access")
+                # This ambush may start at the first cell of a room. Its
+                # helper must fit that same room before combat admission.
+                topology = configuration["topology"]
+                from wakfu_server import dungeon_branches
+
+                current_room = dungeon_branches.selected_room(topology, room)
+                if current_room is None:
+                    raise ValueError("Flex requires an active lab room")
+                helper_cells = dungeon_runtime.combat_area_cells(topology, current_room)
 
             admission = admit(character, members, policy=helper_policy, room=room)
         required_steps = [
@@ -238,4 +300,7 @@ def _prepare(store, character, members, *, kind):
             ),
             apply_effects=owned_story_mechanics.executor(selected),
         )
-    return dict(packets=result["packets"], mission_allies=admission)
+    outcome = dict(packets=result["packets"], mission_allies=admission)
+    if helper_cells is not None:
+        outcome["helper_cells"] = helper_cells
+    return outcome

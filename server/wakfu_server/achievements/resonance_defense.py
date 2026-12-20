@@ -1,6 +1,5 @@
 """Private original Brakmar defense receipt and ordinary Mecha encounter."""
 
-
 from wakfu_server import resonance_scenes as scenes
 from . import source_quest_encounters as source
 from . import storage
@@ -49,7 +48,7 @@ def _row():
     return next((row for row in source._all_bindings() if row["id"] == BINDING), None)
 
 
-def offer(store, account, generation, owner):
+def offer(store, account, generation, owner, *, aftermath_only=False):
     """Arm only this owner's original battle scene or verified aftermath."""
     if not near_site(owner):
         return None, ()
@@ -58,7 +57,7 @@ def offer(store, account, generation, owner):
             return None, ()
         receipt = victory(db, owner)
         scene = scenes.AFTER_BATTLE if receipt is not None else scenes.DEFENSE
-        if scene == scenes.DEFENSE and not at_site(owner):
+        if scene == scenes.DEFENSE and (aftermath_only or not at_site(owner)):
             return None, ()
         row = _row()
         actual, pending = scenes.start(db, store, account, generation, owner, scene)

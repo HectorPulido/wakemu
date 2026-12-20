@@ -12,9 +12,83 @@ from uuid import uuid4
 from wakfu_server import owned_story_controller as controller
 from wakfu_server import owned_story_mechanics as mechanics
 
-
 # The client reports both edges of a zone separately from committed movement.
 _ZONE_BOUNDARY_ACTIONS = (9, 10)
+
+# Combat cinematics hide the HUD and schedule their cleanup in the loaded
+# map's Lua context. Combat return 13974 discards that context. Match exact
+# scene packets only, leaving the preceding victory notifications in place.
+_RETURN_SCENES = {
+    (987, struct.pack(">BiiBq", 0, 16024, 2019, 1, 0)): "zinit-cult-cave-987",
+    (1002, struct.pack(">BiiB", 0, 16159, 2045, 0)): "bovis-lair-1002",
+    (1002, struct.pack(">BiiB", 0, 16161, 2045, 0)): "bovis-lair-1002",
+    (1158, struct.pack(">BiiB", 0, 19837, 2341, 0)): "amakna-riktus-1158",
+    (1303, struct.pack(">BiiB", 0, 21267, 2453, 0)): "eliocalypse-aguabrial-peak-1303",
+}
+# Public quest victories have no private controller or follow-up objective.
+# Only a committed result can supply the original scene to this socket.
+_PUBLIC_RETURN_SCENES = {
+    (1351, struct.pack(">BiiB", 0, 21654, 2489, 0)): "despair-4952-meeting",
+}
+_RETURN_CALLBACK_GRACE_SECONDS = 3.0
+
+
+def defer_return_scene(state, body):
+    """Hold a combat result scene until the returning map is loaded."""
+    character = state.character
+    if character.get("instance_id") == 0:
+        story = _PUBLIC_RETURN_SCENES.get((character["map_id"], body))
+    elif character.get("instance_id"):
+        story = _RETURN_SCENES.get((character["map_id"], body))
+    else:
+        return False
+    if (
+        character["instance_id"]
+        and character["map_id"] == 1295
+        and body.startswith(struct.pack(">BiiB", 0, 21277, 2454, 1))
+    ):
+        # Horizon's authored defeat scene references this visit's Pandora.
+        from wakfu_server import owned_story_npcs
+
+        try:
+            pandora = owned_story_npcs.actor_id(character["instance_id"], 900)
+        except ValueError:
+            return False
+        if body == struct.pack(">BiiBq", 0, 21277, 2454, 1, pandora):
+            story = "eliocalypse-4827-horizon"
+    if story is None:
+        return False
+    state.connection.owned_story_return_scene = (
+        state.generation,
+        character["id"],
+        character["instance_id"],
+        story,
+        body,
+    )
+    return True
+
+
+def _waiting_for_return_scene(state, now):
+    """Protect the loaded scene's callback window from the older victory clock."""
+    connection = state.connection
+    held = getattr(connection, "owned_story_return_scene", None)
+    timer = getattr(connection, "owned_story_return_timer", None)
+    if not held and not timer:
+        return False
+    owner = (
+        state.generation,
+        state.character["id"],
+        state.character.get("instance_id"),
+    )
+    if held and held[:3] == owner and getattr(state, "world_snapshot_pending", False):
+        return True
+    if timer is None:
+        return False
+    marker = getattr(connection, "pending_owned_story_scene", None)
+    if timer[:3] == owner and timer[3] == marker and now < timer[4]:
+        return True
+    connection.owned_story_return_timer = None
+    return False
 
 
 def _configuration(db, character):
@@ -39,6 +113,74 @@ def _result(db, store, character, outcome):
     )
 
 
+def _zone_boundary(selected, map_id, object_id, action, parameter, *, trials=None):
+    """Only committed movement can produce zone effects and receipts."""
+    if parameter != 0 or not selected or selected.get("map_id") != map_id:
+        return False
+    walkon = action == 5
+    if not walkon and action not in _ZONE_BOUNDARY_ACTIONS:
+        return False
+    native = mechanics.sources(selected)
+    if (
+        str(object_id) in native["programs"]
+        or any(
+            step["kind"] == "interactive" and step["reference"] == object_id
+            for step in selected["steps"]
+        )
+        or any(
+            transfer["source_id"] == object_id
+            for transfer in selected.get("native_transfers", ())
+        )
+    ):
+        return False
+    for row in native["objects"]:
+        if row["id"] != object_id:
+            continue
+        if row["map_id"] != map_id:
+            return False
+        if not walkon:
+            return controller.is_zone_source(selected, row)
+        if trials and any(source["id"] == object_id for source in trials["sources"]):
+            return False
+        # The client reports WALKON even for passive strips in the story
+        # archive. A report cannot activate the strip or grant progress.
+        if row["type"] == "PositionTrigger":
+            return True
+        # The Occullege hub and four arenas stop walks at these strips.
+        # Their WALKON reports have no action. Only the separate portals
+        # and room victories advance the elemental trials.
+        if (
+            row["type"] == "StoppingPositionTrigger"
+            and selected.get("id") == "huppermage-occullege-1029"
+            and trials is None
+            and object_id in (26203, 26204, 26206, 26207, 26208)
+        ):
+            return not any(
+                link["source_id"] == object_id
+                for link in selected.get("native_links", ())
+            )
+        # Stopping strips belong to the movement trial that owns the checkpoint.
+        return (
+            row["type"] == "StoppingPositionTrigger"
+            and bool(trials)
+            and trials["map_id"] == map_id
+            and trials.get("native_sources") == selected.get("native_sources")
+            and any(
+                trial["kind"] == "zone_checkpoint"
+                and object_id in trial["destination_zone_ids"]
+                for trial in trials["trials"]
+            )
+        )
+    if walkon:
+        return False
+    # The client also reports ambient zones absent from the story's pins.
+    # Require a real ZoneTrigger on this map, never an arbitrary unknown ID.
+    from wakfu_server import world_static
+
+    row = world_static._MAPS.get(map_id, {}).get(object_id)
+    return row is not None and row["type"] == "ZoneTrigger"
+
+
 def interact(store, account_id, generation, location, body, *, loaded, blocked):
     if blocked or not loaded or not isinstance(body, bytes) or len(body) != 12:
         raise ValueError("Owned story interaction is unavailable")
@@ -53,16 +195,8 @@ def interact(store, account_id, generation, location, body, *, loaded, blocked):
         character = store.character(account_id, location["id"], db)
         _idle(db, character["id"], store.now())
         selected, completed = controller._scope(db, store, character)
-        if action in _ZONE_BOUNDARY_ACTIONS and parameter == 0:
-            native = mechanics.sources(selected)
-            if str(object_id) not in native["programs"] and any(
-                row["id"] == object_id
-                and row["map_id"] == character["map_id"]
-                and controller.is_zone_source(selected, row)
-                for row in native["objects"]
-            ):
-                # The movement observer owns zone effects and their receipts.
-                return None
+        if _zone_boundary(selected, character["map_id"], object_id, action, parameter):
+            return None
         if (
             controller.pending_scene(db, store, character, selected, completed)
             is not None
@@ -199,7 +333,7 @@ def interact(store, account_id, generation, location, body, *, loaded, blocked):
                 step["kind"] == "interactive"
                 and step["reference"] == object_id
                 and step["id"] in completed
-                for step in selected["steps"]
+                for step in controller.effective_steps(selected)
             )
         ):
             raise ValueError("Complete the current room before using this object")
@@ -244,7 +378,7 @@ def publish(session, result, *, npc_reference=None):
             state.account_id, state.generation, state.character["id"]
         )
         for packet in result["packets"]:
-            if packet[0] == 13530:
+            if packet[0] in (13530, 13259):
                 runtime.WORLD.update(
                     state.generation, state.character, *packet, include_sender=False
                 )
@@ -258,10 +392,10 @@ def publish(session, result, *, npc_reference=None):
         state.connection.pending_owned_story_scene = None
     state.connection.owned_story_poll_due = 0
     session.publish_settled_quest_packets(result["packets"])
-    refresh_group(session, npc_reference=npc_reference)
+    refresh_group(session, npc_reference=npc_reference, settled_step=result.get("step"))
 
 
-def _handle_interaction(session):
+def _handle_interaction(session, *, interrupted_attack=None):
     state, runtime = session.state, session.runtime
     if state.opcode != 12870 or not state.character.get("instance_id"):
         return False
@@ -286,7 +420,12 @@ def _handle_interaction(session):
             return False  # The native generic reward settles the three-key payment.
         from wakfu_server import owned_story_generic_transfer
         from wakfu_server import owned_story_generic_return
+        from wakfu_server import quest_chest_supplies
 
+        if quest_chest_supplies.owns_story_action(
+            db, configuration, state.character["map_id"], state.body
+        ):
+            return False  # The chest occupation owns validation and settlement.
         if owned_story_generic_return.selection(configuration, state.body) is not None:
             return False  # The shared timed entry adapter owns the public return.
         if (
@@ -299,6 +438,20 @@ def _handle_interaction(session):
             for row in configuration["topology"].get("native_story_exits", ())
         }:
             return False
+        # Boundary notifications must not cancel a timed interaction or
+        # flush an in-flight walk just to discard the report.
+        if len(state.body) == 12 and _zone_boundary(
+            configuration["topology"].get("owned_story_controller"),
+            state.character["map_id"],
+            *struct.unpack(">qHH", state.body),
+            trials=configuration["topology"].get("owned_object_trials"),
+        ):
+            # Walking to an enemy can produce repeated passive zone reports.
+            # Keep the original deadline and let resume_actor_approach recheck
+            # the lease, scene, destination and combat state before dispatch.
+            if interrupted_attack is not None and state.pending_actor_approach is None:
+                state.pending_actor_approach = interrupted_attack
+            return True
     with runtime.POSITIONS.account_barrier(state.account_id):
         runtime.flush_positions(
             account_id=state.account_id,
@@ -354,17 +507,38 @@ def _visible_ids(selected, character, chunks=None):
         chunks = neighborhood(chunk(character))
     return {
         row["id"]
-        for row in mechanics.sources(selected)["objects"]
+        for row in (
+            *mechanics.sources(selected)["objects"],
+            *controller.supplemental_sources(selected),
+        )
         if tuple(map(int, row["chunk"].split("_"))) in chunks
     }
 
 
-def hydrate(session, *, chunks=None):
-    """Restore only registered native objects, without replaying story scenes."""
+def hydrate(session, *, chunks=None, room_handoff=False):
+    """Restore native objects and deliver any held return scene exactly once."""
     from . import owned_object_trial_dispatch
 
     owned_object_trial_dispatch.hydrate(session, chunks=chunks)
     state, runtime = session.state, session.runtime
+    returning = None
+    delivered = None
+    if chunks is None and not room_handoff:
+        returning = getattr(state.connection, "owned_story_return_scene", None)
+    if returning is not None and returning[2] == 0:
+        # Lua 2489 restores the HUD itself after 21.5 s. A preceding 13974 is
+        # essential: unloading the map after 21654 destroys that timer.
+        character = state.character
+        body = returning[4]
+        owner = (state.generation, character["id"], character.get("instance_id"))
+        if (
+            returning[:3] == owner
+            and _PUBLIC_RETURN_SCENES.get((character["map_id"], body)) == returning[3]
+            and state.world_snapshot_pending
+        ):
+            runtime.send_batch(state.connection, state.service, ((13411, body),))
+        state.connection.owned_story_return_scene = None
+        returning = None
     if stage_ready(session):
         state.connection.owned_story_active = False
         return True
@@ -395,12 +569,35 @@ def hydrate(session, *, chunks=None):
             for packet in controller.element_packets(selected, completed)
             if struct.unpack_from(">q", packet[1])[0] in visible
         ]
+        # The new 13974 discards the old actor registry. Publish referenced
+        # scene actors before Lua can use their IDs in the held callback.
+        actor_snapshot = None
         if mechanics.sources(selected).get("scene_actors"):
-            from wakfu_server.owned_story_admission import project_scene_actor_packets
+            from wakfu_server.owned_story_admission import hydrate_scene_actors
 
-            packets.extend(
-                project_scene_actor_packets(state.character, selected, completed)
+            actors, actor_snapshot = hydrate_scene_actors(
+                state, selected, completed, chunks
             )
+            packets.extend(actors)
+        if returning is not None and returning[:4] == (
+            state.generation,
+            state.character["id"],
+            state.character["instance_id"],
+            selected["id"],
+        ):
+            body = returning[4]
+            scene = controller.pending_scene(
+                db, runtime.STORE, state.character, selected, completed
+            )
+            if (
+                scene is not None
+                and scene["event"] == struct.unpack_from(">i", body, 1)[0]
+            ):
+                packets.append((13411, body))
+                duration = mechanics.sources(selected)["scenes"][str(scene["event"])][
+                    "duration_ms"
+                ]
+                delivered = scene["marker"], duration
         if mechanics.sources(selected).get("reviewed_dynamic_pickups"):
             from wakfu_server import owned_story_dynamic_pickups
 
@@ -446,6 +643,20 @@ def hydrate(session, *, chunks=None):
             packets.append(hint)
         state.connection.temple_hint_instance = instance
     runtime.send_batch(state.connection, state.service, packets)
+    if returning is not None:
+        state.connection.owned_story_return_scene = None
+    if delivered is not None:
+        # The player can leave the results open longer than the entire movie.
+        # Only a successful full scene write starts the local fallback clock.
+        marker, duration = delivered
+        state.connection.pending_owned_story_scene = marker
+        state.connection.owned_story_return_timer = (
+            *returning[:3],
+            marker,
+            time.monotonic() + duration / 1000 + _RETURN_CALLBACK_GRACE_SECONDS,
+        )
+    if actor_snapshot is not None:
+        state.connection.owned_scene_actors = actor_snapshot
     state.connection.owned_story_terminal_returns = (
         selected.get("terminal_returns") is not None
     )
@@ -463,8 +674,10 @@ def arm_movement(session, path):
     if not getattr(state.connection, "owned_story_active", False):
         return
     state.connection.owned_story_arrival = dict(
+        character_id=state.character["id"],
         instance_id=state.character["instance_id"],
         position=tuple(path[-1][key] for key in ("x", "y", "z")),
+        path=tuple((cell["x"], cell["y"], cell["z"]) for cell in path),
         token="owned-path:" + uuid4().hex,
         due=time.monotonic() + max(0, len(path) - 1) * 0.5 + 0.1,
     )
@@ -494,6 +707,8 @@ def poll(session):
         return
     now = time.monotonic()
     if now < getattr(state.connection, "owned_story_poll_due", 0):
+        return
+    if _waiting_for_return_scene(state, now):
         return
     if getattr(state.connection, "owned_story_terminal_returns", False):
         from wakfu_server import owned_story_terminal_returns
@@ -557,31 +772,37 @@ def poll(session):
             )
             if arrival is not None:
                 state.connection.owned_story_arrival = None
-                if arrival["instance_id"] == current["instance_id"] and arrival[
-                    "position"
-                ] == tuple(current[k] for k in ("x", "y", "z")):
-                    from wakfu_server import native_interactive_activation
-
-                    native = next(
-                        (
-                            row
-                            for row in mechanics.sources(selected)["objects"]
-                            if controller.is_zone_source(selected, row)
-                            and arrival["position"]
-                            in set(
-                                map(tuple, native_interactive_activation.decode(row))
-                            )
-                        ),
-                        None,
+                if (
+                    arrival["character_id"] == current["id"]
+                    and arrival["instance_id"] == current["instance_id"]
+                    and arrival["position"]
+                    == tuple(current[k] for k in ("x", "y", "z"))
+                ):
+                    object_id = controller.movement_zone(
+                        selected,
+                        completed,
+                        mechanics.sources(selected)["objects"],
+                        arrival["path"],
                     )
-                    if native is not None:
+                    if object_id is not None:
                         observed = controller.on_zone_trigger(
                             db,
                             runtime.STORE,
                             current,
-                            native["id"],
+                            object_id,
                             apply_effects=mechanics.executor(selected),
+                            accepted_path=arrival["path"],
                         )
+                    else:
+                        observed = controller.on_passage_arrival(
+                            db,
+                            runtime.STORE,
+                            current,
+                            selected,
+                            completed,
+                            arrival["path"],
+                        )
+                    if observed is not None:
                         packets.extend(observed["packets"])
                         if observed["applied"]:
                             current = runtime.STORE.character(
@@ -634,7 +855,7 @@ def poll(session):
                 db,
                 runtime.STORE,
                 current,
-                dict(applied=bool(packets), packets=packets, step=None),
+                dict(applied=bool(packets), packets=packets, step=outcome.get("step")),
             )
             now_ms = int(runtime.STORE.now().timestamp() * 1000)
             deadlines = [now_ms + 1000]
@@ -652,11 +873,15 @@ def poll(session):
             # owns the socket. Recover that durable frontier once after idle
             # hydration for ordinary rooms as well as automatic ambushes.
             frontier = (current["instance_id"], tuple(sorted(completed)))
-            if selected.get("automatic_room_start") is not None:
-                from wakfu_server import owned_story_auto_start
+            from wakfu_server import owned_story_auto_start
 
+            if owned_story_auto_start.declaration(selected) is not None:
                 frontier += (
                     owned_story_auto_start.ready_room_orders(configuration, current),
+                    owned_story_auto_start.retry_position(state.connection, current),
+                    owned_story_auto_start.deck_retry_position(
+                        state.connection, current
+                    ),
                 )
             if getattr(state.connection, "owned_story_auto_frontier", None) != frontier:
                 state.connection.owned_story_auto_frontier = frontier
@@ -666,13 +891,14 @@ def poll(session):
         )
 
 
-def refresh_group(session, *, npc_reference=None):
+def refresh_group(session, *, npc_reference=None, settled_step=None):
     """Publish a newly unlocked actual native formation after its owning step."""
     state, runtime = session.state, session.runtime
     if not state.character.get("instance_id") or state.fight is not None:
         return
     from wakfu_server import dungeon_runtime
     from wakfu_server.combat_terrain import map_geometry
+    from wakfu_server.owned_story_attack_menu import group_packets
 
     with runtime.STORE.connection() as db:
         configuration = _configuration(db, state.character)
@@ -687,21 +913,31 @@ def refresh_group(session, *, npc_reference=None):
             quest_pool_spawns=pool_spawns,
         )
     for pool in pool_spawns:
-        runtime.WORLD.emit_location(
-            state.character["map_id"],
-            state.character["instance_id"],
-            12608,
-            runtime.owned_scene_spawn_group(pool["members"], group_id=pool["group_id"]),
+        for packet in group_packets(
+            runtime, pool["members"], group_id=pool["group_id"]
+        ):
+            runtime.WORLD.emit_location(
+                state.character["map_id"], state.character["instance_id"], *packet
+            )
+    from wakfu_server.owned_story_encounters import BOVIS_MIMI_INTRO
+
+    # Older saves already own a group hidden from the bootstrap snapshot.
+    # Reveal that same group once on scene completion, including timer recovery.
+    if group is not None and (
+        group.get("replay") is False
+        or (
+            settled_step == BOVIS_MIMI_INTRO
+            and state.character["map_id"] == 1002
+            and group.get("room_order") == 3
+            and group.get("status") == "available"
         )
-    if group is not None and group.get("replay") is False:
-        runtime.WORLD.emit_location(
-            state.character["map_id"],
-            state.character["instance_id"],
-            12608,
-            runtime.owned_scene_spawn_group(
-                group["members"], group_id=group["group_id"]
-            ),
-        )
+    ):
+        for packet in group_packets(
+            runtime, group["members"], group_id=group["group_id"]
+        ):
+            runtime.WORLD.emit_location(
+                state.character["map_id"], state.character["instance_id"], *packet
+            )
 
     if group is not None:
         from wakfu_server import owned_story_admission
@@ -857,13 +1093,13 @@ def handle_travel(session, configuration, *, source_allowed, in_fight):
     return True
 
 
-def handle_interaction(session):
+def handle_interaction(session, *, interrupted_attack=None):
     try:
         from . import owned_object_trial_dispatch
 
         if owned_object_trial_dispatch.handle_interaction(session):
             return True
-        return _handle_interaction(session)
+        return _handle_interaction(session, interrupted_attack=interrupted_attack)
     except ValueError as error:
         from wakfu_server.ecology_feedback import information
 
@@ -912,6 +1148,8 @@ def stage_ready(session):
 
 def stage_poll(session):
     """Retain the normal exit/outbox delivery on both sides of the native scene."""
+    from wakfu_server.dungeon_transition_delivery import transition_quest_packets
+
     state, runtime = session.state, session.runtime
     if not getattr(state.connection, "owned_cinematic_active", False):
         return False
@@ -952,7 +1190,9 @@ def stage_poll(session):
             state.account_id, state.generation, state.character["id"]
         )
         runtime.send_batch(
-            state.connection, state.service, result["before_transition_packets"]
+            state.connection,
+            state.service,
+            transition_quest_packets(result["before_transition_packets"]),
         )
     state.connection.owned_cinematic_active = False
     session.deliver_dungeon_transitions(before_action=True)

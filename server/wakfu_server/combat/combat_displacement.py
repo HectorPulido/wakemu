@@ -7,6 +7,7 @@ actual QI provenance is complete. Native swaps retain registered footprints
 and carrier partners. Large forced paths use original faz footprint checks
 over authoritative physical columns rather than radius-zero terrain shortcuts.
 """
+
 import struct
 from .combat_parameters import parameter_value
 from .combat_displacement_geometry import (
@@ -191,9 +192,9 @@ class NativeDisplacementHandler:
             effect, invocation, uid=invocation.native_running_uid, value=0, channel=1
         )
         if FAMILIES[effect["effect_class"]].startswith("teleport"):
-            self.prepared_teleports[
-                invocation.native_running_uid
-            ] = self._calculate_teleport(effect, invocation)
+            self.prepared_teleports[invocation.native_running_uid] = (
+                self._calculate_teleport(effect, invocation)
+            )
         return invocation
 
     def cancel_prepared(self, invocation):
@@ -356,9 +357,9 @@ class NativeDisplacementHandler:
                 baF=authority.targeting.get("baF"),
                 baG=authority.targeting.get("baG"),
                 baK=authority.targeting.get("baK"),
-                native_hp_operand_verified=not unsupported_life
-                if actor.hp <= 0
-                else None,
+                native_hp_operand_verified=(
+                    not unsupported_life if actor.hp <= 0 else None
+                ),
             )
             raise error
         return self.authority.properties(self.fight, actor)
@@ -736,9 +737,7 @@ class NativeDisplacementHandler:
             blocked_property = (
                 71
                 if kind == "approach_cell"
-                else 83
-                if kind == "move_away_cell"
-                else 56
+                else 83 if kind == "move_away_cell" else 56
             )
             if 3 in props or blocked_property in props:
                 self._finish_events(effect, invocation, uid, 0)
@@ -870,7 +869,13 @@ class NativeDisplacementHandler:
                 path.append(destination)
                 position = destination
             value = len(path)
-            additional = displacement_additional(effect["effect_class"], path=path)
+            # eXD.f only populates the arrival cell from a nonempty field 70.
+            # For an evaluated blocked move, 1033.lua needs the unchanged
+            # origin to compute zero slide time. Keep the step count at zero.
+            wire_path = path
+            if not path and not (retained_ctx is not None and retained_ctx.retained):
+                wire_path = (actor.position,)
+            additional = displacement_additional(effect["effect_class"], path=wire_path)
             changed = [(actor, position)]
             target = actor
         uid = self.allocate_uid() if uid is None else uid

@@ -297,12 +297,21 @@ class Positions:
         finally:
             self.background_lock.release()
 
+    def _checkpoint_connection(self, transaction):
+        """Only a failed checkout is known to precede every checkpoint write."""
+        from psycopg_pool import PoolTimeout
+
+        try:
+            return transaction.enter_context(self.store.connection(timeout=0.25))
+        except PoolTimeout as error:
+            raise PositionOwnerBusy("Position checkpoint pool is busy") from error
+
     def _flush_one(self, **scope):
         if not self.has_dirty(**scope):
             return 0
         started = time.monotonic()
         with _recoverable_position_lock(), ExitStack() as transaction:
-            db = transaction.enter_context(self.store.connection(timeout=0.25))
+            db = self._checkpoint_connection(transaction)
             self.observe("pool", started, account_id=scope.get("account_id"))
             return self._flush(db, commit=transaction.close, **scope)
 

@@ -104,9 +104,11 @@ class NativeRuntimeFactoryTests(unittest.TestCase):
         self.effects = dict(self.spells["effects"]) if effects is None else effects
         self.contexts = NativeRuntimeContexts(
             # This fixture authoritatively scopes transmitted actor targets.
-            actor_candidates=lambda p, plan, e, i: (p.actors[i.target_id],)
-            if i.target_id is not None
-            else tuple(p.actors.values()),
+            actor_candidates=lambda p, plan, e, i: (
+                (p.actors[i.target_id],)
+                if i.target_id is not None
+                else tuple(p.actors.values())
+            ),
             resolution=lambda p, plan, e, i: EffectResolutionContext(
                 "EFFECTS_ONLY", "immediate", "actors", True
             ),
@@ -148,9 +150,9 @@ class NativeRuntimeFactoryTests(unittest.TestCase):
                 -1, 0, False, None, 100, False, False, False, 0, None
             ),
             rounding=lambda p, plan: 0.99,
-            uid_start=lambda p, plan: 200
-            if p.native_effect_uid_next is None
-            else p.native_effect_uid_next,
+            uid_start=lambda p, plan: (
+                200 if p.native_effect_uid_next is None else p.native_effect_uid_next
+            ),
         )
 
     def condition(self, preview, plan, effect, invocation):
@@ -280,7 +282,8 @@ class NativeRuntimeFactoryTests(unittest.TestCase):
         self.assertEqual(transaction.fight.actors[7].ap, 2)
         self.assertEqual(transaction.fight.native_effect_uid_next, 201)
         self.assertEqual(
-            [opcode for opcode, payload in transaction.packets], [12588, 12678, 12613]
+            [opcode for opcode, payload in transaction.packets],
+            [13494, 13420, 12588, 12678, 12613],
         )
         self.assertEqual(
             (

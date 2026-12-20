@@ -19,6 +19,7 @@ def should_rebuild_placement(fight, admitted_actors):
         admitted_actors
         or getattr(fight, "native_npc_initialization_receipts", {})
         or getattr(fight, "native_encounter_scene_state_receipts", {})
+        or getattr(fight, "native_controlled_scene_state_receipt", None)
         or (
             getattr(fight, "native_environment_glyphs_installed", False)
             and any(
@@ -109,6 +110,7 @@ def placement_messages(
     from .combat_companions import bootstrap_actor_type
 
     participants = []
+    controlled_scene = getattr(fight, "native_controlled_scene_state_receipt", None)
     for actor in actors:
         stats, effects = actor_payloads[actor.id]
         from .native_order_trial_encounter import policy_for
@@ -122,6 +124,13 @@ def placement_messages(
             from .combat_remote_effects import initial_order_actor_effects
 
             effects = initial_order_actor_effects(fight, actor.id)
+        if (
+            controlled_scene is not None
+            and controlled_scene.get("actor_id") == actor.id
+        ):
+            from .combat_remote_effects import initial_controlled_scene_effects
+
+            effects = initial_controlled_scene_effects(fight, actor.id)
         if (
             actor.id in getattr(fight, "native_npc_initialization_receipts", {})
             or actor.id in getattr(fight, "native_encounter_scene_state_receipts", {})
@@ -430,9 +439,9 @@ def create_placement(
         context = getattr(fight, "native_haven_world_combat_context", None)
         if context is not None:
             for row in helper_manifest["source"]["helpers"]:
-                fight.actors[
-                    row["actor_id"]
-                ].native_haven_world_combat_context = context
+                fight.actors[row["actor_id"]].native_haven_world_combat_context = (
+                    context
+                )
     from .combat_cosmetic_conditions import initialize_fresh_player_cosmetics
 
     initialize_fresh_player_cosmetics(pc, character)

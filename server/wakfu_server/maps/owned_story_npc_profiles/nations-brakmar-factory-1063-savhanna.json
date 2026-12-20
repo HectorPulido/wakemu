@@ -5,6 +5,7 @@
   "map_id": 1063,
   "policy_version": 1,
   "quest_id": 2771,
+  "render_requires": [],
   "requires": [
     "lebbocq-factory-attempt"
   ],
@@ -49,8 +50,8 @@
           0
         ]
       ],
-      "x": -24,
-      "y": 14,
+      "x": -23,
+      "y": 13,
       "z": 0,
       "direction": 3,
       "interaction_range": 1,
@@ -59,7 +60,7 @@
         "y": 13,
         "z": 0
       },
-      "provenance": "Reviewed local adjacent floor placement for the installed Savhanna actor. The original journal marker is elevated; the authored actor and its legal approach use the connected floor."
+      "provenance": "Savhanna stands on the clear floor in front of the red stage, beside the original approach at (-24, 13, 0). Keep her original direction 3 because model 117904043 lacks a direction 5 idle animation."
     }
   ]
 }

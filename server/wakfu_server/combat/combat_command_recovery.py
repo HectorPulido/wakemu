@@ -1,4 +1,5 @@
 """Selected-owner emergency cancellation, independent of native turn ACKs."""
+
 from dataclasses import dataclass
 
 
@@ -328,21 +329,36 @@ class CommandCancellation:
                 )
 
 
-def cancel(store, registry, session, *, groups=None, checkpoint_writer=None):
+def cancel(
+    store,
+    registry,
+    session,
+    *,
+    groups=None,
+    checkpoint_writer=None,
+    expired_placement=None,
+):
     """Commit all real wounds and release the complete unresolved PvE encounter.
 
-    Caller has authorized the travel command. Every affected socket retains
-    its shared object and consumes publication_recovery_aborted before any
-    further native combat publication. Travel is performed after this commit.
+    A placement timer can only cancel its own stalled placement. The ordinary
+    travel command may also take over a replacement lease. Both paths deliver
+    publication_recovery_aborted before any further native combat publication.
     """
     registry._live(session)
-    if checkpoint_writer is not None:
+    if expired_placement is None and checkpoint_writer is not None:
         bind_current_owners(store, registry, session.character_id, checkpoint_writer)
     with registry._locked_fight(
         character_id=session.character_id, registry=False
     ) as shared:
         if shared is None:
             return None
+        if expired_placement is not None:
+            from .placement_deadline import missing_ready_owner
+
+            if shared is not expired_placement or not missing_ready_owner(
+                shared, session
+            ):
+                return None
         if (
             shared.participants.get(session.account_id) != session
             or shared.fight.phase not in ("placement", "active", "finished")
@@ -397,6 +413,11 @@ def cancel(store, registry, session, *, groups=None, checkpoint_writer=None):
                 if not registry._lease_live(previous):
                     pending.pop(previous, None)
             for participant in shared.participants.values():
+                if (
+                    expired_placement is not None
+                    and participant.account_id not in shared.connected
+                ):
+                    continue
                 if registry._lease_live(participant):
                     pending[participant] = shared
             if registry.fights.get(shared.fight.id) is shared:

@@ -1,4 +1,5 @@
 """Public catalog invalidation and cache-outage regressions."""
+
 import threading
 import unittest
 from wakfu_server.shop_cache import PublicCatalogCache
@@ -75,7 +76,7 @@ class ShopCacheTests(unittest.TestCase):
         self.assertEqual(self.loads, 2)
 
     def test_corrupt_redis_is_replaced(self):
-        self.redis.values["wakemu:shop:public:v1:1"] = '{"articles": 1}'
+        self.redis.values["wakemu:shop:public:v2:1"] = '{"articles": 1}'
         self.assertEqual(self.cache().get()["articles"][0]["price_kamas"], 100)
         self.assertEqual(self.loads, 1)
         self.assertEqual(self.redis.writes, 1)
@@ -112,7 +113,7 @@ class ShopCacheTests(unittest.TestCase):
 
         cache.snapshot_loader = changing_load
         self.assertEqual(cache.get()["articles"][0]["price_kamas"], 400)
-        self.assertNotIn("wakemu:shop:public:v1:1", self.redis.values)
+        self.assertNotIn("wakemu:shop:public:v2:1", self.redis.values)
         self.assertEqual(self.loads, 2)
 
     def test_consistent_loader_revision_is_preserved(self):

@@ -72,6 +72,240 @@ class SourceQuestEncounterTests(unittest.TestCase):
                 )
             )
 
+    def test_observatory_requires_its_native_timer_gate_and_reviewed_waves(self):
+        row = source._interaction_binding(929, struct.pack(">qHH", 25063, 0, 0))
+        self.assertEqual((row["quest_id"], row["objective_id"]), (2497, 4941))
+        self.assertEqual(row["native_occupation_ms"], 3000)
+        self.assertEqual([len(wave) for wave in row["waves"]], [1, 2, 3])
+        self.assertIsNone(source._interaction_binding(922, source._source_body(row)))
+        self.assertIsNone(
+            source._interaction_binding(929, struct.pack(">qHH", 25063, 0, 1))
+        )
+        guard = source._ordinary_interaction_handoff(row)["criterion"]
+        current = dict(state(), running=[2497], completed=[2490, 2495])
+        self.assertTrue(source.source_guard(guard, current, is_hero=False))
+        self.assertFalse(source.source_guard(guard, current, is_hero=True))
+        current["objectives"].append(4941)
+        self.assertFalse(source.source_guard(guard, current, is_hero=False))
+        for changed in (
+            dict(row, native_occupation_ms=0),
+            dict(row, waves=row["waves"][:-1]),
+            dict(row, prelude_objective_id=4941),
+            dict(row, roster=row["waves"][1]),
+            dict(row, source=dict(row["source"], map_id=922)),
+        ):
+            with self.assertRaisesRegex(ValueError, "Observatory"):
+                source._ordinary_interaction_handoff(changed)
+
+    def test_public_clue_clearing_requires_a_return_path_and_manual_attack(self):
+        from wakfu_server.achievements import quest_encounter_clearing as clearing
+        from wakfu_server.combat_geometry import prepare_geometry
+
+        clue, road, target = (-6, -1, -44), (-5, -1, -44), (-4, -1, -44)
+        row = dict(
+            id="village-clue",
+            mode="encounter",
+            source=dict(
+                type="GenericActivableInteractiveElement", map_id=327, id=25334
+            ),
+            approaches=[list(clue)],
+            scenario=dict(id=2003),
+            quest_id=2670,
+            encounter_clearing=dict(
+                position=list(target),
+                instructions="Follow the road.",
+                evidence="The original tavern cannot host the battle.",
+            ),
+        )
+        geometry = dict(
+            map_id=327,
+            cells=[clue, road, target],
+            edges=[(clue, road), (road, target), (target, road)],
+        )
+        clearing.validate(row)
+        with self.assertRaises(ValueError):
+            clearing.validate(dict(row, mode="gather"))
+        with self.assertRaises(ValueError):
+            clearing.origin(prepare_geometry(geometry), row, clue)
+        geometry["edges"].append((road, clue))
+        native = prepare_geometry(geometry)
+        self.assertEqual(clearing.origin(native, row, clue), target)
+        with self.assertRaises(ValueError):
+            clearing.origin(native, row, road)
+
+        member = dict(id=-311, ref=3743, x=-3, y=-1, z=-44)
+        receipt = dict(group_key=[327, 0, 121], members=[member])
+        db = Mock()
+        db.execute.return_value.fetchone.side_effect = [
+            dict(payload=receipt),
+            dict(members=[member], status="available"),
+        ]
+        with (
+            patch.object(source, "_spawn") as spawn,
+            patch(
+                "wakfu_server.combat_monster_world.spawn_group", return_value=b"group"
+            ),
+        ):
+            result = source._finish_action(db, None, None, dict(id=7), row)
+        spawn.assert_not_called()
+        self.assertTrue(result["manual_attack"])
+        self.assertEqual(result["target"], member)
+        self.assertIn(b"(-3, -1)", result["packets"][0][1])
+
+    def test_amakna_inspections_preserve_center_mask_and_mine_trigger(self):
+        rows = {
+            row["source"]["id"]: row
+            for document in source.registered_documents()
+            for row in document["bindings"]
+            if row["quest_id"] in (4254, 4278, 4279)
+        }
+        self.assertEqual(len(rows), 11)
+        lookout = rows[30880]
+        self.assertEqual(lookout["native_occupation_ms"], 4000)
+        self.assertEqual(lookout["approaches"], [[-20, -135, 70]])
+        center = lookout["source"]
+        matches = source._matches_source_approach
+        self.assertTrue(matches(center, "gather", [-20, -135, 70]))
+        self.assertFalse(matches(center, "gather", [-20, -135, 69]))
+        self.assertFalse(matches(center, "gather", [-21, -135, 70]))
+        self.assertFalse(matches(center, "encounter", [-20, -135, 70]))
+        self.assertFalse(
+            matches(dict(center, payload_hex="00"), "gather", [-20, -135, 70])
+        )
+        gate = rows[30095]["source"]
+        self.assertTrue(matches(gate, "gather", [91, 79, 0]))
+        self.assertFalse(matches(gate, "gather", [91, 80, 0]))
+        mine = rows[30905]
+        self.assertEqual(mine["objective_id"], 8895)
+        self.assertEqual(mine["roster"], [{"reference": 4879, "count": 3}])
+        self.assertEqual(len(mine["activation_cells"]), 8)
+        before = dict(state(), running=[4276, 4279], objectives=[8892, 8893])
+        guard = mine["action"]["criterion"]
+        self.assertFalse(source.source_guard(guard, before, is_hero=False))
+        before["objectives"].append(8894)
+        self.assertTrue(source.source_guard(guard, before, is_hero=False))
+        self.assertFalse(source.source_guard(guard, before, is_hero=True))
+        before["objectives"].append(8895)
+        self.assertFalse(source.source_guard(guard, before, is_hero=False))
+
+    def test_mine_walkon_allows_only_the_actual_single_walk_floor(self):
+        from wakfu_server.combat_sn_path import NativePhysicalSurface, NativeSnColumns
+
+        row = next(
+            row
+            for document in source.registered_documents()
+            for row in document["bindings"]
+            if row["source"]["id"] == 30905
+        )
+        body = struct.pack(">qHH", 30905, 5, 0)
+
+        def crossing(point, path=(), *, instance=0, packet=body):
+            character = dict(
+                self.character,
+                map_id=1207,
+                instance_id=instance,
+                x=point[0],
+                y=point[1],
+                z=point[2],
+            )
+            source._source_position(character, row, packet, approved_positions=path)
+
+        for east, slope, west in (
+            ((-87, -28, 1), (-88, -28, 1), (-89, -28, 1)),
+            ((-87, -26, 0), (-88, -26, 3), (-89, -26, 0)),
+        ):
+            with self.subTest(slope=slope):
+                self.assertNotIn(list(slope), row["activation_cells"])
+                crossing(slope)
+                crossing(west, (east, slope, west))
+                for point, path in (
+                    (east, (east,)),
+                    (west, (east, slope)),
+                    (west, (east, list(slope), west)),
+                    (west, (east, (*slope[:2], slope[2] + 1), west)),
+                    ((*slope[:2], slope[2] + 1), ()),
+                ):
+                    with self.assertRaisesRegex(ValueError, "actual movement path"):
+                        crossing(point, path)
+                with self.assertRaisesRegex(ValueError, "private context"):
+                    crossing(slope, instance=1)
+                with self.assertRaisesRegex(ValueError, "native WALKON polygon"):
+                    crossing(slope, packet=struct.pack(">qHH", 30905, 5, 1))
+
+        with patch.object(NativeSnColumns, "from_published") as published:
+            crossing((-88, -27, 0))
+            crossing((-89, -27, 0), ((-88, -27, 0), (-89, -27, 0)))
+            published.assert_not_called()
+            slope = NativePhysicalSurface(1, 0, 0, 0, 1, False)
+            for surfaces in (
+                (),
+                (slope, NativePhysicalSurface(9, 0, 0, 0, 1, False)),
+                (NativePhysicalSurface(1, -1, 0, 0, 1, False),),
+                (NativePhysicalSurface(1, 0, 0, 0, 1, True),),
+            ):
+                published.return_value.column.return_value = surfaces
+                with self.assertRaisesRegex(ValueError, "actual movement path"):
+                    crossing((-88, -28, 1))
+
+    def test_mine_walk_uses_normal_quest_operation_only_on_missed_columns(self):
+        east, slope, west = (-87, -26, 0), (-88, -26, 3), (-89, -26, 0)
+        literal = (-88, -27, 0)
+        origin = dict(zip("xyz", east))
+        character = dict(self.character, map_id=1207, **dict(zip("xyz", west)))
+        approved = {east, slope, west}
+        packet = struct.pack(">qHH", 30905, 5, 0)
+        state = SimpleNamespace(
+            character=character,
+            account_id=2,
+            generation="owner",
+            body=b"movement",
+            loaded=True,
+            environment_ticket=None,
+            quest_source_ticket=None,
+        )
+        runtime = Mock()
+        runtime.POSITIONS.account_barrier.return_value = nullcontext()
+        session = SimpleNamespace(
+            state=state, runtime=runtime, environment_blocked=Mock(return_value=False)
+        )
+        with patch.object(source, "interact") as interact:
+            for cells in ({east, west}, {east, slope}, {east, literal, slope, west}):
+                self.assertFalse(dispatch.handle(session, walk=(origin, cells)))
+            self.assertFalse(
+                dispatch.handle(session, walk=(dict(zip("xyz", slope)), approved))
+            )
+            character["instance_id"] = 99
+            self.assertFalse(dispatch.handle(session, walk=(origin, approved)))
+            character["instance_id"] = 0
+            runtime.POSITIONS.account_barrier.assert_not_called()
+            ticket = {"binding": "amakna-4279-mine-cracklers"}
+            interact.return_value = dict(
+                handled=True,
+                character=character,
+                packets=[],
+                target=None,
+                ticket=ticket,
+            )
+            self.assertTrue(dispatch.handle(session, walk=(origin, approved)))
+            self.assertIs(state.quest_source_ticket, ticket)
+            self.assertEqual(state.body, b"movement")
+            state.body = packet
+            self.assertTrue(dispatch.handle(session))
+            interact.assert_called_once_with(
+                runtime.STORE,
+                runtime.COMBAT_GROUPS,
+                2,
+                "owner",
+                character,
+                packet,
+                loaded=True,
+                blocked=False,
+                approved_positions=tuple(approved),
+            )
+            runtime.flush_positions.assert_called_once_with(
+                account_id=2, generation="owner", character_id=7
+            )
+
     def test_sewer_declarations_reuse_exact_sources_native_floor_and_scenario_guards(
         self,
     ):
@@ -119,6 +353,19 @@ class SourceQuestEncounterTests(unittest.TestCase):
             nest,
             struct.pack(">qHH", 24126, 0, 0),
         )
+
+    def test_client_walks_south_of_fluid_case_before_sending_interaction(self):
+        case = next(
+            row for row in self.document["bindings"] if row["source"]["id"] == 24139
+        )
+        body = struct.pack(">qHH", 24139, 0, 0)
+        player = dict(self.character, map_id=546, x=59, y=-30, z=0)
+        source._source_position(player, case, body)
+        for x, y, z in ((59, -29, 0), (59, -30, 1), (58, -31, 0), (60, -30, 0)):
+            with self.subTest(x=x, y=y, z=z), self.assertRaises(ValueError):
+                source._source_position(dict(player, x=x, y=y, z=z), case, body)
+        with self.assertRaises(ValueError):
+            source._source_position(dict(player, instance_id=1), case, body)
 
     def test_four_astrub_field_rosters_keep_owner_attack_path_with_full_native_formation(
         self,
@@ -393,6 +640,178 @@ class SourceQuestEncounterTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "original group"):
             source.group_owners(db, [damaged])
 
+    def test_moon_return_guides_only_the_owner_once_after_available_groups(self):
+        from wakfu_server.application.world_publication import available_group_packets
+        from wakfu_server.ecology_feedback import information
+
+        db = Mock()
+        runtime = SimpleNamespace(
+            STORE=SimpleNamespace(connection=lambda: nullcontext(db)),
+            owned_scene_spawn_group=lambda members, group_id: bytes([group_id]),
+        )
+        rows = []
+        groups = []
+        for uid, ref, owner, x, y in (
+            (1, 3868, 7, 45, -126),
+            (2, 3867, 7, 31, 20),
+            (3, 3972, 8, 30, 21),
+            (4, 3972, None, 23, 24),  # Public animal of the same breed.
+        ):
+            members = [
+                dict(id=-uid, ref=ref, map_id=999, instance_id=0, x=x, y=y, z=-80)
+            ]
+            groups.append(dict(key=(999, 0, uid), members=members))
+            if owner is None:
+                continue
+            hunt = next(
+                row
+                for row in source._all_bindings()
+                if row["quest_id"] == 3572 and row["roster"][0]["reference"] == ref
+            )
+            rows.append(
+                dict(
+                    character_id=owner,
+                    event_key=f"quest-source-actor:{uid}",
+                    payload=dict(
+                        schema=source.SCHEMA,
+                        owner=owner,
+                        binding=hunt["id"],
+                        source_sha256=source._source_digest(hunt),
+                        group_key=[999, 0, uid],
+                        members=members,
+                    ),
+                )
+            )
+        db.execute.return_value.fetchall.return_value = rows
+
+        def snapshot(peer, owner, available):
+            character = dict(id=owner, map_id=999, instance_id=0)
+            return list(available_group_packets(runtime, peer, character, available))
+
+        peer = SimpleNamespace()
+        actors = [(12608, bytes([uid])) for uid in (1, 2, 4)]
+        hint = information(
+            "Look for your Moon archmonsters near (45, -126) and (31, 20)."
+        )
+        self.assertEqual(snapshot(peer, 7, groups), [*actors, hint])
+        db.execute.assert_called_once()  # The actor ownership query also supplies the hint.
+        self.assertEqual(snapshot(peer, 7, groups), actors)
+        self.assertEqual(
+            snapshot(SimpleNamespace(), 8, groups),
+            [
+                (12608, bytes([3])),
+                (12608, bytes([4])),
+                information("Look for your Moon archmonster near (30, 21)."),
+            ],
+        )
+        # On return, neither a defeated target nor an unowned lookalike is a clue.
+        self.assertEqual(snapshot(SimpleNamespace(), 7, groups[2:]), [actors[-1]])
+        rows[0]["payload"]["source_sha256"] = "0" * 64
+        self.assertEqual(snapshot(SimpleNamespace(), 7, groups[:1]), actors[:1])
+
+    def test_sylargh_approach_replaces_only_the_receipted_speaker_and_can_cancel(self):
+        from wakfu_server import combat_monster_world, npc_world
+        from wakfu_server.achievements import sadida_sylargh_encounter as sylargh
+
+        row = next(r for r in source._all_bindings() if r["id"] == sylargh.BINDING)
+        members = [
+            dict(id=-1125900125154688, ref=2354, x=-6, y=127, z=0),
+            dict(id=-1125900125154689, ref=2351, x=-2, y=123, z=0),
+        ]
+        receipt = dict(
+            self.payload,
+            members=members,
+            group_key=[1264, 0, 1438033410396374],
+            binding=row["id"],
+            source_sha256=source._source_digest(row),
+        )
+        character = dict(self.character, map_id=1264, x=-6, y=123)
+        self.assertIsNone(
+            source._replacement_speaker(dict(receipt, source_sha256="old"))
+        )
+        self.assertIsNone(
+            source._replacement_speaker(dict(receipt, members=members[::-1]))
+        )
+        self.assertIsNone(source._replacement_speaker(self.payload))
+        with patch.object(
+            combat_monster_world, "spawn_group", return_value=b"hostiles"
+        ):
+            result = source._encounter_result(character, row, receipt, members)
+        key = tuple(receipt["group_key"])
+        group = dict(key=key, members=members)
+        db = Mock()
+        db.execute.return_value.fetchall.return_value = [
+            dict(
+                character_id=7,
+                event_key=f"quest-source-actor:{-member['id']}",
+                payload=receipt,
+            )
+            for member in members
+        ]
+        runtime = SimpleNamespace(
+            WORLD=Mock(), STORE=Mock(), send=Mock(), send_batch=Mock()
+        )
+        runtime.STORE.connection.return_value = nullcontext(db)
+        # Fresh selection and group release show the dialogue again. The
+        # stored group still belongs to the same owner for an ordinary retry.
+        self.assertEqual(source.visible_groups(db, [group], 7), [])
+        self.assertEqual(source.visible_groups(db, [group], 8), [])
+        self.assertTrue(source.admit(db, character, members, key))
+        WorldPublication(runtime).publish_available_group(key, members)
+        runtime.WORLD.emit_location.assert_not_called()
+        current = SimpleNamespace(
+            connection=object(),
+            service="world",
+            loaded=True,
+            generation="lease",
+            fight=None,
+            pending_actor_approach=None,
+        )
+        session = SimpleNamespace(state=current, runtime=runtime)
+        remove = combat_monster_world.remove_message
+        retired = remove([m["id"] for m in members])
+        speaker = (12608, b"speaker")
+        with (
+            patch.object(
+                npc_world, "load_scene", return_value=[dict(actor_id=sylargh.ACTOR)]
+            ) as scene,
+            patch.object(npc_world, "spawn", return_value=speaker),
+        ):
+            dispatch._apply(session, result)
+            self.assertEqual(
+                [call.args[2:] for call in runtime.send.call_args_list],
+                [remove([sylargh.ACTOR]), (12608, b"hostiles")],
+            )
+            dispatch.poll(session)
+            current.pending_actor_approach = dict(
+                opcode=13130, body=current.pending_guardian_attack
+            )
+            current.pending_guardian_attack = None
+            dispatch.poll(session)
+            scene.assert_not_called()
+            current.pending_actor_approach = None
+            dispatch.poll(session)
+            dispatch.poll(session)
+            runtime.send_batch.assert_called_once_with(
+                current.connection, "world", [retired, speaker]
+            )
+            # Failed immediate admission after the personal offer disappeared.
+            scene.return_value = []
+            dispatch._apply(session, result)
+            current.pending_guardian_attack = None
+            dispatch.poll(session)
+            self.assertEqual(runtime.send_batch.call_args.args[2], [retired])
+            # Placement and a superseded lease both surrender the temporary
+            # swap without forcing the speaker back after a real victory.
+            for fight, generation in ((object(), "lease"), (None, "new")):
+                dispatch._apply(session, result)
+                current.pending_guardian_attack = None
+                current.fight, current.generation = fight, generation
+                dispatch.poll(session)
+                self.assertIsNone(current.quest_source_approach)
+            self.assertEqual(runtime.send_batch.call_count, 2)
+            self.assertEqual(scene.call_count, 2)
+
     def test_ordinary_monsters_have_no_owner_or_settlement_queries(self):
         db = Mock()
         group = dict(key=(527, 0, 999), members=[dict(id=-444, ref=2616)])
@@ -607,9 +1026,10 @@ class SourceQuestEncounterTests(unittest.TestCase):
             (fight, dict(character, instance_id=19), originals, "original owner"),
             (fight, character, wrong_roster, "reviewed native formation"),
         ):
-            with self.subTest(rejection=rejection), patch.object(
-                source, "_advance"
-            ) as advance:
+            with (
+                self.subTest(rejection=rejection),
+                patch.object(source, "_advance") as advance,
+            ):
                 if rejection is None:
                     self.assertEqual(
                         source.settle(
@@ -669,21 +1089,17 @@ class SourceQuestEncounterTests(unittest.TestCase):
         store.character.return_value = self.character
         store.now.return_value = datetime(2026, 1, 1, tzinfo=timezone.utc)
         groups = SimpleNamespace(lock=nullcontext())
-        with patch("wakfu_server.paid_containers._leased_owner"), patch(
-            "wakfu_server.environment_interactions._guard"
-        ), patch.object(source, "_owner"), patch.object(
-            source, "_publication", return_value={}
-        ), patch.object(
-            source, "_source_position"
-        ), patch.object(
-            source, "_eligible", return_value=(state(), {})
-        ), patch.object(
-            source.storage, "record_event", return_value=True
-        ), patch.object(
-            source, "_spawn"
-        ) as spawn, patch.object(
-            source, "_advance"
-        ) as advance:
+        with (
+            patch("wakfu_server.paid_containers._leased_owner"),
+            patch("wakfu_server.environment_interactions._guard"),
+            patch.object(source, "_owner"),
+            patch.object(source, "_publication", return_value={}),
+            patch.object(source, "_source_position"),
+            patch.object(source, "_eligible", return_value=(state(), {})),
+            patch.object(source.storage, "record_event", return_value=True),
+            patch.object(source, "_spawn") as spawn,
+            patch.object(source, "_advance") as advance,
+        ):
             result = source.interact(
                 store,
                 groups,
@@ -743,7 +1159,7 @@ class SourceQuestEncounterTests(unittest.TestCase):
                     session.state.service,
                     *information(
                         "This interaction is unavailable. Move next to the object and try again."
-                    )
+                    ),
                 )
                 self.assertFalse(hasattr(session.state, "rejection"))
                 if not isinstance(error, ValueError):

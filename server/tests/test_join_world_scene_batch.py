@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import wakfu_server
+from wakfu_server.application.session_protocol import _initial_public_scene
 from wakfu_server.application.session_world import WorldSessionMixin
 from wakfu_server.application.world_publication import WorldPublication
 from wakfu_server.heroes import ensure_company_party
@@ -14,6 +15,32 @@ from wakfu_server.world import World
 
 
 class WorldJoinSceneBatchTests(unittest.TestCase):
+    def test_first_action_replay_only_reuses_same_public_scene(self):
+        state = SimpleNamespace(
+            character={"id": 27, "map_id": 527, "instance_id": 0},
+            generation="lease",
+            fight=None,
+            combat_session=None,
+        )
+        for opcode in (14689, 13331, 12449, 12366):
+            with self.subTest(opcode=opcode):
+                state.opcode = opcode
+                joined = _initial_public_scene(state)
+                self.assertEqual(joined, (27, "lease", 527, 0))
+                with patch.dict(state.character, map_id=528):
+                    self.assertNotEqual(_initial_public_scene(state), joined)
+                with patch.object(state, "generation", "replaced"):
+                    self.assertNotEqual(_initial_public_scene(state), joined)
+                with patch.dict(state.character, instance_id=41):
+                    self.assertIsNone(_initial_public_scene(state))
+                with patch.dict(state.character, map_id=9):
+                    self.assertIsNone(_initial_public_scene(state))
+                with patch.object(state, "combat_session", object()):
+                    self.assertIsNone(_initial_public_scene(state))
+        for opcode in (13130, 12995, 13222, 12058):
+            state.opcode = opcode
+            self.assertIsNone(_initial_public_scene(state))
+
     def test_player_attachment_does_not_lock_monsters_and_scene_order_is_preserved(
         self,
     ):

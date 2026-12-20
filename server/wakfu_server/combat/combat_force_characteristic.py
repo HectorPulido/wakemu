@@ -1,4 +1,5 @@
 """eYO fixed-PC assignments: setters clamp, removal never reverses them."""
+
 from .combat_source_parent_index import OwnedStateSourceRow
 from .combat_parameters import parameter_value
 from .combat_maximum_resource import _snapshot, _int32, effective_maximum
@@ -11,15 +12,24 @@ from .combat_effects import _integer, _varint
 from .combat_effect_removal import running_effect_removal
 
 
-def forced_parameters(parameters, level, *, caster_current, target_maximum, rng):
+def forced_parameters(
+    parameters, level, *, caster_current, target_maximum, rng, dungeon_hp_percent=None
+):
     if len(parameters) not in (0, 2, 4, 6):
         raise ValueError("Unsupported native eYO parameter count")
     value = parameter_value(parameters, 0, level) if parameters else caster_current
     maximum = len(parameters) >= 4 and parameter_value(parameters, 1, level) == 1
     percent = len(parameters) >= 6 and parameter_value(parameters, 2, level) == 1
     if percent:
+        product = target_maximum * value
+        # A large Stasis boss can exceed int32 before division even though
+        # its scaled HP fits. All other eYO assignments keep native wrapping.
+        if maximum and value == dungeon_hp_percent and product > 0x7FFFFFFF:
+            scaled = product / 100
+        else:
+            scaled = _float(_float(_int32(product)) / _float(100))
         value = stochastic_native_round(
-            _float(_float(_int32(target_maximum * value)) / _float(100)),
+            scaled,
             (rng if callable(rng) else rng.random),
         )
     return value, maximum, percent
@@ -94,20 +104,30 @@ class NativeForcedCharacteristicHandler:
             actor, stat
         )
         caster_current = _snapshot(caster, stat)[0] if not effect["parameters"] else 0
+        dungeon_hp_percent = None
+        if constructor and stat == 1 and effect["effect_class"] == 16:
+            from wakfu_server.dungeon_combat_scaling import constructor_hp_percent
+
+            dungeon_hp_percent = constructor_hp_percent(
+                self.fight, actor, invocation.reference
+            )
         value, set_maximum, is_percent = forced_parameters(
             effect["parameters"],
             invocation.level,
             caster_current=caster_current,
             target_maximum=maximum,
             rng=self.rng,
+            dungeon_hp_percent=dungeon_hp_percent,
         )
         from .combat_value_transfer import apply_context_value
 
         value = apply_context_value(
             value,
-            None
-            if invocation.native_context_hex is None
-            else bytes.fromhex(invocation.native_context_hex),
+            (
+                None
+                if invocation.native_context_hex is None
+                else bytes.fromhex(invocation.native_context_hex)
+            ),
         )
         after, updated_raw, updated = forced_transition(
             value=value,

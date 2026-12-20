@@ -26,9 +26,9 @@ class MonsterHarvestEcologyTests(PostgresCase):
 
     def test_extraction_is_neutral_receipted_and_replay_is_silent(self):
         expected = information(
-            "Ecosistema: población 0 → 0; rango de equilibrio 1–128. "
-            "Tu acción no reduce el desequilibrio: sin cambio de afinidad. "
-            "Afinidad: Neutral → Neutral."
+            "Population 0 → 0. Balance range 0–10. "
+            "Your action maintained the balance. Affinity did not change. "
+            "Affinity Neutral → Neutral."
         )
         with self.store.connection() as db:
             first = change(
@@ -82,8 +82,8 @@ class MonsterHarvestEcologyTests(PostgresCase):
             packets,
             [
                 information(
-                    "Ecosistema: extraer este producto no elimina al monstruo "
-                    "ni cambia tu afinidad. Población regional no disponible."
+                    "Harvesting this product leaves the monster and your affinity unchanged. "
+                    "Regional population data is unavailable."
                 )
             ],
         )

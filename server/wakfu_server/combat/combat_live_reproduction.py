@@ -71,6 +71,13 @@ class LiveReplayContext:
             "turn_end_provider": "turn_end",
             "expiration_runtime_factory": "expiration_factory",
         }
+        # Current Ready binds these three providers on an owned factory.
+        # Older captures keep the qualified Ready closures above.
+        owned_names = {
+            "turn_start_provider": "OwnedExpirationFactory.turn_start",
+            "turn_end_provider": "OwnedExpirationFactory.turn_end",
+            "expiration_runtime_factory": "OwnedExpirationFactory",
+        }
         local_names = {
             "stats_serializer": {"session.<locals>.current_combat_stats"},
             "runtime_stats_serializer": {"session.<locals>.current_combat_stats"},
@@ -102,7 +109,12 @@ class LiveReplayContext:
                     for qualified in local_names[field]
                 }
             )
-            if not ready and not local and not application:
+            owned = (
+                module == "wakfu_server.combat_expiration_provider"
+                and field in owned_names
+                and name == owned_names[field]
+            )
+            if not ready and not local and not application and not owned:
                 raise LiveProviderReplayError("Unqualified live provider: " + field)
 
     def _peek(self, label=None):

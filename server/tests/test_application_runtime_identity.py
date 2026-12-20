@@ -108,6 +108,23 @@ class ExtractedProviderIdentityTests(unittest.TestCase):
             ):
                 self.validate({"stats_serializer": dict(module=module, qualname=name)})
 
+    def test_owned_expiration_provider_names_are_bound_to_their_exact_roles(self):
+        from wakfu_server.combat_expiration_provider import OwnedExpirationFactory
+
+        providers = {
+            "turn_start_provider": OwnedExpirationFactory.turn_start,
+            "turn_end_provider": OwnedExpirationFactory.turn_end,
+            "expiration_runtime_factory": OwnedExpirationFactory,
+        }
+        for field, provider in providers.items():
+            identity = dict(module=provider.__module__, qualname=provider.__qualname__)
+            self.validate({field: identity})
+            for wrong in (set(providers) - {field}) | {"stats_serializer"}:
+                with self.assertRaises(LiveProviderReplayError):
+                    self.validate({wrong: identity})
+            with self.assertRaises(LiveProviderReplayError):
+                self.validate({field: dict(identity, module="other")})
+
     def test_imported_application_bootstrap_rejects_heap_freeze(self):
         name = "wakfu_server.application.bootstrap"
         with patch.dict(sys.modules, {name: ModuleType(name)}):

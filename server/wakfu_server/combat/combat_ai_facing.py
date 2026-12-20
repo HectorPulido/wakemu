@@ -4,9 +4,25 @@ Certified personal damage forecasts win when available. Otherwise offensive
 characteristics provide a relative heuristic, not a simulated legal attack.
 No catalogs, opponent clones or extra native projections are loaded here.
 """
+
 import math
 
 from .combat_effective_control import effective_affiliation, effective_server_controlled
+
+
+class PendingFacing:
+    """Keep advisory evidence local to a single private NPC turn boundary."""
+
+    def __init__(self, evidence, expired):
+        self.evidence = evidence
+        self.expired = expired
+        self.fallback = False
+
+    def resolve(self):
+        if self.expired():
+            self.fallback = True
+            return None
+        return self.evidence
 
 
 def choose(fight, actor, evidence=None):
@@ -178,9 +194,11 @@ def choose(fight, actor, evidence=None):
     selected["basis"] = (
         "certified_native_personal_loss"
         if selected["certifiedLoss"] > 0
-        else "native_offensive_characteristics_heuristic"
-        if selected["offensivePotential"] > 0
-        else "observed_damage_and_proximity_fallback"
+        else (
+            "native_offensive_characteristics_heuristic"
+            if selected["offensivePotential"] > 0
+            else "observed_damage_and_proximity_fallback"
+        )
     )
     return selected
 

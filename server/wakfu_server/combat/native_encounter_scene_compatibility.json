@@ -585,6 +585,57 @@
           "encounter_scene": null
         }
       ]
+    },
+    {
+      "route_key": "native_dungeon_95",
+      "policy_version": 6,
+      "configuration_sha256": "835d20bd1e5959389290ad4475dc2e8a299bbbb6ce8482a54f6cc1dd156137b2",
+      "plan_sha256": "8a024711cdae338ee33d193042055cdf7b2052b9417b89b9873994f4878a7ca2",
+      "document_sha256": "a016d69f329f61089ce4ab46fc649e24be776ccc6caf004f66c2c79e40fbff07",
+      "rooms": [
+        {
+          "room_order": 1,
+          "room_sha256": "6981485eaa242e376ec492d1007b6dd06c4687841a0238f0dd1f6e1ce6239645",
+          "encounter_scene": null
+        },
+        {
+          "room_order": 2,
+          "room_sha256": "1f9bd626e7f285d318b3f3e9c47800f4e14900686f98d08db9290fccc8d99d08",
+          "encounter_scene": {
+            "schema_version": 1,
+            "policy_id": "wakemu.vertox.native-clock-placement-v1",
+            "authority": "authorized_wakemu_native_content_reconstruction",
+            "source_uri": "native:map916/room2/effect146219/area818",
+            "full_room_scope": true,
+            "evidence": "The twelve raised hour marks surround the isolated native clock tile. Facing 3 at six cells north fits effect 146219 without extending the fight down the entrance corridor. Reconstructed start, no scripted clock.",
+            "isolated_center_region": {
+              "center": [
+                -1,
+                -113,
+                8
+              ],
+              "radius": 8,
+              "cells_sha256": "d43eeb96b9f160c32272e30d05fea0b846a7c56ba1e0ac7a7e48878b11c42c47"
+            },
+            "fixed_actor_placements": [
+              {
+                "reference": 3398,
+                "cell": [
+                  -1,
+                  -119,
+                  8
+                ],
+                "direction": 3,
+                "source": {
+                  "kind": "authorized_native_content_reconstruction",
+                  "uri": "native:map916/QI/physical-surfaces",
+                  "sha256": "29ab9967123b7ed7f2daca552287a707a4df101f26622b6b75306ecc45017aa6"
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "schema_version": 1

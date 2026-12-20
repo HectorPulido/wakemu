@@ -1,4 +1,5 @@
 """Personal ecology participates in the caller's successful flora transaction."""
+
 from .planting_cells import surface
 from .ecology_population import snapshot
 from .ecology_policy import decision
@@ -23,11 +24,11 @@ def change(db, character_id, resource, *, operation, action):
     definition = RESOURCES[resource["resource_reference"]]
     if definition["monster_resource"]:
         message = (
-            "Ecosistema: semilla de monstruo plantada. Todavía no cuenta como "
-            "población viva; la afinidad se evalúa cuando nace el monstruo."
+            "Monster seed planted. The monster will count toward the population "
+            "when it hatches. Your affinity will be evaluated then."
             if action == "plant"
-            else "Ecosistema: esta semilla no es un monstruo vivo; "
-            "esta acción no modifica tu afinidad Wakfu/Stasis."
+            else "The monster has not hatched yet. "
+            "Your Wakfu/Stasis affinity is unchanged."
         )
         return {
             "packets": [information(message)],
@@ -48,8 +49,7 @@ def change(db, character_id, resource, *, operation, action):
         return {
             "packets": [
                 information(
-                    "Ecosistema: región del recurso no disponible; "
-                    "no se aplica un cambio de afinidad sin esos datos."
+                    "The resource’s region is unknown. " "Your affinity is unchanged."
                 )
             ],
             "reason": "native_region_unavailable",
@@ -68,8 +68,8 @@ def change(db, character_id, resource, *, operation, action):
         return {
             "packets": [
                 information(
-                    "Ecosistema: población regional incompleta; "
-                    "no se aplica un cambio de afinidad sin esos datos."
+                    "Regional population data is incomplete. "
+                    "Your affinity is unchanged."
                 )
             ],
             "reason": "incomplete_native_population",

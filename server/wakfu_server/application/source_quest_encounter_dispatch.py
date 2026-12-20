@@ -25,14 +25,88 @@ def _apply(session, result):
     target = result["target"]
     if target is None:
         return
+    swap = result.get("speaker_swap")
+    if swap is not None:
+        from wakfu_server.combat_monster_world import remove_message
+
+        speaker, members = swap
+        runtime.send(state.connection, state.service, *remove_message([speaker]))
     runtime.send(state.connection, state.service, *result["scene_packet"])
     if result.get("manual_attack"):
+        for update in result.get("scene_updates", ()):
+            runtime.send(state.connection, state.service, *update)
         return
     # Reuse the normal session dispatch queue, so request-local admission
     # fields are initialized through the same path as a genuine attack.
     state.pending_guardian_attack = struct.pack(
         ">qiihB", target["id"], target["x"], target["y"], target["z"], 0
     )
+    if swap is not None:
+        state.quest_source_approach = (
+            state.generation,
+            tuple(state.character[k] for k in ("id", "map_id", "instance_id")),
+            state.pending_guardian_attack,
+            speaker,
+            members,
+        )
+
+
+def _finish_approach(session, swap):
+    """Reverse a cancelled approach. A real battle owns its normal scene return."""
+    state, runtime = session.state, session.runtime
+    generation, owner, attack, speaker, members = swap
+    if (
+        not state.loaded
+        or state.character is None
+        or generation != state.generation
+        or owner != tuple(state.character[k] for k in ("id", "map_id", "instance_id"))
+        or state.fight is not None
+    ):
+        state.quest_source_approach = None
+        return
+    walking = state.pending_actor_approach
+    if state.pending_guardian_attack == attack or (
+        walking and walking["opcode"] == 13130 and walking["body"] == attack
+    ):
+        return
+    from wakfu_server import npc_world
+    from wakfu_server.combat_monster_world import remove_message
+
+    with runtime.STORE.connection() as db:
+        rows = npc_world.load_scene(
+            db, owner[1], owner[2], character=state.character, store=runtime.STORE
+        )
+    packets = [remove_message(members)]
+    packets.extend(npc_world.spawn(row) for row in rows if row["actor_id"] == speaker)
+    runtime.send_batch(state.connection, state.service, packets)
+    state.quest_source_approach = None
+
+
+def moogrr_contest(session):
+    from wakfu_server.achievements import amakna_moogrr_contest
+
+    state, runtime = session.state, session.runtime
+    reply = (
+        state.npc_dialogue_session,
+        state.character,
+        state.body,
+        state.outcome["packets"],
+    )
+    if not amakna_moogrr_contest.accepted(*reply):
+        return
+    if not state.loaded or session.environment_blocked():
+        raise ValueError("The Moogrr contest requires a ready scene")
+    result = amakna_moogrr_contest.start(
+        runtime.STORE,
+        runtime.COMBAT_GROUPS,
+        state.account_id,
+        state.generation,
+        state.character,
+        state.npc_dialogue_session,
+        state.body,
+        state.outcome["packets"],
+    )
+    _apply(session, result)
 
 
 def ghost_dialogue(session):
@@ -138,11 +212,13 @@ def eminence_dialogue(session):
     _apply(session, result)
 
 
-def handle(session):
+def handle(session, *, walk=None):
     from wakfu_server.achievements import source_quest_encounters
 
     state, runtime = session.state, session.runtime
-    if not source_quest_encounters.recognizes(state.character["map_id"], state.body):
+    if walk is None and not source_quest_encounters.recognizes(
+        state.character["map_id"], state.body
+    ):
         return False
     if getattr(state, "quest_source_ticket", None) is not None:
         return True
@@ -151,25 +227,40 @@ def handle(session):
     from wakfu_server.ecology_feedback import information
 
     try:
+        if walk is not None:
+            origin, approved = walk
+            body = source_quest_encounters.walkon_floor_request(
+                state.character, origin, approved
+            )
+            if body is None or not state.loaded or state.environment_ticket is not None:
+                return False
+        else:
+            body = state.body
         with runtime.POSITIONS.account_barrier(state.account_id):
             runtime.flush_positions(
                 account_id=state.account_id,
                 generation=state.generation,
                 character_id=state.character["id"],
             )
+            blocked = (
+                session.environment_blocked() or state.environment_ticket is not None
+            )
+            if walk is not None and blocked:
+                return False
+            if walk is None:
+                approved = getattr(
+                    getattr(state, "movement_state", None), "approved", ()
+                )
             result = source_quest_encounters.interact(
                 runtime.STORE,
                 runtime.COMBAT_GROUPS,
                 state.account_id,
                 state.generation,
                 state.character,
-                state.body,
+                body,
                 loaded=state.loaded,
-                blocked=session.environment_blocked()
-                or state.environment_ticket is not None,
-                approved_positions=tuple(
-                    getattr(getattr(state, "movement_state", None), "approved", ())
-                ),
+                blocked=blocked,
+                approved_positions=tuple(approved),
             )
             if not result["handled"]:
                 return False
@@ -196,6 +287,9 @@ def handle(session):
 def poll(session):
     """Finish the reviewed source delay; untouched sessions do no extra SQL."""
     state, runtime = session.state, session.runtime
+    swap = getattr(state, "quest_source_approach", None)
+    if swap is not None:
+        _finish_approach(session, swap)
     ticket = getattr(state, "quest_source_ticket", None)
     if isinstance(ticket, dict) and ticket.get("schema") in (
         "owned-generic-entry-ticket-v1",

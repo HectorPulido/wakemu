@@ -3,7 +3,17 @@
 Membership snapshot/generation fencing prevents the first client from releasing
 other clients' pending presentation. No timeout synthesizes a client ACK.
 """
+
 import struct
+
+
+class StaleTurnAck(ValueError):
+    """A live recipient reported an older native timeline counter."""
+
+    def __init__(self, expected, received):
+        super().__init__("Invalid/stale shared turn ACK")
+        self.expected = expected
+        self.received = received
 
 
 class AckBarrier:
@@ -25,11 +35,16 @@ class AckBarrier:
         self.received = set()
 
     def accept(self, session, body):
-        if (
-            len(body) != 4
-            or self.turn is None
-            or struct.unpack(">i", body)[0] != self.turn
-        ):
+        if len(body) != 4 or self.turn is None:
+            raise ValueError("Invalid/stale shared turn ACK")
+        counter = struct.unpack(">i", body)[0]
+        if counter != self.turn:
+            if (
+                0 < counter < self.turn
+                and self.expected.get(session.account_id) == session.generation
+                and session.account_id not in self.received
+            ):
+                raise StaleTurnAck(self.turn, counter)
             raise ValueError("Invalid/stale shared turn ACK")
         if self.expected.get(session.account_id) != session.generation:
             raise ValueError("Foreign/stale turn ACK owner")

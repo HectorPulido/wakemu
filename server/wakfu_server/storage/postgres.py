@@ -21,6 +21,23 @@ def _observe_duration(name, started, *, error=False):
         pass
 
 
+@contextmanager
+def _single_read(db):
+    """Use the statement's implicit transaction for one immutable SELECT."""
+    previous = db.autocommit
+    db.autocommit = True
+    try:
+        yield
+    finally:
+        if not db.closed:
+            try:
+                db.autocommit = previous
+            except BaseException:
+                # Never let a later checkout inherit an unexpected commit mode.
+                db.close()
+                raise
+
+
 class Database:
     def __init__(self, conninfo, *, password_file=None, min_size=1, max_size=12):
         kwargs = {"row_factory": dict_row}
@@ -44,7 +61,7 @@ class Database:
         self.pool.open(wait=True)
 
     @contextmanager
-    def connection(self, *, timeout=None):
+    def connection(self, *, timeout=None, single_read=False):
         pool_started = time.monotonic()
         acquired = False
         try:
@@ -54,7 +71,7 @@ class Database:
                 transaction_started = time.monotonic()
                 failed = True
                 try:
-                    with db.transaction():
+                    with _single_read(db) if single_read else db.transaction():
                         yield db
                     failed = False
                 finally:
@@ -169,11 +186,9 @@ def migrate(db, directory):
         raise ValueError("Migration versions must form a contiguous sequence")
     with db.transaction():
         db.execute("SELECT pg_advisory_xact_lock(%s)", (5790545553,))
-        db.execute(
-            """CREATE TABLE IF NOT EXISTS schema_migrations (
+        db.execute("""CREATE TABLE IF NOT EXISTS schema_migrations (
             version integer PRIMARY KEY, checksum text NOT NULL,
-            applied_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP)"""
-        )
+            applied_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
         applied = {
             r["version"]: r["checksum"]
             for r in db.execute("SELECT version,checksum FROM schema_migrations")

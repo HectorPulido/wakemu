@@ -7,23 +7,33 @@ from .dispatch_result import DispatchResult
 
 class ActorApproachMixin:
     def approach_actor(
-        self, accepts, *, blocked=(), geometry=None, allow_unreachable=False
+        self,
+        accepts,
+        *,
+        blocked=(),
+        geometry=None,
+        allow_unreachable=False,
+        approach_pause=None,
     ):
         from wakfu_server.actor_approach import (
             ApproachUnavailable,
             approach_path,
             movement_request,
         )
-        from wakfu_server.combat_geometry import prepare_geometry
-        from wakfu_server.combat_terrain import map_geometry
+        from wakfu_server.combat_geometry import published_geometry
 
         character = self.state.character
         start = tuple(character[axis] for axis in ("x", "y", "z"))
         if start not in blocked and accepts(start):
             return False
+        if approach_pause is not None and getattr(
+            self.state, "resuming_attack_group", None
+        ):
+            # Never chain another walk to a moving group after the pause expires.
+            raise ApproachUnavailable("The group moved. Select it again to attack.")
         try:
             path = approach_path(
-                geometry or prepare_geometry(map_geometry(character["map_id"])),
+                geometry or published_geometry(character["map_id"]),
                 start,
                 accepts,
                 blocked=blocked,
@@ -57,6 +67,7 @@ class ActorApproachMixin:
             opcode=opcode,
             body=body,
             due=time.monotonic() + (len(path) - 1) * 0.5 + 0.1,
+            approach_pause=approach_pause,
         )
         return True
 
@@ -78,9 +89,14 @@ class ActorApproachMixin:
         ):
             return
         opcode, body = self.state.opcode, self.state.body
+        pause = pending.get("approach_pause")
         try:
+            if pause is not None:
+                self.state.resuming_attack_group = pause.key
             self.state.opcode, self.state.body = pending["opcode"], pending["body"]
             if self.prepare_request() != DispatchResult.CONTINUE:
                 self.dispatch_request()
         finally:
+            if pause is not None:
+                self.state.resuming_attack_group = None
             self.state.opcode, self.state.body = opcode, body

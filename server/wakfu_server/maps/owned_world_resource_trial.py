@@ -20,6 +20,11 @@ def _point(value):
 
 
 def validate(config):
+    _validated_graph(config)
+    return config
+
+
+def _validated_graph(config):
     if (
         type(config) is not dict
         or config.get("schema") != SCHEMA
@@ -79,10 +84,9 @@ def validate(config):
         raise ValueError(
             "Resource trial requires exact edges, resource rules and stage endpoints"
         )
-    edges = {(tuple(a), tuple(b)) for a, b in config["edges"]}
     adjacency = {}
-    for origin, target in edges:
-        adjacency.setdefault(origin, set()).add(target)
+    for origin, target in config["edges"]:
+        adjacency.setdefault(tuple(origin), set()).add(tuple(target))
     for origin, targets in (
         (tuple(config["start"]), set(map(tuple, config["chest_cells"]))),
         (tuple(config["chest_cells"][0]), set(map(tuple, config["return_cells"]))),
@@ -99,11 +103,31 @@ def validate(config):
             raise ValueError(
                 "Resource trial endpoints are not connected by the declared native graph"
             )
-    return config
+    return adjacency
+
+
+def _clear_diagonal(graph, origin, target):
+    """Match navigation.directed_path without treating either corner as visited."""
+    x, y, _ = origin
+    tx, ty, _ = target
+    if abs(tx - x) != 1 or abs(ty - y) != 1:
+        return False
+    # Each alternative must go through the same exact XYZ on both edges.
+    return all(
+        any(
+            middle[:2] == column and target in graph.get(middle, ())
+            for middle in graph.get(origin, ())
+        )
+        for column in ((tx, y), (x, ty))
+    )
 
 
 def begin(config, position, *, attempt=1):
     validate(config)
+    return _begin(config, position, attempt=attempt)
+
+
+def _begin(config, position, *, attempt):
     if (
         not _point(position)
         or list(position) != config["start"]
@@ -154,7 +178,30 @@ def advance(config, state, event):
     is valid only at a source-qualified approach after reaching the far side.
     Terminal receipts are inert, including reconnect/replayed chest actions.
     """
-    validate(config)
+    return _advance(config, state, event, _validated_graph(config))
+
+
+def movement_actions(config):
+    """Bind one accepted path to a single lazily validated floor."""
+    graph = None
+
+    def floor():
+        nonlocal graph
+        if graph is None:
+            graph = _validated_graph(config)
+        return graph
+
+    def start(position, *, attempt):
+        floor()
+        return _begin(config, position, attempt=attempt)
+
+    def step(state, event):
+        return _advance(config, state, event, floor())
+
+    return start, step
+
+
+def _advance(config, state, event, graph):
     _state(config, state)
     if type(event) is not dict or event.get("kind") not in {
         "move",
@@ -191,8 +238,10 @@ def advance(config, state, event):
             or list(event["from"]) != state["position"]
         ):
             raise ValueError("Movement must use the actual durable previous position")
-        edge = [list(event["from"]), list(event["to"])]
-        if edge not in config["edges"]:
+        origin, target = tuple(event["from"]), tuple(event["to"])
+        if target not in graph.get(origin, ()) and not (
+            config["tick_boundary"] == "move" and _clear_diagonal(graph, origin, target)
+        ):
             raise ValueError("Movement is outside the declared native course graph")
         next_state["position"] = list(event["to"])
         if state["stage"] == "chest":

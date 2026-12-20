@@ -4,9 +4,10 @@ import struct
 import os
 import time
 import uuid
+from contextlib import ExitStack
 from types import SimpleNamespace
 from .dispatch_result import DispatchResult
-from .network_delivery import PendingSessionWork
+from .network_delivery import CombatWakeup, PendingSessionWork
 from .session_dispatch import SessionDispatchMixin
 from .session_protocol import ProtocolSessionMixin
 from .session_inventory import InventorySessionMixin
@@ -221,11 +222,16 @@ class Session(
             self.state.raw.settimeout(10)
             with self.state.context.wrap_socket(
                 self.state.raw, server_side=True
-            ) as self.state.connection:
+            ) as self.state.connection, ExitStack() as before_tls_close:
                 self.state.connection.settimeout(1)
                 self.state.connection = self.runtime.Connection(self.state.connection)
                 self.state.connection.trace_id = self.state.connection_trace_id
                 if self.state.service == "world":
+                    # Logout barriers keep the actor registered after TLS closes.
+                    before_tls_close.callback(self.state.connection.end_world_delivery)
+                    wakeup = CombatWakeup(self.deliver_background_turn)
+                    self.state.connection.combat_wakeup = wakeup
+                    before_tls_close.callback(wakeup.close)
                     self.state.connection.account_item_spell_update = (
                         self.publish_account_item_spells
                     )
@@ -261,7 +267,7 @@ class Session(
                             attachment_projector=lambda row, scope: attachment(
                                 row, scope, store=self.runtime.STORE
                             ),
-                            baseline_state=self.runtime.world_static.dynamic_state,
+                            baseline_state=self.runtime.world_static.snapshot_state,
                         )
                     )
                     self.state.connection.interactive_scope = lambda: (
@@ -590,9 +596,9 @@ class Session(
             if self.state.character is not None and self.state.character["id"] in exits:
                 # The health/abort transaction already committed. Never let
                 # this socket's older active FSM write another checkpoint.
-                self.state.fight = (
-                    self.state.fight_messages
-                ) = self.state.combat_session = self.state.group_lease = None
+                self.state.fight = self.state.fight_messages = (
+                    self.state.combat_session
+                ) = self.state.group_lease = None
                 self.state.checkpoint_id = self.state.checkpoint_revision = None
                 self.state.checkpoint_terminal = True
         if self.state.service == "world":

@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from postgres_case import PostgresCase
 from wakfu_server.combat_groups import Groups
 from wakfu_server.test_console import execute, parse_target
@@ -31,6 +31,53 @@ class TargetParserTests(unittest.TestCase):
         ):
             with self.subTest(command=command), self.assertRaises(ValueError):
                 parse_target(command)
+
+
+class TeleportPreflightTests(unittest.TestCase):
+    def test_galleries_barrel_rejected_before_exit_and_clear_floor_accepted(self):
+        from wakfu_server.application.session_admin import AdminSessionMixin
+
+        session = MagicMock()
+        owner = dict(id=33, map_id=296, instance_id=71)
+        session.state.account_id = 1
+        session.state.character = owner
+        session.deferred_native_combat_attachment.return_value = object()
+        store = session.runtime.STORE
+        store.character.return_value = owner
+        blocked = "!tp 1210 40 -76 -40"
+        with patch("wakfu_server.command_permissions.authorize_command"), patch(
+            "wakfu_server.test_console._lease"
+        ), patch("wakfu_server.console_relocation.relocate") as relocate:
+            with self.assertRaisesRegex(ValueError, "obstructed"):
+                AdminSessionMixin.execute_test_command(session, blocked)
+            session.abort_waiting_publication_cohort.assert_not_called()
+            with self.assertRaisesRegex(ValueError, "obstructed"):
+                execute(store, None, 1, 2, owner, blocked)
+            relocate.assert_not_called()
+            execute(store, None, 1, 2, owner, "!tp 1210 41 -77 -40")
+            relocate.assert_called_once()
+            self.assertEqual(
+                relocate.call_args.args[5],
+                dict(map_id=1210, instance_id=0, x=41, y=-77, z=-40),
+            )
+
+    def test_missing_physical_data_keeps_terrain_check_and_astrub_return(self):
+        from wakfu_server.combat_conditions import UnknownCondition
+        from wakfu_server.combat_sn_path import NativeSnColumns
+        from wakfu_server.test_console import teleport_destination
+
+        with patch(
+            "wakfu_server.test_console.map_geometry",
+            return_value={"cells": [(0, 32, 0), (1, 2, 3)]},
+        ), patch.object(NativeSnColumns, "from_published") as load:
+            self.assertEqual(teleport_destination("!astrub", ())["map_id"], 527)
+            load.assert_not_called()
+            load.return_value.column.return_value = None
+            self.assertEqual(teleport_destination("!tp", (5, 1, 2, 3))["z"], 3)
+            load.side_effect = UnknownCondition("No physical map")
+            self.assertEqual(teleport_destination("!tp", (5, 1, 2, 3))["z"], 3)
+            with self.assertRaises(ValueError):
+                teleport_destination("!tp", (5, 1, 2, 4))
 
 
 class ConsoleTests(PostgresCase):
@@ -201,6 +248,48 @@ class ConsoleTests(PostgresCase):
             self.run_command("!nivel 7")
         self.assertEqual(
             self.store.character(self.account, self.char["id"])["level"], 6
+        )
+
+    def test_missing_pet_state_cannot_replace_a_slot_22_accessory_or_block_a_real_pet(
+        self,
+    ):
+        from wakfu_server import builds, pet_inventory
+        from wakfu_server.progression import level_xp
+        from wakfu_server.wire import proto_field
+
+        actor = self.char["id"]
+        with self.store.connection() as db:
+            db.execute("UPDATE characters SET level=203 WHERE id=%s", (actor,))
+            db.execute(
+                "UPDATE character_progression SET xp=%s WHERE character_id=%s",
+                (level_xp(203), actor),
+            )
+        accessory = self.run_command("!item 33276 1")["item"]
+        missing = self.run_command("!item 32243 1")["item"]
+        companion = self.run_command("!item 12128 1")["item"]
+        self.run_command(f"!equip {accessory['uid']} 22")
+        before = self.store.character(self.account, actor)
+        self.assertIsNone(pet_inventory.equipped(before))
+
+        def save(item):
+            blobs = {
+                key: bytes.fromhex(before["builds"][0][key]) for key in builds.KEYS
+            }
+            blobs["equipment"] = proto_field(
+                10, proto_field(8, item["uid"]) + proto_field(16, 22)
+            )
+            return self.store.save_build(self.account, self.generation, actor, 0, blobs)
+
+        with self.assertRaisesRegex(ValueError, "Pet equipment"):
+            self.run_command(f"!equip {missing['uid']} 22")
+        with self.assertRaisesRegex(ValueError, "Pet equipment") as rejected:
+            save(missing)
+        self.assertEqual(builds.rejection_status(rejected.exception), 7)
+        after = self.store.character(self.account, actor)
+        self.assertEqual(after["builds"], before["builds"])
+        self.assertEqual(after["inventory_items"], before["inventory_items"])
+        self.assertEqual(
+            pet_inventory.equipped(save(companion))["uid"], companion["uid"]
         )
 
     def test_equip_unequip_and_foreign_uid_do_not_remove_owned_items(self):

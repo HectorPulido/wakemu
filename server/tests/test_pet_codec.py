@@ -1,4 +1,5 @@
 """Original companion model0, rw ordering and PET-only publication contracts."""
+
 import struct
 import unittest
 from unittest.mock import patch
@@ -9,6 +10,31 @@ from test_mount_codec import NativeMountCodecTests
 
 
 class CompanionPetCodecTests(unittest.TestCase):
+    def test_slot_22_accessory_survives_actor_refresh_without_masking_missing_pet(self):
+        from wakfu_server import mount_inventory, pet_inventory
+        from wakfu_server.equipment import validate_sheet
+        from wakfu_server.wire import proto_field
+
+        item = dict(uid=1000, character_id=1, reference=33276, quantity=1)
+        sheet = proto_field(10, proto_field(8, item["uid"]) + proto_field(16, 22))
+        owner = dict(
+            id=1,
+            level=203,
+            inventory_items=[item],
+            builds={0: dict(sheet=proto_field(24, 203).hex(), equipment=sheet.hex())},
+        )
+        self.assertEqual(validate_sheet(owner, sheet), [dict(uid=1000, slot=22)])
+        self.assertEqual(mount_inventory.actor_pet(owner), b"\x00\x00")
+        self.assertIsNone(pet_inventory.equipped(owner))
+        item["reference"] = 12127
+        with self.assertRaisesRegex(ValueError, "authoritative companion state"):
+            mount_inventory.actor_pet(owner)
+        item["pet"] = self.state()
+        self.assertEqual(
+            mount_inventory.actor_pet(owner),
+            pet_codec.companion_section(item["pet"]) + b"\x00",
+        )
+
     def state(self, definition=0):
         return dict(
             definition_id=definition,

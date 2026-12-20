@@ -515,8 +515,8 @@ class RuntimePlantingTests(PostgresCase):
             [packet for packet in planted["packets"] if packet[0] == 349],
             [
                 information(
-                    "Ecosistema: semilla de monstruo plantada. Todavía no cuenta como "
-                    "población viva; la afinidad se evalúa cuando nace el monstruo."
+                    "Monster seed planted. The monster will count toward the population "
+                    "when it hatches. Your affinity will be evaluated then."
                 )
             ],
         )

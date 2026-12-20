@@ -32,8 +32,39 @@ def issue(state, selected, policy, group, attack_body):
     )
 
 
+def _placement(selected, room, configuration, pose):
+    """Start a forced solo challenge at its pinned arrival, even after a retry."""
+    from wakfu_server import owned_story_terminal_returns as returns
+
+    terminal = selected.get("terminal_returns")
+    if (
+        not terminal
+        or terminal["schema"] != returns.SCHEMA
+        or terminal["room_order"] != room["order"]
+        or terminal["victory"] != {"kind": "recorded_entry"}
+        or terminal["defeat"] != terminal["victory"]
+        or not returns._automatic_solo_trial(selected, terminal)
+    ):
+        return pose
+    route = configuration["route"]
+    entry = route.get("native_npc_entry") or route.get("native_generic_entry", {}).get(
+        "scripted_trial", {}
+    )
+    arrival = entry.get("arrival")
+    if not arrival or arrival != room["anchor"] or arrival not in room["cells"]:
+        raise ValueError("Owned trial lacks its pinned private arrival")
+    return tuple(arrival)
+
+
+def placement_character(character, placement):
+    """Project coordinates only. Leave the session and its world return untouched."""
+    if not placement or placement == (character["x"], character["y"], character["z"]):
+        return character
+    return dict(character, x=placement[0], y=placement[1], z=placement[2])
+
+
 def consume(session):
-    """Called after actual target resolution, before ordinary approach movement."""
+    """Return the trusted combat seed for a queued ambush, or None otherwise."""
     from wakfu_server import (
         dungeon_runtime,
         owned_story_auto_start,
@@ -55,16 +86,16 @@ def consume(session):
         # Its next idle poll must observe readiness again, even after rejection.
         state.connection.owned_story_auto_frontier = None
     if not character.get("instance_id"):
-        return False
+        return None
     with store.connection() as db:
         if not controller.recognizes_instance(db, character["instance_id"]):
-            return False
+            return None
         _, configuration = dungeon_runtime.configuration_for_instance(
             db, character["instance_id"]
         )
         selected = controller.policy(configuration)
-        if selected is None or selected.get("automatic_room_start") is None:
-            return False
+        if selected is None or owned_story_auto_start.declaration(selected) is None:
+            return None
         group = state.selected_group
         row = db.execute(
             "SELECT r.group_id,r.asset_map_id,r.room_order,g.members,g.status "
@@ -74,10 +105,10 @@ def consume(session):
             (character["instance_id"], group["key"][2]),
         ).fetchone()
         if row is None:
-            return False
+            return None
         policy = owned_story_auto_start.requirements(selected, row["room_order"])
         if policy is None:
-            return False
+            return None
         selected, completed = controller._scope(db, store, character)
         expected_pose = {
             key: character[key] for key in ("map_id", "instance_id", "x", "y", "z")
@@ -110,10 +141,9 @@ def consume(session):
             for room in configuration["topology"]["rooms"]
             if room["order"] == row["room_order"]
         ]
-        if len(rooms) != 1 or tuple(
-            character[key] for key in ("x", "y", "z")
-        ) not in set(map(tuple, rooms[0]["cells"])):
+        pose = tuple(character[key] for key in ("x", "y", "z"))
+        if len(rooms) != 1 or pose not in set(map(tuple, rooms[0]["cells"])):
             raise ValueError(
                 "Owned ambush starting pose left its native encounter room"
             )
-    return True
+        return _placement(selected, rooms[0], configuration, pose)

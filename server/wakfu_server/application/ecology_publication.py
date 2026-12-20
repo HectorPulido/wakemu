@@ -3,7 +3,7 @@
 import time
 
 from wakfu_server.performance_profiler import PROFILER
-
+from wakfu_server.territory_weather import presentation_payload
 
 WALK_CONTEXT_INTERVAL_SECONDS = 3.0
 
@@ -280,7 +280,10 @@ class EcologyPublication:
                 reason=str(error),
             )
             return
-        self.runtime.send(connection, "world", 13948, weather["native_payload"])
+        payload = presentation_payload(
+            map_id, weather["region_id"], weather["native_payload"]
+        )
+        self.runtime.send(connection, "world", 13948, payload)
         try:
             forecast = weather.get("forecast_payload")
             if forecast is None:

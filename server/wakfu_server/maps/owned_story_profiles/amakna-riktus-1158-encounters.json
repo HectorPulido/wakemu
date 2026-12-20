@@ -1,0 +1,176 @@
+{
+  "schema": "owned-story-encounters-v1",
+  "id": "amakna-riktus-1158",
+  "map_id": 1158,
+  "provenance": "Reviewed reconstruction of scenario 2341 on the original depressed floor. Objects 30671–30673 supply the three starting crate cells and 30674–30676 the three goals. The two sets have distinct native flags. Only this orientation is solvable from the scripted start. The original school Push and Undo programs handle each move and original goal deaths decide victory.",
+  "rooms": [
+    {
+      "order": 1,
+      "physical_room": 1,
+      "requires": [
+        "box-ready"
+      ],
+      "bounds": [
+        4052,
+        4055,
+        4057,
+        4060
+      ],
+      "z": -1,
+      "arena_seed": [
+        4052,
+        4057,
+        -1
+      ],
+      "monsters": [
+        {
+          "reference": 3889,
+          "count": 3
+        }
+      ],
+      "encounter_scene": {
+        "schema_version": 1,
+        "policy_id": "amakna-riktus-1158",
+        "authority": "Reviewed reconstruction of scenario 2341 on the original depressed floor. Objects 30671–30673 supply the three starting crate cells and 30674–30676 the three goals. The two sets have distinct native flags. Only this orientation is solvable from the scripted start. The original school Push and Undo programs handle each move and original goal deaths decide victory.",
+        "source_uri": "client/contents/scripts/scripts.jar!/scenario/2341.lua",
+        "full_room_scope": true,
+        "fixed_actor_placements": [
+          {
+            "reference": 3889,
+            "cell": [
+              4054,
+              4057,
+              -1
+            ],
+            "direction": 1,
+            "occurrence": 0,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "client/contents/scripts/scripts.jar!/scenario/2341.lua",
+              "sha256": "14224b2e43cd2df33de16341923c87c0d55e5753c69ef88624147d020e4dada7"
+            }
+          },
+          {
+            "reference": 3889,
+            "cell": [
+              4056,
+              4057,
+              -1
+            ],
+            "direction": 1,
+            "occurrence": 1,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "client/contents/scripts/scripts.jar!/scenario/2341.lua",
+              "sha256": "14224b2e43cd2df33de16341923c87c0d55e5753c69ef88624147d020e4dada7"
+            }
+          },
+          {
+            "reference": 3889,
+            "cell": [
+              4054,
+              4056,
+              -1
+            ],
+            "direction": 1,
+            "occurrence": 2,
+            "source": {
+              "kind": "authorized_native_content_reconstruction",
+              "uri": "client/contents/scripts/scripts.jar!/scenario/2341.lua",
+              "sha256": "14224b2e43cd2df33de16341923c87c0d55e5753c69ef88624147d020e4dada7"
+            }
+          }
+        ],
+        "box_goals": {
+          "schema": "owned-box-goals-v1",
+          "box_reference": 3889,
+          "goals": [
+            [
+              4056,
+              4060,
+              -1
+            ],
+            [
+              4054,
+              4060,
+              -1
+            ],
+            [
+              4057,
+              4059,
+              -1
+            ]
+          ],
+          "spell_ids": [
+            5589,
+            5620
+          ],
+          "evidence": "Reviewed reconstruction of scenario 2341 on the original depressed floor. Objects 30671–30673 supply the three starting crate cells and 30674–30676 the three goals. The two sets have distinct native flags. Only this orientation is solvable from the scripted start. The original school Push and Undo programs handle each move and original goal deaths decide victory.",
+          "goal_area_reference": 1020
+        },
+        "controlled_state_programs": [
+          {
+            "state_id": 4063,
+            "level": 1,
+            "protected": true,
+            "source_sha256": "c0fd61ea8a5dddf8dd8b3af4a1ec7ee5d35d0c9de4205acdb23e821c9c3af9a3",
+            "evidence": "Event 19825 explicitly shows the school Sokoban tutorial. State 4063 supplies the same native 3891 player spellbook for the memory."
+          }
+        ],
+        "state_programs": [
+          {
+            "target_references": [
+              3889
+            ],
+            "state_id": 4062,
+            "level": 1,
+            "protected": false,
+            "source_sha256": "eaaee989ac4280ce53b9f24b43b63ea4dfcaeac8ce0cad7d18f01508eab4671e"
+          }
+        ],
+        "native_initial_glyphs": [
+          {
+            "reference": 1020,
+            "cell": [
+              4056,
+              4060,
+              -1
+            ],
+            "level": 0
+          },
+          {
+            "reference": 1020,
+            "cell": [
+              4054,
+              4060,
+              -1
+            ],
+            "level": 0
+          },
+          {
+            "reference": 1020,
+            "cell": [
+              4057,
+              4059,
+              -1
+            ],
+            "level": 0
+          }
+        ],
+        "native_initial_glyph_policy": "wakemu.owned-native-box-goals-v1",
+        "native_initial_glyph_authority": "Original crate4062 callback173363 tests exact nativegoal1020; originalbcT1020/particle800292 is placed on the explicitly reviewed board goals, preserving constructor/visual/masks.",
+        "native_initial_glyph_source_url": "client/contents/scripts/scripts.jar!/scenario/2341.lua",
+        "reviewed_cellless_casts": [
+          {
+            "spell_id": 5620,
+            "level": 0,
+            "state_id": 4063,
+            "form_reference": 3891,
+            "source_sha256": "a62b358fb74e8cba3b397b193978935c10a95b7e9478634f4216a9f5d0341d55",
+            "evidence": "Reviewed server interpretation of original zero-range Undo: cpm retains the actual SELF input/effect anchor; only validation uses the existing fcj null-aBn branch because all original roots select global Qq bookmarks/enemies and none accepts a SELF fighter. This is a reconstruction, not an invented nullable client packet. Native criteria, costs, original effect execution and selectors remain unchanged."
+          }
+        ]
+      }
+    }
+  ]
+}

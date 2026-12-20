@@ -1,7 +1,10 @@
 """HTTP security contracts for the operator panel, using no database."""
+
 import http.cookiejar
 import http.client
 import json
+import os
+import tempfile
 import threading
 import urllib.error
 from urllib.parse import quote
@@ -240,6 +243,37 @@ class AdminHttpTests(unittest.TestCase):
         self.assertEqual(200, status)
         self.assertTrue(payload["services"]["world"]["ok"])
         self.assertTrue(payload["services"]["shop"]["ok"])
+
+    def test_character_actions_expose_only_world_configuration_flag(self):
+        self.login()
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ):
+            token = Path(directory) / "operator-token"
+            key = "WAKFU_ADMIN_WORLD_TOKEN_FILE"
+            os.environ.pop(key, None)
+            for state, enabled in (
+                ("unset", False),
+                ("missing", False),
+                ("empty", False),
+                ("valid", True),
+            ):
+                with self.subTest(state=state):
+                    if state != "unset":
+                        os.environ[key] = str(token)
+                    if state == "empty":
+                        token.write_text("  \n")
+                    if state == "valid":
+                        token.write_text("fixture-only-secret\n")
+                    status, data, _ = self.request("GET", "/api/characters/42")
+                    self.assertEqual(status, 200)
+                    self.assertEqual(
+                        data,
+                        {"id": 42, "online": True, "world_actions_configured": enabled},
+                    )
+                    status, data, _ = self.request("GET", "/api/characters")
+                    self.assertEqual(status, 200)
+                    self.assertIs(data["world_actions_configured"], enabled)
+                    self.assertNotIn("fixture-only-secret", str(data))
+                    self.assertNotIn(str(token), str(data))
 
     def test_character_actions_require_csrf_and_return_receipts_without_claiming_completion(
         self,

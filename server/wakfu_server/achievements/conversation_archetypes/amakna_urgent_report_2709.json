@@ -1,6 +1,6 @@
 {
   "schema": "native-story-conversations-v1",
-  "evidence": "Original2709report to Magnum3819/action703 retains current public1134actor at16,8,0 and actual3225/8083 running2709 offered choice. Single actual report earns5344 after nativeComplete2708; no acknowledgement grants urgent2708 battle. Existing captured physical actor,weekly provider and earlier story branches remain unchanged.",
+  "evidence": "Magnum 3819, action 703. Native choice 8083 reports the defeated larvae and spectral Arachnee during 2709. Node 3279 acknowledges that report, then 8084 asks for the final assignment and 3280 explains the Rockwool. Only the original report earns 5344 after completion of 2708.",
   "speakers": [
     {
       "actor_id": -1724034232352753,
@@ -18,6 +18,16 @@
         [
           3225,
           8083,
+          3279
+        ],
+        [
+          3279,
+          8084,
+          3280
+        ],
+        [
+          3280,
+          8085,
           0
         ]
       ],

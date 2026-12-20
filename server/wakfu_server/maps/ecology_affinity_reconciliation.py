@@ -43,9 +43,7 @@ def evaluate(receipt):
     expected = (
         policy["balance_delta"]
         if new_distance < old_distance
-        else policy["imbalance_delta"]
-        if new_distance > old_distance
-        else 0
+        else policy["imbalance_delta"] if new_distance > old_distance else 0
     )
     expected_applied = (
         max(-LIMIT, min(LIMIT, receipt["before_value"] + expected))
@@ -227,7 +225,7 @@ def apply(store, world, proposal):
     if result["published"] and corrected:
         world.information(
             proposal["character_id"],
-            "Ecosistema: restitución de afinidad por errores anteriores de equilibrio "
-            f"({restored / 100:.2f} puntos hacia Wakfu). No es una recompensa por reproducción natural.",
+            "We corrected an earlier ecosystem balance error and restored your affinity "
+            f"({restored / 100:.2f} points toward Wakfu). This correction is unrelated to natural reproduction.",
         )
     return result

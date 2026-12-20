@@ -1,8 +1,10 @@
+from hashlib import sha256
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from wakfu_server import native_quest_complex_loot as loot, native_scoped_quest_loot
+from wakfu_server.achievements import storage
 
 
 class FinalDungeonQuestLootTests(unittest.TestCase):
@@ -69,8 +71,17 @@ class FinalDungeonQuestLootTests(unittest.TestCase):
             self.assertEqual(params, (56, 73, 29))
             row = {"snapshot": self.authority} if self.authority is not None else None
         elif "dungeon_room_spawn_receipts" in query:
-            self.assertEqual(params, (56, 3, self.encounter["start_map_id"]))
-            row = {"members": self.originals}
+            self.assertEqual(
+                params,
+                (56, self.encounter["room_order"], self.encounter["start_map_id"]),
+            )
+            row = {"group_id": 600, "members": self.originals}
+        elif "character_achievement_events" in query:
+            self.assertIn("m.role='leader'", query)
+            self.assertEqual(
+                params, ("aguabrial-intervention-selected:56", 113, 56, 73)
+            )
+            return Mock(fetchall=Mock(return_value=self.steles))
         elif "fight_reward_policy_receipts" in query:
             self.assertEqual(params, (113, 29))
             row = self.reward
@@ -111,6 +122,111 @@ class FinalDungeonQuestLootTests(unittest.TestCase):
         self.assertEqual(live["rows"][0]["item_reference"], 21600)
         self.assertEqual(live["rows"][0]["monster_reference"], 4240)
         self.assertEqual(live, self.permission())
+
+    def test_paid_aguabrial_preserves_exact_zinit_final_loot_for_eligible_members(self):
+        # Installed final rosters, including both 4210 rows of the Sanctuary.
+        for item, stele, order, adds in (
+            (22492, 32429, 2, [(4203, 1), (4204, 1), (4205, 1)]),
+            (22132, 32430, 2, [(4324, 2), (4326, 2), (4325, 3)]),
+            (22796, 32431, 3, [(4210, 3), (4210, 2), (4209, 2)]),
+            (22798, 32432, 2, [(4257, 3), (4258, 2), (4259, 2)]),
+        ):
+            self.row = next(r for r in loot.contracts() if r["item_reference"] == item)
+            final = self.row["dungeon_final"]
+            quest = self.row["quest_id"]
+            self.authority.update(
+                running=[quest], active=[quest], objectives=final["required_objectives"]
+            )
+            self.encounter.update(
+                start_map_id=self.row["map_id"],
+                definition_id=final["definition_id"],
+                context_route_key=final["route_key"],
+                template_id=final["template_id"],
+                room_order=order,
+                account_id=55,
+            )
+            self.configuration["topology"]["rooms"] = [
+                dict(order=n) for n in range(1, order + 1)
+            ]
+            boss = self.row["monster_reference"]
+            monsters = [dict(ref_id=boss, count=1, role="boss")]
+            monsters.extend(dict(ref_id=r, count=n, role="monster") for r, n in adds)
+            self.configuration["compiled_plan"]["rooms"] = [
+                dict(order=order, monsters=monsters)
+            ]
+            refs = [boss, *(r for r, n in adds for _ in range(n)), 5165]
+            self.originals = [dict(id=-i, ref=r) for i, r in enumerate(refs, 1)]
+            actors = self.fight.actors = {
+                m["id"]: SimpleNamespace(team=1, hp=0, controlled=False)
+                for m in self.originals
+            }
+            actors[29] = SimpleNamespace(team=0, owner_id=55, controlled=True)
+            self.fight.events = [
+                dict(kind="death", actor_id=i) for i in actors if i < 0
+            ]
+            dragon = self.originals[-1]["id"]
+            selected = dict(
+                instance=56,
+                dungeon=final["definition_id"],
+                map_id=self.row["map_id"],
+                object_id=stele,
+                room=order,
+                group_id=600,
+                actor=dragon,
+                item=27922,
+                stasis=3,
+                effective_max=200,
+            )
+            frozen = dict(
+                instance_id=56,
+                competitive=True,
+                stasis_level=3,
+                competitive_max_level=200,
+            )
+
+            def receipt(**changes):
+                payload = dict(selected, **changes)
+                signature = sha256(storage._json(payload).encode()).hexdigest()
+                return dict(snapshot=frozen, payload=payload, signature=signature)
+
+            self.steles = [receipt()]
+            check = dict(fight=self.fight, original_monsters=self.originals)
+            with self.subTest(item=item):
+                live = self.permission(**check)
+                self.assertEqual([r["item_reference"] for r in live["rows"]], [item])
+                self.assertEqual(self.permission(), live)
+                with patch.dict(frozen, stasis_level=2):
+                    self.assertEqual(self.permission(**check), live)
+
+        for invalid in (
+            [],
+            [receipt(), receipt()],
+            [receipt(group_id=601)],
+            [receipt(actor=-100)],
+            [receipt(object_id=32429)],
+            [receipt(item=0)],
+            [receipt(room=1)],
+            [receipt(instance=57)],
+            [dict(receipt(), signature="0" * 64)],
+        ):
+            with patch.object(self, "steles", invalid):
+                self.assertIsNone(self.permission(**check))
+                self.assertIsNone(self.permission())
+        for invalid in (
+            patch.dict(frozen, competitive=False),
+            patch.dict(frozen, stasis_level=1),
+            patch.dict(self.originals[1], ref=4259),
+            patch.dict(self.authority, objectives=[]),
+            patch.object(actors[29], "owner_id", 56),
+            patch.object(actors[29], "pve_withdrawn", True, create=True),
+            patch.object(actors[dragon], "hp", 1),
+            patch.object(self.fight, "events", self.fight.events[:-1]),
+            patch.object(
+                self.fight, "native_summon_registrations", {dragon: {}}, create=True
+            ),
+        ):
+            with invalid:
+                self.assertIsNone(self.permission(**check))
 
     def test_selachii_egg_requires_both_species_and_genuine_final_victory(self):
         self.row = next(

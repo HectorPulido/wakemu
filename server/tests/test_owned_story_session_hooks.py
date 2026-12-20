@@ -121,7 +121,8 @@ class OwnedStorySessionHookTests(unittest.TestCase):
         connection = SimpleNamespace(owned_story_active=True)
         character = dict(id=7, map_id=887, instance_id=99)
         session = SimpleNamespace(
-            state=SimpleNamespace(connection=connection, character=character)
+            state=SimpleNamespace(connection=connection, character=character),
+            runtime=SimpleNamespace(),
         )
         path = [dict(x=0, y=-55, z=12), dict(x=0, y=-56, z=12)]
         with patch.object(owned_story_dispatch.time, "monotonic", return_value=10):

@@ -115,7 +115,11 @@ class AdminSessionMixin:
 
     @PROFILER.profile("admin.command")
     def execute_test_command(self, text, *, authorized_by=None):
-        from wakfu_server.test_console import execute, parse_target
+        from wakfu_server.test_console import (
+            execute,
+            parse_target,
+            teleport_destination,
+        )
         from wakfu_server.command_permissions import (
             authorize_command,
             canonical_command,
@@ -155,17 +159,7 @@ class AdminSessionMixin:
                 fields = text.split()
                 if len(fields) != (1 if command == "!astrub" else 5):
                     raise ValueError("Uso: !astrub | !tp mapa x y z")
-                from wakfu_server.combat_terrain import map_geometry
-
-                destination = (
-                    (527, 0, 32, 0)
-                    if command == "!astrub"
-                    else tuple(int(value) for value in fields[1:])
-                )
-                if destination[1:] not in {
-                    tuple(cell) for cell in map_geometry(destination[0])["cells"]
-                }:
-                    raise ValueError("La casilla de destino no es transitable")
+                teleport_destination(command, tuple(int(value) for value in fields[1:]))
                 self.abort_waiting_publication_cohort()
                 if (
                     self.state.aborted_native_return is not None
@@ -523,9 +517,7 @@ class AdminSessionMixin:
                 answer = (
                     "El combate ya está cerrado."
                     if outcome_won is None
-                    else "Combate ganado."
-                    if outcome_won
-                    else "Combate perdido."
+                    else "Combate ganado." if outcome_won else "Combate perdido."
                 )
                 self.runtime.send(
                     self.state.connection,
@@ -805,6 +797,9 @@ class AdminSessionMixin:
                         self.state.ranch_session.leave(self.state.character)
                     self.state.bag_session = None
                     self.state.ranch_session = None
+                from . import owned_world_light_dispatch
+
+                owned_world_light_dispatch.leave(self)
                 self.cancel_crafting()
                 self.runtime.WORLD.leave(
                     self.state.character["id"], self.state.generation

@@ -16,8 +16,24 @@ from types import SimpleNamespace
 
 from wakfu_server import owned_story_controller as controller
 
-
 FROZEN_NATIVE_SOURCE_CORRECTIONS = {
+    (
+        "whisper-prison-1299.native.v1.json",
+        "0e3abb002c4bd4f541497b34d0806523cae6d5c87cde1cb384913754cb376aad",
+    ): (
+        "whisper-prison-1299.native.v2.json",
+        "19d763e4b1005c3a2e6324dee4bbe117bd9d27dfe29d66e47543d262aff32a65",
+    ),
+    **{
+        (
+            f"nations-brakmar-factory-{visit}-1080.native.v1.json",
+            "15727139956f1328d67f3e0167ac04dff6fc0c7fd4f0bd190783fd099c2ebcb1",
+        ): (
+            "nations-brakmar-factory-floor-1080.native.v2.json",
+            "39d19e77cf4dee803846dd8b0afc390d0067498f9c50de632d2d51f1ff23c7fb",
+        )
+        for visit in ("floor", "return")
+    },
     (
         "ereboria-5053-abyssal-ship-1377.native.v1.json",
         "eb191b68adfbb140ede111ae15f50f40fc60c4f7dd0b8836a291dbdaefbb649b",
@@ -301,9 +317,7 @@ def scenario_packet(selected, event, arguments=()):
     expected = (
         0
         if signature is None
-        else signature
-        if type(signature) is int
-        else signature["argument_count"]
+        else signature if type(signature) is int else signature["argument_count"]
     )
     scenario = event_scenario(native, event)
     if (
@@ -316,8 +330,7 @@ def scenario_packet(selected, event, arguments=()):
         # replay the admission packet with the unused argument supplied.
         arguments = (0,)
     if len(arguments) != expected or any(
-        type(value) is not int or not -(2**63) <= value < 2**63
-        for value in arguments
+        type(value) is not int or not -(2**63) <= value < 2**63 for value in arguments
     ):
         raise ValueError("Owned story scenario arguments differ from native Lua")
     return 13411, struct.pack(">BiiB", 0, event, scenario, len(arguments)) + b"".join(
@@ -449,7 +462,34 @@ def _arguments(db, character, effect, selected, *, store=None):
     return result
 
 
-def move(db, character, position, *, direction=3):
+def _escort_floor(geometry, position):
+    """Distinguish a walkable landing from a buried layer at the same tile."""
+    target = tuple(position)
+    arrivals = {
+        tuple(end)
+        for _, end in geometry["edges"]
+        if end[0] == target[0] and end[1] == target[1]
+    }
+    if target in arrivals:
+        return target
+    # Older pinned routes may name the base instead of its raised platform.
+    # Only correct the height when both layers lead to the same adjacent tiles.
+    if len(arrivals) == 1:
+        (landing,) = arrivals
+        exits = {target: set(), landing: set()}
+        for start, end in geometry["edges"]:
+            if tuple(start) in exits:
+                exits[tuple(start)].add(tuple(end))
+        if (
+            exits[target]
+            and exits[target] == exits[landing]
+            and list(landing) in geometry["cells"]
+        ):
+            return landing
+    raise ValueError("Owned escort requires an unambiguous walkable landing")
+
+
+def move(db, character, position, *, direction=3, escort=False):
     if (
         not isinstance(position, (tuple, list))
         or len(position) != 3
@@ -468,6 +508,8 @@ def move(db, character, position, *, direction=3):
     # guard prevents a reviewed action from putting an actor off its real floor.
     if tuple(position) not in set(map(tuple, geometry["cells"])):
         raise ValueError("Owned native relocation has no published map surface")
+    if escort:
+        position = _escort_floor(geometry, position)
     previous = tuple(character[key] for key in ("x", "y", "z"))
     updated = db.execute(
         "UPDATE characters SET x=%s,y=%s,z=%s WHERE id=%s AND account_id=%s "
@@ -484,6 +526,10 @@ def move(db, character, position, *, direction=3):
     if updated.rowcount != 1:
         raise ValueError("Owned native relocation lost its committed position")
     character.update(zip(("x", "y", "z"), position))
+    if escort:
+        # A movement correction can move only the camera when the destination
+        # is unloaded. Native same-map travel also relocates the local actor.
+        return 13259, struct.pack(">qiihBB", character["id"], *position, 0, 0)
     return 13530, struct.pack(">qiihBi", character["id"], *position, direction, -1)
 
 
@@ -703,7 +749,18 @@ def _presentation_claim(db, character, selected, native, effect):
         if required is not None:
             if type(required) is not int or required <= 0:
                 raise ValueError("Native presentation has an invalid quest identity")
-            if required not in running:
+            if (
+                selected.get("id") == "kelba-cave-952"
+                and identity in ((1967, 15832), (1967, 15833), (1967, 15834))
+                and required == 2548
+            ):
+                # Lua 1967 ends both introductions at 19799 (5046 or 5047).
+                # The frozen presentation pin lists only the second variant.
+                from wakfu_server.owned_story_entry_variants import running_variant
+
+                if running_variant(selected["admission"], state) is None:
+                    return False
+            elif required not in running:
                 return False
         else:
             from wakfu_server.owned_story_entry_variants import quest_ids
@@ -893,7 +950,7 @@ def executor(selected):
                     or effect["quest_id"] in state["completed"]
                 ):
                     raise ValueError("The attendant requires the active artifact quest")
-                packets.append(move(db, character, effect["position"]))
+                packets.append(move(db, character, effect["position"], escort=True))
             elif kind == "stage_position":
                 native = sources(selected)
                 declaration = native.get("reviewed_stage_positions", {}).get(

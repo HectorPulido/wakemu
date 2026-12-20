@@ -8,6 +8,7 @@
   "requires": [
     "audience-arrived"
   ],
+  "render_requires": [],
   "until": [
     "agreement-accepted"
   ],

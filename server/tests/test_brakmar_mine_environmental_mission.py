@@ -1,4 +1,4 @@
-"""The Galleries journal consumes a real, owned environmental success."""
+"""Regional journals consume a real, owned environmental success."""
 
 from copy import deepcopy
 from hashlib import sha256
@@ -122,6 +122,65 @@ class MineEnvironmentalMissionTest(TestCase):
         self.assertEqual((objectives, rewards, finished), ([9741], [], []))
         self.assertEqual(after["running"], [4288, 4697])
         self.assertEqual(after["objectives"], [9730, 9741])
+
+    def test_riktus_plain_requires_the_actual_didi_assignment_and_fresh_success(self):
+        self.location.update(map_id=1134, region_id=79001)
+        self.character.update(self.location)
+        self.event.update(map_id=1134, region_id=79001)
+        self.state.update(running=[4257, 4258], objectives=[8787], completed=[])
+        payload = dict(
+            kind="qualified_native_conversation_activation_v1",
+            speaker_id=-2251799934994792,
+            quest_id=4258,
+            native_definition_sha256=producer._DIDI_DEFINITION,
+        )
+        entitlement = dict(entitlement_id=917, scheduled=True)
+        activation = dict(payload=payload, accepted=90)
+        with (
+            patch.object(producer.storage, "load_locked", return_value=self.state),
+            patch.object(
+                producer.mission_toolkit, "settle", return_value=[(1, b"update")]
+            ) as settle,
+        ):
+            self.assertEqual(
+                self.apply(location=dict(self.location, region_id=79101)), []
+            )
+            self.db.execute.assert_not_called()
+            self.db.execute.return_value.fetchone.side_effect = [
+                None,
+                dict(activation, accepted=101),
+                dict(activation, payload=dict(payload, speaker_id=-1)),
+                activation,
+                dict(entitlement, scheduled=False),
+                activation,
+                entitlement,
+            ]
+            for _ in range(4):
+                self.assertEqual(self.apply(), [])
+            settle.assert_not_called()
+            self.assertEqual(self.apply(), [(1, b"update")])
+            settle.assert_called_once_with(
+                self.db,
+                self.store,
+                self.character,
+                "environmental-entitlement:917",
+                "environmental_completed",
+                79001,
+            )
+            self.state["objectives"].append(8818)
+            self.db.execute.return_value.fetchone.side_effect = [
+                entitlement,
+                {
+                    "payload": dict(
+                        kind="environmental_completed",
+                        reference=79001,
+                        map_id=1134,
+                        quantity=1,
+                    )
+                },
+            ]
+            self.assertEqual(self.apply(), [(13832, struct.pack(">qi", 369, 8818))])
+            self.assertEqual(settle.call_count, 1)
 
     def test_scope_non_winner_stale_missing_and_duplicate_are_inert(self):
         with (

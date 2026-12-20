@@ -7,6 +7,7 @@ here. Callers publish returned packets only after commit, followed by current
 absolute progression/inventory/account unlock state; reconnect recovers that
 state without replaying grants.
 """
+
 from wakfu_server.achievements import rewards
 from . import completion_rewards, external
 
@@ -61,7 +62,12 @@ def deliver(store, account_id, generation, character_id):
                 (character_id,),
             ).fetchall()
         packets, delivered, blocked = [], [], []
+        objective_bag_pending = False
+        # Valid only under this owner's lock and until the next successful
+        # grant. No capacity decision survives a poll, reconnect or bag move.
+        bag_limits = {}
         for row in pending:
+            item_key = None
             reward = row["payload"]
             if type(reward) is not dict:
                 raise ValueError("Invalid custom reward entitlement payload")
@@ -75,15 +81,20 @@ def deliver(store, account_id, generation, character_id):
             elif set(reward) != {"aeV", "ckl"}:
                 raise ValueError("Invalid custom reward entitlement payload")
             else:
-                rewards.validate(reward)
+                kind, parameters = rewards.validate(reward)
+                if external_mode and kind == 5:
+                    reference, quantity, *binding = parameters
+                    item_key = (reference, *binding)
             identity = (
                 (row["definition_key"], row["period_key"], row["reward_index"])
                 if external_mode
                 else (row["task_key"], row["reward_index"])
             )
+            if item_key is not None and quantity > bag_limits.get(item_key, quantity):
+                blocked.append(identity)
+                continue
             try:
                 with db.transaction():
-                    character = store.character(account_id, character_id, db)
                     if cash:
                         wallet = db.execute(
                             "UPDATE account_wallets SET kamas=kamas+%s "
@@ -102,6 +113,13 @@ def deliver(store, account_id, generation, character_id):
 
                         granted = [(12753, account_kamas_update(wallet["kamas"]))]
                     else:
+                        # Plain objective items read all capacity, equipment and
+                        # binding data directly under the existing owner lock.
+                        character = (
+                            dict(account_id=account_id, id=character_id)
+                            if item_key is not None
+                            else store.character(account_id, character_id, db)
+                        )
                         granted = rewards.grant(db, store, character, reward)
                     if external_mode:
                         changed = db.execute(
@@ -120,9 +138,14 @@ def deliver(store, account_id, generation, character_id):
                         ).fetchone()
                     if changed is None:
                         raise ValueError("Custom reward receipt changed while locked")
-            except rewards.RewardCapacity:
+            except rewards.RewardCapacity as error:
+                if external_mode and isinstance(error, rewards.BagRewardCapacity):
+                    objective_bag_pending = True
+                    if item_key is not None and error.available is not None:
+                        bag_limits[item_key] = error.available
                 blocked.append(identity)
                 continue
+            bag_limits.clear()
             delivered.append(identity)
             packets.extend(granted)
         character = store.character(account_id, character_id, db)
@@ -130,5 +153,6 @@ def deliver(store, account_id, generation, character_id):
         "packets": packets,
         "delivered": delivered,
         "capacity_pending": blocked,
+        "objective_bag_pending": objective_bag_pending,
         "character": character,
     }

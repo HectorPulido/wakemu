@@ -21,7 +21,7 @@ class PlayerActionFeedbackDispatchTests(unittest.TestCase):
         contexts = {
             "transport_rejected": ("Party changed during dungeon entry", "grupo", 1),
             "rift_entry_rejected": ("Invalid rift character session", "selección", 1),
-            "resource_harvest_rejected": ("Base inventory full", "espacio", 2),
+            "resource_harvest_rejected": ("Base inventory full", "space", 2),
             "inventory_recycling_rejected": (
                 "Desequip item from every build before recycling",
                 "equipado",
@@ -95,6 +95,8 @@ class PlayerActionFeedbackDispatchTests(unittest.TestCase):
                                 (opcode, body)
                             ),
                             cancel_flora=cancel,
+                            artifact_action_request=False,
+                            transport_committed=False,
                             is_dungeon_run=lambda instance: False,
                             fixture=lambda opcode: b"original-transport-template",
                             wire=SimpleNamespace(
@@ -129,7 +131,12 @@ class PlayerActionFeedbackDispatchTests(unittest.TestCase):
                         subtype, size = struct.unpack(">hh", sent[0][1][:4])
                         text = sent[0][1][4:].decode("utf-8")
                         self.assertEqual((subtype, size), (4, len(sent[0][1][4:])))
-                        self.assertTrue(text.startswith("No se"))
+                        if event == "resource_harvest_rejected":
+                            self.assertEqual(
+                                text, "Make space in a bag and try harvesting again."
+                            )
+                        else:
+                            self.assertTrue(text.startswith("No se"))
                         if isinstance(error, OperationalError):
                             for private in (
                                 "private-password",
@@ -172,7 +179,11 @@ class PlayerActionFeedbackDispatchTests(unittest.TestCase):
                     action,
                     RuntimeError("private-password private-token internal-stack"),
                 )
-                self.assertTrue(text.startswith("No se pudo"))
+                self.assertTrue(
+                    text.startswith(
+                        "Could not harvest" if action == "harvest" else "No se pudo"
+                    )
+                )
                 self.assertNotIn("private-", text)
                 self.assertNotIn("internal-stack", text)
                 self.assertGreater(len(text.split(". ")), 1)

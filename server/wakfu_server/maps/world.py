@@ -326,16 +326,29 @@ class World:
                 pass
             return False
 
-    def _route_batch(self, peer, packets, *, queued_is_success=False, single=False):
+    def _route_batch(
+        self,
+        peer,
+        packets,
+        *,
+        queued_is_success=False,
+        single=False,
+        expected_binding=None,
+    ):
         # The native phase is checked inside the same socket gate used by
         # commit/drain. A capture made before commit cannot overtake its replay.
         with self._write_gate(peer, routing=True):
             # With no pending join, committed peers already have their own
             # ordered write gate. Avoid serializing every send in a movement
             # fanout on the process-wide World lock.
-            if not self._pending_output:
+            if expected_binding is None and not self._pending_output:
                 return self._write_batch(peer, packets, single=single)
             with self.lock:
+                if expected_binding is not None and (
+                    self._peers.get(expected_binding) is not peer
+                    or getattr(peer, "world_disconnected", False) is True
+                ):
+                    return False
                 for binding in tuple(self._peer_bindings.get(id(peer), ())):
                     queue = self._pending_output.get(binding)
                     if queue is None:
@@ -359,6 +372,23 @@ class World:
         return self._route_batch(
             peer, ((opcode, body),), queued_is_success=True, single=True
         )
+
+    def _announce_departure(self, identity, recipients):
+        if not recipients:
+            return
+        packets = ((12304, self.remove(identity)),)
+        for row in recipients:
+            binding = row["binding_id"]
+            with self.lock:
+                peer = self._peers.get(binding)
+            if peer is not None:
+                self._route_batch(
+                    peer,
+                    packets,
+                    queued_is_success=True,
+                    single=True,
+                    expected_binding=binding,
+                )
 
     def _send_batch(self, peer, packets):
         return self._route_batch(peer, tuple(packets))
@@ -610,7 +640,6 @@ class World:
                     character=self._scalars(character),
                 )
                 previous = prepared.get("previous")
-                departed = self._bound_peers(prepared.get("leave_recipients", ()))
                 row = prepared["row"]
                 self.native.bind_character(self._owner(row), character, domain="world")
                 self._bind_peer(row, peer)
@@ -628,10 +657,7 @@ class World:
                     for other in ready["others"]
                 )
             try:
-                if departed:
-                    body = self.remove(identity)
-                    for old_peer in departed:
-                        self._send(old_peer, 12304, body)
+                self._announce_departure(identity, prepared.get("leave_recipients", ()))
                 if others:
                     initial = tuple(
                         packet
@@ -648,9 +674,12 @@ class World:
                         (12608, spawn(row["binding_id"], character)),
                         *self.state_packets(character),
                     )
-                    for _, other_peer, _ in others:
+                    for other_binding, other_peer, _ in others:
                         self._route_batch(
-                            other_peer, introduction, queued_is_success=True
+                            other_peer,
+                            introduction,
+                            queued_is_success=True,
+                            expected_binding=other_binding,
                         )
                 with self._write_gate(peer):
                     with self._actor_scopes(identity, character), self.lock:
@@ -676,19 +705,16 @@ class World:
                         "world.join_abort", token=prepared["token"]
                     )
                     removed = aborted.get("removed")
-                    recipients = self._bound_peers(aborted.get("recipients", ()))
                     if removed is None:
                         # A socket failure after commit still withdraws the actor.
                         aborted = self.native.call(
                             "world.leave", id=identity, generation=generation
                         )
                         removed = aborted["removed"]
-                        recipients = self._bound_peers(aborted["recipients"])
                     self._unbind_peer(row)
                     self.native.release_character(self._owner(row), "world")
                 if removed is not None:
-                    for other_peer in recipients:
-                        self._send(other_peer, 12304, self.remove(identity))
+                    self._announce_departure(identity, aborted.get("recipients", ()))
                 raise
 
     def resynchronize(self, generation, peer, character, *, include_other_players=True):
@@ -728,13 +754,9 @@ class World:
             row = result["removed"]
             if row is None:
                 return False
-            recipients = self._bound_peers(result["recipients"])
             self._unbind_peer(row)
             self.native.release_character(self._owner(row), "world")
-        if recipients:
-            body = self.remove(character_id)
-            for peer in recipients:
-                self._send(peer, 12304, body)
+        self._announce_departure(character_id, result["recipients"])
         return True
 
     def update(self, generation, character, opcode, body, *, include_sender=True):
@@ -876,6 +898,36 @@ class World:
             )
         for peer in peers:
             self._send(peer, opcode, body)
+
+    def emit_confirmed_location(self, map_id, instance_id, opcode, body):
+        """Return true only after writing to every captured scene binding."""
+        with self.lock:
+            recipients = tuple(
+                (row, self._peers[row["binding_id"]])
+                for row in self._capture_rows(map_id, instance_id)
+            )
+        confirmed = bool(recipients)
+        for row, peer in recipients:
+            # Use the same lock order as join commit. The durable outbox owns
+            # retries, so a joining peer must not accumulate queued copies.
+            with self._write_gate(peer):
+                binding = row["binding_id"]
+                with self.lock:
+                    current = self.native.call(
+                        "world.delivery_state", binding_id=binding
+                    )
+                    if (
+                        current is None
+                        or current["pending"]
+                        or self._peers.get(binding) is not peer
+                        or self._owner(current) != self._owner(row)
+                        or self.location(current) != (map_id, instance_id)
+                    ):
+                        confirmed = False
+                        continue
+                if not self._write_batch(peer, ((opcode, body),), single=True):
+                    confirmed = False
+        return confirmed
 
     def emit_location_batch(
         self,

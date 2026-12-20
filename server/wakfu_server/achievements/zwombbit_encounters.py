@@ -10,6 +10,10 @@ MAP = laboratory.MAP_ID
 OBJECT = 20107
 BODY = struct.pack(">qHH", OBJECT, 0, 0)
 APPROACH = (-6, 16, 0)
+# The skull sign conceals the nearest floor south of the control. Keep
+# Womewo's tile clear and use the open aisle east of the speaker instead.
+EXPERIMENT_CELLS = ((-3, 16, 0), (-3, 17, 0), (-3, 15, 0), (-2, 16, 0))
+SCENERY = ((-6, 17, 0), (-5, 17, 0))
 CREATION = {1567: 2947, 1569: 2949}
 VICTORY = {1567: 2950, 1569: 2951}
 CREATURES = {3361: 2692, 3425: 2691, 3426: 2693, 3427: 2690, 3428: 2741}

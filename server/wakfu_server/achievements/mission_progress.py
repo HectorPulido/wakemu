@@ -91,7 +91,9 @@ def advance_objective(
     )
     objective = objectives[objective_id]
     for criterion in (
-        native_effective_eligibility.criterion(definition),
+        native_effective_eligibility.criterion(
+            definition, running_objective=objective_id
+        ),
         *native_effective_eligibility.objective_criteria(definition, objective),
     ):
         if not dungeon_criteria.evaluate(
@@ -111,7 +113,12 @@ def advance_objective(
             )
     candidate["objectives"] = sorted(set(candidate["objectives"]) | {objective_id})
     completed, intents = [], []
-    if set(objectives) <= set(candidate["objectives"]):
+    required = set(objectives)
+    if identity in (4280, 4294):
+        from . import mission_branches
+
+        required = mission_branches.required(definition, candidate, required)
+    if required <= set(candidate["objectives"]):
         candidate["running"].remove(identity)
         candidate["completed"] = sorted(set(candidate["completed"]) | {identity})
         candidate["completion_dates"][str(identity)] = now_ms

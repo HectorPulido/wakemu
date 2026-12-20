@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#12383f">
   <title>Wakemu · Adventures</title>
   <link rel="stylesheet" href="./adventures.css">
   <script src="./adventures.js" defer></script>
@@ -12,24 +13,70 @@
 <body>
   <main class="adventures" aria-label="Adventures">
     <header class="masthead">
-      <div class="brand">Adventures <span id="week" class="week"></span></div>
-      <nav class="tabs" role="tablist" aria-label="Adventure sections">
-        <button class="tab selected" id="tab-board" type="button" role="tab" aria-selected="true" aria-controls="panel-board" data-tab="board"><span aria-hidden="true">⌖</span> <span>Board</span></button>
-        <button class="tab" id="tab-pvp" type="button" role="tab" aria-selected="false" aria-controls="panel-pvp" tabindex="-1" data-tab="pvp"><span aria-hidden="true">⚔</span> <span>PvP</span></button>
-        <button class="tab" id="tab-achievements" type="button" role="tab" aria-selected="false" aria-controls="panel-achievements" tabindex="-1" data-tab="achievements"><span aria-hidden="true">♙</span> <span>Achievements</span><span class="badge" id="achievement-badge" hidden></span></button>
-        <button class="tab" id="tab-first_steps" type="button" role="tab" aria-selected="false" aria-controls="panel-first_steps" tabindex="-1" data-tab="first_steps"><span aria-hidden="true">✧</span> <span>First steps</span><span class="badge" id="first-steps-badge" hidden></span></button>
+      <div class="brand-line">
+        <h1 class="brand">
+          <svg class="compass" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="24" cy="24" r="18"/>
+            <path d="M24 1v9m0 28v9M1 24h9m28 0h9"/>
+            <path d="m12 36 7-17 17-7-7 17Z" stroke-linejoin="round"/>
+            <path d="m19 19 17-7-7 17Z" fill="currentColor"/>
+          </svg>
+          <span><small>Wakemu</small>Adventures</span>
+        </h1>
+        <div class="player" id="player" hidden>
+          <div><span id="actor"></span><span id="live" hidden>Online</span></div>
+          <div class="account-actions">
+            <a href="../admin/" id="administration" hidden>Administration</a>
+            <button id="sign-out" type="button">Sign out</button>
+          </div>
+        </div>
+      </div>
+      <nav id="tabs" class="tabs" role="tablist" aria-label="Adventure sections" hidden>
+        <button class="tab selected" id="tab-board" type="button" role="tab" aria-selected="true" aria-controls="panel-board" data-tab="board">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H5v16h14V5h-3M8 3h8v4H8zM9 12h6m-6 4h4"/></svg>Board
+        </button>
+        <button class="tab" id="tab-first_steps" type="button" role="tab" aria-selected="false" aria-controls="panel-first_steps" tabindex="-1" data-tab="first_steps">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V4c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></svg>First steps<span class="badge" id="first-steps-badge" hidden></span>
+        </button>
+        <button class="tab" id="tab-achievements" type="button" role="tab" aria-selected="false" aria-controls="panel-achievements" tabindex="-1" data-tab="achievements">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2q0 5 5 5m9-7h4v2q0 5-5 5m-4 2v7m-4 0h8"/></svg>Achievements<span class="badge" id="achievement-badge" hidden></span>
+        </button>
+        <button class="tab" id="tab-pvp" type="button" role="tab" aria-selected="false" aria-controls="panel-pvp" tabindex="-1" data-tab="pvp">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6q0 6 8 11 8-5 8-11V5Zm0 1v18"/></svg>PvP
+        </button>
       </nav>
     </header>
-    <div id="connection" class="connection" role="status" aria-live="polite">Connecting to your adventure…</div>
-    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
-    <div id="fatal" class="fatal" role="alert" hidden></div>
-    <div id="panels" hidden>
-      <section class="panel" id="panel-board" role="tabpanel" aria-labelledby="tab-board" tabindex="0"></section>
-      <section class="panel" id="panel-pvp" role="tabpanel" aria-labelledby="tab-pvp" tabindex="0" hidden></section>
-      <section class="panel" id="panel-achievements" role="tabpanel" aria-labelledby="tab-achievements" tabindex="0" hidden></section>
-      <section class="panel" id="panel-first_steps" role="tabpanel" aria-labelledby="tab-first_steps" tabindex="0" hidden></section>
+    <div class="journal">
+      <noscript>Enable JavaScript to load Adventures.</noscript>
+      <div id="connection" class="connection" role="status">Connecting to your adventure…</div>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <section id="sign-in" class="sign-in" aria-labelledby="sign-in-title" hidden>
+        <div class="landscape" aria-hidden="true"></div>
+        <form id="login-form" method="post">
+          <h2 id="sign-in-title">Sign in to Wakemu</h2>
+          <p>Your adventures follow the character you’re playing. You can also check your progress offline.</p>
+          <label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+          <p id="login-error" role="alert" hidden></p>
+          <button id="submit-login" class="action" type="submit">Sign in</button>
+        </form>
+      </section>
+      <div id="panels" hidden>
+        <section class="panel" id="panel-board" role="tabpanel" aria-labelledby="tab-board" tabindex="0"></section>
+        <section class="panel" id="panel-first_steps" role="tabpanel" aria-labelledby="tab-first_steps" tabindex="0" hidden></section>
+        <section class="panel" id="panel-achievements" role="tabpanel" aria-labelledby="tab-achievements" tabindex="0" hidden>
+          <div class="panel-heading">
+            <h2>Achievements</h2>
+            <span id="achievement-count" class="count"></span>
+          </div>
+          <input id="achievement-search" type="search" aria-label="Search achievements" placeholder="Search by name or category" autocomplete="off">
+          <div id="achievement-results"></div>
+        </section>
+        <section class="panel" id="panel-pvp" role="tabpanel" aria-labelledby="tab-pvp" tabindex="0" hidden></section>
+      </div>
     </div>
-    <footer class="player-footer"><span id="actor"></span><span id="live" hidden><i aria-hidden="true"></i> Live progress</span></footer>
   </main>
 </body>
 </html>

@@ -1,4 +1,5 @@
 """Public seasonal entry pays only with a committed authoritative transition."""
+
 from unittest.mock import patch
 
 from postgres_case import PostgresCase
@@ -507,7 +508,8 @@ class SeasonalTransportPostgresTests(PostgresCase):
     def test_bilbyza_show_admission_survives_return_after_one_ticket(self):
         import struct
 
-        from wakfu_server import generic_transports
+        from wakfu_server import exploration_secrets, generic_transports
+        from wakfu_server.intergame_codec import varint
         from wakfu_server.items.account_quest_inventory import grant, payment
 
         with self.store.connection() as db:
@@ -551,6 +553,22 @@ class SeasonalTransportPostgresTests(PostgresCase):
         self.assertEqual(arrived["map_id"], 553)
         with self.store.connection() as db:
             self.assertIsNone(payment(db, self.account, 16834, 1))
+            self.assertEqual(
+                seasonal_transport.paid_passes(db, self.account, 458), {16834: 1}
+            )
+            self.assertEqual(
+                seasonal_transport.paid_passes(db, self.account + 1, 458), {}
+            )
+            self.assertEqual(seasonal_transport.paid_passes(db, self.account, 553), {})
+            with db.transaction(force_rollback=True):
+                db.execute(
+                    "UPDATE paid_public_transport_admissions SET destination_map_id=554 "
+                    "WHERE account_id=%s AND source_map_id=458",
+                    (self.account,),
+                )
+                self.assertEqual(
+                    seasonal_transport.paid_passes(db, self.account, 458), {}
+                )
             self.store.transition_map_in_transaction(
                 db,
                 self.account,
@@ -558,6 +576,19 @@ class SeasonalTransportPostgresTests(PostgresCase):
                 self.actor["id"],
                 arrived,
                 dict(map_id=458, instance_id=0, x=2, y=-251, z=84),
+            )
+            opcode, body = exploration_secrets.account_packet(
+                db, self.account, admission_map=458
+            )
+            self.assertEqual(opcode, 13873)
+            item = b"\x08" + varint(16834) + b"\x10\x01"
+            self.assertEqual(body[12:].count(b"\x0a" + varint(len(item)) + item), 1)
+            self.assertIsNone(payment(db, self.account, 16834, 1))
+            self.assertIsNone(
+                db.execute(
+                    "SELECT 1 FROM inventory_items WHERE character_id=%s AND reference=16834",
+                    (self.actor["id"],),
+                ).fetchone()
             )
         self.assertEqual(self.enter()["map_id"], 553)
         self.assertEqual(admission_count(), 1)

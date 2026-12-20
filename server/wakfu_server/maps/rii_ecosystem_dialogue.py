@@ -161,6 +161,27 @@ def begin(store, character_provider, rows_provider, account_id, actor_id, action
     return session, session.open(root, speaker, authorize, speaker_type=kind)
 
 
+def recover_seed(store, account_id, generation, character):
+    """Recheck the selected visitor and local speaker before replacing a seed."""
+    from wakfu_server.achievements import rii_starter_seed
+
+    with store.connection() as db:
+        db.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,))
+        store.lock_character(db, account_id, generation, character["id"], selected=True)
+        current = store.character(account_id, character["id"], db)
+        if (current["map_id"], current["instance_id"]) != (1385, 0):
+            return []
+        rows = npc_world.load_scene(db, 1385, 0)
+        row = next((r for r in rows if r["actor_id"] == ACTOR), None)
+        if (
+            row is None
+            or row["reference_id"] != 5467
+            or not npc_world.nearby(current, row)
+        ):
+            return []
+        return rii_starter_seed.recover_if_stranded(db, store, current)
+
+
 def recognizes(session, request):
     return (
         session is not None

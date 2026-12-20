@@ -304,12 +304,28 @@ class StoryConfigurationTests(unittest.TestCase):
         self.assertFalse(
             any(effect.get("kind") == "story_event" for effect in failed["effects"])
         )
-        accepted = owned_object_trials.reduce(
+        retry = owned_object_trials.reduce(
             selected,
             failed["state"],
-            {"kind": "movement", "cells": path},
+            {"kind": "movement", "cells": path[:2]},
             completed_story_steps={"temple-entered"},
         )
+        self.assertEqual([e["kind"] for e in retry["effects"]], ["information"])
+        walking = owned_object_trials.reduce(
+            selected,
+            retry["state"],
+            {"kind": "movement", "cells": path[1:3]},
+            completed_story_steps={"temple-entered"},
+        )
+        self.assertTrue(walking["changed"])
+        self.assertEqual(walking["effects"], [])
+        accepted = owned_object_trials.reduce(
+            selected,
+            walking["state"],
+            {"kind": "movement", "cells": path[2:]},
+            completed_story_steps={"temple-entered"},
+        )
+        self.assertIn("information", [e["kind"] for e in accepted["effects"]])
         self.assertTrue(accepted["changed"])
         self.assertEqual(
             accepted["state"]["trials"][trial["id"]]["program"]["stage"], "success"

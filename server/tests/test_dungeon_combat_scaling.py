@@ -1,4 +1,5 @@
 """Qualified local Stasis policy: only native HP and conditional value roots."""
+
 import unittest
 from copy import deepcopy
 from contextlib import nullcontext
@@ -161,7 +162,7 @@ class ScalingTests(unittest.TestCase):
 class NativeForcedConstructorTests(unittest.TestCase):
     """Real generic16 execution; no invented active-phase initialization."""
 
-    def fixture(self):
+    def fixture(self, hp=100):
         import random
         from wakfu_server.combat_state import Fight
         from wakfu_server.combat_force_characteristic import (
@@ -170,16 +171,16 @@ class NativeForcedConstructorTests(unittest.TestCase):
         from wakfu_server.combat_stat_handler import StatExecutionContext
         from wakfu_server.combat_effect_dispatch import EffectInvocation
 
-        actor = Actor(-3, 1, (0, 0, 0), 100, 6, 3, 1, 5)
+        actor = Actor(-3, 1, (0, 0, 0), hp, 6, 3, 1, 5)
         player = Actor(7, 0, (1, 0, 0), 100, 6, 3, 1, 5)
         fight = Fight(
             7, [player, actor], {(0, 0, 0), (1, 0, 0)}, {0: {(1, 0, 0)}, 1: {(0, 0, 0)}}
         )
         for name, value in (
-            ("effect_stats", 100),
-            ("effect_maxima", 100),
+            ("effect_stats", hp),
+            ("effect_maxima", hp),
             ("effect_minima", 0),
-            ("effect_base_maxima", 100),
+            ("effect_base_maxima", hp),
             ("effect_base_minima", 0),
             ("effect_percentages", 0),
         ):
@@ -196,6 +197,82 @@ class NativeForcedConstructorTests(unittest.TestCase):
         )
         invocation = EffectInvocation(330890, 4, actor.id, actor.id, actor.position)
         return fight, actor, player, handler, invocation
+
+    def test_large_stasis_hp_widens_only_the_detached_dungeon_percentage(self):
+        from wakfu_server.combat_force_characteristic import forced_parameters
+        from wakfu_server.combat_hp_raw import (
+            SOURCE,
+            hp_raw_current,
+            install_fresh_hp_operand,
+        )
+
+        case = ScalingTests()
+        case.setUp()
+        case.catalog["hp"]["70"] = 330869
+        for percent, reference in case.catalog["hp"].items():
+            case.catalog["effects"][str(reference)] = dict(
+                effect_class=16, parameters=[float(percent), 0.0, 1.0, 0.0, 1.0, 0.0]
+            )
+        for hp, percent, expected in (
+            (60_000_000, 70, 42_000_000),
+            (60_000_000, 100, 60_000_000),
+            (60_000_000, 210, 126_000_000),
+            (100, 70, 70),
+        ):
+            with self.subTest(hp=hp, percent=percent):
+                fight, actor, _, handler, _ = self.fixture(hp)
+                actor.native_world_properties = actor.native_fight_properties = (
+                    frozenset()
+                )
+                install_fresh_hp_operand(
+                    actor, dict(producer=SOURCE, actor_id=actor.id, raw_current=hp)
+                )
+                case.snapshot.update(hp_percent=percent, damage_percent=100)
+
+                def runtime(preview, identity):
+                    handler.fight = preview
+                    return SimpleNamespace(
+                        execute=lambda invocation: handler(
+                            case.catalog["effects"][str(invocation.reference)],
+                            [],
+                            invocation,
+                        )
+                    )
+
+                scaled, receipt = scaling.initialize(
+                    case.db,
+                    fight,
+                    case.monsters,
+                    catalog=case.catalog,
+                    runtime_factory=runtime,
+                )
+                changed = scaled.actors[actor.id]
+                self.assertEqual(
+                    (
+                        changed.hp,
+                        changed.max_hp,
+                        hp_raw_current(changed),
+                        changed.effect_base_maxima[1],
+                    ),
+                    (expected,) * 4,
+                )
+                self.assertEqual((actor.hp, actor.max_hp), (hp, hp))
+                self.assertEqual(receipt["profile"]["hp_percent"], percent)
+                self.assertIsNone(
+                    scaling.constructor_hp_percent(scaled, changed, 330869)
+                )
+
+        # Unscoped eYO still uses the original signed 32-bit intermediate.
+        self.assertEqual(
+            forced_parameters(
+                case.catalog["effects"]["330869"]["parameters"],
+                1,
+                caster_current=0,
+                target_maximum=60_000_000,
+                rng=lambda: 0.5,
+            ),
+            (-949673, True, True),
+        )
 
     def test_actual_detached_self_can_execute_native_hp_percentage_in_placement(self):
         from unittest.mock import patch

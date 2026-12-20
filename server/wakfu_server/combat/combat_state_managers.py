@@ -3,6 +3,7 @@
 An area is not a fighter and never receives invented HP, resources or turns.
 The view is execution-local; only its owned StateLedger is checkpointed in Qq.
 """
+
 from .combat_retained_collections import OwnedMap, TrackedRow
 from types import SimpleNamespace
 from functools import lru_cache
@@ -177,9 +178,9 @@ def registered_area_pv(fight, identity):
         != (
             faw["running_effect_manager"]
             if faw is not None
-            else wall["running_effect_manager"]
-            if wall is not None
-            else 12 in properties
+            else (
+                wall["running_effect_manager"] if wall is not None else 12 in properties
+            )
         )
     ):
         raise ValueError("Incomplete registered area PV authority")
@@ -203,11 +204,11 @@ def registered_area_pv(fight, identity):
         native_los_height=(
             faw["height"]
             if faw is not None
-            else wall["bcK_value"]
-            if wall is not None
-            else simple["bcK_value"]
-            if simple is not None
-            else 0
+            else (
+                wall["bcK_value"]
+                if wall is not None
+                else simple["bcK_value"] if simple is not None else 0
+            )
         ),
         native_entry_masks=frozenset(entry_masks),
         state_ledger=ledger,
@@ -272,6 +273,17 @@ def registered_source_pv(fight, identity):
 
     actor = native_actor(fight, identity)
     return actor if actor is not None else registered_area_pv(fight, identity)
+
+
+def registered_fake_fighter_manager(fight, identity, *, retained=False):
+    """Resolve a verified faW with its own Qf, outside the ordinary roster."""
+    row = getattr(fight, "native_effect_areas", {}).get(identity)
+    if row is None and retained:
+        row = getattr(fight, "native_retired_area_managers", {}).get(identity)
+    if row is None or row.get("native_area_contract") != "faW":
+        return False
+    pv = registered_area_pv(fight, identity)
+    return pv is not None and pv.native_running_effect_manager
 
 
 def state_manager(fight, identity):

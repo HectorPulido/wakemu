@@ -22,6 +22,29 @@ ROOTS[3050] = 119003
 POLICY = "wakemu.order-trial.native-marker-projection.v1"
 
 
+def order_notice(document, previous=None):
+    """Show the current requests on entry and when the order board changes."""
+    from wakfu_server.ecology_feedback import information
+
+    state = document["state"]
+    if previous is not None and all(
+        previous["state"][key] == state[key] for key in ("orders", "score", "strikes")
+    ):
+        return ()
+    rules = document["rules"]
+    weights = {(color, food): points for color, food, points in rules["weights"]}
+    requests = ", ".join(
+        f"{color} + {food} ({weights[color, food]})" for color, food in state["orders"]
+    )
+    score = str(state["score"])
+    if state["hard_mode"]:
+        score += f"/{rules['score_threshold']}"
+    status = f"Pizz'Larva | Score {score} | Strikes {state['strikes']}/{rules['strike_limit']}"
+    if requests and not state["finished"]:
+        status += f" | Orders: {requests}"
+    return (information(status),)
+
+
 def desired(fight):
     from .native_order_trial_checkpoint import validate
 

@@ -15,7 +15,6 @@ from wakfu_server import (
     owned_world_tile_trial,
 )
 
-
 ROOT = Path(__file__).resolve().parents[1] / "wakfu_server"
 RESOURCE_COURSE = json.loads(
     (
@@ -31,6 +30,353 @@ TILE_CONFIGURATION = json.loads(
 
 
 class OwnedObjectWorldProgramsTests(unittest.TestCase):
+    def test_infiltration_uses_world_hints_without_persistent_fight_panel(self):
+        from wakfu_server.application import owned_object_trial_dispatch as dispatch
+        from wakfu_server.achievements import tutorial_presentation_once
+
+        selected = json.loads(
+            (
+                ROOT
+                / "maps/owned_object_trial_profiles/huppermage-infiltration-1028.json"
+            ).read_text()
+        )
+        effects = selected["trials"][0]["effects"]
+        apply = dispatch._landing_executor(selected)
+        with patch.object(tutorial_presentation_once, "claim") as claim:
+            packets = apply(
+                None, None, {}, selected["entry_effects"] + effects["begin"]
+            )
+            claim.assert_not_called()
+        [(opcode, body)] = packets
+        self.assertEqual(opcode, 349)
+        self.assertIn("Avoid the two tiles", body[4:].decode())
+        self.assertEqual(packets.presentation_due_ms, 0)
+        for outcome, event in (("success", 16563), ("failure", 16586)):
+            presentation = [
+                effect
+                for effect in effects[outcome]
+                if effect["kind"] in {"scenario_event", "information"}
+            ]
+            packets = apply(None, None, {}, presentation)
+            self.assertEqual(
+                packets[0], (13411, struct.pack(">BiiB", 0, event, 2082, 0))
+            )
+            if outcome == "success":
+                self.assertIn("walk north onto (6, -14)", packets[1][1][4:].decode())
+
+        # The profile and other scenarios retain their original events.
+        self.assertEqual(
+            effects["begin"], [dict(kind="scenario_event", scenario=2082, event=16562)]
+        )
+        ordinary = Mock()
+        with patch.object(dispatch, "executor", return_value=ordinary):
+            self.assertIs(
+                dispatch._landing_executor(dict(selected, id="other")), ordinary
+            )
+
+    def test_contiguous_courses_correct_short_walks_before_persistence(self):
+        from protocol_codec import decode_body
+        from test_application_session import session_fixture
+        from wakfu_server.application import owned_object_trial_dispatch as dispatch
+        from wakfu_server.application.dispatch_result import DispatchResult
+
+        # A single click in 1027 produced these two requests 220 ms apart.
+        first = bytes.fromhex("00000001fffffffcffffffe8000006a0a0a0e0e020")
+        short = bytes.fromhex("00000001fffffffbffffffe8000004a0a0e0e0")
+        movement = decode_body("out", 13331, first)
+        path = [movement["start_position"]]
+        for step in movement["steps"]:
+            path.append({axis: path[-1][axis] + step["d" + axis] for axis in "xyz"})
+        self.assertEqual(path[-1], dict(x=-6, y=-26, z=0))
+        for profile in ("huppermage-labyrinth-1027", "huppermage-infiltration-1028"):
+            config = json.loads(
+                (
+                    ROOT
+                    / f"maps/owned_object_trial_profiles/{profile}.configuration.json"
+                ).read_text()
+            )
+            selected = owned_object_trials.policy(config)
+            route = Mock()
+            connection = SimpleNamespace(owned_object_trials_active=True)
+            owner = dict(path[-1], id=7, map_id=selected["map_id"], instance_id=42)
+            session = session_fixture(
+                opcode=13331,
+                connection=connection,
+                movement_state=route,
+                position=dict(path[-1]),
+                character=owner,
+                body=short,
+            )
+            runtime = session.runtime
+            runtime.decode_body = decode_body
+            runtime.send = Mock()
+            runtime.PLANTINGS, runtime.HARVESTS = Mock(), Mock()
+            runtime.POSITIONS, runtime.STORE = MagicMock(), MagicMock()
+            runtime.STORE.character.return_value = owner
+            runtime.flush_positions = Mock()
+            runtime.DUNGEON_ROOM_RUNTIME_AVAILABLE = True
+            runtime.is_dungeon_run = Mock(return_value=True)
+            with (
+                patch.object(dispatch, "_configuration", return_value=config),
+                patch("wakfu_server.inventory_items._lease"),
+                patch("wakfu_server.environment_interactions._guard"),
+                patch.object(
+                    dispatch.trials,
+                    "on_landing",
+                    return_value=dict(changed=False, packets=[]),
+                ) as landing,
+                patch.object(dispatch, "_publish"),
+                patch("wakfu_server.environment_doors.validate_movement"),
+                patch(
+                    "wakfu_server.dungeon_runtime.configuration_for_instance",
+                    return_value=(None, config),
+                ),
+                patch("wakfu_server.dungeon_optional_rooms.validate_movement"),
+                patch("wakfu_server.dungeon_resource_obstacles.validate_movement"),
+                patch("wakfu_server.native_scene_start.validate_movement"),
+                patch(
+                    "wakfu_server.owned_story_controller.validate_movement",
+                    return_value=True,
+                ),
+            ):
+                dispatch.arm_movement(session, path)
+                self.assertIs(session.dispatch_request(), DispatchResult.CONTINUE)
+                self.assertEqual(
+                    runtime.record.call_args.kwargs["event"],
+                    "trial_walk_replay_ignored",
+                )
+                correction = struct.pack(">qiihBi", 7, -6, -26, 0, 0, 1)
+                runtime.send.assert_called_once_with(
+                    connection, "world", 13530, correction
+                )
+                runtime.send.reset_mock()
+                # A new direction midway cannot rewind lamp or guard progress.
+                session.state.body = short[:-1] + b"\x20"
+                self.assertIs(session.dispatch_request(), DispatchResult.CONTINUE)
+                self.assertEqual(
+                    runtime.record.call_args.kwargs["event"], "movement_rejected"
+                )
+                runtime.send.assert_called_once_with(
+                    connection, "world", 13530, correction
+                )
+                runtime.POSITIONS.move.assert_not_called()
+                runtime.POSITIONS.merge.assert_not_called()
+                runtime.flush_positions.assert_called_once()
+                landing.assert_called_once()
+                route.commit.assert_not_called()
+                self.assertEqual(session.state.position, path[-1])
+                extended = decode_body(
+                    "out", 13331, short[:14] + b"\x06" + short[15:] + b"\x20\xa0"
+                )
+                self.assertEqual(
+                    dispatch.validate_redirect(session.state, extended, config), 5
+                )
+
+    def test_flooded_path_split_at_trigger_and_interrupted_reselection(self):
+        from wakfu_server.application.owned_object_trial_dispatch import (
+            settled_walk_prefix,
+        )
+
+        path = [dict(x=0, y=-i, z=0) for i in range(7)]
+        route = object()
+        session = SimpleNamespace(
+            movement_state=route,
+            position=path[-1],
+            connection=SimpleNamespace(
+                owned_object_trials_active=True, settled_trial_walk=(route, path)
+            ),
+        )
+
+        def segment(start, end):
+            return dict(
+                start_position=path[start],
+                end_position=path[end],
+                steps=[dict(dx=0, dy=-1, dz=0)] * (end - start),
+            )
+
+        self.assertTrue(settled_walk_prefix(session, segment(0, 1)))
+        self.assertEqual(settled_walk_prefix(session, segment(1, 6)), 5)
+        # The client can resend the settled suffix and append a new step.
+        extension = segment(3, 6)
+        extension["steps"].append(dict(dx=0, dy=-1, dz=0))
+        extension["end_position"] = dict(x=0, y=-7, z=0)
+        self.assertEqual(settled_walk_prefix(session, extension), 3)
+        altered = segment(1, 6)
+        altered["steps"][0] = dict(dx=1, dy=-1, dz=0)
+        self.assertFalse(settled_walk_prefix(session, altered))
+        self.assertFalse(settled_walk_prefix(session, segment(6, 6)))
+        session.movement_state = object()
+        self.assertFalse(settled_walk_prefix(session, segment(1, 6)))
+
+        profile = (
+            ROOT
+            / "maps/owned_object_trial_profiles/huppermage-flooded-1026.configuration.json"
+        )
+        selected = owned_object_trials.policy(json.loads(profile.read_text()))
+        key = selected["trials"][0]["id"]
+
+        def walk(state, indices):
+            cells = [[0, -i, 0] for i in indices]
+            result = owned_object_trials.reduce(
+                selected, state, dict(kind="movement", cells=cells)
+            )
+            self.assertNotIn("quest_objective", [e["kind"] for e in result["effects"]])
+            return result["state"]
+
+        saved = walk(owned_object_trials.initial_state(selected), range(7))
+        progress = saved["trials"][key]["program"]
+        self.assertEqual((progress["ticks"], progress["resource"]), (6, 3))
+        # Old servers could disconnect after persisting Y=-1 with a Y=-6 receipt.
+        interrupted = walk(saved, [1, 2])
+        self.assertEqual(interrupted["trials"][key]["program"]["stage"], "declined")
+        resumed = walk(interrupted, [2, 1, 0])
+        retry = resumed["trials"][key]["program"]
+        self.assertEqual(
+            (retry["attempt"], retry["ticks"], retry["resource"]), (2, 0, 4)
+        )
+
+    def test_flooded_walk_replay_restores_the_settled_endpoint_only_for_a_short_prefix(
+        self,
+    ):
+        from protocol_codec import decode_body
+        from test_application_session import session_fixture
+        from wakfu_server.application.dispatch_result import DispatchResult
+
+        path = [dict(x=0, y=-i, z=0) for i in range(7)]
+        route = Mock()
+        connection = SimpleNamespace(
+            owned_object_trials_active=True, settled_trial_walk=(route, path)
+        )
+        session = session_fixture(
+            opcode=13331,
+            connection=connection,
+            movement_state=route,
+            position=dict(path[-1]),
+            character=dict(path[-1], id=7, map_id=1026, instance_id=42),
+        )
+        runtime = session.runtime
+        runtime.decode_body = decode_body
+        runtime.send = Mock()
+        runtime.PLANTINGS, runtime.HARVESTS = Mock(), Mock()
+        runtime.POSITIONS, runtime.STORE = Mock(), Mock()
+        runtime.DUNGEON_ROOM_RUNTIME_AVAILABLE = False
+
+        with patch("wakfu_server.environment_doors.validate_movement"):
+            # The client first stops at the trigger, then repeats the rest of
+            # the six steps that already consumed oxygen in the original walk.
+            for start, length in ((0, 1), (1, 5)):
+                session.state.body = struct.pack(
+                    ">iiihB", 1, 0, -start, 0, length
+                ) + bytes([7 << 5] * length)
+                self.assertIs(session.dispatch_request(), DispatchResult.CONTINUE)
+                self.assertEqual(
+                    runtime.record.call_args.kwargs["event"],
+                    "trial_walk_replay_ignored",
+                )
+                runtime.send.assert_called_once_with(
+                    connection,
+                    "world",
+                    13530,
+                    struct.pack(">qiihBi", 7, 0, -6, 0, 0, 1),
+                )
+                self.assertEqual(session.state.position, path[-1])
+        self.assertEqual(route.validate.call_count, 2)
+        route.commit.assert_not_called()
+        runtime.POSITIONS.move.assert_not_called()
+        runtime.POSITIONS.merge.assert_not_called()
+
+    def test_crossing_the_sword_board_diagonally_is_travel_not_a_swap(self):
+        selected = owned_object_trials.policy(TILE_CONFIGURATION)
+        trial = next(t for t in selected["trials"] if t["kind"] == "sliding_tiles")
+        initial = owned_object_trials.initial_state(selected)
+        crossing = [[0, 0, 0], [0, -1, 0], [0, -2, 0]]
+        crossing.extend([0, -y, -2] for y in range(3, 9))
+        crossing.append([-1, -9, -2])
+
+        def walk(state, path):
+            return owned_object_trials.reduce(
+                selected, state, {"kind": "movement", "cells": path}
+            )
+
+        transit = walk(initial, crossing)
+        self.assertFalse(transit["changed"])
+        self.assertEqual(transit["effects"], [])
+        # A diagonal in a later request cancels the active attempt. It
+        # neither awards the sword nor prevents a fresh legitimate attempt.
+        partial = walk(initial, crossing[:-1])
+        progress = partial["state"]["trials"][trial["id"]]["program"]
+        self.assertEqual(progress["moves"], 2)
+        cancelled = walk(partial["state"], crossing[-2:])
+        result = cancelled["state"]["trials"][trial["id"]]["program"]
+        self.assertEqual(result["stage"], "declined")
+        self.assertEqual(result["tiles"], progress["tiles"])
+        self.assertEqual([e["kind"] for e in cancelled["effects"]], ["information"])
+        retry = walk(cancelled["state"], trial["program"]["solution_cells"])
+        self.assertTrue(retry["state"]["trials"][trial["id"]]["complete"])
+        self.assertEqual(
+            [
+                e["objective_id"]
+                for e in retry["effects"]
+                if e["kind"] == "quest_objective"
+            ],
+            [5622],
+        )
+
+    def test_sword_board_shows_legal_screen_directions_in_one_information_packet(self):
+        actual = owned_object_trials.policy(TILE_CONFIGURATION)
+        trial = next(t for t in actual["trials"] if t["kind"] == "sliding_tiles")
+        route = trial["program"]["solution_cells"]
+
+        def display(selected, path):
+            result = owned_object_trials.reduce(
+                selected,
+                owned_object_trials.initial_state(selected),
+                {"kind": "movement", "cells": path},
+            )
+            # The terminal message and quest objective remain separate effects.
+            board = result["effects"][0]
+            self.assertEqual(board["kind"], "information")
+            (packet,) = owned_object_trial_effects.executor(selected)(
+                None, None, None, [board]
+            )
+            opcode, body = packet
+            self.assertEqual(
+                (opcode, *struct.unpack(">hh", body[:4])), (349, 4, len(body) - 4)
+            )
+            return body[4:].decode("utf-8").splitlines()
+
+        initial = display(actual, route[:1])
+        self.assertEqual(
+            initial,
+            [
+                "Move 0   You = --   Goal 01 to 15",
+                "01  02  04  08    Rows go down-right",
+                "05  07  03  12    Next row down-left",
+                "09  06  11  10",
+                "13  14  15  --",
+                "Upper left 15    Upper right 10",
+            ],
+        )
+        # Two moves to (-1,-7,-2) expose all four neighbours.
+        middle = display(actual, route[:3])
+        self.assertEqual(len(middle), 7)
+        self.assertTrue(all(len(line) <= 40 for line in middle))
+        self.assertEqual(middle[3], "09  06  --  10")
+        self.assertEqual(
+            middle[-2:],
+            [
+                "Upper left 06    Upper right 03",
+                "Lower left 11    Lower right 10",
+            ],
+        )
+        solved = display(actual, route)
+        self.assertEqual(len(solved), 5)
+        self.assertTrue(solved[0].startswith("Move 12 "))
+        self.assertEqual(solved[-1], "13  14  15  --")
+        self.assertIn("left the board", display(actual, [route[0], [0, -5, -2]])[0])
+        other = display(dict(actual, map_id=1026), route[:1])
+        self.assertEqual(other, ["Tiles: 1 2 4 8 / 5 7 3 12 / 9 6 11 10 / 13 14 15 _"])
+
     def test_trial_passages_follow_durable_progress_on_action_and_reconnect(self):
         from wakfu_server import world_scene_sync
         from wakfu_server.application import (
@@ -57,10 +403,32 @@ class OwnedObjectWorldProgramsTests(unittest.TestCase):
                 (0, -1),
                 (({}, (0, 0, 0, 0, 0)), ({"complete": True}, (1, 1, 0, 0, 0))),
             ),
+            (
+                "frigost-workshop-537",
+                "calibrate-workshop",
+                18340,
+                (-1, 0),
+                (
+                    ({"index": 2}, (0, 0, 0, 0, 0)),
+                    ({"complete": True}, (1, 1, 0, 0, 0)),
+                ),
+            ),
+            (
+                "frigost-airship-540",
+                "record-bridge",
+                18345,
+                (0, 0),
+                (
+                    ({"index": 1}, (0, 0, 0, 0, 0)),
+                    ({"complete": True}, (1, 1, 0, 0, 0)),
+                ),
+            ),
         ):
+            suffix = ".v2" if name == "frigost-airship-540" else ""
             config = json.loads(
                 (
-                    ROOT / f"maps/owned_object_trial_profiles/{name}.configuration.json"
+                    ROOT
+                    / f"maps/owned_object_trial_profiles/{name}.configuration{suffix}.json"
                 ).read_text()
             )
             selected = owned_object_trials.policy(config)
@@ -112,6 +480,85 @@ class OwnedObjectWorldProgramsTests(unittest.TestCase):
                         runtime.send_batch.reset_mock()
                         self.assertTrue(dispatch.hydrate(session, chunks={(9, 9)}))
                         runtime.send_batch.assert_not_called()
+
+    def test_private_vault_return_hydrates_only_its_pinned_free_exit(self):
+        from wakfu_server.application import owned_object_trial_dispatch as dispatch
+
+        path = (
+            ROOT
+            / "maps/owned_object_trial_profiles/harebourg-vault-603.configuration.json"
+        )
+        configuration = json.loads(path.read_text())
+        topology = configuration["topology"]
+        selected = owned_object_trials.policy(configuration)
+        owner = dict(map_id=603, instance_id=55, x=0, y=1, z=0)
+        runtime = SimpleNamespace(STORE=MagicMock(), send_batch=Mock())
+        state = SimpleNamespace(
+            loaded=True, character=owner, connection=SimpleNamespace(), service=1
+        )
+        session = SimpleNamespace(runtime=runtime, state=state)
+        durable = owned_object_trials.initial_state(selected)
+        with (
+            patch.object(dispatch, "_configuration", return_value=configuration),
+            patch.object(
+                owned_object_trials,
+                "snapshot",
+                return_value=dict(policy=selected, state=durable),
+            ),
+        ):
+            for progress in ({}, {"complete": True}):
+                durable["trials"]["vault-chest"] = progress
+                self.assertTrue(dispatch.hydrate(session, chunks={(0, 0)}))
+                [(opcode, body)] = runtime.send_batch.call_args.args[2]
+                self.assertEqual(
+                    (opcode, struct.unpack_from(">q", body)[0]), (12344, 19457)
+                )
+                self.assertEqual(body[19:21], b"\x01\x01")
+                runtime.send_batch.reset_mock()
+            self.assertTrue(dispatch.hydrate(session, chunks={(9, 9)}))
+            runtime.send_batch.assert_not_called()
+
+        self.assertEqual(
+            dispatch._return_packets(topology, dict(owner, instance_id=0), None), []
+        )
+        self.assertEqual(
+            dispatch._return_packets(topology, dict(owner, map_id=602), None), []
+        )
+        changed = dict(topology["native_story_exits"][0], source_sha256="0" * 64)
+        with self.assertRaisesRegex(ValueError, "exact native source"):
+            dispatch._return_packets(
+                dict(topology, native_story_exits=[changed]), owner, None
+            )
+        transfer = dict(topology, owned_quest_transfers=[dict(source_id=19457)])
+        self.assertEqual(dispatch._return_packets(transfer, owner, None), [])
+        selected["travel_requirements"] = {"19457": ["vault-chest"]}
+        self.assertEqual(dispatch._return_packets(topology, owner, None), [])
+
+    def test_hidden_trial_gate_projection_leaves_visible_or_public_sources_alone(self):
+        from wakfu_server.application import owned_object_trial_dispatch as dispatch
+
+        for name, instance in (
+            ("huppermage-labyrinth-1027", 55),
+            ("frigost-workshop-537", 0),
+        ):
+            config = json.loads(
+                (
+                    ROOT / f"maps/owned_object_trial_profiles/{name}.configuration.json"
+                ).read_text()
+            )
+            selected = owned_object_trials.policy(config)
+            with self.subTest(profile=name):
+                self.assertEqual(
+                    dispatch._passage_packets(
+                        None,
+                        None,
+                        dict(map_id=selected["map_id"], instance_id=instance),
+                        selected,
+                        owned_object_trials.initial_state(selected),
+                        chunks={(-2, -1), (-1, 0)},
+                    ),
+                    [],
+                )
 
     def test_physical_trial_skips_only_unavailable_objective_prerequisites(self):
         from wakfu_server.achievements.mission_progress import (
@@ -226,10 +673,10 @@ class OwnedObjectWorldProgramsTests(unittest.TestCase):
         tile_start = tile["cells"][1]
         unchanged = deepcopy(tile_state)
         with self.assertRaisesRegex(ValueError, "qualified adjacent swap"):
-            owned_object_trials.reduce(
-                selected,
-                tile_state,
-                {"kind": "movement", "cells": [tile_start, tile["cells"][2]]},
+            owned_world_tile_trial.advance(
+                tile,
+                owned_world_tile_trial.begin(tile, tile_start, attempt=1),
+                {"kind": "move", "from": tile_start, "to": tile["cells"][2]},
             )
         self.assertEqual(tile_state, unchanged)
         solved = owned_object_trials.reduce(

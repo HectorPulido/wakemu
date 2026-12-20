@@ -153,7 +153,7 @@ def transfer(
         from wakfu_server import player_parties, companions
 
         player_parties._lock_members(db, [character_id])
-        store.lock_character(db, account_id, generation, character_id)
+        store.lock_transition_owner(db, account_id, generation, character_id)
         character = store.character(account_id, character_id, db=db)
         run, configuration = dungeon_runtime.configuration_for_instance(
             db, character["instance_id"]

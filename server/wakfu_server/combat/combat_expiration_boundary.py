@@ -1,12 +1,20 @@
 """Immutable expiration selection; removal callbacks retain their native owners."""
+
 from dataclasses import dataclass
 from .combat_state_timing import StateTimer
-from .combat_state_managers import state_managers
+from .combat_state_managers import registered_fake_fighter_manager, state_managers
 
 
 @dataclass(frozen=True)
 class ExpirationPlan:
     entries: tuple[tuple[int, str, int], ...]
+
+
+def _timer_owner(preview, entry, identity):
+    return identity in preview.actors or (
+        identity == entry.get("caster_id")
+        and registered_fake_fighter_manager(preview, identity, retained=True)
+    )
 
 
 def collect_expiration_due(preview, *, actor_id, round_number, phase, round_cleanup):
@@ -23,7 +31,7 @@ def collect_expiration_due(preview, *, actor_id, round_number, phase, round_clea
             timer = StateTimer(**timer)
             if (
                 type(timer.actor_id) is not int
-                or timer.actor_id not in preview.actors
+                or not _timer_owner(preview, entry, timer.actor_id)
                 or type(timer.expiration_round) is not int
                 or not -32768 <= timer.expiration_round <= 32767
                 or timer.phase not in ("start", "end")
@@ -44,7 +52,7 @@ def collect_expiration_due(preview, *, actor_id, round_number, phase, round_clea
         timer = StateTimer(**raw)
         if (
             type(timer.actor_id) is not int
-            or timer.actor_id not in preview.actors
+            or not _timer_owner(preview, entry, timer.actor_id)
             or type(timer.expiration_round) is not int
             or not -32768 <= timer.expiration_round <= 32767
             or timer.phase not in ("start", "end")

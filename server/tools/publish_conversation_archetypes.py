@@ -22,7 +22,6 @@ from wakfu_server.achievements import (
 from wakfu_server import quest_npc
 from wakfu_server.postgres import Database
 
-
 # Exact revisions containing reviewed changes to existing conversation replies.
 _REVIEWED_REPLY_REVISIONS = {
     (
@@ -48,6 +47,11 @@ _REVIEWED_REPLY_REVISIONS = {
     (
         "388c1ab7d8d3c0d836bf36ab6aca41fa9116c6ff05c2edb99bdaa5d173c0da26",
         "274cb2c17e6ead8503d3738407116c81be682251d7fb09c23d762643c02c861a",
+    ),
+    # Magnum assigns the sheep pen after 2707 and Rockwool after 2709.
+    (
+        "274cb2c17e6ead8503d3738407116c81be682251d7fb09c23d762643c02c861a",
+        "34b6c97ebbf06d5502a84154c0be1b5dbf508c6a4f551ce05367e5bff415b711",
     ),
     (
         "2a97425d1b487098d1404dc6e29ccb29e96c51ea5ac6135d414631a29a00e37a",
@@ -185,9 +189,11 @@ def _preserves_xelorium_sage_offer(previous, current):
     adjusted = dict(
         previous,
         placements=[
-            dict(row, personal_offer=expected_offer)
-            if row["row"]["actor_id"] == actor_id
-            else row
+            (
+                dict(row, personal_offer=expected_offer)
+                if row["row"]["actor_id"] == actor_id
+                else row
+            )
             for row in previous["placements"]
         ],
     )
@@ -201,17 +207,19 @@ def _preserves_juspark_terminal_reply(previous, current):
     ):
         return False
     bindings = [
-        dict(row, node_id=5448, choice_id=12741)
-        if (
-            row["quest_id"],
-            row["objective_id"],
-            row["reference_id"],
-            row["action_id"],
-            row["node_id"],
-            row["choice_id"],
+        (
+            dict(row, node_id=5448, choice_id=12741)
+            if (
+                row["quest_id"],
+                row["objective_id"],
+                row["reference_id"],
+                row["action_id"],
+                row["node_id"],
+                row["choice_id"],
+            )
+            == (4994, 10288, 5256, 1152, 5045, 12742)
+            else row
         )
-        == (4994, 10288, 5256, 1152, 5045, 12742)
-        else row
         for row in previous["bindings"]
     ]
     return (

@@ -7,11 +7,12 @@ from contextlib import nullcontext
 from functools import lru_cache
 from wakfu_server.native_source_singleflight import NativeSourceFlights
 from types import MappingProxyType
+import json
 from .combat_casting_range import int32
 from .combat_conditions import UnknownCondition
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class NativePhysicalSurface:
     z: int
     bld: int
@@ -235,7 +236,67 @@ class NativeSnPathAuthority:
         return True
 
 
-@dataclass(frozen=True, init=False, eq=False, repr=False)
+def _physical_chunk(chunk, surfaces, ordered_columns):
+    """Freeze a single 18x18 block while its decoded rows are still local."""
+    if not isinstance(chunk, dict):
+        raise ValueError("Missing complete native Sn physical chunk")
+    bounds = tuple(chunk.get(key) for key in ("x", "y", "width", "height"))
+    if (
+        any(type(value) is not int for value in bounds)
+        or bounds[2:] != (18, 18)
+        or not all(-(1 << 31) <= value < (1 << 31) - 18 for value in bounds[:2])
+        or not isinstance(chunk.get("columns"), list)
+    ):
+        raise ValueError("Invalid native Sn physical chunk bounds")
+    x, y, width, height = bounds
+    columns = {}
+    xs = tuple(range(x, x + width))
+    ys = tuple(range(y, y + height))
+    for column in chunk["columns"]:
+        if not isinstance(column, list) or len(column) != 3:
+            raise ValueError("Invalid native Sn ordered physical column")
+        cx, cy, rows = column
+        if (
+            type(cx) is not int
+            or type(cy) is not int
+            or not x <= cx < x + width
+            or not y <= cy < y + height
+            or (cx, cy) in columns
+            or not isinstance(rows, list)
+        ):
+            raise ValueError("Invalid native Sn ordered physical surfaces")
+        keys = []
+        for row in rows:
+            if not isinstance(row, list) or len(row) != 6:
+                raise ValueError("Invalid native Sn ordered physical surfaces")
+            # Reject bool/int and float/int aliases before value lookup.
+            z, bld, ble, blf, thickness, through = row
+            if (
+                type(z) is not int
+                or type(bld) is not int
+                or type(ble) is not int
+                or type(blf) is not int
+                or type(thickness) is not int
+            ):
+                raise ValueError("Invalid native physical Vy field")
+            if type(through) is not bool:
+                raise ValueError("Missing native Vy.bLf authority")
+            keys.append(tuple(row))
+        key = tuple(keys)
+        ordered = ordered_columns.get(key)
+        if ordered is None:
+            values = []
+            for fields in key:
+                surface = surfaces.get(fields)
+                if surface is None:
+                    surface = surfaces[fields] = NativePhysicalSurface(*fields)
+                values.append(surface)
+            ordered = ordered_columns[key] = tuple(values)
+        columns[xs[cx - x], ys[cy - y]] = ordered
+    return bounds, MappingProxyType(columns)
+
+
+@dataclass(frozen=True, init=False, eq=False, repr=False, slots=True)
 class NativeSnColumns:
     """Complete ordered VB.a columns from the offline physical bulk export."""
 
@@ -244,7 +305,19 @@ class NativeSnColumns:
     source_sha256: str
     _chunk_index: object
 
-    def __init__(self, data, *, map_id, source_sha256):
+    def __init__(self, data, *, map_id, source_sha256, _encoded=False):
+        # Only immutable values are shared, and only inside this source map.
+        surfaces = {}
+        ordered_columns = {}
+        if _encoded:
+            # Release each block's nested lists as the decoder advances.
+            def freeze_chunk(obj):
+                if "columns" in obj and "chunks" not in obj:
+                    return _physical_chunk(obj, surfaces, ordered_columns)
+                return obj
+
+            data = json.loads(data, object_hook=freeze_chunk)
+
         if (
             not isinstance(data, dict)
             or data.get("schema") != "native-Sn-Vy-columns-v1"
@@ -262,16 +335,14 @@ class NativeSnColumns:
         chunks = []
         seen_bounds = set()
         for chunk in data["chunks"]:
-            if not isinstance(chunk, dict):
-                raise ValueError("Missing complete native Sn physical chunk")
-            bounds = tuple(chunk.get(key) for key in ("x", "y", "width", "height"))
-            if (
-                any(type(value) is not int for value in bounds)
-                or bounds[2:] != (18, 18)
-                or not all(-(1 << 31) <= value < (1 << 31) - 18 for value in bounds[:2])
-                or bounds in seen_bounds
-                or not isinstance(chunk.get("columns"), list)
-            ):
+            if _encoded:
+                # Only the object hook can produce tuples in a JSON document.
+                if not isinstance(chunk, tuple):
+                    raise ValueError("Missing complete native Sn physical chunk")
+                bounds, columns = chunk
+            else:
+                bounds, columns = _physical_chunk(chunk, surfaces, ordered_columns)
+            if bounds in seen_bounds:
                 raise ValueError("Invalid native Sn physical chunk bounds")
             x, y, width, height = bounds
             for old_bounds, _ in chunks:
@@ -279,23 +350,7 @@ class NativeSnColumns:
                 if x < ox + ow and ox < x + width and y < oy + oh and oy < y + height:
                     raise ValueError("Overlapping native Sn chunk bounds")
             seen_bounds.add(bounds)
-            columns = {}
-            for column in chunk["columns"]:
-                if not isinstance(column, list) or len(column) != 3:
-                    raise ValueError("Invalid native Sn ordered physical column")
-                cx, cy, rows = column
-                if (
-                    type(cx) is not int
-                    or type(cy) is not int
-                    or not x <= cx < x + width
-                    or not y <= cy < y + height
-                    or (cx, cy) in columns
-                    or not isinstance(rows, list)
-                    or any(not isinstance(row, list) or len(row) != 6 for row in rows)
-                ):
-                    raise ValueError("Invalid native Sn ordered physical surfaces")
-                columns[cx, cy] = tuple(NativePhysicalSurface(*row) for row in rows)
-            chunks.append((bounds, MappingProxyType(columns)))
+            chunks.append((bounds, columns))
         chunk_index = {}
         for bounds, columns in chunks:
             x, y, width, height = bounds
@@ -330,8 +385,6 @@ class NativeSnColumns:
     def _load_published(cls, map_id):
         """Load only the published protocol catalog; no private/runtime search."""
         import hashlib
-        import json
-        from pathlib import Path
 
         if type(map_id) is not int or map_id <= 0:
             raise ValueError("Invalid native Sn map identity")
@@ -362,7 +415,8 @@ class NativeSnColumns:
             if hashlib.sha256(raw).hexdigest() != row.get("output_sha256"):
                 raise ValueError("Published native Sn physical map changed")
             return cls(
-                json.loads(raw),
+                raw,
+                _encoded=True,
                 map_id=map_id,
                 source_sha256=row["source_sha256"],
             )

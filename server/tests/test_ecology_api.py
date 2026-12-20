@@ -6,6 +6,7 @@ import unittest
 import urllib.error
 import urllib.request
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 from wakfu_server.api import serve_api
 from wakfu_server.ecology.protocol import MAX_BODY_BYTES, proposal
@@ -15,9 +16,14 @@ from wakfu_server.ecology.world_bridge import EcologyWorldBridge
 class EcologyApiTests(unittest.TestCase):
     def setUp(self):
         self.players = []
+        store = MagicMock()
+        db = store.connection.return_value.__enter__.return_value
+        db.execute.return_value.fetchall.return_value = []
         self.bridge = EcologyWorldBridge(
-            store=object(),
-            world=SimpleNamespace(ecology_snapshot=lambda: self.players),
+            store=store,
+            world=SimpleNamespace(
+                ecology_snapshot=lambda: self.players, empty_scope_snapshot=lambda: []
+            ),
             groups=SimpleNamespace(),
             harvests=SimpleNamespace(lock=threading.RLock(), targets={}),
             plantings=SimpleNamespace(

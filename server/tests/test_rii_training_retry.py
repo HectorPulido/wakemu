@@ -1,4 +1,5 @@
 """A failed floor lesson must remain reachable when its group survives."""
+
 import unittest
 from contextlib import nullcontext
 from threading import RLock
@@ -15,6 +16,7 @@ from wakfu_server import combat_monster_world
 
 
 class TrainingRetryTests(unittest.TestCase):
+    @patch.dict("os.environ", WAKFU_RII_NATIVE_LOS_ENABLED="1")
     def test_owned_existing_encounters_are_reused_after_returning_to_floor(self):
         cases = (
             (
@@ -34,7 +36,7 @@ class TrainingRetryTests(unittest.TestCase):
                 ),
             ),
             (
-                rii_los_encounter,
+                rii_owned_lesson,
                 10608,
                 [10576],
                 lambda store, groups, player: rii_los_encounter.spawn(
@@ -105,11 +107,16 @@ class TrainingRetryTests(unittest.TestCase):
                 for m in los[1:]
             },
         }
-        for module, objective, prerequisite, members in (
-            (rii_area_encounter, 10609, 10608, area),
-            (rii_los_encounter, 10608, 10576, los),
+        # Native obstacles are spell areas. Historical receipts also support
+        # the older group with three separate rock actors.
+        for module, objective, prerequisite, members, native in (
+            (rii_area_encounter, 10609, 10608, area, "1"),
+            (rii_los_encounter, 10608, 10576, los[:1], "1"),
+            (rii_los_encounter, 10608, 10576, los, "0"),
         ):
-            with self.subTest(objective=objective):
+            with self.subTest(objective=objective, native=native), patch.dict(
+                "os.environ", WAKFU_RII_NATIVE_LOS_ENABLED=native
+            ):
                 db = Mock()
 
                 def execute(sql, args=()):

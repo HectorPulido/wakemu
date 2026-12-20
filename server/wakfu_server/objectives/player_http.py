@@ -1,16 +1,49 @@
 """Embeddable player UI and scoped bearer API, isolated from operator routes."""
+
+from collections import OrderedDict, deque
 import json
 import mimetypes
 import os
+import threading
+import time
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 
+class LoginGuard:
+    """Bound concurrent password hashes and unsuccessful attempts per peer."""
+
+    def __init__(self):
+        self.slots = threading.BoundedSemaphore(2)
+        self.attempts = OrderedDict()
+        self.lock = threading.Lock()
+
+    def reserve(self, address):
+        with self.lock:
+            now = time.monotonic()
+            attempts = self.attempts.setdefault(address, deque())
+            self.attempts.move_to_end(address)
+            if len(self.attempts) > 2048:
+                self.attempts.popitem(last=False)
+            while attempts and attempts[0] <= now - 60:
+                attempts.popleft()
+            if len(attempts) >= 8 or not self.slots.acquire(blocking=False):
+                return False
+            attempts.append(now)
+            return True
+
+    def release(self, address, success):
+        self.slots.release()
+        if success:
+            with self.lock:
+                self.attempts.pop(address, None)
+
+
 def embed_origins():
     values = os.environ.get(
         "WAKFU_OBJECTIVES_EMBED_ORIGINS",
-        "http://127.0.0.1:18083,http://127.0.0.1:18084,http://127.0.0.1:18086,http://localhost:18086",
+        "http://127.0.0.1:18083,http://127.0.0.1:18086,http://localhost:18086",
     ).split(",")
     result = set()
     for value in values:
@@ -36,11 +69,37 @@ def embed_origins():
     return sorted(result)
 
 
-def dispatch(handler, connect, static_root):
+def is_player_route(path):
+    return path in ("/player", "/launcher/login") or path.startswith(
+        ("/player/", "/player-api/")
+    )
+
+
+def launcher_origin(host, native):
+    # Only return a credential to a known launcher origin. Never reflect Host.
+    port = 18081 if native else 18086
+    for name in ("127.0.0.1", "localhost"):
+        if host == f"{name}:{port}":
+            return f"http://{name}:{port}"
+    public = urlsplit(os.environ.get("WAKFU_OBJECTIVES_PUBLIC_URL", ""))
+    if (
+        not native
+        and public.scheme == "https"
+        and public.netloc
+        and host == public.netloc
+    ):
+        return "https://" + public.netloc
+    return None
+
+
+def dispatch(handler, connect, static_root, *, launcher_portal=None):
     from . import player_auth, player_actions, player_views
     from .repository import ConflictError
 
-    origins = embed_origins()
+    native = launcher_portal is not None
+    portal = launcher_portal if native else handler.server
+    destination = launcher_origin(handler.headers.get("Host"), native)
+    origins = ([destination] if destination else []) if native else embed_origins()
     origin = handler.headers.get("Origin")
     allowed = origin is None or origin in origins
     path = urlsplit(handler.path).path.rstrip("/") or "/"
@@ -99,6 +158,8 @@ def dispatch(handler, connect, static_root):
         handler.send_header("Content-Length", "0")
         handler.end_headers()
         return
+    if (native or path == "/launcher/login") and not destination:
+        return reply(403, {"error": "Unknown launcher origin"})
     if not allowed:
         return reply(403, {"error": "Embedding origin is not allowed"})
     if handler.command == "OPTIONS":
@@ -116,6 +177,34 @@ def dispatch(handler, connect, static_root):
                 return reply(404, {"error": "Asset not found"})
             mime = mimetypes.guess_type(asset.name)[0] or "application/octet-stream"
             return reply(200, raw=asset.read_bytes(), content_type=mime)
+        if (
+            path in ("/player-api/login", "/launcher/login")
+            and handler.command == "POST"
+        ):
+            if handler.headers.get("Sec-Fetch-Site") == "cross-site":
+                return reply(403, {"error": "Sign in directly on the Adventures page."})
+            credentials = body(4096)
+            guard = portal.login_guard
+            address = handler.client_address[0]
+            if not guard.reserve(address):
+                return reply(
+                    429, {"error": "Please wait a minute before signing in again."}
+                )
+            success = False
+            try:
+                if path == "/launcher/login":
+                    token = player_auth.launcher_login(portal.store, credentials)
+                    result = {"url": destination + "/player/#token=" + token}
+                else:
+                    result = player_auth.login(
+                        portal.store, credentials, allow_admin=not native
+                    )
+                success = True
+            except player_auth.Unauthorized:
+                return reply(401, {"error": "Incorrect username or password."})
+            finally:
+                guard.release(address, success)
+            return reply(200, result)
         if path == "/player-api/session" and handler.command == "POST":
             request = body()
             if set(request) != {"token"}:
@@ -125,7 +214,25 @@ def dispatch(handler, connect, static_root):
             return reply(200, result)
         authorization = handler.headers.get("Authorization", "")
         if not authorization.startswith("Bearer "):
-            raise player_auth.Unauthorized("Open Adventures from the game to sign in")
+            raise player_auth.Unauthorized("Sign in with your Wakemu account")
+        if path == "/player-api/access" and handler.command == "GET":
+            from wakfu_server.admin_sessions import portal_session
+
+            with connect() as db:
+                operator = portal_session(db, authorization[7:])
+                if operator is None:
+                    player_auth.authenticate(db, authorization[7:])
+            return reply(
+                200,
+                {
+                    "is_admin": operator is not None,
+                    "has_character": operator is None or operator["has_character"],
+                },
+            )
+        if path == "/player-api/logout" and handler.command == "POST":
+            with connect() as db:
+                player_auth.logout(db, authorization[7:])
+            return reply(204, raw=b"")
         with connect() as db:
             identity = player_auth.authenticate(db, authorization[7:])
             if path == "/player-api/adventures" and handler.command == "GET":
@@ -133,10 +240,19 @@ def dispatch(handler, connect, static_root):
                 code = 200
             elif path == "/player-api/actions" and handler.command == "POST":
                 request = body()
-                if set(request) != {"action_key", "request_id"}:
+                if set(request) - {"character_id"} != {"action_key", "request_id"}:
                     raise ValueError("Expected an action key and request identity")
+                expected = request.get("character_id")
+                if "character_id" in request and (
+                    type(expected) is not int or expected <= 0
+                ):
+                    raise ValueError("Invalid character identity")
                 result = player_actions.enqueue(
-                    db, identity, request["action_key"], request["request_id"]
+                    db,
+                    identity,
+                    request["action_key"],
+                    request["request_id"],
+                    expected_character_id=expected,
                 )
                 code = 202 if result["status"] in ("pending", "running") else 200
             elif path.startswith("/player-api/actions/") and handler.command == "GET":

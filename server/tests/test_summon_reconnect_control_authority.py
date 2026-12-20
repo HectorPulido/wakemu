@@ -1,4 +1,5 @@
 """Actual replacement session regains a living summon's paid action authority."""
+
 import os
 import random
 import struct
@@ -73,12 +74,21 @@ class SummonReconnectControlAuthorityTests(unittest.TestCase):
         )
         data = [character, monster, fight, deck, rng]
         lifecycle = turns.AniripsaGrantSummonPipelineTests()
+        turn_history = None
+
+        def advance():
+            nonlocal turn_history
+            counter = data[2].turn_id
+            packets = lifecycle.end_current_turn(data[2], tuple(data))
+            # Before registration, preserve the same witness as Registry._broadcast.
+            (ending,) = (pair for pair in packets if pair[0] == 12502)
+            turn_history = counter, (ending, (13420, struct.pack(">i", data[2].id)))
 
         def reach(identity):
             for _ in range(30):
                 if data[2].current.id == identity:
                     return
-                lifecycle.end_current_turn(data[2], tuple(data))
+                advance()
             self.fail("Lawful actor turn did not arrive")
 
         def cast(current, actor_id, uid, cell, account=3):
@@ -98,6 +108,9 @@ class SummonReconnectControlAuthorityTests(unittest.TestCase):
                 rng=rng,
             )
 
+        if not reconnect_on_summon:
+            # Reconnect during an owner turn with a genuine previous turn-end.
+            advance()
         reach(7)
         uid = granted_spells(data[2], 7)[7350]["uid"]
         owner = data[2].actors[7]
@@ -154,20 +167,18 @@ class SummonReconnectControlAuthorityTests(unittest.TestCase):
                 "monsters": {-7: monster},
             },
         )
+        shared.reconnect_end_turn_history = turn_history
         before = snapshot(fight)
         book = actor_action_book(fight.actors[summon_id])
         registry.disconnect(old)
         live.remove(old)
         live.add(replacement)
         fenced = []
-        initial_presentations = []
 
         def initial_bootstrap(current, state, session):
-            packets = owned_snapshot(
+            return owned_snapshot(
                 current, state, session, actor_payload=adapter.actor_payload
             )
-            initial_presentations.extend(packets)
-            return packets
 
         registry.takeover(
             fight.id,
@@ -176,6 +187,25 @@ class SummonReconnectControlAuthorityTests(unittest.TestCase):
             recover_disconnected=True,
             persist_takeover=fenced.append,
         )
+
+        def drain_replacement():
+            return [
+                packet
+                for batch in registry.drain(fight.id, replacement)
+                for packet in batch.packets
+            ]
+
+        initial_presentations = drain_replacement()
+        counter, marker = turn_history
+        self.assertIn(marker[0], initial_presentations)
+        registry.acknowledge(
+            fight.id,
+            replacement,
+            struct.pack(">i", counter),
+            lambda *_: self.fail("Reconnect ACK advanced the shared turn"),
+        )
+        self.assertNotIn(replacement.account_id, shared.reconnect_presentations)
+        initial_presentations.extend(drain_replacement())
         self.assertEqual(fenced, [old])
         self.assertIs(shared.fight, fight)
         self.assertIs(shared.fight.actors[summon_id], fight.actors[summon_id])

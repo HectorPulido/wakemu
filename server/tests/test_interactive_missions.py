@@ -1,11 +1,14 @@
 """Configured native quest object interaction: qualification and settlement."""
+
 import copy
+import json
 import struct
 import sys
 import types
 import unittest
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from pathlib import Path
 from unittest.mock import patch
 
 import wakfu_server
@@ -115,6 +118,9 @@ class InteractiveMissionAdapterTests(unittest.TestCase):
         blocked=False,
         real_wire=False,
         criterion_result=True,
+        criterion_evaluator=None,
+        interaction=None,
+        crossed=(),
     ):
         store = FakeStore(
             self.row if row is None else row, self.state if state is None else state
@@ -123,7 +129,8 @@ class InteractiveMissionAdapterTests(unittest.TestCase):
             key: (location or self.location).get(key, 0)
             for key in ("map_id", "instance_id", "x", "y", "z")
         }
-        interaction = {"type": "bBH", "x": 4, "y": 8, "z": -1}
+        if interaction is None:
+            interaction = {"type": "bBH", "x": 4, "y": 8, "z": -1}
         wire_changes = wire.changes
 
         def settle(
@@ -200,7 +207,9 @@ class InteractiveMissionAdapterTests(unittest.TestCase):
             "wakfu_server.achievements.service.drain_rewards",
             return_value=[b"reward"],
         ) as drain, patch(
-            "wakfu_server.dungeon_criteria.evaluate", return_value=criterion_result
+            "wakfu_server.dungeon_criteria.evaluate",
+            return_value=criterion_result,
+            side_effect=criterion_evaluator,
         ) as criterion_evaluate, patch(
             "wakfu_server.achievements.mission_toolkit.settle_completions",
             return_value=[],
@@ -216,10 +225,98 @@ class InteractiveMissionAdapterTests(unittest.TestCase):
                 self.body if body is None else body,
                 loaded=loaded,
                 blocked=blocked,
+                crossed=crossed,
             )
         self.last_settlement = settlement
         self.last_criterion_evaluate = criterion_evaluate
         return result, store, record, persist, claim, changes, drain, payment
+
+    def test_nap_passage_releases_only_the_sleeping_dreggon_on_credit_and_replay(self):
+        from wakfu_server import native_generic_reward_stages as stages, world_static
+
+        source = Path(interactive_missions.__file__).with_name("quest_interactions")
+        rule = json.loads((source / "zinit-summit-succession.json").read_text())[
+            "bindings"
+        ][0]
+        self.definition.update(
+            d=3692, cjJ=[dict(d=i, ckc="", cke="") for i in (7651, 7652, 7653)]
+        )
+        self.state.update(running=[3692], tracking=[3692], objectives=[7651])
+        owner = dict(self.location, map_id=1146, x=2, y=-12, z=1)
+
+        def use_potion():
+            return self.invoke(
+                row=dict(self.row, **rule),
+                location=owner,
+                interaction=dict(type=rule["object_type"], x=2, y=-13, z=0),
+                body=struct.pack(">qHH", 28509, 0, 0),
+                real_wire=True,
+            )
+
+        awake = [
+            dict(id=i, payload_hex=world_static.dynamic_state(1146, i).hex())
+            for i in (28508, 28490, 28509, 28489)
+        ]
+        store = FakeStore()
+        rows = copy.deepcopy(awake)
+        stages.project_snapshot_rows(store, owner, rows)
+        self.assertEqual(rows, awake)
+        self.assertEqual(store.db.queries[-1][1], (owner["id"],))
+        result, store, *_, payment = use_potion()
+        payment.assert_called_once()
+        self.assertIn(
+            (13832, struct.pack(">qi", owner["id"], 7652)), result["packets"][:-1]
+        )
+        neutral = bytes.fromhex("01020000000602000000000000000000000000")
+        self.assertEqual(
+            result["packets"][-1], (12344, struct.pack(">qH", 28508, 19) + neutral)
+        )
+        self.state["objectives"].append(7652)
+        self.assertEqual(use_potion()[0]["packets"], [])
+        stages.project_snapshot_rows(store, dict(owner, instance_id=7), rows)
+        self.assertEqual(rows, awake)
+        stages.project_snapshot_rows(store, owner, rows)
+        self.assertEqual(rows[0]["payload_hex"], neutral.hex())
+        self.assertEqual(rows[1:], awake[1:])
+
+    def test_schnek_discovery_gives_cliff_directions_once_after_credit(self):
+        source = Path(interactive_missions.__file__).with_name("quest_interactions")
+        bindings = json.loads((source / "zinit-wild-shell-and-schnek.json").read_text())
+        self.definition.update(
+            d=3228, cjJ=[dict(d=i, ckc="", cke="") for i in (6750, 6751, 6752)]
+        )
+        self.state.update(running=[3228], tracking=[3228])
+
+        def visit(object_id, x, y):
+            rule = next(r for r in bindings["bindings"] if r["object_id"] == object_id)
+            return self.invoke(
+                row=dict(self.row, **rule),
+                location=dict(self.location, map_id=1118, x=x, y=y, z=0),
+                interaction=dict(
+                    type=rule["object_type"], x=rule["x"], y=rule["y"], z=0
+                ),
+                body=struct.pack(">qHH", object_id, rule["action_id"], 0),
+                real_wire=True,
+            )[0]
+
+        result = visit(27549, 5, -155)
+        self.assertIn((13832, struct.pack(">qi", 5, 6750)), result["packets"][:-1])
+        opcode, body = result["packets"][-1]
+        self.assertEqual(opcode, 349)
+        self.assertEqual(struct.unpack_from(">hh", body), (4, len(body) - 4))
+        for clue in (
+            "(9, -160)",
+            "Wild Beach",
+            "above and to the right",
+            "eye",
+            "Rikiki Wand",
+        ):
+            self.assertIn(clue, body[4:].decode())
+        self.state["objectives"] = [6750]
+        self.assertEqual(visit(27549, 5, -155)["packets"], [])
+        inspection = visit(27550, 9, -160)
+        self.assertIn((13832, struct.pack(">qi", 5, 6751)), inspection["packets"])
+        self.assertFalse(any(packet[0] == 349 for packet in inspection["packets"]))
 
     def test_intermediate_fresco_refreshes_the_tracked_quest(self):
         self.definition["cjJ"].append({"d": 902, "ckc": "", "cke": ""})
@@ -320,6 +417,130 @@ class InteractiveMissionAdapterTests(unittest.TestCase):
                 self.invoke(row=row, location=invalid)
         with self.assertRaisesRegex(ValueError, "out of range"):
             self.invoke(location=approach)
+
+    def test_schnek_pool_requires_the_egg_exchange_and_exact_shore_floor(self):
+        from tools.install_quest_interactions import validate_manifest
+        from wakfu_server import dungeon_criteria
+
+        source = Path(interactive_missions.__file__).with_name("quest_interactions")
+        document = json.loads((source / "zinit-schnek-cave-pool.json").read_text())
+        (rule,) = validate_manifest(document, "a" * 64)
+        self.definition.update(
+            d=3093, cjJ=[dict(d=i, ckc="", cke="") for i in (6923, 6924)], cjK=[]
+        )
+        self.state.update(running=[3093], tracking=[3093])
+
+        def observe(x, y, z, objectives=(6923,)):
+            return self.invoke(
+                row=dict(self.row, **rule),
+                state=dict(self.state, objectives=list(objectives)),
+                location=dict(self.location, map_id=1119, x=x, y=y, z=z),
+                interaction=dict(
+                    type="GenericActivableInteractiveElement", x=-74, y=3, z=3
+                ),
+                body=struct.pack(">qHH", 27579, 0, 0),
+                criterion_evaluator=dungeon_criteria.evaluate,
+                real_wire=True,
+            )
+
+        for cell in ((-74, 2, 3), (-73, 3, 4)):
+            with self.subTest(cell=cell):
+                result, _, record, *_ = observe(*cell)
+                self.assertTrue(result["applied"])
+                self.assertIn((13832, struct.pack(">qi", 5, 6924)), result["packets"])
+                record.assert_called_once()
+                denied, _, record, persist, *_ = observe(*cell, objectives=())
+                self.assertFalse(denied["applied"])
+                self.assertEqual([], denied["packets"])
+                record.assert_not_called()
+                persist.assert_not_called()
+        for cell in ((-72, 3, 4), (-74, 2, 4), (-73, 3, 3), (-75, 3, 3)):
+            with self.subTest(cell=cell), self.assertRaisesRegex(
+                ValueError, "out of range"
+            ):
+                observe(*cell)
+
+    def test_schnek_bank_walkon_uses_only_the_current_committed_crossing(self):
+        from wakfu_server.application import quest_interaction_dispatch as dispatch
+        from wakfu_server.movement import Movement
+
+        source = Path(interactive_missions.__file__).with_name("quest_interactions")
+        (rule,) = json.loads((source / "zinit-schnek-cave-bank.json").read_text())[
+            "bindings"
+        ]
+        self.definition.update(d=3094, cjJ=[dict(d=6929, ckc="", cke="")], cjK=[])
+        self.state.update(running=[3094], tracking=[3094])
+        start, stripe, end = (-95, -3, 4), (-96, -3, 4), (-97, -3, 4)
+        route = Movement(start)
+        route.commit(
+            route.validate(
+                dict(
+                    start_position=start,
+                    end_position=end,
+                    steps=[dict(dx=-1, dy=0, dz=0)] * 2,
+                )
+            )
+        )
+        walk = (100.0, route, "generation", 5, 1119, start, end)
+        actor = dict(self.location, map_id=1119, x=-97, y=-3, z=4)
+        body = struct.pack(">qHH", 27581, 5, 0)
+
+        def crossed(**changes):
+            state = types.SimpleNamespace(
+                quest_trigger_walk=walk,
+                character=actor,
+                body=body,
+                generation="generation",
+                movement_state=route,
+            )
+            vars(state).update(changes)
+            with patch.object(dispatch.time, "monotonic", return_value=105.0):
+                return dispatch.crossed_cells(state)
+
+        def visit(cells, position=end, action=5, kind="PositionTrigger"):
+            return self.invoke(
+                row=dict(
+                    self.row, **{**rule, "action_id": action, "object_type": kind}
+                ),
+                interaction=dict(type=kind, x=-96, y=-1, z=4),
+                body=struct.pack(">qHH", 27581, action, 0),
+                location=dict(actor, **dict(zip("xyz", position))),
+                crossed=cells,
+                real_wire=True,
+            )
+
+        cells = crossed()
+        self.assertEqual(cells, {stripe, end})
+        for position, evidence in ((end, cells), (stripe, ())):
+            result, _, record, *_ = visit(evidence, position)
+            self.assertTrue(result["applied"])
+            self.assertIn((13832, struct.pack(">qi", 5, 6929)), result["packets"])
+            record.assert_called_once()
+
+        for changes in (
+            dict(quest_trigger_walk=None),
+            dict(quest_trigger_walk=(84.0, *walk[1:])),
+            dict(generation="reconnected"),
+            dict(character=dict(actor, id=6)),
+            dict(character=dict(actor, map_id=1118)),
+            dict(character=dict(actor, instance_id=9)),
+            dict(character=dict(actor, z=5)),
+            dict(movement_state=Movement(end)),
+            dict(body=struct.pack(">qHH", 27581, 0, 0)),
+        ):
+            with self.subTest(changes=changes):
+                self.assertFalse(crossed(**changes))
+        for evidence, action, kind in (
+            ((), 5, "PositionTrigger"),
+            ({stripe}, 5, "PositionTrigger"),
+            ({(-96, -3, 5), end}, 5, "PositionTrigger"),
+            (cells, 0, "PositionTrigger"),
+            (cells, 5, "GenericActivableInteractiveElement"),
+        ):
+            with self.subTest(
+                evidence=evidence, action=action, kind=kind
+            ), self.assertRaisesRegex(ValueError, "out of range"):
+                visit(evidence, action=action, kind=kind)
 
     def test_inactive_and_replayed_objective_are_noop_without_receipt_or_reward(self):
         inactive = copy.deepcopy(self.state)

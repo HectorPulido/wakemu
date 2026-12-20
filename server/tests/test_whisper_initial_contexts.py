@@ -2,8 +2,10 @@
 
 from copy import deepcopy
 from collections import defaultdict, deque
+from datetime import datetime, timezone
 import json
 from pathlib import Path
+import struct
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -21,6 +23,80 @@ def read(slug, suffix=".json"):
 
 
 class WhisperInitialContextTests(unittest.TestCase):
+    def test_prison_hints_cover_the_key_rescue_icon_and_exit(self):
+        prison = read("whisper-prison-1299")
+        for step, cue in (
+            ("prison-general-victory", "General's key"),
+            ("prison-door-open", "choose the sword"),
+            ("prison-release-complete", "prison exit"),
+        ):
+            with self.subTest(step=step):
+                self.assertTrue(any(row["id"] == step for row in prison["steps"]))
+                opcode, packet = controller.progression_hint(prison, step)
+                self.assertEqual(opcode, 349)
+                self.assertIn(cue, packet[4:].decode())
+
+    def test_airwhisp_hint_locates_both_rows_of_paint_to_clear(self):
+        fort = read("whisper-fort-453")
+        step = next(s for s in fort["steps"] if s["kind"] == "emote_performed")
+        opcode, packet = controller.progression_hint(fort, step["id"])
+        self.assertEqual(opcode, 349)
+        text = packet[4:].decode()
+        self.assertIn("Clear the faint white paint", text)
+        self.assertIn("choose the flask", text)
+        paint = json.loads(
+            (ROOT.parent / "quest_resource_profiles/whisper-paint1295.json").read_text()
+        )
+        rows = defaultdict(list)
+        for slot in paint["placements"]:
+            x, y, _ = slot["position"]
+            rows[y].append(x)
+        self.assertEqual(len(rows), 2)
+        for y, xs in rows.items():
+            self.assertEqual(sorted(xs), list(range(min(xs), min(xs) + 10, 2)))
+            self.assertIn(f"({min(xs)}, {y})", text)
+
+    def test_crisper_intro_retires_only_the_cinematic_sergeant_without_a_speaker(self):
+        from wakfu_server import owned_story_admission, owned_story_npcs
+        from wakfu_server.combat_monster_world import remove_message
+
+        selected = controller.policy(
+            read("whisper-crisper-1302", ".configuration.json")
+        )
+        instance = (1 << 57) + 31
+        owner = dict(id=91, map_id=1302, instance_id=instance)
+        completed = {"crisper-intro"}
+        step = "crisper-intro-done"
+        model = owned_story_npcs.actor_id(instance, 900)
+        store = SimpleNamespace(now=lambda: datetime.now(timezone.utc))
+        with (
+            patch.object(controller, "_scope", return_value=(selected, completed)),
+            patch.object(controller.storage, "record_event", return_value=True),
+            patch.object(owned_story_npcs, "spawn_packets") as speakers,
+        ):
+            result = controller.on_scene_complete(
+                None,
+                store,
+                owner,
+                struct.pack(">i", 21229),
+                pending_step=(instance, step),
+                apply_effects=mechanics.executor(selected),
+            )
+            self.assertEqual(result["packets"], [remove_message([model])])
+            speakers.assert_not_called()
+        self.assertEqual(
+            owned_story_admission.retire_scene_actors(
+                owner, selected, completed, "crisper-intro"
+            ),
+            [],
+        )
+        self.assertEqual(
+            owned_story_admission.retire_scene_actors(
+                owner, selected, completed | {step}, step
+            ),
+            [],
+        )
+
     def test_original_player_walking_reaches_every_required_story_frontier(self):
         for slug, frontiers in (
             ("whisper-crisper-1302", [(-11, -6, 0), (-8, 0, 0)]),
@@ -141,25 +217,29 @@ class WhisperInitialContextTests(unittest.TestCase):
                 z=position[2],
                 direction=direction,
             )
-            with self.subTest(
-                position=position, direction=direction, emote=reference
-            ), patch.object(
-                controller, "recognizes_instance", return_value=True
-            ), patch.object(
-                controller, "_scope", return_value=(selected, completed)
-            ), patch(
-                "wakfu_server.combat_geometry.published_geometry", return_value=geometry
-            ), patch(
-                "wakfu_server.owned_story_admission.scene_actor_rows",
-                return_value=[actor],
-            ), patch(
-                "wakfu_server.achievements.storage.load_locked",
-                return_value=story_state,
-            ), patch.object(
-                mechanics, "executor", return_value=object()
-            ), patch.object(
-                controller, "_settle", return_value=dict(packets=[(13411, b"native")])
-            ) as settle:
+            with (
+                self.subTest(position=position, direction=direction, emote=reference),
+                patch.object(controller, "recognizes_instance", return_value=True),
+                patch.object(controller, "_scope", return_value=(selected, completed)),
+                patch(
+                    "wakfu_server.combat_geometry.published_geometry",
+                    return_value=geometry,
+                ),
+                patch(
+                    "wakfu_server.owned_story_admission.scene_actor_rows",
+                    return_value=[actor],
+                ),
+                patch(
+                    "wakfu_server.achievements.storage.load_locked",
+                    return_value=story_state,
+                ),
+                patch.object(mechanics, "executor", return_value=object()),
+                patch.object(
+                    controller,
+                    "_settle",
+                    return_value=dict(packets=[(13411, b"native")]),
+                ) as settle,
+            ):
                 packets = emotes.performed(object(), object(), character, reference)
                 self.assertEqual(bool(packets), expected)
                 self.assertEqual(bool(settle.call_count), expected)
@@ -223,13 +303,13 @@ class WhisperInitialContextTests(unittest.TestCase):
         ]
         fight.actors[7].hp = 0
         fight.events.append(dict(kind="death", actor_id=7))
-        with patch(
-            "wakfu_server.achievements.storage.record_event", return_value=True
-        ), patch(
-            "wakfu_server.achievements.mission_toolkit.settle", return_value=[]
-        ), patch.object(
-            controller, "_settle", return_value=dict(packets=[(13411, b"feedback")])
-        ) as settle:
+        with (
+            patch("wakfu_server.achievements.storage.record_event", return_value=True),
+            patch("wakfu_server.achievements.mission_toolkit.settle", return_value=[]),
+            patch.object(
+                controller, "_settle", return_value=dict(packets=[(13411, b"feedback")])
+            ) as settle,
+        ):
             self.assertEqual(fixture.stage(*values), {2: [(13411, b"feedback")]})
             self.assertEqual(settle.call_args.kwargs["kind"], "room_defeat")
             self.assertEqual(

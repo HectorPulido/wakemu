@@ -1,12 +1,14 @@
 """Real native sessions must finish a guarded owned graph before progress."""
+
 from contextlib import contextmanager
 from copy import deepcopy
+from datetime import datetime, timezone
 import gzip
 import json
 from pathlib import Path
 import struct
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from wakfu_server import owned_story_npcs
 
@@ -163,13 +165,17 @@ class OwnedStoryNpcGraphTests(unittest.TestCase):
 
     def test_full_native_path_emits_only_at_real_terminal_and_replay_is_rejected(self):
         native, profile, row, character, state = self.fixture()
-        with patch.object(
-            owned_story_npcs, "_locked", return_value=(character, profile, row, state)
-        ), patch.object(
-            owned_story_npcs.npc_dialogue, "catalog", return_value=native
-        ), patch.object(
-            owned_story_npcs.mission_toolkit, "settle", return_value=[]
-        ) as settle:
+        with (
+            patch.object(
+                owned_story_npcs,
+                "_locked",
+                return_value=(character, profile, row, state),
+            ),
+            patch.object(owned_story_npcs.npc_dialogue, "catalog", return_value=native),
+            patch.object(
+                owned_story_npcs.mission_toolkit, "settle", return_value=[]
+            ) as settle,
+        ):
             session, _ = owned_story_npcs.begin(
                 Store(), 7, 1, character, row["actor_id"], 673
             )
@@ -306,13 +312,17 @@ class OwnedStoryNpcGraphTests(unittest.TestCase):
 
     def test_terminal_rechecks_running_guard_after_earlier_native_dialogue(self):
         native, profile, row, character, state = self.fixture()
-        with patch.object(
-            owned_story_npcs, "_locked", return_value=(character, profile, row, state)
-        ), patch.object(
-            owned_story_npcs.npc_dialogue, "catalog", return_value=native
-        ), patch.object(
-            owned_story_npcs.mission_toolkit, "settle", return_value=[]
-        ) as settle:
+        with (
+            patch.object(
+                owned_story_npcs,
+                "_locked",
+                return_value=(character, profile, row, state),
+            ),
+            patch.object(owned_story_npcs.npc_dialogue, "catalog", return_value=native),
+            patch.object(
+                owned_story_npcs.mission_toolkit, "settle", return_value=[]
+            ) as settle,
+        ):
             session, _ = owned_story_npcs.begin(
                 Store(), 7, 1, character, row["actor_id"], 673
             )
@@ -327,6 +337,143 @@ class OwnedStoryNpcGraphTests(unittest.TestCase):
                     Store(), 7, 1, character, session, struct.pack(">ii", 3111, 7734)
                 )
             settle.assert_not_called()
+
+    def test_merkator_dialogue_publishes_xp_only_when_no_return_is_due(self):
+        from wakfu_server import owned_story_mechanics
+
+        native, _, _, character, _ = self.fixture()
+        profile = next(
+            p
+            for p in owned_story_npcs.profiles()
+            if p["id"] == "nations-nemotilus-merkator-1099-audience"
+        )
+        selected = json.loads(
+            (
+                Path(owned_story_npcs.__file__).parent
+                / "owned_story_profiles"
+                / f"{profile['controller_id']}.json"
+            ).read_text()
+        )
+        character.update(map_id=1099, x=-6, y=-108, z=0)
+        actor = owned_story_npcs.actor_id(character["instance_id"], 1)
+        row = dict(
+            profile["npcs"][0],
+            actor_id=actor,
+            map_id=1099,
+            instance_id=character["instance_id"],
+            enabled=True,
+        )
+        state = dict(running=[3011], completed=[], active=[3011], objectives=[])
+        store = Store()
+        store.now = lambda: datetime.now(timezone.utc)
+        controller = owned_story_npcs.owned_story_controller
+        delta = (13613, struct.pack(">BBqqhB", 1, 1, character["id"], 1_800_000, 1, 0))
+        rewards = [(13422, b"complete"), delta, (12753, b"wallet"), (13205, b"next")]
+        for automatic in (True, False):
+            story = deepcopy(selected)
+            if not automatic:
+                # A terminal reply can end the dialogue without ending the visit.
+                story.pop("terminal_returns")
+            grant = Mock(return_value=rewards)
+            with (
+                self.subTest(automatic=automatic),
+                patch.object(store, "character", return_value=character),
+                patch.object(
+                    owned_story_npcs,
+                    "_locked",
+                    return_value=(character, profile, row, state),
+                ),
+                patch.object(
+                    owned_story_npcs.npc_dialogue, "catalog", return_value=native
+                ),
+                patch.object(
+                    controller, "_scope", return_value=(story, {"audience-arrived"})
+                ),
+                patch.object(
+                    controller.storage, "record_event", return_value=True
+                ) as record,
+                patch.object(owned_story_mechanics, "executor", return_value=grant),
+            ):
+                session, _ = owned_story_npcs.begin(store, 7, 1, character, actor, 814)
+                result = owned_story_npcs.choose(
+                    store, 7, 1, character, session, struct.pack(">ii", 3711, 9369)
+                )
+                grant.assert_called_once()
+                self.assertEqual(
+                    grant.call_args.args[-1],
+                    [dict(kind="quest_objective", quest_id=3011, objective_id=6335)],
+                )
+                record.assert_called_once()
+                self.assertEqual(
+                    record.call_args.args[-1]["step"], "agreement-accepted"
+                )
+                self.assertTrue(result["story_confirmed"])
+                self.assertIsNone(session.node_id)
+                self.assertEqual(
+                    [packet for packet in result["packets"] if packet in rewards],
+                    [rewards[0], *rewards[2:]] if automatic else rewards,
+                )
+
+    def test_milo_hangar_native_cancel_closes_without_confirming_the_story(self):
+        native, _, _, character, _ = self.fixture()
+        profile = next(
+            p
+            for p in owned_story_npcs.profiles()
+            if p["id"] == "nations-sufokia-hangar-1096-milo"
+        )
+        character.update(map_id=1096, x=-6, y=3, z=0)
+        actor = owned_story_npcs.actor_id(character["instance_id"], 1)
+        row = dict(
+            profile["npcs"][0],
+            actor_id=actor,
+            map_id=1096,
+            instance_id=character["instance_id"],
+            enabled=True,
+        )
+        state = dict(running=[3010], completed=[], active=[3010], objectives=[6314])
+        store = Store()
+        controller = owned_story_npcs.owned_story_controller
+
+        def reply(session, choice):
+            return owned_story_npcs.choose(
+                store, 7, 1, character, session, struct.pack(">ii", 3707, choice)
+            )
+
+        with (
+            patch.object(store, "character", return_value=character),
+            patch.object(
+                owned_story_npcs,
+                "_locked",
+                return_value=(character, profile, row, state),
+            ),
+            patch.object(owned_story_npcs.npc_dialogue, "catalog", return_value=native),
+            patch.object(controller, "_scope", return_value=({}, {"hangar-arrived"})),
+            patch.object(controller, "_settle", return_value={"packets": []}) as settle,
+            patch.object(owned_story_npcs.mission_toolkit, "settle") as grant,
+        ):
+            session, _ = owned_story_npcs.begin(store, 7, 1, character, actor, 807)
+            self.assertEqual(session.node_id, 3707)
+            with self.assertRaisesRegex(ValueError, "choice was not offered"):
+                reply(session, 999999)
+            result = reply(session, 9455)
+            self.assertEqual(result["packets"], [(12218, struct.pack(">i", 0))])
+            self.assertFalse(result["story_confirmed"])
+            self.assertIsNone(session.node_id)
+            with self.assertRaisesRegex(ValueError, "Stale or unsolicited"):
+                reply(session, 9365)
+            settle.assert_not_called()
+            grant.assert_not_called()
+
+            session, _ = owned_story_npcs.begin(store, 7, 1, character, actor, 807)
+            state["objectives"].clear()
+            with self.assertRaisesRegex(ValueError, "choice was not offered"):
+                reply(session, 9365)
+            settle.assert_not_called()
+            state["objectives"].append(6314)
+            self.assertTrue(reply(session, 9365)["story_confirmed"])
+            settle.assert_called_once()
+            self.assertEqual(settle.call_args.kwargs["reference"], 9365)
+            grant.assert_not_called()
 
     def test_milo_aftermath_keeps_predecessor_guard_and_rechecks_running_quest(self):
         from wakfu_server import owned_story_mechanics
@@ -394,9 +541,14 @@ class OwnedStoryNpcGraphTests(unittest.TestCase):
                 Store(), character, state, "IsAchievementActive(2538)"
             )
         )
-        with patch.object(
-            owned_story_npcs, "_locked", return_value=(character, profile, row, state)
-        ), patch.object(owned_story_npcs.npc_dialogue, "catalog", return_value=native):
+        with (
+            patch.object(
+                owned_story_npcs,
+                "_locked",
+                return_value=(character, profile, row, state),
+            ),
+            patch.object(owned_story_npcs.npc_dialogue, "catalog", return_value=native),
+        ):
             session, _ = owned_story_npcs.begin(
                 Store(), 7, 1, character, row["actor_id"], 673
             )
@@ -463,20 +615,22 @@ class OwnedStoryNpcGraphTests(unittest.TestCase):
             def fetchone(self):
                 return {"context_policy_version": 1}
 
-        with patch.object(
-            owned_story_npcs, "profiles", return_value=(profile,)
-        ), patch.object(
-            owned_story_npcs.owned_story_controller,
-            "recognizes_instance",
-            return_value=True,
-        ), patch.object(
-            owned_story_npcs.owned_story_controller,
-            "_scope",
-            return_value=({"id": profile["controller_id"]}, set()),
-        ), patch.object(
-            owned_story_npcs.owned_story_refresh, "pending", return_value=None
-        ), patch.object(
-            owned_story_npcs.storage, "load_locked", return_value=state
+        with (
+            patch.object(owned_story_npcs, "profiles", return_value=(profile,)),
+            patch.object(
+                owned_story_npcs.owned_story_controller,
+                "recognizes_instance",
+                return_value=True,
+            ),
+            patch.object(
+                owned_story_npcs.owned_story_controller,
+                "_scope",
+                return_value=({"id": profile["controller_id"]}, set()),
+            ),
+            patch.object(
+                owned_story_npcs.owned_story_refresh, "pending", return_value=None
+            ),
+            patch.object(owned_story_npcs.storage, "load_locked", return_value=state),
         ):
             self.assertEqual(
                 len(

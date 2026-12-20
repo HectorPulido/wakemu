@@ -14,6 +14,7 @@ internal static class BasicMechanicAis
         yield return new OmebaTentacles();
         yield return new BulbAttackerMark();
         yield return new BrizlonPrisoner();
+        yield return new WildDragoturkey();
     }
 
     private sealed class SecurityWaves : ISpecificAi
@@ -131,6 +132,25 @@ internal static class BasicMechanicAis
                 // Do not walk away solely to manufacture repeated callback traffic.
                 return distance <= closest ? 1d / (distance + 1) : double.NegativeInfinity;
             }, "approach behind an unmarked player for the native movement trigger", 90))
+                yield return action;
+        }
+    }
+
+    private sealed class WildDragoturkey : ISpecificAi
+    {
+        public string Id => "wild-dragoturkey";
+        public IReadOnlyList<int> References { get; } = new[] { 3173 };
+
+        public IEnumerable<SpecificAction> Propose(SpecificContext c)
+        {
+            // Panic unlocks an enemy-aimed spell. Its native retirement
+            // belongs to World, including the original range and sight checks.
+            const int flee = 4485;
+            c.SuppressSpell(flee, "flight requires the native Panic threshold");
+            if (c.Self.State(3000) < 30 || c.TurnCastCount(flee) > 0) yield break;
+
+            foreach (var action in c.Casts(flee, c.Enemies.Select(a => a.Cell), 115,
+                "flee from the trainer at 30 or more Panic"))
                 yield return action;
         }
     }

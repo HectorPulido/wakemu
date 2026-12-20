@@ -1,0 +1,107 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 113,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 153,
+            "clx": 203,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 1,
+                "native_id": 153,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 315,
+                    "effect_type": 4,
+                    "criterion": "",
+                    "parameters": [
+                      "2298"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -5.0,
+        "y": -57.0,
+        "z": -2.0,
+        "id": 18153,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-4",
+        "map_id": 507,
+        "payload_hex": "02000000000b010000000d00000101fbfffffffbffffffc7fffe000101010100090000000331313300000046b40101",
+        "native_parameters": "113",
+        "descriptor_id": 113
+      },
+      "catalog_revision": "60c21b0eca3134a403a3009432fdfc001d544d7ae51ea7a0ed49b2d2472fdcb6",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "65c27c8c90ab2eb1059e42bd3d26138eb5ced3147a20629b94167f94730c8a0a",
+      "approaches": [
+        [
+          -5,
+          -56,
+          -2
+        ],
+        [
+          -4,
+          -57,
+          -2
+        ]
+      ],
+      "state": {
+        "id": 18153,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 507,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "ONCE_PER_CHARACTER_RECONSTRUCTED",
+      "authority": "H.O.T. machine 18153, descriptor 113, group 153. The second action grants instructions from original table 2298. Local policy grants once per character because reading retains the item. The paid first action stays with quest 1197.",
+      "loot_tables": {
+        "2298": {
+          "payload": {
+            "czg": 1,
+            "d": 2298,
+            "gBN": [
+              {
+                "aAi": 16471,
+                "bfh": 1,
+                "cmY": 1.0,
+                "cqA": false,
+                "cqy": 1,
+                "cqz": 1,
+                "csE": 1,
+                "czk": "",
+                "czl": 0,
+                "d": 2801,
+                "gBO": [],
+                "native_class": "fFe"
+              }
+            ],
+            "native_class": "fFc"
+          },
+          "source_sha256": "be2bec3838894d26bdb38697d63e7788ae1a3aaaf2642f1796a672537c898cd2"
+        }
+      },
+      "external_quest_scripts": [],
+      "script_sources": {}
+    }
+  ]
+}

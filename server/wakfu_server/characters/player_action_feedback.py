@@ -1,6 +1,6 @@
 """Explain rejected player actions without exposing internal exception text."""
-from wakfu_server.equipment_stacks import EquipmentOwnershipError
 
+from wakfu_server.equipment_stacks import EquipmentOwnershipError
 
 _ACTIONS = {
     "build_save": "guardar la build",
@@ -10,7 +10,6 @@ _ACTIONS = {
     "hero_switch": "cambiar de héroe",
     "transport": "usar este acceso",
     "rift_entry": "entrar en la brecha",
-    "harvest": "recolectar este recurso",
     "recycling": "reciclar los objetos",
     "furniture": "modificar el mobiliario",
 }
@@ -25,15 +24,46 @@ def _retry_message(action, action_text):
         "hero_switch": "Revisa el grupo de héroes y vuelve a seleccionar el personaje.",
         "transport": "Vuelve a abrir el acceso desde su ubicación actual e inténtalo de nuevo.",
         "rift_entry": "Revisa el grupo y vuelve a abrir el acceso a la brecha.",
-        "harvest": "Revisa el recurso y sus requisitos y vuelve a seleccionarlo.",
         "recycling": "Vuelve a abrir el reciclaje y revisa los objetos seleccionados y el espacio de tus bolsas.",
         "furniture": "Vuelve a abrir el modo de edición y selecciona de nuevo el mueble y su ubicación.",
     }.get(action, "Vuelve a abrir la ventana de esta acción e inténtalo de nuevo.")
     return f"No se pudo {action_text}. {retry} Si persiste, informa del error."
 
 
+def _harvest_failure(error):
+    retry = (
+        "Could not harvest this resource. Check its requirements and select it again."
+    )
+    if type(error).__module__.startswith(("psycopg", "psycopg_pool")):
+        return retry
+    reason = str(error).casefold()
+    if reason == "action does not belong to this resource stage" or reason.startswith(
+        "resource changed"
+    ):
+        return (
+            "This resource has changed. Reopen its menu and choose an available action."
+        )
+    if "profession" in reason:
+        return "Check that you have learned the required profession and reached the right level."
+    if "unreachable" in reason or "actor moved" in reason:
+        return "Move closer to the resource and try harvesting again."
+    if "combat" in reason or "occupation busy" in reason:
+        return "Finish your current action or combat before harvesting."
+    if reason == "position owner is busy; retry checkpoint":
+        return "Saving your position. Please try the action again."
+    if any(
+        word in reason for word in ("capacity", "full", "space", "free slot", "room")
+    ):
+        return "Make space in a bag and try harvesting again."
+    if "session" in reason or "stale" in reason:
+        return "Select your character again before harvesting. If the problem persists, reconnect."
+    return retry
+
+
 def failure_message(action, error):
     """Map bounded domain reasons to a cause and an actionable next step."""
+    if action == "harvest":
+        return _harvest_failure(error)
     action_text = _ACTIONS.get(action, "completar esta acción")
     prefix = f"No se puede {action_text}: "
     if type(error).__module__.startswith(("psycopg", "psycopg_pool")):

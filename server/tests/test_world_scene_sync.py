@@ -20,6 +20,53 @@ def decode(bodies):
 
 
 class SceneSyncTests(unittest.TestCase):
+    def test_private_hatch_retains_trial_state_across_entrance_replays(self):
+        from wakfu_server.dungeon_object_states import state_payload
+        from wakfu_server.interactive_publication import InteractivePublication
+
+        def frame(opcode, body):
+            return struct.pack(">IH", 6 + len(body), opcode) + body
+
+        def record(payload):
+            return struct.pack(">qH", 18345, len(payload)) + payload
+
+        loader = frame(12318, struct.pack(">ii", 13, 5))
+        away = frame(12318, struct.pack(">ii", 90, 0))
+        scope = dict(map_id=540, instance_id=(1 << 57) + 1, character_id=8)
+        publisher = InteractivePublication(
+            world_static.objects, baseline_state=world_static.snapshot_state
+        )
+        hidden = state_payload(visible=False, usable=False)
+        opened = state_payload(visible=True, usable=True)
+        self.assertEqual(world_static.dynamic_state(540, 18345), hidden)
+        # The hatch is also the registered entrance to the next private visit.
+        with patch.object(
+            dungeon_instances, "entry_object_ids", return_value=frozenset({18345})
+        ):
+            payload = decode(world_scene_sync.dynamic_snapshots(540, [(0, 0)]))[18345]
+            self.assertEqual(payload, world_static._DUNGEON_ENTRY_STATE)
+            self.assertNotEqual(payload, opened)
+            snapshot = frame(13984, struct.pack(">h", 1) + record(payload))
+            self.assertEqual(
+                publisher.transform(loader + snapshot, scope), loader + snapshot
+            )
+            for state in (hidden, opened):
+                change = frame(12344, record(state))
+                self.assertEqual(publisher.transform(change, scope), change)
+                self.assertEqual(publisher.transform(loader + snapshot, scope), loader)
+                self.assertEqual(publisher.transform(change, scope), b"")
+            # An explicit state change and a fresh attachment must still arrive.
+            reset = frame(12344, record(payload))
+            self.assertEqual(publisher.transform(reset, scope), reset)
+            self.assertEqual(
+                publisher.transform(away + loader + snapshot, scope),
+                away + loader + snapshot,
+            )
+        with patch.object(
+            dungeon_instances, "entry_object_ids", return_value=frozenset()
+        ):
+            self.assertEqual(world_static.snapshot_state(540, 18345), hidden)
+
     def test_drained_checkpoint_retries_after_pool_pressure_in_same_scene(self):
         sync = world_scene_sync.SceneSync()
         sync.arm(527, 0, [(-219, -40, 0)], 10)

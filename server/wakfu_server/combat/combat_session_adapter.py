@@ -120,9 +120,9 @@ class CombatSessionAdapter:
             raise ValueError(
                 "Duel registration requires the active acceptance transaction"
             )
-        with nullcontext(
-            db
-        ) if db is not None else self.store.connection() as connection:
+        with (
+            nullcontext(db) if db is not None else self.store.connection()
+        ) as connection:
             rows = tuple(
                 connection.execute(
                     "SELECT p.character_id,p.account_id,p.team,p.session_generation,"
@@ -509,7 +509,9 @@ class CombatSessionAdapter:
 
         return Transition(fight, runtime, tuple(packets))
 
-    def actor_payload(self, fight, actor, session, *, character=None, db=None):
+    def actor_payload(
+        self, fight, actor, session, *, character=None, db=None, reconnect=False
+    ):
         """Serialize the actor from its live native snapshot, never a capture."""
         from wakfu_server.combat_actor import (
             actor_effects,
@@ -578,6 +580,7 @@ class CombatSessionAdapter:
                 ),
                 actor.id,
                 now_milliseconds=now_milliseconds,
+                as_records=reconnect,
             )
         else:
             from wakfu_server.combat_remote_effects import initial_npc_actor_effects
@@ -1047,11 +1050,11 @@ class CombatSessionAdapter:
             # Format17/FOR_PHOENIX uses the same13046 opcode. Preserve every
             # actor teardown byte and replace only the exact prior main fmt3.
             returned["packets"] = [
-                current_health
-                if packet == old_health
-                else progression
-                if packet == old_progression
-                else packet
+                (
+                    current_health
+                    if packet == old_health
+                    else progression if packet == old_progression else packet
+                )
                 for packet in returned["packets"]
             ]
         if (
@@ -1139,8 +1142,13 @@ class CombatSessionAdapter:
             serializer=serializer,
         )
         appearances += companion_appearances(fight)
+        from functools import partial
+
         packets = owned_snapshot(
-            fight, shared, session, actor_payload=self.actor_payload
+            fight,
+            shared,
+            session,
+            actor_payload=partial(self.actor_payload, reconnect=True),
         )
         # Placement delegates to placement_bootstrap, which owns its prefix.
         if (

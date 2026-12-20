@@ -1,0 +1,256 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "provenance": "Cania Plains poaching evidence on the original public object, gated by The Prespic Alliance.",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "definitions": [
+    {
+      "d": 4693,
+      "aHe": "IsAchievementActive(4693)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 718,
+      "cjH": true,
+      "cjI": "IsAchievementRunning(4692) and IsAchievementObjectiveComplete(9699)",
+      "cjJ": [
+        {
+          "d": 9708,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [],
+          "cke": "",
+          "ckf": [
+            {
+              "d": 720,
+              "ckm": "GetAchievementVariable(\"nbGliglisPrespicKilled\") >= 10",
+              "ckn": [
+                715
+              ],
+              "native_class": "aJQ"
+            }
+          ],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9709,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9708)",
+          "ckd": [
+            {
+              "ckg": -30,
+              "ckh": 132,
+              "cki": -80,
+              "ckj": 1136,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9710,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9709)",
+          "ckd": [
+            {
+              "ckg": -17,
+              "ckh": 75,
+              "cki": -80,
+              "ckj": 1136,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 9711,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(9710)",
+          "ckd": [
+            {
+              "ckg": 15,
+              "ckh": 94,
+              "cki": -78,
+              "ckj": 1136,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 8805,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            678902
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 8806,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21002,
+            16
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 66,
+      "cjQ": 6,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 0,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "bonta-4693-poaching-32165",
+      "quest_id": 4693,
+      "objective_id": 9709,
+      "mode": "gather",
+      "source": {
+        "x": -30.0,
+        "y": 132.0,
+        "z": -80.0,
+        "id": 32165,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-2_7",
+        "map_id": 1136,
+        "payload_hex": "02000000000b010000000d0000010470ffffffe200000084ffb00001010101000f000000043134323300000000000101",
+        "native_parameters": "1423",
+        "descriptor_id": 1423
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1423,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1725,
+            "clx": 305,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 4000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1775,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3224,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4693)\r\nand IsAchievementObjectiveComplete(9708)\r\nand not IsAchievementObjectiveComplete(9709)",
+                    "parameters": [
+                      "False"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1725,
+        "clx": 305,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 4000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1775,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3224,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4693)\r\nand IsAchievementObjectiveComplete(9708)\r\nand not IsAchievementObjectiveComplete(9709)",
+                "parameters": [
+                  "False"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1775,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3224,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4693)\r\nand IsAchievementObjectiveComplete(9708)\r\nand not IsAchievementObjectiveComplete(9709)",
+            "parameters": [
+              "False"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -30,
+          131,
+          -80
+        ],
+        [
+          -30,
+          133,
+          -80
+        ],
+        [
+          -29,
+          132,
+          -80
+        ]
+      ],
+      "native_occupation_ms": 4000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "0537c11483c70d2582ae033401f0bc33e8d3709950dc8daf2c6b5af474e772ff",
+      "timing_basis": "Native group 1725 has a four-second occupation.",
+      "evidence": "The native marker and object 32165 coincide. Effect 3224 requires completed 9708 and pending 9709. Approaches are connected native adjacent floors."
+    }
+  ]
+}

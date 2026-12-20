@@ -19,6 +19,25 @@ PROFILE = (
 
 
 class OwnedStoryPlanningTests(unittest.TestCase):
+    def test_hangar_guidance_precedes_the_first_inspection_stop(self):
+        name = "nations-sufokia-hangar-1096"
+        story = json.loads(PROFILE.with_name(name + ".json").read_text())
+        trial = json.loads(PROFILE.with_name(name + ".trials.json").read_text())[
+            "trials"
+        ][0]
+        steps = {
+            step["reference"]: step["id"]
+            for step in story["steps"]
+            if step["kind"] == "npc_spoken"
+        }
+        for fare in (9366, 9367):
+            self.assertIn(b"again", controller.progression_hint(story, steps[fare])[1])
+        self.assertEqual(trial["requires_story_steps"], [steps[9420]])
+        message = controller.progression_hint(story, steps[9420])[1]
+        for x, y, _ in trial["checkpoints"]:
+            _, marker, message = message.partition(f"({x},{y})".encode())
+            self.assertTrue(marker)
+
     def setUp(self):
         self.profile = json.loads(PROFILE.read_text())
         self.configuration = dict(topology=dict(owned_story_controller=self.profile))
@@ -216,16 +235,15 @@ class OwnedStoryPlanningTests(unittest.TestCase):
             db = Mock()
             db.execute.return_value.fetchone.return_value = entry
             settle = Mock(return_value={"applied": True, "packets": []})
-            with patch.object(
-                controller, "_scope", return_value=(selected, set())
-            ), patch.object(
-                dungeon_runtime_config,
-                "pinned_configuration",
-                return_value=configuration,
-            ), patch.object(
-                owned_story_mechanics, "executor", return_value=Mock()
-            ), patch.object(
-                controller, "_settle", settle
+            with (
+                patch.object(controller, "_scope", return_value=(selected, set())),
+                patch.object(
+                    dungeon_runtime_config,
+                    "pinned_configuration",
+                    return_value=configuration,
+                ),
+                patch.object(owned_story_mechanics, "executor", return_value=Mock()),
+                patch.object(controller, "_settle", settle),
             ):
                 result = controller.on_world_ready(db, store, character)
             return result, settle
@@ -247,17 +265,16 @@ class OwnedStoryPlanningTests(unittest.TestCase):
         db.execute.return_value.fetchone.return_value = dict(
             admitted, entry_object_id=25393
         )
-        with patch.object(
-            controller, "_scope", return_value=(selected, set())
-        ), patch.object(
-            dungeon_runtime_config,
-            "pinned_configuration",
-            return_value=configuration,
-        ), patch.object(
-            owned_story_mechanics, "executor", return_value=Mock()
-        ), patch.object(
-            controller, "_settle"
-        ) as rejected_settle:
+        with (
+            patch.object(controller, "_scope", return_value=(selected, set())),
+            patch.object(
+                dungeon_runtime_config,
+                "pinned_configuration",
+                return_value=configuration,
+            ),
+            patch.object(owned_story_mechanics, "executor", return_value=Mock()),
+            patch.object(controller, "_settle") as rejected_settle,
+        ):
             with self.assertRaisesRegex(ValueError, "exact native entrance"):
                 controller.on_world_ready(db, store, character)
         rejected_settle.assert_not_called()
@@ -329,8 +346,9 @@ class OwnedStoryPlanningTests(unittest.TestCase):
         ):
             malformed = deepcopy(valid)
             malformed["steps"][0]["effects"][0]["arguments"] = [value]
-            with self.subTest(actor_role=value), self.assertRaisesRegex(
-                ValueError, "native identity"
+            with (
+                self.subTest(actor_role=value),
+                self.assertRaisesRegex(ValueError, "native identity"),
             ):
                 controller.policy(dict(topology=dict(owned_story_controller=malformed)))
 
@@ -347,8 +365,9 @@ class OwnedStoryPlanningTests(unittest.TestCase):
             for invalid in (0, -1, True):
                 malformed = deepcopy(baseline)
                 malformed["admission"][field] = invalid
-                with self.subTest(field=field, value=invalid), self.assertRaisesRegex(
-                    ValueError, "admission"
+                with (
+                    self.subTest(field=field, value=invalid),
+                    self.assertRaisesRegex(ValueError, "admission"),
                 ):
                     controller.policy(
                         dict(topology=dict(owned_story_controller=malformed))
@@ -356,9 +375,10 @@ class OwnedStoryPlanningTests(unittest.TestCase):
         for invalid in (0, -1, True):
             malformed = deepcopy(baseline)
             malformed["admission"]["objective_id"] = invalid
-            with self.subTest(
-                field="objective_id", value=invalid
-            ), self.assertRaisesRegex(ValueError, "admission"):
+            with (
+                self.subTest(field="objective_id", value=invalid),
+                self.assertRaisesRegex(ValueError, "admission"),
+            ):
                 controller.policy(dict(topology=dict(owned_story_controller=malformed)))
 
     def test_native_five_room_flow_uses_four_real_encounters_and_an_actual_puzzle(self):
@@ -500,8 +520,9 @@ class OwnedStoryPlanningTests(unittest.TestCase):
         done = {row["id"] for row in self.profile["steps"][: artifact_index + 1]}
         with patch.object(controller, "_scope", return_value=(self.profile, done)):
             for marker in (None, (23, "artifact-scene-done"), (22, "boss-intro-done")):
-                with self.subTest(marker=marker), self.assertRaisesRegex(
-                    ValueError, "not pending"
+                with (
+                    self.subTest(marker=marker),
+                    self.assertRaisesRegex(ValueError, "not pending"),
                 ):
                     controller.on_scene_complete(
                         None,
@@ -524,18 +545,402 @@ class OwnedStoryPlanningTests(unittest.TestCase):
         self.assertTrue(result["applied"])
         self.assertEqual(result["step"], "artifact-scene-done")
 
+    def test_vessel_ullu_deadline_commits_the_native_landing_and_resets_movement(self):
+        from wakfu_server import dungeon_runtime, owned_story_mechanics
+        from wakfu_server.application import owned_story_dispatch
+
+        config = json.loads(
+            PROFILE.with_name("zinit-vessel-1121.configuration.v2.json").read_text()
+        )
+        story = config["topology"]["owned_story_controller"]
+        done = {"present-cryo-crossed", "present-ullu-scene-offered"}
+        owner = dict(
+            id=7, account_id=3, map_id=1121, instance_id=99, x=-10, y=-234, z=0
+        )
+        db, store, session = Mock(), Mock(), Mock()
+        state, runtime = session.state, session.runtime
+        state.character = dict(owner)
+        state.account_id, state.generation = 3, "lease"
+        db.execute.return_value.fetchone.return_value = {
+            "payload": {"created_ms": 1000}
+        }
+        db.execute.return_value.rowcount = 1
+        apply = Mock(return_value=[(13832, b"objective")])
+        with (
+            patch.object(controller, "_scope", return_value=(story, done)),
+            patch.object(
+                controller.storage, "record_event", return_value=True
+            ) as receipt,
+            patch.object(owned_story_mechanics, "executor", return_value=apply),
+            patch.object(
+                dungeon_runtime,
+                "configuration_for_instance",
+                return_value=(None, config),
+            ),
+        ):
+            store.now.return_value.timestamp.return_value = 70.9
+            self.assertFalse(controller.complete_due_scene(db, store, owner)["applied"])
+            self.assertEqual(owner, state.character)
+            receipt.assert_not_called()
+            store.now.return_value.timestamp.return_value = 71
+            outcome = controller.complete_due_scene(db, store, owner)
+            self.assertEqual(outcome["step"], "present-ullu-scene-seen")
+            self.assertEqual(
+                apply.call_args.args[-1],
+                [dict(kind="quest_objective", quest_id=3609, objective_id=7403)],
+            )
+            self.assertEqual(
+                db.execute.call_args.args[1],
+                (-11, -231, 0, 7, 3, 1121, 99, -10, -234, 0),
+            )
+            self.assertEqual(
+                outcome["packets"][-1],
+                (13530, struct.pack(">qiihBi", 7, -11, -231, 0, 3, -1)),
+            )
+            done.add(outcome["step"])
+            self.assertFalse(controller.complete_due_scene(db, store, owner)["applied"])
+            receipt.assert_called_once()
+        with patch.object(owned_story_dispatch, "refresh_group"):
+            owned_story_dispatch.publish(session, dict(outcome, character=owner))
+        self.assertEqual(state.position, dict(x=-11, y=-231, z=0))
+        runtime.Movement.assert_called_once_with(state.position)
+        runtime.POSITIONS.rebind_selected.assert_called_once_with(3, "lease", 7)
+        session.mark_static_sync_pending.assert_called_once()
+
+    def test_reviewed_private_controls_keep_native_solidity_and_authored_gates(self):
+        from wakfu_server import world_static
+
+        def payload(packets, identity):
+            return next(
+                body[10:]
+                for opcode, body in packets
+                if opcode == 12344 and struct.unpack_from(">q", body)[0] == identity
+            )
+
+        for name, source, unlock, action, visible in (
+            (
+                "enurado-voyager-chest-855",
+                22553,
+                "chest-arrived",
+                "third-lower-panel",
+                True,
+            ),
+            (
+                "enurado-embassy-864",
+                22458,
+                "reserve-preparation",
+                "bottle-confirmed",
+                False,
+            ),
+            ("sacrifices-summit-1304", 32884, "voyager-defeated", "time-stopped", True),
+        ):
+            with self.subTest(name=name):
+                selected = json.loads(PROFILE.with_name(name + ".json").read_text())
+                native = world_static.dynamic_state(selected["map_id"], source)
+                locked = native[:9] + bytes((visible, False)) + native[11:]
+                available = native[:9] + bytes((True, True)) + native[11:]
+                completed = {unlock}
+                self.assertEqual(
+                    payload(controller.element_packets(selected, set()), source), locked
+                )
+                self.assertEqual(
+                    payload(controller.element_packets(selected, completed), source),
+                    available,
+                )
+                self.assertEqual(
+                    payload(
+                        controller.element_packets(selected, completed | {action}),
+                        source,
+                    ),
+                    locked,
+                )
+                grilles = (
+                    {23198, 23199, 23200, 23027, 23028, 23029}
+                    if source == 22553
+                    else set()
+                )
+                self.assertEqual(
+                    set(controller._additional_element_states(selected, completed)),
+                    grilles | {source},
+                )
+                with patch.object(
+                    world_static, "dynamic_state", return_value=available
+                ):
+                    self.assertEqual(
+                        set(controller._additional_element_states(selected, completed)),
+                        grilles,
+                    )
+                # A future explicit state owns the control even before its step runs.
+                selected["steps"][-1]["effects"].append(
+                    dict(
+                        kind="element_state",
+                        object_id=source,
+                        state=1,
+                        visible=True,
+                        usable=False,
+                        blocks_movement=True,
+                    )
+                )
+                self.assertEqual(
+                    set(controller._additional_element_states(selected, completed)),
+                    grilles,
+                )
+
+    def test_private_lab_restores_only_the_three_controls_and_unlocks_c_last(self):
+        selected = json.loads(
+            PROFILE.with_name("nations-brakmar-platforms-1082.json").read_text()
+        )
+        owner = dict(id=7, account_id=3, instance_id=99, map_id=1082)
+        store = SimpleNamespace(now=lambda: datetime.now(timezone.utc))
+        db = Mock()
+        positions = {26858: (7, -6, -4), 26915: (17, -6, -4), 26914: (16, -4, -4)}
+
+        def controls(packets):
+            result = {}
+            for opcode, body in packets:
+                if opcode != 12344:
+                    continue
+                source = struct.unpack_from(">q", body)[0]
+                state, visible, usable, _, solid, blocking = struct.unpack_from(
+                    ">h6Bi", body, 17
+                )[:6]
+                self.assertEqual((state, visible, solid, blocking), (1, 1, 1, 1))
+                result[source] = usable
+            return result
+
+        def operate(source):
+            actor = dict(owner, **dict(zip("xyz", positions[source])))
+            result = controller.interact(
+                db, store, actor, struct.pack(">qHH", source, 0, 0), apply_effects=apply
+            )
+            if result["applied"]:
+                completed.add(result["step"])
+            return controls(result["packets"])
+
+        for first, second in ((26858, 26915), (26915, 26858)):
+            completed = set()
+            apply = Mock(return_value=[])
+            with (
+                self.subTest(first=first),
+                patch.object(controller, "_scope", return_value=(selected, completed)),
+                patch.object(controller.storage, "record_event", return_value=True),
+            ):
+                self.assertEqual(
+                    controls(controller.element_packets(selected, completed)),
+                    {first: 0, second: 0, 26914: 0},
+                )
+                ready = controller._settle(
+                    db,
+                    store,
+                    owner,
+                    selected,
+                    completed,
+                    kind="world_ready",
+                    reference=1082,
+                    evidence={},
+                    apply_effects=lambda *_: [],
+                )
+                self.assertEqual(controls(ready["packets"]), {first: 1, second: 1})
+                completed.add(ready["step"])
+                self.assertEqual(operate(26914), {})
+                apply.assert_not_called()
+                self.assertEqual(operate(first), {first: 0})
+                self.assertEqual(operate(first), {})
+                self.assertEqual(operate(26914), {})
+                self.assertEqual(
+                    controls(controller.element_packets(selected, completed)),
+                    {first: 0, second: 1, 26914: 0},
+                )
+                self.assertEqual(operate(second), {second: 0, 26914: 1})
+                self.assertEqual(operate(26914), {26914: 0})
+                self.assertEqual(apply.call_count, 3)
+                self.assertEqual(
+                    controls(controller.element_packets(selected, completed)),
+                    {first: 0, second: 0, 26914: 0},
+                )
+
+    def test_tomb_timed_action_accepts_only_its_native_diagonal_on_a_connected_floor(
+        self,
+    ):
+        from wakfu_server import (
+            dungeon_runtime,
+            owned_story_object_operations as operations,
+        )
+
+        configuration = json.loads(
+            PROFILE.with_name("old-bonta-cemetery-1034.configuration.json").read_text()
+        )
+        selected = configuration["topology"]["owned_story_controller"]
+        completed = {"cemetery-ready"}
+        character = dict(
+            id=7, account_id=3, instance_id=99, map_id=1034, x=27, y=-20, z=-20
+        )
+        body = struct.pack(">qHH", 26238, 0, 0)
+        db = Mock()
+        store = SimpleNamespace(now=lambda: datetime.now(timezone.utc))
+        with (
+            patch.object(controller, "_scope", return_value=(selected, completed)),
+            patch.object(
+                dungeon_runtime,
+                "configuration_for_instance",
+                return_value=({}, configuration),
+            ),
+            patch.object(operations.mechanics, "allowed", return_value=True),
+            patch.object(controller.storage, "record_event", return_value=True),
+        ):
+            # The original eye action walks from the cardinal cell to the QV diagonal.
+            for actor in (dict(character, x=26, y=-18), character):
+                choice = operations.selection(db, store, actor, body)
+                self.assertEqual(choice["duration_ms"], 2000)
+                self.assertEqual(choice["step"], "grave-examined")
+            for actor in (
+                dict(character, y=-18),
+                dict(character, z=-19),
+                dict(character, x=28),
+            ):
+                with (
+                    self.subTest(actor=actor),
+                    self.assertRaisesRegex(ValueError, "range"),
+                ):
+                    operations.selection(db, store, actor, body)
+            with (
+                patch.object(
+                    controller,
+                    "collision_projection",
+                    return_value=dict(blocked={(27, -19, -20)}),
+                ),
+                self.assertRaisesRegex(ValueError, "range"),
+            ):
+                operations.selection(db, store, character, body)
+            result = controller.interact(
+                db, store, character, body, apply_effects=Mock(return_value=[])
+            )
+            self.assertEqual(result["step"], "grave-examined")
+            completed.add(result["step"])
+            self.assertIsNone(operations.selection(db, store, character, body))
+
+    def test_viewless_passages_require_a_stop_at_the_unlocked_entrance(self):
+        from wakfu_server import owned_story_mechanics as mechanics
+
+        store = SimpleNamespace(now=lambda: datetime.now(timezone.utc))
+        for profile, route in (
+            (
+                "nations-mechamummy-palace-1084",
+                (
+                    (26829, (5, -27, -22), (6, -27, -23)),
+                    (26830, (29, -31, -43), (29, -32, -43)),
+                    (26831, (29, -61, -65), (29, -62, -65)),
+                ),
+            ),
+            (
+                "nations-sufokia-temple-1095",
+                (
+                    (27265, (-20, 0, 0), (-21, 0, 0)),
+                    (27274, (-45, 0, 0), (-46, 0, 0)),
+                ),
+            ),
+        ):
+            selected = json.loads(PROFILE.with_name(profile + ".json").read_text())
+            objects = {r["id"]: r for r in mechanics.sources(selected)["objects"]}
+            completed = set()
+            actor = dict(id=7, account_id=3, instance_id=99, map_id=selected["map_id"])
+
+            def arrive(position, path):
+                return controller.on_passage_arrival(
+                    None,
+                    store,
+                    dict(actor, **dict(zip("xyz", position))),
+                    selected,
+                    completed,
+                    path,
+                )
+
+            with (
+                self.subTest(profile=profile),
+                patch.object(controller, "_scope", return_value=(selected, completed)),
+                patch.object(
+                    controller.storage, "record_event", return_value=True
+                ) as record,
+                patch.object(
+                    controller.storage,
+                    "load_locked",
+                    return_value={
+                        "running": {2930},
+                        "completed": set(),
+                    },
+                ),
+                patch(
+                    "wakfu_server.achievements.owned_quest_encounters._advance",
+                    return_value=[],
+                ) as advance,
+            ):
+                _, previous, locked = route[1]
+                self.assertIsNone(arrive(locked, (previous, locked)))
+                for object_id, previous, position in route:
+                    door = tuple(objects[object_id][k] for k in "xyz")
+                    path = (previous, position)
+                    wrong_floor = (*position[:2], position[2] + 1)
+                    self.assertIsNone(arrive(wrong_floor, (previous, wrong_floor)))
+                    self.assertIsNone(arrive(position, path[::-1]))
+                    self.assertIsNone(arrive(position, (position, position)))
+                    self.assertIsNone(arrive(previous, (*path, previous)))
+                    self.assertIn(
+                        door,
+                        controller.collision_projection(selected, completed)["blocked"],
+                    )
+                    result = arrive(position, path)
+                    self.assertTrue(result["applied"])
+                    self.assertEqual(
+                        record.call_args.args[-1]["evidence"],
+                        dict(
+                            action=17,
+                            object_id=object_id,
+                            parameter=0,
+                            approach=list(position),
+                        ),
+                    )
+                    self.assertIn(
+                        (12344, object_id),
+                        [
+                            (opcode, struct.unpack_from(">q", payload)[0])
+                            for opcode, payload in result["packets"]
+                            if opcode == 12344
+                        ],
+                    )
+                    completed.add(result["step"])
+                    self.assertIn(
+                        door,
+                        controller.collision_projection(selected, completed)["opened"],
+                    )
+                    self.assertIsNone(arrive(position, path))
+                    self.assertFalse(
+                        controller.interact(
+                            None,
+                            store,
+                            dict(actor, **dict(zip("xyz", position))),
+                            struct.pack(">qHH", object_id, 17, 0),
+                            apply_effects=mechanics.executor(selected),
+                        )["applied"]
+                    )
+                self.assertEqual(record.call_count, len(route))
+                if selected["map_id"] == 1095:
+                    advance.assert_called_once()
+                    self.assertEqual(advance.call_args.args[4], 6311)
+                else:
+                    advance.assert_not_called()
+
     def test_native_private_interaction_uses_exact_object_and_position(self):
         native = dict(
             id=23399, type="GenericActivableInteractiveElement", x=-4, y=-8, z=0
         )
         world = SimpleNamespace(objects=Mock(return_value=[native]))
         character = dict(id=1, instance_id=22, map_id=887, x=-4, y=-7, z=0)
-        with patch.object(
-            wakfu_server, "world_static", world, create=True
-        ), patch.object(
-            controller, "_scope", return_value=(self.profile, {"room1-victory"})
-        ), patch.object(
-            controller.storage, "record_event", return_value=True
+        with (
+            patch.object(wakfu_server, "world_static", world, create=True),
+            patch.object(
+                controller, "_scope", return_value=(self.profile, {"room1-victory"})
+            ),
+            patch.object(controller.storage, "record_event", return_value=True),
         ):
             result = controller.interact(
                 None,

@@ -598,6 +598,7 @@ def initialize_fight_snapshots(
     dev_skip_unsupported=False,
     initialization_warnings=None,
     scene_state_declarations=(),
+    quest_source_admission=None,
 ):
     """Initialize every fresh participant atomically before placement publishes.
 
@@ -703,6 +704,8 @@ def initialize_fight_snapshots(
 
     controlled_plans = prepare_controlled_states(fight, characters)
     plans = initial_plans(fight, monsters)
+    if quest_source_admission is not None:
+        plans = quest_source_admission.placement_plans(fight, monsters, plans)
     properties = initial_property_counts(monsters)
     from .combat_npc_ai_initialization import initial_ai_actors
 

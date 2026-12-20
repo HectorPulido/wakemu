@@ -5,6 +5,27 @@ from .dispatch_result import DispatchResult
 
 
 class CharacterSessionMixin:
+    def cancel_character_operations(self):
+        """Release occupations and retire timers before clearing the selected lease."""
+        from . import owned_world_light_dispatch
+
+        owned_world_light_dispatch.leave(self)
+        state = self.state
+        self.cancel_flora()  # Also releases seats, containers and artifact actions.
+        self.runtime.HARVESTS.cancel(state.character["id"], generation=state.generation)
+        self.runtime.PLANTINGS.cancel(state.character["id"], state.generation)
+        state.intro_cinematic_scene = None
+        state.quest_source_ticket = None
+        state.quest_source_approach = None
+        state.quest_source_opening_ack = None
+        state.quest_source_poll_after = 0
+        state.pending_guardian_attack = None
+        state.owned_story_ambush_admission = None
+        state.pending_rii_lesson_guide = None
+        state.pending_actor_approach = None
+        state.npc_dialogue_session = None
+        state.training_transit_active = False
+
     def handle_character_list(self):
         try:
             self.state.request = self.runtime.decode_body(
@@ -93,6 +114,7 @@ class CharacterSessionMixin:
                     return DispatchResult.CONTINUE
         if self.state.combat_session is not None and self.state.fight is not None:
             from wakfu_server.combat_pve_withdraw import (
+                flush_before_withdrawal,
                 has_other_live_owner,
             )
 
@@ -103,6 +125,28 @@ class CharacterSessionMixin:
             ) and self.state.has_other_live_owner(
                 self.state.shared_selection.fight, self.state.combat_session
             ):
+                try:
+                    flush_before_withdrawal(
+                        self.runtime.CHECKPOINT_WRITER,
+                        self.state.shared_selection.fight.id,
+                    )
+                except ValueError as error:
+                    self.runtime.record(
+                        event="combat_selection_save_deferred",
+                        actor_id=self.state.character["id"],
+                        fight_id=self.state.shared_selection.fight.id,
+                        reason=str(error),
+                    )
+                    self.runtime.send(
+                        self.state.connection,
+                        self.state.service,
+                        674,
+                        self.runtime.wire.chat(
+                            dict(self.state.character, name="World"),
+                            "Combat is still saving. Please try switching characters again.",
+                        ),
+                    )
+                    return DispatchResult.CONTINUE
                 try:
                     self.state.pve_withdrawal_pending = (
                         self.runtime.COMBAT_SESSIONS.withdraw_pve(
@@ -302,6 +346,7 @@ class CharacterSessionMixin:
         self.state.group_lease = None
         self.state.fight = self.state.fight_messages = None
         if self.state.character is not None:
+            self.cancel_character_operations()
             self.runtime.POSITIONS.release(
                 self.state.account_id, self.state.generation, self.state.character["id"]
             )
@@ -374,13 +419,14 @@ class CharacterSessionMixin:
                         created,
                     ),
                 )
+            owned = self.runtime.STORE.characters(self.state.account_id)
             self.runtime.send(
                 self.state.connection,
                 self.state.service,
                 12393,
                 self.runtime.wire.attribute_sheets(
                     self.runtime.fixture(12393),
-                    self.runtime.STORE.characters(self.state.account_id),
+                    owned,
                 ),
             )
             self.runtime.send(
@@ -390,7 +436,7 @@ class CharacterSessionMixin:
                 self.runtime.wire.character_list(
                     self.runtime.CHARACTERS,
                     self.state.account_id,
-                    self.runtime.STORE.characters(self.state.account_id),
+                    owned,
                 ),
             )
             self.runtime.record(
@@ -562,6 +608,12 @@ class CharacterSessionMixin:
                 self.state.account_id,
                 self.state.generation,
                 self.state.request["character_id"],
+            )
+            # Login recovery can replace the entire character before world ready.
+            self.state.pending_bag_reward_owner = (
+                self.state.character["id"]
+                if self.state.character.pop("_pending_bag_reward", False)
+                else None
             )
         except CompanySelectionRejected as error:
             from wakfu_server.ecology_feedback import information
@@ -737,36 +789,6 @@ class CharacterSessionMixin:
                 ),
             )
             return DispatchResult.CONTINUE
-        from wakfu_server import heroes
-
-        self.state.heroes = heroes
-
-        self.state.heroes.select_main(
-            self.runtime.STORE,
-            self.state.account_id,
-            self.state.generation,
-            self.state.character["id"],
-        )
-        from wakfu_server import companions
-
-        self.state.companions = companions
-
-        with self.runtime.STORE.connection() as self.state.companion_db:
-            self.state.companion_db.execute(
-                "SELECT id FROM accounts WHERE id=%s FOR UPDATE",
-                (self.state.account_id,),
-            )
-            self.runtime.STORE.lock_character(
-                self.state.companion_db,
-                self.state.account_id,
-                self.state.generation,
-                self.state.character["id"],
-            )
-            self.state.companions.select_main(
-                self.state.companion_db,
-                self.state.account_id,
-                self.state.character["id"],
-            )
         if self.state.request["character_name"] != self.state.character["name"]:
             raise ValueError("Character name mismatch")
         reconnect_session = self.runtime.COMBAT_SESSIONS.session(

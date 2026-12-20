@@ -14,7 +14,6 @@ from wakfu_server import (
     owned_story_terminal_returns,
 )
 
-
 MAPS = Path(__file__).resolve().parents[1] / "wakfu_server" / "maps"
 
 
@@ -23,6 +22,17 @@ def profile(name):
 
 
 class NemotilusStoryTests(unittest.TestCase):
+    def test_ship_hints_identify_the_next_clickable_landmark(self):
+        ship = profile("nations-nemotilus-1098")
+        steps = {step["id"]: step for step in ship["steps"]}
+        for phase, landmark in (
+            ("navigation-reported", b"ladder"),
+            ("hatch-inspected", b"lever"),
+            ("release-secured", b"ladder"),
+        ):
+            hint = owned_story_controller.progression_hint(ship, steps[phase]["id"])
+            self.assertIn(landmark, hint[1])
+
     def test_original_hatch_uses_three_distinct_wires_and_preserves_journal_order(self):
         ship = profile("nations-nemotilus-1098")
         seabed = profile("nations-nemotilus-seabed-1099")

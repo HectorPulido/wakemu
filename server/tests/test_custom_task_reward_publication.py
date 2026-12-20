@@ -97,6 +97,7 @@ class CustomTaskRewardPublicationTests(unittest.TestCase):
             COMBAT_TEST_WP=6,
             CHARACTERS=b"roster",
             PLAYER_TEMPLATE=b"public",
+            consumable_state_packets=Mock(return_value=()),
             health_store=self.health,
             WORLD=SimpleNamespace(update=lambda *args: self.public.append(args)),
             wire=SimpleNamespace(
@@ -135,9 +136,10 @@ class CustomTaskRewardPublicationTests(unittest.TestCase):
             [self.after],
             entity_template=b"\x0aowned",
             roster_template=b"roster",
+            retained_state_packets=self.context["consumable_state_packets"],
         )
         self.health.initialize.assert_called_once_with(
-            self.store, 1, "a" * 32, 2, coefficient=1
+            self.store, 1, "a" * 32, 2, exploration=True
         )
         self.assertEqual(self.public, [("a" * 32, self.after, 15548, b"public")])
         self.progression.outside_progression.assert_called_once_with(self.after, wp=6)

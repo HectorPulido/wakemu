@@ -1,9 +1,17 @@
 """Native coX13332/cvn12053 recovery from actual owned timeline snapshots."""
+
 import struct
 
 
 def timeline(
-    fight, *, deadline_ms, bonus_counts=None, excluded_actor_ids=(), new_turn=False
+    fight,
+    *,
+    deadline_ms,
+    bonus_counts=None,
+    excluded_actor_ids=(),
+    new_turn=False,
+    pending_start_packets=(),
+    pending_summon_animations=(),
 ):
     if type(new_turn) is not bool:
         raise ValueError("Invalid native recovery turn phase")
@@ -47,9 +55,21 @@ def timeline(
                 birth_payload = bytes.fromhex(delivery.get("payload_hex", ""))
             except (AttributeError, TypeError, ValueError):
                 birth_payload = b""
+            # A lethal START may select a summon born in that very callback.
+            # Only an exact, still unpublished 307 can supply the next actor
+            # between this BETWEEN snapshot and its native preparation.
             if (
                 actor is None
-                or identity == fight.current.id
+                or (
+                    identity == fight.current.id
+                    and not (
+                        new_turn
+                        and fight.turn_id > 1
+                        and is_timeline_member
+                        and birth_payload[13:17] == struct.pack(">i", 307)
+                        and pending_start_packets.count((12613, birth_payload)) == 1
+                    )
+                )
                 or not isinstance(registration, dict)
                 or registration.get("actor_id") != identity
                 or not isinstance(properties, (tuple, list, set, frozenset))
@@ -138,7 +158,6 @@ def timeline(
     if (
         not 0 <= fight.turn_index < len(fight.order)
         or fight.order[fight.turn_index] != fight.current.id
-        or fight.current.id in excluded
     ):
         raise ValueError("Inconsistent current native timeline slot")
     projected_turn_index = sum(
@@ -148,9 +167,22 @@ def timeline(
     removed = getattr(fight, "native_timeline_removed", None)
     if not isinstance(removed, list):
         raise ValueError("Missing authoritative native removal statuses")
-    # OUT_OF_PLAY history stays in Fight for sources/rewards, but cannot be
-    # serialized as live roster or removal state for an absent participant.
-    removed = [row for row in removed if row["actor_id"] not in excluded | hidden]
+    # aTS stage 0 moves the member to fem.sbE. Stage 2 consumes that
+    # marker asynchronously, even after the turn ACK. Preserve it only
+    # through this live handoff, never in either roster or fresh snapshots.
+    absent = excluded | hidden
+    if new_turn and pending_summon_animations:
+        callbacks = (
+            set(pending_summon_animations)
+            & hidden
+            & getattr(fight, "native_summon_retirements", {}).keys()
+        ) - excluded
+        # Presentation-only markers cannot exhaust the signed-byte count
+        # needed by authoritative, reversible removals.
+        available = 127 - sum(row["actor_id"] not in absent for row in removed)
+        if len(callbacks) <= available:
+            absent -= callbacks
+    removed = [row for row in removed if row["actor_id"] not in absent]
     if len(removed) > 127:
         raise ValueError("Invalid projected native removal statuses")
     out += struct.pack(">b", len(removed))
@@ -176,7 +208,9 @@ def recovery_packet(
     deadline_ms,
     bonus_counts=None,
     excluded_actor_ids=(),
-    new_turn=False
+    new_turn=False,
+    pending_start_packets=(),
+    pending_summon_animations=(),
 ):
     if len(body) != 4 or struct.unpack(">i", body)[0] != fight.id:
         raise ValueError("Recovery request belongs to another fight")
@@ -186,6 +220,8 @@ def recovery_packet(
         bonus_counts=bonus_counts,
         excluded_actor_ids=excluded_actor_ids,
         new_turn=new_turn,
+        pending_start_packets=pending_start_packets,
+        pending_summon_animations=pending_summon_animations,
     )
     # fg/fh field envelope: count1,(index0,absolute offset6), data marker0,
     # followed by fcc i16length+SU. cvn carries the complete fg envelope.

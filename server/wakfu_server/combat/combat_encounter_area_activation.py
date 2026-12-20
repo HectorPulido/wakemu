@@ -4,6 +4,7 @@ Native Qq.bcH does not produce10006. This reconstructed publisher delivers the
 existing event only to real living occupants of a newly registered scoped area.
 Policy and deduplication live on the transactional fight, not on the factory.
 """
+
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -109,6 +110,10 @@ def post_registration_activation(dispatcher, row):
     fight = dispatcher.native_retention.fight
     context = getattr(fight, "native_encounter_area_activation", None)
     if context is None:
+        if row.get("reference") == 1734:
+            from .combat_remington_bomb_line import contact
+
+            return contact(dispatcher, row)
         return ()
     record = context.get("policy")
     if not isinstance(record, dict) or not isinstance(record.get("policy"), str):

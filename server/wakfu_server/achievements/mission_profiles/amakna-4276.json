@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "amakna-4276",
+  "evidence": [
+    "Each original parent requirement consumes the matching child completion. Native objectives retain their own prerequisite expressions.",
+    "Only a final dungeon receipt from the matching active route and original map is accepted."
+  ],
+  "bindings": [
+    {
+      "id": "amakna-4276-8880-136",
+      "quest_id": 4276,
+      "objective_id": 8880,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 136
+      },
+      "maps": [
+        1224
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [
+    {
+      "parent_quest_id": 4276,
+      "objective_id": 8874,
+      "child_quest_id": 4278
+    },
+    {
+      "parent_quest_id": 4276,
+      "objective_id": 8876,
+      "child_quest_id": 4279
+    }
+  ],
+  "activations": []
+}

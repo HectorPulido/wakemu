@@ -160,6 +160,9 @@ def _records(entry):
     despair_book = native_generic_rewards.despair_book_lane(
         source["map_id"], source["id"], program["descriptor_id"]
     )
+    hot_instructions = native_generic_rewards.hot_machine(
+        source["map_id"], source["id"]
+    )
     void_pillar = native_generic_rewards.void_pillar_action(
         source["map_id"], source["id"], program["descriptor_id"]
     )
@@ -231,7 +234,8 @@ def _records(entry):
             )
     if (
         action.get("native_class") != "aLn"
-        or action.get("wire_action") != int(bool(despair_book or void_pillar))
+        or action.get("wire_action")
+        != int(bool(despair_book or void_pillar or hot_instructions))
         or action.get("raw_cob") != expected_weight
         or group.get("cnd") != 0
         or (
@@ -406,17 +410,20 @@ def _records(entry):
     if not effects or len({r["effect_reference"] for r in effects}) != len(effects):
         raise ValueError("Native generic program needs distinct original effects")
     points = entry["approaches"]
-    center_only = (
+    key_pickup = (source["map_id"], source["id"], program["descriptor_id"]) == (
+        1154,
+        31365,
+        1396,
+    )
+    center_only = key_pickup or (
         source["map_id"] == 1252
         and (source["id"], program["descriptor_id"]) in _PANDALUCIA_LISTENING_SOURCES
     )
     if center_only and (
-        group["cog"] != 5000
+        group["cog"] != (1000 if key_pickup else 5000)
         or bytes.fromhex(source["payload_hex"])[31:33] != b"\x01\x00"
     ):
-        raise ValueError(
-            "Pandalucia listening approach requires its original center mask"
-        )
+        raise ValueError("Timed center action requires its original center mask")
     allowed_distances = (0,) if center_only else (1, 2)
     if (
         not isinstance(points, list)
@@ -433,6 +440,22 @@ def _records(entry):
         or len(set(map(tuple, points))) != len(points)
     ):
         raise ValueError("Native generic approach lacks exact adjacent walkable proof")
+    if hot_instructions:
+        native_generic_rewards.validate_hot_instructions(rule, effects, points)
+        db = SimpleNamespace(
+            execute=lambda *_: SimpleNamespace(fetchone=lambda: tables[2298])
+        )
+        leaf = native_generic_rewards._inventory_loot_leaf(db, effects[0])
+        if (leaf.get("d"), leaf["aAi"], leaf["cqy"], leaf["cmY"], leaf["czk"]) != (
+            2801,
+            16471,
+            1,
+            1.0,
+            "",
+        ):
+            raise ValueError(
+                "H.O.T. table 2298 must grant one original instruction sheet"
+            )
     if any(
         type(source.get(k)) is not int or source[k] <= 0 for k in ("map_id", "id")
     ) or any(

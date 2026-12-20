@@ -1,14 +1,18 @@
 """Lifecycle broker contracts with fake Docker; these tests never invoke Docker."""
 
 import json
+import os
 from pathlib import Path
 import threading
 import tempfile
 import unittest
 import urllib.error
 import urllib.request
+from unittest.mock import MagicMock, patch
 
 from wakfu_server.admin_control import DockerControl, OperationManager, make_server
+from wakfu_server.admin_operations import AdminOperations
+from wakfu_server import admin_objectives
 
 
 class AdminControlTests(unittest.TestCase):
@@ -22,7 +26,7 @@ class AdminControlTests(unittest.TestCase):
             )
             self.assertEqual(first["handle"], duplicate["handle"])
             with self.assertRaises(ValueError):
-                manager.submit({"service": "shop", "request_id": "request_123456"})
+                manager.submit({"service": "web", "request_id": "request_123456"})
 
             interrupted = dict(
                 handle="a" * 32,
@@ -43,51 +47,22 @@ class AdminControlTests(unittest.TestCase):
             self.assertEqual(restored["phase"], "interrupted")
             self.assertIn("inspect service state", restored["error"])
 
-    def test_source_change_during_fake_build_aborts_before_activation(self):
+    def test_restart_reports_replaced_or_failed_container(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            (root / "server").mkdir()
             (root / "compose.yaml").write_text("services: {}\n")
-            source = root / "server" / "module.py"
-            source.write_text("ORIGINAL = True\n")
-
-            class FakeDockerControl(DockerControl):
-                def __init__(self):
-                    super().__init__(
-                        root,
-                        "wakfu-local",
-                        root / "data",
-                        runner=lambda *_a, **_k: None,
-                    )
-                    self.activated = []
-
-                def container(self, name):
-                    return {
-                        "id": "fake-container",
-                        "state": {"Status": "running"},
-                        "image": "fake:image",
+            control = DockerControl(root, "wakfu-local", root / "data")
+            for status, identity in (("running", "new"), ("exited", "original")):
+                with (
+                    self.subTest(status=status),
+                    patch.object(control, "container") as inspect,
+                ):
+                    inspect.return_value = {
+                        "id": identity,
+                        "state": {"Status": status, "Health": {"Status": "healthy"}},
                     }
-
-                def configure_build(self):
-                    pass
-
-                def build(self, names):
-                    self.asserted = names
-                    source.write_text("CHANGED_DURING_BUILD = True\n")
-
-                def activate(self, name, force=False):
-                    self.activated.append((name, force))
-
-                def wait_healthy(self, name, timeout=240):
-                    raise AssertionError("Must abort before health polling")
-
-            control = FakeDockerControl()
-            phases = []
-            with self.assertRaisesRegex(RuntimeError, "source changed during build"):
-                control.restart("shop", phases.append)
-            self.assertEqual(control.activated, [])
-            self.assertNotIn("restart_shop", phases)
-            self.assertEqual(control.asserted, ["shop"])
+                    with self.assertRaises(RuntimeError):
+                        control.wait_healthy("web", "original")
 
     def test_compose_project_and_service_allowlist_are_strict(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -103,50 +78,110 @@ class AdminControlTests(unittest.TestCase):
                 control.container("postgres")
             self.assertEqual(control.project, "wakfu-local")
 
-    def test_world_release_rebuilds_and_activates_attached_shop_after_world(self):
+    def test_panel_and_broker_accept_only_current_services_and_audit_restarts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            manager = OperationManager(None, temporary, start_worker=False)
+            panel = AdminOperations()
+            panel.store = MagicMock()
+            panel._audit = MagicMock()
+            panel._control = MagicMock(
+                side_effect=lambda path, data: manager.submit(data)
+            )
+            for name in ("world", "ecology", "web", "wakia", "profiler"):
+                request = {"service": name, "request_id": "restart_" + name}
+                receipt = panel.restart_service(request, "admin")
+                self.assertEqual(receipt["service"], name)
+                self.assertEqual(receipt["status"], "queued")
+                self.assertEqual(panel._audit.call_args.args[3], name)
+            for name in (
+                "admin",
+                "admin-control",
+                "shop",
+                "objectives",
+                "ai",
+                "postgres",
+            ):
+                request = {"service": name, "request_id": "restart_" + name}
+                with self.assertRaises(ValueError):
+                    panel.restart_service(request, "admin")
+                with self.assertRaises(ValueError):
+                    manager.submit(request)
+            self.assertEqual(panel._control.call_count, 5)
+            self.assertEqual(panel._audit.call_count, 5)
+
+    def test_restart_keeps_existing_image_and_only_touches_selected_service(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            (root / "server").mkdir()
             (root / "compose.yaml").write_text("services: {}\n")
-            calls = []
-
-            class FakeDockerControl(DockerControl):
-                def container(self, name):
-                    if name not in {"world", "shop"}:
-                        return None
-                    return {
-                        "id": name + "-container",
-                        "state": {"Status": "running"},
-                        "image": "current-" + name + ":release",
+            runner = MagicMock()
+            runner.return_value.returncode = 0
+            control = DockerControl(root, "wakfu-local", root / "data", runner=runner)
+            for name, key in (
+                ("world", "WAKFU_WORLD_IMAGE"),
+                ("web", "WAKFU_WEB_IMAGE"),
+                ("wakia", "WAKIA_IMAGE"),
+            ):
+                with (
+                    self.subTest(service=name),
+                    patch.object(control, "container") as inspect,
+                ):
+                    runner.reset_mock()
+                    inspect.return_value = {
+                        "id": "existing-container",
+                        "image": "installed-" + name + ":release",
+                        "state": {"Status": "running", "Health": {"Status": "healthy"}},
                     }
+                    phases = []
+                    control.restart(name, phases.append)
+                    runner.assert_called_once()
+                    self.assertEqual(
+                        runner.call_args.args[0],
+                        control.compose
+                        + ["restart", "--no-deps", "--timeout", "60", name],
+                    )
+                    self.assertEqual(
+                        runner.call_args.kwargs["env"][key],
+                        inspect.return_value["image"],
+                    )
+                    self.assertEqual(
+                        [c.args for c in inspect.call_args_list], [(name,), (name,)]
+                    )
+                    self.assertEqual(
+                        phases, ["restart_" + name, "checking_health", "healthy"]
+                    )
 
-                def active_catalog(self):
-                    return "a" * 64
-
-                def build(self, names):
-                    calls.append(("build", names))
-
-                def validate_world(self):
-                    calls.append(("validate", "world"))
-
-                def activate(self, name, force=False):
-                    calls.append(("activate", name, force))
-
-            control = FakeDockerControl(root, "wakfu-local", root / "data")
-            phases = []
-            control.restart("world", phases.append)
-            self.assertEqual(
-                calls,
-                [
-                    ("build", ["world"]),
-                    ("build", ["shop"]),
-                    ("validate", "world"),
-                    ("activate", "world", True),
-                    ("activate", "shop", True),
-                ],
-            )
-            self.assertEqual(control.env["WAKFU_SHOP_IMAGE"], "current-shop:release")
-            self.assertEqual(phases[-1], "healthy")
+    def test_panel_uses_separate_broker_and_local_objectives_routes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            token = Path(temporary) / "test-token"
+            token.write_text("test-only-secret")
+            config = {
+                "WAKFU_ADMIN_CONTROL_TOKEN_FILE": str(token),
+                "WAKFU_OBJECTIVES_TOKEN_FILE": str(token),
+            }
+            with (
+                patch.dict(os.environ, config, clear=True),
+                patch("wakfu_server.admin_operations.urlopen") as control,
+                patch("wakfu_server.admin_objectives.urlopen") as objectives,
+            ):
+                control.return_value.__enter__.return_value.read.return_value = (
+                    b'{"items":[]}'
+                )
+                body = objectives.return_value
+                body.read.return_value = b'{"status":"ok"}'
+                body.status = 200
+                self.assertEqual(AdminOperations().operation_services(), {"items": []})
+                self.assertEqual(
+                    admin_objectives.request("GET", "/health"), (200, {"status": "ok"})
+                )
+                for mock, url in (
+                    (control, "http://admin-control:18085/services"),
+                    (objectives, "http://127.0.0.1:8094/health"),
+                ):
+                    req = mock.call_args.args[0]
+                    self.assertEqual(req.full_url, url)
+                    self.assertEqual(
+                        req.get_header("Authorization"), "Bearer test-only-secret"
+                    )
 
     def test_control_http_requires_bearer_and_broker_allowlist(self):
         class FakeControl:

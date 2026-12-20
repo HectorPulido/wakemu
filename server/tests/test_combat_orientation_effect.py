@@ -167,13 +167,61 @@ class OrientationEffectTests(unittest.TestCase):
         self.assertEqual(fight.actors[7].direction, 1)
         self.assertEqual(fight.actors[-7].direction, 3)
 
+    def test_vertox_start_orients_the_owned_clock_without_rotating_neutral_areas(self):
+        from wakfu_server.combat_area_orientation import creation_area_pv
+        from wakfu_server.combat_effect_area import native_effect_areas
+        from wakfu_server.combat_fake_fighter import fake_fighter_constructor
+        from wakfu_server.combat_fake_fighter_resources import install_fake_fighter_hp
+        from wakfu_server.combat_state_ledger import StateLedger
+
+        fight, packets, handler, _, contexts = self.fixture()
+        definition = native_effect_areas()["818"]
+        owner = fight.actors[-7]
+        row = dict(
+            uid=69,
+            reference=818,
+            level=1,
+            cell=(-4, -105, 8),
+            owner_id=owner.id,
+            direction=owner.direction,
+            native_area_contract="faW",
+            native_type_id=15,
+            native_faw_constructor=fake_fighter_constructor(
+                definition, 1, allow_hp=True
+            ),
+            native_obstacle_id=8,
+            native_obstacle_source="QI.f(QK)",
+            native_geometry_reference=(-4, -111, 8),
+            native_geometry_reference_source="Qq.bcT.bcU_bcV_bcW",
+            native_running_effect_manager=True,
+            state_ledger=StateLedger(69),
+        )
+        install_fake_fighter_hp(row, definition)
+        fight.native_effect_areas = {69: row}
+        invocation = EffectInvocation(146222, 1, owner.id, 69, row["cell"])
+        self.assertEqual(creation_area_pv(fight, 69).direction, 3)
+        self.assertTrue(handler({"effect_class": 303}, {"parameters": [2]}, invocation))
+        self.assertEqual(creation_area_pv(fight, 69).direction, 7)
+        self.assertEqual(row["native_cells_xy"], ((-4, -105),))
+        self.assertEqual(
+            (row["native_faw_hp_current"], row["native_obstacle_id"]), (1337, 8)
+        )
+        self.assertEqual(owner.direction, 3)
+        self.assertEqual(contexts, [69])
+        self.assertEqual([op for op, _ in packets], [12613])
+        row["owner_id"] = None
+        with self.assertRaisesRegex(ValueError, "SIMPLE constructor"):
+            handler({"effect_class": 303}, {"parameters": [1]}, invocation)
+        self.assertEqual(row["direction"], 7)
+        self.assertEqual(len(packets), 1)
+
     def test_f303_orients_active_and_retained_simple_areas_without_fighter_authority(
         self,
     ):
         from wakfu_server.combat_simple_area import simple_area_constructor
         from wakfu_server.combat_state_ledger import StateLedger
 
-        fight, packets, handler, invocation, _ = self.fixture()
+        fight, packets, handler, invocation, contexts = self.fixture()
         simple = dict(
             type="SIMPLE",
             native_class="bcW",
@@ -250,6 +298,18 @@ class OrientationEffectTests(unittest.TestCase):
             )
             fight.native_effect_areas = {902: glyph}
             fight.native_retired_area_managers = {}
+            # Vertox's opening 146222 requests 7. faY already reports that
+            # facing regardless of stored direction and has no fbb setter.
+            before = len(packets), len(contexts), len(fight.events)
+            self.assertFalse(
+                handler(
+                    {"effect_class": 303},
+                    {"parameters": [2]},
+                    replace(area_invocation, reference=146222, target_id=902),
+                )
+            )
+            self.assertEqual((len(packets), len(contexts), len(fight.events)), before)
+            self.assertEqual(glyph["direction"], 0)
             with self.assertRaisesRegex(ValueError, "SIMPLE constructor"):
                 handler(
                     {"effect_class": 303},

@@ -11,6 +11,35 @@ from .resource_domains import is_fixed_resource
 from .environmental_group_ecology import exclusion_sql
 
 
+def quest_source_groups(db, map_id, instance_id, groups):
+    """Identify finite dungeon rooms and quest encounters by durable receipt."""
+    from .npc_actor_identity import MINIMUM, MAXIMUM
+
+    # Both ordinary and story dungeon rooms have exact group receipts.
+    # Room progression may already have advanced by combat settlement.
+    owned = set()
+    if instance_id and groups:
+        rooms = db.execute(
+            "SELECT group_id FROM dungeon_room_spawn_receipts "
+            "WHERE asset_map_id=%s AND instance_id=%s AND group_id=ANY(%s)",
+            (map_id, instance_id, [row["group_id"] for row in groups]),
+        )
+        owned.update((map_id, instance_id, row["group_id"]) for row in rooms)
+    # Quest sources allocate a durable NPC actor block. The ID range narrows
+    # the lookup only. Ordinary creatures can share the same range and breed.
+    candidates = [
+        dict(key=(map_id, instance_id, row["group_id"]), members=row["members"])
+        for row in groups
+        if any(MINIMUM <= -member["id"] <= MAXIMUM for member in row["members"])
+        and (map_id, instance_id, row["group_id"]) not in owned
+    ]
+    if not candidates:
+        return owned
+    from wakfu_server.achievements.source_quest_encounters import group_owners
+
+    return owned.union(group_owners(db, candidates))
+
+
 def snapshot(
     db,
     map_id,
@@ -77,9 +106,9 @@ def snapshot(
                 definition["family_id"],
                 tuple(row[key] for key in ("x", "y", "z")),
             )
-    groups = (
+    groups = list(
         db.execute(
-            "SELECT members FROM combat_groups WHERE map_id=%s AND instance_id=%s "
+            "SELECT group_id,members FROM combat_groups WHERE map_id=%s AND instance_id=%s "
             "AND status!='defeated' AND " + exclusion_sql(active_only=True) + " "
             "AND NOT EXISTS(SELECT 1 FROM objectives_public_hunts h "
             "WHERE h.map_id=combat_groups.map_id AND combat_groups.instance_id=0 "
@@ -91,7 +120,10 @@ def snapshot(
         if "monster" in kinds
         else ()
     )
+    owned = quest_source_groups(db, map_id, instance_id, groups)
     for group in groups:
+        if owned and (map_id, instance_id, group["group_id"]) in owned:
+            continue
         for member in group["members"]:
             add(
                 "monster",

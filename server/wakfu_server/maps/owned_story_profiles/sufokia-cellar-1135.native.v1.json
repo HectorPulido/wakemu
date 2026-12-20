@@ -1,0 +1,69 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1135,
+  "objects": [
+    {
+      "x": -50.0,
+      "y": 25.0,
+      "z": -63.0,
+      "id": 31366,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "-3_1",
+      "map_id": 1135,
+      "payload_hex": "02000000000b010000000d000001046fffffffce00000019ffc100010101010001000000043133393700000000000101",
+      "native_parameters": "1397",
+      "descriptor_id": 1397
+    }
+  ],
+  "programs": {
+    "31366": {
+      "native_class": "aLl",
+      "descriptor_id": 1397,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1699,
+          "clx": 147,
+          "cod": 26368,
+          "coe": 1,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1741,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 3169,
+                  "effect_type": 3,
+                  "criterion": "",
+                  "parameters": [
+                    "{7571,7568,0}",
+                    "1154",
+                    "5"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "interaction_approaches": {
+    "31366": [
+      [
+        -49,
+        25,
+        -63
+      ]
+    ]
+  },
+  "provenance": "Native Sufokia map objects, interaction masks and generic programs. Server callback 3174 is reconstructed from door 31689 and hidden objective 9427."
+}

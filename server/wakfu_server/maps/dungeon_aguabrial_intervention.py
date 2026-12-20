@@ -2,6 +2,7 @@
 
 from collections import Counter
 from functools import lru_cache
+from hashlib import sha256
 from struct import unpack, unpack_from
 
 from psycopg.types.json import Jsonb
@@ -59,8 +60,7 @@ def _event_key(instance):
     return f"aguabrial-intervention-selected:{instance}"
 
 
-def _expected(rooms, order):
-    (room,) = [value for value in rooms if value["order"] == order]
+def _expected(room):
     expected = Counter()
     for monster in room["monsters"]:
         expected[monster["ref_id"]] += monster["count"]
@@ -72,6 +72,75 @@ def _paid(db, instance):
         "SELECT payload FROM character_achievement_events WHERE event_key=%s",
         (_event_key(instance),),
     ).fetchone()
+
+
+def _selection(instance, map_id, order, group_id, actor, difficulty):
+    dungeon, object_id = PROFILES[map_id]
+    return dict(
+        instance=instance,
+        dungeon=dungeon,
+        map_id=map_id,
+        object_id=object_id,
+        room=order,
+        group_id=group_id,
+        actor=actor,
+        item=27922,
+        stasis=difficulty["stasis_level"],
+        effective_max=difficulty["competitive_max_level"],
+    )
+
+
+def paid_final_addition(db, encounter, group, room):
+    """Verify the leader's paid addition against this fight's frozen difficulty."""
+    instance, map_id = encounter["instance_id"], encounter["start_map_id"]
+    dungeon = encounter["definition_id"]
+    added = [m["id"] for m in group["members"] if m["ref"] == BREED]
+    if (
+        map_id not in PROFILES
+        or PROFILES[map_id][0] != dungeon
+        or encounter["context_route_key"] != f"native_dungeon_{dungeon}"
+        or len(added) != 1
+        or room["order"] != encounter["room_order"]
+        or Counter(m["ref"] for m in group["members"])
+        != _expected(room) + Counter({BREED: 1})
+    ):
+        return False
+    rows = db.execute(
+        "SELECT e.payload,e.signature,d.snapshot FROM dungeon_instance_members m "
+        "JOIN character_achievement_events e ON e.character_id=m.character_id AND e.event_key=%s "
+        "JOIN dungeon_encounter_difficulties d ON d.instance_id=m.instance_id AND d.fight_id=%s "
+        "WHERE m.instance_id=%s AND m.party_id=%s AND m.role='leader'",
+        (_event_key(instance), encounter["fight_id"], instance, encounter["party_id"]),
+    ).fetchall()
+    if len(rows) != 1:
+        return False
+    row = rows[0]
+    difficulty = row["snapshot"]
+    # Reducing Stasis between encounters is allowed. Both selections still
+    # need to qualify and the competitive build cap cannot change.
+    stasis = row["payload"].get("stasis")
+    if (
+        difficulty.get("instance_id") != instance
+        or difficulty.get("competitive") is not True
+        or type(stasis) is not int
+        or type(difficulty.get("stasis_level")) is not int
+        or not 2 <= difficulty["stasis_level"] <= stasis <= 10
+        or type(difficulty.get("competitive_max_level")) is not int
+        or difficulty["competitive_max_level"] <= 0
+    ):
+        return False
+    expected = _selection(
+        instance,
+        map_id,
+        room["order"],
+        group["group_id"],
+        added[0],
+        dict(difficulty, stasis_level=stasis),
+    )
+    return (
+        row["payload"] == expected
+        and row["signature"] == sha256(storage._json(expected).encode()).hexdigest()
+    )
 
 
 def activate(db, store, character, body):
@@ -95,7 +164,7 @@ def activate(db, store, character, body):
     ):
         raise ValueError("Use the original intervention stele from its native approach")
     _idle(db, owner, store.now())
-    dungeon, object_id = PROFILES[map_id]
+    dungeon = PROFILES[map_id][0]
     run = db.execute(
         "SELECT r.*,i.status AS instance_status,i.definition_id,i.context_route_key "
         "FROM dungeon_room_runs r JOIN dungeon_instances i USING(instance_id) "
@@ -147,9 +216,10 @@ def activate(db, store, character, body):
         "WHERE s.instance_id=%s AND s.room_order=%s AND s.asset_map_id=%s AND g.status='available' FOR UPDATE OF g",
         (instance, order, map_id),
     ).fetchone()
+    (final,) = [room for room in run["rooms"] if room["order"] == order]
     if group is None or Counter(
         actor["ref"] for actor in group["members"]
-    ) != _expected(run["rooms"], order):
+    ) != _expected(final):
         raise ValueError(
             "Intervention requires the unchanged available original final roster"
         )
@@ -211,17 +281,8 @@ def activate(db, store, character, body):
         db,
         owner,
         _event_key(instance),
-        dict(
-            instance=instance,
-            dungeon=dungeon,
-            map_id=map_id,
-            object_id=object_id,
-            room=order,
-            group_id=group["group_id"],
-            actor=monster["id"],
-            item=27922,
-            stasis=difficulty["stasis_level"],
-            effective_max=difficulty["competitive_max_level"],
+        _selection(
+            instance, map_id, order, group["group_id"], monster["id"], difficulty
         ),
     ):
         raise ValueError("Intervention selection was already recorded")

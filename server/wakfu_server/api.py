@@ -1,7 +1,12 @@
 """Local account API; no upstream game calls."""
+
+from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from datetime import datetime
 import json
+import os
+import re
+from urllib.parse import urlsplit
 from wakfu_server.command_permissions import authorize_command, is_admin
 from wakfu_server.combat_admin_recovery import CombatRecoveryRejected
 
@@ -26,19 +31,70 @@ class AuthenticationError(ValueError):
     pass
 
 
-def serve_api(
+_TEST_GET = re.compile(
+    r"/test/(?:tasks|sessions|admin-sessions|command/[A-Za-z0-9_-]{1,128})"
+)
+_TEST_POST = re.compile(
+    r"/test/(?:command|admin-command|admin/combat-recovery|tasks/[A-Za-z0-9_-]{1,128})"
+)
+_MAX_WORLD_RESPONSE = 1024 * 1024
+
+
+def _world_request(origin, method, path, *, token=None, body=None):
+    """Use only the configured internal origin. Never follow redirects or retry writes."""
+    health = path == "/health"
+    connection = HTTPConnection(
+        origin.hostname, origin.port, timeout=2 if health else 10
+    )
+    headers = {"Accept": "application/json"}
+    if token is not None:
+        headers["Authorization"] = "Bearer " + token
+    if body is not None:
+        headers["Content-Type"] = "application/json"
+    try:
+        connection.request(method, path, body=body, headers=headers)
+        with connection.getresponse() as response:
+            size = response.length
+            if (
+                300 <= response.status < 400
+                or response.headers.get_content_type() != "application/json"
+                or size is None
+                or not 0 < size <= _MAX_WORLD_RESPONSE
+            ):
+                raise ValueError("Invalid World response")
+            return response.status, json.loads(response.read())
+    finally:
+        connection.close()
+
+
+def make_api_server(
     store,
     host="127.0.0.1",
     port=18081,
+    world_url=None,
     *,
     live_console=None,
-    on_ready=None,
     test_tasks=None,
     global_tasks=None,
     ecology_bridge=None,
     combat_recovery=None,
     bots_bridge=None,
+    launcher_routes=None,
 ):
+    """Bind an account API, an internal World listener, or the combined standalone API."""
+    origin = urlsplit(world_url) if world_url is not None else None
+    if origin is not None and (
+        origin.scheme != "http"
+        or not origin.hostname
+        or origin.username is not None
+        or origin.port == 0
+        or origin.path not in ("", "/")
+        or origin.query
+        or origin.fragment
+    ):
+        raise ValueError("Expected an internal World HTTP origin")
+    internal_only = origin is None and os.environ.get("WAKFU_WEB_EXTERNAL") == "1"
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass  # Never log passwords, authorization headers or tokens.
@@ -54,8 +110,13 @@ def serve_api(
             self.send_header("Content-Type", "application/json")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+            try:
+                self.end_headers()
+                self.wfile.write(body)
+            except (ConnectionError, TimeoutError):
+                # The client may already have timed out or rejected the body.
+                # Never attempt a second HTTP response after a partial write.
+                self.close_connection = True
 
         def token_access(self, token, kind):
             """Translate only token-shape/lookup failures to authentication errors."""
@@ -129,19 +190,33 @@ def serve_api(
             )
 
         def do_POST(self):
+            if launcher_routes and launcher_routes(self):
+                return
+            if origin is not None and self.path.startswith("/internal/"):
+                return self.reply(404, {"error": "Ruta desconocida."})
             if self.path.startswith("/internal/bots/"):
                 return self.bots_request(post=True)
             if self.path.startswith("/internal/ecology/"):
                 return self.ecology_request(post=True)
+            test = self.path.startswith("/test/")
+            if (internal_only and not test) or (
+                origin is not None and test and not _TEST_POST.fullmatch(self.path)
+            ):
+                return self.reply(404, {"error": "Ruta desconocida."})
             try:
-                test = self.path.startswith("/test/")
                 token, access = self.test_access() if test else (None, None)
                 length = int(self.headers.get("Content-Length", "0"))
                 if not 0 < length <= 8192:
                     raise ValueError("Petición inválida.")
-                body = json.loads(self.rfile.read(length))
+                self.connection.settimeout(5)
+                raw = self.rfile.read(length)
+                if len(raw) != length:
+                    raise ValueError("Incomplete API body")
+                body = json.loads(raw)
                 if not isinstance(body, dict):
                     raise ValueError("Objeto JSON requerido")
+                if test and origin is not None:
+                    return self.forward_test(token, raw)
                 if (
                     self.path == "/test/admin/combat-recovery"
                     and combat_recovery is not None
@@ -270,6 +345,16 @@ def serve_api(
                     503, {"error": "La tarea o almacenamiento no está disponible."}
                 )
 
+        def forward_test(self, token, body=None):
+            # World checks the same live credential, task scope and character ownership.
+            try:
+                status, value = _world_request(
+                    origin, self.command, self.path, token=token, body=body
+                )
+            except (HTTPException, OSError, ValueError):
+                return self.reply(503, {"error": "World no disponible."})
+            return self.reply(status, value)
+
         def get_test(self, access):
             if self.path == "/test/tasks" and (
                 test_tasks is not None or global_tasks is not None
@@ -316,13 +401,21 @@ def serve_api(
             return self.reply(404, {"error": "Ruta desconocida."})
 
         def do_GET(self):
+            if launcher_routes and launcher_routes(self):
+                return
+            if origin is not None and self.path.startswith("/internal/"):
+                return self.reply(404, {"error": "Ruta desconocida."})
             if self.path.startswith("/internal/bots/"):
                 return self.bots_request(post=False)
             if self.path.startswith("/internal/ecology/"):
                 return self.ecology_request(post=False)
             if self.path.startswith("/test/"):
+                if origin is not None and not _TEST_GET.fullmatch(self.path):
+                    return self.reply(404, {"error": "Ruta desconocida."})
                 try:
-                    _, access = self.test_access()
+                    token, access = self.test_access()
+                    if origin is not None:
+                        return self.forward_test(token)
                     return self.get_test(access)
                 except AuthenticationError:
                     return self.reply(401, {"error": "Acceso inválido o caducado."})
@@ -337,6 +430,17 @@ def serve_api(
                         db.execute("SELECT 1 AS healthy").fetchone()
                 except Exception:
                     return self.reply(503, {"ok": False, "storage": "postgresql"})
+                if origin is not None:
+                    try:
+                        status, value = _world_request(origin, "GET", "/health")
+                        if (
+                            status != 200
+                            or not isinstance(value, dict)
+                            or value.get("ok") is not True
+                        ):
+                            return self.reply(503, {"ok": False, "world": False})
+                    except (HTTPException, OSError, ValueError):
+                        return self.reply(503, {"ok": False, "world": False})
                 return self.reply(
                     200,
                     {
@@ -345,6 +449,8 @@ def serve_api(
                         "protocol": "local prototype",
                     },
                 )
+            if internal_only:
+                return self.reply(404, {"error": "Ruta desconocida."})
             try:
                 access = self.token_access(
                     self.headers.get("Authorization", "").removeprefix("Bearer "), "api"
@@ -428,7 +534,12 @@ def serve_api(
             except Exception:
                 return self.reply(503, {"error": "Ecology bridge unavailable"})
 
-    server = ThreadingHTTPServer((host, port), Handler)
+    return ThreadingHTTPServer((host, port), Handler)
+
+
+def serve_api(store, host="127.0.0.1", port=18081, *, on_ready=None, **options):
+    """Blocking World/standalone entry point with the existing readiness callback."""
+    server = make_api_server(store, host, port, **options)
     if on_ready is not None:
         on_ready(server)
     server.serve_forever()

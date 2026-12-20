@@ -1,4 +1,5 @@
 """Native eZV/eZU remote running-effect envelope, independent of class."""
+
 from dataclasses import dataclass
 import struct
 
@@ -95,7 +96,7 @@ def _time_data(payload):
     return timing
 
 
-def active_actor_effects(fight, actor_id, *, now_milliseconds=None):
+def active_actor_effects(fight, actor_id, *, now_milliseconds=None, as_records=False):
     """Complete live fSp snapshot for a registered actor's current Qf manager.
 
     eZU.fSp includes every retained runner, with state carriers first. Native
@@ -106,6 +107,10 @@ def active_actor_effects(fight, actor_id, *, now_milliseconds=None):
     """
     if fight.phase != "active" or actor_id not in fight.actors:
         raise ValueError("Native active effect snapshot requires a live actor")
+    if as_records:
+        # Reconnect has to split out explicit carriers before applying eZU's
+        # 50,000-byte empty-population fallback to the remaining wire data.
+        return _live_actor_records(fight, actor_id, now_milliseconds=now_milliseconds)
     return (
         _live_actor_effects(fight, actor_id)
         if now_milliseconds is None
@@ -176,6 +181,12 @@ def initial_npc_actor_effects(fight, actor_id, *, now_milliseconds=None):
 
 
 def _live_actor_effects(fight, actor_id, *, now_milliseconds=None):
+    return encode_remote_effects(
+        _live_actor_records(fight, actor_id, now_milliseconds=now_milliseconds)
+    )
+
+
+def _live_actor_records(fight, actor_id, *, now_milliseconds=None):
     from .combat_pending_state import pending_state_uids
     from .combat_retained_runtime import native_retained_condition_effects
     from .combat_effect_removal import _identity_fields
@@ -256,7 +267,7 @@ def _live_actor_effects(fight, actor_id, *, now_milliseconds=None):
                     remaining = ((remaining + (1 << 31)) % (1 << 32)) - (1 << 31)
         record = RemoteRunningEffect(entry["effect_class"], payload, remaining)
         (carriers if entry["effect_class"] == 310 else ordinary).append(record)
-    return encode_remote_effects((*carriers, *ordinary))
+    return (*carriers, *ordinary)
 
 
 def initial_order_actor_effects(fight, actor_id, *, now_milliseconds=None):
@@ -277,4 +288,54 @@ def initial_order_actor_effects(fight, actor_id, *, now_milliseconds=None):
         _live_actor_effects(fight, actor_id)
         if now_milliseconds is None
         else _live_actor_effects(fight, actor_id, now_milliseconds=now_milliseconds)
+    )
+
+
+def initial_controlled_scene_effects(fight, actor_id):
+    """Publish the retained SELF carrier and its children in placement and Ready.
+
+    The controlled-scene constructor runs before registration. Its temporary
+    spellbook (eWG933) reaches the client here, with the original runner UID.
+    """
+    import time
+    from .combat_definitions import state_profile
+    from .combat_encounter_scene_policy import frozen_scene
+    from .combat_scene_controlled_states import declarations
+    from .combat_server_spell import states_catalog
+
+    receipt = getattr(fight, "native_controlled_scene_state_receipt", None)
+    actor = fight.actors.get(actor_id)
+    descriptor = frozen_scene(fight)
+    if (
+        not (
+            fight.phase == "placement"
+            or (fight.phase == "active" and fight.turn_id == 1)
+        )
+        or actor is None
+        or actor.controlled is not True
+        or descriptor is None
+        or not isinstance(receipt, dict)
+        or receipt.get("source") != "wakemu.reviewed_controlled_scene_state.v1"
+        or receipt.get("actor_id") != actor_id
+        or receipt.get("scene_sha256") != fight.native_encounter_scene["sha256"]
+        or not receipt.get("programs")
+        or receipt["programs"] != list(declarations(descriptor))
+    ):
+        raise ValueError("Missing controlled scene constructor effect authority")
+    retained = {
+        (state.reference, state.level)
+        for state in actor.state_ledger.entries
+        if state.uid in receipt.get("state_uids", ())
+        and state.caster_id == state.target_id == actor_id
+    }
+    # The scene declares a requested grade. The ledger stores the native
+    # grade capped by the state definition, just as at installation.
+    catalog = states_catalog()
+    for program in receipt["programs"]:
+        reference = program["state_id"]
+        grade = state_profile(catalog, reference, program["level"])["level"]
+        if (reference, grade) not in retained:
+            raise ValueError("Missing controlled scene state carrier")
+    return _live_actor_effects(
+        fight, actor_id, now_milliseconds=time.time_ns() // 1000000
     )

@@ -1,0 +1,233 @@
+{
+  "schema": "native-generic-reward-batch-v1",
+  "entries": [
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1396,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1698,
+            "clx": 19,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 1000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1740,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3166,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4285) and IsAchievementRunning(4295)\r\nand not IsAchievementObjectiveComplete(8945)\r\nand GetItemQuantity(26368) == 0",
+                    "parameters": []
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3167,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(4285) and IsAchievementRunning(4295)\r\nand not IsAchievementObjectiveComplete(8945)\r\nand GetItemQuantity(26368) == 0",
+                    "parameters": [
+                      "26368",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 5768.0,
+        "y": 5767.0,
+        "z": 0.0,
+        "id": 31365,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "320_320",
+        "map_id": 1154,
+        "payload_hex": "02000000000b010000000d00000104820000168800001687000000010101030100000000043133393600000000000000",
+        "native_parameters": "1396",
+        "descriptor_id": 1396
+      },
+      "catalog_revision": "60c21b0eca3134a403a3009432fdfc001d544d7ae51ea7a0ed49b2d2472fdcb6",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "57e7e5502480e10bb4cd94b9b5fb78627b26733ceced01e3c46a4140bd69ab62",
+      "approaches": [
+        [
+          5768,
+          5767,
+          0
+        ]
+      ],
+      "state": {
+        "id": 31365,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1154,
+        "payload_hex": "01020000000602000101010000000000000000"
+      },
+      "lifecycle_mode": "NATIVE_INVENTORY_GUARD",
+      "authority": "Native timed Sufokia quest pickup. Require the active story step, literal inventory and interaction guards. The dungeon pickup also requires participation in its final victory.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {
+        "3166": "61c5650759d4ebb5772593b04331d27bc9c60bc33e1c18456fde8d0f8742f3df"
+      }
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1399,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1701,
+            "clx": 206,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 1000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1743,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3173,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(4285) and IsAchievementRunning(4295)\r\nand not IsAchievementObjectiveComplete(8945)\r\nand GetItemQuantity(26369) == 0",
+                    "parameters": [
+                      "26369",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": 7551.0,
+        "y": 7568.0,
+        "z": 0.0,
+        "id": 31688,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "419_420",
+        "map_id": 1154,
+        "payload_hex": "02000000000b010000000d000001048200001d7f00001d90000000010101010001000000043133393900000000000101",
+        "native_parameters": "1399",
+        "descriptor_id": 1399
+      },
+      "catalog_revision": "60c21b0eca3134a403a3009432fdfc001d544d7ae51ea7a0ed49b2d2472fdcb6",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "57e7e5502480e10bb4cd94b9b5fb78627b26733ceced01e3c46a4140bd69ab62",
+      "approaches": [
+        [
+          7552,
+          7568,
+          0
+        ]
+      ],
+      "state": {
+        "id": 31688,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1154,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "NATIVE_INVENTORY_GUARD",
+      "authority": "Native timed Sufokia quest pickup. Require the active story step, literal inventory and interaction guards. The dungeon pickup also requires participation in its final victory.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    },
+    {
+      "program": {
+        "native_class": "aLl",
+        "descriptor_id": 1398,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1700,
+            "clx": 206,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 1000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1742,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3171,
+                    "effect_type": 12,
+                    "criterion": "IsAchievementRunning(4285) and IsAchievementRunning(4509) and not IsAchievementObjectiveComplete(9255) \r\nand GetItemQuantity(26583) == 0",
+                    "parameters": [
+                      "26583",
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "x": -91.0,
+        "y": -20.0,
+        "z": 10.0,
+        "id": 31479,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-6_-2",
+        "map_id": 1250,
+        "payload_hex": "02000000000b010000000d00000104e2ffffffa5ffffffec000a00010101010008000000043133393800000000000101",
+        "native_parameters": "1398",
+        "descriptor_id": 1398
+      },
+      "catalog_revision": "60c21b0eca3134a403a3009432fdfc001d544d7ae51ea7a0ed49b2d2472fdcb6",
+      "source_sha256": "68b6e109987460deb3d1ebcc98bb4a85600eba6e56e8045a03d19517bcf7acb2",
+      "geometry_sha256": "57499aaac71aa5d632e370d508cfe170c1475d9676acedad6f56704b4ccde023",
+      "approaches": [
+        [
+          -91,
+          -19,
+          8
+        ]
+      ],
+      "state": {
+        "id": 31479,
+        "type": "GenericActivableInteractiveElement",
+        "map_id": 1250,
+        "payload_hex": "01020000000602000101010001010000000000"
+      },
+      "lifecycle_mode": "NATIVE_INVENTORY_GUARD",
+      "authority": "Native timed Sufokia quest pickup. Require the active story step, literal inventory and interaction guards. The dungeon pickup also requires participation in its final victory.",
+      "loot_tables": {},
+      "external_quest_scripts": [],
+      "script_sources": {}
+    }
+  ]
+}

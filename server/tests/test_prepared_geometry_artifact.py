@@ -1,4 +1,5 @@
 """Checksummed prepared geometry remains equivalent to native source data."""
+
 import hashlib
 import json
 import tempfile
@@ -6,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from wakfu_server.storage.prepared_geometry import (
+from wakfu_server.prepared_geometry import (
     ArtifactUnavailable,
     build_artifact,
     load_artifact,
@@ -173,9 +174,63 @@ class PreparedGeometryArtifactTests(unittest.TestCase):
         )
         self.assertEqual(loaded.geometry, artifact.geometry)
 
+    def test_matching_pair_preserves_original_scope_and_rejects_either_change(self):
+        from wakfu_server import prepared_geometry
+
+        original = self.build()
+        self.addCleanup(prepared_geometry._published.cache_clear)
+
+        def published(geometry, forced, revision="new-release"):
+            return prepared_geometry._published(
+                str(self.directory), revision, 527, geometry, forced
+            )
+
+        reused = published(self.geometry_hash, self.forced_hash)
+        self.assertEqual(reused, original)
+        self.assertEqual(reused.scope[1], "r-test")
+        self.assertIsNone(published("0" * 64, self.forced_hash))
+        self.assertIsNone(published(self.geometry_hash, "1" * 64))
+        self.assertIsNone(published(self.geometry_hash, None))
+        # A matching active release still has priority over an older derivative.
+        current = build_artifact(
+            self.directory,
+            map_id=527,
+            revision="current",
+            geometry_raw=self.geometry_raw,
+            forced_raw=self.forced_raw,
+        )
+        self.assertEqual(
+            published(self.geometry_hash, self.forced_hash, "current"), current
+        )
+
+    def test_matching_sources_cannot_bypass_location_or_checksum(self):
+        from wakfu_server import prepared_geometry
+
+        self.build()
+        self.addCleanup(prepared_geometry._published.cache_clear)
+        binary = next(self.directory.rglob("*.marshal"))
+        metadata = binary.with_suffix(".json")
+        moved = metadata.rename(metadata.with_name("527-renamed.json"))
+        for revision in ("moved", "bad-checksum", "bad-metadata"):
+            if revision == "bad-checksum":
+                moved.rename(metadata)
+                binary.write_bytes(b"corrupt")
+            elif revision == "bad-metadata":
+                metadata.write_bytes(b"{}")
+            with self.subTest(revision=revision):
+                self.assertIsNone(
+                    prepared_geometry._published(
+                        str(self.directory),
+                        revision,
+                        527,
+                        self.geometry_hash,
+                        self.forced_hash,
+                    )
+                )
+
     def test_published_artifact_cache_is_partitioned_by_native_revision(self):
         self.build(forced=False)
-        from wakfu_server.storage import prepared_geometry
+        from wakfu_server import prepared_geometry
         from wakfu_server import native_catalog
 
         prepared_geometry._inventory.cache_clear()

@@ -1,0 +1,23 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "wabbit-latatouille",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 398,
+  "entries": [
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/wabbit-latatouille.json",
+      "sha256": "ae440fa62f311432c1837eea6a1f1c97d5d9a831918f10f4c1910b8ec7c4b72c"
+    },
+    {
+      "kind": "interactive",
+      "path": "wakfu_server/achievements/quest_interactions/wabbit-latatouille.json",
+      "sha256": "8658bf81589b48a11a67d0ed13a0eb39560d275947ef0ba89c2bac0c91524a66"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "ba7fc6a8027f8ead84244354190f8f06ce707819f5c3be9088b417d61333e323"
+    }
+  ]
+}

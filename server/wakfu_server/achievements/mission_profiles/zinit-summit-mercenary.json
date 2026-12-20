@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "zinit-summit-mercenary",
+  "evidence": [
+    "The 7740 journal marker exactly matches Chillberg BackgroundDisplay 18214, descriptor 83, at Crocabulia's remains. Reconstructed reading positions use the four walkable orthogonal neighbors on the same public floor because the source has no approach mask.",
+    "The English 3727 description requires stopping Crocabulia's egg. Ancient Egg 4400 is the mandatory final boss of dungeon 129 on map 1132.",
+    "Ashdragon 4260 is the mandatory final boss of dungeon 128 on map 1133. Require a complete dungeon victory."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-summit-inspect-remains",
+      "quest_id": 3727,
+      "objective_id": 7740,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 18214
+      },
+      "maps": [
+        504
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-summit-129",
+      "quest_id": 3727,
+      "objective_id": 7739,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 129
+      },
+      "maps": [
+        1132
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-summit-128",
+      "quest_id": 3732,
+      "objective_id": 7697,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 128
+      },
+      "maps": [
+        1133
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

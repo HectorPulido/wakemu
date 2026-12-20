@@ -123,6 +123,50 @@ class DungeonEncounterTests(unittest.TestCase):
                 self.assertEqual(len({m["id"] for m in members}), count)
                 self.assertEqual(spawn_group(members, group_id=100)[1], count)
 
+    def test_dragon_pig_world_spawn_clears_the_gate_pillar_on_its_native_floor(self):
+        from wakfu_server.combat_encounter_scene_layout import resolve_layout
+        from wakfu_server.combat_supreme_scene_policies import _component
+        from wakfu_server.npc_approach_target import exploration_geometry
+
+        # V4 uses the connected walking floor with the four fixed doors removed.
+        terrain, _ = exploration_geometry(545)
+        anchor = (0, 0, 16)
+        cells = _component(terrain, anchor) - {(x, -32, 0) for x in (-3, -2, 0, 1)}
+        edges = {(a, b) for a, b in terrain.edges if a in cells and b in cells}
+        room = dict(order=1, cells=cells, anchor=anchor)
+        config = dict(
+            route=dict(key="native_dungeon_57", definition_id=57),
+            version=4,
+            topology=dict(asset_map_id=545, rooms=[room]),
+        )
+        self.run["rooms"][0]["monsters"] = [
+            dict(role="boss", ref_id=2430, min_level=125, max_level=125, count=1)
+        ]
+        args = dict(
+            asset_map_id=545,
+            anchor=anchor,
+            player_slots=6,
+            geometry=dict(map_id=545, cells=cells, edges=edges),
+        )
+        (original,) = self.build(**args)
+        self.assertEqual(tuple(original[k] for k in "xyz"), (0, -35, 0))
+        (boss,) = self.build(**args, configuration=config)
+        self.assertEqual(boss, dict(original, y=-44))
+        # The new world position leaves the full body and the approach clear
+        # after using 33395. Encounter placement is still resolved separately.
+        owner = dict(map_id=545)
+        scene = resolve_layout(owner, [boss])
+        self.assertEqual(scene, resolve_layout(owner, [original]))
+        self.assertEqual(scene["source"], (0, -44, 0))
+        self.assertTrue(scene["boss_footprint"] <= cells)
+        approach = [(-1, y, 0) for y in range(-31, -43, -1)] + [(0, -42, 0)]
+        self.assertFalse(scene["boss_footprint"].intersection(approach))
+        self.assertTrue(set(zip(approach, approach[1:])) <= edges)
+        self.assertEqual(
+            self.build(**args, configuration=config, occupied=[(1, -44, 0)]),
+            (original,),
+        )
+
     def test_capacity_reserves_the_maximum_player_party(self):
         from wakfu_server.maps.dungeon_capacity import (
             MAX_DUNGEON_MONSTERS,

@@ -1,4 +1,5 @@
 """Native School seed constructor on the reviewed courtyard floor."""
+
 import json
 import struct
 from pathlib import Path
@@ -6,7 +7,6 @@ import unittest
 from unittest.mock import patch
 
 import wakfu_server.combat_morph_handler as morph_handler
-
 
 ROOT = Path(__file__).parents[1]
 ARCHETYPES = ROOT.parent / ".runtime/quest-archetypes"
@@ -24,6 +24,7 @@ class SchoolSeedConstructorRuntimeTests(unittest.TestCase):
         from wakfu_server.combat_encounter_scene_policy import prepare_scene
         from wakfu_server.combat_native_area_metadata import native_point_area_metadata
         from wakfu_server.combat_encounter_roles import role_assignment
+        from encounter_role_fixture import role_database_fixture
 
         layout = json.loads(LAYOUT_FILE.read_text())
         config = json.loads(CONFIG_FILE.read_text())
@@ -69,6 +70,11 @@ class SchoolSeedConstructorRuntimeTests(unittest.TestCase):
                 )
             )
 
+        # This historical draft predates the protected route. Its BFS and
+        # residual glyph assertions describe an ordinary 0/1 placement.
+        # The published role and actual hazards run in test_school_seed_roles.
+        with role_database_fixture():
+            historical_roles = role_assignment(1018, (3907,)).record()
         with patch.object(
             morph_handler, "native_morph_profiles", return_value={"3907": profile}
         ), original_bootstrap_publication():
@@ -83,7 +89,7 @@ class SchoolSeedConstructorRuntimeTests(unittest.TestCase):
                 fixed_member_positions={0: tuple(layout["seed"])},
                 encounter_scene_record=scene,
                 lifecycle_observer=observe,
-                role_record=role_assignment(1018, (3907,)).record(),
+                role_record=historical_roles,
             )
 
         fight = case.fight
@@ -196,16 +202,6 @@ class SchoolSeedConstructorRuntimeTests(unittest.TestCase):
                 )
             movement_steps += 1
 
-        from wakfu_server.combat_los import authoritative_visible
-        from wakfu_server.combat_obstacle_condition import footprint
-        from wakfu_server.combat_server_spell import prepare_server_spell
-        from wakfu_server.combat_spell_commit import commit_spell_transaction
-        from wakfu_server.combat_ordinary_death import registered_ordinary_death
-
-        fight = case.fight
-        player = fight.actors[player.id]
-        seed = fight.actors[seed.id]
-        seed_hp_before_cast = seed.hp
         native_areas = tuple(fight.native_effect_areas.values())
         self.assertTrue(
             {
@@ -219,71 +215,86 @@ class SchoolSeedConstructorRuntimeTests(unittest.TestCase):
             f"Movement did not execute all native seed area creators: "
             f"{[(row['effect_reference'], row['reference']) for row in native_areas]!r}",
         )
-        body = struct.pack(">qqiih", player.id, 5599, *seed.position)
-        try:
-            tx = prepare_server_spell(
-                body,
-                case.characters[player.id],
-                case.monsters,
-                fight,
-                player.owner_id,
-                case.decks[player.id],
-                action_id=case.runtime.action_id + 1,
-                critical=False,
-                line_of_sight=lambda source_cell, target_cell, candidate: authoritative_visible(
-                    case.map_id,
-                    source_cell,
-                    target_cell,
-                    candidate,
-                    blocking_footprints={
-                        actor.id: footprint(actor.position, actor.physical_radius)
-                        for actor in candidate.actors.values()
-                        if actor.hp > 0
-                    },
-                ),
-                **case.common,
-            )
-        except ValueError as error:
-            self.fail(
-                f"Native seed collection cast failed: {error}; player={player.position} "
-                f"seed={seed.position} current={None if fight.current is None else fight.current.id} "
-                f"phase={fight.phase} morph={fight.native_morph_spellbooks.get(player.id)} "
-                f"steps={movement_steps}"
-            )
-        commit_spell_transaction(case.runtime, tx, stats_serializer=case.stats)
-        killed_seed = tx.fight.actors[seed.id]
-        self.assertEqual(killed_seed.hp, 0)
-        self.assertTrue(registered_ordinary_death(tx.fight, killed_seed))
-        self.assertTrue(
-            any(
-                event.get("kind") == "kill_hp_minimum_update"
-                and event.get("generic_effect") == 173894
-                and event.get("source_id") == player.id
-                and event.get("target_id") == seed.id
-                for event in tx.fight.events
-            )
+        assert_seed_collection(self, case)
+
+
+def assert_seed_collection(test, case):
+    """The original 5599 cast must retire its target and its summoned plants."""
+    from wakfu_server.combat_los import authoritative_visible
+    from wakfu_server.combat_obstacle_condition import footprint
+    from wakfu_server.combat_server_spell import prepare_server_spell
+    from wakfu_server.combat_spell_commit import commit_spell_transaction
+    from wakfu_server.combat_ordinary_death import registered_ordinary_death
+
+    fight = case.fight
+    player = fight.actors[7]
+    seed = fight.actors[-7]
+    seed_hp_before_cast = seed.hp
+    body = struct.pack(">qqiih", player.id, 5599, *seed.position)
+    try:
+        tx = prepare_server_spell(
+            body,
+            case.characters[player.id],
+            case.monsters,
+            fight,
+            player.owner_id,
+            case.decks[player.id],
+            action_id=case.runtime.action_id + 1,
+            critical=False,
+            line_of_sight=lambda source_cell, target_cell, candidate: authoritative_visible(
+                case.map_id,
+                source_cell,
+                target_cell,
+                candidate,
+                blocking_footprints={
+                    actor.id: footprint(actor.position, actor.physical_radius)
+                    for actor in candidate.actors.values()
+                    if actor.hp > 0
+                },
+            ),
+            **case.common,
         )
-        self.assertEqual(
-            tx.fight.phase,
-            "finished",
-            f"Correct seed died but fight did not reach terminal: winner={tx.fight.winner}; "
-            f"alive={[(actor.id, actor.team, actor.hp, getattr(actor, 'native_summon_source', {}).get('ref')) for actor in tx.fight.actors.values() if actor.hp > 0]}; "
-            f"events={[event.get('kind') for event in tx.fight.events[-30:]]!r}",
+    except ValueError as error:
+        test.fail(
+            f"Native seed collection cast failed with {error} at {player.position} "
+            f"seed={seed.position} current={None if fight.current is None else fight.current.id} "
+            f"phase={fight.phase} morph={fight.native_morph_spellbooks.get(player.id)} "
+            f"steps={len(case.payments)}"
         )
-        self.assertEqual(tx.fight.winner, player.team)
-        alive_enemies = [
-            actor
-            for actor in tx.fight.actors.values()
-            if actor.team != player.team and tx.fight._in_play(actor)
-        ]
-        self.assertFalse(
-            alive_enemies,
-            f"Enemy actors survived native seed owner-death cleanup: "
-            f"{[(actor.id, getattr(actor, 'native_summon_source', {}).get('ref')) for actor in alive_enemies]!r}",
+    commit_spell_transaction(case.runtime, tx, stats_serializer=case.stats)
+    killed_seed = tx.fight.actors[seed.id]
+    test.assertEqual(killed_seed.hp, 0)
+    test.assertTrue(registered_ordinary_death(tx.fight, killed_seed))
+    test.assertTrue(
+        any(
+            event.get("kind") == "kill_hp_minimum_update"
+            and event.get("generic_effect") == 173894
+            and event.get("source_id") == player.id
+            and event.get("target_id") == seed.id
+            for event in tx.fight.events
         )
-        self.assertEqual(fight.actors[seed.id].hp, seed_hp_before_cast)
-        self.assertEqual(fight.phase, "active")
-        self.assertTrue(any(row["kind"] == "player_movement" for row in case.payments))
+    )
+    test.assertEqual(
+        tx.fight.phase,
+        "finished",
+        f"Correct seed died but fight did not reach terminal: winner={tx.fight.winner}; "
+        f"alive={[(actor.id, actor.team, actor.hp, getattr(actor, 'native_summon_source', {}).get('ref')) for actor in tx.fight.actors.values() if actor.hp > 0]}; "
+        f"events={[event.get('kind') for event in tx.fight.events[-30:]]!r}",
+    )
+    test.assertEqual(tx.fight.winner, player.team)
+    alive_enemies = [
+        actor
+        for actor in tx.fight.actors.values()
+        if actor.team != player.team and tx.fight._in_play(actor)
+    ]
+    test.assertFalse(
+        alive_enemies,
+        f"Enemy actors survived native seed owner-death cleanup: "
+        f"{[(actor.id, getattr(actor, 'native_summon_source', {}).get('ref')) for actor in alive_enemies]!r}",
+    )
+    test.assertEqual(fight.actors[seed.id].hp, seed_hp_before_cast)
+    test.assertEqual(fight.phase, "active")
+    test.assertTrue(any(row["kind"] == "player_movement" for row in case.payments))
 
 
 if __name__ == "__main__":

@@ -1,8 +1,9 @@
 """Regional chief wishes are the sole authority for ecological equilibrium.
 
-These ranges score player actions; they never cap spawning or reproduction.
+These ranges score player actions. Automatic births use them as soft targets.
 The native client reads the same installed protector wishes for its display.
 """
+
 from functools import lru_cache
 from wakfu_server import native_catalog
 from wakfu_server.paths import DATA_ROOT

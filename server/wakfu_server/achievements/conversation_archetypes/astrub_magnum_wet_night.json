@@ -1,6 +1,6 @@
 {
   "schema": "native-story-conversations-v1",
-  "evidence": "Additive existing nativeMagnum3819/action703 branch for genuine2706 reminder and2707 final report. Preserve physical actor and original quest rewards. No talk grants5340/5341; actual wet/night outcomes remain mandatory.",
+  "evidence": "Magnum 3819, action 703. Native choice 8079 is a farewell during 2706. Choice 8080 reports the possessed larvae during 2707 and node 3278 assigns the sheep pen. The native running-quest guard on 8080 authorizes the report. Dialogue cannot grant objectives 5340 or 5341.",
   "speakers": [
     {
       "actor_id": -1724034232352753,
@@ -16,21 +16,14 @@
           "node_id": 3225,
           "choice_id": 8080,
           "archetype": "talk",
-          "single_objective": true,
-          "native_guard_path": [
-            [
-              3225,
-              8080,
-              0
-            ]
-          ]
+          "single_objective": true
         }
       ],
       "graph": [
         [
           3225,
           8079,
-          3278
+          0
         ],
         [
           3278,
@@ -40,7 +33,7 @@
         [
           3225,
           8080,
-          0
+          3278
         ]
       ]
     }

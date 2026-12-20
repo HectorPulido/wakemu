@@ -616,7 +616,7 @@ class Fight:
             len(cell) != 3 or any(type(n) is not int for n in cell) for cell in path
         ):
             raise ValueError("Invalid path coordinates")
-        return self._move_actor(actor, path, step_callback=step_callback)
+        return self._move_actor(actor, path, step_callback=step_callback, owned=True)
 
     def server_move(self, actor_id, path, *, step_callback=None):
         from .combat_effective_control import effective_server_controlled
@@ -636,13 +636,15 @@ class Fight:
             raise ValueError("Invalid path coordinates")
         return self._move_actor(actor, path, step_callback=step_callback)
 
-    def _move_actor(self, actor, path, *, step_callback=None):
+    def _move_actor(self, actor, path, *, step_callback=None, owned=False):
         actor_id = actor.id
         origin = actor.position
-        cost = 0
+        from .combat_movement_rejection import MovementDenied
         from .combat_qi_movement import movement_blocked_cells
 
-        qi_blocked = movement_blocked_cells(self, actor, path)
+        first_block = {}
+        qi_blocked = movement_blocked_cells(self, actor, path, first_block=first_block)
+        slopes = None
         occupied = (
             None
             if qi_blocked is not None
@@ -652,21 +654,47 @@ class Fight:
                 if a.id != actor_id and a.hp > 0
             }
         )
-        for target in path:
+        for index, target in enumerate(path, 1):
             step = abs(target[0] - origin[0]) + abs(target[1] - origin[1])
-            if (
-                len(target) != 3
-                or target not in self.walkable
-                or (occupied is not None and target in occupied)
-                or (qi_blocked is not None and target in qi_blocked)
-                or step != 1
-            ):
-                raise ValueError("Invalid combat movement path")
+            denial = None
+            if target not in self.walkable:
+                denial = {"code": "outside_arena"}
+            elif step != 1:
+                denial = {"code": "same_cell" if target == origin else "nonadjacent"}
+            elif occupied is not None and target in occupied:
+                denial = {"code": "occupied"}
+            elif qi_blocked is not None and target in qi_blocked:
+                denial = first_block or {"code": "blocked_footprint"}
+            if denial:
+                raise MovementDenied(
+                    "Invalid combat movement path",
+                    step=index,
+                    origin=origin,
+                    target=target,
+                    **denial,
+                )
             if self.edges is not None and (origin, target) not in self.edges:
-                raise ValueError("Terrain transition is not walkable")
+                from .combat_owned_slope import allows_player_slope
+
+                if not owned or not allows_player_slope(self, actor, origin, target):
+                    raise MovementDenied(
+                        "Terrain transition is not walkable",
+                        code="missing_edge",
+                        step=index,
+                        origin=origin,
+                        target=target,
+                    )
+                if slopes is None:
+                    slopes = set()
+                slopes.add((origin, target))
             if self.edges is None and target[2] != origin[2]:
-                raise ValueError("Altitude transition requires validated terrain edge")
-            cost += step
+                raise MovementDenied(
+                    "Altitude transition requires validated terrain edge",
+                    code="unverified_altitude",
+                    step=index,
+                    origin=origin,
+                    target=target,
+                )
             origin = target
         from .combat_walk_surface_policy import require_native_walk_surfaces
 
@@ -680,10 +708,23 @@ class Fight:
         )
         cost += tackle_mp
         if not path or cost > actor.mp or tackle_ap > actor.ap:
-            raise ValueError("Empty path or insufficient AP/MP for combat movement")
+            raise MovementDenied(
+                "Empty path or insufficient AP/MP for combat movement",
+                code="resources" if path else "empty_path",
+                available_ap=actor.ap,
+                available_mp=actor.mp,
+                required_ap=tackle_ap,
+                required_mp=cost,
+                tackle_mp=tackle_mp,
+                on_rails=on_rails,
+            )
         if step_callback is not None:
             from .combat_sequential_movement import execute_steps
 
+            if slopes:
+                from .combat_owned_slope import slope_callback
+
+                step_callback = slope_callback(step_callback, slopes)
             return execute_steps(
                 self, actor, path, on_rails=on_rails, callback=step_callback
             )

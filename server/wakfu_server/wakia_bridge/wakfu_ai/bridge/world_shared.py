@@ -1,4 +1,5 @@
 """Publish AI commits through the existing shared fight authority and ACKs."""
+
 from ..native.native_control import effective_server_controlled
 from wakfu_server.combat_automatic_npc_turn import requires_automatic_npc_turn_end
 
@@ -17,6 +18,13 @@ from ..planning import turn_continuation
 
 class _NoPublication(Exception):
     """Abort Registry adoption when the runner produced no public outcome."""
+
+
+class AdvisoryDecisionFailure(Exception):
+    """A planner data error before entering native action execution."""
+
+
+_DECISION_FAILURE_LIMIT = 3
 
 
 def _publish_native_transition(registry, fight_id, actor_id, transition, **publication):
@@ -140,6 +148,10 @@ def _run_shared_turn(
                     return
                 before = observe(shared.fight)
                 sequence = shared.sequence
+                # Only consecutive advisory errors from the same published
+                # state qualify. A commit, cancellation or engine error breaks
+                # the streak. Never retain an exception or a private runtime.
+                previous_failure = vars(shared).pop("native_ai_decision_failure", None)
                 continuation.begin(shared.runtime, publication_revision=shared.sequence)
                 candidate, native = deepcopy((shared.fight, shared.runtime))
                 if native is None or native.fight is not candidate:
@@ -210,9 +222,11 @@ def _run_shared_turn(
                     diagnostics.append(
                         dict(
                             action={"type": "end_turn"},
-                            reason="ordinary_root_without_action_controller"
-                            if automatic_end
-                            else "native_action_budget_exhausted",
+                            reason=(
+                                "ordinary_root_without_action_controller"
+                                if automatic_end
+                                else "native_action_budget_exhausted"
+                            ),
                             sharedPreparationMs=shared_preparation_ms,
                         )
                     )
@@ -251,7 +265,7 @@ def _run_shared_turn(
                 # was never published. Discard this private result and run the
                 # same fresh native end boundary as any rejected continuation.
                 failure = ValueError("Native continuation produced no publication")
-            except (ValueError, OSError, TypeError) as error:
+            except (ValueError, OSError, TypeError, AdvisoryDecisionFailure) as error:
                 failure = error
             # Expensive queries and network I/O never hold the encounter lock.
             # A concurrent native transition invalidates this private result;
@@ -282,19 +296,35 @@ def _run_shared_turn(
                         incident_runtime=transition.runtime,
                         incident_packets=transition.packets,
                         incident_session=session,
-                        incident_recipe="live-server-end-turn"
-                        if action_index == 12 or automatic_end
-                        else "chosen-native-commit",
+                        incident_recipe=(
+                            "live-server-end-turn"
+                            if action_index == 12 or automatic_end
+                            else "chosen-native-commit"
+                        ),
                         incident_turn_id=turn_id,
                     )
                 else:
                     continuation.discard()
+                    if isinstance(failure, AdvisoryDecisionFailure):
+                        if not effective_server_controlled(shared.fight, current):
+                            return
+                        key = (actor_id, turn_id, sequence)
+                        attempts = 1
+                        if previous_failure and previous_failure[0] == key:
+                            attempts += previous_failure[1]
+                        if attempts < _DECISION_FAILURE_LIMIT:
+                            shared.native_ai_decision_failure = (key, attempts)
+                            raise failure
                     # Discard the failed private pair. Earlier published actions
                     # remain authoritative; stage the native barrier afresh.
                     diagnostics = [
                         dict(
                             action={"type": "end_turn"},
-                            reason="shared_native_action_rejected",
+                            reason=(
+                                "repeated_ai_decision_failure"
+                                if isinstance(failure, AdvisoryDecisionFailure)
+                                else "shared_native_action_rejected"
+                            ),
                             detail=str(failure),
                             error=type(failure).__name__,
                         )

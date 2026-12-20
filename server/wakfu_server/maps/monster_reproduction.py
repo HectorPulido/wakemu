@@ -1,5 +1,7 @@
 """Local reproduction policy and collision-free creature identity allocation."""
 
+from functools import lru_cache
+from itertools import chain
 import math
 
 
@@ -99,15 +101,96 @@ def new_group_probability(group_size, configuration):
     odds = (
         0.08
         if group_size < 4
-        else 0.55
-        if group_size == 4
-        else 0.90
-        if group_size == 5
-        else 0.98
+        else 0.55 if group_size == 4 else 0.90 if group_size == 5 else 0.98
     )
     if baseline in (0, 1):
         return float(baseline)
     return odds * baseline / (odds * baseline + (1 - odds) * (1 - baseline))
+
+
+def density_factor(population, target):
+    """Smoothly reduce automatic births near a native population target.
+
+    Full pressure to reproduce through 75% occupancy, half at 5/6 and
+    1/730 at the target. The multiplier stays positive even above it.
+    """
+    if target <= 0:
+        return 1.0
+    excess = max(0.0, 12 * population / target - 9)
+    return 1.0 / (1.0 + excess**6)
+
+
+@lru_cache(maxsize=256)
+def _density_targets(map_id, region_id):
+    from .ecology_equilibrium import catalog
+    from .monster_initial_population import REGIONS
+
+    habitat = REGIONS.get((map_id, region_id))
+    if not habitat or habitat["monster_capacity"] <= 0:
+        return None
+    territory = catalog()["territories"].get(str(region_id))
+    wishes = {}
+    if territory and territory["map_id"] == map_id:
+        wishes = {
+            row["family_id"]: (row["minimum"], row["maximum"])
+            for row in territory["monster_wishes"]
+        }
+    # Some habitat capacities are below the combined original wish range.
+    total = max(habitat["monster_capacity"], sum(high for _, high in wishes.values()))
+    return total, wishes
+
+
+def birth_habitat(map_id, destination):
+    """Read original regional XY ownership, including on multi-region maps."""
+    from .territory_cells import region_at
+
+    try:
+        region = region_at(map_id, *destination[:2])
+    except ValueError:
+        # Non-territorial maps retain their existing map-wide policy.
+        return None
+    targets = _density_targets(map_id, region)
+    if targets is None:
+        return None
+    return region, *targets
+
+
+def _automatic_birth_factor(map_id, destination, family_id, capacity):
+    """Use the already locked population and pending player seed reservations."""
+    from .territory_cells import region_at
+    from .monsters import reference
+
+    habitat = birth_habitat(map_id, destination)
+    if habitat is None:
+        return 1.0
+    region, target, wishes = habitat
+    low, high = wishes.get(family_id, (0, 0))
+    if capacity["members"] * 4 <= 3 * min(target, high or target):
+        return 1.0
+
+    total = related = 0
+    families = {}
+    for group in chain(capacity["groups"], capacity["reservations"]):
+        if group.get("public_hunt"):
+            continue
+        for member in group["members"]:
+            try:
+                if region_at(map_id, member["x"], member["y"]) != region:
+                    continue
+            except ValueError:
+                continue
+            total += 1
+            if high:
+                ref = member["ref"]
+                if ref not in families:
+                    families[ref] = reference(ref)["family_id"]
+                if families[ref] == family_id:
+                    related += 1
+    # Leave room for recovery of an underrepresented native family even when
+    # another family exceeds its range. Both existing global limits still apply.
+    if related < low:
+        return 1.0
+    return min(density_factor(total, target), density_factor(related, high))
 
 
 def allocate_identity(db):
@@ -297,6 +380,12 @@ def attempt(
             )
         elif not can_append:
             probability *= new_group_probability(len(group["members"]), configuration)
+        # Rust already rejects draws above the base probability. World can
+        # only reduce it, using the live population under its existing lock.
+        # A rejected birth still consumes this cycle, with no actor or packet.
+        probability *= _automatic_birth_factor(
+            key[0], destination, stage[0]["family_id"], capacity
+        )
         if sample < probability:
             second = group_draw
             if (

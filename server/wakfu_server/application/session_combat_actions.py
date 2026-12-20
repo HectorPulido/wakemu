@@ -220,6 +220,24 @@ class CombatActionsMixin:
                     cast_validation_code=getattr(error, "cast_validation_code", None),
                     reason=str(error),
                 )
+                # A new cast can leave the client while its lethal hit is
+                # still animating. Registry.execute already rejected it after
+                # verifying membership and actor control. Only omit chat if
+                # this owner already has a committed report for this fight.
+                if (
+                    str(error) == "Not current owned turn"
+                    and self.state.fight.phase == "finished"
+                    and self.state.shared.fight is self.state.fight
+                    and self.state.shared.settlement_ready
+                    and any(
+                        opcode == 12755
+                        and body.startswith(struct.pack(">i", self.state.fight.id))
+                        for opcode, body in self.state.shared.settlement_batches.get(
+                            self.state.combat_session.account_id, ()
+                        )
+                    )
+                ):
+                    return DispatchResult.CONTINUE
                 from wakfu_server.combat_initialization_policy import (
                     safe_rejection_text,
                 )
@@ -974,6 +992,7 @@ class CombatActionsMixin:
                     )
                 else:
                     from wakfu_server.combat_pve_withdraw import (
+                        flush_before_withdrawal,
                         has_other_live_owner,
                     )
 
@@ -982,6 +1001,9 @@ class CombatActionsMixin:
                     if self.state.has_other_live_owner(
                         self.state.shared.fight, self.state.combat_session
                     ):
+                        flush_before_withdrawal(
+                            self.runtime.CHECKPOINT_WRITER, self.state.shared.fight.id
+                        )
                         self.state.pve_withdrawal_pending = (
                             self.runtime.COMBAT_SESSIONS.withdraw_pve(
                                 self.state.combat_session,
@@ -1048,9 +1070,9 @@ class CombatActionsMixin:
                                 self.state.abandon_messages,
                                 self.state.body,
                             )
-                            self.state.fight_messages = (
-                                self.state.shared.runtime
-                            ) = self.state.abandon_messages
+                            self.state.fight_messages = self.state.shared.runtime = (
+                                self.state.abandon_messages
+                            )
                         self.state.character.update(
                             self.refresh_owned_character(
                                 self.state.abandoned["character"]
@@ -1372,6 +1394,13 @@ class CombatActionsMixin:
             for self.state.message_id, self.state.payload in self.state.returned[
                 "packets"
             ]:
+                if self.state.message_id == 13411:
+                    from . import owned_story_dispatch
+
+                    if owned_story_dispatch.defer_return_scene(
+                        self.state, self.state.payload
+                    ):
+                        continue
                 self.runtime.send(
                     self.state.connection,
                     self.state.service,
@@ -1589,10 +1618,10 @@ class CombatActionsMixin:
                     self.state.movement_actor_id,
                     self.state.movement_path,
                 ) = self.state.decode_request(self.state.body)
-                self.state.movement_result[
-                    "diagnostic"
-                ] = self.runtime.movement_summary(
-                    self.state.movement_actor_id, self.state.movement_path
+                self.state.movement_result["diagnostic"] = (
+                    self.runtime.movement_summary(
+                        self.state.movement_actor_id, self.state.movement_path
+                    )
                 )
 
                 def shared_move(candidate, runtime):
@@ -1620,12 +1649,12 @@ class CombatActionsMixin:
                         characters,
                         decks,
                     ) as incident:
-                        self.state.movement_result[
-                            "diagnostic"
-                        ] = self.runtime.movement_summary(
-                            self.state.movement_actor_id,
-                            self.state.movement_path,
-                            candidate.actors.get(self.state.movement_actor_id),
+                        self.state.movement_result["diagnostic"] = (
+                            self.runtime.movement_summary(
+                                self.state.movement_actor_id,
+                                self.state.movement_path,
+                                candidate.actors.get(self.state.movement_actor_id),
+                            )
                         )
                         from wakfu_server.combat_owned_movement_step import (
                             owned_native_movement,
@@ -1685,6 +1714,7 @@ class CombatActionsMixin:
                     event="combat_movement_rejected",
                     actor_id=self.state.combat_session.character_id,
                     reason=str(error),
+                    **getattr(error, "movement_diagnostics", {}),
                     **self.state.movement_result.get("diagnostic", {}),
                 )
                 from wakfu_server.combat_movement_rejection import (
@@ -1747,6 +1777,7 @@ class CombatActionsMixin:
                 event="combat_movement_rejected",
                 actor_id=self.state.character["id"],
                 reason=str(error),
+                **getattr(error, "movement_diagnostics", {}),
             )
             from wakfu_server.combat_movement_rejection import (
                 movement_rejection_packet,
@@ -2066,6 +2097,21 @@ class CombatActionsMixin:
                     else:
                         self.pass_test_monster_turn()
             except ValueError as error:
+                from wakfu_server.combat_ack_barrier import StaleTurnAck
+
+                if isinstance(error, StaleTurnAck):
+                    key = (
+                        self.state.combat_session,
+                        self.state.fight.id,
+                        error.expected,
+                    )
+                    pending = getattr(self.state, "stale_turn_ack", None)
+                    if (not pending or pending[0] != key) and getattr(
+                        self.state, "warned_turn_ack", None
+                    ) != key:
+                        now = time.monotonic()
+                        due = now + self.state.fight_messages.duration / 1000
+                        self.state.stale_turn_ack = (key, error.received, now, due)
                 self.runtime.record(
                     event="combat_test_turn_ack_rejected",
                     actor_id=self.state.character["id"],
@@ -2094,6 +2140,92 @@ class CombatActionsMixin:
                 reason=str(error),
             )
         return DispatchResult.FALLTHROUGH
+
+    def warn_stalled_turn_ack(self, now):
+        """Explain a persistent PvE client desync without advancing the barrier."""
+        pending = getattr(self.state, "stale_turn_ack", None)
+        if not pending or now < pending[3]:
+            return
+        key, received, started, _ = pending
+        session, fight_id, expected = key
+        self.state.stale_turn_ack = None
+        if (
+            self.state.combat_session != session
+            or self.state.account_id != session.account_id
+            or self.state.generation != session.generation
+            or self.state.character is None
+            or self.state.character["id"] != session.character_id
+            or self.state.fight is None
+            or self.state.fight.id != fight_id
+        ):
+            return
+        registry = self.runtime.COMBAT_SESSIONS.registry
+        try:
+            shared = registry.lookup(fight_id, blocking=False)
+            if shared is None or not shared.lock.acquire(blocking=False):
+                self.state.stale_turn_ack = pending
+                return
+            try:
+                registry._member(shared, session)
+                if (
+                    getattr(shared, "is_duel", False)
+                    or shared.fight.phase != "active"
+                    or shared.runtime is None
+                    or shared.runtime.awaiting_ack != expected
+                    or shared.ack.turn != expected
+                    or shared.ack.expected.get(session.account_id) != session.generation
+                    or session.account_id in shared.ack.received
+                    or session.account_id in shared.reconnect_presentations
+                    or session.account_id in shared.pending_world_recoveries
+                    or shared.outboxes.get(session.account_id)
+                ):
+                    return
+                # The current actor already points to the unpublished successor.
+                # Only the original 12502 identifies the turn that actually ended.
+                markers = getattr(shared, "reconnect_turn_end_packets", ()) or ()
+                if (
+                    len(markers) != 2
+                    or markers[0][0] != 12502
+                    or len(markers[0][1]) != 28
+                ):
+                    return
+                owner, enemy_id = struct.unpack_from(">i8xq", markers[0][1])
+                enemy = shared.fight.actors.get(enemy_id)
+                player = shared.fight.actors.get(session.character_id)
+                from wakfu_server.combat_effective_control import (
+                    effective_server_controlled,
+                )
+
+                if (
+                    owner != fight_id
+                    or enemy is None
+                    or player is None
+                    or enemy.team == player.team
+                    or not effective_server_controlled(shared.fight, enemy)
+                ):
+                    return
+            finally:
+                shared.lock.release()
+        except ValueError:
+            return  # Lost membership or unavailable control authority.
+        self.state.warned_turn_ack = key
+        self.runtime.record(
+            event="combat_turn_ack_stalled",
+            fight_id=fight_id,
+            actor_id=session.character_id,
+            enemy_id=enemy_id,
+            expected=expected,
+            received=received,
+            elapsed_ms=round((now - started) * 1000),
+        )
+        self.runtime.send(
+            self.state.connection,
+            self.state.service,
+            *self.state.information(
+                "Combat is waiting for your client to finish the enemy turn. "
+                "If the fight is frozen, reconnect and select this character again."
+            ),
+        )
 
     def handle_captured_roster(self):
         from wakfu_server.captured_roster_management import (

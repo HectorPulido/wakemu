@@ -1,0 +1,24 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "bovis-lair-1002",
+  "version": 2,
+  "map_id": 1002,
+  "entry": {
+    "map_id": 1134,
+    "object_id": 25510,
+    "destination_id": 2260
+  },
+  "native_entry_criterion": "IsAchievementActive(2710) && IsAchievementObjectiveComplete(5359)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [
+    25520,
+    25519
+  ],
+  "controller_file": "bovis-lair-1002.json",
+  "exploration_file": "bovis-lair-1002.exploration.json",
+  "encounters_file": "bovis-lair-1002-encounters.v2.json",
+  "provenance": "Bovis room 3 v2. Native scenario 2045/16296 introduces Yeims, Yessie and Miauz. The reviewed roster includes 3842 as a passive level 26 target with the original empty spell book, 600 HP, 5 AP and 6 MP alongside 3840 and 3841. Mimi 3854 remains a mission ally. All four chambers retain the original collision and native pillar layouts."
+}

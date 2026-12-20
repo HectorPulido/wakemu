@@ -46,6 +46,10 @@ REUNION = Scene(
     ((srambad_reunion.OPEN, 0),),
     (srambad_reunion.END, 0),
 )
+# Installed 2395, 2397 and 2404 use Mobile.moveMobile on the local leader.
+# Their terminal callbacks hand control back without restoring its position.
+# DEFENSE hands off to the combat bootstrap instead.
+_WALKING_SCENES = (AUDIENCE, NIGHT, OFFICE, AFTER_BATTLE)
 BONTA_ACTOR = -2251799934994806
 BONTA_REF = 4806
 BONTA_ACTION = 1008
@@ -71,6 +75,7 @@ class Pending:
     event: int
     deadline: float
     token: str
+    origin: tuple
 
 
 def packet(scene, entry, arguments=()):
@@ -142,6 +147,7 @@ def start(db, store, account, generation, owner, scene):
         scene.phases[0][0],
         monotonic() + 900,
         uuid4().hex,
+        (actual["x"], actual["y"], actual["z"]),
     )
     return actual, pending
 
@@ -303,4 +309,26 @@ def complete(store, account, generation, owner, pending, callback):
             kind="scenario_completed",
             reference=scene.terminal[0],
         )
-        return None, (packet(scene, scene.terminal, (0,) * scene.terminal[1]), *credit)
+        packets = [packet(scene, scene.terminal, (0,) * scene.terminal[1]), *credit]
+        # Correct only the owner's visual displacement. Never undo a later
+        # accepted walk or replace a position/transition issued by settlement.
+        if (
+            scene in _WALKING_SCENES
+            and actual["map_id"] == scene.map_id
+            and actual["instance_id"] == pending.instance
+            and pending.origin == (actual["x"], actual["y"], actual["z"])
+            and not any(opcode in (13259, 13530, 13974) for opcode, _ in packets)
+        ):
+            packets.append(
+                (
+                    13530,
+                    struct.pack(
+                        ">qiihBi",
+                        actual["id"],
+                        *pending.origin,
+                        actual["direction"],
+                        -1,
+                    ),
+                )
+            )
+        return None, tuple(packets)

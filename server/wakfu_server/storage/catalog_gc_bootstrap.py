@@ -98,8 +98,13 @@ def freeze_startup_heap(prewarm, cleanup):
 def _prewarm():
     from wakfu_server.combat_module_loading import preload_combat_modules
     from wakfu_server.combat_server_spell import prewarm_runtime_catalogs
+    from wakfu_server.rii_lesson_spell_catalog import catalog as lesson_catalog
 
-    return dict(**preload_combat_modules(), **prewarm_runtime_catalogs())
+    details = dict(**preload_combat_modules(), **prewarm_runtime_catalogs())
+    # Rii formation reads these effects inside group and character locks.
+    # Resolve the small verified closure before accepting any session.
+    lesson_catalog()
+    return details
 
 
 def _cleanup():

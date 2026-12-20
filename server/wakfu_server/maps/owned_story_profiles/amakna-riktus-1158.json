@@ -1,0 +1,116 @@
+{
+  "schema": "owned-story-controller-v1",
+  "id": "amakna-riktus-1158",
+  "map_id": 1158,
+  "maximum_members": 1,
+  "admission": {
+    "quest_id": 4264,
+    "objective_id": null,
+    "continuation_quest_id": 4264
+  },
+  "provenance": "Reviewed reconstruction of scenario 2341 on the original depressed floor. Objects 30671–30673 supply the three starting crate cells and 30674–30676 the three goals. The two sets have distinct native flags. Only this orientation is solvable from the scripted start. The original school Push and Undo programs handle each move and original goal deaths decide victory.",
+  "native_sources": {
+    "path": "amakna-riktus-1158.native.v1.json",
+    "sha256": "14224b2e43cd2df33de16341923c87c0d55e5753c69ef88624147d020e4dada7"
+  },
+  "initial_elements": [],
+  "automatic_room_start": {
+    "schema": "owned-room-auto-start-v1",
+    "room_order": 1,
+    "requires": [
+      "box-ready"
+    ],
+    "evidence": "The native introduction must finish before the sole owner enters the puzzle."
+  },
+  "terminal_returns": {
+    "schema": "owned-story-step-return-v1",
+    "room_order": 1,
+    "after_steps": [
+      "return-prison"
+    ],
+    "destination": {
+      "kind": "recorded_entry"
+    },
+    "defeat_room_orders": [
+      1
+    ],
+    "abandon": {
+      "kind": "recorded_entry"
+    },
+    "evidence": "After 19837 the original 19838 event returns to Amakna prison. A genuine loss or acknowledged abandonment returns for a retry without a win."
+  },
+  "steps": [
+    {
+      "id": "memory",
+      "kind": "world_ready",
+      "reference": 1158,
+      "requires": [],
+      "effects": [
+        {
+          "kind": "scenario_event",
+          "scenario": 2341,
+          "event": 19824
+        }
+      ],
+      "evidence": "The prison choice opens the original memory cinematic on the loaded scene."
+    },
+    {
+      "id": "box-ready",
+      "kind": "scenario_complete",
+      "reference": 19824,
+      "requires": [
+        "memory"
+      ],
+      "effects": [
+        {
+          "kind": "scenario_event",
+          "scenario": 2341,
+          "event": 19825
+        },
+        {
+          "kind": "scenario_event",
+          "scenario": 2341,
+          "event": 19826
+        }
+      ],
+      "evidence": "The opening callback offers the original tutorial and starts the challenge."
+    },
+    {
+      "id": "box-victory",
+      "kind": "room_victory",
+      "reference": 1,
+      "requires": [
+        "box-ready"
+      ],
+      "effects": [
+        {
+          "kind": "scenario_event",
+          "scenario": 2341,
+          "event": 19837
+        },
+        {
+          "kind": "quest_objective",
+          "quest_id": 4264,
+          "objective_id": 8896
+        }
+      ],
+      "evidence": "Only the solved native crate encounter earns understanding of past events and the guards scene."
+    },
+    {
+      "id": "return-prison",
+      "kind": "scenario_complete",
+      "reference": 19837,
+      "requires": [
+        "box-victory"
+      ],
+      "effects": [
+        {
+          "kind": "scenario_event",
+          "scenario": 2341,
+          "event": 19838
+        }
+      ],
+      "evidence": "The actual closing callback finishes the memory and permits the recorded prison return."
+    }
+  ]
+}

@@ -61,9 +61,19 @@ _STORY_ELEMENT_OVERRIDES = {
     ("astrub-temple-887", "boss-gate", 23406): dict(state=2),
     ("wild-temple-718", "air-prison-key-chest", 20672): dict(state=3),
     ("wild-temple-718", "boss-key-collected", 20675): dict(state=3),
+    # Chest 6006 has closed pose 1 and open pose 3. Pose 0 has no sprite.
+    ("frigost-freezepop-lab-522", None, 18142): dict(state=1),
+    ("frigost-freezepop-lab-522", "workshop-formation-defeated", 18142): dict(state=1),
+    ("frigost-freezepop-lab-522", "workshop-chest-examined", 18142): dict(state=3),
     ("whisper-crisper-1302", None, 32856): dict(state=1),
     ("whisper-crisper-1302", "crisper-sergeant-victory", 32856): dict(state=1),
     ("zinit-cult-cave-987", None, 25374): dict(state=1),
+    # Shell 8627 has only pose 1. Pose 0 leaves no sprite to click.
+    ("zinit-wild-shell-cave-1138", None, 27548): dict(state=1),
+    ("zinit-wild-shell-cave-1138", "examine-abandoned-shell", 27548): dict(state=1),
+    # The diamond's QV mask 0x0100 accepts only its own tile. Keep it
+    # walkable while the player inspects it to unlock the encounter.
+    ("ereboria-cire-1366", None, 33379): dict(blocks_movement=False),
     # Asset8768 only has a closed pose. An open passage removes the barrier.
     ("ereboria-cire-1366", "cire-door-open", 33379): dict(state=1, visible=False),
     # The typed door keeps open state0 for collision. Its attachment only has state1.
@@ -85,7 +95,7 @@ _PROGRESSION_HINTS = {
         "hideout-hadibal-debrief": "Hadibal: I made a deal with the Riktus to keep the market safe. I was wrong to count on them.",
     },
     "enurado-voyager-chest-855": {
-        "chest-arrived": "Clear the three side rooms. Open both doors in the first and stand on the center tile. Use the west, south and east panels in the second. In the third, open both gates from their nearby panels and stand on the upper center tile.",
+        "chest-arrived": "For Xelorium, use the raised pad near the entrance, then the bookcase. On your first visit, open both doors and reach the center tile. Use the west, south and east panels in room two. Open both gates and reach the upper center tile in room three.",
         "barrier-one": "The first seal opened. The sealed corridor is reached through the fourth portal in the main hall.",
         "second-west-panel": "The west panel is set. Find the south panel.",
         "second-south-panel": "The south panel is set. Finish at the east panel.",
@@ -112,10 +122,12 @@ _PROGRESSION_HINTS = {
     },
     "whisper-fort-453": {
         "fort-infantry-defeat": "Reenter the Fort and face the Crossbowman one tile away. Use /chuchair to show that you know Airwhisp.",
-        "fort-airwhisp": "After completing both Fort exercises, take the exit. Apply war paint at ten targets before challenging the Lieutenant.",
-    },
-    "whisper-prison-1299": {
-        "prison-release-complete": "All four prisoners are free. Use the prison exit to return to the surface.",
+        "fort-airwhisp": (
+            "After both Fort exercises, head to the tundra. Clear the faint white paint "
+            "in two rows starting at (-212, 60) and (-210, 66). Each row has five marks "
+            "two tiles apart. Right-click each mark, choose the flask and wait three seconds. "
+            "Find the Lieutenant at (-213, 66)."
+        ),
     },
     "frigost-flight-542": {
         "flight-deck-entered": "Use the flight control at the end of the steering deck to land at the summit.",
@@ -135,6 +147,10 @@ _PROGRESSION_HINTS = {
     },
     "wabbit-royal-burrow-592": {
         "wa-audience": "Open the vial chest and use its ten empty vials to collect the fungal samples. Return to the Wa with all ten spores.",
+        "vial-chest-opened": (
+            "One patch grows behind the lamp beside the throne. Stand at (-14, 4) "
+            "and right-click the spores just beyond the lamp's right edge."
+        ),
     },
     "ohwymi-castuc-camp-800": {
         "camp-arrived": "For the relay, face the herald from (-16, -8) and use /hi. For a later audience, speak with the chief.",
@@ -186,12 +202,30 @@ _PROGRESSION_HINTS = {
     },
     "whisper-prison-1299": {
         "prison-general-victory": "Use the General's key on the prison door.",
-        "prison-door-open": "The cell is open. Speak to all four prisoners to free them.",
+        "prison-door-open": (
+            "The cell is open. Right-click each of the four prisoners and choose the sword "
+            "to free them. Each prisoner will reply without starting a fight."
+        ),
+        "prison-release-complete": "All four prisoners are free. Use the prison exit to return to the surface.",
     },
     "harebourg-excavation-602": {
         "site-entered": "Follow the gallery and stop on the survey strip at (6, -75).",
-        "excavation-surveyed": "Use the Wobot rack from the floor beside it at (5, -89).",
-        "wobot-calibrated": "The Wobot is ready. Use the escape control from (6, -90).",
+        "excavation-surveyed": (
+            "Stand at (5, -89). Right-click the notes on the wall beside the drafting table "
+            "and choose the page icon to prepare the Wobot."
+        ),
+        "wobot-calibrated": (
+            "The Wobot is ready. Stand at (6, -90), right-click the edge of the opening "
+            "in the wall and jump through."
+        ),
+    },
+    "nations-sufokia-hangar-1096": {
+        "fleebagh-paid": "Your fare is paid. Speak to the same captain again to start the dock defense.",
+        "bwork-paid": "Your fare is paid. Speak to the Bwork captain again to begin the diving inspection.",
+        "ladder-exam-started": (
+            "Stay in the hangar. Stop beside the ladder at (-11,15), then stop at "
+            "(-15,14), (-18,13), (-8,13) and (-10,15) in order."
+        ),
     },
     "nations-brakmar-platforms-1082": {
         "experiment-entered": "Operate the two controls opposite each other, then the control by the twin doors.",
@@ -231,10 +265,10 @@ _PROGRESSION_HINTS = {
     },
     "nations-nemotilus-1098": {
         "boarded": "Survey the lower cargo hold, then report to Nautilor at the navigation station.",
-        "navigation-reported": "Inspect the sealed hatch on the main deck.",
-        "hatch-inspected": "Find the release control in the machinery bay below the navigation station.",
+        "navigation-reported": "On the main deck, right-click the ladder beside the barrel to inspect the sealed hatch.",
+        "hatch-inspected": "Below the navigation station, use the floor lever between the purple lights.",
         "release-found": "Defeat the sailor guarding the release control.",
-        "release-secured": "Return to the main-deck hatch and descend to the seabed.",
+        "release-secured": "Return to the ladder beside the barrel on the main deck. Use the hatch to reach the seabed.",
     },
     "nations-nemotilus-seabed-1099": {
         "nekark-defeated": "Use the hatch again to reach Merkator.",
@@ -644,16 +678,49 @@ def policy(configuration):
     return selected
 
 
+# The original private visit omitted the first grille. Project its native
+# interaction without changing the controller digest on existing receipts.
+def _prison_grille(selected):
+    return (
+        selected.get("id") == "whisper-prison-1299"
+        and selected.get("map_id") == 1299
+        and _digest(selected)
+        == "560255c7a6229138074fb23c5c9e963e78446828c256f57a7381b35fb4e2f4b3"
+    )
+
+
+def effective_steps(selected):
+    if not _prison_grille(selected):
+        return selected["steps"]
+    return (
+        *selected["steps"],
+        dict(
+            id="prison-entrance-open",
+            kind="interactive",
+            reference=16460,
+            wire_action=0,
+            requires=["prison-arrival"],
+            effects=[
+                dict(
+                    kind="element_state",
+                    **_element_state(16460, 0, False, False, False),
+                )
+            ],
+        ),
+    )
+
+
 def plan(selected, completed, *, kind, reference, wire_action=None):
     """Plan one authentic fact; duplicates and unavailable steps have no effect."""
     if not isinstance(completed, (set, frozenset)):
         raise ValueError("Owned story progress must be a durable receipt set")
-    declared = {row["id"] for row in selected["steps"]}
+    steps = effective_steps(selected)
+    declared = {row["id"] for row in steps}
     if not completed <= declared:
         raise ValueError("Owned story receipt belongs to another profile")
     candidates = [
         row
-        for row in selected["steps"]
+        for row in steps
         if row["kind"] == kind
         and row["reference"] == reference
         and ("wire_action" not in row or row["wire_action"] == wire_action)
@@ -671,7 +738,9 @@ def presentation_state(selected, completed):
         effect["object_id"]: _presentation_effect(selected, None, deepcopy(effect))
         for effect in selected.get("initial_elements", ())
     }
-    for step in selected["steps"]:
+    if _prison_grille(selected):
+        result[16460] = _element_state(16460, 1, True, True, True)
+    for step in effective_steps(selected):
         if step["id"] in completed:
             for effect in step["effects"]:
                 if effect["kind"] == "element_state":
@@ -821,6 +890,21 @@ def _settle(
             return dict(applied=False, packets=[], step=None)
     if not callable(apply_effects):
         raise ValueError("Owned story needs its native mechanic adapters")
+    known_actors = None
+    # In-place exploration milestones can unlock dialogue without reloading
+    # the scene. Only take a snapshot if a speaker depends on this step.
+    if kind in (
+        "world_ready",
+        "emote_performed",
+        "zone_trigger",
+        "trial_success",
+        "scenario_complete",
+    ) and not any(effect["kind"] == "context_refresh" for effect in step["effects"]):
+        from wakfu_server import owned_story_npcs
+
+        known_actors = owned_story_npcs.actors_before_ready(
+            db, store, character, selected, step["id"]
+        )
     # Apply before recording; the enclosing transaction rolls both back on any
     # reward, collision, position, or presentation-adapter failure.
     applied = apply_effects(
@@ -855,6 +939,27 @@ def _settle(
         receipt,
     ):
         raise ValueError("Owned story step receipt raced its native mechanics")
+    # The first bootstrap precedes this receipt. A context refresh supplies
+    # its own full roster, otherwise publish only newly visible identities.
+    if kind == "scenario_complete" and not receipt["refresh_context"]:
+        # A cinematic can unlock an encounter without unlocking a speaker.
+        from wakfu_server import owned_story_admission
+
+        packets.extend(
+            owned_story_admission.retire_scene_actors(
+                character, selected, completed, step["id"]
+            )
+        )
+    if known_actors is not None and not receipt["refresh_context"]:
+        packets.extend(
+            owned_story_npcs.spawn_packets(
+                db,
+                store,
+                character,
+                context_bootstrap=True,
+                known_actor_ids=known_actors,
+            )
+        )
     before = _additional_element_states(selected, completed)
     after = _additional_element_states(selected, completed | {step["id"]})
     changes = [
@@ -891,6 +996,14 @@ def _settle(
             )
             packets.extend(outcome["packets"])
             completed.add(followup["id"])
+    if selected.get("terminal_returns") and any(op == 13613 for op, _ in packets):
+        from wakfu_server.owned_story_terminal_returns import step_return_ready
+        from wakfu_server.dungeon_transition_delivery import transition_quest_packets
+
+        # The step publishes before the next poll performs its automatic exit.
+        # That exit's absolute XP already includes this committed reward.
+        if step_return_ready(selected["terminal_returns"], completed | {step["id"]}):
+            packets = transition_quest_packets(packets)
     return dict(applied=True, packets=packets, step=step["id"])
 
 
@@ -976,7 +1089,7 @@ def initialize(db, session, resolved, *, store):
             )
         )
     if packets:
-        session["entry_mission_packets"] = packets
+        session.setdefault("entry_mission_packets", []).extend(packets)
     # Physical content admission is independent of whether its story is assigned.
     # Optional rescue remains a story offer and requires genuine main progress.
     state = storage.load_locked(db, owner)
@@ -985,21 +1098,141 @@ def initialize(db, session, resolved, *, store):
     session["owned_story_controller"] = dict(owner=owner, policy=selected["id"])
 
 
+def _native_diagonal_approach(db, character, selected, completed, native):
+    """Honor an original QV diagonal on the owner's actual exploration floor."""
+    from wakfu_server import dungeon_runtime, owned_story_mechanics
+    from wakfu_server.combat_geometry import prepare_geometry
+    from wakfu_server.combat_sn_path import NativeSnColumns
+    from wakfu_server.native_interaction_approaches import native_interaction_approaches
+
+    position = tuple(character[key] for key in "xyz")
+    target = tuple(int(native[key]) for key in "xyz")
+    if (
+        abs(position[0] - target[0]) != 1
+        or abs(position[1] - target[1]) != 1
+        or abs(position[2] - target[2]) > 1
+        or not any(
+            step["kind"] == "interactive" and step["reference"] == native["id"]
+            for step in selected["steps"]
+        )
+    ):
+        return False
+    sources = owned_story_mechanics.sources(selected)
+    if not any(row["id"] == native["id"] for row in sources["objects"]):
+        return False
+    payload = bytes.fromhex(native["payload_hex"])
+    if len(payload) < 33:
+        return False
+    _, configuration = dungeon_runtime.configuration_for_instance(
+        db, character["instance_id"]
+    )
+    geometry = prepare_geometry(configuration["topology"]["exploration_geometry"])
+    columns = NativeSnColumns.from_published(character["map_id"])
+    if position not in native_interaction_approaches(
+        geometry,
+        target,
+        direction=payload[30],
+        approach_mask=struct.unpack_from(">H", payload, 31)[0],
+        physical_columns=columns,
+        center_allowed=False,
+    ):
+        return False
+    # Solid scenery may have no walkable center. At least one flank must
+    # connect to this precise floor without crossing a closed story door.
+    blocked = collision_projection(selected, completed, columns=columns)["blocked"]
+    return position not in blocked and any(
+        flank not in blocked and (position, flank) in geometry.edges
+        for flank in (
+            (target[0], position[1], position[2]),
+            (position[0], target[1], position[2]),
+        )
+    )
+
+
 def interact(
     db, store, character, body, *, apply_effects, inspect_only=False, transfer=False
 ):
     """Observe one authenticated native object action, never arbitrary IDs."""
-    from wakfu_server import world_static
-
     if not isinstance(body, bytes) or len(body) != 12:
         raise ValueError("Malformed owned story interaction")
     object_id, action, parameter = struct.unpack(">qHH", body)
     if parameter != 0:
         raise ValueError("Unsupported owned story native action")
+    return _native_action(
+        db,
+        store,
+        character,
+        object_id,
+        action,
+        apply_effects=apply_effects,
+        inspect_only=inspect_only,
+        transfer=transfer,
+    )
+
+
+# These ENV doors have no attached view to click. Only a stop on the
+# entrance side of an authored center door can substitute for native OPEN.
+_PASSAGE_APPROACHES = {
+    "nations-mechamummy-palace-1084": {
+        (6, -27, -23): 26829,
+        (29, -32, -43): 26830,
+        (29, -62, -65): 26831,
+    },
+    "nations-sufokia-temple-1095": {
+        (-21, 0, 0): 27265,
+        (-46, 0, 0): 27274,
+    },
+}
+
+
+def on_passage_arrival(db, store, character, selected, completed, path):
+    from wakfu_server import owned_story_mechanics
+
+    approaches = _PASSAGE_APPROACHES.get(selected["id"])
+    if not approaches or len(path) < 2 or path[-1] == path[-2]:
+        return None
+    position = tuple(character[k] for k in "xyz")
+    object_id = approaches.get(position)
+    if object_id is None or path[-1] != position:
+        return None
+    if not any(
+        row["object_id"] == object_id and row["usable"] and row["blocks_movement"]
+        for row in presentation_state(selected, completed)
+    ) or not owned_story_mechanics.is_story_door(selected, object_id):
+        return None
+    return _native_action(
+        db,
+        store,
+        character,
+        object_id,
+        17,
+        apply_effects=owned_story_mechanics.executor(selected),
+        approach=position,
+    )
+
+
+def _native_action(
+    db,
+    store,
+    character,
+    object_id,
+    action,
+    *,
+    apply_effects,
+    inspect_only=False,
+    transfer=False,
+    approach=None,
+):
+    from wakfu_server import world_static
+
     selected, completed = _scope(db, store, character)
+    if object_id == 16460 and _prison_grille(selected):
+        if tuple(character[k] for k in "xyz") not in ((-2, 0, 0), (-4, 0, 0)):
+            raise ValueError("Stand beside the prison entrance to open it.")
+    steps = effective_steps(selected)
     wire_choices = {
         step["wire_action"]
-        for step in selected["steps"]
+        for step in steps
         if step["kind"] == "interactive"
         and step["reference"] == object_id
         and "wire_action" in step
@@ -1068,6 +1301,14 @@ def interact(
             nearby = tuple(
                 character[k] for k in ("x", "y", "z")
             ) in owned_story_generic_entry.validate_approaches(native, declared)
+    elif (
+        not nearby
+        and native is not None
+        and native.get("type") == "GenericActivableInteractiveElement"
+        and action == 0
+        and declared_transfer is None
+    ):
+        nearby = _native_diagonal_approach(db, character, selected, completed, native)
     if not nearby:
         raise ValueError("Owned story object is outside its native interaction range")
     pending = plan(
@@ -1081,7 +1322,7 @@ def interact(
             and step["kind"] == "interactive"
             and step["reference"] == object_id
             and step.get("wire_action") == action
-            for step in selected["steps"]
+            for step in steps
         )
     ):
         raise ValueError("Complete the required story phase before using this action")
@@ -1103,7 +1344,7 @@ def interact(
     gate_step = pending or next(
         (
             step
-            for step in selected["steps"]
+            for step in steps
             if step["kind"] == "interactive" and step["reference"] == object_id
         ),
         None,
@@ -1116,6 +1357,9 @@ def interact(
         )
         if failure is not None:
             return dict(applied=False, packets=failure, step=None)
+    evidence = dict(object_id=object_id, action=action, parameter=0)
+    if approach is not None:
+        evidence["approach"] = list(approach)
     return _settle(
         db,
         store,
@@ -1124,7 +1368,7 @@ def interact(
         completed,
         kind="interactive",
         reference=object_id,
-        evidence=dict(object_id=object_id, action=action, parameter=parameter),
+        evidence=evidence,
         apply_effects=apply_effects,
     )
 
@@ -1140,13 +1384,58 @@ def is_zone_source(selected, source):
     )
 
 
-def on_zone_trigger(db, store, character, object_id, *, apply_effects):
-    """Accept a native trigger only at its actual committed movement position."""
+def _zone_cell(selected, completed, native, position, path):
+    from wakfu_server import native_interactive_activation
+
+    allowed = set(map(tuple, native_interactive_activation.decode(native)))
+    if position in allowed:
+        return position
+    # Only an actual entry during a validated walk may start a scene in transit.
+    # Position triggers, rewards and object changes still require a stop.
+    if native["type"] != "ZoneTrigger" or len(path) < 3 or path[-1] != position:
+        return None
+    crossed = next(
+        (
+            cell
+            for prev, cell in zip(path, path[1:])
+            if prev not in allowed and cell in allowed
+        ),
+        None,
+    )
+    if crossed is None:
+        return None
+    step = plan(selected, completed, kind="zone_trigger", reference=native["id"])
+    if (
+        step
+        and step["effects"]
+        and all(effect["kind"] == "scenario_event" for effect in step["effects"])
+    ):
+        return crossed
+    return None
+
+
+def movement_zone(selected, completed, objects, path):
+    """Preserve endpoint priority, otherwise use the first eligible scene crossed."""
+    first = len(path)
+    source = None
+    for row in objects:
+        if not is_zone_source(selected, row):
+            continue
+        cell = _zone_cell(selected, completed, row, path[-1], path)
+        if cell == path[-1]:
+            return row["id"]
+        if cell is not None and (index := path.index(cell, 1)) < first:
+            first, source = index, row["id"]
+    return source
+
+
+def on_zone_trigger(
+    db, store, character, object_id, *, apply_effects, accepted_path=()
+):
+    """Recheck the native footprint against the committed walk before settlement."""
     from wakfu_server import world_static
 
     selected, completed = _scope(db, store, character)
-    from wakfu_server import native_interactive_activation
-
     native = next(
         (
             row
@@ -1155,13 +1444,17 @@ def on_zone_trigger(db, store, character, object_id, *, apply_effects):
         ),
         None,
     )
-    allowed = (
-        set()
+    position = tuple(character[k] for k in ("x", "y", "z"))
+    cell = (
+        None
         if native is None
-        else set(map(tuple, native_interactive_activation.decode(native)))
+        else _zone_cell(selected, completed, native, position, accepted_path)
     )
-    if native is None or tuple(character[k] for k in ("x", "y", "z")) not in allowed:
+    if cell is None:
         raise ValueError("Owned story trigger lacks its actual native arrival")
+    evidence = dict(object_id=object_id, position=list(cell))
+    if cell != position:
+        evidence["endpoint"] = list(position)
     return _settle(
         db,
         store,
@@ -1170,9 +1463,7 @@ def on_zone_trigger(db, store, character, object_id, *, apply_effects):
         completed,
         kind="zone_trigger",
         reference=object_id,
-        evidence=dict(
-            object_id=object_id, position=[character[k] for k in ("x", "y", "z")]
-        ),
+        evidence=evidence,
         apply_effects=apply_effects,
     )
 
@@ -1199,7 +1490,7 @@ def on_scene_complete(db, store, character, body, *, pending_step, apply_effects
         pending = pending_scene(db, store, character, selected, completed)
         if pending is None or int(store.now().timestamp() * 1000) < pending["due_ms"]:
             raise ValueError("The story scene has not finished")
-    return _settle(
+    outcome = _settle(
         db,
         store,
         character,
@@ -1210,6 +1501,26 @@ def on_scene_complete(db, store, character, body, *, pending_step, apply_effects
         evidence=dict(callback=event, offered_steps=[row["id"] for row in offered]),
         apply_effects=apply_effects,
     )
+    # scenario/2280.lua moves the leader before ulluEnd. Reconcile the
+    # original landing in the same transaction as 7403. Skipped presentations
+    # settle directly in _settle and never execute this movement.
+    if (
+        outcome["step"] == "present-ullu-scene-seen"
+        and selected["id"] == "zinit-vessel-1121"
+        and selected["map_id"] == 1121
+        and event == 18757
+        and any(
+            effect["kind"] == "scenario_event"
+            and (effect["scenario"], effect["event"]) == (2280, 18757)
+            for source in offered
+            for effect in source["effects"]
+        )
+        and not any(effect["kind"] == "scene_position" for effect in step["effects"])
+    ):
+        from wakfu_server.owned_story_mechanics import move
+
+        outcome["packets"].append(move(db, character, (-11, -231, 0)))
+    return outcome
 
 
 def on_room_victory(db, store, character, fight, original_monsters, *, apply_effects):
@@ -1357,8 +1668,240 @@ def on_room_victory(db, store, character, fight, original_monsters, *, apply_eff
     return outcome
 
 
+_FACTORY_FLOOR_VISITS = (
+    "nations-brakmar-factory-floor-1080",
+    "nations-brakmar-factory-return-1080",
+)
+
+# The original keys trigger scenario events without changing the solid
+# interactive in the passage. Keep the initial pose until the receipt exists.
+_KEYED_PASSAGES = {
+    ("wild-temple-718", 718): {
+        20662: "air-prison-opened",
+        20681: "artifact-passage-opened",
+    },
+}
+_TEMPLE_FIRE_TOTEMS = (20698, 20699, 20664, 20700)
+
+# These installed grilles have no opening effect of their own. The east
+# corridor leads to the bow. The west corridor leads to the second checkpoint.
+_STORY_GRILLES = {
+    # The five entrance doors span the full width of the corridor. After
+    # Flex's first victory, the owner must reach the second room on foot.
+    ("ereboria-5057-flex-lab-1383", 1383): {
+        source: "lab-flex-stage-1-settled" for source in range(33792, 33797)
+    },
+    # The Enurado extraction corridor crosses a passive strip and a Door
+    # strip. Both belong to this visit, independent of the later shortcut.
+    ("enurado-voyager-chest-855", 855): {
+        source: "extraction-floor-reached"
+        for source in (23198, 23199, 23200, 23027, 23028, 23029)
+    },
+    ("wabbit-royal-temple-622", 622): {
+        19725: "temple-entered",
+        19724: "temple-entered",
+        19726: "temple-bow-collected",
+    },
+    # The guardian gate and three passive barriers seal the only path to Amybia.
+    # An account-wide ability alone does not open the chest in this visit.
+    ("ohwymi-sanctuary-807", 807): {
+        21814: "sanctuary-boots-opened",
+        21993: "sanctuary-boots-opened",
+        21994: "sanctuary-boots-opened",
+        21995: "sanctuary-boots-opened",
+    },
+}
+
+
+# A solid interaction covers a hidden portal on the same cell. Only release
+# the cover for the declared route, using the portal's own requirements.
+_COVERED_PORTALS = {
+    ("ohwymi-sanctuary-807", 807): {(21844, 1598): 21813},
+}
+
+
+def _covered_portals(selected):
+    covers = _COVERED_PORTALS.get((selected.get("id"), selected.get("map_id")))
+    if covers:
+        for link in selected.get("native_links", ()):
+            cover = covers.get((link["source_id"], link["destination_id"]))
+            if cover is not None:
+                yield cover, link
+
+
+def supplemental_sources(selected):
+    """Replay passive barriers and their portals without registering actions."""
+    sources = list(_STORY_GRILLES.get((selected.get("id"), selected.get("map_id")), ()))
+    for cover, link in _covered_portals(selected):
+        sources.extend((cover, link["source_id"]))
+    if not sources:
+        return ()
+    from wakfu_server import world_static
+
+    return tuple(world_static._MAPS[selected["map_id"]][source] for source in sources)
+
+
+def _stacked_interactive_states(selected, completed):
+    key = (selected.get("id"), selected.get("map_id"))
+    if key == ("zinit-vessel-1121", 1121) and selected.get("resume_objectives", {}).get(
+        "7521"
+    ) == ["past-ullu-archive-debriefed"]:
+        # The past report unlocks the present Cryo threshold. The earlier
+        # 3604 inspection of this same gate must not open the passage.
+        closed = "past-ullu-archive-debriefed" not in completed
+        return {28031: _element_state(28031, 0, closed, closed, closed)}
+    if key in _STORY_GRILLES or key in _COVERED_PORTALS:
+        from wakfu_server import world_static
+
+        result = {}
+        for source, receipt in _STORY_GRILLES.get(key, {}).items():
+            closed = receipt not in completed
+            if world_static._MAPS[key[1]][source]["type"] == "Door":
+                result[source] = _element_state(
+                    source, int(closed), True, False, closed
+                )
+            else:
+                result[source] = _element_state(source, 1, closed, False, closed)
+        for cover, link in _covered_portals(selected):
+            closed = not set(link["requires"]) <= completed
+            result[cover] = _element_state(cover, 1, closed, False, closed)
+        return result
+    passages = _KEYED_PASSAGES.get(key)
+    if passages:
+        result = {}
+        for step in selected["steps"]:
+            if (
+                selected["id"] == "wild-temple-718"
+                and step["id"] == "temple-entered"
+                and step.get("kind") == "world_ready"
+            ):
+                # All four solid footprints together seal the Fire corridor.
+                # Keep descriptor 237 and its optional 17856 action intact.
+                closed = step["id"] not in completed
+                for source in _TEMPLE_FIRE_TOTEMS:
+                    result[source] = _element_state(source, 1, True, True, closed)
+            if (
+                step.get("kind") != "interactive"
+                or passages.get(step["reference"]) != step["id"]
+            ):
+                continue
+            closed = step["id"] not in completed
+            source = step["reference"]
+            result[source] = _element_state(source, 1, closed, closed, closed)
+        return result
+
+    # The factory grille is a solid GenericIE without an action descriptor.
+    # Only the authenticated arrival releases the original walkable floor.
+    if selected.get("id") in _FACTORY_FLOOR_VISITS and selected.get("map_id") == 1080:
+        closed = "factory-floor-arrived" not in completed
+        return {27090: _element_state(27090, int(closed), closed, False, closed)}
+
+    # The first Bovis door (25596) shares its bridge tile with the solid hand
+    # that triggers the intro. Retire the hand only when the fight opens the door.
+    if selected.get("id") == "bovis-lair-1002" and selected.get("map_id") == 1002:
+        if "bovis-room1-victory" in completed:
+            return {25581: _element_state(25581, 0, False, False, False)}
+        return {}
+
+    # Each of these center-only portals shares its sole approach with a solid
+    # descriptor 953. Keep the native inspection action, but allow standing on
+    # the pile once its portal unlocks. Ignore single-effect scene projections.
+    if (
+        selected.get("id") != "zinit-reef-980"
+        or selected.get("map_id") != 980
+        or not any(step["id"] == "reef-room4-victory" for step in selected["steps"])
+    ):
+        return {}
+    debris = {25403: 25421, 25404: 25422, 25405: 25423}
+    result = {}
+    for link in selected["native_links"]:
+        object_id = debris.get(link["source_id"])
+        if object_id is not None:
+            locked = not set(link["requires"]) <= completed
+            result[object_id] = _element_state(object_id, 1, True, True, locked)
+    return result
+
+
+_DISABLED_CONTROL = bytes.fromhex("01020000000602000101000001010000000000")
+_HIDDEN_CONTROL = bytes.fromhex("01020000000602000100010001010000000000")
+_STORY_CONTROLS = {
+    ("nations-brakmar-platforms-1082", 1082): {
+        26858: ("platform-a", _DISABLED_CONTROL),
+        26915: ("platform-b", _DISABLED_CONTROL),
+        26914: ("platform-c", _DISABLED_CONTROL),
+    },
+    ("enurado-voyager-chest-855", 855): {
+        22553: ("third-lower-panel", _DISABLED_CONTROL)
+    },
+    ("enurado-embassy-864", 864): {22458: ("bottle-confirmed", _HIDDEN_CONTROL)},
+    ("sacrifices-summit-1304", 1304): {32884: ("time-stopped", _DISABLED_CONTROL)},
+}
+
+
+def _control_states(selected, completed, controls):
+    """Expose reviewed private actions missing a native presentation update."""
+    from wakfu_server import world_static
+
+    authored = {effect["object_id"] for effect in selected.get("initial_elements", ())}
+    authored.update(
+        effect["object_id"]
+        for step in selected["steps"]
+        for effect in step["effects"]
+        if effect["kind"] == "element_state"
+    )
+    states = {}
+    for step in selected["steps"]:
+        if step.get("kind") != "interactive" or step.get("wire_action", 0) != 0:
+            continue
+        source = step["reference"]
+        if source in authored or source not in controls:
+            continue
+        expected_step, expected_state = controls[source]
+        native = world_static.dynamic_state(selected["map_id"], source)
+        if step["id"] != expected_step or native != expected_state:
+            continue
+        usable = (
+            plan(
+                selected, completed, kind="interactive", reference=source, wire_action=0
+            )
+            is not None
+        )
+        # Keep the native solid footprint. Reveal the hidden bottle only
+        # between its preparation and its accepted confirmation.
+        state, visible, _, _, solid = struct.unpack_from(">h4B", native, 7)
+        states[source] = _element_state(
+            source, state, bool(visible) or usable, usable, bool(solid)
+        )
+    return states
+
+
 def _additional_element_states(selected, completed):
     identity = selected.get("id")
+    key = (identity, selected.get("map_id"))
+    if key == ("zinit-vessel-1121", 1121):
+        # Preserve the native inspection menu and its original criteria until
+        # the report. Clear the solid visual on settlement and on rehydration.
+        if "past-ullu-archive-debriefed" not in completed:
+            return {}
+        return _stacked_interactive_states(selected, completed)
+    controls = _STORY_CONTROLS.get(key)
+    if controls:
+        states = _stacked_interactive_states(selected, completed)
+        states.update(_control_states(selected, completed, controls))
+        return states
+    if key in _COVERED_PORTALS:
+        states = _stacked_interactive_states(selected, completed)
+        for cover, link in _covered_portals(selected):
+            usable = not states[cover]["blocks_movement"]
+            source = link["source_id"]
+            states[source] = _element_state(source, 1, usable, usable, False)
+        return states
+    if (
+        key in _KEYED_PASSAGES
+        or key in _STORY_GRILLES
+        or identity in ("zinit-reef-980", "bovis-lair-1002", *_FACTORY_FLOOR_VISITS)
+    ):
+        return _stacked_interactive_states(selected, completed)
     if _temple_projection_enabled(selected):
         links = selected["native_transfers"]
         # Native event14244 points to the gate. The subsequent native event14245
@@ -1517,7 +2060,11 @@ def collision_projection(selected, completed, *, columns=None):
 
     rows = {row["id"]: row for row in world_static.objects(selected["map_id"])}
     masks = {True: set(), False: set()}
-    for effect in presentation_state(selected, completed):
+    effects = presentation_state(selected, completed)
+    for effect in (
+        *effects,
+        *_stacked_interactive_states(selected, completed).values(),
+    ):
         native = rows.get(effect["object_id"])
         if native is None or native["type"] not in (
             "Door",
@@ -1560,6 +2107,21 @@ def validate_movement(db, store, character, request, configuration):
     if configuration.get("topology", {}).get("owned_object_trials") is not None:
         from wakfu_server import owned_object_trials
 
+        story = configuration["topology"].get("owned_story_controller") or {}
+        key = (story.get("id"), story.get("map_id"))
+        if key in _KEYED_PASSAGES or key in _STORY_GRILLES:
+            # The trial and story gates share one exploration graph.
+            selected, completed = _scope(
+                db, store, character, check_position=False, lock=False
+            )
+            return owned_object_trials.validate_movement(
+                db,
+                store,
+                character,
+                request,
+                configuration,
+                story_blocked=collision_projection(selected, completed)["blocked"],
+            )
         return owned_object_trials.validate_movement(
             db, store, character, request, configuration
         )

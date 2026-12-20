@@ -7,6 +7,7 @@ import struct
 import tempfile
 import unittest
 from contextlib import contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -84,6 +85,553 @@ class _Store:
 
 
 class OwnedStoryNpcTests(unittest.TestCase):
+    def test_world_ready_publishes_only_new_speakers_after_the_arrival_receipt(self):
+        from wakfu_server import dungeon_runtime_config, owned_story_mechanics
+
+        controller = owned_story_npcs.owned_story_controller
+        directory = ROOT / "server/wakfu_server/maps/owned_story_profiles"
+        for name, quest, next_quest, speaker, visible_at_entry in (
+            ("wild-estate-chief-726.configuration", 1637, 1637, 2801, False),
+            ("wild-estate-sufokia-715.configuration.v2", 1678, 1679, 2811, True),
+            ("frigost-freezz-536.configuration", 1236, 1237, 2421, False),
+        ):
+            configuration = json.loads((directory / f"{name}.json").read_text())
+            selected = configuration["topology"]["owned_story_controller"]
+            route = configuration["route"]
+            admitted = dict(
+                context_route_key=route["key"],
+                context_policy_version=configuration["version"],
+                entry_map_id=route["entry_map_id"],
+                entry_object_id=route["entry_object_id"],
+                entry_destination_id=route["destination_id"],
+            )
+            owner = dict(_Store().current, map_id=selected["map_id"])
+            store = _Store(owner)
+            store.now = lambda: datetime.now(timezone.utc)
+            actor = owned_story_npcs.actor_id(owner["instance_id"], 1)
+            completed = set()
+            progress = state(running=[quest])
+
+            def record(_db, _character_id, _key, receipt):
+                completed.add(receipt["step"])
+                return True
+
+            def apply(*_args):
+                progress.update(state(running=[next_quest]))
+                return [(13832, b"arrival")]
+
+            def bootstrap():
+                return owned_story_npcs.spawn_packets(
+                    store.db, store, owner, context_bootstrap=True
+                )
+
+            with (
+                self.subTest(controller=name),
+                patch.object(store.db, "fetchone", return_value=admitted),
+                patch.object(controller, "recognizes_instance", return_value=True),
+                patch.object(controller, "_scope", return_value=(selected, completed)),
+                patch.object(
+                    controller.storage, "record_event", side_effect=record
+                ) as write,
+                patch.object(controller.storage, "load_locked", return_value=progress),
+                patch.object(
+                    dungeon_runtime_config,
+                    "pinned_configuration",
+                    return_value=configuration,
+                ),
+                patch.object(
+                    owned_story_npcs.owned_story_refresh, "pending", return_value=None
+                ),
+                patch.object(owned_story_mechanics, "executor", return_value=apply),
+            ):
+                initial = bootstrap()
+                self.assertEqual(len(initial), int(visible_at_entry))
+                self.assertEqual(owned_story_npcs.rows(store.db, store, owner), [])
+                arrival = controller.on_world_ready(store.db, store, owner)
+                self.assertTrue(arrival["applied"])
+                self.assertEqual(arrival["packets"][0], (13832, b"arrival"))
+                ((opcode, payload),) = initial + arrival["packets"][1:]
+                self.assertEqual(
+                    (opcode, struct.unpack_from(">q", payload, 3)[0]), (12608, actor)
+                )
+                (row,) = owned_story_npcs.rows(store.db, store, owner)
+                self.assertEqual(
+                    (row["actor_id"], row["reference_id"]), (actor, speaker)
+                )
+                self.assertEqual(
+                    controller.on_world_ready(store.db, store, owner)["packets"], []
+                )
+                write.assert_called_once()
+                self.assertEqual(bootstrap(), [(opcode, payload)])
+
+    def test_castuc_chief_appears_once_after_the_herald_accepts_yes(self):
+        controller = owned_story_npcs.owned_story_controller
+        directory = ROOT / "server/wakfu_server/maps/owned_story_profiles"
+        config = json.loads(
+            (directory / "ohwymi-castuc-camp-800.configuration.v2.json").read_text()
+        )
+        selected = config["topology"]["owned_story_controller"]
+        owner = dict(_Store().current, map_id=800, x=-16, y=-8)
+        store = _Store(owner)
+        store.db.version = config["version"]
+        store.now = lambda: datetime.now(timezone.utc)
+        actor = owned_story_npcs.actor_id(owner["instance_id"], 5)
+        anchor = dict(owner, x=-12, y=-11)
+        completed = {"camp-arrived"}
+        progress = state(
+            running=(1755,), completed=(1754,), objectives=(3815, 3816, 3817)
+        )
+
+        def bootstrap():
+            return owned_story_npcs.spawn_packets(
+                store.db, store, owner, context_bootstrap=True
+            )
+
+        def apply(_db, _store, _character, effects):
+            self.assertEqual(
+                effects,
+                [dict(kind="quest_objective", quest_id=1755, objective_id=3836)],
+            )
+            progress["objectives"].append(3836)
+            return [(13832, b"audience")]
+
+        def record(_db, _character_id, _key, receipt):
+            completed.add(receipt["step"])
+            return True
+
+        def affirm():
+            return controller._settle(
+                store.db,
+                store,
+                owner,
+                selected,
+                completed.copy(),
+                kind="emote_performed",
+                reference=20025,
+                evidence={"emote": 20025},
+                apply_effects=apply,
+            )
+
+        with (
+            patch.object(controller, "recognizes_instance", return_value=True),
+            patch.object(controller, "_scope", return_value=(selected, completed)),
+            patch.object(
+                controller.storage, "record_event", side_effect=record
+            ) as write,
+            patch.object(controller.storage, "load_locked", return_value=progress),
+            patch.object(
+                owned_story_npcs.owned_story_refresh, "pending", return_value=None
+            ),
+            patch("wakfu_server.environment_interactions._guard"),
+        ):
+            self.assertEqual(bootstrap(), [])
+            with patch.object(store, "current", anchor), self.assertRaises(ValueError):
+                owned_story_npcs.begin(store, 7, "generation", anchor, actor, 519)
+            result = affirm()
+            self.assertEqual(result["step"], "chief-audience-confirmed")
+            self.assertEqual(result["packets"][0], (13832, b"audience"))
+            (spawn,) = [packet for packet in result["packets"] if packet[0] == 12608]
+            self.assertEqual(struct.unpack_from(">q", spawn[1], 3)[0], actor)
+            self.assertEqual(bootstrap(), [spawn])
+            self.assertEqual(affirm()["packets"], [])
+            write.assert_called_once()
+            self.assertEqual(progress["objectives"].count(3836), 1)
+            (row,) = owned_story_npcs.rows(store.db, store, anchor)
+            self.assertEqual(
+                (row["reference_id"], row["action_ids"], row["action_criterion"]),
+                (2997, [519], "IsAchievementObjectiveComplete(3836)"),
+            )
+            with patch.object(store, "current", anchor):
+                session, _ = owned_story_npcs.begin(
+                    store, 7, "generation", anchor, actor, 519
+                )
+            self.assertEqual(session.owned_story_npc["actor_id"], actor)
+
+    def test_zone_and_trial_receipts_publish_only_the_newly_visible_speaker(self):
+        controller = owned_story_npcs.owned_story_controller
+        directory = ROOT / "server/wakfu_server/maps/owned_story_profiles"
+        for (
+            name,
+            kind,
+            reference,
+            prerequisites,
+            quest,
+            objective,
+            following,
+            speaker,
+        ) in (
+            (
+                "ohwymi-cemetery-801",
+                "zone_trigger",
+                21807,
+                {"cemetery-arrived", "entrance-marked"},
+                1757,
+                3823,
+                1758,
+                3037,
+            ),
+            (
+                "saharach-spore-room-803",
+                "trial_success",
+                1,
+                {"spore-room-entered"},
+                1762,
+                3828,
+                1762,
+                2979,
+            ),
+        ):
+            config = json.loads((directory / f"{name}.configuration.json").read_text())
+            selected = config["topology"]["owned_story_controller"]
+            owner = dict(_Store().current, map_id=selected["map_id"])
+            store = _Store(owner)
+            store.db.version = config["version"]
+            store.now = lambda: datetime.now(timezone.utc)
+            actor = owned_story_npcs.actor_id(owner["instance_id"], 1)
+            completed = set()
+            progress = state(running=(quest,))
+
+            def record(_db, _character_id, _key, receipt):
+                completed.add(receipt["step"])
+                return True
+
+            def apply(_db, _store, _character, effects):
+                self.assertIn(
+                    dict(
+                        kind="quest_objective", quest_id=quest, objective_id=objective
+                    ),
+                    effects,
+                )
+                progress.update(
+                    state(
+                        running=(following,),
+                        objectives=(objective,),
+                        completed=(quest,) if following != quest else (),
+                    )
+                )
+                return [(13832, b"objective")]
+
+            def settle():
+                return controller._settle(
+                    store.db,
+                    store,
+                    owner,
+                    selected,
+                    completed.copy(),
+                    kind=kind,
+                    reference=reference,
+                    evidence={"reference": reference},
+                    apply_effects=apply,
+                )
+
+            def bootstrap():
+                return owned_story_npcs.spawn_packets(
+                    store.db, store, owner, context_bootstrap=True
+                )
+
+            with (
+                self.subTest(controller=name),
+                patch.object(controller, "recognizes_instance", return_value=True),
+                patch.object(controller, "_scope", return_value=(selected, completed)),
+                patch.object(
+                    controller.storage, "record_event", side_effect=record
+                ) as write,
+                patch.object(controller.storage, "load_locked", return_value=progress),
+                patch.object(
+                    owned_story_npcs.owned_story_refresh, "pending", return_value=None
+                ),
+            ):
+                self.assertEqual(settle()["packets"], [])
+                write.assert_not_called()
+                completed.update(prerequisites)
+                self.assertEqual(bootstrap(), [])
+                self.assertEqual(owned_story_npcs.rows(store.db, store, owner), [])
+                packets = settle()["packets"]
+                self.assertEqual(packets[0], (13832, b"objective"))
+                (spawn,) = [packet for packet in packets if packet[0] == 12608]
+                self.assertEqual(struct.unpack_from(">q", spawn[1], 3)[0], actor)
+                (row,) = owned_story_npcs.rows(store.db, store, owner)
+                self.assertEqual(
+                    (row["actor_id"], row["reference_id"]), (actor, speaker)
+                )
+                self.assertEqual(settle()["packets"], [])
+                write.assert_called_once()
+                self.assertEqual(bootstrap(), [spawn])
+
+    def test_ullu_retires_before_its_scene_and_only_milo_returns_after_credit(self):
+        from wakfu_server import owned_story_mechanics
+
+        controller = owned_story_npcs.owned_story_controller
+        selected = json.loads(
+            (
+                ROOT
+                / "server/wakfu_server/maps/owned_story_profiles/nations-aftermath-1117.json"
+            ).read_text()
+        )
+        for reconnect in (False, True):
+            owner = dict(_Store().current, map_id=1117, x=0, y=1)
+            store = _Store(owner)
+            now = 100
+            store.now = lambda: datetime.fromtimestamp(now, timezone.utc)
+            completed = {"aftermath-entered"}
+            ullu, milo = (
+                owned_story_npcs.actor_id(owner["instance_id"], slot) for slot in (1, 2)
+            )
+
+            def record(_db, _owner, _key, receipt):
+                completed.add(receipt["step"])
+                return True
+
+            def bootstrap():
+                return [
+                    struct.unpack_from(">q", payload, 3)[0]
+                    for opcode, payload in owned_story_npcs.spawn_packets(
+                        store.db, store, owner, context_bootstrap=True
+                    )
+                    if opcode == 12608
+                ]
+
+            with (
+                self.subTest(reconnect=reconnect),
+                patch.object(controller, "recognizes_instance", return_value=True),
+                patch.object(controller, "_scope", return_value=(selected, completed)),
+                patch.object(controller.storage, "record_event", side_effect=record),
+                patch.object(
+                    controller.storage,
+                    "load_locked",
+                    return_value=state(running=[3014]),
+                ),
+                patch.object(
+                    owned_story_npcs.owned_story_refresh, "pending", return_value=None
+                ),
+                patch.object(
+                    owned_story_mechanics, "_presentation_claim", return_value=True
+                ),
+                patch("wakfu_server.environment_interactions._guard"),
+                patch(
+                    "wakfu_server.achievements.owned_quest_encounters._advance",
+                    return_value=[],
+                ) as earn,
+                patch.object(
+                    store.db,
+                    "fetchone",
+                    return_value=dict(
+                        context_policy_version=1, payload={"created_ms": 100_000}
+                    ),
+                ),
+            ):
+                self.assertEqual(bootstrap(), [ullu])
+                session, packets = owned_story_npcs.begin(
+                    store, 7, "lease", owner, ullu, 838
+                )
+                self.assertIsNone(session)
+                self.assertEqual(
+                    packets,
+                    [
+                        (12304, struct.pack(">BBBBq", 0, 0, 1, 1, ullu)),
+                        (13411, struct.pack(">BiiBq", 0, 18153, 2215, 1, owner["id"])),
+                    ],
+                )
+                self.assertEqual(bootstrap(), [])
+                with self.assertRaisesRegex(ValueError, "unavailable"):
+                    owned_story_npcs.begin(store, 7, "lease", owner, ullu, 838)
+                earn.assert_not_called()
+                if reconnect:
+                    self.assertFalse(
+                        controller.complete_due_scene(store.db, store, owner)["applied"]
+                    )
+                    now += 58
+                    controller.complete_due_scene(store.db, store, owner)
+                else:
+                    controller.on_scene_complete(
+                        store.db,
+                        store,
+                        owner,
+                        struct.pack(">i", 18153),
+                        pending_step=(owner["instance_id"], "ullu-scene-complete"),
+                        apply_effects=owned_story_mechanics.executor(selected),
+                    )
+                earn.assert_called_once()
+                self.assertEqual(earn.call_args.args[4], 6348)
+                self.assertEqual(bootstrap(), [milo])
+                self.assertFalse(
+                    controller.complete_due_scene(store.db, store, owner)["applied"]
+                )
+
+    def test_maritime_bootstrap_shows_resident_speakers_without_unlocking_dialogue(
+        self,
+    ):
+        controller = owned_story_npcs.owned_story_controller
+        for identity, quest, speaker, action, ready, finished in (
+            (
+                "nations-nemotilus-1098",
+                3011,
+                4170,
+                809,
+                "hold-surveyed",
+                "navigation-reported",
+            ),
+            (
+                "nations-nemotilus-merkator-1099",
+                3011,
+                4183,
+                814,
+                "audience-arrived",
+                "agreement-accepted",
+            ),
+            (
+                "nations-aftermath-1117",
+                3014,
+                4276,
+                838,
+                "aftermath-entered",
+                "ullu-scene-offered",
+            ),
+        ):
+            selected = {"id": identity}
+            completed = set()
+            owner = dict(_Store().current, map_id=int(identity.rsplit("-", 1)[1]))
+            store = _Store(owner)
+            actor = owned_story_npcs.actor_id(owner["instance_id"], 1)
+            with (
+                self.subTest(controller=identity),
+                patch.object(controller, "recognizes_instance", return_value=True),
+                patch.object(controller, "_scope", return_value=(selected, completed)),
+                patch.object(
+                    owned_story_npcs.owned_story_refresh, "pending", return_value=None
+                ),
+                patch.object(
+                    owned_story_npcs.storage,
+                    "load_locked",
+                    return_value=state(running=[quest]),
+                ),
+            ):
+
+                def bootstrap():
+                    return owned_story_npcs.spawn_packets(
+                        store.db, store, owner, context_bootstrap=True
+                    )
+
+                if owner["map_id"] == 1099:
+                    # The first dive visits the same terrain without Merkator.
+                    with patch.dict(selected, id="nations-nemotilus-seabed-1099"):
+                        self.assertEqual(bootstrap(), [])
+                ((opcode, payload),) = bootstrap()
+                self.assertEqual(
+                    (opcode, struct.unpack_from(">q", payload, 3)[0]), (12608, actor)
+                )
+                self.assertEqual(owned_story_npcs.rows(store.db, store, owner), [])
+                completed.add(ready)
+                (row,) = owned_story_npcs.rows(store.db, store, owner)
+                self.assertEqual(
+                    (row["actor_id"], row["reference_id"], row["action_ids"]),
+                    (actor, speaker, [action]),
+                )
+                completed.add(finished)
+                self.assertEqual(owned_story_npcs.rows(store.db, store, owner), [])
+                self.assertEqual(bootstrap(), [])
+
+    def test_cemetery_mimi_requires_discovery_and_the_same_qualified_public_reply(self):
+        from wakfu_server import environment_interactions, quest_npc
+        from wakfu_server.achievements import conversation
+
+        store = _Store(dict(_Store().current, map_id=1034, x=26, y=-45, z=-4))
+        owner = store.current
+        selected = {"id": "old-bonta-cemetery-1034"}
+        flags = {"team-defeated", "khan-answered"}
+        progress = state(running=[2767], completed=[2766], objectives=[5573])
+        actor = owned_story_npcs.actor_id(owner["instance_id"], 2)
+        public = dict(
+            actor_id=-2251799934992767,
+            reference_id=3905,
+            map_id=1034,
+            instance_id=0,
+            x=26,
+            y=-46,
+            z=-4,
+            direction=3,
+            action_ids=[732],
+            dialogue_root=3381,
+            interaction_range=1,
+            enabled=True,
+        )
+        item = dict(
+            row=public,
+            quest_id=2767,
+            activation_policy="already_running",
+            graph=[[3381, 8365, 0], [3381, 8342, 0]],
+            interaction_anchor=dict(x=26, y=-45, z=-4),
+        )
+        definition = dict(d=2767, cjJ=[dict(d=5574)])
+        key = (3905, 732, 3381, 8365)
+        binding = conversation.QualifiedConversation(
+            2767,
+            5574,
+            *key,
+            conversation.placement_signature(public),
+            conversation._digest(definition),
+        )
+        publication = ({"placements": [item]}, {2767: definition}, {key: binding})
+
+        def settle(
+            db,
+            store,
+            character,
+            session,
+            qualified,
+            definition,
+            *,
+            speaker_row,
+            **request,
+        ):
+            fact = conversation.authorize_fact(
+                character, speaker_row, session, qualified, definition, **request
+            )
+            self.assertEqual((fact["speaker_id"], fact["objective_id"]), (actor, 5574))
+            return dict(packets=[(13832, b"qualified")])
+
+        controller = owned_story_npcs.owned_story_controller
+        with (
+            patch.object(controller, "recognizes_instance", return_value=True),
+            patch.object(controller, "_scope", return_value=(selected, flags)),
+            patch.object(
+                owned_story_npcs.owned_story_refresh, "pending", return_value=None
+            ),
+            patch.object(
+                owned_story_npcs.storage, "load_locked", return_value=progress
+            ),
+            patch.object(environment_interactions, "_guard"),
+            patch.object(quest_npc, "publication", return_value=publication),
+            patch.object(quest_npc, "_row", return_value=(public, item)),
+            patch.object(conversation, "settle", side_effect=settle) as earned,
+            patch.object(mission_toolkit, "settle") as legacy,
+        ):
+            packets = owned_story_npcs.spawn_packets(
+                store.db, store, owner, context_bootstrap=True
+            )
+            self.assertEqual(len(packets), 1)
+            self.assertIn(struct.pack(">q", actor), packets[0][1])
+            with self.assertRaisesRegex(ValueError, "unavailable"):
+                owned_story_npcs.begin(store, 7, "lease", owner, actor, 732)
+            flags.add("stadium-discovered")
+            session, _ = owned_story_npcs.begin(store, 7, "lease", owner, actor, 732)
+            body = struct.pack(">ii", 3381, 8365)
+            with (
+                patch.dict(public, x=25),
+                self.assertRaisesRegex(ValueError, "published"),
+            ):
+                owned_story_npcs.choose(store, 7, "lease", owner, session, body)
+            earned.assert_not_called()
+            result = owned_story_npcs.choose(store, 7, "lease", owner, session, body)
+            self.assertIn((13832, b"qualified"), result["packets"])
+            progress.update(
+                state(running=[2768], completed=[2766, 2767], objectives=[5573, 5574])
+            )
+            with self.assertRaises(ValueError):
+                owned_story_npcs.choose(store, 7, "lease", owner, session, body)
+            earned.assert_called_once()
+            legacy.assert_not_called()
+
     def _rows(
         self,
         *,
@@ -95,7 +643,6 @@ class OwnedStoryNpcTests(unittest.TestCase):
     ):
         store = _Store()
         with (
-            patch.object(owned_story_npcs, "profiles", return_value=(profile(),)),
             patch.object(
                 owned_story_npcs.owned_story_controller,
                 "recognizes_instance",
@@ -124,6 +671,9 @@ class OwnedStoryNpcTests(unittest.TestCase):
         self,
     ):
         accepted = self._rows()
+        self.assertEqual(self._rows(version=2), accepted)
+        self.assertEqual(self._rows(version=2, completed=set()), [])
+        self.assertEqual(self._rows(version=2, pending={"pending": True}), [])
         self.assertEqual(len(accepted), 1)
         row = accepted[0]
         self.assertEqual(
@@ -132,7 +682,7 @@ class OwnedStoryNpcTests(unittest.TestCase):
         )
         for conditions in (
             {"selected_id": "other-controller"},
-            {"version": 2},
+            {"version": 3},
             {"completed": set()},
             {"progress": state(running=())},
             {"pending": {"pending": True}},
@@ -481,9 +1031,103 @@ class OwnedStoryNpcTests(unittest.TestCase):
         owned_story_npcs.profiles.cache_clear()
         loaded = owned_story_npcs.profiles()
         selected = [row for row in loaded if row["id"] == "zinit-shore-980"]
-        self.assertEqual(len(selected), 1)
-        self.assertEqual(selected[0]["npcs"][0]["objective_id"], 5305)
+        self.assertEqual(selected, [profile(), dict(profile(), policy_version=2)])
+        sailor = selected[0]["npcs"][0]
+        self.assertEqual(sailor["objective_id"], 5305)
+        # Model 1300059 supplies only 1_AnimStatique for its idle pose.
+        self.assertEqual(sailor["direction"], 1)
+        self.assertEqual((sailor["x"], sailor["y"], sailor["z"]), (16, -1, -6))
+        row = self._rows(version=2)[0]
+        owner = dict(_Store().current, **sailor["interaction_anchor"])
+        self.assertTrue(owned_story_npcs._nearby(owner, row))
         owned_story_npcs.profiles.cache_clear()
+
+    def test_factory_bootstrap_renders_four_speakers_before_sequential_dialogues(self):
+        from wakfu_server.combat_geometry import prepare_geometry
+        from wakfu_server.npc_approach_target import approach_cells
+
+        store = _Store(dict(_Store().current, map_id=1063))
+        owner = store.current
+        completed = set()
+        controller = owned_story_npcs.owned_story_controller
+        actors = {
+            i: owned_story_npcs.actor_id(owner["instance_id"], i) for i in range(1, 5)
+        }
+        with (
+            patch.object(controller, "recognizes_instance", return_value=True),
+            patch.object(
+                controller,
+                "_scope",
+                return_value=({"id": "nations-brakmar-factory-1063"}, completed),
+            ),
+            patch.object(
+                owned_story_npcs.owned_story_refresh, "pending", return_value=None
+            ),
+            patch.object(
+                owned_story_npcs.storage,
+                "load_locked",
+                return_value=state(running=[2771]),
+            ),
+        ):
+            packets = owned_story_npcs.spawn_packets(
+                store.db, store, owner, context_bootstrap=True
+            )
+            self.assertCountEqual(
+                [
+                    (opcode, struct.unpack_from(">q", body, 3)[0])
+                    for opcode, body in packets
+                ],
+                [(12608, identity) for identity in actors.values()],
+            )
+            savhanna = next(
+                row
+                for row in owned_story_npcs.rows(store.db, store, owner, rendering=True)
+                if row["actor_id"] == actors[2]
+            )
+            stance, stage = (-24, 13, 0), (-23, 13, 0)
+            self.assertEqual(tuple(savhanna[k] for k in "xyz"), stage)
+            # Model 117904043 lacks the west-facing 5_AnimStatique.
+            self.assertEqual(savhanna["direction"], 3)
+            self.assertEqual(
+                tuple(savhanna["interaction_anchor"][k] for k in "xyz"), stance
+            )
+            geometry = prepare_geometry(
+                json.loads(
+                    (
+                        ROOT
+                        / "server/wakfu_server/maps/owned_story_profiles"
+                        / "nations-brakmar-factory-1063.exploration.json"
+                    ).read_text()
+                )
+            )
+            self.assertIn((stance, stage), geometry.edges)
+            self.assertIn((stage, stance), geometry.edges)
+            self.assertIn(stance, approach_cells(geometry, savhanna))
+            self.assertEqual(owned_story_npcs.rows(store.db, store, owner), [])
+            for flag, actor, reply in (
+                ("factory-loaded", 1, 8935),
+                ("lebbocq-factory-briefing", 1, 9116),
+                ("lebbocq-factory-attempt", 2, 8970),
+                ("savhanna-guidance", 3, 8973),
+                ("skrapur-guidance", 4, 8971),
+                ("tonguetwist-guidance", 1, 8930),
+            ):
+                completed.add(flag)
+                with self.subTest(flag=flag):
+                    rows = owned_story_npcs.rows(store.db, store, owner)
+                    self.assertEqual(
+                        [(row["actor_id"], row["choice_id"]) for row in rows],
+                        [(actors[actor], reply)],
+                    )
+                    # Reselecting mid-route must keep Lebbocq for the final reply.
+                    visible = owned_story_npcs.rows(
+                        store.db, store, owner, rendering=True
+                    )
+                    self.assertEqual(
+                        sum(row["actor_id"] == actors[1] for row in visible), 1
+                    )
+            completed.add("lebbocq-local-customs")
+            self.assertEqual(owned_story_npcs.rows(store.db, store, owner), [])
 
     def test_frigost_priest_renders_before_cures_but_requires_all_ten_to_interact(self):
         priest = next(

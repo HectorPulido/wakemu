@@ -4,6 +4,7 @@ The installed client proves subscriptions, not the official server publisher.
 This extends the existing documented outcome policy without broadcasting to
 consumable counters or manufacturing a triggering running-effect context.
 """
+
 from collections.abc import Mapping
 from copy import deepcopy
 
@@ -31,17 +32,34 @@ def _closure(entries, roots):
 
 def _qualified_sources(fight):
     from .combat_owned_equipment_pin import (
-        preparation_for_actor,
+        _actor_pin_payload,
+        compiled_for_fight,
         execution_state_references,
     )
     from .combat_server_spell import compiled_runtime_catalog
+    from .combat_static_catalogs import CompiledEffects, ImmutableCatalog
 
     initialized = getattr(fight, "native_owned_equipment_initializations", {})
+    # Composition validates every owner's pin, contract and level. Share it
+    # only during this read of the native immutable pins. Each delivery after
+    # a synchronous callback starts fresh, including its live source closure.
+    pins = getattr(fight, "native_owned_equipment_sources", {})
+    share = (
+        type(initialized) is dict
+        and type(pins) is dict
+        and all(type(pin) is ImmutableCatalog for pin in pins.values())
+        and all(type(marker) is dict for marker in initialized.values())
+    )
+    compiled = base = None
     result = []
     for actor_id, marker in initialized.items():
         if not marker.get("sources"):
             continue
-        preparation = preparation_for_actor(fight, actor_id, compiled_runtime_catalog())
+        catalog = compiled_runtime_catalog()
+        payload = _actor_pin_payload(fight, actor_id)
+        if not share or type(catalog) is not CompiledEffects or base is not catalog:
+            compiled = compiled_for_fight(fight, catalog)
+            base = catalog
         actual = {
             (
                 source["uid"],
@@ -52,7 +70,7 @@ def _qualified_sources(fight):
             )
             for source in marker["sources"]
         }
-        for source in preparation["sources"]:
+        for source in payload["sources"]:
             identity = (
                 source["uid"],
                 source["reference"],
@@ -67,7 +85,7 @@ def _qualified_sources(fight):
                         source,
                         execution_state_references(
                             source,
-                            preparation["compiled"],
+                            compiled,
                         ),
                     )
                 )
@@ -147,9 +165,11 @@ def _scope(fight, entries, sources):
                 caster = (
                     invocation.get("caster_id")
                     if isinstance(invocation, Mapping)
-                    else payload.get("caster_id")
-                    if isinstance(payload, Mapping)
-                    else None
+                    else (
+                        payload.get("caster_id")
+                        if isinstance(payload, Mapping)
+                        else None
+                    )
                 )
                 if caster == owner_id:
                     seeds.add(entry.uid)

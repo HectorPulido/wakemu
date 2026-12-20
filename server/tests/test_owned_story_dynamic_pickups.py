@@ -1,13 +1,14 @@
 """Focused producer checks for the native Temple decoration pickup."""
+
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import struct
 import unittest
 from unittest.mock import Mock, patch
 
 from wakfu_server import owned_story_dynamic_pickups as pickups
-
 
 PROFILE_DIR = (
     Path(__file__).parents[1] / "wakfu_server" / "maps" / "owned_story_profiles"
@@ -85,6 +86,42 @@ class OwnedStoryDynamicPickupTests(unittest.TestCase):
             else:
                 grant.return_value = [(12705, b"item-grant")]
             yield grant
+
+    def test_relic_uses_native_visible_facing_and_restores_existing_pickup_uid(self):
+        with self._run() as grant:
+            published = pickups.packets(self.db, self.store, self.character)
+            self.assertEqual(len(published), 1)
+            opcode, body = published[0]
+            self.assertEqual(opcode, 13664)
+            self.assertEqual(struct.unpack_from(">hqqH", body), (1, 8800123, 21295, 31))
+            self.assertEqual(
+                struct.unpack_from(">BBIBiihBq?i", body, 20),
+                (1, 3, 6, 0, -14, 59, -24, 1, 91, False, 17885),
+            )
+            (packed,) = struct.unpack_from(">q", body, 51)
+            self.assertEqual(
+                (
+                    (packed >> 28 & 262143) - 131071,
+                    (packed >> 10 & 262143) - 131071,
+                    (packed & 1023) - 511,
+                ),
+                (-14, 59, -24),
+            )
+            saved = self.db.publications["owned-dynamic-pickup:9901:bwork-artifact"][
+                "payload"
+            ]
+            self.assertEqual(self.row["direction"], 0)
+            self.assertEqual(
+                saved["source_sha256"], pickups.controller._digest(self.row)
+            )
+            with patch(
+                "wakfu_server.npc_actor_identity.allocate_block",
+                side_effect=AssertionError,
+            ):
+                self.assertEqual(
+                    pickups.packets(self.db, self.store, self.character), published
+                )
+            grant.assert_not_called()
 
     def test_actual_decoration_requires_prior_victory_owner_pose_and_awards_once(self):
         declaration = pickups.policy(self.selected)

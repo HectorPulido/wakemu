@@ -174,6 +174,9 @@ def finish(store, db, account_id, generation, character_id, fight_id):
         or row["session_generation"] not in (None, generation)
     ):
         raise ValueError("Missing or aborted owned durable fight")
+    # Achievement settlement will lock the account. Match Intergame's
+    # account-before-session order from the start of the award transaction.
+    db.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,))
     store.lock_character(db, account_id, generation, character_id)
     db.execute("UPDATE combat_fights SET status='finished' WHERE id=%s", (fight_id,))
 
@@ -253,7 +256,6 @@ def settle_shared(
         ).fetchone()
         if finalizer is None or finalizer["session_generation"] != generation:
             raise ValueError("Finalizer no longer owns the durable fight lease")
-        store.lock_character(db, account_id, generation, character_id)
         rows = tuple(
             db.execute(
                 "SELECT p.character_id,p.account_id,p.team,p.session_generation,"
@@ -264,6 +266,13 @@ def settle_shared(
                 (fight.id,),
             )
         )
+        # Progression can touch every owner's account, including offline peers.
+        # Lock them in stable order before the finalizer lease or any character.
+        db.execute(
+            "SELECT id FROM accounts WHERE id=ANY(%s) ORDER BY id FOR UPDATE",
+            (sorted({row["account_id"] for row in rows}),),
+        )
+        store.lock_character(db, account_id, generation, character_id)
         for row in rows:
             locked = db.execute(
                 "SELECT id FROM characters WHERE id=%s AND account_id=%s "

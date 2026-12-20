@@ -1,4 +1,5 @@
 """Refresh existing owned spellbooks and roster levels after progression."""
+
 from wakfu_server import wire
 
 
@@ -61,6 +62,19 @@ def combat_return(
     # The preceding world bootstrap recomputes the selected native biB sheet.
     # Format10 restores its current HP but carries no HP maximum. Publish the
     # owned limits after that bootstrap, just as for the loaded heroes below.
+    # After fight teardown the first selection reattaches native aptitude
+    # effects (eUJ.ax). Do this before the existing limits, so the later
+    # world selection removes and reapplies the same HP modifier. At full
+    # health no regeneration tick would invalidate a stale heart gauge.
+    if (
+        character.get("hp", 0) > 0
+        and character["hp"] == character.get("max_hp")
+        and "active_build_index" in character
+    ):
+        from wakfu_server import aptitudes, builds
+
+        if aptitudes.bonuses(character)["percentages"].get(1, 0) > 0:
+            packets.append(builds.selection_message(character))
     packets.append(hero_wire.statistics(character))
     participants = set(participant_ids)
     for hero in roster:

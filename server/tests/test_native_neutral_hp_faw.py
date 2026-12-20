@@ -1,7 +1,9 @@
 """Pinned scene faW construction reuses native HP/Qf/QI without a fighter."""
+
 from copy import deepcopy
 import json
 from pathlib import Path
+import struct
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -11,8 +13,8 @@ from wakfu_server import combat_environment_glyphs as environment
 from wakfu_server.combat_neutral_faw_hp import SCHEMA, prototype_digest
 from wakfu_server.combat_fake_fighter_resources import fake_fighter_hp_state
 from wakfu_server.combat_fake_fighter_resources import fake_fighter_hp_resources
+from wakfu_server.combat_fake_fighter_resources import update_fake_fighter_hp
 from wakfu_server import owned_story_victory_qualification
-
 
 DEFINITIONS = json.loads(
     (Path(__file__).parent / "fixtures/native_bovis_pillar_prototypes.json").read_text()
@@ -32,6 +34,64 @@ def declaration(reference=986):
 
 
 class NeutralHPFawTests(unittest.TestCase):
+    def test_wild_estate_cask_facing_preserves_neutral_hp_and_reconnect_slot(self):
+        from wakfu_server.combat_effect_area import native_effect_areas
+
+        profiles = Path(__file__).parents[1] / "wakfu_server/maps/owned_story_profiles"
+        for name, reference in (("cure-720", 630), ("excavation-717", 633)):
+            with self.subTest(scene=name):
+                profile = profiles / f"wild-estate-{name}-encounters.json"
+                scene = json.loads(profile.read_text())["rooms"][0]["encounter_scene"]
+                definition = native_effect_areas()[str(reference)]
+                self.assertEqual(definition["visual"][0], "10145")
+                source = dict(
+                    scene["native_initial_glyphs"][0],
+                    uid=999,
+                    policy=scene["policy_id"],
+                    authority=scene["authority"],
+                    source=bootstrap.constructor_source(definition),
+                )
+                fight = SimpleNamespace(
+                    actors={7: object()},
+                    walkable={tuple(source["cell"])},
+                    native_environment_glyph_constructors=(source,),
+                    native_effect_areas={},
+                )
+
+                def expected(slot, hp):
+                    return struct.pack(
+                        ">qqiihqhibii",
+                        reference,
+                        999,
+                        *source["cell"],
+                        0,
+                        0,
+                        1,
+                        slot,
+                        100,
+                        hp,
+                    )
+
+                self.assertEqual(
+                    environment.environment_sections(fight, viewer_id=7),
+                    [expected(-1, 100)],
+                )
+                row = bootstrap.glyph_row(source, definition)
+                row["native_obstacle_id"] = 3
+                row["native_obstacle_source"] = "QI.f(QK)"
+                update_fake_fighter_hp(row, definition, 37)
+                fight.native_effect_areas[999] = row
+                fight.native_environment_glyphs_installed = True
+                self.assertEqual(
+                    environment.environment_sections(fight, viewer_id=7),
+                    [expected(3, 37)],
+                )
+                self.assertEqual(row["direction"], -1)
+                self.assertIsNone(row["native_faw_stored_direction"])
+                self.assertIsNone(row["owner_id"])
+                fight.native_effect_areas.clear()
+                self.assertEqual(environment.environment_sections(fight), [])
+
     def test_actual_beer_barrel_constructor_death_and_story_kill_are_source_qualified(
         self,
     ):
@@ -200,6 +260,27 @@ class NeutralHPFawTests(unittest.TestCase):
                 neutral_faw_constructor=declaration()["neutral_faw_constructor"],
             )
 
+    def test_directional_pillars_do_not_inherit_the_symmetric_visual_facing(self):
+        with patch(
+            "wakfu_server.combat_effect_area.native_effect_areas",
+            return_value=DEFINITIONS,
+        ):
+            for reference in (987, 988):
+                with self.subTest(reference=reference):
+                    source = dict(
+                        declaration(reference),
+                        uid=999,
+                        policy="wakemu.test.reviewed-neutral-hp.v1",
+                        source=bootstrap.FAKE_FIGHTER_SOURCE,
+                    )
+                    section = bootstrap.environment_section(
+                        source, cell=source["cell"], visual_owner=0
+                    )
+                    self.assertEqual(
+                        struct.unpack(">qqiihqhibii", section),
+                        (reference, 999, 1, 1, 0, 0, 0, -1, -1, 100, 100),
+                    )
+
     def test_actual_bootstrap_has_native_hp_qf_qi_and_does_not_respawn_removed_area(
         self,
     ):
@@ -235,6 +316,17 @@ class NeutralHPFawTests(unittest.TestCase):
             return_value=DEFINITIONS,
         ), patch("wakfu_server.combat_global_pv_collections.register_global_area"):
             environment.prepare_environment_glyphs(fight, arena, 1000)
+
+            def pillar(slot, current):
+                # fec.a reads the common header. faW.fA then reads two ints.
+                return struct.pack(
+                    ">qqiihqhibii", 986, 999, 1, 1, 0, 0, 0, 1, slot, 100, current
+                )
+
+            self.assertEqual(
+                environment.environment_sections(fight, viewer_id=7), [pillar(-1, 100)]
+            )
+            self.assertNotIn(999, fight.native_effect_areas)
             self.assertEqual(
                 bootstrap.declared_environment_blockers(
                     arena["native_initial_glyphs"], definitions=DEFINITIONS
@@ -254,13 +346,23 @@ class NeutralHPFawTests(unittest.TestCase):
             environment.verify_environment_glyph(fight, row)
             self.assertEqual(fight.actors[7].hp, 100)
             self.assertEqual(set(fight.actors), {7, 8})
-            before = environment.environment_sections(fight)
-            self.assertEqual(len(before), 1)
+            slot = row["native_obstacle_id"]
+            self.assertEqual(
+                environment.environment_sections(fight, viewer_id=7),
+                [pillar(slot, 100)],
+            )
+            self.assertEqual(row["direction"], -1)
+            self.assertIsNone(row["native_faw_stored_direction"])
+            update_fake_fighter_hp(row, DEFINITIONS["986"], 37)
             restored = deepcopy(fight)
             environment.verify_environment_glyph(
                 restored, restored.native_effect_areas[999]
             )
-            self.assertEqual(environment.environment_sections(restored), before)
+            for viewer in (None, 7):
+                self.assertEqual(
+                    environment.environment_sections(restored, viewer_id=viewer),
+                    [pillar(slot, 37)],
+                )
             del fight.native_effect_areas[999]
             environment.ensure_environment_glyphs(fight)
             self.assertEqual(fight.native_effect_areas, {})

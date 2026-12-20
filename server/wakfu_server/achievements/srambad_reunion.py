@@ -3,6 +3,7 @@
 from psycopg.types.json import Jsonb
 
 from . import mission_toolkit, srambad_eminence_encounter, storage
+from .quest_source_receipts import SCHEMA, VICTORY_KINDS
 
 PROFILE = "eliocalypse-chapter-two-srambad-reunion"
 MAP = 843
@@ -37,7 +38,7 @@ def qualified(db, owner, state):
     if rescue_goal not in state["objectives"]:
         return False
     victory = db.execute(
-        "SELECT 1 FROM character_achievement_events WHERE character_id=%s "
+        "SELECT payload FROM character_achievement_events WHERE character_id=%s "
         "AND event_key=%s AND payload @> %s AND payload->'group_key'->0='848'::jsonb "
         "AND payload->'group_key'->1='0'::jsonb",
         (
@@ -45,7 +46,7 @@ def qualified(db, owner, state):
             f"quest-source-victory:{srambad_eminence_encounter.OFFER}-{branch}",
             Jsonb(
                 {
-                    "kind": "genuine_original_encounter_victory",
+                    "schema": SCHEMA,
                     "owner": owner["id"],
                     "source_dialogue": {"id": source_id},
                 }
@@ -53,6 +54,19 @@ def qualified(db, owner, state):
         ),
     ).fetchone()
     if victory is None:
+        return False
+    # Both settlement paths complete the rescue. Preserve the recorded kind.
+    evidence = victory["payload"]
+    actors = evidence.get("original_actor_ids")
+    if (
+        evidence.get("kind") not in VICTORY_KINDS
+        or type(evidence.get("fight_id")) is not int
+        or evidence["fight_id"] <= 0
+        or not isinstance(actors, list)
+        or len(actors) != 1
+        or type(actors[0]) is not int
+        or not actors[0]
+    ):
         return False
     event = dict(kind="scenario_completed", reference=END, quantity=1)
     reunion = {**owner, "map_id": MAP, "instance_id": 0}

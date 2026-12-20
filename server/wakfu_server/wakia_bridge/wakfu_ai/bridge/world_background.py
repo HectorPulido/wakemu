@@ -63,6 +63,7 @@ class BackgroundTurn:
         self.diagnostics = diagnostics
         self.owner = (session.account_id, session.generation, session.character_id)
         self.cancelled = Event()
+        self.signal = None
         self.claim = None
         self.actor_id = shared.fight.current.id
         self.turn_id = shared.fight.turn_id
@@ -71,6 +72,8 @@ class BackgroundTurn:
 
     def cancel(self):
         self.cancelled.set()
+        if self.signal is not None:
+            self.signal.close()
         with self.shared.lock:
             if (
                 self.claim is not None
@@ -92,6 +95,8 @@ class BackgroundTurn:
         try:
             failed = self._execute()
         finally:
+            if self.signal is not None:
+                self.signal.close()
             PROFILER.observe(
                 "combat.ai_turn.background",
                 time.perf_counter() - wall,
@@ -174,6 +179,7 @@ def schedule(
     monsters,
     diagnostics,
     *,
+    wakeup=None,
     expected_turn=None,
     native_runner_authority=None,
 ):
@@ -220,6 +226,16 @@ def schedule(
         )
         # The shared identity fences recycled IDs and limits even stale work
         # from a previous actor/turn to one outstanding job for this encounter.
-        return NATIVE_WORK.submit(key, job)
+        if wakeup is not None:
+            job.signal = wakeup.arm(session, shared)
+        submitted = False
+        try:
+            status = NATIVE_WORK.submit(key, job)
+            submitted = status == "submitted"
+            return status
+        finally:
+            if not submitted and job.signal is not None:
+                job.signal.close()
+                wakeup.close()
     finally:
         shared.lock.release()

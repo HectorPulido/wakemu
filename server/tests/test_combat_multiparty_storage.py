@@ -583,6 +583,55 @@ class SharedFightStorageTests(PostgresCase):
                 2,
             )
 
+    def test_settlement_waits_for_intergame_before_locking_the_session(self):
+        from time import monotonic, sleep
+        from wakfu_server.account_bans import require_access
+        from wakfu_server.achievements.service import _owner
+        from wakfu_server.intergame_domain import Intergame
+
+        self._finish()
+        identity = dict(account_id=self.left_account, generation=self.left_gen)
+
+        def progression(db, members, fight):
+            for member in members:
+                _owner(
+                    db, dict(account_id=member["account_id"], id=member["character_id"])
+                )
+            return self._award_all(db, members, fight)
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with self.store.connection() as db:
+                # Pause an actual heartbeat between its account and session locks.
+                require_access(db, self.left_account, self.store.now())
+                result = pool.submit(
+                    settle_shared,
+                    self.store,
+                    self.left_account,
+                    self.left_gen,
+                    self.left_char,
+                    self.fight,
+                    progression,
+                )
+                deadline = monotonic() + 3
+                while monotonic() < deadline:
+                    if db.execute(
+                        "SELECT 1 FROM pg_locks WHERE NOT granted "
+                        "AND pg_backend_pid()=ANY(pg_blocking_pids(pid)) LIMIT 1"
+                    ).fetchone():
+                        break
+                    if result.done():
+                        self.fail(
+                            f"Settlement bypassed the account guard: {result.result()}"
+                        )
+                    sleep(0.01)
+                else:
+                    self.fail("Settlement never waited for the heartbeat account lock")
+                db.execute("SET LOCAL lock_timeout='500ms'")
+                Intergame(self.store)._authorize(db, identity)
+            self.assertEqual(
+                [item["awarded"] for item in result.result(timeout=5)], [True, True]
+            )
+
     def test_finalizer_must_take_over_durable_generation_before_settlement(self):
         self._finish()
         replacement = self.store.begin_session(self.left_account)

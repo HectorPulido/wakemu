@@ -4,9 +4,11 @@ The installed client supplies the interface, costs, states and reward identities
 Reward rotation is deliberately fixed in SQL instead of pretending to reproduce
 an unavailable official monthly server. Listed items are eligibility, not grants.
 """
+
 import json
 import struct
 from datetime import timedelta
+from functools import lru_cache
 
 from wakfu_server.inventory_items import _lease
 from wakfu_server.wire import proto_field, account_kamas_update
@@ -58,6 +60,31 @@ def request(body):
     return identity, sorted(difficulties), sorted(rewards)
 
 
+def _reward_tiers(configuration):
+    """Fill missing rotations from the installed pool without moving paid choices."""
+    tiers = configuration["tiers"]
+    if not configuration.get("base_rewards") or all(
+        len(tier["dynamic_rewards"]) >= tier["free_rewards_count"] for tier in tiers
+    ):
+        return tiers
+
+    # The client requires a free pick on each unlocked row. Some definitions
+    # only pin the first row, and some pools cannot fill every optional slot.
+    # Reserve the existing IDs across all rows before distributing the rest.
+    rows = [dict(t, dynamic_rewards=list(t["dynamic_rewards"])) for t in tiers]
+    pinned = {r["id"] for t in rows for r in t["dynamic_rewards"]}
+    available = iter(r for r in configuration["base_rewards"] if r["id"] not in pinned)
+    for target in ("free_rewards_count", "dynamic_rewards_count"):
+        for row in rows:
+            choices = row["dynamic_rewards"]
+            while len(choices) < row[target]:
+                reward = next(available, None)
+                if reward is None:
+                    return rows
+                choices.append(reward)
+    return rows
+
+
 def plan(configuration, difficulties, rewards):
     """Validate selection against the server's fixed native reward rotation."""
     native = {r["id"]: r for r in configuration["difficulties"]}
@@ -67,7 +94,7 @@ def plan(configuration, difficulties, rewards):
         raise ValueError("Duplicate stele selection")
     weight = sum(native[i]["weight"] for i in difficulties)
     selected, allowed, paid_options = [], set(), 0
-    for tier in configuration["tiers"]:
+    for tier in _reward_tiers(configuration):
         if weight < tier["required_weight"]:
             continue
         dynamic = {r["id"]: r for r in tier["dynamic_rewards"]}
@@ -105,7 +132,7 @@ def information(configuration, chosen=None):
         )
 
     body = proto_field(8, configuration["id"])
-    for tier in configuration["tiers"]:
+    for tier in _reward_tiers(configuration):
         unlocked = chosen["weight"] >= tier["required_weight"]
         value = proto_field(8, tier["id"])
         for row in tier["static_rewards"]:
@@ -120,6 +147,59 @@ def information(configuration, chosen=None):
         body += proto_field(24, identity)
     body += proto_field(32, int(bool(chosen["difficulty_ids"])))
     return 13326, body
+
+
+@lru_cache(maxsize=64)
+def _native_approaches(revision, map_id, object_id, stele_id, position):
+    """Keep only the masked floor cells for this installed stele."""
+    from wakfu_server import world_static
+    from wakfu_server.combat_geometry import published_geometry
+    from wakfu_server.combat_sn_path import NativeSnColumns
+    from wakfu_server.native_interaction_approaches import native_interaction_approaches
+
+    source = next(
+        (s for s in world_static.objects(map_id) if s["id"] == object_id), None
+    )
+    if (
+        source is None
+        or source["type"] != "Stele"
+        or tuple(source[k] for k in "xyz") != position
+    ):
+        return ()
+    raw = bytes.fromhex(source["payload_hex"])
+    descriptor = str(stele_id).encode("ascii")
+    if not raw.startswith(struct.pack(">i", len(descriptor)) + descriptor, 33):
+        return ()
+    return native_interaction_approaches(
+        published_geometry(map_id),
+        position,
+        direction=raw[30],
+        approach_mask=struct.unpack_from(">H", raw, 31)[0],
+        physical_columns=NativeSnColumns.from_published(map_id),
+        center_allowed=False,
+    )
+
+
+def _nearby(character, placement):
+    if placement is None or character["map_id"] != placement["map_id"]:
+        return False
+    dx, dy, dz = (abs(character[k] - placement[k]) for k in "xyz")
+    if dx + dy > 4:
+        return False
+    if dz <= 1:
+        return True
+    # A raised or recessed stele can face a floor outside the usual Z band.
+    if dx > 1 or dy > 1:
+        return False
+    from wakfu_server import native_catalog
+
+    return tuple(character[k] for k in "xyz") in _native_approaches(
+        native_catalog.release(),
+        placement["map_id"],
+        placement["object_id"],
+        placement["stele_id"],
+        tuple(placement[k] for k in "xyz"),
+    )
 
 
 def _scope(store, db, account_id, generation, character_id, object_id):
@@ -172,12 +252,7 @@ def _scope(store, db, account_id, generation, character_id, object_id):
         "SELECT p.*,d.configuration FROM dungeon_stele_placements p JOIN dungeon_stele_definitions d USING(stele_id) WHERE p.map_id=%s AND p.object_id=%s",
         (character["map_id"], object_id),
     ).fetchone()
-    if (
-        placement is None
-        or abs(character["x"] - placement["x"]) + abs(character["y"] - placement["y"])
-        > 4
-        or abs(character["z"] - placement["z"]) > 1
-    ):
+    if not _nearby(character, placement):
         raise ValueError("Stele is outside the current interaction range")
     _eligibility(db, instance, placement["configuration"])
     return character, placement
@@ -201,6 +276,38 @@ def _chosen(db, instance, identity):
     return None if row is None else row["selection"]
 
 
+def _active_packet(placement):
+    """bQz.isActive reads bDS state, independently of the zG panel fields."""
+    from wakfu_server import world_static
+
+    identity = placement["object_id"]
+    # bEI reads the state short before the placement-specific collision and
+    # visibility flags. Keep those flags and all installed actions intact.
+    original = world_static.dynamic_state(placement["map_id"], identity)
+    if len(original) < 9 or not original.startswith(bytes.fromhex("01020000000602")):
+        raise ValueError("Invalid installed stele state")
+    payload = original[:7] + b"\x00\x01" + original[9:]
+    return 12344, struct.pack(">qH", identity, len(payload)) + payload
+
+
+def panel_packets(placement, chosen):
+    """Set the real object state before the client evaluates the payment controls."""
+    packets = [_active_packet(placement)] if chosen and chosen["difficulty_ids"] else []
+    return packets + [information(placement["configuration"], chosen)]
+
+
+def restore_packets(db, character):
+    """Restore paid states to a party member loading the same private map."""
+    rows = db.execute(
+        "SELECT p.map_id,p.object_id FROM dungeon_stele_selections s "
+        "JOIN dungeon_stele_placements p USING(stele_id) "
+        "WHERE s.instance_id=%s AND p.map_id=%s "
+        "AND jsonb_array_length(s.selection->'difficulty_ids')>0 ORDER BY p.object_id",
+        (character["instance_id"], character["map_id"]),
+    )
+    return tuple(_active_packet(row) for row in rows)
+
+
 def browse(store, account_id, generation, character_id, object_id):
     with store.connection() as db:
         character, placement = _scope(
@@ -218,12 +325,9 @@ def browse(store, account_id, generation, character_id, object_id):
                 store.now() + timedelta(minutes=5),
             ),
         )
-        return [
-            information(
-                placement["configuration"],
-                _chosen(db, character["instance_id"], placement["stele_id"]),
-            )
-        ]
+        return panel_packets(
+            placement, _chosen(db, character["instance_id"], placement["stele_id"])
+        )
 
 
 def _consume(db, account_id, character_id, costs):
@@ -288,36 +392,30 @@ def activate(store, account_id, generation, character_id, body):
         ):
             raise ValueError("Stele browse lease belongs to another room")
         config = placement["configuration"]
-        chosen = plan(config, difficulties, rewards)
         old = _chosen(db, character["instance_id"], identity)
-        if (
-            old
-            and old["difficulty_ids"] == difficulties
-            and old["reward_ids"] == rewards
-        ):
-            return [information(config, old)]
-        # A paid activation is cumulative for this dungeon run. Removing options
-        # cannot manufacture refunds or evade the cost of re-enabling them.
-        if old and (
-            set(old["difficulty_ids"]) - set(difficulties)
-            or set(old["reward_ids"]) - set(rewards)
-        ):
-            raise ValueError(
-                "Activated stele options are cumulative until the dungeon resets"
-            )
-        additional = len(difficulties) - (len(old["difficulty_ids"]) if old else 0)
-        paid = chosen["paid_options"] - (old["paid_options"] if old else 0)
+        if old and old["difficulty_ids"]:
+            if old["difficulty_ids"] != difficulties or old["reward_ids"] != rewards:
+                raise ValueError("Activated stele choices are locked for this visit")
+            return panel_packets(placement, old)
+        chosen = plan(config, difficulties, rewards)
+        if not difficulties:
+            return panel_packets(placement, None)
+        # The native panel quotes one activation, plus any extra reward picks.
+        # Difficulty weights unlock rows without multiplying the base price.
         packets = _consume(
             db,
             account_id,
             character_id,
-            [(config["activation_cost"], additional), (config["option_cost"], paid)],
+            [
+                (config["activation_cost"], 1),
+                (config["option_cost"], chosen["paid_options"]),
+            ],
         )
         db.execute(
             "INSERT INTO dungeon_stele_selections(instance_id,stele_id,selection) VALUES(%s,%s,%s::jsonb) ON CONFLICT(instance_id,stele_id) DO UPDATE SET revision=dungeon_stele_selections.revision+1,selection=EXCLUDED.selection",
             (character["instance_id"], identity, json.dumps(chosen)),
         )
-        return packets + [information(config, chosen)]
+        return packets + panel_packets(placement, chosen)
 
 
 def freeze_encounter(db, instance_id, fight_id):

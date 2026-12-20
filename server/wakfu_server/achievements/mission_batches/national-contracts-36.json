@@ -1,0 +1,58 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "national-contracts-36",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/achievements/mission_batches/sources/national-contracts-36-conversation.json",
+      "sha256": "7a75c3836aa5a86544637102f77e384bdd3931779dfbbd7d52c7c9d0a09b7cd5"
+    },
+    {
+      "kind": "mercenary_board",
+      "path": "wakfu_server/achievements/mission_batches/sources/national-contracts-36-mercenary_board.json",
+      "sha256": "5d9c542ac85161eb16e4583287b43ec8335f31ff1bf4b044122ae7db64da2df3"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/amakna-4250.v1.json",
+      "sha256": "6e1b59ff6f0e180aa82b5afb1f3cc97fefc5cd355d3ec3157316bcddff42b95c"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/amakna-4250.json",
+      "sha256": "af9029bbf4eef33e987973ee476b66cba4b7b85b247fd226a8d6c3caa017a495"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/amakna-4276.v1.json",
+      "sha256": "921bcd5b020a2730756f80324da081226a8f18c3456ff691cfe0e1f1f5623116"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/amakna-4276.json",
+      "sha256": "90c048d1c8b2e3a9f6b723e92bc7d108e390ca0362d1acc0eda1797865b2beba"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/sufokia-kokokobana-4294.v1.json",
+      "sha256": "8d6b879d8da2259a841e046d8025aab74599a04641a7b063dd9bc8411bec74e9"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/sufokia-kokokobana-4280.json",
+      "sha256": "4c15c34f05b6b4cd369213c216953dbba2786ebe0b5683c415bb6536e15d9fa6"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/bonta-cania-4693.v1.json",
+      "sha256": "30f9b4c48c4fd1f28191d934cc62ed867996d7b8e1e9036ec71619cc7bc62060"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/bonta-cania-4692.json",
+      "sha256": "a82191728968cad91f153018c65bbcdbe7ee49f90266528afa27addc7bda83e3"
+    }
+  ]
+}

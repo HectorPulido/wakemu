@@ -2,7 +2,13 @@
 
 import struct
 import zlib
+from wakfu_server.ecology_feedback import information
 from .storage import _state
+
+BAG_REWARD_NOTICE = information(
+    "Your bags are full. Free up space, then select this character again "
+    "to receive your saved reward items."
+)
 
 
 def section(state, *, activation_dates=None, preview_active=(), preview_completed=()):

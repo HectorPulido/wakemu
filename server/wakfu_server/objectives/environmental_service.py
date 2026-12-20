@@ -1,4 +1,9 @@
 """Owned World facade for environmental instances and durable delivery."""
+
+from contextlib import contextmanager
+
+from wakfu_server.performance_profiler import PROFILER
+
 from .environmental_runtime import integer
 from . import environmental_presence as presence
 
@@ -61,6 +66,85 @@ def _location(location):
     return result
 
 
+def _poll_owner(db, store, account_id, generation, character_id):
+    """Read the eligibility inputs together, without reserving the session."""
+    owner = db.execute(
+        """
+        SELECT c.level, EXISTS (
+            SELECT 1 FROM account_hero_rosters r JOIN account_hero_slots h USING(account_id)
+            WHERE r.account_id=s.account_id AND r.leader_id=s.character_id
+        ) AS company, EXISTS (
+            SELECT 1 FROM combat_fight_participants p JOIN combat_fights f ON f.id=p.fight_id
+            WHERE p.account_id=s.account_id AND p.character_id=s.character_id
+            AND f.status IN ('placement','active')
+        ) AS fighting
+        FROM sessions s JOIN characters c ON (c.account_id,c.id)=(s.account_id,s.character_id)
+        WHERE s.account_id=%s AND s.generation=%s AND s.character_id=%s
+          AND s.expires_at>%s AND c.deleted_at IS NULL
+        """,
+        (account_id, generation, character_id, store.now()),
+    ).fetchone()
+    if owner is None:
+        raise ValueError("Invalid environmental owner session")
+    if owner["fighting"]:
+        raise ValueError("Environmental delivery requires an owned exploration scene")
+    return owner
+
+
+@contextmanager
+def _refresh_transaction(store, identity, occupied, location, *, background):
+    """Keep all tentative worker writes rollbackable until the final owner check."""
+    span = (
+        "environmental.poll_transaction"
+        if background
+        else "environmental.owner_transaction"
+    )
+    with PROFILER.span(span), store.connection() as db:
+        if not background:
+            _lock_owner(store, db, *identity)
+            yield db, False
+            return
+        db.execute("SET LOCAL lock_timeout = '50ms'")
+        before = _poll_owner(db, store, *identity)
+        if before["company"]:
+            # The selected socket will validate and lock the whole company.
+            yield db, True
+            return
+        yield db, False
+        # All ordinary owners lock before entering the scope. We already hold
+        # the scope, so a contested owner MUST abort this poll without waiting.
+        with PROFILER.span("environmental.poll_owner_validation"):
+            _lock_owner(store, db, *identity, background=True)
+            if _poll_owner(db, store, *identity) != before:
+                raise ValueError("Environmental owner changed during preparation")
+            account_id, generation, character_id = identity
+            current = occupied[0].owned_location(
+                character_id, generation, ecology_active=True
+            )
+            if (
+                current is None
+                or current["account_id"] != account_id
+                or current["map_id"] != location["map_id"]
+                or current["instance_id"] != location["instance_id"]
+                or not presence.current(
+                    occupied, location["map_id"], location["instance_id"]
+                )
+            ):
+                raise ValueError("Environmental scope changed during preparation")
+            if "x" in location and (current["x"], current["y"]) != (
+                location["x"],
+                location["y"],
+            ):
+                from wakfu_server.territory_cells import region_at
+
+                try:
+                    region = region_at(current["map_id"], current["x"], current["y"])
+                except ValueError:
+                    region = None
+                if region != location["region_id"]:
+                    raise ValueError("Environmental region changed during preparation")
+
+
 def refresh(
     store,
     account_id,
@@ -72,7 +156,7 @@ def refresh(
     groups=None,
     background=False,
 ):
-    """Resume/expire persisted instances and claim rewards under one owner lock."""
+    """Refresh shared state. Only the socket owner can claim pending rewards."""
     from . import (
         environmental_storage,
         environmental_cleanup,
@@ -85,19 +169,26 @@ def refresh(
     occupied = presence.capture(location["map_id"], location["instance_id"])
     if occupied is None:
         return _inactive()
-    with store.connection() as db:
-        _lock_owner(
-            store, db, account_id, generation, character_id, background=background
-        )
+    with _refresh_transaction(
+        store,
+        (account_id, generation, character_id),
+        occupied,
+        location,
+        background=background,
+    ) as (db, company):
         if not presence.current(occupied, location["map_id"], location["instance_id"]):
             return _inactive()
-        hero_ids = environmental_company.loaded_ids(db, account_id, character_id)
-        if background and hero_ids:
+        if company:
             # Company publication can update the roster and active inventories.
             return {"requires_owner_delivery": True}
+        hero_ids = (
+            ()
+            if background
+            else environmental_company.loaded_ids(db, account_id, character_id)
+        )
         for hero_id in sorted(hero_ids):
             store.lock_character(db, account_id, generation, hero_id, selected=False)
-        if (
+        if not background and (
             db.execute(
                 "SELECT 1 FROM combat_fight_participants p JOIN combat_fights f ON f.id=p.fight_id "
                 "WHERE p.account_id=%s AND p.character_id=ANY(%s) AND f.status IN ('placement','active') LIMIT 1",
@@ -240,13 +331,13 @@ def refresh(
             instance_id=location["instance_id"],
             now_ms=now_ms,
         )
-        result[
-            "resource_publications"
-        ] = environmental_resource_population.pending_publications(
-            db,
-            map_id=location["map_id"],
-            instance_id=location["instance_id"],
-            now_ms=now_ms,
+        result["resource_publications"] = (
+            environmental_resource_population.pending_publications(
+                db,
+                map_id=location["map_id"],
+                instance_id=location["instance_id"],
+                now_ms=now_ms,
+            )
         )
         if groups is not None:
             from .environmental_group_population import cleanup
@@ -257,6 +348,9 @@ def refresh(
                 instance_id=location["instance_id"],
                 now_ms=now_ms,
             )
+        if background:
+            # Only snapshots and expirations reach this point on a worker.
+            return result
         from .environmental_result_delivery import plan_result_delivery
         from . import mine_environmental_mission
 

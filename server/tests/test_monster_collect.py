@@ -49,9 +49,7 @@ class HarvestTests(PostgresCase):
                 "UPDATE characters SET map_id=%s,instance_id=%s,x=%s,y=%s,z=%s WHERE id=%s",
                 (1134, 17, 54, 36, 17, self.char["id"]),
             )
-        self.body = proto_field(8, 3723) + proto_field(
-            16, self.monster["id"] % (2**64)
-        )
+        self.body = proto_field(8, 3723) + proto_field(16, self.monster["id"] % (2**64))
         self.rule = action(self.monster["ref"], 3723)
         ensure_learned(
             self.store,
@@ -92,10 +90,12 @@ class HarvestTests(PostgresCase):
         )
 
     def ecology_info(self):
+        # Region 79001 has no native wish for this family. Its territory
+        # modifier reduces the ordinary 50 XP harvest by ten percent.
         return information(
-            "Ecosistema: población 0 → 0; rango de equilibrio 1–128. "
-            "Tu acción no reduce el desequilibrio: sin cambio de afinidad. "
-            "Afinidad: Neutral → Neutral."
+            "Population 0 → 0. Balance range 0–10. "
+            "Your action maintained the balance. Affinity did not change. "
+            "Affinity Neutral → Neutral."
         )
 
     @staticmethod
@@ -256,9 +256,7 @@ class HarvestTests(PostgresCase):
             storage.store(db, character_id, state)
             character = self.store.character(self.account, character_id, db)
             self.monster = summit_wool_harvest.visible(db, self.store, character)[0]
-        self.body = proto_field(8, 4137) + proto_field(
-            16, self.monster["id"] % (2**64)
-        )
+        self.body = proto_field(8, 4137) + proto_field(16, self.monster["id"] % (2**64))
         self.assertEqual(self.begin()[0], 13597)
         self.now[0] += rule["duration_ms"] / 1000 + 0.15
 
@@ -437,7 +435,9 @@ class HarvestTests(PostgresCase):
 
         result = self.complete()
         self.assertTrue(result["applied"])
-        self.assertEqual(result["packets"][1:], [self.xp_packet(), self.ecology_info()])
+        self.assertEqual(
+            result["packets"][1:], [self.xp_packet(45), self.ecology_info()]
+        )
         self.assertEqual(result["packets"][2][0], 349)
         with self.store.connection() as db:
             character = db.execute(
@@ -520,7 +520,7 @@ class HarvestTests(PostgresCase):
         retried = self.complete()
         self.assertTrue(retried["applied"])
         self.assertEqual(
-            retried["packets"][1:], [self.xp_packet(), self.ecology_info()]
+            retried["packets"][1:], [self.xp_packet(45), self.ecology_info()]
         )
         with self.store.connection() as db:
             self.assertEqual(
@@ -642,9 +642,7 @@ class HarvestTests(PostgresCase):
         first_monster_id = self.monster["id"]
         second_monster_id = first_monster_id + 1
         self.monster["id"] = second_monster_id
-        self.body = proto_field(8, 3723) + proto_field(
-            16, second_monster_id % (2**64)
-        )
+        self.body = proto_field(8, 3723) + proto_field(16, second_monster_id % (2**64))
         self.begin()
         self.now[0] += 3
         self.complete()
@@ -1051,7 +1049,7 @@ class HarvestTests(PostgresCase):
             second["packets"],
             [
                 (12470, struct.pack(">qh", first_item["uid"], 1)),
-                self.xp_packet(),
+                self.xp_packet(45),
                 self.ecology_info(),
             ],
         )
@@ -1095,7 +1093,7 @@ class HarvestTests(PostgresCase):
             result["packets"],
             [
                 (12470, struct.pack(">qh", first["uid"], 1)),
-                self.xp_packet(),
+                self.xp_packet(45),
                 self.ecology_info(),
             ],
         )

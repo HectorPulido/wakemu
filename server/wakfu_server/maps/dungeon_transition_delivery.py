@@ -6,6 +6,7 @@ is ACKed only when the bootstrap callback returns exactly True after sending
 the complete destination bootstrap. That records successful server writes, not
 visual receipt by the client. Failed or interrupted writes remain retryable.
 """
+
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -16,8 +17,18 @@ from wakfu_server.position_buffer import PositionOwnerBusy
 from wakfu_server import dungeon_instances
 from wakfu_server.dungeon_transition_recovery import DungeonHydrationDeferred
 
-
 _LOCATION_FIELDS = ("map_id", "instance_id", "x", "y", "z")
+
+
+def transition_quest_packets(packets):
+    """Keep quest notifications for rewards committed before map hydration.
+
+    The destination loads the owner's absolute XP. Native 13613 queues a
+    separate action that can add the gain *after* that load even when sent
+    first. Keep completion and reward summaries, including on outbox retry.
+    Rewards earned after the bootstrap still need their ordinary XP deltas.
+    """
+    return [packet for packet in packets if packet[0] != 13613]
 
 
 def deliver_pending_transitions(

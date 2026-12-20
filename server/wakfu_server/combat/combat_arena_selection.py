@@ -758,6 +758,59 @@ def _formation_on_selected(
     return result
 
 
+def nearer_wild_points(
+    geometry, selection, interior, eligible, player_cells, maximum_side
+):
+    """Try a closer point formation inside the already chosen safe interior."""
+    geometry = prepare_geometry(geometry)
+    origin = selection["placement"][0][0]
+    # A wall or sparse coast can expand the crop beyond the rolled side.
+    # Retain the normal 60% spacing scale, capped by configured side length.
+    # Reachability here excludes border hazards and unsupported ground.
+    limit = round(maximum_side * 0.6)
+    near = {origin}
+    frontier = near
+    for _ in range(limit):
+        frontier = {
+            target
+            for point in frontier
+            for target in geometry.outgoing.get(point, ())
+            if target in interior and target not in near
+        }
+        near.update(frontier)
+    candidates = (
+        near & eligible & reachable(origin, interior, geometry.incoming)
+    ) - player_cells
+    originals = [pair[0] for pair in selection["participant_positions"]]
+    if len(candidates) < len(originals):
+        return None
+    # Retain native mobility scoring, tie-breaking and formation cohesion.
+    candidate = _formation_on_selected(
+        geometry,
+        origin,
+        originals,
+        selection["cells"],
+        selection["blocked_ambiguous"],
+        spread_opponents=True,
+        member_radii=(0,) * len(originals),
+        player_radius=0,
+        allow_border_footprints=False,
+        player_slots=1,
+        member_point_cells=candidates,
+    )
+    positions = candidate["placement"][1]
+    occupied = set(positions) | {origin}
+    if any(
+        not any(
+            neighbor in interior and neighbor not in occupied
+            for neighbor in geometry.outgoing.get(center, ())
+        )
+        for center in occupied
+    ):
+        return None
+    return positions
+
+
 def cardinal_border_cells(cells):
     """Explicit local perimeter: selected XYZ with a missing cardinal XY."""
     cells = {_cell(cell) for cell in cells}

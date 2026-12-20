@@ -1018,6 +1018,74 @@
       "evidence": "Installed Vampyro 1836 stasified dark purple quantity-one rate-one row retains minimum Stasis 5. The reconstructed complex criterion requires the same active 4277 owner, completed Ahr audience and an authentic downscaled D49 final until the exact delivery 8887 and only while the item is absent. The original Ahr branch hands over one held dark purple."
     },
     {
+      "id": "frigost-discovery-chafer-2344-v1",
+      "quest_id": 1217,
+      "map_id": 507,
+      "monster_reference": 2344,
+      "item_reference": 15985,
+      "native_row_sha256": "9fa4ca425e972c65446bd22334af41f9010427ac8da74cb5988ca60d79bc47c2",
+      "consumer": {
+        "kind": "mission_starter_item",
+        "action_id": 3614,
+        "output_reference": 15986
+      },
+      "public_group": {
+        "phase": "before_start"
+      },
+      "evidence": "Reconstruction of the unpublished complex condition. Public Northern Chafer, one five-percent roll for one Strange Ice Fragment. Both item USE 3614 and quest 1217 require real level 105. The item description and the reviewed conversion to 15986 start the quest only on use."
+    },
+    {
+      "id": "frigost-discovery-chafer-2345-v1",
+      "quest_id": 1217,
+      "map_id": 507,
+      "monster_reference": 2345,
+      "item_reference": 15985,
+      "native_row_sha256": "9fa4ca425e972c65446bd22334af41f9010427ac8da74cb5988ca60d79bc47c2",
+      "consumer": {
+        "kind": "mission_starter_item",
+        "action_id": 3614,
+        "output_reference": 15986
+      },
+      "public_group": {
+        "phase": "before_start"
+      },
+      "evidence": "Reconstruction of the unpublished complex condition. Public Northern Chafer, one five-percent roll for one Strange Ice Fragment. Both item USE 3614 and quest 1217 require real level 105. The item description and the reviewed conversion to 15986 start the quest only on use."
+    },
+    {
+      "id": "frigost-discovery-chafer-2346-v1",
+      "quest_id": 1217,
+      "map_id": 507,
+      "monster_reference": 2346,
+      "item_reference": 15985,
+      "native_row_sha256": "9fa4ca425e972c65446bd22334af41f9010427ac8da74cb5988ca60d79bc47c2",
+      "consumer": {
+        "kind": "mission_starter_item",
+        "action_id": 3614,
+        "output_reference": 15986
+      },
+      "public_group": {
+        "phase": "before_start"
+      },
+      "evidence": "Reconstruction of the unpublished complex condition. Public Northern Chafer, one five-percent roll for one Strange Ice Fragment. Both item USE 3614 and quest 1217 require real level 105. The item description and the reviewed conversion to 15986 start the quest only on use."
+    },
+    {
+      "id": "frigost-discovery-chafer-2347-v1",
+      "quest_id": 1217,
+      "map_id": 507,
+      "monster_reference": 2347,
+      "item_reference": 15985,
+      "native_row_sha256": "9fa4ca425e972c65446bd22334af41f9010427ac8da74cb5988ca60d79bc47c2",
+      "consumer": {
+        "kind": "mission_starter_item",
+        "action_id": 3614,
+        "output_reference": 15986
+      },
+      "public_group": {
+        "phase": "before_start"
+      },
+      "evidence": "Reconstruction of the unpublished complex condition. Public Northern Chafer, one five-percent roll for one Strange Ice Fragment. Both item USE 3614 and quest 1217 require real level 105. The item description and the reviewed conversion to 15986 start the quest only on use."
+    },
+    {
       "id": "frigost-rum-chafer-2344-v1",
       "quest_id": 1186,
       "map_id": 507,
@@ -1359,6 +1427,40 @@
           "kind": "owner_kwismas_outing"
         }
       }
+    },
+    {
+      "id": "wabbit-latatouille-2553-v1",
+      "quest_id": 1513,
+      "map_id": 1384,
+      "monster_reference": 2553,
+      "item_reference": 17540,
+      "native_row_sha256": "44573c898c2a91f0999b984cfe3af8d3221bea2cfd7dc269d0b2703a8c5566a8",
+      "consumer": {
+        "kind": "wabbit_latatouille_storeroom",
+        "object_id": 19887
+      },
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 2831
+      },
+      "evidence": "Reviewed reconstruction of the opaque native Bignald ration criterion. Only original public group victories during collection for 1513. Count delivered 17540 via variable 320 and consume ten at storeroom 19887."
+    },
+    {
+      "id": "wabbit-latatouille-2561-v1",
+      "quest_id": 1513,
+      "map_id": 1384,
+      "monster_reference": 2561,
+      "item_reference": 17540,
+      "native_row_sha256": "44573c898c2a91f0999b984cfe3af8d3221bea2cfd7dc269d0b2703a8c5566a8",
+      "consumer": {
+        "kind": "wabbit_latatouille_storeroom",
+        "object_id": 19887
+      },
+      "public_group": {
+        "required_objectives": [],
+        "loot_objective_id": 2831
+      },
+      "evidence": "The native description also names Black Wo Wabbits. Their installed 17540 row is identical to the Bignald row. Reconstruct its opaque gate under the same public 1513 collection and payment contract."
     }
   ]
 }

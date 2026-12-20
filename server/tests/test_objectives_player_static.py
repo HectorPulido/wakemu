@@ -1,4 +1,5 @@
 """Static embed lifecycle checks without a browser or external DOM package."""
+
 from pathlib import Path
 import re
 import shutil
@@ -56,7 +57,8 @@ class ObjectivesPlayerStaticTests(unittest.TestCase):
     def test_action_uses_request_id_for_replay_and_server_receipt_id_for_polling(self):
         self.assertIn("crypto.randomUUID()", self.js)
         self.assertIn(
-            "JSON.stringify({ action_key: action.key, request_id: requestId })", self.js
+            "JSON.stringify({ action_key: action.key, request_id: requestId, character_id: receipt.character_id })",
+            self.js,
         )
         self.assertIn("api(`/actions/${encodeURIComponent(current.id)}`)", self.js)
         self.assertIn("status === 'unknown'", self.js)

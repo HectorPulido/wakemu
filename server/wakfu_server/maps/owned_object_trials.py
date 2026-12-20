@@ -88,8 +88,7 @@ def optional_entry_phase(selected):
         not isinstance(phase, dict)
         or set(phase) != {"quest_id", "completed_objective_id"}
         or any(
-            type(value) is not int or not 0 < value < 2**31
-            for value in phase.values()
+            type(value) is not int or not 0 < value < 2**31 for value in phase.values()
         )
         or phase["quest_id"] != selected.get("story_quest_id")
     ):
@@ -348,7 +347,24 @@ def reduce(selected, state, event, *, completed_story_steps=()):
             )
             accepted = event["kind"] == "interact"
             effects.extend(result.get("effects", ()))
-            effects.extend(owned_object_trial_world_programs.feedback(trial, current))
+            # Keep checkpointing every step. The light course already has a
+            # native timer, so report only new lamps, switches and traps
+            # between the start and the final result.
+            if (
+                begin
+                or success
+                or failure
+                or trial["kind"] not in {"safe_course", "light_course"}
+                or (trial["kind"] == "light_course" and result["events"])
+            ):
+                effects.extend(
+                    owned_object_trial_world_programs.feedback(
+                        trial,
+                        current,
+                        map_id=selected["map_id"],
+                        events=result.get("events", ()),
+                    )
+                )
         elif trial["kind"] == "ordered_checkpoints":
             # Only the accepted destination is a selection. Intermediate
             # automatic pathfinding steps must not play a checkpoint.
@@ -609,7 +625,9 @@ def presentation_pending(db, store, character, selected):
     )
 
 
-def validate_movement(db, store, character, request, configuration):
+def validate_movement(
+    db, store, character, request, configuration, *, story_blocked=()
+):
     if policy(configuration) is None:
         return False
     selected, current = _scope(db, store, character, lock=False, check_position=False)
@@ -619,12 +637,22 @@ def validate_movement(db, store, character, request, configuration):
     from wakfu_server.spatial_topology import directed_path
 
     state = _load_state(db, current, selected)
-    blocked = set()
+    blocked = set(story_blocked)
     for trial in selected["trials"]:
         if trial["kind"] == "light_course":
+            from wakfu_server.owned_world_light_program import start_released
+
             program = state["trials"].get(trial["id"], {}).get("program") or {}
+            released = start_released(program)
+            if not released:
+                blocked.update(
+                    tuple(source["position"])
+                    for source in selected["sources"]
+                    if source["id"] == trial["program"]["start_source"]
+                )
+            switches = set(program.get("switches", ())) if released else set()
             for gate in trial["program"]["gates"]:
-                if not set(gate["switches"]) <= set(program.get("switches", ())):
+                if not set(gate["switches"]) <= switches:
                     blocked.update(map(tuple, gate.get("blocking_cells", ())))
     directed_path(
         get_spatial(),

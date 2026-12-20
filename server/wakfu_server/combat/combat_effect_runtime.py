@@ -438,7 +438,7 @@ class NativeEffectRuntimeFactory:
             permits_fusion_population,
         )
 
-        def candidates(effect, invocation):
+        def candidates(dispatcher, effect, invocation):
             from .combat_native_actor_lookup import native_actor
 
             actors = tuple(
@@ -525,29 +525,33 @@ class NativeEffectRuntimeFactory:
         from .combat_ombrage_sun import permits_sun_end_population
         from .combat_sanctuary_exposure import permits_sanctuary_shell_population
 
+        def fresh_group_population(dispatcher, effect, invocation):
+            return (
+                permits_fresh_group_population(preview, effect, invocation)
+                or permits_event_group_population(preview, effect, invocation)
+                or permits_turquoise_inversion_population(
+                    dispatcher, effect, invocation
+                )
+                or permits_turquoise_exit_population(dispatcher, effect, invocation)
+                or permits_fusion_population(dispatcher, plan, effect, invocation)
+                or permits_sun_end_population(dispatcher, effect, invocation)
+                or permits_sanctuary_shell_population(dispatcher, effect, invocation)
+            )
+
         native_resolver = NativeEffectResolver(
-            actors=candidates,
+            actors=None,
             native_context=target_contexts,
             context=resolution,
             cell_eligible=contextual("cell_eligible"),
             caster=source_pv,
             direct_target_policies=native_direct_target_policies(),
             health_operand=lambda target: health_operand_for_pv(preview, target),
-            fresh_group_population=lambda effect, invocation: permits_fresh_group_population(
-                preview, effect, invocation
-            )
-            or permits_event_group_population(preview, effect, invocation)
-            or permits_turquoise_inversion_population(dispatcher, effect, invocation)
-            or permits_turquoise_exit_population(dispatcher, effect, invocation)
-            or permits_fusion_population(dispatcher, plan, effect, invocation)
-            or permits_sun_end_population(dispatcher, effect, invocation)
-            or permits_sanctuary_shell_population(dispatcher, effect, invocation),
             preserve_explicit_recipient=lambda effect, invocation: permits_native_recipient_binding(
                 preview, effect, invocation
             ),
         )
 
-        def resolver(effect, invocation):
+        def resolver(dispatcher, native_resolver, effect, invocation):
             if invocation.reference in (178276, 391378):
                 invocation = _spirit_damage_recipient(
                     preview, invocation, dispatcher._active_ancestors
@@ -1787,10 +1791,19 @@ class NativeEffectRuntimeFactory:
 
         from .combat_ordinary_events import bind_factory_event_authority
 
+        def preflight(actor_candidates, effect, invocation):
+            return native_pt_preflight(
+                effect,
+                invocation,
+                fight=preview,
+                candidates=lambda: actor_candidates(effect, invocation),
+                native_context=lambda: target_contexts(effect, invocation),
+            )
+
         dispatcher = EffectDispatcher(
             self.effects,
             handlers,
-            resolve=resolver,
+            resolve=None,
             condition_context=NativeConditionContextSource(
                 provider.condition, preview, plan, self.effects
             ),
@@ -1806,13 +1819,6 @@ class NativeEffectRuntimeFactory:
                 preview, invocation.caster_id
             ),
             invocation_reconstruction=None,
-            pt_preflight=lambda effect, invocation: native_pt_preflight(
-                effect,
-                invocation,
-                fight=preview,
-                candidates=lambda: candidates(effect, invocation),
-                native_context=lambda: target_contexts(effect, invocation),
-            ),
             transfer_probability=transfer_probability,
             transfer_skip_second=transfer_skip_second,
             random_child_level=lambda parameters: random_child_level(parameters, rng),
@@ -1847,6 +1853,16 @@ class NativeEffectRuntimeFactory:
         # Rift reconstruction shares this exact transaction source. Native
         # group_random remains its scalar rounding callback, not a Random API.
         dispatcher_owner = FactoryOwnerReference(dispatcher)
+        # Resolver closures must not own the dispatcher or retain its original
+        # owner after a copy. Bind the owner and resolver in the shared memo.
+        native_resolver.actors = FactoryCallback(candidates, dispatcher_owner)
+        native_resolver.fresh_group_population = FactoryCallback(
+            fresh_group_population, dispatcher_owner
+        )
+        dispatcher.resolve = FactoryCallback(
+            resolver, dispatcher_owner, native_resolver
+        )
+        dispatcher.pt_preflight = FactoryCallback(preflight, native_resolver.actors)
         dispatcher.invocation_reconstruction = FactoryCallback(
             rebind_scene_recipient, dispatcher_owner
         )
@@ -1946,7 +1962,9 @@ class NativeEffectRuntimeFactory:
             getattr(preview, "native_order_trial_constructor", None) is not None
             and state is not None
         ):
-            state.native_order_selection_dispatcher = dispatcher
+            # The dispatcher already owns this handler. Use the same
+            # copy-aware backreference as the other synchronous callbacks.
+            state.native_order_selection_dispatcher = dispatcher_owner
         if getattr(preview, "native_order_trial", None) is not None:
             if self.displacement_authority is not None:
                 displacement.native_order_state_runtime = (state, retention)

@@ -136,7 +136,7 @@ class TemporaryRecyclingTests(PostgresCase):
         )
         self.assertEqual(struct.pack(">ii", 0, 1), result["packets"][-1][1])
         self.assertEqual(
-            struct.pack(">qB", self.owner["character"]["id"], 3),
+            struct.pack(">qBqqh", self.owner["character"]["id"], 1, uid, -1, -1),
             result["packets"][2][1],
         )
         self.assertIsNone(
@@ -146,6 +146,10 @@ class TemporaryRecyclingTests(PostgresCase):
             self.owner, uid, rng=lambda: self.fail("replay drew again")
         )
         self.assertFalse(replay["applied"])
+        self.assertEqual(
+            (12691, struct.pack(">qB", self.owner["character"]["id"], 3)),
+            replay["packets"][2],
+        )
         self.assertEqual(struct.pack(">ii", 0, 1), replay["packets"][-1][1])
         self.assertEqual(
             1,
@@ -154,6 +158,22 @@ class TemporaryRecyclingTests(PostgresCase):
                 (self.owner["character"]["id"],),
             )["n"],
         )
+
+    def test_recycle_refreshes_remaining_loot_then_removes_the_last_six_uids(self):
+        owner = self.owner["character"]["id"]
+        first = self._temporary_item(self.owner)
+        uids = [self._temporary_item(self.owner) for _ in range(6)]
+        partial = self._request(self.owner, first, rng=lambda: 0.99)
+        opcode, snapshot = partial["packets"][2]
+        self.assertEqual(opcode, 12691)
+        self.assertEqual(struct.unpack_from(">qBBq", snapshot), (owner, 3, 0, uids[0]))
+
+        result = self._request(self.owner, *reversed(uids), rng=lambda: 0.99)
+        expected = struct.pack(">q", owner) + b"".join(
+            struct.pack(">Bqqh", 1, uid, -1, -1) for uid in uids
+        )
+        self.assertEqual((12691, expected), result["packets"][2])
+        self.assertEqual(6, result["receipt"]["destroyed_items"])
 
     def test_quantity_preview_count_uses_stack_quantity_and_products_merge(self):
         first = self._temporary_item(self.owner, quantity=25)
@@ -188,14 +208,47 @@ class TemporaryRecyclingTests(PostgresCase):
             self.fetchone("SELECT uid FROM temporary_combat_items WHERE uid=%s", (uid,))
         )
 
-    def test_non_shard_foreign_and_wrong_session_requests_leave_source_untouched(self):
-        powder = self._temporary_item(self.owner, reference=1718)
-        with self.assertRaisesRegex(ValueError, "not eligible"):
-            self._request(self.owner, powder, rng=lambda: 0.0)
-        self.assertIsNotNone(
-            self.fetchone(
-                "SELECT uid FROM temporary_combat_items WHERE uid=%s", (powder,)
+    def test_mixed_recycle_grants_both_products_once_and_keeps_unselected_uids(self):
+        owner = self.owner["character"]["id"]
+        tail = self._temporary_item(self.owner, reference=12821)
+        humus = [self._temporary_item(self.owner, reference=6363) for _ in range(4)]
+        tooth = self._temporary_item(self.owner, reference=20600)
+        selected = [tail, humus[0], tooth]
+        result = self._request(self.owner, *selected, rng=lambda: 0.0)
+        self.assertEqual({"27083": 1, "27093": 1}, result["receipt"]["products"])
+        self.assertEqual((12890, struct.pack(">ii", 2, 3)), result["packets"][-1])
+        self.assertEqual(
+            (owner, 3, 0, humus[1]),
+            struct.unpack_from(">qBBq", result["packets"][2][1]),
+        )
+        replay = self._request(
+            self.owner, *reversed(selected), rng=lambda: self.fail("replay drew again")
+        )
+        self.assertFalse(replay["applied"])
+        for product in (27083, 27093):
+            self.assertEqual(
+                1,
+                self.fetchone(
+                    "SELECT sum(quantity) AS n FROM inventory_items "
+                    "WHERE character_id=%s AND reference=%s",
+                    (owner, product),
+                )["n"],
             )
+        remaining = self._request(self.owner, *humus[1:], rng=lambda: 0.0)
+        self.assertEqual({"27093": 1}, remaining["receipt"]["products"])
+        self.assertEqual(3, remaining["receipt"]["destroyed_items"])
+
+    def test_ineligible_foreign_and_wrong_session_requests_leave_source_untouched(self):
+        powder = self._temporary_item(self.owner, reference=27093)
+        eligible = self._temporary_item(self.owner, reference=1718)
+        with self.assertRaisesRegex(ValueError, "not eligible"):
+            self._request(self.owner, eligible, powder, rng=lambda: 0.0)
+        self.assertEqual(
+            2,
+            self.fetchone(
+                "SELECT count(*) AS n FROM temporary_combat_items WHERE uid IN (%s,%s)",
+                (powder, eligible),
+            )["n"],
         )
 
         other = self._player("temp-other")
@@ -219,22 +272,26 @@ class TemporaryRecyclingTests(PostgresCase):
 
     def test_full_inventory_rolls_back_source_receipt_and_product_grant(self):
         uid = self._temporary_item(self.owner, quantity=50)
-        base = self.fetchone(
-            "SELECT uid,capacity FROM inventory_containers WHERE character_id=%s AND kind=0",
-            (self.owner["character"]["id"],),
-        )
+        powder_source = self._temporary_item(self.owner, reference=6363)
+        owner = self.owner["character"]["id"]
         max_stack = STACKS[27083]["maximum"]
         with self.store.connection() as db:
-            for slot in range(base["capacity"]):
-                db.execute(
-                    "INSERT INTO inventory_items(character_id,reference,quantity,container,slot) "
-                    "VALUES(%s,27083,%s,%s,%s)",
-                    (self.owner["character"]["id"], max_stack, base["uid"], slot),
-                )
+            # The shard fits an existing stack but powder needs a free slot.
+            db.execute(
+                "INSERT INTO inventory_items(character_id,reference,quantity,container,slot) "
+                "SELECT character_id,27083,%s,uid,slot FROM inventory_containers "
+                "CROSS JOIN LATERAL generate_series(0,capacity-1) AS slots(slot) "
+                "WHERE character_id=%s",
+                (max_stack - 1, owner),
+            )
         with self.assertRaisesRegex(ValueError, "Base inventory full"):
-            self._request(self.owner, uid, rng=lambda: 0.99)
-        self.assertIsNotNone(
-            self.fetchone("SELECT uid FROM temporary_combat_items WHERE uid=%s", (uid,))
+            self._request(self.owner, uid, powder_source, rng=lambda: 0.0)
+        self.assertEqual(
+            2,
+            self.fetchone(
+                "SELECT count(*) AS n FROM temporary_combat_items WHERE uid IN (%s,%s)",
+                (uid, powder_source),
+            )["n"],
         )
         self.assertEqual(
             0,
@@ -244,10 +301,10 @@ class TemporaryRecyclingTests(PostgresCase):
             )["n"],
         )
         self.assertEqual(
-            base["capacity"],
+            max_stack - 1,
             self.fetchone(
-                "SELECT count(*) AS n FROM inventory_items WHERE container=%s",
-                (base["uid"],),
+                "SELECT max(quantity) AS n FROM inventory_items WHERE character_id=%s",
+                (owner,),
             )["n"],
         )
 

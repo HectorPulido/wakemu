@@ -95,7 +95,11 @@ def record_state(handler, effect, invocation, entry, *, change):
 
     fight = handler.fight
     policy = policy_for(fight)
-    dispatcher = getattr(handler, "native_order_selection_dispatcher", None)
+    from .combat_runtime_backrefs import resolved_owner
+
+    dispatcher = resolved_owner(
+        getattr(handler, "native_order_selection_dispatcher", None)
+    )
     if policy is None or dispatcher is None:
         return None
     if invocation.target_id != policy.owner_id:

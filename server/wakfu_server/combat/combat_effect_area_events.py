@@ -6,6 +6,7 @@ faZ callbacks are visual no-ops. Turn-start event10000 is an explicit
 emulated-server policy supported by installed glyph descriptions; native Qs
 creation does not emit it. Unknown event producers are rejected.
 """
+
 from .combat_effect_dispatch import EffectInvocation
 from .combat_effect_area_queries import _rows
 from .combat_effect_area_geometry import contains_area_cell
@@ -263,16 +264,20 @@ class NativeAreaEventRuntime:
             # fbc roots select SELF (the trap) or its Qq owner.
             # Starting with the owner fighter makes SELF push that
             # fighter and prevents Qq-owner selectors from matching.
-            row["uid"]
-            if border
-            or environment
-            or row.get("native_area_contract") == "fbc"
-            or self._requires_area_source(reference)
-            else row["owner_id"],
+            (
+                row["uid"]
+                if border
+                or environment
+                or row.get("native_area_contract") == "fbc"
+                or self._requires_area_source(reference)
+                else row["owner_id"]
+            ),
             None if target is None or removal_center else target.id,
-            tuple(row["cell"])
-            if row.get("native_area_contract") == "fbc"
-            else tuple(target.position),
+            (
+                tuple(row["cell"])
+                if row.get("native_area_contract") == "fbc"
+                else tuple(target.position)
+            ),
             native_retained_container=dict(
                 present=True,
                 type=3,
@@ -443,7 +448,14 @@ class NativeAreaEventRuntime:
             ):
                 raise ValueError("Missing native faP null-owner constructor")
         elif not environment and row["owner_id"] not in self.fight.actors:
-            raise ValueError("Missing registered area owner")
+            from .combat_state_managers import registered_fake_fighter_manager
+
+            # A registered faW can create its own glyphs. Preserve the actual
+            # owner as caster, including its state ledger and affiliation.
+            if row["owner_id"] == row["uid"] or not registered_fake_fighter_manager(
+                self.fight, row["owner_id"]
+            ):
+                raise ValueError("Missing registered area owner")
         previous_executing = row.get("executing", False)
         row["executing"] = True
         try:
@@ -988,9 +1000,11 @@ class NativeAreaEventRuntime:
                 tuple(sorted(event_ids)),
                 channel,
                 row["uid"],
-                source_parent_uid=None
-                if invocation.native_trigger_context is None
-                else invocation.native_trigger_context["uid"],
+                source_parent_uid=(
+                    None
+                    if invocation.native_trigger_context is None
+                    else invocation.native_trigger_context["uid"]
+                ),
                 suppresses_level_one=retention.definition(effect, invocation)[
                     "event_suppresses_level_one"
                 ]

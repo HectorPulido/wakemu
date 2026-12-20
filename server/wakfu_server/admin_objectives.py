@@ -1,4 +1,5 @@
 """Bounded server-to-server objectives requests; credentials never reach browsers."""
+
 import json
 import os
 from pathlib import Path
@@ -38,7 +39,7 @@ def player_launch(store, character_id):
 
 
 def request(method, path, query="", payload=None):
-    address = os.environ.get("WAKFU_OBJECTIVES_URL", "http://objectives:8094")
+    address = os.environ.get("WAKFU_OBJECTIVES_URL", "http://127.0.0.1:8094")
     try:
         token = (
             Path(

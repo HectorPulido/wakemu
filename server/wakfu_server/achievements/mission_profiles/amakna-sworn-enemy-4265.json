@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "id": "amakna-sworn-enemy-4265",
+  "evidence": [
+    "Native strip 30699 leads to the Amakna mine. Stools 29267 through 29269 directly surround marker 8827, matching scenario 2345 event 19890.",
+    "Grossanto is the final Elite Riktus dungeon encounter on map 301. Entry source 14568 and destination 745 map to dungeon 139. Only actual completion qualifies."
+  ],
+  "bindings": [
+    {
+      "id": "contract-4265-8821",
+      "quest_id": 4265,
+      "objective_id": 8821,
+      "event": {
+        "kind": "world_walk_checkpoint",
+        "reference": 30699
+      },
+      "maps": [
+        1134
+      ],
+      "count": "operation",
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "mine-rest-29267",
+      "quest_id": 4266,
+      "objective_id": 8827,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 29267
+      },
+      "maps": [
+        1207
+      ],
+      "count": "operation",
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "mine-rest-29268",
+      "quest_id": 4266,
+      "objective_id": 8827,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 29268
+      },
+      "maps": [
+        1207
+      ],
+      "count": "operation",
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "mine-rest-29269",
+      "quest_id": 4266,
+      "objective_id": 8827,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 29269
+      },
+      "maps": [
+        1207
+      ],
+      "count": "operation",
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "contract-4265-8824",
+      "quest_id": 4265,
+      "objective_id": 8824,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 139
+      },
+      "maps": [
+        301
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [
+    {
+      "parent_quest_id": 4265,
+      "objective_id": 8822,
+      "child_quest_id": 4266
+    },
+    {
+      "parent_quest_id": 4265,
+      "objective_id": 9408,
+      "child_quest_id": 4275
+    }
+  ],
+  "activations": []
+}

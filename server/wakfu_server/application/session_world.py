@@ -25,6 +25,9 @@ class WorldSessionMixin:
             )
         ):
             return
+        from wakfu_server.native_generic_reward_stages import sync_artifact_inventory
+
+        sync_artifact_inventory(self)
         if self.active_private_session() is not None:
             from wakfu_server.haven_ranch_portal import (
                 config_message as ranch_portal_config,
@@ -378,24 +381,16 @@ class WorldSessionMixin:
 
                     with self.runtime.STORE.connection() as db:
                         groups = visible_groups(db, groups, self.state.character["id"])
-                from wakfu_server.achievements import source_quest_encounters
+                from .world_publication import available_group_packets
 
-                if source_quest_encounters.publication_candidates(groups):
-                    with self.runtime.STORE.connection() as db:
-                        groups = source_quest_encounters.visible_groups(
-                            db, groups, self.state.character["id"]
-                        )
                 self.runtime.send_batch(
                     self.state.connection,
                     self.state.service,
-                    (
-                        (
-                            12608,
-                            self.runtime.owned_scene_spawn_group(
-                                group["members"], group_id=group["key"][2]
-                            ),
-                        )
-                        for group in groups
+                    available_group_packets(
+                        self.runtime,
+                        self.state.connection,
+                        self.state.character,
+                        groups,
                     ),
                 )
         self.runtime.send_batch(
@@ -1245,6 +1240,7 @@ class WorldSessionMixin:
 
     def handle_world_movement(self, *, automated_approach=False):
         movement_started = time.monotonic()
+        self.state.quest_trigger_walk = None
         movement_timings = {}
         self.runtime.PLANTINGS.cancel(self.state.character["id"], self.state.generation)
         self.runtime.HARVESTS.cancel(
@@ -1265,6 +1261,8 @@ class WorldSessionMixin:
             return DispatchResult.CONTINUE
         start = movement["start_position"]
         end = movement["end_position"]
+        walking_config = None
+        settled_steps = 0
         try:
             approved = self.state.movement_state.validate(movement)
             from wakfu_server import native_boat_arrivals
@@ -1318,12 +1316,16 @@ class WorldSessionMixin:
                         walking_config["topology"], movement
                     )
                     from wakfu_server import (
+                        dungeon_keyed_gate,
                         native_scene_start,
                         dungeon_resource_obstacles,
                     )
 
                     self.state.native_scene_start = native_scene_start
 
+                    dungeon_keyed_gate.validate_movement(
+                        movement_db, self.state.character, walking_config, movement
+                    )
                     dungeon_resource_obstacles.validate_movement(
                         movement_db,
                         walking_config,
@@ -1355,6 +1357,14 @@ class WorldSessionMixin:
                             unlocked_room=walking_progress["current_room"],
                             completed=walking_progress["status"] == "completed",
                         )
+            if start != self.state.position:
+                from . import owned_object_trial_dispatch
+
+                # Reject divergent course redirects before flushing an endpoint
+                # that the persisted trial can no longer accept as contiguous.
+                settled_steps = owned_object_trial_dispatch.validate_redirect(
+                    self.state, movement, walking_config
+                )
         except ValueError as error:
             self.runtime.record(
                 event="movement_rejected",
@@ -1377,6 +1387,31 @@ class WorldSessionMixin:
             )
             return DispatchResult.CONTINUE
         if start != self.state.position:
+            if settled_steps == len(movement["steps"]):
+                if end != self.state.position:
+                    # The client can stop at a trigger without resending the
+                    # suffix. Restore the endpoint already settled by the trial.
+                    self.runtime.send(
+                        self.state.connection,
+                        "world",
+                        13530,
+                        struct.pack(
+                            ">qiihBi",
+                            self.state.character["id"],
+                            self.state.position["x"],
+                            self.state.position["y"],
+                            self.state.position["z"],
+                            0,
+                            movement["mode_id"],
+                        ),
+                    )
+                self.runtime.record(
+                    event="trial_walk_replay_ignored",
+                    actor_id=self.state.character["id"],
+                    start=start,
+                    end=end,
+                )
+                return DispatchResult.CONTINUE
             self.runtime.record(
                 event="movement_redirected",
                 actor_id=self.state.character["id"],
@@ -1491,6 +1526,23 @@ class WorldSessionMixin:
             )
         self.state.movement_state.commit(approved)
         self.state.position = end
+        if not automated_approach and not self.state.character.get("instance_id", 0):
+            # Keep only metadata. The movement handle owns the approved cells.
+            self.state.quest_trigger_walk = (
+                movement_started,
+                self.state.movement_state,
+                self.state.generation,
+                self.state.character["id"],
+                self.state.character["map_id"],
+                (start["x"], start["y"], start["z"]),
+                (end["x"], end["y"], end["z"]),
+            )
+        self.state.mercenary_board_offer = None
+        self.state.mercenary_board_walk = (
+            None
+            if automated_approach
+            else (movement_started, self.state.movement_state)
+        )
         if (
             self.state.character["map_id"] == 1094
             and self.state.character.get("instance_id", 0) == 0
@@ -1590,7 +1642,9 @@ class WorldSessionMixin:
                 )
         from . import owned_story_dispatch
 
-        owned_story_dispatch.arm_movement(self, scene_path)
+        owned_story_dispatch.arm_movement(
+            self, scene_path[settled_steps:] if settled_steps else scene_path
+        )
         if self.state.character["map_id"] == 474 and self.state.character.get(
             "instance_id", 0
         ):
@@ -1623,7 +1677,7 @@ class WorldSessionMixin:
                     return DispatchResult.CONTINUE
             except ValueError as error:
                 self.runtime.record(event="xelorium_rift_rejected", reason=str(error))
-        if self.state.character["map_id"] in (1137, 1210):
+        if self.state.character["map_id"] in (1134, 1137, 1208, 1210):
             from wakfu_server import brakmar_sidimote_sources
 
             try:
@@ -1747,6 +1801,10 @@ class WorldSessionMixin:
                 self.state.character,
                 movement_from=start,
             )
+        if not automated_approach and not self.state.character.get("instance_id", 0):
+            from . import source_quest_encounter_dispatch
+
+            source_quest_encounter_dispatch.handle(self, walk=(start, approved))
         self.runtime.record(
             event="movement",
             actor_id=self.state.character["id"],

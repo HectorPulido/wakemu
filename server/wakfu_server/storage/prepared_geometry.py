@@ -4,12 +4,14 @@ Artifacts are trusted local build outputs, never client input. Marshal avoids
 executable pickle reducers; source validation belongs to the offline builder.
 Runtime still hydrates Python containers but skips JSON parsing and graph rebuilds.
 """
+
 import hashlib
 import json
 import marshal
 import os
 from dataclasses import dataclass
 from functools import lru_cache
+from itertools import islice
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from types import MappingProxyType
@@ -161,6 +163,61 @@ def _inventory(revision):
     return native_catalog.document_hashes()
 
 
+def _matching_artifact(directory, scope):
+    """Reuse a verified build only when both native documents are identical."""
+    _, revision, map_id, geometry_hash, forced_hash = scope
+    if forced_hash is None:
+        return None
+    try:
+        # Keep cold misses bounded. An absent or damaged derivative always
+        # leaves the authoritative native loaders available.
+        candidates = (
+            manifest
+            for parent in islice(Path(directory).iterdir(), 16)
+            if not parent.is_symlink() and parent.is_dir()
+            for manifest in islice(parent.glob(f"{map_id}-*.json"), 4)
+        )
+        for manifest in islice(candidates, 16):
+            try:
+                if manifest.is_symlink() or not manifest.is_file():
+                    continue
+                with manifest.open("rb") as stream:
+                    metadata = json.loads(stream.read(4096))
+                source = metadata["scope"][1]
+                if type(source) is not str or not source or source == revision:
+                    continue
+                original = _scope(map_id, source, geometry_hash, forced_hash)
+                binary, canonical = _paths(directory, original)
+                if (
+                    metadata["scope"] != list(original)
+                    or canonical != manifest
+                    or binary.is_symlink()
+                    or not binary.is_file()
+                ):
+                    continue
+                # Keep the original build identity. The strict loader validates
+                # the checksum and the embedded scope before exposing either index.
+                return load_artifact(
+                    directory,
+                    map_id=map_id,
+                    revision=source,
+                    geometry_sha256=geometry_hash,
+                    forced_sha256=forced_hash,
+                )
+            except (
+                OSError,
+                KeyError,
+                IndexError,
+                TypeError,
+                ValueError,
+                RecursionError,
+            ):
+                continue
+    except OSError:
+        return None
+    return None
+
+
 @lru_cache(maxsize=4)
 def _published(directory, revision, map_id, geometry_hash, forced_hash):
     try:
@@ -171,8 +228,11 @@ def _published(directory, revision, map_id, geometry_hash, forced_hash):
             geometry_sha256=geometry_hash,
             forced_sha256=forced_hash,
         )
-    except ArtifactUnavailable:
-        return None
+    except ArtifactUnavailable as error:
+        if not isinstance(error.__cause__, FileNotFoundError):
+            return None
+        scope = _scope(map_id, revision, geometry_hash, forced_hash)
+        return _matching_artifact(directory, scope)
 
 
 def published_artifact(map_id):

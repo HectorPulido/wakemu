@@ -87,6 +87,17 @@ def dynamic_state(map_id, identity):
     return _DYNAMIC_STATES[(map_id, identity)]
 
 
+def snapshot_state(map_id, identity, entrances=None):
+    """Resolve the 13984 default including registered entrance overrides."""
+    if entrances is None:
+        from wakfu_server.dungeon_instances import entry_object_ids
+
+        entrances = entry_object_ids(map_id)
+    if identity in entrances:
+        return _DUNGEON_ENTRY_STATE
+    return dynamic_state(map_id, identity)
+
+
 def snapshots(map_id, *, position=None):
     """Hydrate evidenced installed objects on every map load and replay."""
     if position is not None:
@@ -103,11 +114,7 @@ def snapshots(map_id, *, position=None):
     rows = (
         {
             "id": row["id"],
-            "payload": (
-                _DUNGEON_ENTRY_STATE
-                if row["id"] in entrances
-                else dynamic_state(map_id, row["id"])
-            ),
+            "payload": snapshot_state(map_id, row["id"], entrances),
         }
         for row in objects(map_id)
     )
@@ -144,9 +151,7 @@ def interaction(character, body):
         route = (
             "transport_registration"
             if name == "REGISTER"
-            else "transport_menu"
-            if name == "ACTIVATE"
-            else "unsupported"
+            else "transport_menu" if name == "ACTIVATE" else "unsupported"
         )
     elif row["type"] == "Door":
         route = "door_state"

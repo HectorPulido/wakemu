@@ -1,4 +1,5 @@
 """Installed conditional boats consume only their source actor's durable ledger."""
+
 import struct
 import unittest
 from unittest.mock import patch
@@ -54,13 +55,17 @@ class ConditionalBoatDispatcherTests(unittest.TestCase):
             "test_boat_requires_authority_then_fenced_commit_and_normal_bootstrap"
         )
         fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
         fixture.character.update(map_id=323, x=-2, y=10, z=6)
         fixture.namespace["body"] = struct.pack(">qq", 13976, 20236)
         fixture.terrain.map_geometry.return_value = {
             "edges": [((94, 5, 6), (94, 6, 6))]
         }
-        fixture.store.transition_map.return_value = dict(
+        fixture.store.transition_map_in_transaction.return_value = dict(
             fixture.character, map_id=527, x=94, y=5, z=6
+        )
+        fixture.store.character.return_value = (
+            fixture.store.transition_map_in_transaction.return_value
         )
         return fixture
 
@@ -83,12 +88,12 @@ class ConditionalBoatDispatcherTests(unittest.TestCase):
         with patch.object(
             dispatch_fixtures.native_boats, "admit_source", side_effect=admit
         ), patch(
-            "wakfu_server.maps.dungeon_achievement_authority.queries",
+            "wakfu_server.dungeon_achievement_authority.queries",
             side_effect=queries,
         ):
             fixture.run_dispatch()
         self.assertEqual(order, ["source-authority", "owned-achievement"])
-        fixture.store.transition_map.assert_called_once()
+        fixture.store.transition_map_in_transaction.assert_called_once()
         fixture.namespace["join_world"].assert_called_once()
 
     def test_actual_dispatcher_missing_achievement_denies_without_transition(self):
@@ -96,11 +101,11 @@ class ConditionalBoatDispatcherTests(unittest.TestCase):
         with patch.object(
             dispatch_fixtures.native_boats, "admit_source", return_value=True
         ), patch(
-            "wakfu_server.maps.dungeon_achievement_authority.queries",
+            "wakfu_server.dungeon_achievement_authority.queries",
             side_effect=ValueError("Missing achievement authority"),
         ):
             fixture.run_dispatch()
-        fixture.store.transition_map.assert_not_called()
+        fixture.store.transition_map_in_transaction.assert_not_called()
         fixture.namespace["join_world"].assert_not_called()
         self.assertEqual(
             fixture.namespace["record"].call_args.kwargs["event"],

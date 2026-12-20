@@ -6,7 +6,7 @@ import struct
 import sys
 from types import ModuleType
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 from wakfu_server import native_boats
 from wakfu_server.performance_profiler import PerformanceProfiler
@@ -45,7 +45,10 @@ class NativeBoatDispatchTests(unittest.TestCase):
         self.saved = dict(self.character, **self.destination)
         self.store = Mock()
         self.store.clock.return_value = 1791763200.0
-        self.store.transition_map.return_value = self.saved
+        self.store.connection.return_value = MagicMock()
+        self.db = self.store.connection.return_value.__enter__.return_value
+        self.store.transition_map_in_transaction.return_value = self.saved
+        self.store.character.return_value = self.saved
         self.namespace = dict(
             character=self.character,
             body=self.body,
@@ -77,7 +80,30 @@ class NativeBoatDispatchTests(unittest.TestCase):
         )
 
     def run_dispatch(self):
-        with patch.dict(sys.modules, {"wakfu_server.combat_terrain": self.terrain}):
+        def edge_column(operation, *, x, y):
+            self.assertEqual(operation, "geometry.edge_column")
+            return [
+                point
+                for edge in self.terrain.map_geometry.return_value["edges"]
+                for point in edge
+                if point[:2] == (x, y)
+            ]
+
+        with (
+            patch.dict(sys.modules, {"wakfu_server.combat_terrain": self.terrain}),
+            patch("wakfu_server.spatial_geometry.catalog_edges") as edges,
+            patch("wakfu_server.achievements.mission_toolkit.settle", return_value=[]),
+            patch("wakfu_server.achievements.zone_missions.enter_rii", return_value=[]),
+            patch(
+                "wakfu_server.achievements.native_transport_objectives.on_transition",
+                return_value=[],
+            ),
+            patch(
+                "wakfu_server.achievements.transport_missions.on_native_transport",
+                return_value=[],
+            ),
+        ):
+            edges.return_value.native_index.call.side_effect = edge_column
             exec(dispatch_code(), self.namespace)
 
     def test_boat_requires_authority_then_fenced_commit_and_normal_bootstrap(self):
@@ -92,8 +118,8 @@ class NativeBoatDispatchTests(unittest.TestCase):
             )
             return True
 
-        self.store.transition_map.side_effect = (
-            lambda *args: order.append("commit") or self.saved
+        self.store.transition_map_in_transaction.side_effect = (
+            lambda *args, **kwargs: order.append("commit") or self.saved
         )
         self.namespace["owned_native_bootstrap"].side_effect = lambda actor: (
             order.append("bootstrap") or [(13974, b"native")]
@@ -101,8 +127,9 @@ class NativeBoatDispatchTests(unittest.TestCase):
         with patch.object(native_boats, "admit_source", side_effect=admit):
             self.run_dispatch()
         self.assertEqual(["authority", "commit", "bootstrap"], order)
-        self.store.transition_map.assert_called_once_with(
-            9, 11, 7, self.character, self.destination
+        self.terrain.map_geometry.assert_not_called()
+        self.store.transition_map_in_transaction.assert_called_once_with(
+            self.db, 9, 11, 7, self.character, self.destination, companion_arrivals=[]
         )
         self.namespace["native_transports"].resolve.assert_not_called()
         self.namespace["WORLD"].leave.assert_called_once_with(7, 11)
@@ -124,7 +151,7 @@ class NativeBoatDispatchTests(unittest.TestCase):
 
         with patch.object(native_boats, "admit_source", side_effect=admit):
             self.run_dispatch()
-        self.store.transition_map.assert_not_called()
+        self.store.transition_map_in_transaction.assert_not_called()
         self.namespace["owned_native_bootstrap"].assert_not_called()
         self.namespace["WORLD"].leave.assert_not_called()
         self.namespace["record"].assert_called_once_with(
@@ -132,7 +159,9 @@ class NativeBoatDispatchTests(unittest.TestCase):
         )
 
     def test_commit_race_rejects_without_leaving_old_world_or_sending_bootstrap(self):
-        self.store.transition_map.side_effect = ValueError("stale source")
+        self.store.transition_map_in_transaction.side_effect = ValueError(
+            "stale source"
+        )
         with patch.object(native_boats, "admit_source", return_value=True):
             self.run_dispatch()
         self.namespace["WORLD"].leave.assert_not_called()
@@ -158,8 +187,14 @@ class NativeBoatDispatchTests(unittest.TestCase):
                     known_ids=(123,),
                     waive_criteria=False,
                 )
-                self.store.transition_map.assert_called_once_with(
-                    9, 11, 7, self.character, self.destination
+                self.store.transition_map_in_transaction.assert_called_once_with(
+                    self.db,
+                    9,
+                    11,
+                    7,
+                    self.character,
+                    self.destination,
+                    companion_arrivals=[],
                 )
                 self.namespace["owned_native_bootstrap"].assert_called_once_with(
                     self.saved

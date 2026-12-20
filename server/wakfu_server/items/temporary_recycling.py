@@ -1,4 +1,5 @@
 """Transactional recycle path for temporary combat inventory (cxf/13447)."""
+
 import hashlib
 import json
 import math
@@ -8,7 +9,6 @@ import struct
 from psycopg.types.json import Jsonb
 
 from wakfu_server import recycling, recycling_wire
-
 
 OPCODE = 13447
 
@@ -51,20 +51,24 @@ def _canonical_body(character_id, uids):
     return request(character_id, sorted(uids))[1]
 
 
-def _result_packets(store, db, account_id, character_id, recovered, destroyed):
+def _result_packets(
+    store, db, account_id, character_id, recovered, destroyed, *, removed_uids=()
+):
     from wakfu_server import combat_drop_delivery, inventory_items, inventory_move
 
     character = store.character(account_id, character_id, db)
     return character, [
         inventory_move.synchronization(character),
         inventory_items.equipment_inventory(character),
-        *combat_drop_delivery.temporary_updates(db, character_id),
+        *combat_drop_delivery.temporary_updates(
+            db, character_id, removed_uids=removed_uids
+        ),
         recycling_wire.result(recovered, destroyed),
     ]
 
 
 def recycle(store, account_id, generation, character_id, body, *, rng=None):
-    """Consume selected temporary SHARD sources, grant product, and receipt atomically.
+    """Recycle selected temporary items and record all products atomically.
 
     Yield selection and item filters reuse the native-catalog policy used by
     normal inventory recycling. Stochastic rounding remains explicit local
@@ -121,6 +125,8 @@ def recycle(store, account_id, generation, character_id, body, *, rng=None):
             raise ValueError("Items cannot be recycled during combat")
 
         _, disabled = recycling._policy(db)
+        # cxf carries only UIDs. Incremental ADD_ITEM can visually merge rows
+        # that bootstrap shows separately. Never infer consent for sibling UIDs.
         rows = db.execute(
             "SELECT * FROM temporary_combat_items WHERE character_id=%s AND uid=ANY(%s) "
             "ORDER BY uid FOR UPDATE",
@@ -138,13 +144,13 @@ def recycle(store, account_id, generation, character_id, body, *, rng=None):
             if not isinstance(row, dict) or row.get("reference") != item["reference"]:
                 raise ValueError("Unknown native temporary recycling item reference")
             if (
-                row.get("recycling_kind") != "SHARD"
-                or row.get("recycling_product_reference") != 27083
+                (row.get("recycling_kind"), row.get("recycling_product_reference"))
+                not in (("SHARD", 27083), ("POWDER", 27093))
                 or type(row.get("not_recyclable_feature")) is not bool
                 or row["not_recyclable_feature"]
                 or item["reference"] in disabled
             ):
-                raise ValueError("Temporary item is not eligible for shard recycling")
+                raise ValueError("Temporary item is not eligible for recycling")
             if not recycling._delete_criterion_allows(
                 row.get("raw_criteria", {}).get("DELETE"), character["instance_id"]
             ):
@@ -219,7 +225,7 @@ def recycle(store, account_id, generation, character_id, body, *, rng=None):
             ),
         )
         updated, packets = _result_packets(
-            store, db, account_id, character_id, recovered, destroyed
+            store, db, account_id, character_id, recovered, destroyed, removed_uids=uids
         )
         return dict(
             character=updated,

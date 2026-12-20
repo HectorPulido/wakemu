@@ -118,6 +118,44 @@ class SourceQuestEcologyMovementTests(unittest.TestCase):
         self.assertEqual(self.members[self.other_id], self.moves[1]["moved_members"])
         self.assertEqual(self.updated_groups, [self.other_id])
 
+    def test_public_walk_pauses_only_its_group_until_cancel_or_bounded_expiry(self):
+        groups = PersistentGroups(self.store)
+        move = self.moves[1]
+        key = (*self.scope, self.other_id)
+        self.assertIsNone(groups.pause_wander((943, 11, self.other_id)))
+
+        def wander():
+            with groups.lock:
+                return groups.move_members(
+                    key, move["expected_members"], move["moved_members"]
+                )
+
+        with patch("wakfu_server.combat_group_store.Groups"), patch(
+            "wakfu_server.combat_group_store.time.monotonic", return_value=10
+        ) as clock:
+            first = dict(approach_pause=groups.pause_wander(key))
+            clock.return_value = 15
+            second = dict(approach_pause=groups.pause_wander(key))
+            self.assertIs(first["approach_pause"], second["approach_pause"])
+            first.clear()
+            self.assertFalse(wander())
+            self.store.connection.assert_not_called()
+            second.clear()
+            other = groups.pause_wander((*self.scope, self.personal_id))
+            self.assertTrue(wander())
+            self.assertIsNotNone(other)
+            move["expected_members"] = move["moved_members"]
+            move["moved_members"] = [
+                dict(m, x=m["x"] + 1) for m in move["expected_members"]
+            ]
+            paused = groups.pause_wander(key)
+            clock.return_value = 29
+            self.assertIs(paused, groups.pause_wander(key))
+            self.assertFalse(wander())
+            clock.return_value = 30
+            self.assertTrue(wander())
+        self.assertEqual(self.updated_groups, [self.other_id, self.other_id])
+
     def test_wander_cas_uses_the_same_receipt_without_blocking_the_breed(self):
         groups = PersistentGroups(self.store)
         with patch("wakfu_server.combat_group_store.Groups"):

@@ -1,5 +1,7 @@
 """Publish native protector tax objects without inventing actors or nations."""
+
 from functools import lru_cache
+from wakfu_server.compact_catalog import monster_fields
 import math
 import os
 import threading
@@ -17,9 +19,7 @@ def _map_ids():
         "territories"
     ]
     identities = {}
-    for row in native_catalog.load(DATA_ROOT / "monster-encyclopedia.json")[
-        "territories"
-    ]:
+    for row in monster_fields(native_catalog.load)["territories"]:
         territory = row["territory_id"]
         raw = row["raw_native"]
         definition = territories.get(str(territory))
@@ -53,9 +53,7 @@ def _map_ids():
 def _wishes():
     """Encode native bLU/bLW/bLX targets from the database catalog."""
     result = {}
-    for row in native_catalog.load(DATA_ROOT / "monster-encyclopedia.json")[
-        "territories"
-    ]:
+    for row in monster_fields(native_catalog.load)["territories"]:
         raw = row["raw_native"]
         sections = []
         for name in ("ctN", "ctO"):
@@ -195,9 +193,11 @@ def bootstrap_records(db, map_id, existing_records=(), *, instance_id=0):
     wishes = _wishes()
     satisfaction = _satisfaction(db, map_id, instance_id)
     return tuple(
-        _with_wishes(result[identity], wishes[identity], satisfaction.get(identity))
-        if identity in wishes
-        else result[identity]
+        (
+            _with_wishes(result[identity], wishes[identity], satisfaction.get(identity))
+            if identity in wishes
+            else result[identity]
+        )
         for identity in sorted(result)
     )
 

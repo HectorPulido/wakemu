@@ -3,7 +3,9 @@ import gzip
 from types import SimpleNamespace
 import struct
 import threading
+import time
 import unittest
+from unittest.mock import patch
 
 from wakfu_server.wakia_bridge.wakfu_ai.bridge.world_shared import run_shared_turn
 from wakfu_server.wakia_bridge.wakfu_ai.context.native_context import NativeGraph
@@ -118,6 +120,96 @@ class SharedNativeAiTests(unittest.TestCase):
         self.assertEqual(self.shared.sequence, 0)
         self.assertTrue(all(not queue for queue in self.shared.outboxes.values()))
         self.assertFalse(hasattr(self.shared.fight, "native_ai_team_context"))
+
+    def test_repeated_planner_failure_ends_unchanged_turn_once_through_native_ack(self):
+        from wakfu_server.combat_runtime_messages import RuntimeMessages
+        from wakfu_server.wakia_bridge.wakfu_ai.bridge import jondo_entry, world_shared
+
+        self.shared.runtime = RuntimeMessages(self.fight)
+
+        def rejected(native):
+            native.fight.actors[10].hp -= 5
+            with patch.object(
+                jondo_entry, "build_snapshot", side_effect=AttributeError
+            ):
+                yield from jondo_entry.run_prepared_turn(
+                    native, None, None, None, deadline=time.monotonic() + 10
+                )
+
+        def attempt(runner=rejected):
+            return list(
+                run_shared_turn(self.shared.runtime, self.adapter, self.one, runner)
+            )
+
+        for _ in range(2):
+            with self.assertRaises(world_shared.AdvisoryDecisionFailure):
+                attempt()
+        self.assertEqual(self.shared.sequence, 0)
+        self.assertTrue(all(not queue for queue in self.shared.outboxes.values()))
+
+        def progress(native):
+            native.fight.actors[-200].position = (1, 0, 0)
+            yield [(123, b"move")], {"action": {"type": "move"}}
+
+        def move_then_fail(native):
+            if native.fight.actors[-200].position == (2, 0, 0):
+                yield from progress(native)
+            else:
+                yield from rejected(native)
+
+        # A published move restarts the counter even for the same actor and turn.
+        for runner in (move_then_fail, rejected):
+            with self.assertRaises(world_shared.AdvisoryDecisionFailure):
+                attempt(runner)
+            self.assertEqual(self.shared.sequence, 1)
+            self.assertIsNone(self.shared.runtime.awaiting_ack)
+        result = attempt()
+        self.assertEqual(result[0][1]["reason"], "repeated_ai_decision_failure")
+        self.assertEqual(self.shared.runtime.awaiting_ack, 9)
+        self.assertEqual(self.shared.fight.actors[-200].position, (1, 0, 0))
+        self.assertEqual(self.shared.fight.actors[10].hp, 60)
+        self.assertEqual(self.shared.fight.current.id, 10)
+        self.assertEqual(attempt(), [])
+        self.assertEqual(self.shared.sequence, 2)
+        for session in (self.one, self.two):
+            move, barrier = self.registry.drain(99, session)
+            self.assertEqual(move.packets, ((123, b"move"),))
+            self.assertEqual([op for op, _ in barrier.packets].count(12502), 1)
+
+    def test_native_commit_error_never_qualifies_as_advisory_failure(self):
+        from wakfu_server.wakia_bridge.wakfu_ai.bridge import jondo_entry
+
+        def commit(*args, **kwargs):
+            raise AttributeError("native execution")
+
+        def request(path, data, **kwargs):
+            return 200, dict(
+                protocol=1,
+                requestId=data["requestId"],
+                source=data["source"],
+                action={"type": "cast", "spellId": 7962},
+            )
+
+        def runner(native):
+            oracle = SimpleNamespace(state_identity=lambda _: "root", commit=commit)
+            with patch.object(
+                jondo_entry,
+                "build_snapshot",
+                return_value={"source": {"nativeIdentity": "root"}},
+            ):
+                yield from jondo_entry.run_prepared_turn(
+                    native,
+                    oracle,
+                    None,
+                    SimpleNamespace(request=request),
+                    deadline=time.monotonic() + 10,
+                )
+
+        for _ in range(3):
+            with self.assertRaisesRegex(AttributeError, "native execution"):
+                list(run_shared_turn(self.runtime, self.adapter, self.one, runner))
+        self.assertEqual(self.shared.sequence, 0)
+        self.assertTrue(all(not queue for queue in self.shared.outboxes.values()))
 
     def test_repeated_checkpoint_receipts_do_not_embed_previous_shared_context(self):
         from wakfu_server.combat_checkpoint_publication import CheckpointPublication

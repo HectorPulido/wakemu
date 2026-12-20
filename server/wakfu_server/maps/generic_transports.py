@@ -4,6 +4,7 @@ This resolves data, not an execution transaction. The caller validates proximity
 against its authoritative interaction/path state and commits the destination.
 Unsupported criteria, item/kama costs and special instances remain explicit.
 """
+
 from wakfu_server import native_catalog as protocol_catalog
 from .paths import DATA_ROOT
 import json
@@ -124,6 +125,32 @@ _correct_neo_hq_return(_SOURCES)
 # Bootstrap enumerates the catalog while interaction resolves by source ID.
 # Both paths must publish the same effective source and endpoint.
 _CATALOG = [_SOURCES[row["map_id"], row["id"]] for row in _CATALOG]
+_WALK_ON_SOURCES = frozenset(
+    (row["map_id"], row["x"], row["y"], row["z"])
+    for row in _CATALOG
+    if row.get("approach_mask") == 0
+)
+
+
+def portal_return_cell(map_id, position):
+    """Keep returning players off automatic portals and on connected terrain."""
+    origin = tuple(position)
+    if (map_id, *origin) not in _WALK_ON_SOURCES:
+        return origin
+    from wakfu_server.combat_geometry import published_geometry
+
+    geometry = published_geometry(map_id)
+    for cell in geometry.outgoing.get(origin, ()):
+        if cell not in geometry.incoming.get(origin, ()):
+            continue
+        if (map_id, *cell) in _WALK_ON_SOURCES:
+            continue
+        if any(
+            (map_id, *other) not in _WALK_ON_SOURCES
+            for other in geometry.outgoing.get(cell, ())
+        ):
+            return cell
+    raise ValueError("No connected landing beside the automatic entry portal")
 
 
 def resolve(

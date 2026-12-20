@@ -39,7 +39,7 @@ _MISHELL_EARNED_ARTIFACT_CHOICES = {
     (-2251799934994305, 848, 3845, 9723): 21599,
     (-2251799934994305, 848, 3846, 9724): 21599,
 }
-SOURCE_SHA256 = "37c7c9763dc56a2fb29a1be608b52da817564670a40265008c54a2662e563df3"
+SOURCE_SHA256 = "ba7fc6a8027f8ead84244354190f8f06ce707819f5c3be9088b417d61333e323"
 LOGGER = logging.getLogger(__name__)
 
 
@@ -134,6 +134,16 @@ def _validate_choice_feedback(item, edges, bindings):
         seen.add(edge)
 
 
+# Correct directions in the existing handover reply. The client reads the
+# 10402 marker from its own journal and points to the pirate camp on 1358.
+_HANDOVER_DIRECTIONS = {
+    (5048, 5409, 5563, 12960): (
+        "Stay in these caverns. Ignore the journal marker at the pirate camp. "
+        "Hunt ten Bitter-Hammers near (68, -137), then return to me."
+    ),
+}
+
+
 def _choice_feedback(item, request, *, settled):
     for reply in item.get("choice_feedback", ()):
         if (
@@ -143,25 +153,64 @@ def _choice_feedback(item, request, *, settled):
         ):
             from wakfu_server.ecology_feedback import information
 
-            return information(reply["text"])
+            text = reply["text"]
+            if reply.get("requires_settlement"):
+                key = (
+                    item.get("quest_id"),
+                    item["row"]["reference_id"],
+                    reply["node_id"],
+                    reply["choice_id"],
+                )
+                text = _HANDOVER_DIRECTIONS.get(key, text)
+            return information(text)
     return None
 
 
-def publication(db):
-    from wakfu_server.combat_local_criteria import parse_local_criterion
+# One successful structural validation. Never cache sessions, player state,
+# actor rows or a caller's mutable copy of the publication.
+_validated_contract = None
 
-    row = db.execute("SELECT value FROM settings WHERE name=%s", (SETTING,)).fetchone()
+
+def publication(db):
+    global _validated_contract
+
+    # Re-read the actual transaction's value, including changes before commit.
+    # Comparing the complete JSONB text also distinguishes a rolled-back edit
+    # or a different test schema without relying on timestamps or row IDs.
+    row = db.execute(
+        "SELECT value::text AS value FROM settings WHERE name=%s", (SETTING,)
+    ).fetchone()
     if row is None:
         return None
-    value = row["value"]
-    if conversation._digest(value) != source_contract_digest():
+    raw = row["value"]
+    value = json.loads(raw) if type(raw) is str else deepcopy(raw)
+    digest = source_contract_digest()
+    cached = _validated_contract
+    if (
+        type(raw) is str
+        and cached is not None
+        and cached[0] == raw
+        and cached[1] == digest
+        and cached[2] is npc_dialogue.catalog()
+    ):
+        definitions = {item["d"]: item for item in value["definitions"]}
+        return value, definitions, deepcopy(cached[3])
+    if conversation._digest(value) != digest:
         raise StaleConversationPublication(
             "Published quest conversation differs from its reviewed source"
         )
-    definitions, bindings = conversation.validate_rules(value)
     native = npc_dialogue.catalog()
+    result = _validate_contract(value, native)
+    if type(raw) is str:
+        _validated_contract = (raw, digest, native, deepcopy(result[2]))
+    return result
+
+
+def _validate_contract(value, native):
+    from wakfu_server.combat_local_criteria import parse_local_criterion
     from wakfu_server.achievements import conversation_supplies
 
+    definitions, bindings = conversation.validate_rules(value)
     conversation_supplies.validate(value, native)
     nodes = native["node_index"]
     speakers = {s["ref"]: s for s in native["speakers"]}
@@ -916,16 +965,45 @@ def personal_offer_visible(db, store, character, offer):
         return False
 
 
+@lru_cache(maxsize=32)
+def _audience_objectives(criterion):
+    """Index only explicit journal dependencies. Scene loading authorizes the NPC."""
+    from wakfu_server.combat_local_criteria import parse_local_criterion
+
+    return frozenset(
+        node.args[0].value
+        for node in ast.walk(parse_local_criterion(criterion))
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "IsAchievementObjectiveComplete"
+        and len(node.args) == 1
+        and isinstance(node.args[0], ast.Constant)
+        and type(node.args[0].value) is int
+    )
+
+
 def changed_personal_offers(character, packets):
+    private = character["instance_id"] != 0
     changed = {
         struct.unpack_from(">i", payload, 8)[0]
         for opcode, payload in packets
         if opcode in (13312, 13422, 13832)
+        and (not private or opcode == 13832 and len(payload) == 12)
         and len(payload) >= 12
         and struct.unpack_from(">q", payload)[0] == character["id"]
     }
-    if not changed or character["instance_id"] != 0:
+    if not changed:
         return set()
+    if private:
+        return {
+            item["row"]["actor_id"]
+            for item in _reviewed_source()["placements"]
+            if item["row"]["map_id"] == character["map_id"]
+            and item.get("dungeon_scope", {}).get("requires_completed_run")
+            and changed.intersection(
+                _audience_objectives(item["dungeon_scope"]["criterion"])
+            )
+        }
     return {
         item["row"]["actor_id"]
         for item in _reviewed_source()["placements"]
@@ -933,6 +1011,80 @@ def changed_personal_offers(character, packets):
         and item["row"]["map_id"] == character["map_id"]
         and changed.intersection(item["personal_offer"]["refresh_on"])
     }
+
+
+def retiring_farewell(session, character, packets):
+    """Keep a disappearing personal speaker only for its just-earned last line."""
+    actor = session.speaker_id
+    node_id = session.node_id
+    if (
+        actor != getattr(session, "quest_conversation_actor_id", None)
+        or not node_id
+        or (npc_dialogue.NODE_RESPONSE, struct.pack(">i", node_id)) not in packets
+    ):
+        return None
+    choices = session.nodes[node_id]["choices"]
+    if len(choices) != 1 or session.nodes[node_id].get("criteria"):
+        return None
+    choice = choices[0]
+    if (
+        choice["type"] not in (8, npc_dialogue.EXIT_CHOICE_TYPE)
+        or choice.get("criteria")
+        or session.graph.get((node_id, choice["id"])) != 0
+    ):
+        return None
+    source = _reviewed_source()
+    item = next(
+        (i for i in source["placements"] if i["row"]["actor_id"] == actor), None
+    )
+    if (
+        not item
+        or "personal_offer" not in item
+        or not _nearby_placement(character, item["row"], item)
+        or item["activation_policy"] != "already_running"
+        or "choice_encounter" in item
+        or any(
+            not isinstance(entry, dict) or entry.get("node_id") == node_id
+            for field, entries in item.items()
+            if field.startswith("choice_")
+            for entry in entries
+        )
+    ):
+        return None
+    row = item["row"]
+    bindings = [
+        b
+        for b in source["bindings"] + source.get("alternative_bindings", [])
+        if b["reference_id"] == row["reference_id"]
+        and b["action_id"] in row["action_ids"]
+    ]
+    if any((b["node_id"], b["choice_id"]) == (node_id, choice["id"]) for b in bindings):
+        return None
+    if any(
+        b["choice_id"] == session.previous_choice_id
+        and session.graph.get((b["node_id"], b["choice_id"])) == node_id
+        and any(
+            op == 13832
+            and body.startswith(struct.pack(">qi", character["id"], b["objective_id"]))
+            for op, body in packets
+        )
+        for b in bindings
+    ):
+        return actor, node_id, choice["id"]
+    return None
+
+
+def continuing_speaker(session, opcode, body):
+    """Only a matching reply may include the held actor in its live scene check."""
+    held = getattr(session, "quest_held_farewell", None)
+    if held and opcode == npc_dialogue.CHOICE_REQUEST:
+        actor, node, choice = held
+        if (session.speaker_id, session.node_id) == (
+            actor,
+            node,
+        ) and body == struct.pack(">ii", node, choice):
+            return actor
+    return None
 
 
 def _row(db, actor_id, published):
@@ -1258,10 +1410,10 @@ def _activate(db, store, character, row, definition, *, defer_unavailable=False)
 
 def _nearby_placement(character, row, item):
     """Use the published interaction approach while retaining the actor position."""
+    from wakfu_server.npc_approach_target import quest_interaction_target
     from wakfu_server.npc_world import nearby
 
-    anchor = item.get("interaction_anchor")
-    if not nearby(character, dict(row, **anchor) if anchor is not None else row):
+    if not nearby(character, quest_interaction_target(character, row, item)):
         return False
     territory = item.get("native_action_territory")
     if territory is None:
@@ -1410,6 +1562,105 @@ def _native_opening_root(store, character, item, state):
     )
 
 
+# Goomy's installed replies still require the report to be pending. Reuse the
+# published spoken events on the terminal choices instead of on the greeting.
+_GOOMY_REPORTS = {
+    (5588, 13019): (5051, 10416),
+    (5590, 13023): (5052, 10419),
+}
+
+
+def _goomy_reports(row, item):
+    return (
+        row.get("actor_id") == -2251799934995047
+        and row["reference_id"] == 5408
+        and row["action_ids"] == [1210]
+        and row["dialogue_root"] == 5543
+        and (row["map_id"], row["instance_id"]) == (1359, 0)
+        and {
+            (b["quest_id"], b["objective_id"])
+            for b in item.get("spoken_objectives", ())
+        }
+        == set(_GOOMY_REPORTS.values())
+    )
+
+
+# The client checks the format-11 unavailable list only for collection
+# (cXc). It offers both unconditional dialogues through cXb. For these
+# two reviewed hunters only, let the speech bubble open the same published
+# conversation as the quest paw. The client supplies no separate speech root.
+_HUNTER_GREETINGS = {
+    (-2251799934991267, 825): (
+        325,
+        "3c615b59495a0cc93cbf1bd742aa3a8150c1a207842c8e57ad7903d5df8f85bc",
+    ),
+    (-2251799934991224, 828): (
+        277,
+        "c8f7b6be28848cbea38a8476260f89615454eade5f2d5c6fd733d1937cfe5044",
+    ),
+}
+
+
+def disciple_greeting_criterion(row, action_id, published):
+    """Resolve the installed chapter-specific speech actions on the signed Disciple."""
+    if (
+        row["actor_id"] != -2251799934991695
+        or action_id
+        not in (
+            472,
+            473,
+            474,
+            475,
+            484,
+            485,
+            738,
+            739,
+            740,
+            741,
+            742,
+            743,
+            744,
+            745,
+            746,
+            1133,
+        )
+        or not qualified_placement(row, published=published)
+        or conversation.placement_signature(row)
+        != "23ef6f0d45b57658d1f22fa2b63add965e184f50aeb3daad19e1e7ddf0ddf8d8"
+    ):
+        return None
+    for speaker in npc_dialogue.catalog()["speakers"]:
+        if speaker["ref"] == row["reference_id"]:
+            for action in speaker["actions"]:
+                if action["id"] == action_id and action["type"] == 4:
+                    return action["criteria"] or None
+    return None
+
+
+def hunter_greeting(row, action_id, published):
+    from wakfu_server.achievements import npc_dialogue_actions
+
+    pair = _HUNTER_GREETINGS.get((row["actor_id"], action_id))
+    if pair is None:
+        return None
+    target, signature = pair
+    if (
+        not qualified_placement(row, published=published)
+        or conversation.placement_signature(row) != signature
+        or npc_dialogue_actions.resolve(row, action_id) is not None
+    ):
+        return None
+    for speaker in npc_dialogue.catalog()["speakers"]:
+        if speaker["ref"] == row["reference_id"]:
+            available = {
+                action["id"]
+                for action in speaker["actions"]
+                if action["type"] == 4 and action["criteria"] == ""
+            }
+            return target if {action_id, target} <= available else None
+    return None
+
+
 def begin(
     store,
     account_id,
@@ -1444,9 +1695,29 @@ def begin(
         scene_row = (
             row if dungeon_instance is None else dict(row, instance_id=dungeon_instance)
         )
-        if action_id not in row["action_ids"] or not _nearby_placement(
-            current, scene_row, item
-        ):
+        if action_id not in row["action_ids"]:
+            guard = disciple_greeting_criterion(scene_row, action_id, published)
+            if guard is not None:
+                # Check the client's chapter before recovery can change the journal.
+                # The reviewed conversation and spoken bindings use the base greeting.
+                authority = queries_from_state(storage.load_locked(db, current["id"]))
+                if not _criterion(store, current, guard, authority):
+                    raise ValueError("Native quest NPC action is unavailable")
+                greeting = 466
+            else:
+                greeting = hunter_greeting(scene_row, action_id, published)
+            if greeting is None:
+                if (actor_id, action_id) in {
+                    (-2251799934852999, 520),
+                    (-2251799934852999, 830),
+                    (-2251799934991224, 826),
+                }:
+                    raise ValueError("Choose the speech bubble to talk to this hunter.")
+                raise ValueError(
+                    "This interaction is unavailable. Choose another action."
+                )
+            action_id = greeting
+        if not _nearby_placement(current, scene_row, item):
             raise ValueError(
                 "Acércate al personaje y comprueba que estés a su misma altura."
             )
@@ -1518,6 +1789,10 @@ def begin(
             root = rescue_root or _native_opening_root(
                 store, current, item, storage.load_locked(db, current["id"])
             )
+        if root == 4207 and actor_id == -2251799934994746 and action_id == 986:
+            from wakfu_server.achievements.national_mine_contracts import report_root
+
+            root = report_root(db, current, item) or root
         migrant_song = (
             nation_renunciation.definition(db)
             if root == 2437 and nation_renunciation.matches(row)
@@ -1530,6 +1805,17 @@ def begin(
         )
     native = npc_dialogue.catalog()
     graph = {(n, c): t for n, c, t in item["graph"]}
+    goomy = _goomy_reports(row, item)
+    if goomy:
+        graph.update(
+            {
+                (5543, 13018): 5588,
+                (5588, 13019): 0,
+                (5543, 13021): 5589,
+                (5589, 13022): 5590,
+                (5590, 13023): 0,
+            }
+        )
     if migrant_song is not None:
         nation_renunciation.add_graph(graph, native["node_index"])
     allowed = (
@@ -1544,12 +1830,22 @@ def begin(
             for case in cases
         }
     )
+    declared_edges = frozenset(graph)
     npc_dialogue.add_native_exits(graph, native["node_index"], allowed)
     owner = current["id"], current["account_id"]
     digest = conversation._digest(published[0])
     reply_criteria = {
         reply["node_id"]: reply["criterion"] for reply in item.get("node_criteria", [])
     }
+    if goomy:
+        # Recheck the original stage guard even on the two unconditional
+        # notebook replies if the journal changes during this conversation.
+        opening = {
+            c["id"]: c["criteria"] for c in native["node_index"][5543]["choices"]
+        }
+        reply_criteria.update(
+            {5588: opening[13018], 5589: opening[13021], 5590: opening[13021]}
+        )
 
     def available(criterion, *, earned_artifact=None):
         value = character_provider()
@@ -1638,12 +1934,16 @@ def begin(
                 return nation_renunciation.authorize(
                     db, store, value, migrant_song, choice["id"]
                 )
+        return any(identity == choice["id"] for _, identity in graph) and visible(
+            choice
+        )
+
+    def visible(choice):
         artifact = _MISHELL_EARNED_ARTIFACT_CHOICES.get(
             (actor_id, action_id, session.node_id, choice["id"])
         )
         return (
-            any(identity == choice["id"] for _, identity in graph)
-            and (not action_criterion or available(action_criterion))
+            (not action_criterion or available(action_criterion))
             and available(choice.get("criteria"), earned_artifact=artifact)
             and all(
                 available(declaration["criterion"])
@@ -1670,10 +1970,12 @@ def begin(
         and _nearby_placement(character, scene_row, item)
     )
     session.quest_conversation_actor_id = actor_id
+    session.quest_native_exits = graph.keys() - declared_edges
+    session.quest_choice_visible = visible
     session.migrant_song = migrant_song is not None
     session.quest_publication_sha256 = digest
     session.quest_dungeon_instance = dungeon_instance
-    if item.get("spoken_objectives"):
+    if item.get("spoken_objectives") and not goomy:
         from wakfu_server.achievements import npc_spoken_missions
 
         spoken_packets = npc_spoken_missions.on_open(
@@ -1682,7 +1984,9 @@ def begin(
         if item.get("spoken_only"):
             session.close()
             return session, packets + spoken_packets
-        return session, packets + [packet] + spoken_packets
+        # The client filters replies when 12969 opens the node. A spoken
+        # objective can unlock its next choice in this same conversation.
+        return session, packets + spoken_packets + [packet]
     return session, packets + [packet]
 
 
@@ -1817,6 +2121,43 @@ def selected_paired_arrival(store, session, body):
     return selected_choice_journey(store, session, body)[1]
 
 
+def _expired_farewell(session, row, key, bindings):
+    """A bound reply may finish the quest required by its own closing page."""
+    reference, action, node_id, choice_id = key
+    if (
+        key in bindings
+        or getattr(session, "previous_choice_id", None) is None
+        or session.node_id != node_id
+        or session.speaker_id != row["actor_id"]
+        or session.graph.get((node_id, choice_id)) != 0
+    ):
+        return False
+    node = session.nodes[node_id]
+    if not node.get("criteria") or len(node["choices"]) != 1:
+        return False
+    choice = node["choices"][0]
+    if (
+        choice["id"] != choice_id
+        or choice["type"] != npc_dialogue.EXIT_CHOICE_TYPE
+        or choice.get("criteria")
+        or not any(
+            target == node_id
+            and previous == session.previous_choice_id
+            and (reference, action, source, previous) in bindings
+            for (source, previous), target in session.graph.items()
+        )
+        or session.authorize_node(node)
+    ):
+        return False
+    if not session.authorize_speaker(session.speaker_id, node_id):
+        raise npc_dialogue.DialogueSpeakerUnavailable(
+            "NPC is no longer available or in interaction range"
+        )
+    if not session.authorize_choice(choice):
+        raise ValueError("Dialogue choice was not offered")
+    return True
+
+
 def choose(
     store,
     account_id,
@@ -1868,6 +2209,47 @@ def choose(
                 request["choice_id"],
             )
             edge = key[2:]
+            if (
+                continuing_speaker(session, npc_dialogue.CHOICE_REQUEST, body)
+                == row["actor_id"]
+            ):
+                if key in published[2] or not _nearby_placement(current, row, item):
+                    raise npc_dialogue.DialogueSpeakerUnavailable(
+                        "NPC is no longer available or in interaction range"
+                    )
+                # Revalidate the original speaker, page and answer. The held
+                # farewell is terminal and must never issue progress or travel.
+                return dict(applied=False, packets=[session.choose(**request)])
+            if _expired_farewell(session, row, key, published[2]):
+                # Dismiss only. Never replay the preceding binding or run
+                # activations, rewards, follow-ups or travel on an expired page.
+                return dict(
+                    applied=False, packets=[npc_dialogue.disabled_response(session)]
+                )
+            if (
+                edge in getattr(session, "quest_native_exits", ())
+                and key in published[2]
+            ):
+                # The same native farewell can carry an objective at another
+                # placement. Here only the implicit, unconditional exit was
+                # offered. Revalidate the speaker and choice without settling.
+                packet = session.choose(**request)
+                return dict(applied=False, packets=[] if packet is None else [packet])
+            if edge in _GOOMY_REPORTS and _goomy_reports(row, item):
+                from wakfu_server.achievements import npc_spoken_missions
+
+                if not _nearby_placement(current, row, item):
+                    raise ValueError("Goomy is no longer in range")
+                packet = session.choose(**request)
+                if packet is None:
+                    return dict(applied=False, packets=[])
+                packets = npc_spoken_missions.settle_locked(
+                    db, store, current, row, item, key[1], report=_GOOMY_REPORTS[edge]
+                )
+                if not packets:
+                    raise ValueError("This report is no longer pending")
+                packets.append(packet)
+                return dict(applied=True, packets=packets)
             if brakmar_factory_daily.matches(row) and edge == (
                 brakmar_factory_daily.NODE,
                 brakmar_factory_daily.CHOICE,
@@ -1900,6 +2282,40 @@ def choose(
                 if packet is not None:
                     outcome["packets"].append(packet)
                 return outcome
+            # The client can display native replies from other quest lines
+            # at a shared node. An unbound reply can dismiss that menu, never
+            # infer a destination, activate a quest or settle the signed edge.
+            if (
+                key not in published[2]
+                and hasattr(session, "quest_choice_visible")
+                and edge not in session.graph
+                and session.node_id == request["node_id"]
+                and session.speaker_id == row["actor_id"]
+                and request["choice_id"] > 0
+            ):
+                choices = session._node(session.node_id)["choices"]
+                choice = next(
+                    (c for c in choices if c["id"] == request["choice_id"]), None
+                )
+                if choice is not None and session.quest_choice_visible(choice):
+                    if not session.authorize_speaker(
+                        session.speaker_id, session.node_id
+                    ):
+                        raise npc_dialogue.DialogueSpeakerUnavailable(
+                            "NPC is no longer available or in interaction range"
+                        )
+                    from wakfu_server.ecology_feedback import information
+
+                    return dict(
+                        applied=False,
+                        packets=[
+                            npc_dialogue.disabled_response(session),
+                            information(
+                                "This reply is unavailable here. Talk to the character "
+                                "again to choose another reply."
+                            ),
+                        ],
+                    )
             if key in getattr(published[2], "alternatives", {}):
                 binding = select_binding(
                     published[2],

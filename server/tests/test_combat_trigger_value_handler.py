@@ -78,6 +78,81 @@ class TriggerValueHandlerTests(unittest.TestCase):
         self.assertEqual(runner.value, 125)
         self.assertEqual(fight.owned_stat_effects, {})
 
+    def test_clock_requires_an_active_verified_fighter_and_its_own_live_source(self):
+        from dataclasses import asdict, replace
+        from wakfu_server.combat_effect_area import native_effect_areas
+        from wakfu_server.combat_event_replay import NativeEventSource
+        from wakfu_server.combat_fake_fighter import fake_fighter_constructor
+        from wakfu_server.combat_fake_fighter_resources import install_fake_fighter_hp
+        from wakfu_server.combat_state_ledger import StateLedger
+
+        fight, handler, effect, _ = self.fixture()
+        definition = native_effect_areas()["818"]
+        clock = dict(
+            uid=109,
+            reference=818,
+            level=1,
+            cell=(-1, -113, 8),
+            owner_id=8,
+            direction=7,
+            native_area_contract="faW",
+            native_type_id=15,
+            native_faw_constructor=fake_fighter_constructor(
+                definition, 1, allow_hp=True
+            ),
+            native_obstacle_id=8,
+            native_obstacle_source="QI.f(QK)",
+            native_geometry_reference=(-1, -113, 8),
+            native_geometry_reference_source="Qq.bcT.bcU_bcV_bcW",
+            native_running_effect_manager=True,
+            state_ledger=StateLedger(109),
+        )
+        install_fake_fighter_hp(clock, definition)
+        source = NativeEventSource(
+            901,
+            348402,
+            100,
+            7,
+            109,
+            clock["cell"],
+            (0, 2),
+            1,
+            109,
+            None,
+            False,
+            False,
+            False,
+            True,
+            effect_action_id=2,
+        )
+        invocation = EffectInvocation(
+            148774, 1, 7, 109, clock["cell"], native_trigger_context=asdict(source)
+        )
+        runner = NativeRunnerAmount(901, 2, rng=lambda: 0.5, value=100)
+        live = replace(source, runner_modifier=runner)
+        fight.native_effect_areas = {109: clock}
+        for reason, selected, event in (
+            ("absent source", clock, None),
+            ("wrong target", clock, replace(live, target_id=8)),
+            ("stale event", clock, replace(source, uid=902)),
+            ("wrong contract", dict(clock, native_area_contract="faV"), live),
+            ("invalid registration", dict(clock, native_obstacle_source=None), live),
+            ("retired", None, live),
+        ):
+            with self.subTest(reason=reason), final_modifier_source(event):
+                fight.native_effect_areas = {109: selected} if selected else {}
+                fight.native_retired_area_managers = {} if selected else {109: clock}
+                with self.assertRaises(ValueError):
+                    handler(effect, {}, invocation)
+                self.assertEqual(runner.value, 100)
+        fight.native_effect_areas = {109: clock}
+        fight.native_retired_area_managers = {}
+        with final_modifier_source(live):
+            self.assertTrue(handler(effect, {}, invocation))
+        self.assertEqual(runner.value, 125)
+        self.assertEqual(clock["native_faw_hp_current"], 1337)
+        self.assertEqual(fight.owned_stat_effects, {})
+
     def test_own_retained_runner_keeps_identity_without_reversible_actor_delta(self):
         fight, handler, effect, invocation = self.fixture(retained=True)
         self.assertTrue(handler(effect, {}, invocation))

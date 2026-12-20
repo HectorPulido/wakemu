@@ -1,8 +1,8 @@
 """The reviewed public shop installs exactly and refuses operator overwrites."""
-from pathlib import Path
 
 import psycopg
 from postgres_case import PostgresCase
+from wakfu_server.paths import DATABASE_ROOT
 from wakfu_server.shop_domain import ShopService
 
 
@@ -10,9 +10,7 @@ class PublicShopInstallationSeedTests(PostgresCase):
     def test_clean_catalog_reapply_and_operator_conflicts_preserve_disabled_native_item(
         self,
     ):
-        seed = (
-            Path(__file__).resolve().parents[1] / "seeds/shop_public_configuration.sql"
-        ).read_text()
+        seed = (DATABASE_ROOT / "seeds/shop_public_configuration.sql").read_text()
         with self.store.connection() as db:
             db.execute(seed)
             counts = db.execute(
@@ -39,7 +37,11 @@ class PublicShopInstallationSeedTests(PostgresCase):
         )
         service = ShopService(self.store)
         public = service.public_catalog()
-        self.assertEqual(len(public["articles"]), 11764)
+        unsupported = {32243, 32244, *range(32247, 32255)}
+        self.assertEqual(len(public["articles"]), 11764 - len(unsupported))
+        self.assertTrue(
+            unsupported.isdisjoint(row["item_ref"] for row in public["articles"])
+        )
         self.assertFalse(any(row["item_ref"] == 11387 for row in public["articles"]))
         with self.store.connection() as db:
             db.execute(seed)

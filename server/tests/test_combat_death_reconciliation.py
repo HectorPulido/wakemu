@@ -1,4 +1,5 @@
 """Preserve native extra-turn occurrences during ordinary death settlement."""
+
 from types import SimpleNamespace
 import unittest
 
@@ -10,6 +11,73 @@ from wakfu_server.combat_death_reconciliation import (
 
 
 class DeathReconciliationOccurrenceTests(unittest.TestCase):
+    def test_pve_mutual_wipe_reports_defeat_for_either_player_side(self):
+        from encounter_role_fixture import role_database_fixture
+        from wakfu_server.combat_encounter_roles import role_assignment
+        from wakfu_server.combat_results import finish_messages
+        from wakfu_server.combat_runtime_messages import RuntimeMessages
+        from wakfu_server.combat_state import Actor, Fight
+        from wakfu_server.combat_terminal_retry import pending_terminal_settlement
+        from wakfu_server.dungeon_progression import progression_result
+        from wakfu_server.wire import proto_fields
+
+        with role_database_fixture():
+            for map_id, ref, player_team in ((527, 5525, 0), (1435, 5664, 1)):
+                with self.subTest(player_team=player_team):
+                    roles = role_assignment(map_id, (ref,))
+                    self.assertEqual(roles.player_team, player_team)
+                    player = Actor(7, player_team, (0, 0, 0), 53, 6, 3, 10, 1, 1, True)
+                    npc = Actor(-8, roles.npc_team, (1, 0, 0), 487, 6, 3, 100, 1)
+                    fight = Fight(
+                        12,
+                        [player, npc],
+                        [player.position, npc.position],
+                        roles.placement_cells({player.position}, {npc.position}),
+                    )
+                    fight.native_encounter_roles = roles.record()
+                    fight.ready(1)
+                    runtime = RuntimeMessages(fight)
+                    with fight.effect_resolution():
+                        fight.apply_effect_damage(npc.id, player.id, 53)
+                        fight.apply_effect_damage(npc.id, npc.id, 487)
+                    self.assertEqual((fight.phase, fight.order), ("finished", []))
+                    self.assertEqual(fight.winner, roles.npc_team)
+                    self.assertEqual(
+                        [e["winner"] for e in fight.events if e["kind"] == "finished"],
+                        [roles.npc_team],
+                    )
+                    shared = SimpleNamespace(fight=fight, runtime=runtime)
+                    self.assertTrue(pending_terminal_settlement(shared))
+                    outcome = progression_result(3, 4, player_team, fight.winner)
+                    self.assertEqual(
+                        outcome, dict(victory=False, completed=False, current_room=3)
+                    )
+                    packets = finish_messages(
+                        runtime,
+                        {
+                            player.id: dict(
+                                kind="player",
+                                account_id=1,
+                                name="Owner",
+                                breed=19,
+                                is_male=True,
+                            ),
+                            npc.id: dict(kind="monster", ref=ref),
+                        },
+                        duration_ms=1000,
+                        fight_instance_id=9,
+                        initiator_id=player.id,
+                    )
+                    self.assertEqual([op for op, _ in packets], [12755, 12238])
+                    self.assertEqual(
+                        dict(proto_fields(packets[0][1][12:]))[32], roles.npc_team
+                    )
+
+    def test_unbound_mutual_wipe_does_not_infer_a_winning_side(self):
+        fight = self.fight([7, -200], 0, retired=(7, -200))
+        self.settle(fight)
+        self.assertEqual((fight.phase, fight.winner), ("finished", None))
+
     def fight(self, order, current, *, retired=()):
         actors = {
             identity: SimpleNamespace(id=identity, team=0 if identity == 7 else 1)

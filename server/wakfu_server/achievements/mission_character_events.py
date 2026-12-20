@@ -108,7 +108,20 @@ def ready(store, account_id, generation, character):
         )
         if mentorship._has_level_52_history(db, current["account_id"]):
             packets.extend(mentorship.drain_pending(db, store, current))
+        if current.get("map_id") == 1385:
+            from . import rii_starter_seed
+
+            packets.extend(rii_starter_seed.recover_if_stranded(db, store, current))
         packets.extend(reconcile_sadida_arrival(db, store, current))
+        try:
+            with db.transaction():
+                recovered = mission_toolkit.reconcile_parent_links(db, store, current)
+        except Exception:
+            logging.getLogger(__name__).exception(
+                "Parent mission reconciliation failed for character %s", current["id"]
+            )
+        else:
+            packets.extend(recovered)
         from wakfu_server.objectives import moon_weekly_prerequisite
 
         try:

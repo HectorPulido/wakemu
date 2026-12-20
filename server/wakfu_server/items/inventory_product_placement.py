@@ -1,5 +1,10 @@
 """Pure product placement into owned, natively supported ordinary containers."""
+
 from copy import deepcopy
+
+
+class NoProductSpace(ValueError):
+    """No eligible slot or compatible stack can receive the product."""
 
 
 def containers(character):
@@ -120,7 +125,7 @@ def plan(
                         destination = bag["uid"], slot
                         break
                 if destination is None:
-                    raise ValueError(
+                    raise NoProductSpace(
                         "Base inventory full: no supported ordinary bag space"
                     )
                 amount = min(remaining, maximum)

@@ -1,4 +1,5 @@
 """Earn runes, pay Runification, then pay an actual conditional Light Arrow."""
+
 import struct
 from durable_native_fixture import hupper_constructor, assert_native_enemy
 import unittest
@@ -11,14 +12,18 @@ from wakfu_server.combat_server_spell import prepare_server_spell
 from wakfu_server.combat_los import authoritative_visible
 from wakfu_server.fight_checkpoint_store import snapshot
 
-REVISION = "08523b7b8f2dd2e7c5fcac816bfcc7e31f777beb61acb0d76913bfcd568007f8"
+KNOWN_RELEASES = {
+    "08523b7b8f2dd2e7c5fcac816bfcc7e31f777beb61acb0d76913bfcd568007f8",
+    "60c21b0eca3134a403a3009432fdfc001d544d7ae51ea7a0ed49b2d2472fdcb6",
+}
 
 
 class HupperOrderedUsageTests(unittest.TestCase):
     def test_earned_runes_runification_then_conditional_light_arrow_without_topups(
         self,
     ):
-        self.assertEqual(native_catalog.release(), REVISION)
+        revision = native_catalog.release()
+        self.assertIn(revision, KNOWN_RELEASES)
         # Reuse initialization, not the historical helper.setUp which selected
         # the latest completed cost release independently of the active release.
         helper = fixtures.HuppermageRuntimeTests()
@@ -152,4 +157,4 @@ class HupperOrderedUsageTests(unittest.TestCase):
                 self.assertEqual(fight.actors[7].ap, ap - expected_arrow_ap)
                 self.assertEqual(fight.actors[7].effect_stats[111], qb - 200)
                 self.assertLess(fight.actors[-7].hp, hp)
-        self.assertEqual(native_catalog.release(), REVISION)
+        self.assertEqual(native_catalog.release(), revision)

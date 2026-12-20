@@ -1,4 +1,5 @@
 """Explain committed ecosystem changes using the exact receipt evidence."""
+
 import struct
 
 
@@ -13,7 +14,7 @@ def information(text):
 
 
 def _percent(number):
-    return f"{abs(number) / 100:.2f}".replace(".", ",")
+    return f"{abs(number) / 100:.2f}"
 
 
 def _affinity(number):
@@ -27,28 +28,39 @@ def _affinity(number):
 def describe(receipt):
     evidence = receipt["evidence"]
     before, after = receipt["before_value"], receipt["after_value"]
+    population = (
+        f"Population {evidence['before_population']} → {evidence['after_population']}"
+    )
+    affinity = f"Affinity {_affinity(before)} → {_affinity(after)}."
+    if evidence["minimum"] is None or evidence["maximum"] is None:
+        # Unmanaged plant families have no target or distance to report.
+        return f"{population}. {affinity}"
     difference = after - before
     distance_before, distance_after = (
         evidence["distance_before"],
         evidence["distance_after"],
     )
     effect = (
-        "mejora el equilibrio"
+        "improved the balance"
         if distance_after < distance_before
-        else "empeora el equilibrio"
-        if distance_after > distance_before
-        else "mantiene el equilibrio"
-        if distance_before == 0
-        else "no reduce el desequilibrio"
+        else (
+            "disrupted the balance"
+            if distance_after > distance_before
+            else (
+                "maintained the balance"
+                if distance_before == 0
+                else "left the imbalance unchanged"
+            )
+        )
     )
     result = (
-        f"{_percent(difference)} puntos hacia {'Wakfu' if difference > 0 else 'Stasis'}"
+        f"{_percent(difference)} points toward {'Wakfu' if difference > 0 else 'Stasis'}"
         if difference
-        else "sin cambio de afinidad"
+        else "Affinity did not change"
     )
     return (
-        f"Ecosistema: población {evidence['before_population']} → {evidence['after_population']}; "
-        f"rango de equilibrio {evidence['minimum']}–{evidence['maximum']}. "
-        f"Tu acción {effect}: {result}. "
-        f"Afinidad: {_affinity(before)} → {_affinity(after)}."
+        f"{population}. "
+        f"Balance range {evidence['minimum']}–{evidence['maximum']}. "
+        f"Your action {effect}. {result}. "
+        f"{affinity}"
     )

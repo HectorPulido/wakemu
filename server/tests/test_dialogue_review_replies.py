@@ -1,11 +1,13 @@
 """Exercise the repaired local routes through native dialogue packets."""
 
+from contextlib import nullcontext
 import gzip
 import json
 from pathlib import Path
 import struct
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from wakfu_server import npc_dialogue, quest_npc
 from wakfu_server.achievements import misty_context_hints
@@ -395,6 +397,191 @@ class DialogueReviewReplyTests(unittest.TestCase):
         )
         self.assert_path(session, [(4515, 11034, 0)])
 
+    def test_informant_farewell_after_1999_closes_without_replaying_credit(self):
+        state = dict(running=[1999], completed=[1998], objectives=[4042, 4115])
+        session = self.open(3116, state, root=2635)
+        self.assert_path(
+            session,
+            [
+                (2635, 6325, 2690),
+                (2690, 6450, 2691),
+                (2691, 6451, 2692),
+                (2692, 6452, 2693),
+                (2693, 6453, 2694),
+                (2694, 6454, 2636),
+                (2636, 6326, 2695),
+            ],
+        )
+        (item,) = [
+            p for p in self.placements if p["row"]["actor_id"] == session.speaker_id
+        ]
+        row = item["row"]
+        key = (3116, 551, 2695, 6455)
+        bindings = {
+            (b["reference_id"], b["action_id"], b["node_id"], b["choice_id"]): b
+            for b in self.document["bindings"]
+        }
+        self.assertFalse(quest_npc._expired_farewell(session, row, key, bindings))
+        state.update(
+            running=[2000], completed=[1998, 1999], objectives=[4042, 4115, 4044]
+        )
+        self.assertFalse(session.authorize_node(session.nodes[2695]))
+        for wrong in ((3116, 551, 2636, 6326), (3116, 551, 2695, 6454)):
+            self.assertFalse(quest_npc._expired_farewell(session, row, wrong, bindings))
+        self.assertFalse(quest_npc._expired_farewell(session, row, key, {}))
+        self.assertFalse(
+            quest_npc._expired_farewell(session, row, key, {**bindings, key: None})
+        )
+        with patch.object(session, "authorize_speaker", return_value=False):
+            with self.assertRaises(npc_dialogue.DialogueSpeakerUnavailable):
+                quest_npc._expired_farewell(session, row, key, bindings)
+        with patch.object(session, "authorize_choice", return_value=False):
+            with self.assertRaisesRegex(ValueError, "not offered"):
+                quest_npc._expired_farewell(session, row, key, bindings)
+
+        session.quest_conversation_actor_id = row["actor_id"]
+        session.quest_publication_sha256 = quest_npc.conversation._digest(self.document)
+        store = Mock()
+        store.connection.return_value = nullcontext(Mock())
+        request = (
+            store,
+            1,
+            "generation",
+            {"id": 1},
+            session,
+            struct.pack(">ii", 2695, 6455),
+        )
+        with (
+            patch.object(quest_npc, "_owner"),
+            patch.object(
+                quest_npc, "publication", return_value=(self.document, {}, bindings)
+            ),
+            patch.object(quest_npc, "_row", return_value=(row, item)),
+            patch.object(quest_npc.conversation, "settle") as settle,
+            patch.object(quest_npc, "_followups", return_value=[]) as followups,
+        ):
+            self.assertEqual(
+                quest_npc.choose(*request),
+                dict(
+                    applied=False,
+                    packets=[(npc_dialogue.NODE_RESPONSE, struct.pack(">i", 0))],
+                ),
+            )
+            self.assertIsNone(session.node_id)
+            self.assertIsNone(session.speaker_id)
+            self.assertFalse(quest_npc._expired_farewell(session, row, key, bindings))
+            settle.assert_not_called()
+            followups.assert_not_called()
+
+    def test_sage_retires_only_after_the_authenticated_last_line(self):
+        from wakfu_server import npc_world
+        from wakfu_server.application.session_objectives import ObjectivesSessionMixin
+        from wakfu_server.combat_monster_world import remove_message
+
+        state = dict(running=[2444], completed=[2000], objectives=[4056])
+        session = self.open(3116, state, root=2640)
+        actor = session.speaker_id
+        (item,) = [i for i in self.placements if i["row"]["actor_id"] == actor]
+        row = item["row"]
+        session.quest_conversation_actor_id = actor
+        session.quest_publication_sha256 = quest_npc.conversation._digest(self.document)
+        self.assert_path(session, [(2640, 7591, 3051)])
+        state.update(completed=[2000, 2444], running=[2446], objectives=[4056, 4847])
+        character = dict(
+            id=1,
+            account_id=2,
+            map_id=853,
+            instance_id=0,
+            direction=3,
+            level=160,
+            **item["interaction_anchor"],
+        )
+        last = struct.pack(">ii", 3051, 7592)
+        packets = [
+            (13832, struct.pack(">qi", 1, 4847)),
+            (12218, struct.pack(">i", 3051)),
+        ]
+        self.assertIsNone(quest_npc.retiring_farewell(session, character, packets[1:]))
+        app = ObjectivesSessionMixin()
+        app.state = SimpleNamespace(
+            character=character,
+            account_id=2,
+            generation="lease",
+            position=item["interaction_anchor"],
+            npc_dialogue_session=session,
+            connection=object(),
+            service="world",
+        )
+        app.refresh_owned_character = lambda current: current
+        app.runtime = Mock()
+        store = app.runtime.STORE
+        store.character.return_value = character
+        db = Mock()
+        db.execute.return_value.fetchall.return_value = [row]
+        db.execute.return_value.fetchone.return_value = row
+        store.connection.return_value = nullcontext(db)
+        sent = []
+        app.runtime.send_batch.side_effect = lambda conn, service, batch: sent.extend(
+            batch
+        )
+
+        def visible(body):
+            return npc_world.load_scene(
+                db,
+                853,
+                0,
+                character=character,
+                store=store,
+                continuing_actor=quest_npc.continuing_speaker(session, 12058, body),
+            )
+
+        with (
+            patch.object(quest_npc, "_owner"),
+            patch.object(
+                quest_npc, "publication", return_value=(self.document, {}, {})
+            ),
+            patch.object(quest_npc, "personal_offer_visible", return_value=False),
+            patch.object(quest_npc.conversation, "settle") as settle,
+        ):
+            self.assertFalse(visible(last))
+            app.publish_settled_quest_packets(packets)
+            self.assertEqual(sent, packets)
+            self.assertEqual([r["actor_id"] for r in visible(last)], [actor])
+            self.assertFalse(visible(struct.pack(">ii", 2640, 7591)))
+            self.assertFalse(visible(struct.pack(">ii", 3051, 7591)))
+            session.authorize_speaker = lambda speaker, node: any(
+                r["actor_id"] == speaker and npc_world.nearby(character, r)
+                for r in visible(last)
+            )
+            request = (store, 2, "lease", character, session, last)
+            with patch.object(store, "character", return_value=dict(character, x=0)):
+                with self.assertRaises(npc_dialogue.DialogueSpeakerUnavailable):
+                    quest_npc.choose(*request)
+            with patch.object(session, "authorize_choice", return_value=False):
+                with self.assertRaisesRegex(ValueError, "not offered"):
+                    quest_npc.choose(*request)
+            outcome = quest_npc.choose(*request)
+            self.assertFalse(outcome["applied"])
+            app.publish_settled_quest_packets(outcome["packets"])
+            self.assertEqual(
+                sent, packets + [(12218, bytes(4)), remove_message([actor])]
+            )
+            self.assertIsNone(session.node_id)
+            self.assertFalse(visible(last))
+            settle.assert_not_called()
+
+            # An invalidated range still closes the UI and retires the
+            # already-held actor, without authorizing another reply.
+            session.quest_held_farewell = (actor, 3051, 7592)
+            app.state.npc_dialogue = npc_dialogue
+            app.state.opcode = npc_dialogue.CHOICE_REQUEST
+            app.close_unavailable_npc_dialogue(
+                npc_dialogue.DialogueSpeakerUnavailable()
+            )
+            self.assertIsNone(app.state.npc_dialogue_session)
+            self.assertEqual(sent[-2:], [(12218, bytes(4)), remove_message([actor])])
+            self.assertIsNone(session.quest_held_farewell)
+
     def test_jenry_university_reminders_follow_the_current_stage(self):
         from wakfu_server.ecology_feedback import information
 
@@ -442,6 +629,48 @@ class DialogueReviewReplyTests(unittest.TestCase):
             [(5560, 12954, 5561), (5561, 12955, 5562), (5562, 12956, 0)],
         )
 
+    def test_berylbell_directions_require_a_fresh_beer_handover(self):
+        from wakfu_server.ecology_feedback import information
+
+        (placement,) = [p for p in self.placements if p.get("quest_id") == 5048]
+        request = dict(node_id=5563, choice_id=12960)
+        state = dict(running=[5048], completed=[], objectives=[10400])
+        empty = self.open(5409, state)
+        self.assert_path(empty, [(5559, 12946, 5563)])
+        with self.assertRaises(ValueError):
+            quest_npc._offered_mutation_choice(empty, request)
+        self.assertIsNone(quest_npc._choice_feedback(placement, request, settled=False))
+        self.assert_path(empty, [(5563, 12961, 0)])
+
+        beer = [dict(uid=1, character_id=1, reference=10332, quantity=1)]
+        session = self.open(5409, state, inventory_items=beer)
+        self.assert_path(session, [(5559, 12946, 5563)])
+        offered = quest_npc._offered_mutation_choice(session, request)
+        state["objectives"].append(10401)
+        beer.clear()
+        self.assertEqual(
+            quest_npc._choose_after_mutation(session, request, offered),
+            (npc_dialogue.NODE_RESPONSE, struct.pack(">i", 0)),
+        )
+        self.assertEqual(
+            quest_npc._choice_feedback(placement, request, settled=True),
+            information(
+                "Stay in these caverns. Ignore the journal marker at the pirate camp. "
+                "Hunt ten Bitter-Hammers near (68, -137), then return to me."
+            ),
+        )
+        with self.assertRaises(ValueError):
+            session.choose(**request)
+        with self.assertRaises(ValueError):
+            self.open(5409, state).choose(5559, 12946)
+        report = next(
+            r for r in placement["choice_feedback"] if r["choice_id"] == 12947
+        )
+        self.assertEqual(
+            quest_npc._choice_feedback(placement, report, settled=True),
+            information(report["text"]),
+        )
+
     def test_literal_goodbyes_close_native_dialogue(self):
         state = dict(running=[], completed=[2170], objectives=[])
         for reference, root, choice in (
@@ -455,20 +684,29 @@ class DialogueReviewReplyTests(unittest.TestCase):
             )
 
     def test_magnum_replies_to_the_report_instead_of_the_farewell(self):
-        leaving = dict(running=[2706], completed=[], objectives=[])
-        self.assert_path(self.open(3819, leaving, root=3225), [(3225, 8079, 0)])
+        for quest, farewell in ((2706, 8079), (2708, 8082)):
+            state = dict(running=[quest], completed=[], objectives=[])
+            session = self.open(3819, state, root=3225)
+            with self.assertRaises(ValueError):
+                session.choose(3225, 8083)
+            self.assert_path(session, [(3225, farewell, 0)])
 
-        reporting = dict(running=[2709], completed=[], objectives=[])
-        session = self.open(3819, reporting, root=3225)
-        request = dict(node_id=3225, choice_id=8083)
-        offered = quest_npc._offered_mutation_choice(session, request)
-        reporting["running"].clear()
-        reporting["completed"].append(2709)
-        self.assertEqual(
-            quest_npc._choose_after_mutation(session, request, offered),
-            (npc_dialogue.NODE_RESPONSE, struct.pack(">i", 3278)),
-        )
-        self.assert_path(session, [(3278, 8081, 0)])
+        for quest, choice, reply, followup in (
+            (2707, 8080, 3278, [(3278, 8081, 0)]),
+            (2709, 8083, 3279, [(3279, 8084, 3280), (3280, 8085, 0)]),
+        ):
+            with self.subTest(quest=quest):
+                state = dict(running=[quest], completed=[quest - 1], objectives=[])
+                session = self.open(3819, state, root=3225)
+                request = dict(node_id=3225, choice_id=choice)
+                offered = quest_npc._offered_mutation_choice(session, request)
+                state["running"] = [quest + 1]
+                state["completed"].append(quest)
+                self.assertEqual(
+                    quest_npc._choose_after_mutation(session, request, offered),
+                    (npc_dialogue.NODE_RESPONSE, struct.pack(">i", reply)),
+                )
+                self.assert_path(session, followup)
 
     def test_laura_reminds_the_player_about_the_active_excavation(self):
         from wakfu_server.ecology_feedback import information

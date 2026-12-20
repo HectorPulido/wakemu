@@ -1,4 +1,5 @@
 """Periodic bounded performance export outside gameplay threads and locks."""
+
 import json
 import os
 import sys
@@ -34,7 +35,7 @@ def write_report(profiler, path, *, lag_seconds=0.0, gc_monitor=None):
         temporary.unlink(missing_ok=True)
 
 
-def start_monitor(profiler, path, stopping, *, interval=30.0):
+def start_monitor(profiler, path, stopping, *, interval=30.0, idle_collection=None):
     if interval < 1:
         raise ValueError("Performance export interval must be at least one second")
     from .gc_pause_monitor import MONITOR
@@ -46,6 +47,13 @@ def start_monitor(profiler, path, stopping, *, interval=30.0):
             expected = time.monotonic() + interval
             while not stopping.wait(interval):
                 lag = max(0.0, time.monotonic() - expected)
+                if idle_collection is not None:
+                    try:
+                        idle_collection.poll(profiler, stopping)
+                    except Exception:
+                        profiler.observe(
+                            "maintenance.idle_gc_failure", 0.0, 0.0, error=True
+                        )
                 MONITOR.drain(profiler)
                 profiler.observe("diagnostics.monitor_lag", lag, 0.0)
                 try:

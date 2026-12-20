@@ -188,6 +188,10 @@ def _batch(opcode, request, recipe):
     for ingredient in recipe["ingredients"]:
         required[ingredient["item_id"]] += ingredient["quantity"]
     supplied = request["components"]
+    if required and not supplied and recipe.get("raw_ckE") == [0]:
+        # The client identifies a matched secret recipe without echoing its
+        # ingredients. The inventory planner still charges one complete batch.
+        return 1, 0
     if not required or not supplied or set(required) != set(supplied):
         raise ValueError("Crafting component list does not match recipe")
     counts = set()

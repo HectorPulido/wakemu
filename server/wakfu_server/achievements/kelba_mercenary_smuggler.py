@@ -1,6 +1,7 @@
 """Own the Kelba bridge ambush started by the authenticated native ferry reply."""
 
 import struct
+from dataclasses import dataclass
 
 BINDING = "kelba-mercenary-2559-5077"
 SOURCE_TYPE = "NpcDialogueChoice"
@@ -50,6 +51,64 @@ def validate_binding(row):
         raise ValueError("Kelba bridge ambush lost its reviewed ferry source")
 
 
+@dataclass(frozen=True)
+class BridgeAdmission:
+    """Constructor-only authority from the owner's durable ferry fight receipt."""
+
+    fight_id: int
+    player_id: int
+    account_id: int
+    bandits: tuple
+
+    def placement_plans(self, fight, monsters, plans):
+        player = fight.actors.get(self.player_id)
+        if (
+            fight.id != self.fight_id
+            or fight.phase != "placement"
+            or player is None
+            or not player.controlled
+            or player.owner_id != self.account_id
+            or set(monsters) != set(self.bandits)
+            or set(plans) != set(self.bandits)
+        ):
+            raise ValueError("Kelba bridge placement differs from its admitted fight")
+        for identity, reference in zip(self.bandits, ROSTER):
+            actor = fight.actors[identity]
+            monster = monsters[identity]
+            if (
+                (monster["map_id"], monster["instance_id"]) != (MAP, 0)
+                or (monster["id"], monster["ref"]) != (identity, reference)
+                or actor.controlled
+                or actor.team == player.team
+                or actor.effect_stats is not None
+                or plans[identity][:2] != (reference, (3523, 1, 0))
+            ):
+                raise ValueError("Kelba bridge bandit or innate states changed")
+        # These borrowed actors cancel every hit indefinitely. The ferry victory
+        # encounter has no scripted unlock. Omit only that exact constructor
+        # state, before it creates a listener, without dispelling later effects.
+        return {}
+
+
+def admit_bridge(character, fight_id, row, payload, group_key, monsters):
+    from wakfu_server.achievements import source_quest_encounters as source
+
+    validate_binding(row)
+    if (
+        (character["map_id"], character["instance_id"]) != (MAP, 0)
+        or tuple(group_key[:2]) != (MAP, 0)
+        or payload.get("source_sha256") != source._source_digest(row)
+        or tuple(member["ref"] for member in monsters) != ROSTER
+    ):
+        raise ValueError("Kelba bridge fight lacks its original ferry ambush")
+    return BridgeAdmission(
+        fight_id,
+        character["id"],
+        character["account_id"],
+        tuple(member["id"] for member in monsters),
+    )
+
+
 def validate_native_source():
     from wakfu_server.npc_dialogue import catalog
 
@@ -88,6 +147,49 @@ def spawn_origin(geometry, position):
     if FIGHT_APPROACH not in reachable(position, geometry.cells, geometry.outgoing):
         raise ValueError("The bridge bandits require an open route to the clearing")
     return FIGHT_APPROACH
+
+
+def waiting_group(store, members, group_id):
+    """Identify the still-available ferry ambush during owner-only scene replay."""
+    if tuple(m["ref"] for m in members) != ROSTER:
+        return False
+    from wakfu_server.achievements import source_quest_encounters as source
+
+    row = next((r for r in source._all_bindings() if r["id"] == BINDING), None)
+    if row is None:
+        return False
+    with store.connection() as db:
+        saved = db.execute(
+            """
+            SELECT a.character_id, a.payload
+            FROM character_achievement_events a
+            JOIN character_achievement_progress p USING (character_id)
+            JOIN combat_groups g ON g.map_id=%s AND g.instance_id=0 AND g.group_id=%s
+            WHERE a.event_key=%s AND g.status='available' AND g.fight_id IS NULL
+              AND g.members=a.payload->'members'
+              AND p.state->'running' @> to_jsonb(%s::int)
+              AND NOT (p.state->'objectives' @> to_jsonb(%s::int))
+            """,
+            (
+                MAP,
+                group_id,
+                f"quest-source-actor:{-members[0]['id']}",
+                QUEST,
+                OBJECTIVE,
+            ),
+        ).fetchone()
+        if not saved:
+            return False
+        receipt = saved["payload"]
+        return (
+            receipt.get("schema") == source.SCHEMA
+            and receipt.get("owner") == saved["character_id"]
+            and receipt.get("binding") == BINDING
+            and receipt.get("source_sha256") == source._source_digest(row)
+            and receipt.get("group_key") == [MAP, 0, group_id]
+            and receipt.get("members") == list(members)
+            and source._publication(db, row) is not None
+        )
 
 
 def start(store, groups, account_id, generation, location, session, body, packets):
@@ -138,7 +240,7 @@ def start(store, groups, account_id, generation, location, session, body, packet
         result["manual_attack"] = True
         result["packets"].append(
             information(
-                "The bandits are waiting off the bridge. Follow the road back to the clearing."
+                "Follow the road north to (-100, 89) and attack the bandits in the clearing."
             )
         )
         return result

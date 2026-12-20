@@ -1,4 +1,5 @@
 """Regression coverage for paid movement steps and native area callbacks."""
+
 import copy
 from pathlib import Path
 import sys
@@ -190,7 +191,7 @@ class SequentialAreaMovementTests(unittest.TestCase):
             )
 
         actor_authority = OrdinaryActorAuthority(
-            characters={7: dict(id=7, breed=15, level=1)},
+            characters={7: dict(id=7, breed=15, level=1, map_id=1134)},
             monsters={},
             decks={7: []},
             excluded_decks={7: []},
@@ -254,14 +255,14 @@ class SequentialAreaMovementTests(unittest.TestCase):
 
     def test_native_npc_crossing_two_ref48_cells_applies_loss_once(self):
         """The real NPC oracle replays entry and repeat callbacks per cell."""
-        from collections import deque
-        from pathlib import Path
-        import sys
-
         from tests.native_oracle_fixture import NativeOracleTests
         from wakfu_server.combat_runtime_messages import RuntimeMessages
         from wakfu_server.combat_effect_area import native_effect_areas
         from wakfu_server.combat_effect_area_catalog import area_effect_catalog
+        from wakfu_server.combat_qi_fight import move_registered_actor
+        from wakfu_server.combat_walk_surface_policy import (
+            native_npc_walk_blocked_cells,
+        )
 
         fixture = NativeOracleTests.wonejo_fixture(
             compact=True,
@@ -288,33 +289,34 @@ class SequentialAreaMovementTests(unittest.TestCase):
         self.assertTrue(border_cells)
         border = {tuple(cell) for cell in border_cells}
 
-        # Find one paid route that enters two adjacent border cells. Keep the
-        # test tied to this encounter's selected terrain and directed edges.
+        # Compact arena generation may put the initial spawn several turns
+        # from the border. Stage one step inside the actual selected border.
         occupied = {
             other.position
             for other in fight.actors.values()
             if other.id != actor.id and other.hp > 0
         }
-        pending = deque([(actor.position, ())])
-        visited = {actor.position}
-        path = None
-        while pending:
-            cell, route = pending.popleft()
-            if len(route) >= 2 and route[-1] in border and route[-2] in border:
-                path = route
-                break
-            if len(route) >= actor.mp:
-                continue
-            for _, destination in sorted(
-                edge for edge in fight.edges if edge[0] == cell
-            ):
-                if destination in occupied or destination in visited:
-                    continue
-                visited.add(destination)
-                pending.append((destination, route + (destination,)))
-        self.assertIsNotNone(path, "no two-cell border route fits the NPC MP")
-        before_border_pair = actor.position if len(path) == 2 else path[-3]
-        self.assertNotIn(before_border_pair, border)
+        available = fight.walkable - occupied
+        available = available - native_npc_walk_blocked_cells(fight, actor, available)
+        outgoing = {}
+        for start, end in sorted(fight.edges):
+            if start in available and end in available and end in border:
+                outgoing.setdefault(start, []).append(end)
+        route = next(
+            (
+                (start, first, second)
+                for start in sorted(available - border)
+                for first in outgoing.get(start, ())
+                for second in outgoing.get(first, ())
+            ),
+            None,
+        )
+        self.assertIsNotNone(
+            route, "no legal two-cell border route on selected terrain"
+        )
+        self.assertGreaterEqual(actor.mp, 2)
+        move_registered_actor(fight, actor, route[0])
+        path = route[1:]
 
         # Make this NPC the active server-controlled actor so the exercised
         # path is NativeOracle.preview's production AI movement branch.
@@ -373,8 +375,6 @@ class SequentialAreaMovementTests(unittest.TestCase):
         # Separately exercise an actor already standing on the glyph when its
         # native turn-start callback is delivered. The installed mask includes
         # 10000, and this fresh clone has no retained once-marker from movement.
-        from wakfu_server.combat_qi_fight import move_registered_actor
-
         standing = copy.deepcopy(fight)
         standing_actor = standing.actors[actor.id]
         move_registered_actor(standing, standing_actor, path[-1])

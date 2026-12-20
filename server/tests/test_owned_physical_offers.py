@@ -253,6 +253,38 @@ class OwnedPhysicalOffersTests(unittest.TestCase):
             ):
                 self.assertEqual(offers.rows(db, store, character), ())
 
+    def test_query_limits_active_configurations_to_the_maps_reviewed_routes(self):
+        cases = {
+            527: {
+                "quest-map-889-19411-1249",
+                "native_neo_raid_207",
+                "native_neo_raid_208",
+            },
+            1134: {
+                "quest-map-1001-25474-2290",
+                "quest-map-1002-25510-2260",
+                "native_neo_raid_209",
+            },
+            1136: {"native_neo_raid_211", "native_neo_raid_215"},
+            1401: {"quest-offer-1418-34980-4688", "quest-offer-protozetime-daily-5399"},
+        }
+        for map_id, keys in cases.items():
+            with self.subTest(map_id=map_id):
+                db = Mock()
+                db.execute.return_value.fetchall.return_value = []
+                self.assertEqual(offers.rows(db, Mock(), {"map_id": map_id}), ())
+                sql, params = db.execute.call_args.args
+                self.assertIn("a.route_key=ANY(%s)", sql)
+                self.assertIn("q.policy_version=a.policy_version", sql)
+                self.assertEqual(
+                    params, (sorted(keys), map_id, offers.neo_raid_route.REGISTRATION)
+                )
+
+        db = Mock()
+        for character in ({"map_id": 527, "instance_id": 1}, {"map_id": 999999}):
+            self.assertEqual(offers.rows(db, Mock(), character), ())
+        db.execute.assert_not_called()
+
     def test_duplicate_policy_entrance_is_rejected(self):
         profile = (
             Path(offers.__file__).with_name("owned_physical_offer_profiles")

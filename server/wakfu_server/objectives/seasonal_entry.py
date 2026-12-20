@@ -1,4 +1,5 @@
 """Native seasonal dungeon entry intents, available only at reviewed entrances."""
+
 import struct
 import time
 
@@ -104,7 +105,7 @@ def public_allowed(actor, destination):
         return False
 
 
-def actions(db, identity):
+def actions(db, identity, *, routes=None, rules=None):
     from . import player_travel
 
     actor = db.execute(
@@ -126,12 +127,14 @@ def actions(db, identity):
             or []
         )
     }
-    rules = player_travel._eligible(db, identity)
-    rows = db.execute(
-        "SELECT c.configuration->'route' AS route FROM dungeon_runtime_configurations c "
-        "JOIN dungeon_runtime_active_configurations a USING(route_key,policy_version) ORDER BY c.route_key"
-    ).fetchall()
-    private_maps = {item["route"]["start_map_id"] for item in rows}
+    if rules is None:
+        rules = player_travel._eligible(db, identity)
+    if routes is None:
+        routes = db.execute(
+            "SELECT c.configuration->'route' AS route FROM dungeon_runtime_configurations c "
+            "JOIN dungeon_runtime_active_configurations a USING(route_key,policy_version) ORDER BY c.route_key"
+        ).fetchall()
+    private_maps = {item["route"]["start_map_id"] for item in routes}
     result = []
     # A reviewed public event island has no dungeon route or achievement card.
     public_source = sources.get((235, 18012))
@@ -174,7 +177,7 @@ def actions(db, identity):
                     ),
                 )
             )
-    for row in rows:
+    for row in routes:
         route = row["route"]
         if route["entry_map_id"] != actor["map_id"] or actor["map_id"] in private_maps:
             continue

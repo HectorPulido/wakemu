@@ -2,6 +2,7 @@
 
 No spell effects, AI, rewards or ordinary victory-result protobuf are invented.
 """
+
 from .combat_effective_control import effective_server_controlled, effective_input_owner
 import struct
 import time
@@ -189,6 +190,21 @@ class RuntimeMessages:
                 self._reported_deaths = getattr(self, "_reported_deaths", set()) - {
                     identity
                 }
+            elif (
+                opcode == 12727
+                and len(payload) == 21
+                and payload[-1] == 2
+                and self.awaiting_ack is not None
+                and getattr(self, "native_timeline_restore_pending_turn", None)
+                == self.fight.turn_id
+            ):
+                # aTS can finish after the previous turn's ACK. Only this
+                # handoff may carry the pending fem.eu animation callbacks.
+                identity = struct.unpack_from(">q", payload, 12)[0]
+                if identity in getattr(self.fight, "native_summon_retirements", {}):
+                    self.__dict__.setdefault("_pending_summon_animations", set()).add(
+                        identity
+                    )
 
     def _arm_turn(self):
         from .combat_turn_duration import current_turn_duration
@@ -491,19 +507,25 @@ class RuntimeMessages:
                 else self.stats_serializer(actor)
             )
             packets.append((12873, actor_state(12873, self.fight.id, actor.id, stats)))
-        # A first-turn 12053 below carries the current round and replaces SU.
-        # Sending 13477 beside it queues a separate asynchronous SU.bhO advance;
-        # its completion can run after recovery has already set ON_FIGHTER_TURN.
-        if new_round and not initial_recovery:
+        removed = getattr(self.fight, "native_timeline_removed", ())
+        delivered_count = getattr(self, "native_timeline_removal_delivery_count", 0)
+        restore = len(removed) > delivered_count or restore_initial
+        start_births = (
+            self._unpublished_start_births(packets)
+            if restore and not initial_recovery
+            else ()
+        )
+        # Every 12053 below installs the current round directly. A queued
+        # 13477 increments SU again or reaches bhO after the successor has
+        # entered ON_FIGHTER_TURN, even with a flush between the packets.
+        if new_round and not restore:
             packets.extend(
                 [
                     (13477, self._prefix() + struct.pack(">h", current_round)),
                     self._flush(),
                 ]
             )
-        removed = getattr(self.fight, "native_timeline_removed", ())
-        delivered_count = getattr(self, "native_timeline_removal_delivery_count", 0)
-        if len(removed) > delivered_count or restore_initial:
+        if restore:
             # Native aTS overlaps death animation: its queue resumes after
             # 250ms, while SU removal waits for the full animation callback.
             # Restore the authoritative current SU instead of incrementing a
@@ -511,7 +533,7 @@ class RuntimeMessages:
             from .combat_recovery import recovery_packet
             from .combat_turn_duration import current_turn_duration
 
-            excluded = set()
+            excluded = start_births
             if initial_recovery:
                 # Ready replays initialization and first-START callbacks after
                 # this baseline. Each native creation inserts its actor into SU.
@@ -522,6 +544,13 @@ class RuntimeMessages:
                         self, "native_initial_timeline_restore_excluded_actor_ids", ()
                     )
                 )
+            # cjv applies 12053 immediately and clears queued aVo actions.
+            # The client's 307 must execute against a baseline without its
+            # newborn. Prepare the current fighter before Tc inserts the
+            # newborn, exactly as at Ready. Keep START callbacks in order.
+            callbacks = []
+            if excluded and not initial_recovery:
+                callbacks, packets = packets, []
             packets.extend(
                 [
                     recovery_packet(
@@ -531,6 +560,7 @@ class RuntimeMessages:
                         + current_turn_duration(self.fight, self.duration),
                         new_turn=True,
                         excluded_actor_ids=excluded,
+                        pending_start_packets=callbacks,
                     ),
                 ]
             )
@@ -552,6 +582,13 @@ class RuntimeMessages:
             # Reentering ACTION during an ongoing fight repeats ckv.eDR's649
             # shortcut insertion. Only initial placement needs that transition.
             packets.append(self._flush())
+            # A replacement born during the lethal START must exist before
+            # its own preparation. Other START callbacks keep their normal
+            # position after preparation, including initial Ready births.
+            if actor.id in excluded:
+                packets.extend(callbacks)
+                packets.append(self._flush())
+                callbacks = []
             # Recovery restores BETWEEN immediately before the successor.
             # Preparation advances the native cursor and hands off its selected
             # fighter/controller; begin resets native per-turn counters once.
@@ -568,6 +605,7 @@ class RuntimeMessages:
                         ),
                     ),
                     self._flush(),
+                    *callbacks,
                     (
                         13482,
                         self._prefix()
@@ -617,6 +655,27 @@ class RuntimeMessages:
             self._arm_turn()
         return packets
 
+    def _unpublished_start_births(self, packets):
+        """Project only registered creations still in this unnumbered batch."""
+        deliveries = getattr(self.fight, "native_summon_creation_deliveries", {})
+        if not deliveries:
+            return ()
+        births = {
+            body.hex()
+            for opcode, body in packets
+            if opcode == 12613 and body[13:17] == b"\x00\x00\x01\x33"  # 307
+        }
+        if not births:
+            return ()
+        return tuple(
+            identity
+            for identity, row in deliveries.items()
+            if isinstance(row, dict)
+            and row.get("opcode") == 12613
+            and isinstance(row.get("payload_hex"), str)
+            and row.get("payload_hex") in births
+        )
+
     def _require_initial_birth_packets(self, identities, packets):
         deliveries = getattr(self.fight, "native_summon_creation_deliveries", {})
         registrations = getattr(self.fight, "native_summon_registrations", {})
@@ -638,7 +697,9 @@ class RuntimeMessages:
                 raise ValueError("Missing native initial actor creation delivery")
 
     @native_delivery_boundary
-    def combat_started(self, actor_payloads, *, initialization_packets=()):
+    def combat_started(
+        self, actor_payloads, *, initialization_packets=(), setup_reordered=False
+    ):
         """Own stats/effects, end placement12233, then native ACTION12514."""
         if (
             self.fight.phase != "active"
@@ -687,9 +748,10 @@ class RuntimeMessages:
                 ),
             )
         )
-        # Joining PCs may have equal INIT but different effective levels. The
-        # client recomputes placement order as actor snapshots arrive; publish
-        # the owned Ready timeline before its first actor advance.
+        # Setup INIT can change even a solo team's starter. SU may still
+        # promote its placement order on the first 13477 despite displaying
+        # the updated characteristics. Install Ready order before preparation,
+        # as for joining players with equal INIT and different effective levels.
         # Recovery/ACTION restores the existing turn, never begins another one.
         baseline_players = {
             actor.id
@@ -699,7 +761,8 @@ class RuntimeMessages:
             and not getattr(actor, "native_summon_source", None)
         }
         self.native_initial_timeline_restore_pending = (
-            len(baseline_players) > 1
+            setup_reordered
+            or len(baseline_players) > 1
             or getattr(self.fight, "native_flex_possession", None) is not None
         )
         self.native_initial_timeline_restore_excluded_actor_ids = (
@@ -813,6 +876,7 @@ class RuntimeMessages:
         self.awaiting_ack = None
         self.turn_deadline = self.deadline_turn = None
         self.native_timeline_restore_pending_turn = None
+        self.__dict__.pop("_pending_summon_animations", None)
         from .rift_publication_fence import birth_fence
 
         fence = birth_fence(self.fight)
@@ -972,8 +1036,12 @@ class RuntimeMessages:
         synchronized = self._synchronize_pre_end_death(actor_id, previous)
         if synchronized is not None:
             return expiry + synchronized
-        from .combat_ai_facing import apply as defensive_orientation
+        from .combat_ai_facing import PendingFacing, apply as defensive_orientation
 
+        if type(defensive_facing) is PendingFacing:
+            # Mandatory END callbacks can outlast the planner. In that case
+            # use the same fresh orientation as a direct timeout fallback.
+            defensive_facing = defensive_facing.resolve()
         if isinstance(defensive_facing, dict) and facing_boundary != (
             self.fight.sequence,
             self.action_id,
@@ -1033,6 +1101,7 @@ class RuntimeMessages:
         # that no longer has an authoritative owner.
         if self.fight.phase != "active" or self.fight.current is None:
             self.native_timeline_restore_pending_turn = None
+            self.__dict__.pop("_pending_summon_animations", None)
             self.turn_deadline = self.deadline_turn = None
             return packets
         if (
@@ -1048,12 +1117,18 @@ class RuntimeMessages:
                 deadline_ms=int(wall_time("runtime.acknowledge_turn.wall") * 1000)
                 + current_turn_duration(self.fight, self.duration),
                 new_turn=True,
+                excluded_actor_ids=self._unpublished_start_births(packets),
+                pending_start_packets=packets,
+                pending_summon_animations=getattr(
+                    self, "_pending_summon_animations", ()
+                ),
             )
             packets = [
                 restored if opcode == 12053 else (opcode, payload)
                 for opcode, payload in packets
             ]
             self.native_timeline_restore_pending_turn = None
+        self.__dict__.pop("_pending_summon_animations", None)
         from .combat_skip_turn import skip_turn_packets
 
         skipped = skip_turn_packets(self)
@@ -1126,8 +1201,17 @@ class RuntimeMessages:
         ]
         if len(pending_preparations) > 1:
             raise ValueError("Duplicate unpublished native turn preparation")
+        start_births = (
+            self._unpublished_start_births(self.pending) if first_begin else ()
+        )
         packet = recovery_packet(
-            self.fight, body, deadline_ms=deadline_ms, new_turn=first_begin
+            self.fight,
+            body,
+            deadline_ms=deadline_ms,
+            new_turn=first_begin,
+            excluded_actor_ids=start_births,
+            pending_start_packets=self.pending,
+            pending_summon_animations=getattr(self, "_pending_summon_animations", ()),
         )
         stats = (
             None
@@ -1157,7 +1241,12 @@ class RuntimeMessages:
         # Shared recovery broadcasts this replacement to every owner. Only an
         # actual unpublished successor begin is retained; recovering a turn
         # already delivered must never reset its remaining casts or targets.
-        packets = pending_effects + [packet]
+        packets = [packet] if start_births else pending_effects + [packet]
+        if first_begin and self.fight.current.id in start_births:
+            # During an intervening recovery the birth also precedes the
+            # current actor's stats, and must never be replayed a second time.
+            packets.extend([self._flush(), *pending_effects, self._flush()])
+            pending_effects = []
         if stats is not None:
             actor = self.fight.current
             packets.append((12873, actor_state(12873, self.fight.id, actor.id, stats)))
@@ -1177,13 +1266,17 @@ class RuntimeMessages:
                     + struct.pack(">qq", self.fight.current.id, duration),
                 )
             ]
-            packets.extend(
-                [*preparations, self._flush(), *pending_begins, self._flush()]
-            )
+            packets.extend([*preparations, self._flush()])
+            if start_births:
+                # A recovery request can arrive while the same START batch is
+                # still unpublished. Do not let cvn discard those births either.
+                packets.extend(pending_effects)
+            packets.extend([*pending_begins, self._flush()])
         self.native_timeline_removal_delivery_count = len(
             getattr(self.fight, "native_timeline_removed", ())
         )
         self.native_timeline_restore_pending_turn = None
+        self.__dict__.pop("_pending_summon_animations", None)
         return packets
 
     @native_delivery_boundary

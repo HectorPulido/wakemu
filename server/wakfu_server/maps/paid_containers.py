@@ -4,6 +4,7 @@ The original13905/13429 occupation has no client ticket field. The server's
 connection-owned UUID identifies the sole current attempt; completion cannot
 choose an object, output, inventory UID or policy. Item settlement is atomic.
 """
+
 from datetime import timedelta
 import hashlib
 import json
@@ -177,20 +178,27 @@ def _owner(store, db, account_id, generation, character, rule, *, is_hero):
 
 
 def _leased_owner(store, db, account_id, generation, character):
-    """Use the established session -> account -> character settlement order."""
-    from wakfu_server.achievements.service import _owner as lock_owner
+    """Match account -> session -> character ordering used by selection."""
+    from psycopg.pq import TransactionStatus
 
     if account_id != character.get("account_id"):
         raise ValueError("Foreign paid container owner")
-    session = db.execute(
-        "SELECT character_id FROM sessions WHERE account_id=%s "
-        "AND generation=%s AND expires_at>%s FOR UPDATE",
-        (account_id, generation, store.now()),
+    # Intergame also locks the account before checking the session. Waiting
+    # for its account guard while holding the session can disconnect World.
+    account = db.execute(
+        "SELECT id FROM accounts WHERE id=%s FOR UPDATE", (account_id,)
     ).fetchone()
-    if session is None or session["character_id"] != character["id"]:
+    if account is None or db.info.transaction_status != TransactionStatus.INTRANS:
+        raise ValueError("Owned settlement requires a locked account")
+    store.lock_character(db, account_id, generation, character["id"])
+    # Recheck expiry after any wait on the selected character's row.
+    session = db.execute(
+        "SELECT 1 FROM sessions WHERE account_id=%s AND generation=%s "
+        "AND character_id=%s AND expires_at>%s",
+        (account_id, generation, character["id"], store.now()),
+    ).fetchone()
+    if session is None:
         raise ValueError("Invalid inventory session")
-    lock_owner(db, character)
-    _lease(store, db, account_id, generation, character["id"])
 
 
 def _materials(character, rule):

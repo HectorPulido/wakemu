@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "xelorium-mercenary-2498",
+  "evidence": [
+    "Original dungeon 95 via 24795, destination 2102. The last room on map 916 contains the required boss 3398. Accept only authenticated completion."
+  ],
+  "bindings": [
+    {
+      "id": "xel-2498-95",
+      "quest_id": 2498,
+      "objective_id": 4947,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 95
+      },
+      "maps": [
+        916
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

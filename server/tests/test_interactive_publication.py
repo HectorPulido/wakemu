@@ -1,13 +1,9 @@
 import struct
 import unittest
-import ast
 from contextlib import nullcontext
-from copy import deepcopy
-from source_view import WorldSourcePath as Path
-import threading
 from types import SimpleNamespace
 
-from wakfu_server.application.transport import written_fight_id
+from wakfu_server.application.transport import Connection
 from wakfu_server.interactive_publication import (
     InteractivePublication,
     resource_cell,
@@ -99,78 +95,38 @@ class InteractivePublicationTests(unittest.TestCase):
             )
 
     def test_actual_connection_write_failure_clears_resource_memo_before_retry(self):
-        tree = ast.parse(
-            (
-                Path(__file__).resolve().parents[1]
-                / "wakfu_server"
-                / "application"
-                / "transport.py"
-            ).read_text()
-        )
-        connection = next(
-            node
-            for node in tree.body
-            if isinstance(node, ast.ClassDef) and node.name == "Connection"
-        )
-        method = deepcopy(
-            next(
-                node
-                for node in connection.body
-                if isinstance(node, ast.FunctionDef) and node.name == "sendall"
-            )
-        )
-        cls = ast.ClassDef(
-            name="ResourceConnection",
-            bases=[],
-            keywords=[],
-            body=[method],
-            decorator_list=[],
-        )
-        namespace = dict(
-            runtime=SimpleNamespace(
-                PROFILER=SimpleNamespace(span=lambda _: nullcontext()),
-                record=lambda **event: None,
-            ),
-            record=lambda **event: None,
-            written_fight_id=written_fight_id,
-        )
-        exec(
-            compile(
-                ast.fix_missing_locations(ast.Module(body=[cls], type_ignores=[])),
-                "<actual Connection.sendall>",
-                "exec",
-            ),
-            namespace,
-        )
-        peer = namespace["ResourceConnection"]()
-        peer.runtime = namespace["runtime"]
-        peer.native_fight_id = None
-        peer.write_lock = threading.RLock()
-        peer.native_instance_scope = lambda: None
-        peer.interactive_scope = lambda: self.scope
-        peer.interactive_trace = []
-        peer.interactive_publication = self.publisher
-        peer.instance_publications = SimpleNamespace(
-            after_write=lambda *args: None, invalidate=lambda: None
-        )
-        peer.marker_publications = SimpleNamespace(
-            after_write=lambda *args: None, reset=lambda *args: None
-        )
         writes = []
 
         def fail(data):
             raise OSError("actual socket-write boundary failed")
 
-        peer.socket = SimpleNamespace(sendall=fail)
+        runtime = SimpleNamespace(
+            PROFILER=SimpleNamespace(span=lambda _: nullcontext()),
+            record=lambda **event: None,
+        )
+        peer = Connection(SimpleNamespace(sendall=fail), runtime=runtime)
+        peer.interactive_scope = lambda: self.scope
+        peer.interactive_publication = self.publisher
+        self.scope["instance_id"] = (1 << 57) + 1
+        packed = ((-186 + 131071) << 28) | ((-32 + 131071) << 10) | 511
+        parts = struct.pack(
+            ">BBIBiihBq?i", 1, 3, 6, 0, -186, -32, 0, 1, 8, False, 17885
+        )
+        pickup = frame(
+            13664,
+            struct.pack(">HqqH", 1, 1 << 50, 1234, len(parts))
+            + parts
+            + struct.pack(">Q", packed),
+        )
         loader = frame(12318, struct.pack(">ii", -195, -33))
         resource = frame(13135, self.resource_body)
         with self.assertRaises(OSError):
-            peer.sendall(loader + resource)
+            peer.sendall(loader + resource + pickup)
         self.assertIsNone(self.publisher.visible)
         peer.socket.sendall = writes.append
-        peer.sendall(loader + resource)
-        peer.sendall(resource)
-        self.assertEqual(writes, [loader + resource])
+        peer.sendall(loader + resource + pickup)
+        peer.sendall(resource + pickup)
+        self.assertEqual(writes, [loader + resource + pickup])
 
     def setUp(self):
         self.rows = [
@@ -195,6 +151,70 @@ class InteractivePublicationTests(unittest.TestCase):
 
     def publish(self, data, **scope):
         return self.publisher.transform(data, dict(self.scope, **scope))
+
+    def test_owned_pickup_replays_only_after_removal_unload_or_scene_rebuild(self):
+        uid = 1125900107337856
+        self.scope.update(instance_id=(1 << 57) + 1049, map_id=718)
+        loader = frame(12318, struct.pack(">ii", -11, 55))
+        position = ((-14 + 131071) << 28) | ((59 + 131071) << 10) | (-24 + 511)
+        parts = struct.pack(
+            ">BBIBiihBq?i", 1, 3, 6, 0, -14, 59, -24, 2, 8, False, 17885
+        )
+
+        def create(identity=uid, payload=parts):
+            return frame(
+                13664,
+                struct.pack(">HqqH", 1, identity, 1234, len(payload))
+                + payload
+                + struct.pack(">Q", position),
+            )
+
+        pickup = create()
+        # Victory is followed by scene teardown, then the real map load.
+        victory = loader + pickup + frame(13256) + frame(13974, b"map")
+        self.assertEqual(self.publish(victory), victory)
+        self.assertEqual(self.publish(loader + pickup), loader + pickup)
+        self.assertEqual(self.publish(pickup), b"")
+        overlap = frame(12318, struct.pack(">ii", 0, 55))
+        self.assertEqual(self.publish(overlap + pickup), overlap)
+        other = create(uid + 128)
+        self.assertEqual(self.publish(other + pickup + other), other)
+        remove = frame(13082, struct.pack(">Hqq", 2, uid, uid + 256))
+        self.assertEqual(self.publish(remove + other + pickup), remove + pickup)
+        changed = create(payload=parts + b"extra")
+        self.assertEqual(self.publish(changed + changed), changed)
+        self.assertEqual(self.publish(pickup), pickup)
+        away = frame(12318, struct.pack(">ii", 36, 55))
+        for reset in (away, frame(13256), frame(13974, b"map")):
+            replay = reset + loader + pickup
+            self.assertEqual(self.publish(replay + pickup), replay)
+        self.assertEqual(self.publish(pickup, character_id=12), pickup)
+        self.assertEqual(self.publish(loader + pickup, generation=2), loader + pickup)
+        self.assertEqual(
+            self.publish(loader + pickup, instance_id=(1 << 57) + 10), loader + pickup
+        )
+
+    def test_owned_pickup_filter_preserves_unqualified_creations_and_atomicity(self):
+        data = struct.pack(">HqqH", 1, 1 << 50, 1234, 1) + b"x"
+        packed = struct.pack(">Q", (131071 << 28) | (131071 << 10) | 511)
+        pickup = frame(13664, data + packed)
+        self.assertEqual(self.publish(pickup * 2), pickup * 2)
+        self.scope["instance_id"] = (1 << 57) + 1
+        self.publish(self.loader)
+        with self.assertRaises(ValueError):
+            self.publish(pickup + frame(12318, b"short"))
+        self.assertEqual(self.publish(pickup * 2), pickup)
+        for body in (
+            b"short",
+            data[:-1] + packed,
+            data + b"extra" + packed,
+            struct.pack(">Hq", 1, 12) + data[10:] + packed,
+            struct.pack(">H", 2) + (data[2:] + packed) * 2,
+        ):
+            unqualified = frame(13664, body)
+            self.assertEqual(self.publish(unqualified * 2), unqualified * 2)
+        malformed = frame(13082, b"short")
+        self.assertEqual(self.publish(malformed + pickup), malformed + pickup)
 
     def test_dungeon_refresh_keeps_authoritative_gate_and_chest_states(self):
         from wakfu_server.dungeon_object_states import state_payload

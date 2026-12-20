@@ -25,6 +25,8 @@ _OPERATOR_RESISTANCE_FLOOR = -1000
 
 
 def _selected_actor(fight, *, account_id, character_id):
+    if getattr(fight, "phase", None) == "placement":
+        raise ValueError("Wait for the first turn before adjusting monsters")
     if fight is None or getattr(fight, "phase", None) != "active":
         raise ValueError("The combat is no longer active")
     actor = getattr(fight, "actors", {}).get(character_id)

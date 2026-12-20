@@ -55,6 +55,19 @@ internal static class HazardRouteCases
             var loss = MonsterTactics.Routes(tackled,Actor(3))[2];
             Check(loss.ActionPoints == 5 && loss.MovementPoints == 0 && loss.Path.SequenceEqual(new[]{0,1,2}),
                   "hazard preference preserves native tackle AP and MP deductions");
+            var mixed = ordinary with {
+                Walkable = cell => cell != 3,
+                NativeTackle = new Dictionary<int, (int, Dictionary<int,Tackle.Loss>)> {
+                    [0] = (1, new() { [0]=new(1,2), [1]=new(0,0) }),
+                    [1] = (3, new() { [0]=new(3,3), [1]=new(0,1), [2]=new(1,2), [3]=new(0,0) }),
+                }
+            };
+            foreach (var board in new[] { mixed, mixed with { MovementDanger = _ => 1 } })
+            {
+                var after = MonsterTactics.Routes(board,Actor(5))[2];
+                Check(after.ActionPoints == 5 && after.MovementPoints == 0,
+                      "a paid contact suppresses only its own part of a mixed native tackle");
+            }
         }
         // Equal XY at different heights remain separate native cells.
         using (MapGeometry.BeginScope(new GeometryContext(

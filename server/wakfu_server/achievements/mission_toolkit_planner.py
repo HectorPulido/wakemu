@@ -37,7 +37,9 @@ def _eligible(
                 scoped_neo_intro=scoped_neo_intro,
             )
             for criterion in (
-                native_effective_eligibility.criterion(definition),
+                native_effective_eligibility.criterion(
+                    definition, running_objective=objective["d"]
+                ),
                 *native_effective_eligibility.objective_criteria(definition, objective),
             )
         )

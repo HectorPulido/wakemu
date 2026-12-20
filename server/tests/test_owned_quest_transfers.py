@@ -181,7 +181,7 @@ class OwnedQuestTransferTests(unittest.TestCase):
 
         self.store = SimpleNamespace(
             connection=connection,
-            lock_character=lambda *_: None,
+            lock_transition_owner=lambda *_: None,
             character=lambda *_args, **_kwargs: dict(self.origin),
             now=lambda: datetime.now(timezone.utc),
         )
@@ -365,9 +365,11 @@ class StoryAdmissionHookTests(unittest.TestCase):
                         fetchone=lambda: (
                             {"present": 1}
                             if declared and "owned_story_controller" in sql
-                            else {"present": 1}
-                            if trial_declared and "owned_object_trials" in sql
-                            else None
+                            else (
+                                {"present": 1}
+                                if trial_declared and "owned_object_trials" in sql
+                                else None
+                            )
                         )
                     )
                 )
@@ -696,7 +698,7 @@ class ObjectTrialTransferPolicyTests(unittest.TestCase):
 
         store = SimpleNamespace(
             connection=connection,
-            lock_character=lambda *_: None,
+            lock_transition_owner=lambda *_: None,
             character=lambda *_a, **_k: dict(origin),
             now=lambda: datetime(2026, 11, 17, tzinfo=timezone.utc),
         )

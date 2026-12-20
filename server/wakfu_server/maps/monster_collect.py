@@ -5,6 +5,7 @@ Yield/cooldown are explicit local policies, not undocumented official rates.
 """
 
 from wakfu_server import native_catalog as protocol_catalog
+from wakfu_server.compact_catalog import monster_fields
 import json
 import struct
 import uuid
@@ -25,7 +26,6 @@ def _serialized(method):
 
 
 from . import summit_wool_harvest
-from .paths import DATA_ROOT
 from .wire import proto_fields
 from .inventory_items import _lease
 
@@ -116,7 +116,7 @@ def decode_result(body):
 
 @lru_cache(maxsize=1)
 def _actions():
-    catalog = protocol_catalog.load(DATA_ROOT / "monster-encyclopedia.json")
+    catalog = monster_fields(protocol_catalog.load)
     return {
         (m["ref"], a["d"]): a for m in catalog["monsters"] for a in m["collect_actions"]
     }

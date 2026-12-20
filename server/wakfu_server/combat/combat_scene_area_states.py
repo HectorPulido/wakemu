@@ -1,4 +1,5 @@
 """Explicit source-pinned state publishers on actual owned neutral faW PVs."""
+
 from copy import deepcopy
 
 
@@ -85,6 +86,35 @@ def install(fight, dispatcher):
 
 
 MARKER_DAMAGE_SELECTION = "reviewed-owned-marker-cell-damage-v1"
+
+
+def pillar_damage_visual(fight, invocation, family):
+    """Select the stock hit animation for evaluated 986 explosion damage."""
+    # aVo.cYf uses eVn.cbx to override the family's hit animation. Both
+    # original leaves select -18909970.lua, whose nested {307,3} parameter
+    # cannot pass aEI.b. These cbx=0 rows match the native damage family,
+    # flags and timing. Their formulas and criteria must never be executed.
+    reference = invocation.reference
+    visual = {(171290, 3): 114528, (171291, 1): 161622}.get((reference, family))
+    if visual is None or invocation.native_trigger_context is None:
+        return reference
+    row = fight.native_effect_areas.get(invocation.caster_id)
+    if (
+        row is None
+        or row.get("reference") != 986
+        or row.get("native_area_contract") != "faW"
+        or row.get("owner_id") is not None
+        or not any(
+            plan["state_id"] == 4004
+            for plan in row.get("native_scene_state_receipt", ())
+        )
+        or not any(
+            entry.uid == invocation.state_uid and entry.reference == 4004
+            for entry in row["state_ledger"].entries
+        )
+    ):
+        return reference
+    return visual
 
 
 def rebind_scene_recipient(dispatcher, effect, invocation, ancestors):

@@ -35,6 +35,25 @@ class ShopAssetTests(unittest.TestCase):
         self.data = b"\xff\xd8\xfffixture"
         (self.root / "icons" / "24110.jpg").write_bytes(self.data)
 
+    def test_local_web_mount_serves_the_published_shop_icons(self):
+        repository = Path(__file__).resolve().parents[2]
+        compose = (repository / "compose.yaml").read_text()
+        web = compose.split("\n  web:\n", 1)[1].split("\n    ports:", 1)[0]
+        self.assertIn("SHOP_ASSETS_DIR: /shop-assets", web)
+        (source,) = [
+            line.strip().removeprefix("- ").removesuffix(":/shop-assets:ro")
+            for line in web.splitlines()
+            if line.endswith(":/shop-assets:ro")
+        ]
+        public = repository / source
+        self.assertEqual(public, repository / "database" / "shop-assets")
+        for reference in (12127, 24110):
+            with self.subTest(reference=reference):
+                request = Handler(f"/item-icons/{reference}.jpg")
+                self.assertTrue(serve_item_icon(request, public))
+                self.assertEqual(request.status, 200)
+                self.assertTrue(request.wfile.getvalue().startswith(b"\xff\xd8\xff"))
+
     def test_get_head_and_conditional_cache(self):
         request = Handler("/item-icons/24110.jpg?v=1")
         self.assertTrue(serve_item_icon(request, self.root))

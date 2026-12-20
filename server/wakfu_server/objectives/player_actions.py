@@ -1,4 +1,5 @@
 """Durable allowlisted player intent; only World executes game mutations."""
+
 import re
 import uuid
 from psycopg.types.json import Jsonb
@@ -6,7 +7,7 @@ from . import player_auth
 from .repository import ConflictError
 
 
-def allowed_actions(db, identity):
+def allowed_actions(db, identity, *, routes=None, rules=None):
     identity = player_auth.resolve_account(db, identity)
     character = db.execute(
         "SELECT level,map_id,instance_id FROM characters WHERE id=%s AND account_id=%s AND deleted_at IS NULL",
@@ -31,9 +32,11 @@ def allowed_actions(db, identity):
         actions.append(
             dict(
                 key="weekly." + action,
-                label="Leave weekly challenge"
-                if action == "abandon"
-                else "Return from weekly challenge",
+                label=(
+                    "Leave weekly challenge"
+                    if action == "abandon"
+                    else "Return from weekly challenge"
+                ),
                 kind="weekly",
                 enabled=True,
                 target=dict(kind="weekly", action=action),
@@ -42,7 +45,7 @@ def allowed_actions(db, identity):
     # Destinations are resolved exclusively from the published native catalogue.
     from .player_travel import actions as travel_actions
 
-    for entry in travel_actions(db, identity):
+    for entry in travel_actions(db, identity, routes=routes, rules=rules):
         actions.append(
             dict(
                 key=entry["action_key"],
@@ -60,7 +63,7 @@ def allowed_actions(db, identity):
         )
     from . import seasonal_entry
 
-    actions.extend(seasonal_entry.actions(db, identity))
+    actions.extend(seasonal_entry.actions(db, identity, routes=routes, rules=rules))
     from . import pvp
 
     actions.extend(pvp.actions(db, identity))
@@ -103,7 +106,7 @@ def _public_receipt(row):
     }
 
 
-def enqueue(db, identity, action_key, request_id):
+def enqueue(db, identity, action_key, request_id, *, expected_character_id=None):
     if type(action_key) is not str or not 1 <= len(action_key) <= 256:
         raise ValueError("Invalid action key")
     if type(request_id) is not str or not re.fullmatch(
@@ -127,6 +130,13 @@ def enqueue(db, identity, action_key, request_id):
         if prior["action_key"] != action_key:
             raise ConflictError("Request identity already belongs to another action")
         return _public_receipt(prior)
+    if (
+        expected_character_id is not None
+        and expected_character_id != current["character_id"]
+    ):
+        raise ConflictError(
+            "Your active character changed. Review the updated board and try again."
+        )
     action = next(
         (
             a

@@ -432,6 +432,50 @@ class FriendlyDuelRegistryTests(unittest.TestCase):
         self.assertEqual(shared.duel_finish_reason, "disconnect")
         self.assertEqual(shared.duel_disconnected_character_id, 11)
 
+    def _disconnect_at_turn_boundary(self, first_ack):
+        from types import SimpleNamespace
+
+        shared = self.registry.register_duel(
+            self.fight,
+            (self.first, self.second),
+            initial_packets={1: (), 2: ()},
+        )
+        self.registry.drain(99, self.second)
+        shared.fight.phase = "active"
+        shared.runtime = SimpleNamespace(
+            fight=self.fight,
+            awaiting_ack=3,
+            pending=[(13482, b"next-turn")],
+        )
+        self.registry.arm_ack(99, 3)
+
+        def acknowledge(session):
+            self.assertFalse(
+                self.registry.acknowledge(
+                    99,
+                    session,
+                    struct.pack(">i", 3),
+                    lambda *_: self.fail("Duel forfeit must not release another turn"),
+                )
+            )
+
+        acknowledge(first_ack)
+        self.registry.disconnect(self.first)
+        if first_ack == self.first:
+            acknowledge(self.second)
+        self.assertTrue(self.registry.forfeit_duel(self.first))
+        self.assertEqual((shared.fight.phase, shared.fight.winner), ("finished", 1))
+        self.assertIsNone(shared.ack.turn)
+        self.assertIsNone(shared.runtime.awaiting_ack)
+        self.assertEqual(shared.runtime.pending, [])
+        self.assertFalse(self.registry.drain(99, self.second))
+
+    def test_duelist_disconnect_after_survivor_ack_does_not_start_turn(self):
+        self._disconnect_at_turn_boundary(self.second)
+
+    def test_survivor_ack_between_duel_disconnect_and_forfeit_does_not_start_turn(self):
+        self._disconnect_at_turn_boundary(self.first)
+
     def test_voluntary_duel_forfeit_settles_and_cleans_registry_after_both_return(self):
         shared = self.registry.register_duel(
             self.fight,

@@ -150,6 +150,38 @@ class ZwombbitEncounterTests(unittest.TestCase):
             self.assertEqual(spawn.call_count, 1)
             retry.assert_called_once()
 
+    def test_new_experiments_use_the_open_aisle_east_of_womewo(self):
+        from wakfu_server import actor_approach, combat_actor_snapshot, combat_geometry
+
+        groups = Mock()
+        groups.available.return_value = []
+        rows = json.loads(DOCUMENT.read_text())["bindings"]
+        self.assertEqual({r["id"] for r in rows}, set(encounters.BINDINGS))
+        geometry = combat_geometry.published_geometry(593)
+        profiles = combat_actor_snapshot.native_actor_catalog()
+
+        def spawn(row):
+            receipt = source._spawn(self.db, Mock(), groups, self.character, row)
+            (member,) = receipt["members"]
+            self.assertEqual(member["ref"], encounters.CREATURES[row["source"]["id"]])
+            return member
+
+        with (
+            patch("wakfu_server.npc_actor_identity.allocate_block", return_value=153),
+            patch.object(source.storage, "record_event", return_value=True),
+        ):
+            for row in rows:
+                with self.subTest(recipe=row["source"]["id"]):
+                    member = spawn(row)
+                    self.assertEqual(tuple(member[k] for k in "xyz"), (-3, 16, 0))
+                    approaches, _ = actor_approach.combat_approach(
+                        geometry, [member], member["id"], profiles
+                    )
+                    self.assertIn((-4, 16, 0), approaches)
+            groups.available.return_value = [dict(members=[member])]
+            alternate = spawn(self.row)
+            self.assertEqual(tuple(alternate[k] for k in "xyz"), (-3, 17, 0))
+
     def test_victory_consumes_exactly_one_personal_product_only_when_settled(self):
         with (
             patch.object(

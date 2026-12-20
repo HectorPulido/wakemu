@@ -1,4 +1,5 @@
 """Audited administration without bypassing the world's session ownership."""
+
 import re
 import secrets
 from psycopg.types.json import Jsonb
@@ -198,6 +199,18 @@ class AdminService(AdminActions, AdminSettings, AdminOperations, AccountBans):
             ).fetchone():
                 raise ValueError(
                     "Account has an active session; disconnect it before editing"
+                )
+            if (
+                "password" in values
+                or "username" in values
+                or values.get("is_admin") is False
+            ):
+                from wakfu_server.admin_sessions import revoke_account_web_sessions
+
+                revoke_account_web_sessions(
+                    db,
+                    account_id,
+                    include_player="password" in values or "username" in values,
                 )
             for field in ("username", "is_admin"):
                 if field in values:

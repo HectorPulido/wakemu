@@ -1,15 +1,26 @@
 """Explicit Wakemu dungeon scaling policy using native16/330/430 branches.
 
 This selects original native effects by the frozen percentage profile. It does
-not claim a native dungeon-kind to whole-state binding. Generic combat handlers
-retain HP arithmetic and conditional triggering-value behavior.
+not claim a native dungeon-kind to whole-state binding. Only this detached
+constructor permits a wider intermediate for overflowing Stasis HP percentages.
 """
+
+from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import dataclass, replace
 from hashlib import sha256
 import json
 
 POLICY = "wakemu-dungeon-native-curve-branches-v1"
+_hp_root = ContextVar("dungeon_hp_root", default=None)
+
+
+def constructor_hp_percent(fight, actor, reference):
+    """Return the frozen percentage only inside this actor's scaling root."""
+    root = _hp_root.get()
+    if root and root[0] is fight and root[1] is actor and root[2] == reference:
+        return root[3]
+    return None
 
 
 @dataclass(frozen=True)
@@ -123,6 +134,8 @@ def initialize(db, fight, monsters, *, catalog, runtime_factory):
 
     preview = deepcopy(fight)
     order = tuple(preview.actors)
+    hp_percent = selected.profile["hp_percent"]
+    hp_reference = selected.references[0] if hp_percent != 100 else None
     for identity in selected.actor_ids:
         actor = preview.actors[identity]
         team = actor.team
@@ -141,6 +154,7 @@ def initialize(db, fight, monsters, *, catalog, runtime_factory):
         )
         del preview.actors[identity]
         actor.team = -1
+        token = _hp_root.set((preview, actor, hp_reference, hp_percent))
         try:
             with detached_summon_scope(preview, actor, authority):
                 dispatcher = runtime_factory(preview, identity)
@@ -163,6 +177,7 @@ def initialize(db, fight, monsters, *, catalog, runtime_factory):
                                 "Native dungeon scaling branch was not installed"
                             )
         finally:
+            _hp_root.reset(token)
             actor.team = team
             preview.actors[identity] = actor
             preview.actors = {key: preview.actors[key] for key in order}

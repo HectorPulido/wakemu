@@ -503,6 +503,7 @@ class CraftingAuthorityTests(PostgresCase):
     def test_malformed_13382_never_reserves_or_consumes_materials(self):
         valid = self.request13382()
         malformed = (
+            valid[:13],  # An ordinary recipe must still provide its components.
             valid[:-1],
             valid + b"\x00",
             struct.pack(">qibihih", self.table, self.recipe_id, 0, 2504, 5, 2504, 5),

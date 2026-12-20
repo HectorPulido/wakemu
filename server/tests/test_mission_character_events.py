@@ -105,7 +105,12 @@ class MissionCharacterEventTests(unittest.TestCase):
             self.assertEqual(events.level_changed(db, store, character, 49), [])
             return [(13832, b"one intro")]
 
-        with patch.object(events.mission_toolkit, "settle", side_effect=nested):
+        with (
+            patch(
+                "wakfu_server.achievements.mentorship.level_changed", return_value=[]
+            ),
+            patch.object(events.mission_toolkit, "settle", side_effect=nested),
+        ):
             self.assertEqual(
                 events.level_changed(object(), store, current, 49),
                 [(13832, b"one intro")],

@@ -1,4 +1,4 @@
-"""Fresh minimal public-character reads used by external fight markers."""
+"""Fresh minimal character reads for live fighter stats and external markers."""
 
 import ast
 import unittest
@@ -227,6 +227,71 @@ class CombatPublicCharacterPostgresTests(PostgresCase):
         full_read.assert_not_called()
         self.assertEqual(2, narrow_read.call_count)
         self.assertEqual(call(self.account, actor.id), narrow_read.call_args_list[0])
+
+    def test_current_stats_preserve_packet_bytes_with_fewer_reads_and_signed_world(
+        self,
+    ):
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+        from wakfu_server.application.session_combat import CombatSessionMixin
+        from wakfu_server.combat_actor import actual_actor_stats
+        from wakfu_server.combat_wire import actor_state
+        from wakfu_server.guild_haven_world import world_identity
+
+        character, actor, fight = self._fight()
+        service = CombatSessionMixin()
+        service.runtime = SimpleNamespace(STORE=self.store, COMBAT_TEST=True)
+        service.state = SimpleNamespace(character=character, fight=fight)
+        with self.store.connection() as db, patch.object(
+            self.store, "connection", return_value=nullcontext(db)
+        ):
+
+            def compare(world_id, expected_reads):
+                with patch.object(db, "execute", wraps=db.execute) as reads:
+                    full = self.store.character(self.account, actor.id)
+                    baseline = reads.call_count
+                    self.assertEqual(world_identity(full), world_id)
+                    expected = actual_actor_stats(
+                        full,
+                        actor,
+                        fight.id,
+                        wp_current=actor.effect_stats[4],
+                        wp_maximum=actor.effect_maxima[4],
+                    )
+                    reads.reset_mock()
+                    stats = service.current_combat_stats(actor, fight)
+                    self.assertEqual(reads.call_count, expected_reads)
+                    self.assertLess(reads.call_count, baseline)
+                self.assertEqual(
+                    actor_state(12873, fight.id, actor.id, stats),
+                    actor_state(12873, fight.id, actor.id, expected),
+                )
+
+            compare(1134, 1)
+            # A later update must use the new earned XP and durable scope.
+            db.execute(
+                "UPDATE character_progression SET xp=xp+1 WHERE character_id=%s",
+                (actor.id,),
+            )
+            db.execute(
+                "UPDATE characters SET instance_id=760008 WHERE id=%s", (actor.id,)
+            )
+            compare(1134, 2)
+            guild_id = db.execute(
+                "INSERT INTO guilds(name,name_key,blazon,leader_id) "
+                "VALUES('Test','test',1,%s) RETURNING id",
+                (actor.id,),
+            ).fetchone()["id"]
+            db.execute(
+                "INSERT INTO guild_haven_worlds(guild_id,native_world_id,map_id,"
+                "instance_id,entry_x,entry_y,entry_z,assigned_by,assignment_origin) "
+                "VALUES(%s,%s,1134,760008,18,-23,2,%s,'wakemu_explicit_private_assignment_v1')",
+                (guild_id, -guild_id, self.account),
+            )
+            compare(-guild_id, 2)
+            actor.owner_id = self.other_account
+            with self.assertRaisesRegex(ValueError, "Personaje no encontrado"):
+                service.current_combat_stats(actor, fight)
 
     def test_marker_legacy_fallback_uses_full_hydration_and_keeps_missing_wp_fail_closed(
         self,

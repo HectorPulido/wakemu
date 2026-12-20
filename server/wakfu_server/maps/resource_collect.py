@@ -122,6 +122,83 @@ def action(resource_reference, stage, action_id):
     return deepcopy(native)
 
 
+def _cut_signature(rule):
+    """Only destructive herbalist cuts can survive a stale menu."""
+    native = rule["raw_getters"]
+    if (
+        rule["profession_id"] != 72
+        or rule["criteria"].strip()
+        or rule["item_reference"] <= 0
+        or native["csN"] != 3
+        or native["cvF"] != 0
+        or not native["csR"]
+    ):
+        return None
+    # cvK and cmI vary with maturity. Keep the current stage's actual values
+    # and require every other field, including all products and costs, to match.
+    return {
+        **rule,
+        "action_id": None,
+        "raw_getters": {k: v for k, v in native.items() if k not in ("cvK", "cmI")},
+    }
+
+
+def _grown_cut(db, resource, stage, rule, *, entered_at=None):
+    """Follow the configured growth path, never a harvest or a reverse transition."""
+    signature = _cut_signature(rule)
+    current = resource["stage"]
+    if signature is None or stage >= current:
+        return None
+    reference = resource["resource_reference"]
+    steps = RESOURCES[reference]["stage_definitions"]
+    for edge in db.execute(
+        "SELECT from_stage,to_stage,delay_ms FROM resource_growth_transitions "
+        "WHERE resource_reference=%s AND from_stage>=%s AND from_stage<%s "
+        "AND probability>0 ORDER BY from_stage",
+        (reference, stage, current),
+    ):
+        if edge["from_stage"] != stage:
+            continue
+        stage = edge["to_stage"]
+        matches = [
+            candidate
+            for step in steps
+            if step["stage_id"] == stage
+            for candidate in step["actions"]
+            if _cut_signature(candidate) == signature
+        ]
+        if len(matches) != 1:
+            return None
+        if entered_at is not None:
+            entered_at += edge["delay_ms"]
+        if stage == current:
+            if entered_at is not None and entered_at != resource["creation_time"]:
+                return None
+            return deepcopy(matches[0])
+    return None
+
+
+def _requested_rule(db, resource, action_id):
+    reference, stage = resource["resource_reference"], resource["stage"]
+    try:
+        return action(reference, stage, action_id)
+    except ValueError:
+        definition = RESOURCES.get(reference)
+        if not definition or definition["monster_resource"] or stage == 16:
+            raise
+        origins = [
+            (step["stage_id"], rule)
+            for step in definition["stage_definitions"]
+            for rule in step["actions"]
+            if rule["action_id"] == action_id
+        ]
+        if len(origins) == 1:
+            current = _grown_cut(db, resource, *origins[0])
+            if current is not None:
+                return current
+        raise
+
+
 def authorize(rule, *, profession_id, profession_level):
     if (
         type(profession_id) is not int
@@ -221,9 +298,7 @@ def prepare(
         if resource is None:
             raise ValueError("Resource harvest target is unavailable")
         resource = dict(resource)
-        rule = action(
-            resource["resource_reference"], resource["stage"], request["action_id"]
-        )
+        rule = _requested_rule(db, resource, request["action_id"])
         _authorize_owned_action(
             store, db, account_id, generation, character, resource, rule
         )
@@ -233,7 +308,7 @@ def prepare(
 
 
 def reserve(store, account_id, generation, prepared, *, location_context=None):
-    """Reserve an unchanged target; one cell and occupation per character."""
+    """Lock the same plant and bind the occupation to its current native action."""
     character_id = prepared["character"]["id"]
     expected = prepared["resource"]
     rule = prepared["rule"]
@@ -266,15 +341,32 @@ def reserve(store, account_id, generation, prepared, *, location_context=None):
             "SELECT * FROM planted_resources WHERE resource_uid=%s FOR UPDATE",
             (expected["resource_uid"],),
         ).fetchone()
-        if resource is None or dict(resource) != expected:
+        if resource is None:
             raise ValueError("Resource changed before harvest reservation")
-        current_rule = action(
-            resource["resource_reference"],
-            resource["stage"],
-            prepared["request"]["action_id"],
-        )
-        if current_rule != rule:
+        if _requested_rule(db, expected, prepared["request"]["action_id"]) != rule:
             raise ValueError("Resource harvest action changed before reservation")
+        if dict(resource) != expected:
+            # Growth changes only these two fields. A replacement, relocation
+            # or stage reset cannot inherit this character's prior reach check.
+            if (
+                dict(
+                    expected,
+                    stage=resource["stage"],
+                    creation_time=resource["creation_time"],
+                )
+                != resource
+            ):
+                raise ValueError("Resource changed before harvest reservation")
+            rule = _grown_cut(
+                db,
+                resource,
+                expected["stage"],
+                rule,
+                entered_at=expected["creation_time"],
+            )
+            if rule is None:
+                raise ValueError("Resource changed before harvest reservation")
+            expected = dict(resource)
         environmental_action = _authorize_owned_action(
             store, db, account_id, generation, character, resource, rule
         )
@@ -398,8 +490,8 @@ def complete(store, ticket, body, *, location_context=None, on_dungeon_unlocked=
     """Commit a successful flora occupation and its rewards exactly once.
 
     Catalog cvF is an explicit local transition policy, supported by captured
-    examples, not a claim about all official transition rules. Only the primary
-    catalog product is granted; bonus/rare references are not guaranteed drops.
+    examples, not a claim about all official transition rules. A quest product
+    can replace the primary product only through a qualified native draw.
     """
     result = decode_result(body)
     account, generation, actor = (
@@ -562,7 +654,15 @@ def complete(store, ticket, body, *, location_context=None, on_dungeon_unlocked=
                     quantity_percent,
                     operation=f"flora:{token}:{item_reference}",
                 )
-                if rule["action_id"] == 2271:
+                if item_reference == 1734 and resource["map_id"] == 1135:
+                    from wakfu_server.achievements import sufokia_golden_api
+
+                    if sufokia_golden_api.selected(
+                        db, character, resource, rule, token
+                    ):
+                        item_reference = sufokia_golden_api.GOLDEN_API
+                        quantity, quantity_percent = 1, 0
+                if item_reference == 31006 and resource["resource_reference"] == 825:
                     from wakfu_server.achievements import rii_starter_seed
 
                     recovered_seed = rii_starter_seed.can_recover_from_cut(
@@ -807,6 +907,13 @@ def complete(store, ticket, body, *, location_context=None, on_dungeon_unlocked=
                         reference=31007,
                     )
                 )
+                from .ecology_feedback import information
+
+                packets.append(
+                    information(
+                        "You saved a seed from this flower. Gather seeds before cutting to grow more."
+                    )
+                )
             if resource["map_id"] == 1361 and resource["resource_reference"] == 824:
                 from wakfu_server.achievements import incarnam_resources
 
@@ -851,19 +958,18 @@ def complete(store, ticket, body, *, location_context=None, on_dungeon_unlocked=
                     else None
                 ),
             )
+    environmental_publication = (
+        environmental_action is not None and not dungeon_action and not quest_action
+    )
     return dict(
         applied=True,
         packets=packets,
         world_packets=(
             []
-            if environmental_action is not None
-            and not dungeon_action
-            and not quest_action
+            if event is None or environmental_publication
             else [state_packet(event, stage)]
         ),
-        environmental_owned_publication=environmental_action is not None
-        and not dungeon_action
-        and not quest_action,
+        environmental_owned_publication=environmental_publication,
         dungeon_group=dungeon_group,
         event=event,
         map_id=resource["map_id"],
@@ -879,7 +985,11 @@ def acknowledge_publication(store, result):
     The caller holds the world's growth publisher lock while delivering and
     acknowledging. Delivery failure leaves a durable retry for that publisher.
     """
-    if not result["applied"] or result.get("environmental_owned_publication", False):
+    if (
+        not result["applied"]
+        or result.get("environmental_owned_publication", False)
+        or result["event"] is None
+    ):
         return
     event = result["event"]
     with store.connection() as db:

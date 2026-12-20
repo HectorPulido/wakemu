@@ -3,6 +3,7 @@
 One HP and the unbound Phoenix arrival choices are explicit Wakemu policies.
 The native empty request proves neither a healing percentage nor a destination.
 """
+
 from wakfu_server.phoenix_points import point_destination, saved_identity, points
 from wakfu_server.nation_state import nation_id
 from wakfu_server.item_scenario_teleports import NATION_MAPS
@@ -79,7 +80,7 @@ def request(
             account_id=account_id, generation=generation, character_id=character_id
         )
         with store.connection() as db:
-            store.lock_character(db, account_id, generation, character_id)
+            store.lock_transition_owner(db, account_id, generation, character_id)
             current = store.character(account_id, character_id, db)
             if any(current[key] != source[key] for key in LOCATION):
                 raise ValueError(

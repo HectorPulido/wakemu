@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "id": "bonta-cania-4692",
+  "evidence": [
+    "Native parent objective 9701 names The Prespic Alliance. Reply 11601 accepts that investigation from the Justice Knight. The reviewed dialogue reconstruction uses the installed Cania Plains markers on map 1136.",
+    "The Prespic Alliance counter 715 requires ten original Blibli family kills in public Cania Plains. Object 32165 is the four-second inspection. Teleporter 31407 reaches display 32166 in the house on map 1211.",
+    "The native route for dungeon 145 enters map 911 via 14578. Storeroom door 24175 lands at (-62,-96,0) in room two beside display 32152. Royal Blibli 4763 belongs to final room three."
+  ],
+  "bindings": [
+    {
+      "id": "cania-4693-9708",
+      "quest_id": 4693,
+      "objective_id": 9708,
+      "maps": [
+        1136
+      ],
+      "event": {
+        "kind": "scoped_monster_defeat",
+        "reference": 4693
+      },
+      "count": "quantity",
+      "variable_id": 715,
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "cania-4693-9710",
+      "quest_id": 4693,
+      "objective_id": 9710,
+      "maps": [
+        1211
+      ],
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32166
+      },
+      "count": "operation",
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "cania-4692-9703",
+      "quest_id": 4692,
+      "objective_id": 9703,
+      "maps": [
+        911
+      ],
+      "event": {
+        "kind": "dungeon_entered",
+        "reference": 145
+      },
+      "count": "operation"
+    },
+    {
+      "id": "cania-4692-9704",
+      "quest_id": 4692,
+      "objective_id": 9704,
+      "maps": [
+        911
+      ],
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 32152
+      },
+      "count": "operation"
+    },
+    {
+      "id": "cania-4692-9705",
+      "quest_id": 4692,
+      "objective_id": 9705,
+      "maps": [
+        911
+      ],
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 145
+      },
+      "count": "operation"
+    }
+  ],
+  "links": [
+    {
+      "parent_quest_id": 4692,
+      "objective_id": 9701,
+      "child_quest_id": 4693
+    }
+  ],
+  "activations": []
+}

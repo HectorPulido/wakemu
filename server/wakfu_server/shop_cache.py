@@ -1,4 +1,5 @@
 """Optional, revision-bound caching of public shop catalog data only."""
+
 import json
 import logging
 import os
@@ -44,7 +45,7 @@ class PublicCatalogCache:
         revision_loader,
         *,
         redis_client=None,
-        namespace="wakemu:shop:public:v1",
+        namespace="wakemu:shop:public:v2",
         ttl=300,
         clock=time.monotonic,
     ):

@@ -258,7 +258,8 @@ class Registry:
         shared.outboxes[session.account_id].append(
             Batch(
                 shared.sequence,
-                pending.presentation.resume_packets,
+                pending.presentation.resume_packets
+                + pending.presentation.deferred_marker,
                 public_events=False,
             )
         )
@@ -296,7 +297,16 @@ class Registry:
                 (13420, struct.pack(">i", shared.fight.id)),
             )
             counter = getattr(shared.runtime, "awaiting_ack", None)
-            if len(turn_end) == 1 and type(counter) is int and counter > 0:
+            # A replayed birth cannot own the pre-birth timeline. Retain the
+            # last original base-member marker for a private birth witness.
+            if (
+                len(turn_end) == 1
+                and len(turn_end[0][1]) == 28
+                and type(counter) is int
+                and counter > 0
+                and struct.unpack_from(">q", turn_end[0][1], 12)[0]
+                not in getattr(shared.fight, "native_summon_registrations", {})
+            ):
                 shared.reconnect_end_turn_history = (
                     counter,
                     shared.reconnect_turn_end_packets,
@@ -317,10 +327,18 @@ class Registry:
         """Drop withdrawn-leader aliases once the native marker is no longer joinable."""
         if shared.fight.phase == "placement" and not shared.auto_locked:
             return
-        # This helper runs under the fight lock alone on normal FSM paths.
-        # Keep the registry index immutable here; resolution checks this
-        # per-fight set under fight->registry lock order, and terminal removal
-        # prunes the registry index while holding both locks.
+        if shared.join_aliases:
+            # Fight -> Registry is the same order used for terminal removal.
+            with self.lock:
+                self._drop_join_aliases_locked(shared)
+
+    def _drop_join_aliases_locked(self, shared):
+        for actor_id in shared.join_aliases:
+            fights = self.join_aliases.get(actor_id)
+            if fights is not None:
+                fights.discard(shared.fight.id)
+                if not fights:
+                    self.join_aliases.pop(actor_id)
         shared.join_aliases.clear()
 
     def resolve_join_target(self, actor_id):
@@ -460,10 +478,16 @@ class Registry:
 
             advance_order_requests(candidate, events=current_events)
             from .native_order_trial_presentation import (
+                order_notice,
                 prepare as prepare_order_markers,
             )
 
             packets = prepare_order_markers(candidate, runtime, packets)
+            previous_trial = getattr(shared.fight, "native_order_trial", None)
+            if previous_trial is not None:
+                notices = order_notice(candidate.native_order_trial, previous_trial)
+                if notices:
+                    packets = (*packets, *notices)
             from .native_order_trial_encounter import finish_normal
 
             finish_normal(candidate, runtime)
@@ -1798,9 +1822,9 @@ class Registry:
                 shared.reconnect_remaining_turn_seconds = None
             shared.participants[session.account_id] = session
             if fresh_world:
-                shared.pending_world_recoveries[
-                    session.account_id
-                ] = PendingWorldRecovery(session, fight_id)
+                shared.pending_world_recoveries[session.account_id] = (
+                    PendingWorldRecovery(session, fight_id)
+                )
             if recover_disconnected:
                 paused_at = getattr(shared, "reconnect_placement_paused_at", None)
                 if paused_at is not None:
@@ -1827,9 +1851,9 @@ class Registry:
             shared.reconnect_presentations.pop(session.account_id, None)
             shared.completed_reconnect_presentations.pop(session.account_id, None)
             if prepared.presentation is not None:
-                shared.reconnect_presentations[
-                    session.account_id
-                ] = PendingBirthPresentation.bind(session, prepared.presentation)
+                shared.reconnect_presentations[session.account_id] = (
+                    PendingBirthPresentation.bind(session, prepared.presentation)
+                )
             shared.outboxes[session.account_id] = deque(
                 [Batch(shared.sequence, packets, public_events=False)]
             )
@@ -1844,10 +1868,10 @@ class Registry:
                 shared.reconnect_presentations.pop(account, None)
                 shared.completed_reconnect_presentations.pop(account, None)
                 if account in staged_presentations:
-                    shared.reconnect_presentations[
-                        account
-                    ] = PendingBirthPresentation.bind(
-                        owner, staged_presentations[account]
+                    shared.reconnect_presentations[account] = (
+                        PendingBirthPresentation.bind(
+                            owner, staged_presentations[account]
+                        )
                     )
                 shared.outboxes[account] = deque(
                     [Batch(shared.sequence, owner_packets, public_events=False)]
@@ -1875,148 +1899,145 @@ class Registry:
 
     def disconnect(self, session):
         """Fence old finalizers; never release starter's group behind other owners."""
-        with self.lock:
-            shared_fights = tuple(self.fights.values())
-        affected = []
-        for shared in shared_fights:
-            with shared.lock:
-                if shared.participants.get(session.account_id) == session:
-                    shared.reconnect_presentations.pop(session.account_id, None)
-                    shared.completed_reconnect_presentations.pop(
-                        session.account_id, None
-                    )
-                    staged = dict(getattr(shared, "pending_publication_recoveries", {}))
-                    if (
-                        session.account_id in staged
-                        and staged[session.account_id].session == session
-                    ):
-                        del staged[session.account_id]
-                        shared.pending_publication_recoveries = staged
-                    shared.connected.discard(session.account_id)
-                    shared.outboxes[session.account_id].clear()
-                    from .combat_delivery_boundary import (
-                        prepare_reconnect,
-                        terminal_presentation_has_recipients,
-                    )
+        with self._locked_fight(
+            character_id=session.character_id, registry=False
+        ) as shared:
+            if shared is None or shared.participants.get(session.account_id) != session:
+                return []
+            shared.reconnect_presentations.pop(session.account_id, None)
+            shared.completed_reconnect_presentations.pop(session.account_id, None)
+            staged = dict(getattr(shared, "pending_publication_recoveries", {}))
+            if (
+                session.account_id in staged
+                and staged[session.account_id].session == session
+            ):
+                del staged[session.account_id]
+                shared.pending_publication_recoveries = staged
+            shared.connected.discard(session.account_id)
+            shared.outboxes[session.account_id].clear()
+            from .combat_delivery_boundary import (
+                prepare_reconnect,
+                terminal_presentation_has_recipients,
+            )
 
-                    retire_world_only = (
-                        shared.connected
-                        and shared.ack.turn is not None
+            retire_world_only = (
+                shared.connected
+                and shared.ack.turn is not None
+                and shared.fight.phase == "finished"
+                and not shared.settlement_ready
+                and not getattr(shared, "is_duel", False)
+                and getattr(shared.runtime, "abandon_owner", None) is None
+                and not terminal_presentation_has_recipients(shared)
+            )
+            if retire_world_only:
+                # Remaining sockets have authenticated world-only
+                # recovery tokens, never the departed native scene.
+                # Retire that presentation without a vacuous ACK.
+                prepared = prepare_reconnect(
+                    shared,
+                    shared.participants[next(iter(shared.connected))],
+                    lambda *args: (),
+                    recover_disconnected=True,
+                    fresh_world=True,
+                    now_ms=int(time.time() * 1000),
+                )
+                from .combat_checkpoint_publication import persist_prepared
+
+                persist_prepared(shared, prepared.fight, prepared.runtime, ())
+                shared.fight, shared.runtime, shared.ack = (
+                    prepared.fight,
+                    prepared.runtime,
+                    prepared.ack,
+                )
+                shared.reconnect_turn_end_packets = None
+                shared.reconnect_remaining_turn_seconds = None
+            elif (
+                getattr(shared, "is_duel", False)
+                and shared.fight.phase == "active"
+                and shared.ack.turn is not None
+            ):
+                # Logout forfeits this duel immediately after disconnect.
+                # Keep the departing generation required until forfeit cancels
+                # the barrier. Even a racing survivor ACK must not start a turn.
+                if shared.ack.expected.get(session.account_id) == session.generation:
+                    shared.ack.received.discard(session.account_id)
+            elif shared.connected and shared.ack.turn is not None:
+                # The departed transport cannot finish presentation.
+                # Retain every remaining recipient's real ACK; never
+                # synthesize one or clear a last-owner reconnect pause.
+                barrier = deepcopy(shared.ack)
+                if barrier.expected.get(session.account_id) == session.generation:
+                    barrier.expected.pop(session.account_id)
+                    barrier.received.discard(session.account_id)
+                    # Transport departure is already committed. Keep
+                    # its membership fence even if private turn release
+                    # fails, so a remaining owner's real ACK can retry.
+                    if (
+                        not barrier.expected
                         and shared.fight.phase == "finished"
-                        and not shared.settlement_ready
-                        and not getattr(shared, "is_duel", False)
-                        and getattr(shared.runtime, "abandon_owner", None) is None
-                        and not terminal_presentation_has_recipients(shared)
-                    )
-                    if retire_world_only:
-                        # Remaining sockets have authenticated world-only
-                        # recovery tokens, never the departed native scene.
-                        # Retire that presentation without a vacuous ACK.
-                        prepared = prepare_reconnect(
-                            shared,
-                            shared.participants[next(iter(shared.connected))],
-                            lambda *args: (),
-                            recover_disconnected=True,
-                            fresh_world=True,
-                            now_ms=int(time.time() * 1000),
-                        )
-                        from .combat_checkpoint_publication import persist_prepared
-
-                        persist_prepared(shared, prepared.fight, prepared.runtime, ())
-                        shared.fight, shared.runtime, shared.ack = (
-                            prepared.fight,
-                            prepared.runtime,
-                            prepared.ack,
-                        )
-                        shared.reconnect_turn_end_packets = None
-                        shared.reconnect_remaining_turn_seconds = None
-                    elif shared.connected and shared.ack.turn is not None:
-                        # The departed transport cannot finish presentation.
-                        # Retain every remaining recipient's real ACK; never
-                        # synthesize one or clear a last-owner reconnect pause.
-                        barrier = deepcopy(shared.ack)
-                        if (
-                            barrier.expected.get(session.account_id)
-                            == session.generation
-                        ):
-                            barrier.expected.pop(session.account_id)
-                            barrier.received.discard(session.account_id)
-                            # Transport departure is already committed. Keep
-                            # its membership fence even if private turn release
-                            # fails, so a remaining owner's real ACK can retry.
-                            if (
-                                not barrier.expected
-                                and shared.fight.phase == "finished"
-                                and shared.pending_world_recoveries
-                            ):
-                                raise ValueError(
-                                    "Terminal departure lacks current world-return ownership"
-                                )
-                            shared.ack = barrier
-                            if barrier.complete:
-                                import struct
-
-                                candidate, runtime = deepcopy(
-                                    (shared.fight, shared.runtime)
-                                )
-                                counter = barrier.turn
-                                packets = self._packets(
-                                    runtime.acknowledge_turn(struct.pack(">i", counter))
-                                )
-                                candidate, runtime, packets = self._prepare_accepted(
-                                    shared, candidate, runtime, packets
-                                )
-                                # Departure may release an already-acknowledged
-                                # turn, including a skipped successor's new ACK.
-                                # Preserve the same checkpoint/publication path
-                                # used by a real final participant ACK.
-                                from .combat_retained_gc_boundary import (
-                                    prepare_retired_gc,
-                                )
-
-                                prepare_retired_gc(
-                                    shared.fight, candidate, runtime, packets
-                                )
-                                ack = self._accepted_ack(
-                                    shared, runtime, release_previous=True
-                                )
-                                from .combat_checkpoint_publication import (
-                                    persist_prepared,
-                                )
-
-                                persist_prepared(shared, candidate, runtime, packets)
-                                shared.fight, shared.runtime, shared.ack = (
-                                    candidate,
-                                    runtime,
-                                    ack,
-                                )
-                                self._retire_join_aliases_locked(shared)
-                                self._broadcast(shared, packets)
-                    if (
-                        not shared.connected
-                        and not getattr(shared, "is_duel", False)
-                        and not shared.settlement_ready
-                        and shared.fight.phase in ("placement", "active")
+                        and shared.pending_world_recoveries
                     ):
-                        # Claim last-owner cleanup before the caller releases
-                        # the socket lease. A racing reconnect must not revive
-                        # a fight whose abort transaction is about to commit.
-                        already_paused = shared.disconnect_abort_pending
-                        shared.disconnect_abort_pending = True
-                        if not already_paused and shared.fight.phase == "placement":
-                            shared.reconnect_placement_paused_at = time.monotonic()
-                        runtime = shared.runtime
-                        if (
-                            not already_paused
-                            and runtime is not None
-                            and getattr(runtime, "turn_deadline", None) is not None
-                            and runtime.awaiting_ack is None
-                        ):
-                            shared.reconnect_remaining_turn_seconds = max(
-                                0.0, runtime.turn_deadline - runtime.clock()
-                            )
-                    affected.append(shared.fight.id)
-        return affected
+                        raise ValueError(
+                            "Terminal departure lacks current world-return ownership"
+                        )
+                    shared.ack = barrier
+                    if barrier.complete:
+                        import struct
+
+                        candidate, runtime = deepcopy((shared.fight, shared.runtime))
+                        counter = barrier.turn
+                        packets = self._packets(
+                            runtime.acknowledge_turn(struct.pack(">i", counter))
+                        )
+                        candidate, runtime, packets = self._prepare_accepted(
+                            shared, candidate, runtime, packets
+                        )
+                        # Departure may release an already-acknowledged
+                        # turn, including a skipped successor's new ACK.
+                        # Preserve the same checkpoint/publication path
+                        # used by a real final participant ACK.
+                        from .combat_retained_gc_boundary import (
+                            prepare_retired_gc,
+                        )
+
+                        prepare_retired_gc(shared.fight, candidate, runtime, packets)
+                        ack = self._accepted_ack(shared, runtime, release_previous=True)
+                        from .combat_checkpoint_publication import (
+                            persist_prepared,
+                        )
+
+                        persist_prepared(shared, candidate, runtime, packets)
+                        shared.fight, shared.runtime, shared.ack = (
+                            candidate,
+                            runtime,
+                            ack,
+                        )
+                        self._retire_join_aliases_locked(shared)
+                        self._broadcast(shared, packets)
+            if (
+                not shared.connected
+                and not getattr(shared, "is_duel", False)
+                and not shared.settlement_ready
+                and shared.fight.phase in ("placement", "active")
+            ):
+                # Claim last-owner cleanup before the caller releases
+                # the socket lease. A racing reconnect must not revive
+                # a fight whose abort transaction is about to commit.
+                already_paused = shared.disconnect_abort_pending
+                shared.disconnect_abort_pending = True
+                if not already_paused and shared.fight.phase == "placement":
+                    shared.reconnect_placement_paused_at = time.monotonic()
+                runtime = shared.runtime
+                if (
+                    not already_paused
+                    and runtime is not None
+                    and getattr(runtime, "turn_deadline", None) is not None
+                    and runtime.awaiting_ack is None
+                ):
+                    shared.reconnect_remaining_turn_seconds = max(
+                        0.0, runtime.turn_deadline - runtime.clock()
+                    )
+            return [shared.fight.id]
 
     @staticmethod
     def _remove_locked(registry, shared):
@@ -2029,13 +2050,7 @@ class Registry:
         for participant in shared.participants.values():
             if registry.by_character.get(participant.character_id) == shared.fight.id:
                 registry.by_character.pop(participant.character_id, None)
-        for actor_id in tuple(shared.join_aliases):
-            fights = registry.join_aliases.get(actor_id)
-            if fights is not None:
-                fights.discard(shared.fight.id)
-                if not fights:
-                    registry.join_aliases.pop(actor_id, None)
-        shared.join_aliases.clear()
+        registry._drop_join_aliases_locked(shared)
         from .combat_closed_fight_observation import record_removed
 
         record_removed(registry, shared)
@@ -2148,6 +2163,17 @@ class Registry:
             self._broadcast(shared, public)
             return shared.withdrawals[session.account_id]
 
+    def _retire_if_returned_locked(self, shared):
+        """The last return may be a withdrawal, a fresh login or a result ACK."""
+        if (
+            shared.fight.phase != "finished"
+            or not (shared.settlement_ready or shared.fight.winner is None)
+            or shared.returned != set(shared.participants)
+        ):
+            return False
+        self._remove_locked(self, shared)
+        return True
+
     def return_withdrawn_pve(self, fight_id, session, *, persist):
         """Free only this participant's indexes after its durable native ACK."""
         self._live(session)
@@ -2167,12 +2193,7 @@ class Registry:
             if self.by_character.get(session.character_id) == fight_id:
                 self.by_character.pop(session.character_id)
             self._retire_join_aliases_locked(shared)
-            if (
-                shared.fight.phase == "finished"
-                and shared.fight.winner is None
-                and shared.returned == set(shared.participants)
-            ):
-                self._remove_locked(self, shared)
+            self._retire_if_returned_locked(shared)
             return saved
 
     def recover_withdrawn_pve(self, session, *, persist):
@@ -2203,12 +2224,7 @@ class Registry:
             if self.by_character.get(session.character_id) == fight_id:
                 self.by_character.pop(session.character_id)
             self._retire_join_aliases_locked(shared)
-            if (
-                shared.fight.phase == "finished"
-                and shared.fight.winner is None
-                and shared.returned == set(shared.participants)
-            ):
-                self._remove_locked(self, shared)
+            self._retire_if_returned_locked(shared)
             return saved
 
     def clear_disconnect_abort(self, fight_id):
@@ -2577,10 +2593,7 @@ class Registry:
         shared.reconnect_presentations.pop(session.account_id, None)
         shared.completed_reconnect_presentations.pop(session.account_id, None)
         self._release_owner_actor_indices_locked(shared, session)
-        if shared.returned != set(shared.participants):
-            return False
-        self._remove_locked(self, shared)
-        return True
+        return self._retire_if_returned_locked(shared)
 
     def _release_owner_actor_indices_locked(self, shared, session):
         """Release this owner's combat actor IDs without touching newer fights.
@@ -2656,6 +2669,5 @@ class Registry:
             if current is shared:
                 if shared.participants.get(session.account_id) == session:
                     self._release_owner_actor_indices_locked(shared, session)
-                if shared.returned == set(shared.participants):
-                    self._remove_locked(self, shared)
+                self._retire_if_returned_locked(shared)
         return result

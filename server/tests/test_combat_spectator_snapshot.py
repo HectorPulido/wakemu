@@ -11,16 +11,17 @@ from wakfu_server.combat_state_ledger import RunningState
 from wakfu_server.combat_wire import arena, topology
 
 
-def shared_fixture():
-    cells = [(0, 0, 0), (1, 0, 0)]
+def shared_fixture(*extra_enemies):
+    cells = [(0, 0, 0), (1, 0, 0), *(actor.position for actor in extra_enemies)]
     fight = Fight(
         900,
         [
             Actor(5, 0, cells[0], 60, 6, 3, 100, 1, 1, True),
             Actor(-200, 1, cells[1], 20, 4, 2, 10, 1),
+            *extra_enemies,
         ],
         set(cells),
-        {0: {cells[0]}, 1: {cells[1]}},
+        {0: {cells[0]}, 1: set(cells[1:])},
     )
     terrain = arena(1134, 7, cells, {0: cells[0], 1: cells[1]})
     shared = SimpleNamespace(

@@ -2,8 +2,39 @@
 
 from . import source_quest_encounters as source
 
-
 MAP = 999
+
+
+def return_guidance(owner, groups, receipts):
+    """Point to existing personal targets in the owner's available actor snapshot."""
+    from wakfu_server.ecology_feedback import information
+
+    hunts = {
+        row["id"]: row
+        for row in source._all_bindings()
+        if row["source"]["type"] == source.REGIONAL_HUNT
+        and row["source"]["map_id"] == MAP
+        and row["quest_id"] == 3572
+    }
+    positions = {}
+    for group in groups:
+        key = tuple(group["key"])
+        receipt = receipts.get(key)
+        if key[:2] != (MAP, 0) or not receipt or receipt["owner"] != owner:
+            continue
+        hunt = hunts.get(receipt.get("binding"))
+        if not hunt or len(group["members"]) != 1:
+            continue
+        member = group["members"][0]
+        if member["ref"] == hunt["roster"][0]["reference"] and receipt.get(
+            "source_sha256"
+        ) == source._source_digest(hunt):
+            positions[hunt["objective_id"]] = f"({member['x']}, {member['y']})"
+    if not positions:
+        return ()
+    places = " and ".join(positions[key] for key in sorted(positions))
+    target = "archmonster" if len(positions) == 1 else "archmonsters"
+    return (information(f"Look for your Moon {target} near {places}."),)
 
 
 def validate_population(row):

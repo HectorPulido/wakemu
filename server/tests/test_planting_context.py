@@ -30,6 +30,31 @@ class ContextTests(unittest.TestCase):
 
 
 class NativeSurfaceTests(unittest.TestCase):
+    def test_compact_columns_share_only_identical_read_only_surfaces(self):
+        import json
+        from unittest.mock import patch
+        from wakfu_server import planting_cells
+
+        rows = [
+            [-300, 1, -1, 10, 681, -1],
+            [-299, 1, -1, 11, 681, -1],
+            [-298, 1, 0, 11, 0, 79001],
+            [-298, 1, -1, 11, 681, -1],
+        ]
+        with patch.object(
+            planting_cells.protocol_catalog,
+            "read_bytes",
+            return_value=json.dumps(dict(cells=rows)).encode(),
+        ):
+            cells = planting_cells._index_cells("sample")
+        first = cells[-300, 1]
+        self.assertIs(first, cells[-299, 1])
+        self.assertIs(first[0], cells[-298, 1][1])
+        self.assertEqual([r["z"] for r in cells[-298, 1]], [0, -1])
+        self.assertEqual(cells[-298, 1][0], dict(z=0, ground_id=0, region_id=79001))
+        with self.assertRaises(TypeError):
+            first[0]["ground_id"] = 2
+
     def test_planting_foreign_region_keeps_surface_and_occupation_checks(self):
         from unittest.mock import MagicMock, patch
         from wakfu_server import planting_cells

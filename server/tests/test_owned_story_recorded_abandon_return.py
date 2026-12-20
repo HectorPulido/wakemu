@@ -12,7 +12,6 @@ from psycopg.types.json import Jsonb
 
 from wakfu_server import owned_story_terminal_returns as returns
 
-
 PROFILE_PATH = (
     Path(__file__).resolve().parents[1]
     / "wakfu_server/maps/owned_story_profiles/misty-isle-swamp-guard-trial-1401.json"
@@ -39,7 +38,41 @@ class ScopedPolicyTest(TestCase):
 
 class RecordedAbandonExitTest(PostgresCase):
     def test_ack_exits_with_no_merit_and_updates_instance_party_outbox(self):
+        self._exercise_ack_exit(PROFILE, TARGET, (5622, 14139), (58, -110, 0), 11178)
+
+    def test_automatic_solo_trial_exits_only_on_confirmed_abandon(self):
+        def load(name):
+            return json.loads(PROFILE_PATH.with_name(name + ".json").read_text())
+
+        seed = load("huppermage-seed-1018")
+        for name in ("discovery", "intermediate", "expert"):
+            board = load(f"huppermage-sokoban-{name}-1019")
+            self.assertEqual(
+                returns.policy(board)["abandon"], {"kind": "recorded_entry"}
+            )
+        for other in (
+            dict(seed, maximum_members=2),
+            dict(seed, automatic_room_start=None),
+            dict(
+                seed,
+                steps=[seed["steps"][0], dict(seed["steps"][1], kind="room_defeat")],
+            ),
+        ):
+            self.assertNotIn("abandon", returns.policy(other))
+        self._exercise_ack_exit(
+            seed,
+            dict(map_id=1018, instance_id=0, x=34, y=-35, z=-15),
+            (3916, 8198),
+            (0, -27, -8),
+            5670,
+        )
+        self.assertNotIn("abandon", seed["terminal_returns"])
+
+    def _exercise_ack_exit(self, profile, target, entry, arrival, objective):
         from wakfu_server.position_buffer import Positions
+
+        map_id = target["map_id"]
+        exterior = tuple(target[key] for key in ("x", "y", "z"))
 
         account = self.store.register(
             "isolated-swamp-abandon", "isolated-test-password"
@@ -66,8 +99,8 @@ class RecordedAbandonExitTest(PostgresCase):
             instance = db.execute(
                 "INSERT INTO dungeon_instances(party_id,party_revision,created_by_character_id,template_id,definition_id,"
                 "entry_map_id,entry_object_id,entry_destination_id,start_map_id,context_route_key,context_policy_version) "
-                "VALUES(%s,1,%s,1,1,1401,5622,14139,1401,%s,1) RETURNING instance_id",
-                (party, owner, route),
+                "VALUES(%s,1,%s,1,1,%s,%s,%s,%s,%s,1) RETURNING instance_id",
+                (party, owner, map_id, *entry, map_id, route),
             ).fetchone()["instance_id"]
             db.execute(
                 "INSERT INTO dungeon_instance_members(instance_id,party_id,character_id,session_generation,party_revision,role) "
@@ -78,12 +111,22 @@ class RecordedAbandonExitTest(PostgresCase):
                 "INSERT INTO dungeon_transition_outbox(instance_id,party_id,transition_revision,character_id,session_generation,"
                 "source_map_id,source_instance_id,source_x,source_y,source_z,destination_map_id,destination_instance_id,"
                 "destination_x,destination_y,destination_z,transition_kind) "
-                "VALUES(%s,%s,1,%s,%s,1401,0,57,-110,2,1401,%s,58,-110,0,'enter')",
-                (instance, party, owner, generation, instance),
+                "VALUES(%s,%s,1,%s,%s,%s,0,%s,%s,%s,%s,%s,%s,%s,%s,'enter')",
+                (
+                    instance,
+                    party,
+                    owner,
+                    generation,
+                    map_id,
+                    *exterior,
+                    map_id,
+                    instance,
+                    *arrival,
+                ),
             )
             db.execute(
-                "UPDATE characters SET map_id=1401,instance_id=%s,x=58,y=-110,z=0 WHERE id=%s",
-                (instance, owner),
+                "UPDATE characters SET map_id=%s,instance_id=%s,x=%s,y=%s,z=%s WHERE id=%s",
+                (map_id, instance, *arrival, owner),
             )
             db.execute(
                 "INSERT INTO dungeon_room_runs(instance_id,party_id,catalog_hash,rooms) VALUES(%s,%s,%s,%s)",
@@ -138,7 +181,7 @@ class RecordedAbandonExitTest(PostgresCase):
             ),
             patch(
                 "wakfu_server.owned_story_controller._scope",
-                return_value=(PROFILE, {"guards-ready"}),
+                return_value=(profile, {profile["steps"][0]["id"]}),
             ),
             patch.object(returns, "settle_return_objectives") as award,
         ):
@@ -152,7 +195,7 @@ class RecordedAbandonExitTest(PostgresCase):
             award.assert_not_called()
 
         saved = self.store.character(account, owner)
-        self.assertEqual({key: saved[key] for key in TARGET}, TARGET)
+        self.assertEqual({key: saved[key] for key in target}, target)
         session.deliver_dungeon_transitions.assert_called_once_with(before_action=True)
         state.character = saved
         self.assertFalse(returns.poll(session))
@@ -209,7 +252,7 @@ class RecordedAbandonExitTest(PostgresCase):
             )
             from wakfu_server.achievements import storage
 
-            self.assertNotIn(11178, storage.load_locked(db, owner)["objectives"])
+            self.assertNotIn(objective, storage.load_locked(db, owner)["objectives"])
             self.assertIsNone(
                 db.execute(
                     "SELECT 1 FROM character_achievement_events WHERE character_id=%s AND event_key LIKE 'owned-story-terminal-return:%%'",

@@ -5,6 +5,87 @@ from wakfu_server.combat_recovery import recovery_packet, timeline
 
 
 class RecoveryTests(unittest.TestCase):
+    def test_summon_start_deaths_keep_only_the_live_ack_removal_markers(self):
+        from copy import deepcopy
+        from test_combat_summon_retirement import SummonRetirementTests
+        from wakfu_server.combat_global_pv_collections import register_global_fighter
+        from wakfu_server.combat_summon_creation import register_fresh_summon_obstacle
+        from wakfu_server.combat_timeline_snapshot import insert
+
+        # Fight 3354 had three successively lethal summon START callbacks.
+        # The native animation timers can finish on either side of 13510.
+        fight, caster, player, summon = SummonRetirementTests().fight()
+        caster.controlled, caster.owner_id = False, None
+        summon.controlled, summon.owner_id = False, None
+        player.controlled, player.owner_id = True, 1
+        insert(fight, summon.id, 1)
+        registration = fight.native_summon_registrations[summon.id]
+        registration["fight_properties"] = []
+        for identity, cell in ((65, (2, 1, 0)), (73, (1, 2, 0))):
+            actor = deepcopy(summon)
+            actor.id, actor.position, actor.native_obstacle_id = identity, cell, -1
+            register_fresh_summon_obstacle(fight, actor)
+            fight.actors[identity] = actor
+            register_global_fighter(fight, identity)
+            fight.native_summon_registrations[identity] = dict(
+                registration, actor_id=identity
+            )
+            insert(fight, identity, 1)
+            fight.order.insert(1, identity)
+        retired = [73, 65, summon.id]
+
+        def start(candidate, *, actor_id, action_id):
+            if actor_id in retired:
+                candidate.apply_effect_damage(
+                    actor_id, actor_id, candidate.actors[actor_id].hp
+                )
+            return candidate, []
+
+        runtime = RuntimeMessages(fight, turn_start_provider=start)
+        closing = runtime.end_server_turn(caster.id, 1)
+        self.assertEqual(
+            [
+                struct.unpack_from(">qB", body, 12)
+                for op, body in closing
+                if op == 12727
+            ],
+            [(identity, stage) for identity in retired for stage in (0, 2)],
+        )
+        self.assertEqual((fight.turn_id, fight.current.id), (5, player.id))
+        fresh = timeline(fight, deadline_ms=10, new_turn=True)
+        for identity in retired:
+            self.assertNotIn(struct.pack(">q", identity), fresh)
+        for via_recovery in (False, True):
+            live = deepcopy(runtime)
+            with self.assertRaises(ValueError):
+                live.acknowledge_turn(struct.pack(">i", 4))
+            packets = (
+                live.recover(1, struct.pack(">i", fight.id), now_ms=10)
+                if via_recovery
+                else live.acknowledge_turn(struct.pack(">i", 1))
+            )
+            self.assertNotIn(12727, [op for op, _ in packets])
+            wire = next(body[15:] for op, body in packets if op == 12053)
+            offset = 15
+            for width in (8, 8, 10):
+                self.assertEqual(wire[offset], 2)
+                offset += 1 + wire[offset] * width
+            offset += 1  # Current timeline cursor.
+            self.assertEqual(wire[offset], 3)
+            self.assertEqual(
+                [
+                    struct.unpack_from(">q", wire, offset + 1 + 16 * i)[0]
+                    for i in range(3)
+                ],
+                retired,
+            )
+            self.assertEqual(
+                wire[offset + 1 + 16 * 3], 2
+            )  # Only the two living bonuses.
+            second = live.recover(1, struct.pack(">i", fight.id), now_ms=11)
+            stable = next(body[15:] for op, body in second if op == 12053)
+            self.assertEqual(stable[offset], 0)
+
     def state(self):
         actors = [
             Actor(5, 0, (0, 0, 0), 60, 6, 3, 0, 1, 9, True),
@@ -23,6 +104,31 @@ class RecoveryTests(unittest.TestCase):
         # Keep this exact recovery assertion pinned to its explicit 31s
         # deadline instead of coupling it to the product default.
         return f, RuntimeMessages(f, turn_duration_ms=30000)
+
+    def test_death_at_round_boundary_restores_the_round_without_a_second_advance(self):
+        fight, runtime = self.state()
+        runtime.turn_started()
+        ending_turn = fight.turn_id
+        ending_round = fight.native_timeline_round
+        # Retire the last opponent in this cycle. The next round starts
+        # without any summon births, as in Ogrest's turn 15 in fight 3726.
+        victim = next(identity for identity in reversed(fight.order) if identity != 5)
+        fight.apply_damage(5, victim, 12)
+        runtime.end_turn(9, 5, ending_round)
+        self.assertEqual(fight.native_timeline_round, ending_round + 1)
+        self.assertEqual(runtime.awaiting_ack, ending_turn)
+        queued = list(runtime.pending)
+        delivered = runtime.acknowledge_turn(struct.pack(">i", ending_turn))
+        for packets in (queued, delivered):
+            self.assertEqual(
+                [op for op, _ in packets if op in (13477, 12053, 13337, 13482)],
+                [12053, 13337, 13482],
+            )
+            state = next(body[15:] for op, body in packets if op == 12053)
+            self.assertEqual(
+                struct.unpack_from(">hiB", state), (ending_round + 1, ending_turn, 2)
+            )
+        self.assertEqual(fight.turn_id, ending_turn + 1)
 
     def test_death_recovery_preserves_live_turn_and_exact_ack(self):
         f, r = self.state()

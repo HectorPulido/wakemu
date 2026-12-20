@@ -13,6 +13,70 @@ from wakfu_server.achievements import mission_toolkit_contract
 
 
 class NativeGenericMissionAcquisitionTests(unittest.TestCase):
+    def test_temple_box_follows_its_public_running_binding_on_scene_refresh(self):
+        from wakfu_server import world_static
+        from wakfu_server.treasure_definition_projections import project_snapshot_bodies
+
+        hidden = world_static.dynamic_state(926, 25008)
+        opened = world_static.dynamic_state(926, 25007)
+        self.assertEqual(hidden[9:11], b"\x00\x00")
+        self.assertEqual(opened, hidden[:9] + b"\x01\x01" + hidden[11:])
+        db = Mock()
+        store = Mock()
+        store.connection.return_value = nullcontext(db)
+        viewer = dict(id=7, map_id=926, instance_id=0)
+
+        def frame(payload):
+            return (
+                struct.pack(">hqh", 2, 25007, len(opened))
+                + opened
+                + struct.pack(">qh", 25008, len(payload))
+                + payload
+            )
+
+        def execute(sql, args):
+            self.assertIn("quest_interactive_bindings", sql)
+            self.assertIn("p.state->'running'", sql)
+            self.assertIn("NOT (p.state->'completed'", sql)
+            self.assertEqual(args[1:], (926, 25008, 0, 0))
+            return Mock(
+                fetchone=lambda: {"active": 1} if args[0] == 7 and running else None
+            )
+
+        db.execute.side_effect = execute
+        with patch(
+            "wakfu_server.treasure_definition_projections.project_snapshot_rows",
+            side_effect=lambda _store, _map, rows: rows,
+        ):
+            for running, owner, eligible in (
+                (False, 7, False),
+                (True, 7, True),
+                (True, 8, False),
+                (False, 7, False),
+            ):
+                self.assertEqual(
+                    project_snapshot_bodies(
+                        store, 926, [frame(hidden)], character=dict(viewer, id=owner)
+                    ),
+                    (frame(opened if eligible else hidden),),
+                )
+            db.reset_mock()
+            for character, payload in (
+                (dict(viewer, instance_id=3), hidden),
+                (dict(viewer, map_id=925), hidden),
+                (viewer, hidden[:-1] + b"\x01"),
+            ):
+                self.assertEqual(
+                    project_snapshot_bodies(
+                        store,
+                        character["map_id"],
+                        [frame(payload)],
+                        character=character,
+                    ),
+                    (frame(payload),),
+                )
+            db.execute.assert_not_called()
+
     def test_hidden_library_book_reveals_only_for_the_current_public_quest_owner(self):
         payload = "01020000000602000100010001010000000000"
         db = Mock()
@@ -69,6 +133,91 @@ class NativeGenericMissionAcquisitionTests(unittest.TestCase):
                 {"effect_type": 12, "effect_reference": 888, "criterion": "true"}
             ],
         }
+
+    def test_paid_nileza_chest_credits_the_action_without_playing_locked_script(self):
+        from wakfu_server.maps import frigost_nileza_vault as vault
+
+        owner = dict(self.character, map_id=524, instance_id=42, x=-17, y=-16, z=-5)
+        rule = dict(
+            self.rule,
+            map_id=524,
+            object_id=18088,
+            descriptor_id=109,
+            action_criterion="",
+            effects=[
+                dict(
+                    effect_type=1,
+                    effect_reference=ref,
+                    criterion=criterion,
+                    parameters=[],
+                )
+                for ref, criterion in (
+                    (534, "!IsAchievementComplete(1190)"),
+                    (305, "IsAchievementComplete(1190)"),
+                )
+            ],
+        )
+        db, store = Mock(), Mock()
+        db.execute.return_value.fetchone.return_value = dict(
+            context_route_key=vault.LOOT_ROUTE,
+            start_map_id=524,
+            status="active",
+            party_id=31,
+            member_party_id=31,
+        )
+        db.execute.return_value.fetchall.return_value = [dict(character_id=7)]
+        store.connection.return_value = nullcontext(db)
+        store.now.return_value = datetime(2026, 12, 18, tzinfo=timezone.utc)
+        keys = [dict(character_id=7, reference=ref, quantity=1) for ref in vault.KEYS]
+        store.character.side_effect = [owner, dict(owner, quest_items=keys), owner]
+        progress = dict(running=[1190], completed=[], objectives=[2149, 2311, 2313])
+
+        def open_chest():
+            return native_generic_rewards.claim(
+                store, 2, "lease", owner, struct.pack(">qHH", 18088, 0, 0), loaded=True
+            )
+
+        with (
+            patch.object(
+                native_generic_rewards, "_target", return_value=(owner, rule, 18088)
+            ),
+            patch.object(
+                native_generic_rewards, "external_quest_scripts", return_value=set()
+            ),
+            patch(
+                "wakfu_server.dungeon_optional_votes.reward_scope", return_value=None
+            ),
+            patch(
+                "wakfu_server.achievements.storage.load_locked", return_value=progress
+            ),
+            patch("wakfu_server.achievements.storage.enqueue_notifications"),
+            patch("wakfu_server.quest_inventory.load", side_effect=[keys[:2], keys]),
+            patch("wakfu_server.dungeon_entry_payment.consume") as debit,
+            patch(
+                "wakfu_server.achievements.mission_toolkit.settle",
+                return_value=[(13832, struct.pack(">qi", 7, 2315))],
+            ) as settle,
+        ):
+            with self.assertRaisesRegex(ValueError, "requires all three native keys"):
+                open_chest()
+            debit.assert_not_called()
+            settle.assert_not_called()
+            paid = open_chest()
+            self.assertEqual(
+                [c.args[2:] for c in debit.call_args_list], [(k, 1) for k in vault.KEYS]
+            )
+            self.assertEqual(
+                settle.call_args.args[-2:], ("generic_action_completed", 18088)
+            )
+            self.assertEqual([op for op, _ in paid["packets"]], [13879, 13832])
+            self.assertEqual(paid["visual_packets"], [])
+            progress.update(running=[], completed=[1190])
+            ((opcode, payload),) = open_chest()["visual_packets"]
+            self.assertEqual(
+                (opcode, struct.unpack_from(">i", payload, 8)[0]), (13270, 305)
+            )
+            self.assertEqual(debit.call_count, 3)
+            settle.assert_called_once()
 
     def run_claim(self, grants, *, replay=False, settle_error=None):
         order = []

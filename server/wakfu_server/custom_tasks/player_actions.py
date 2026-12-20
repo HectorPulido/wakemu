@@ -1,23 +1,35 @@
 """Durable browser actions consumed only by the owning World dispatcher."""
+
 import os
 from urllib.parse import urlsplit
 
 
-def launch_url(db, account_id, character_id, generation):
-    from wakfu_server.objectives.player_auth import issue_launch
-
+def public_url():
+    """Only the public sign-in address may appear in game chat."""
     origin = os.environ.get(
         "WAKFU_OBJECTIVES_PUBLIC_URL", "http://127.0.0.1:18086/player/"
     )
     parsed = urlsplit(origin)
     if (
         parsed.scheme not in ("http", "https")
-        or not parsed.netloc
+        or not parsed.hostname
+        or parsed.username is not None
+        or any(c.isspace() for c in origin)
         or parsed.query
         or parsed.fragment
     ):
         raise ValueError("Invalid objectives player URL")
-    return origin + "#token=" + issue_launch(db, account_id, character_id, generation)
+    return parsed.geturl()
+
+
+def launch_url(db, account_id, character_id, generation):
+    from wakfu_server.objectives.player_auth import issue_launch
+
+    return (
+        public_url()
+        + "#token="
+        + issue_launch(db, account_id, character_id, generation)
+    )
 
 
 def claim(db, identity):

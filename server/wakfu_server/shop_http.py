@@ -5,11 +5,13 @@ import json
 import logging
 import threading
 import time
+import unicodedata
 import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import urlsplit
 
+from wakfu_server import haapi
 from wakfu_server.shop_assets import item_icon_url, serve_item_icon
 
 LOG = logging.getLogger(__name__)
@@ -17,6 +19,18 @@ LOG = logging.getLogger(__name__)
 
 def collection(values):
     return {"count": len(values), "values": values}
+
+
+def _search_key(text):
+    """Fold accents for comparison only, preserving punctuation and native labels."""
+    folded = text.casefold()
+    if folded.isascii():
+        return folded
+    return "".join(
+        char
+        for char in unicodedata.normalize("NFD", folded)
+        if not unicodedata.combining(char)
+    )
 
 
 def article(row):
@@ -35,14 +49,20 @@ def article(row):
         "short_description": row.get("description", ""),
         "subtitle": "Wakemu · 1 ogrine = 1 kama",
         "type": "CLASSIC",
-        "media": [
-            {
-                "discriminator": "MediaImage",
-                "media_image": {"image": {"uri": icon}, "key": "main", "type": "image"},
-            }
-        ]
-        if icon
-        else [],
+        "media": (
+            [
+                {
+                    "discriminator": "MediaImage",
+                    "media_image": {
+                        "image": {"uri": icon},
+                        "key": "main",
+                        "type": "image",
+                    },
+                }
+            ]
+            if icon
+            else []
+        ),
         "single_references": [
             {
                 "line_number": 1,
@@ -100,25 +120,9 @@ class ShopAdapter:
         self.lock = threading.RLock()
 
     def dispatch(self, method, path, body, token, api_key=""):
-        if urlsplit(path).path == "/json/Ankama/v5/Account/CreateToken":
-            parameters = parse_qs(urlsplit(path).query)
-            if method != "GET" or parameters.get("game") != ["99"]:
-                raise ValueError("Unsupported intergame token request")
-            from wakfu_server.intergame_domain import Intergame
-
-            return Intergame(self.domain.store).issue_token(api_key)
-        if path.split("?")[0] == "/json/Ankama/v5/Shop/GetAccessTokenFromAnkamaApiKey":
-            self.domain.authenticate(api_key)
-            return {"token": api_key}
-        if path.split("?")[0] == "/json/Ankama/v5/Money/OgrinsAmount":
-            balance = self.domain.balance(api_key)
-            amount = (
-                balance.get("balance", balance.get("amount", 0))
-                if isinstance(balance, dict)
-                else balance
-            )
-            return {"amount": amount, "currency": "OGR"}
         parsed = urlsplit(path)
+        if parsed.path.startswith("/json/"):
+            return haapi.dispatch(self.domain, method, path, api_key)
         if parsed.path == "/health":
             return {"status": "ok"}
         parts = parsed.path.strip("/").split("/")
@@ -259,10 +263,10 @@ class ShopAdapter:
                 },
             }
         if route == "articles:search" and method == "POST":
-            query = str(body.get("text", "")).casefold()
-            return page_of(
-                [row for row in rows if query in row["name"].casefold()], 100
-            )
+            query = _search_key(str(body.get("text", "")))
+            if query:
+                rows = [row for row in rows if query in _search_key(row["name"])]
+            return page_of(rows, 100)
         if route == "articles" and method == "GET":
             return page_of(rows, 100)
         if route == "articles:get-by-key" and method == "POST":
@@ -455,7 +459,13 @@ def make_server(domain, host="0.0.0.0", port=18083):
                 length = int(self.headers.get("Content-Length", "0"))
                 if not 0 <= length <= 65536:
                     raise ValueError("Invalid request body size")
-                body = json.loads(self.rfile.read(length)) if length else {}
+                if urlsplit(self.path).path == haapi.DEVICE_INFO_PATH:
+                    haapi.validate_device_form(
+                        self.headers.get_content_type(), self.rfile.read(length)
+                    )
+                    body = {}
+                else:
+                    body = json.loads(self.rfile.read(length)) if length else {}
                 if not isinstance(body, dict):
                     raise ValueError("Expected a JSON object")
                 authorization = self.headers.get("Authorization", "")
@@ -492,11 +502,12 @@ def make_server(domain, host="0.0.0.0", port=18083):
                 status, result = 500, {"title": "Shop unavailable", "status": 500}
             data = json.dumps(result).encode("utf-8") if result is not None else b""
             self.send_response(status)
-            self.send_header(
-                "Content-Type",
-                "application/json" if status < 400 else "application/problem+json",
-            )
-            self.send_header("Content-Length", str(len(data)))
+            if status != 204:
+                self.send_header(
+                    "Content-Type",
+                    "application/json" if status < 400 else "application/problem+json",
+                )
+                self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(data)

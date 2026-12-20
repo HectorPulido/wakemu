@@ -1,4 +1,5 @@
 """Immutable validated native geometry shared across encounter selections."""
+
 from collections import OrderedDict, defaultdict, deque
 from dataclasses import dataclass
 from functools import lru_cache
@@ -6,6 +7,7 @@ from types import MappingProxyType
 from threading import RLock
 
 from wakfu_server import native_catalog as protocol_catalog
+from wakfu_server.native_source_singleflight import NativeSourceFlights
 from wakfu_server.paths import DATA_ROOT
 
 
@@ -16,7 +18,9 @@ def coordinate(value):
         raise ValueError("Invalid arena participant or topology coordinate")
     x, y, z = value
     if (
-        any(type(n) is not int for n in value)
+        type(x) is not int
+        or type(y) is not int
+        or type(z) is not int
         or not -(1 << 31) <= x < (1 << 31)
         or not -(1 << 31) <= y < (1 << 31)
         or not -(1 << 15) <= z < (1 << 15)
@@ -41,31 +45,65 @@ def prepare_geometry(data):
     if not isinstance(data, dict) or type(data.get("map_id")) is not int:
         raise ValueError("Arena requires exported map metadata")
     cells = frozenset(coordinate(cell) for cell in data["cells"])
+    # Reuse the validated cell triples in both directions and every edge.
+    # Validate endpoints before lookup so bool and float aliases cannot match.
+    canonical = {cell: cell for cell in cells}
     edges = set()
-    outgoing, incoming = defaultdict(set), defaultdict(set)
+    outgoing, incoming = {}, {}
     for edge in data["edges"]:
         if not isinstance(edge, (list, tuple)) or len(edge) != 2:
             raise ValueError("Invalid native topology edge")
-        start, end = map(coordinate, edge)
+        start = canonical.get(coordinate(edge[0]))
+        end = canonical.get(coordinate(edge[1]))
         if (
-            start not in cells
-            or end not in cells
+            start is None
+            or end is None
             or abs(start[0] - end[0]) + abs(start[1] - end[1]) != 1
         ):
             raise ValueError("Native topology edge is missing or nonadjacent")
-        edges.add((start, end))
-        outgoing[start].add(end)
-        incoming[end].add(start)
+        pair = (start, end)
+        if pair not in edges:
+            edges.add(pair)
+            outgoing.setdefault(start, []).append(end)
+            incoming.setdefault(end, []).append(start)
+    for cell, values in outgoing.items():
+        outgoing[cell] = tuple(sorted(values))
+    for cell, values in incoming.items():
+        neighbors = tuple(sorted(values))
+        forward = outgoing.get(cell)
+        incoming[cell] = forward if neighbors == forward else neighbors
     return PreparedGeometry(
         data["map_id"],
         cells,
         frozenset(edges),
-        MappingProxyType(
-            {cell: tuple(sorted(values)) for cell, values in outgoing.items()}
-        ),
-        MappingProxyType(
-            {cell: tuple(sorted(values)) for cell, values in incoming.items()}
-        ),
+        MappingProxyType(outgoing),
+        MappingProxyType(incoming),
+    )
+
+
+def with_toggled_edges(geometry, changes):
+    """Apply a symmetric difference of canonical edges, sharing unchanged tuples."""
+    if not changes:
+        return geometry
+    outgoing = geometry.outgoing.copy()
+    incoming = geometry.incoming.copy()
+    edges = geometry.edges.symmetric_difference(changes)
+    for start, end in changes:
+        for adjacency, cell, target in ((outgoing, start, end), (incoming, end, start)):
+            if (start, end) in edges:
+                adjacency[cell] = tuple(sorted((*adjacency.get(cell, ()), target)))
+                continue
+            remaining = tuple(point for point in adjacency[cell] if point != target)
+            if remaining:
+                adjacency[cell] = remaining
+            else:
+                del adjacency[cell]
+    return PreparedGeometry(
+        geometry.map_id,
+        geometry.cells,
+        edges,
+        MappingProxyType(outgoing),
+        MappingProxyType(incoming),
     )
 
 
@@ -145,8 +183,15 @@ def edges_within(cells, adjacency):
     }
 
 
+_geometry_flights = NativeSourceFlights("catalog.geometry.singleflight_wait")
+
+
 @lru_cache(maxsize=16)
 def _published_geometry(revision, map_id):
+    return _geometry_flights.run((revision, map_id), lambda: _load_geometry(map_id))
+
+
+def _load_geometry(map_id):
     # The revision is pinned by native_catalog. Mutable dictionaries from
     # map_geometry callers are never keys or sources of this reusable cache.
     from wakfu_server.prepared_geometry import published_artifact

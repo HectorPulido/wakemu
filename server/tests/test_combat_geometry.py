@@ -1,5 +1,8 @@
 """Validated geometry reuse must not change directed native topology."""
+
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 from unittest.mock import patch
 
 from wakfu_server.combat_geometry import (
@@ -8,6 +11,7 @@ from wakfu_server.combat_geometry import (
     _published_geometry,
     reachable,
     edges_within,
+    with_toggled_edges,
 )
 from wakfu_server.combat_arena_selection import (
     _reachable,
@@ -47,6 +51,65 @@ class PreparedGeometryTests(unittest.TestCase):
         with self.assertRaises(AttributeError):
             geometry.map_id = 999
 
+    def test_duplicate_endpoints_share_only_validated_cells(self):
+        raw = self.geometry()
+        raw["edges"].append([[0, 0, 0], [1, 0, 2]])
+        graph = prepare_geometry(raw)
+        cells = {cell: cell for cell in graph.cells}
+        self.assertEqual(len(graph.edges), 6)
+        for start, end in graph.edges:
+            self.assertIs(start, cells[start])
+            self.assertIs(end, cells[end])
+        for index in (graph.outgoing, graph.incoming):
+            for cell, neighbors in index.items():
+                self.assertIs(cell, cells[cell])
+                self.assertEqual(neighbors, tuple(sorted(set(neighbors))))
+                for neighbor in neighbors:
+                    self.assertIs(neighbor, cells[neighbor])
+        for invalid in (False, 0.0):
+            raw["edges"][-1][0][0] = invalid
+            with self.assertRaises(ValueError):
+                prepare_geometry(raw)
+
+    def test_walking_clearance_only_replaces_affected_arcs(self):
+        graph = prepare_geometry(self.geometry())
+        self.assertIs(with_toggled_edges(graph, set()), graph)
+        a, b, c, d = sorted(graph.cells)
+        walking = with_toggled_edges(graph, {(a, b), (c, b)})
+        self.assertIs(walking.cells, graph.cells)
+        self.assertIs(walking.incoming[c], graph.incoming[c])
+        self.assertIs(walking.outgoing[b], graph.outgoing[b])
+        self.assertEqual(walking.outgoing[c], (d,))
+        self.assertNotIn(a, walking.outgoing)
+        self.assertNotIn(b, walking.incoming)
+        self.assertEqual(walking.edges, graph.edges - {(a, b), (c, b)})
+        self.assertEqual(with_toggled_edges(walking, {(a, b), (c, b)}), graph)
+        self.assertEqual(graph.incoming[b], (a, c))
+        self.assertEqual(graph.outgoing[c], (b, d))
+
+    def test_concurrent_cold_map_requests_share_preparation(self):
+        started, release = Event(), Event()
+        _published_geometry.cache_clear()
+        self.addCleanup(_published_geometry.cache_clear)
+
+        def load(map_id):
+            started.set()
+            self.assertTrue(release.wait(2))
+            return prepare_geometry(self.geometry())
+
+        with (
+            patch(
+                "wakfu_server.combat_geometry._load_geometry", side_effect=load
+            ) as loader,
+            ThreadPoolExecutor(max_workers=2) as pool,
+        ):
+            first = pool.submit(_published_geometry, "r1", 777)
+            self.assertTrue(started.wait(1))
+            second = pool.submit(_published_geometry, "r1", 777)
+            release.set()
+            self.assertIs(first.result(2), second.result(2))
+            loader.assert_called_once_with(777)
+
     def test_induced_reachability_matches_original_graph_walk(self):
         raw = self.geometry()
         geometry = prepare_geometry(raw)
@@ -75,13 +138,19 @@ class PreparedGeometryTests(unittest.TestCase):
         raw = self.geometry()
         _published_geometry.cache_clear()
         self.addCleanup(_published_geometry.cache_clear)
-        with patch(
-            "wakfu_server.combat_geometry.protocol_catalog.release", return_value="r1"
-        ) as release, patch(
-            "wakfu_server.combat_geometry.protocol_catalog.exists", return_value=True
-        ), patch(
-            "wakfu_server.combat_geometry.protocol_catalog.load", return_value=raw
-        ) as load:
+        with (
+            patch(
+                "wakfu_server.combat_geometry.protocol_catalog.release",
+                return_value="r1",
+            ) as release,
+            patch(
+                "wakfu_server.combat_geometry.protocol_catalog.exists",
+                return_value=True,
+            ),
+            patch(
+                "wakfu_server.combat_geometry.protocol_catalog.load", return_value=raw
+            ) as load,
+        ):
             first = published_geometry(777)
             raw["cells"][0][2] = 7
             self.assertIs(published_geometry(777), first)

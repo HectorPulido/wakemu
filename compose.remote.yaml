@@ -8,7 +8,6 @@ services:
     ports: !override
       - "${WAKFU_REMOTE_BIND_IP:?Set the host interface IPv4}:${WAKFU_REMOTE_WORLD_PORT:-15556}:15556"
       - "${WAKFU_REMOTE_BIND_IP}:${WAKFU_REMOTE_DISPATCH_PORT:-15558}:15558"
-      - "127.0.0.1:18081:18081"
   remote-auth:
     image: nginx:1.27-alpine
     profiles: [remote]
@@ -19,4 +18,4 @@ services:
       - ${WAKFU_REMOTE_TLS_CERT:?Set PEM certificate path}:/etc/nginx/remote.crt:ro
       - ${WAKFU_REMOTE_TLS_KEY:?Set PEM private key path}:/etc/nginx/remote.key:ro
     networks: [client-access]
-    depends_on: [world]
+    depends_on: [web]

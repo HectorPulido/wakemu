@@ -4,6 +4,7 @@ The pin survives plain checkpoint serialization. Its digest detects accidental
 mutation, including restored checkpoints; it is not a replacement for the
 inventory/enablement authority used before the pin is created.
 """
+
 from collections.abc import Mapping
 from copy import deepcopy
 import hashlib
@@ -232,9 +233,11 @@ def _execution_contract_payload(sources, compiled, registry):
 
                 mode = decode_group_mode(
                     effect_profile(definition, execution_level)["parameters"][:6],
-                    raw_target_parameter=definition["parameters"][4]
-                    if definition.get("parameter_count", 0) >= 3
-                    else None,
+                    raw_target_parameter=(
+                        definition["parameters"][4]
+                        if definition.get("parameter_count", 0) >= 3
+                        else None
+                    ),
                 )
                 if mode.actor_rebind:
                     child_is_owner = False
@@ -528,8 +531,8 @@ def compiled_for_fight(fight, compiled):
     return compiled_with_sources(compiled, sources) if sources else compiled
 
 
-def preparation_for_actor(fight, actor_id, compiled):
-    """Recover the exact pinned initialization input, including deferred scope."""
+def _actor_pin_payload(fight, actor_id):
+    """Check the owner's record. The caller still validates the whole catalog."""
     pins = getattr(fight, "native_owned_equipment_sources", {})
     record = pins.get(str(actor_id))
     if record is None:
@@ -537,6 +540,12 @@ def preparation_for_actor(fight, actor_id, compiled):
     payload = _payload(record)
     if payload["actor_id"] != actor_id:
         raise ValueError("Fight equipment pin actor mismatch")
+    return payload
+
+
+def preparation_for_actor(fight, actor_id, compiled):
+    """Recover the exact pinned initialization input, including deferred scope."""
+    payload = _actor_pin_payload(fight, actor_id)
     return dict(
         compiled=compiled_for_fight(fight, compiled),
         sources=tuple(payload["sources"]),

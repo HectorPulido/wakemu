@@ -1,15 +1,18 @@
 import copy
 import struct
 import unittest
+from unittest.mock import patch
 
 from wakfu_server import planting
 from postgres_case import PostgresCase
 from wakfu_server.resource_collect import (
     action,
     authorize,
+    complete,
     decode_request,
     decode_result,
     prepare,
+    reserve,
     start_packet,
 )
 from wakfu_server.profession_store import ensure_learned
@@ -222,9 +225,9 @@ class ResourceCollectPrepareTests(PostgresCase):
         resource = dict(
             resource_uid=9001 + ref if resource_uid is None else resource_uid,
             map_id=self.char["map_id"] if map_id is None else map_id,
-            instance_id=self.char["instance_id"]
-            if instance_id is None
-            else instance_id,
+            instance_id=(
+                self.char["instance_id"] if instance_id is None else instance_id
+            ),
             x=self.char["x"] if x is None else x,
             y=self.char["y"] if y is None else y,
             z=0,
@@ -316,6 +319,71 @@ class ResourceCollectPrepareTests(PostgresCase):
         with self.assertRaisesRegex(ValueError, "does not belong"):
             self.prepare(self.body(100), reachable=lambda *_: True)
 
+    def test_stale_cut_follows_confirmed_growth_only(self):
+        self.store.clock = lambda: 1_000
+        self.learn(72)
+        plant = self.plant(ref=825, stage=3)
+        prepared = self.prepare(self.body(2268))
+        self.assertEqual(prepared["request"]["action_id"], 2268)
+        self.assertEqual(prepared["rule"], action(825, 3, 2270))
+        # It matures a second time between reachability and the row lock.
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE planted_resources SET stage=4,creation_time=creation_time+30000 "
+                "WHERE resource_uid=%s",
+                (plant["resource_uid"],),
+            )
+        for stale in (2268, 2270):
+            self.assertEqual(
+                self.prepare(self.body(stale))["rule"], action(825, 4, 2271)
+            )
+        for invalid in (2267, 2269, 203):
+            with self.assertRaisesRegex(ValueError, "does not belong"):
+                self.prepare(self.body(invalid))
+        ticket = reserve(self.store, self.account, self.generation, prepared)
+        self.assertEqual(ticket["action_id"], 2271)
+        self.store.clock = lambda: 1_004
+        ack = struct.pack(">Bh", 2, 3)
+        result = complete(self.store, ticket, ack)
+        self.assertEqual(result["outcome"]["item_reference"], 31006)
+        self.assertFalse(complete(self.store, ticket, ack)["applied"])
+        with self.store.connection() as db:
+            receipts = db.execute(
+                "SELECT action_id FROM resource_harvest_receipts WHERE resource_uid=%s",
+                (plant["resource_uid"],),
+            ).fetchall()
+        self.assertEqual([row["action_id"] for row in receipts], [2271])
+
+    def test_rejects_changed_or_ambiguous_cuts(self):
+        self.learn(72)
+        plant = self.plant(ref=60, stage=2)
+        with self.assertRaisesRegex(ValueError, "does not belong"):
+            self.prepare(self.body(203))  # A future cut cannot be used early.
+        prepared = self.prepare(self.body(201))
+        for delta, elevation in ((0, 0), (30000, 1)):
+            with self.store.connection() as db:
+                db.execute(
+                    "UPDATE planted_resources SET stage=3, creation_time=%s, z=%s "
+                    "WHERE resource_uid=%s",
+                    (plant["creation_time"] + delta, elevation, plant["resource_uid"]),
+                )
+            with self.assertRaisesRegex(ValueError, "Resource changed"):
+                reserve(self.store, self.account, self.generation, prepared)
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE planted_resources SET z=0 WHERE resource_uid=%s",
+                (plant["resource_uid"],),
+            )
+        self.assertEqual(self.prepare(self.body(201))["rule"], action(60, 3, 203))
+        definition = copy.deepcopy(planting.RESOURCES[60])
+        step = next(s for s in definition["stage_definitions"] if s["stage_id"] == 3)
+        step["actions"].append(dict(action(60, 3, 203), action_id=999999))
+        with patch.dict(planting.RESOURCES, {60: definition}):
+            with self.assertRaisesRegex(ValueError, "does not belong"):
+                self.prepare(self.body(201))
+            with self.assertRaisesRegex(ValueError, "Resource changed"):
+                reserve(self.store, self.account, self.generation, prepared)
+
     def test_reachability_requires_exact_true(self):
         self.plant(ref=60, stage=3)
         self.learn(72)
@@ -371,7 +439,6 @@ class ResourceCollectPrepareTests(PostgresCase):
         """18050's state 1168 affects the actual flora reward transaction."""
         from wakfu_server.inventory_consumable_effects import use as use_consumable
         from wakfu_server.inventory_items import grant
-        from wakfu_server.resource_collect import reserve, complete
         from psycopg.types.json import Jsonb
 
         # Keep harvest timing deterministic while exercising the durable

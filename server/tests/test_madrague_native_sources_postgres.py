@@ -1,5 +1,7 @@
 """Exact La Mädrague bottle interactions and the native rescue waypoint."""
+
 from contextlib import contextmanager
+from copy import deepcopy
 import gzip
 import hashlib
 import json
@@ -12,6 +14,7 @@ from datetime import datetime, timezone
 from psycopg.types.json import Jsonb
 from postgres_case import PostgresCase
 from tools.install_quest_interactions import install as install_interactions
+import wakfu_server
 from wakfu_server import npc_dialogue
 from wakfu_server.achievements import (
     conversation,
@@ -22,13 +25,12 @@ from wakfu_server.achievements import (
     storage,
 )
 
-
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/madrague_native.json"
 BOTTLES = (
-    ROOT.parent
-    / ".runtime/quest-archetypes/line38-events/madrague/madrague-bottle-interactions.candidate.json"
+    ROOT / "wakfu_server/achievements/quest_interaction_profiles/madrague-bottles.json"
 )
+UPGRADE = ROOT / "migrations/415_madrague_bottle_approaches.sql"
 PROFILE = ROOT / "wakfu_server/achievements/mission_profiles/madrague.json"
 CATALOG = ROOT.parent / "database/protocol/npc-dialogues.json.gz"
 OPEN_MS = int(datetime(2027, 8, 1, 12, tzinfo=timezone.utc).timestamp() * 1000)
@@ -95,6 +97,13 @@ class MadragueNativeSourcesPostgresTests(PostgresCase):
                     "VALUES(%s,%s,%s)",
                     (revision, identity, Jsonb({"native": definition})),
                 )
+            # Upgrade the former publication, then check exact parity with
+            # a fresh install, including the three unchanged bindings.
+            previous = deepcopy(manifest)
+            previous["bindings"][0]["approach_cells"] = []
+            self.assertEqual(4, install_interactions(db, previous, revision))
+            self.assertEqual(1, db.execute(UPGRADE.read_text()).rowcount)
+            self.assertEqual(0, db.execute(UPGRADE.read_text()).rowcount)
             self.assertEqual(4, install_interactions(db, manifest, revision))
             mission_toolkit.install(db, profile, activate=True)
             db.execute(
@@ -120,17 +129,22 @@ class MadragueNativeSourcesPostgresTests(PostgresCase):
             )
 
         rows = manifest["bindings"]
+        # Each floor is a real native QV approach with incoming walking edges.
+        approaches = {
+            26699: (124, 16, 0),
+            26701: (76, 76, -80),
+            26703: (68, -31, -78),
+            26704: (103, -74, -60),
+        }
         for index, binding in enumerate(rows):
             body = struct.pack(">qHH", binding["object_id"], 0, 0)
-            location = self.store.character(account, character_id)
+            floor = approaches[binding["object_id"]]
             with self.store.connection() as db:
                 db.execute(
                     "UPDATE characters SET map_id=%s,instance_id=0,x=%s,y=%s,z=%s WHERE id=%s",
                     (
                         binding["map_id"],
-                        binding["x"],
-                        binding["y"],
-                        binding["z"],
+                        *floor,
                         character_id,
                     ),
                 )
@@ -141,30 +155,41 @@ class MadragueNativeSourcesPostgresTests(PostgresCase):
                 "y": binding["y"],
                 "z": binding["z"],
             }
-            with patch(
-                "wakfu_server.world_static.interaction", return_value=native_object
+            with patch.object(
+                wakfu_server,
+                "world_static",
+                SimpleNamespace(interaction=lambda *_: native_object),
+                create=True,
             ), patch.object(self.store, "clock", return_value=OPEN_MS / 1000):
                 if index == 0:
+                    # Reject the diagonal walkable floor, the submerged object
+                    # center, a wrong height at a valid XY, and a remote click.
+                    for invalid in (
+                        (123, 16, 0),
+                        (124, 17, -2),
+                        (124, 16, -1),
+                        (144, 16, 0),
+                    ):
+                        with self.store.connection() as db:
+                            db.execute(
+                                "UPDATE characters SET x=%s,y=%s,z=%s WHERE id=%s",
+                                (*invalid, character_id),
+                            )
+                            far = self.store.character(account, character_id, db)
+                        with self.assertRaisesRegex(ValueError, "out of range"):
+                            interactive_missions.interact(
+                                self.store,
+                                account,
+                                generation,
+                                far,
+                                body,
+                                loaded=True,
+                                blocked=False,
+                            )
                     with self.store.connection() as db:
                         db.execute(
-                            "UPDATE characters SET x=%s WHERE id=%s",
-                            (binding["x"] + 20, character_id),
-                        )
-                        far = self.store.character(account, character_id, db)
-                    with self.assertRaisesRegex(ValueError, "out of range"):
-                        interactive_missions.interact(
-                            self.store,
-                            account,
-                            generation,
-                            far,
-                            body,
-                            loaded=True,
-                            blocked=False,
-                        )
-                    with self.store.connection() as db:
-                        db.execute(
-                            "UPDATE characters SET x=%s WHERE id=%s",
-                            (binding["x"], character_id),
+                            "UPDATE characters SET x=%s,y=%s,z=%s WHERE id=%s",
+                            (*floor, character_id),
                         )
                         location = self.store.character(account, character_id, db)
                 result = interactive_missions.interact(
@@ -177,6 +202,29 @@ class MadragueNativeSourcesPostgresTests(PostgresCase):
                     blocked=False,
                 )
             self.assertTrue(result["applied"])
+            if index == 0:
+                with self.store.connection() as db:
+                    db.execute(
+                        "UPDATE characters SET x=123,y=17,z=0 WHERE id=%s",
+                        (character_id,),
+                    )
+                    other = self.store.character(account, character_id, db)
+                with patch.object(
+                    wakfu_server,
+                    "world_static",
+                    SimpleNamespace(interaction=lambda *_: native_object),
+                    create=True,
+                ), patch.object(self.store, "clock", return_value=OPEN_MS / 1000):
+                    replay = interactive_missions.interact(
+                        self.store,
+                        account,
+                        generation,
+                        other,
+                        body,
+                        loaded=True,
+                        blocked=False,
+                    )
+                self.assertFalse(replay["applied"])
             with self.store.connection() as db:
                 self.assertIn(
                     binding["objective_id"],

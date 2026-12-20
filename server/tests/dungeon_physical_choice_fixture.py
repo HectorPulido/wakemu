@@ -4,6 +4,7 @@ This establishes a settled prefix as fixture data. It does not claim a played
 combat, qualify bomb prerequisites, install public policies or touch live actors.
 Run only from PostgresCase with the complete immutable image/native catalog.
 """
+
 import copy
 import json
 from pathlib import Path
@@ -86,9 +87,11 @@ class PhysicalChoiceFixture:
                         member["character"]["id"],
                         member["generation"],
                         party["revision"],
-                        "leader"
-                        if member["character"]["id"] == party["leader_id"]
-                        else "member",
+                        (
+                            "leader"
+                            if member["character"]["id"] == party["leader_id"]
+                            else "member"
+                        ),
                     ),
                 )
                 db.execute(
@@ -156,7 +159,7 @@ class PhysicalChoiceFixture:
                     "SELECT id,map_id,instance_id,x,y,z,direction FROM characters WHERE id=ANY(%s) ORDER BY id",
                     ([m["character"]["id"] for m in self.members],),
                 ).fetchall(),
-                "buffer": copy.deepcopy(self.positions.entries),
+                "buffer": copy.deepcopy(dict(self.positions.entries)),
             }
 
     def move_choice(

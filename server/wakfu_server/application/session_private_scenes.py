@@ -7,6 +7,27 @@ from wakfu_server.performance_profiler import PROFILER
 from .dispatch_result import DispatchResult
 
 
+def _world_interaction_rejected(session, error):
+    from wakfu_server.achievements.rewards import BagRewardCapacity
+
+    session.runtime.record(
+        event="transport_registration_rejected",
+        actor_id=session.state.character["id"],
+        reason=str(error),
+    )
+    if isinstance(error, BagRewardCapacity):
+        from wakfu_server.ecology_feedback import information
+
+        # The claim rolled back. Reselecting cannot deliver it as a pending reward.
+        session.runtime.send(
+            session.state.connection,
+            session.state.service,
+            *information(
+                "Inventory full. Make room in a regular bag and try the interaction again."
+            ),
+        )
+
+
 class PrivateScenesMixin:
     def notify_owned_story_refresh(self):
         if (
@@ -675,6 +696,17 @@ class PrivateScenesMixin:
                 self.runtime.send(
                     self.state.connection, self.state.service, *self.state.packet
                 )
+                if self.state.packet[0] == 12344:
+                    # Only the world object is shared. Charges and the editable
+                    # panel belong to the leader who holds the occupation.
+                    self.runtime.WORLD.emit_location(
+                        self.state.character["map_id"],
+                        self.state.character["instance_id"],
+                        *self.state.packet,
+                        exclude_sessions=(
+                            (self.state.character["id"], self.state.generation),
+                        ),
+                    )
         except ValueError as error:
             self.runtime.record(
                 event="dungeon_stele_selection_rejected",
@@ -1304,8 +1336,39 @@ class PrivateScenesMixin:
             )
         return DispatchResult.FALLTHROUGH
 
-    def handle_world_interaction(self):
+    def handle_world_interaction(self, *, interrupted_attack=None):
         if self.state.opcode == 12870:
+            if (
+                len(self.state.body) == 12
+                and struct.unpack_from(">HH", self.state.body, 8) == (13, 0)
+                and self.state.bag_session is not None
+            ):
+                from wakfu_server.haven_chest import can_access_location
+                from wakfu_server.haven_chest_wire import close_packet
+
+                actor = self.state.character
+                target = struct.unpack_from(">q", self.state.body)[0]
+                if (
+                    self.state.account_id == actor["account_id"]
+                    and can_access_location(
+                        actor, self.state.bag_session, self.state.ranch_session
+                    )
+                    and any(
+                        obj["id"] == target
+                        and obj["type"] == "AccountChest"
+                        and obj["map_id"] == actor["map_id"]
+                        for obj in self.runtime.world_static.objects(actor["map_id"])
+                    )
+                ):
+                    # CLOSE may arrive twice. End only this actor's active occupation.
+                    if self.state.chest_opening is not None:
+                        self.state.chest_opening = None
+                        self.runtime.send(
+                            self.state.connection,
+                            self.state.service,
+                            *close_packet(actor["id"]),
+                        )
+                    return DispatchResult.CONTINUE
             from wakfu_server.achievements import neo_intro_5609
 
             if neo_intro_5609.handle_ship_board(self):
@@ -1342,7 +1405,9 @@ class PrivateScenesMixin:
             return order_trial_result
         from . import owned_story_dispatch
 
-        if owned_story_dispatch.handle_interaction(self):
+        if owned_story_dispatch.handle_interaction(
+            self, interrupted_attack=interrupted_attack
+        ):
             return DispatchResult.CONTINUE
         if self.state.opcode == 12870 and self.state.character["map_id"] == 1299:
             from wakfu_server.achievements import whisper_melody
@@ -1388,8 +1453,14 @@ class PrivateScenesMixin:
                 self.runtime.record(event="sidimote_read_rejected", reason=str(error))
                 return DispatchResult.CONTINUE
         if self.state.opcode == 12870:
-            from wakfu_server.achievements import brakmar_factory_daily
+            from wakfu_server.achievements import brakmar_factory_daily, sufokia_cellar
 
+            try:
+                if sufokia_cellar.handle(self):
+                    return DispatchResult.CONTINUE
+            except ValueError as error:
+                self.runtime.record(event="sufokia_cellar_rejected", reason=str(error))
+                return DispatchResult.CONTINUE
             try:
                 if brakmar_factory_daily.handle(self):
                     return DispatchResult.CONTINUE
@@ -2187,6 +2258,10 @@ class PrivateScenesMixin:
                 if len(self.state.body) != 12:
                     raise ValueError("Invalid native environment interaction length")
                 environment_id = struct.unpack_from(">q", self.state.body)[0]
+                from wakfu_server import dungeon_keyed_gate
+
+                if dungeon_keyed_gate.handle(self, environment_id):
+                    return DispatchResult.CONTINUE
                 if self.state.character["map_id"] == 1361 and (
                     environment_id,
                     self.state.body[8:],
@@ -2349,9 +2424,15 @@ class PrivateScenesMixin:
                 if interactive_missions.binding_exists(
                     self.runtime.STORE, self.state.character["map_id"], self.state.body
                 ):
+                    from functools import partial
+                    from .quest_interaction_dispatch import crossed_cells
+
                     if settle_interaction(
                         self,
-                        interactive_missions.interact,
+                        partial(
+                            interactive_missions.interact,
+                            crossed=crossed_cells(self.state),
+                        ),
                         event="configured_quest_interaction",
                         object_id=environment_id,
                     ):
@@ -2715,11 +2796,7 @@ class PrivateScenesMixin:
                     transport_id=self.state.identity,
                 )
             except ValueError as error:
-                self.runtime.record(
-                    event="transport_registration_rejected",
-                    actor_id=self.state.character["id"],
-                    reason=str(error),
-                )
+                _world_interaction_rejected(self, error)
             return DispatchResult.CONTINUE
         if (
             self.state.bag_session is None

@@ -223,8 +223,8 @@ def complete(
             else dict(
                 packets=[
                     information(
-                        "Ecosistema: la plantación no arraigó. "
-                        "La población y tu afinidad Wakfu/Stasis no cambian."
+                        "The seed did not take root. "
+                        "The population and your Wakfu/Stasis affinity are unchanged."
                     )
                 ],
                 reason="planting_failed",
@@ -336,6 +336,12 @@ def complete(
                 source_scene=dict(
                     map_id=resource["map_id"], instance_id=resource["instance_id"]
                 ),
+            )
+        elif item["reference"] == 31007 and item["quantity"] == 1:
+            from wakfu_server.achievements import rii_starter_seed
+
+            mission_packets.extend(
+                rii_starter_seed.recover_if_stranded(db, store, current)
             )
     # cgN12954 calls bJt.d/e, which only displays item.selfDrop; it does not
     # mutate the inventory. Publish the committed quantity delta exactly once.

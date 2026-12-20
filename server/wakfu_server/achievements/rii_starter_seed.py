@@ -9,12 +9,13 @@ from . import rewards, storage
 
 
 def can_recover_from_cut(db, character, resource, rule):
-    """Recover a seed from a student's own overripe flower once it is cut."""
+    """Return a seed on any destructive cut of the student's unseeded flower."""
     if (
         (character["map_id"], character["instance_id"]) != (1385, 0)
         or (resource["map_id"], resource["instance_id"]) != (1385, 0)
-        or (resource["resource_reference"], resource["stage"]) != (825, 4)
-        or rule["action_id"] != 2271
+        or resource["resource_reference"] != 825
+        or (resource["stage"], rule["action_id"])
+        not in ((2, 2268), (3, 2270), (4, 2271))
         or rule["item_reference"] != 31006
         or rule["raw_getters"]["cvF"] != 0
     ):
@@ -37,6 +38,66 @@ def can_recover_from_cut(db, character, resource, rule):
         ).fetchone()
         is not None
     )
+
+
+def recover_if_stranded(db, store, character):
+    """Replace one lost seed, once per planting history, without quest credit.
+
+    The caller owns the account and selected character locks. A consumed seed
+    can fail to take root or another player can remove the last planted flower.
+    Reopening the conversation or logging in again cannot mint another seed.
+    """
+    if (character.get("map_id"), character.get("instance_id")) != (1385, 0):
+        return []
+    owner = character["id"]
+    state = storage.load_locked(db, owner)
+    if 5155 not in state["running"] or {10598, 10599, 10600}.issubset(
+        state["objectives"]
+    ):
+        return []
+    if db.execute(
+        "SELECT 1 FROM inventory_items WHERE character_id=%s AND reference=31007 "
+        "AND quantity>0 LIMIT 1",
+        (owner,),
+    ).fetchone():
+        return []
+    supply = db.execute(
+        "SELECT count(*) AS attempts, count(r.resource_uid) AS growing "
+        "FROM planting_receipts p LEFT JOIN planted_resources r "
+        "ON p.success AND r.resource_uid=p.resource_uid AND r.map_id=1385 "
+        "AND r.instance_id=0 AND r.resource_reference=825 "
+        "WHERE p.character_id=%s AND p.request->>'action_id'='13500'",
+        (owner,),
+    ).fetchone()
+    if supply["growing"]:
+        return []
+    from wakfu_server.ecology_feedback import information
+
+    try:
+        # Roll the receipt back with the item if there is no free slot.
+        with db.transaction():
+            if not storage.record_event(
+                db,
+                owner,
+                f"rii-flower-rescue:5155:{supply['attempts']}",
+                dict(
+                    kind="rii_flower_rescue", quest_id=5155, reference=31007, quantity=1
+                ),
+            ):
+                return []
+            packets = rewards._item(db, store, character, 31007, 1)
+    except rewards.RewardCapacity:
+        return [
+            information(
+                "Free a bag slot and talk to Kheperalia for a replacement seed."
+            )
+        ]
+    return [
+        *packets,
+        information(
+            "Kheperalia replaced your last seed. Plant it and gather seeds before cutting the flower."
+        ),
+    ]
 
 
 def grant_if_missing(db, store, character):

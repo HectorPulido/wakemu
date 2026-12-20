@@ -1,5 +1,107 @@
 """Database-authoritative shop purchases with one OG/kama wallet and receipts."""
+
 import secrets
+from functools import lru_cache
+
+
+@lru_cache(maxsize=1)
+def _pet_references():
+    from wakfu_server.combat.combat_equipment_type_condition import type_catalog
+
+    # The native type index is pinned for the life of this process. Slot 22
+    # also accepts standalone accessories, which need no companion model.
+    return frozenset(
+        int(ref) for ref, kind in type_catalog()["items"].items() if kind == 582
+    )
+
+
+def _public_articles(db):
+    # Name-based shop deduplication can select a different, fixed-stat item
+    # over a same-name companion. Never substitute a different item at sale.
+    models = {
+        row["reference"]
+        for row in db.execute("SELECT reference FROM native_pet_models")
+    }
+    unsupported = _pet_references() - models
+    rows = db.execute(
+        "SELECT a.* FROM shop_articles a JOIN shop_categories c ON c.key=a.category "
+        "WHERE a.enabled AND c.enabled ORDER BY c.sort_order,c.id,a.id"
+    )
+    return [
+        dict(row, item_id=row["item_ref"])
+        for row in rows
+        if row["item_ref"] not in unsupported
+    ]
+
+
+def _delivery_slot(db, owner, reference, quantity, rule):
+    """Keep each receipt on one UID, with the same state as a fresh grant."""
+    from wakfu_server import (
+        account_quest_inventory,
+        inventory_elements,
+        inventory_product_placement,
+        item_custody_metadata,
+        quest_inventory,
+    )
+
+    if (
+        reference in quest_inventory.REFERENCES
+        or reference in account_quest_inventory.REFERENCES
+    ):
+        # The ordinary grant routine routes these directly to the native purse.
+        return dict(uid=None, container=0, slot=0)
+    bags = db.execute(
+        "SELECT * FROM inventory_containers WHERE character_id=%s ORDER BY kind,uid",
+        (owner,),
+    ).fetchall()
+    items = db.execute(
+        "SELECT uid,character_id,reference,container,slot,quantity "
+        "FROM inventory_items WHERE character_id=%s",
+        (owner,),
+    ).fetchall()
+    maximum = min(rule["maximum"], 32767)
+    candidates = [
+        row["uid"]
+        for row in items
+        if rule["minimal_mergeable"]
+        and row["reference"] == reference
+        and row["quantity"] + quantity <= maximum
+    ]
+    compatible = set()
+    builds = {}
+    if candidates:
+        builds = {
+            row["build_index"]: dict(equipment=bytes(row["equipment"]).hex())
+            for row in db.execute(
+                "SELECT build_index,equipment FROM character_builds WHERE character_id=%s",
+                (owner,),
+            )
+        }
+        offered = {
+            row["uid"]
+            for row in db.execute(
+                "SELECT i.uid FROM player_exchange_items i "
+                "JOIN player_exchanges e ON e.id=i.exchange_id "
+                "WHERE i.character_id=%s AND e.state IN ('invitation','active')",
+                (owner,),
+            )
+        }
+        selection = inventory_elements.create(reference)
+        fresh = {"inventory_item_elements": selection} if selection is not None else {}
+        snapshots = item_custody_metadata.snapshot_many(db, candidates)
+        compatible = {
+            uid
+            for uid, state in snapshots.items()
+            if uid not in offered and item_custody_metadata.identity(state) == fresh
+        }
+    (placement,) = inventory_product_placement.plan(
+        dict(id=owner, inventory_containers=bags, inventory_items=items, builds=builds),
+        {reference: quantity},
+        stack_rules={reference: dict(rule, maximum=maximum)},
+        mergeable=lambda item: item["uid"] in compatible,
+        whole_quantity=True,
+    )
+    return placement
 
 
 class ShopService:
@@ -23,14 +125,11 @@ class ShopService:
             categories = db.execute(
                 "SELECT * FROM shop_categories WHERE enabled ORDER BY sort_order,id"
             ).fetchall()
-            rows = db.execute(
-                "SELECT a.* FROM shop_articles a JOIN shop_categories c ON c.key=a.category "
-                "WHERE a.enabled AND c.enabled ORDER BY c.sort_order,c.id,a.id"
-            ).fetchall()
+            articles = _public_articles(db)
         return {
             "revision": revision,
             "categories": [dict(row) for row in categories],
-            "articles": [dict(row, item_id=row["item_ref"]) for row in rows],
+            "articles": articles,
         }
 
     def public_catalog(self):
@@ -72,10 +171,7 @@ class ShopService:
 
     def catalog(self):
         with self.store.connection() as db:
-            rows = db.execute(
-                "SELECT a.* FROM shop_articles a JOIN shop_categories c ON c.key=a.category WHERE a.enabled AND c.enabled ORDER BY c.sort_order,c.id,a.id"
-            ).fetchall()
-        return [dict(row, item_id=row["item_ref"]) for row in rows]
+            return _public_articles(db)
 
     @staticmethod
     def _receipt(row):
@@ -109,7 +205,7 @@ class ShopService:
             raise ValueError("Invalid shop operation key")
         from wakfu_server.inventory_move import STACKS
         from wakfu_server.inventory_items import grant
-        from wakfu_server.combat_drop_delivery import _container_can_hold
+        from wakfu_server.inventory_product_placement import NoProductSpace
 
         with self.store.connection() as db:
             auth = self._authenticate(db, token)
@@ -143,60 +239,64 @@ class ShopService:
             ).fetchone()
             if article is None:
                 raise ValueError("Shop article is unavailable")
+            if (
+                article["item_ref"] in _pet_references()
+                and db.execute(
+                    "SELECT reference FROM native_pet_models WHERE reference=%s FOR KEY SHARE",
+                    (article["item_ref"],),
+                ).fetchone()
+                is None
+            ):
+                raise ValueError("Shop pet has no supported companion model")
             if expected_price is not None and article["price_kamas"] != expected_price:
                 raise ValueError("The catalog price changed; reopen the shop")
             rule = STACKS.get(article["item_ref"])
             if rule is None or article["quantity"] > min(rule["maximum"], 32767):
                 raise ValueError("Shop article is outside the supported native catalog")
-            bags = db.execute(
-                "SELECT * FROM inventory_containers WHERE character_id=%s ORDER BY kind,uid",
-                (character,),
-            ).fetchall()
-            occupied = {
-                (r["container"], r["slot"])
-                for r in db.execute(
-                    "SELECT container,slot FROM inventory_items WHERE character_id=%s",
-                    (character,),
+            try:
+                destination = _delivery_slot(
+                    db, character, article["item_ref"], article["quantity"], rule
                 )
-            }
-            destination = next(
-                (
-                    (b["uid"], slot)
-                    for b in bags
-                    if _container_can_hold(b, character)
-                    for slot in range(b["capacity"])
-                    if (b["uid"], slot) not in occupied
-                ),
-                None,
-            )
-            from wakfu_server.items.quest_inventory import (
-                REFERENCES as QUEST_REFERENCES,
-            )
-
-            if article["item_ref"] in QUEST_REFERENCES:
-                destination = (bags[0]["uid"], 0)
-            if destination is None:
+            except NoProductSpace as error:
                 from wakfu_server.shop_feedback import InventoryFull
 
-                raise InventoryFull(account, character, auth["generation"])
+                raise InventoryFull(account, character, auth["generation"]) from error
             wallet = db.execute(
                 "UPDATE account_wallets SET kamas=kamas-%s WHERE account_id=%s AND kamas>=%s RETURNING kamas",
                 (article["price_kamas"], account, article["price_kamas"]),
             ).fetchone()
             if wallet is None:
                 raise ValueError("Insufficient kamas (OG mirrors the same wallet)")
-            item = grant(
-                self.store,
-                account,
-                auth["generation"],
-                character,
-                reference=article["item_ref"],
-                quantity=article["quantity"],
-                container=destination[0],
-                slot=destination[1],
-                allowed_references=STACKS,
-                db=db,
-            )
+            if destination["uid"] is None:
+                item = grant(
+                    self.store,
+                    account,
+                    auth["generation"],
+                    character,
+                    reference=article["item_ref"],
+                    quantity=article["quantity"],
+                    container=destination["container"],
+                    slot=destination["slot"],
+                    allowed_references=STACKS,
+                    db=db,
+                )
+            else:
+                item = db.execute(
+                    "UPDATE inventory_items SET quantity=quantity+%s "
+                    "WHERE uid=%s AND character_id=%s AND reference=%s "
+                    "AND container=%s AND slot=%s AND quantity=%s RETURNING uid",
+                    (
+                        article["quantity"],
+                        destination["uid"],
+                        character,
+                        article["item_ref"],
+                        destination["container"],
+                        destination["slot"],
+                        destination["quantity"] - article["quantity"],
+                    ),
+                ).fetchone()
+                if item is None:
+                    raise ValueError("Shop destination changed during purchase")
             row = db.execute(
                 "INSERT INTO shop_orders(id,account_id,character_id,request_key,article_id,item_uid,"
                 "item_ref,quantity,price_kamas,balance) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *",

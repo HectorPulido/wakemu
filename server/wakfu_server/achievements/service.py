@@ -81,11 +81,19 @@ def _event(db, character, fight, original_monsters):
     }
 
 
-def drain_rewards(db, store, character):
+def drain_rewards(db, store, character, *, notice_for=()):
     """Retry durable entitlements; capacity never discards a reward or fight."""
+    packets, _ = retry_rewards(db, store, character, notice_for=notice_for)
+    return packets
+
+
+def retry_rewards(db, store, character, *, notice_for=()):
+    """Return incremental packets and whether a bag reward remains deferred."""
     _owner(db, character)
     start_level = store.character(character["account_id"], character["id"], db)["level"]
     packets = []
+    bag_full = False
+    newly_deferred = False
     for pending in storage.pending_rewards(db, character["id"]):
         try:
             with db.transaction():
@@ -100,7 +108,19 @@ def drain_rewards(db, store, character):
                     pending["cycle_key"],
                     pending["reward_key"],
                 )
-        except rewards.RewardCapacity:
+        except rewards.RewardCapacity as error:
+            if isinstance(error, rewards.BagRewardCapacity):
+                bag_full = True
+                if (
+                    notice_for
+                    and (
+                        pending["achievement_id"],
+                        pending["cycle_key"],
+                        pending["reward_key"],
+                    )
+                    in notice_for
+                ):
+                    newly_deferred = True
             continue
         packets.extend(granted)
     from . import mission_character_events
@@ -108,7 +128,9 @@ def drain_rewards(db, store, character):
     packets.extend(
         mission_character_events.level_changed(db, store, character, start_level)
     )
-    return packets
+    if newly_deferred and wire.BAG_REWARD_NOTICE not in packets:
+        packets.append(wire.BAG_REWARD_NOTICE)
+    return packets, bag_full
 
 
 def settle(db, store, character, fight, original_monsters):

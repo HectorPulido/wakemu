@@ -3,6 +3,7 @@
 Native aKq has arrival XY and map, but no altitude. Never treat clx (label ID)
 as altitude. Require one authoritative walkable surface at the original XY.
 """
+
 import json
 import re
 import struct
@@ -51,9 +52,7 @@ def validate(document):
         }:
             raise ValueError("Invalid native boat endpoint")
         for key in ("id", "map_id", "label_id", "parameter"):
-            integer(
-                endpoint[key], -(2**31) if key in ("label_id", "parameter") else 1
-            )
+            integer(endpoint[key], -(2**31) if key in ("label_id", "parameter") else 1)
         for key in ("native_kind", "x", "y"):
             integer(endpoint[key])
         position = endpoint["source_position"]
@@ -150,13 +149,16 @@ def criterion_allowed(expression, character):
     return type(level) is int and level >= int(match[1])
 
 
-def resolve(character, body, *, source_allowed, geometry, criterion_evaluator=None):
+def resolve(
+    character, body, *, source_allowed, geometry=None, criterion_evaluator=None
+):
     """Resolve native csO13686 with mandatory source authority and map geometry.
 
     source_allowed(character, original_endpoint) validates authoritative live
-    position, occupation, ownership and lease. geometry(map_id) returns the
-    current native edge dictionary. The caller must commit through its existing
-    fenced transition_map transaction and perform normal world/bootstrap cleanup.
+    position, occupation, ownership and lease. Use the shared spatial index
+    unless a caller supplies its own geometry(map_id) authority.
+    The caller must commit through its existing fenced transition_map
+    transaction and perform normal world/bootstrap cleanup.
     """
     origin = source(character, body)
     if origin is None or character.get("instance_id", 0) != 0:
@@ -182,19 +184,35 @@ def resolve(character, body, *, source_allowed, geometry, criterion_evaluator=No
         raise ValueError("Native boat access criterion is unsupported or unmet")
     # The native client accepts any matching eligible link (fzD.aQ/bRm.a).
     link = min(eligible, key=lambda row: row["id"])
-    edges = geometry(destination["map_id"])["edges"]
-    surfaces = {
-        tuple(cell)
-        for edge in edges
-        for cell in edge
-        if tuple(cell[:2]) == (destination["x"], destination["y"])
-    }
+    map_id = destination["map_id"]
+    x, y = destination["x"], destination["y"]
+    surfaces = None
+    if geometry is None:
+        from .combat_terrain import map_geometry
+        from .spatial_geometry import catalog_edges
+        from .spatial_native import NativeSpatialError
+
+        geometry = map_geometry
+        index = catalog_edges(map_id).native_index
+        try:
+            surfaces = set(map(tuple, index.call("geometry.edge_column", x=x, y=y)))
+        except NativeSpatialError as error:
+            # Only older libraries lacking this query may use the original scan.
+            if error.code != "invalid" or str(error) != (
+                "Unknown native geometry operation: geometry.edge_column"
+            ):
+                raise
+    if surfaces is None:
+        surfaces = {
+            tuple(cell)
+            for edge in geometry(map_id)["edges"]
+            for cell in edge
+            if tuple(cell[:2]) == (x, y)
+        }
     if not surfaces:
         from . import native_boat_arrivals
 
-        recovered = native_boat_arrivals.arrival(
-            destination, geometry(destination["map_id"])
-        )
+        recovered = native_boat_arrivals.arrival(destination, geometry(map_id))
         if recovered is not None:
             surfaces.add(recovered)
     if len(surfaces) != 1:

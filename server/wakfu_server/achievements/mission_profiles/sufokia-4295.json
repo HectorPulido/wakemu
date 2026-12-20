@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "sufokia-4295",
+  "evidence": [
+    "House destination 2772 arrives on the literal 31364 trigger. Only authenticated transport gives discovery credit.",
+    "Reconstructed hidden objective 9427 from the Suspicious Anvil interaction, the missing original server callback 3174 and the two native door conditions.",
+    "Only a real Rogue Pirate Bandana acquisition at the original chest credits 8945. The next quest requires real level 156 and 4295 completion."
+  ],
+  "bindings": [
+    {
+      "id": "sufokia-4295-2772",
+      "quest_id": 4295,
+      "objective_id": 8944,
+      "event": {
+        "kind": "transport_entered",
+        "reference": 2772
+      },
+      "maps": [
+        1154
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "sufokia-4295-31729",
+      "quest_id": 4295,
+      "objective_id": 9427,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 31729
+      },
+      "maps": [
+        1154
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "sufokia-4295-31688",
+      "quest_id": 4295,
+      "objective_id": 8945,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 31688
+      },
+      "maps": [
+        1154
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": [
+    {
+      "id": "sufokia-4300-after-bandana",
+      "quest_id": 4300,
+      "event": {
+        "kind": "quest_completed",
+        "reference": 4295
+      },
+      "requires_completed": [
+        4295
+      ]
+    }
+  ]
+}

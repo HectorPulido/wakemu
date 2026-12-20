@@ -4,7 +4,8 @@ import ast
 from source_view import WorldSourcePath as Path
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
+from test_application_session import session_fixture
 from wakfu_server.combat_state import Actor, Fight
 from wakfu_server.combat_shared import Session
 
@@ -80,6 +81,8 @@ class WithdrawalDispatcherTests(unittest.TestCase):
         adapter.withdraw_pve.return_value = receipt
         context = dict(
             COMBAT_SESSIONS=adapter,
+            CHECKPOINT_WRITER=Mock(),
+            deferred_native_combat_attachment=lambda: None,
             combat_session=departing,
             departing_session=departing,
             character={"id": 4},
@@ -115,6 +118,81 @@ class WithdrawalDispatcherTests(unittest.TestCase):
         adapter.withdraw_pve.side_effect = committed_withdrawal
         context["publish_external_marker"] = Mock(side_effect=publish)
         return context
+
+    def withdrawal_session(self, opcode):
+        context = self.abandon_context()
+        owner = context["combat_session"]
+        session = session_fixture(
+            opcode=opcode,
+            body=b"" if opcode == 13952 else b"\x00",
+            connection=context["connection"],
+            character=context["character"],
+            generation=owner.generation,
+            combat_session=owner,
+            fight=context["fight"],
+            group_lease=context["group_lease"],
+            bag_session=None,
+        )
+        session.runtime = Mock(COMBAT_TEST=True)
+        session.runtime.HAVEN_BAG_EXTERIORS.discard.return_value = None
+        adapter = session.runtime.COMBAT_SESSIONS
+        adapter.withdraw_pve.return_value = context[
+            "COMBAT_SESSIONS"
+        ].withdraw_pve.return_value
+        adapter.recover_withdrawn_pve.return_value = None
+        session.deferred_native_combat_attachment = lambda: None
+        session.refresh_shared_combat = context["refresh_shared_combat"]
+        session.refresh_owned_character = lambda character: character
+        session.publish_external_marker = Mock()
+        session.cancel_character_operations = Mock()
+        return session
+
+    def test_checkpoint_completes_before_placement_withdrawal(self):
+        for opcode in (13952, 13488):
+            with self.subTest(opcode=opcode):
+                session = self.withdrawal_session(opcode)
+                state = session.state
+                writer = session.runtime.CHECKPOINT_WRITER
+                writer.flush_fight.return_value = True
+                order = Mock()
+                order.attach_mock(writer.flush_fight, "flush")
+                order.attach_mock(
+                    session.runtime.COMBAT_SESSIONS.withdraw_pve, "withdraw"
+                )
+                owner, character = state.combat_session, state.character
+                session.dispatch_request()
+                self.assertEqual(
+                    order.mock_calls,
+                    [call.flush(87, timeout=10), call.withdraw(owner, character, b"")],
+                )
+                session.publish_external_marker.assert_called_once_with(
+                    session.refresh_shared_combat()
+                )
+                self.assertIsNone(state.combat_session)
+                self.assertIsNone(state.fight)
+
+    def test_checkpoint_timeout_keeps_placement_owner_attached(self):
+        for opcode in (13952, 13488):
+            with self.subTest(opcode=opcode):
+                session = self.withdrawal_session(opcode)
+                state = session.state
+                owner, fight = state.combat_session, state.fight
+                runtime = session.runtime
+                runtime.CHECKPOINT_WRITER.flush_fight.return_value = False
+                session.dispatch_request()
+                runtime.CHECKPOINT_WRITER.flush_fight.assert_called_once_with(
+                    fight.id, timeout=10
+                )
+                runtime.COMBAT_SESSIONS.withdraw_pve.assert_not_called()
+                runtime.STORE.clear_character.assert_not_called()
+                session.publish_external_marker.assert_not_called()
+                self.assertIs(state.combat_session, owner)
+                self.assertIs(state.fight, fight)
+                self.assertEqual(state.group_lease, "shared-lease")
+                self.assertEqual(state.character, {"id": 4})
+                self.assertTrue(state.loaded)
+                self.assertIsNone(state.pve_withdrawal_pending)
+                runtime.send.assert_called_once()
 
     def test_actual_placement_abandon_without_runtime_preserves_other_owner(self):
         context = self.abandon_context()
@@ -305,7 +383,7 @@ class WithdrawalDispatcherTests(unittest.TestCase):
 
     def test_real_selector_last_owner_removes_marker_but_multiowner_keeps_it(self):
         from test_combat_external_markers import sample_shared
-        from wakfu_server.combat.combat_external_markers import ExternalFightMarkers
+        from wakfu_server.combat_external_markers import ExternalFightMarkers
 
         selection = next(
             node
@@ -368,6 +446,8 @@ class WithdrawalDispatcherTests(unittest.TestCase):
                 observers = [SimpleNamespace(character_id=33, generation="observer")]
                 context.update(
                     body=b"\x00",
+                    CHECKPOINT_WRITER=Mock(),
+                    cancel_character_operations=Mock(),
                     fight=shared.fight,
                     fight_messages=shared.runtime,
                     combat_session=owner_session,
@@ -441,9 +521,9 @@ class WithdrawalDispatcherTests(unittest.TestCase):
                     actual_publish(candidate)
                     publication_order.append("marker-published")
 
-                context[
-                    "COMBAT_SESSIONS"
-                ].withdraw_pve.side_effect = committed_withdrawal
+                context["COMBAT_SESSIONS"].withdraw_pve.side_effect = (
+                    committed_withdrawal
+                )
                 context["publish_external_marker"] = Mock(side_effect=observe_publish)
 
                 def prepare(*args):

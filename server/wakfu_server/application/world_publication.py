@@ -1,7 +1,46 @@
 """Application domain helpers extracted from the World bootstrap."""
 
 import base64
+from itertools import chain
 import struct
+
+
+def available_group_packets(runtime, connection, character, groups):
+    """Use the same owner-filtered snapshot on immediate and deferred entry."""
+    from wakfu_server.achievements import source_quest_encounters
+    from wakfu_server.owned_story_attack_menu import group_packets
+
+    owner = character["id"]
+    if character["map_id"] == 1295 and character.get("instance_id") and groups:
+        from wakfu_server import owned_story_encounters
+
+        with runtime.STORE.connection() as db:
+            groups = owned_story_encounters.visible_horizon_groups(
+                db, character, groups
+            )
+    receipts = None
+    if (character["map_id"], character.get("instance_id", 0)) == (999, 0) and getattr(
+        connection, "moon_hunt_visit_owner", None
+    ) != owner:
+        receipts = {}
+    if source_quest_encounters.publication_candidates(groups):
+        with runtime.STORE.connection() as db:
+            groups = source_quest_encounters.visible_groups(
+                db, groups, owner, receipts=receipts
+            )
+    hints = ()
+    if receipts is not None:
+        if receipts:
+            from wakfu_server.achievements import moon_archmonster_hunts
+
+            hints = moon_archmonster_hunts.return_guidance(owner, groups, receipts)
+        connection.moon_hunt_visit_owner = owner
+    actors = (
+        packet
+        for group in groups
+        for packet in group_packets(runtime, group["members"], group_id=group["key"][2])
+    )
+    return chain(actors, hints)
 
 
 class WorldPublication:
@@ -90,6 +129,9 @@ class WorldPublication:
         # A fresh scene load creates a new native world, unlike spectator return.
         with connection.write_lock:
             connection.marker_publications.reset(connection.native_instance_scope())
+            # Reloading the same island after combat is still the same visit.
+            if (character["map_id"], character.get("instance_id", 0)) != (999, 0):
+                connection.moon_hunt_visit_owner = None
 
         profession = ensure_all_learned(
             self.runtime.STORE,
@@ -266,24 +308,11 @@ class WorldPublication:
 
                     with self.runtime.STORE.connection() as db:
                         groups = visible_groups(db, groups, character["id"])
-                from wakfu_server.achievements import source_quest_encounters
-
-                if source_quest_encounters.publication_candidates(groups):
-                    with self.runtime.STORE.connection() as db:
-                        groups = source_quest_encounters.visible_groups(
-                            db, groups, character["id"]
-                        )
                 self.runtime.send_batch(
                     connection,
                     "world",
-                    (
-                        (
-                            12608,
-                            self.runtime.owned_scene_spawn_group(
-                                group["members"], group_id=group["key"][2]
-                            ),
-                        )
-                        for group in groups
+                    available_group_packets(
+                        self.runtime, connection, character, groups
                     ),
                 )
 
@@ -305,6 +334,8 @@ class WorldPublication:
 
     def publish_available_group(self, key, members, *, exclude_generation=None):
         """Publish an available group only to its owner when it is private."""
+        from wakfu_server.owned_story_attack_menu import group_packets
+
         owner = None
         if key[0] in (1387, 1388):
             from wakfu_server.achievements.rii_lesson_visibility import group_owners
@@ -316,9 +347,12 @@ class WorldPublication:
         groups = [{"key": key, "members": members}]
         if owner is None and source_quest_encounters.publication_candidates(groups):
             with self.runtime.STORE.connection() as db:
+                dialogue_groups = set()
                 owner = source_quest_encounters.publication_group_owners(
-                    db, groups
+                    db, groups, dialogue_groups=dialogue_groups
                 ).get(key)
+                if key in dialogue_groups:
+                    return
                 if owner is not None and tuple(key[:2]) == (458, 0):
                     from wakfu_server.achievements import madrague_sand_hunt
 
@@ -326,14 +360,14 @@ class WorldPublication:
                         db, groups, now=self.runtime.STORE.now()
                     ):
                         return
-        self.runtime.WORLD.emit_location(
-            key[0],
-            key[1],
-            12608,
-            self.runtime.owned_scene_spawn_group(members, group_id=key[2]),
-            exclude_generation=exclude_generation,
-            only_character_id=owner,
-        )
+        for packet in group_packets(self.runtime, members, group_id=key[2]):
+            self.runtime.WORLD.emit_location(
+                key[0],
+                key[1],
+                *packet,
+                exclude_generation=exclude_generation,
+                only_character_id=owner,
+            )
 
     def release_groups(self, generation):
         if not self.runtime.COMBAT_TEST or generation is None:
@@ -502,6 +536,7 @@ class WorldPublication:
         if not self.runtime.is_dungeon_run(character.get("instance_id", 0)):
             return messages
         from wakfu_server import (
+            dungeon_keyed_gate,
             dungeon_object_states,
             dungeon_runtime,
             generic_transports,
@@ -519,6 +554,25 @@ class WorldPublication:
             noncombat = owned_noncombat_context.authenticate_bootstrap(
                 db, self.runtime.STORE, character, configuration
             )
+            if character["map_id"] in dungeon_keyed_gate.GATES and not noncombat:
+                messages = tuple(messages) + dungeon_keyed_gate.packets(
+                    db, character, configuration
+                )
+            if (
+                not noncombat
+                and progress is not None
+                and progress["current_room"]
+                == len(configuration["topology"].get("rooms", ()))
+                and any(
+                    row["type"] == "Stele"
+                    for row in self.runtime.world_static.objects(character["map_id"])
+                )
+            ):
+                from wakfu_server import dungeon_stele
+
+                messages = tuple(messages) + dungeon_stele.restore_packets(
+                    db, character
+                )
         if noncombat and progress is not None:
             raise ValueError("Noncombat owned bootstrap has unexpected room progress")
         if not noncombat and progress is None:
@@ -704,6 +758,14 @@ class WorldPublication:
                             self.runtime.send(connection, "world", message_id, payload)
                     continue
                 original = base64.b64decode(frame["body_base64"])
+                if frame["opcode"] == 13046 and character is not None:
+                    from wakfu_server.wire import captured_world_properties
+
+                    # Format 27 replaces the entire native world property map.
+                    # Keep the owner's admission snapshot instead of replaying
+                    # a different player's movement and PvP counters over it.
+                    if captured_world_properties(frame["opcode"], original):
+                        continue
                 if frame["opcode"] == 22995:
                     # Never replay an official account's HTTP shop credentials.
                     continue

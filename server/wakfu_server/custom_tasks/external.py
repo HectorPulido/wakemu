@@ -4,6 +4,7 @@ The objectives worker evaluates policy. World alone authenticates gameplay facts
 and delivers rewards under its existing session, inventory and account fences.
 No gameplay request makes an HTTP call or waits for objective evaluation.
 """
+
 import os
 import hashlib
 import re
@@ -16,6 +17,32 @@ def enabled():
     if mode not in ("local", "external"):
         raise ValueError("Invalid WAKFU_OBJECTIVES_MODE")
     return mode == "external"
+
+
+def refresh_hint(db, account_id, generation, character_id):
+    """Read a cheap, unlocked hint. Only the existing locked paths can act on it."""
+    from wakfu_server.territory_cells import region_at
+
+    row = db.execute(
+        "SELECT c.map_id,c.instance_id,c.x,c.y,c.level,"
+        "EXISTS (SELECT 1 FROM objectives_player_actions a WHERE a.account_id=s.account_id "
+        "AND a.character_id=c.id AND a.generation=s.generation AND a.status='pending') AS actions,"
+        "EXISTS (SELECT 1 FROM objectives_rewards r WHERE r.character_id=c.id "
+        "AND r.delivered_at IS NULL) AS rewards "
+        "FROM sessions s JOIN characters c ON c.account_id=s.account_id AND c.id=s.character_id "
+        "WHERE s.account_id=%s AND s.generation=%s AND s.character_id=%s "
+        "AND s.expires_at>CURRENT_TIMESTAMP AND c.deleted_at IS NULL",
+        (account_id, generation, character_id),
+    ).fetchone()
+    if row is None:
+        return None
+    try:
+        region = region_at(row["map_id"], row["x"], row["y"])
+    except (ValueError, KeyError):
+        region = None
+    # Observe visits only after movement is durable, just like exploration.observe.
+    scene = (row["map_id"], row["instance_id"], region, row["level"])
+    return scene, row["actions"], row["rewards"]
 
 
 def enqueue_fact(db, account_id, character_id, event_key, payload):

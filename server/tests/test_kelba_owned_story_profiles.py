@@ -13,7 +13,6 @@ from wakfu_server import owned_story_admission, owned_story_controller
 from wakfu_server import owned_story_mechanics, owned_story_npcs
 from wakfu_server import owned_story_terminal_returns
 
-
 PROFILE_ROOT = Path(__file__).parents[1] / "wakfu_server/maps/owned_story_profiles"
 
 
@@ -177,6 +176,45 @@ class KelbaOwnedStoryProfileTests(unittest.TestCase):
                     owned_story_npcs._add_choice_feedback(
                         invalid, native["node_index"], graph
                     )
+
+    def test_private_kelba_speakers_spawn_in_their_only_standard_idle_pose(self):
+        from wakfu_server import npc_world
+
+        native = owned_story_npcs.npc_dialogue.catalog()
+        instance = owned_story_npcs.INSTANCE_NAMESPACE + 13
+        for name, visual in (
+            ("kelba-port-946", 1030008),
+            ("kelba-hideout-948", 1030008),
+            ("kelba-shop-945-late", 173603580),
+            ("kelba-cave-952-2547", 173603580),
+            ("kelba-cave-952-2548", 173603580),
+        ):
+            with self.subTest(profile=name):
+                profile = load(f"../owned_story_npc_profiles/{name}.json")
+                template = profile["npcs"][0]
+                ref = template["reference_id"]
+                speaker = next(r for r in native["speakers"] if r["ref"] == ref)
+                self.assertEqual(speaker["visual_id"], visual)
+                actor = owned_story_npcs.actor_id(instance, template["template_id"])
+                row = dict(
+                    template,
+                    actor_id=actor,
+                    map_id=profile["map_id"],
+                    instance_id=instance,
+                    enabled=True,
+                )
+                opcode, body = npc_world.spawn(
+                    row, native, enabled_actions=row["action_ids"]
+                )
+                self.assertEqual(opcode, 12608)
+                header = struct.Struct(">HBqHBqBqH")
+                fields = header.unpack_from(body)
+                self.assertEqual((fields[2], fields[5]), (actor, actor))
+                self.assertEqual(
+                    struct.unpack_from(">hiihqBB", body, header.size + fields[-1]),
+                    (ref, row["x"], row["y"], row["z"], row["map_id"], 1, 0),
+                )
+                self.assertEqual(row["direction"], template["direction"])
 
     def test_port946_zero_room_native_action_and_deadline_graph(self):
         manifest = load("kelba-port-946.instance.json")
@@ -423,12 +461,15 @@ class KelbaOwnedStoryProfileTests(unittest.TestCase):
         return_db.execute.return_value.fetchone.return_value = dict(
             entry_map_id=943, entry_object_id=25104
         )
-        with patch.object(
-            owned_story_controller, "recognizes_instance", return_value=True
-        ), patch.object(
-            owned_story_controller,
-            "_scope",
-            return_value=(selected, {"departure-finished"}),
+        with (
+            patch.object(
+                owned_story_controller, "recognizes_instance", return_value=True
+            ),
+            patch.object(
+                owned_story_controller,
+                "_scope",
+                return_value=(selected, {"departure-finished"}),
+            ),
         ):
             self.assertEqual(
                 owned_story_terminal_returns.pending(return_db, store, character),

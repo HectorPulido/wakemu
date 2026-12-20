@@ -1,4 +1,5 @@
 """Administrative population controls; no rewards, affinity or combat decisions."""
+
 from collections import Counter
 import time
 from psycopg.errors import DeadlockDetected, LockNotAvailable, SerializationFailure
@@ -34,17 +35,26 @@ def current_available(store, key):
     return tuple(row["members"]) if row and row["status"] == "available" else ()
 
 
+def admin_removed_ids(db, map_id, instance_id):
+    """Include historical removals from partial and still-available groups."""
+    ids = set()
+    for row in db.execute(
+        "SELECT ecology_admin_removed_ids FROM combat_groups "
+        "WHERE map_id=%s AND instance_id=%s AND ecology_admin_removed_ids <> '[]'::jsonb",
+        (map_id, instance_id),
+    ):
+        for identity in row["ecology_admin_removed_ids"]:
+            if type(identity) is not int:
+                raise ValueError("Expected owned negative NPC identities")
+            ids.add(identity)
+    return sorted(ids)
+
+
 def admin_removed_packets(db, map_id, instance_id):
     """Idempotent scene cleanup for removed actors, including partial groups."""
     from .combat_monster_world import remove_message
 
-    ids = set()
-    for row in db.execute(
-        "SELECT ecology_admin_removed_ids FROM combat_groups WHERE map_id=%s AND instance_id=%s",
-        (map_id, instance_id),
-    ):
-        ids.update(row["ecology_admin_removed_ids"])
-    ordered = sorted(ids)
+    ordered = admin_removed_ids(db, map_id, instance_id)
     return [
         remove_message(tuple(ordered[offset : offset + 255]))
         for offset in range(0, len(ordered), 255)
@@ -665,9 +675,9 @@ def execute(
             if not global_scope:
                 raise
             result["failures"].append((*scope, str(error)))
-    result[
-        "message"
-    ] = f'Ecology: removed={result["removed"]}, deferred until combat ends={result["deferred"]}, cancelled births={result["cancelled"]}, added={result["added"]}; scopes={len(result["scopes"])}, skipped={len(result["failures"])}.'
+    result["message"] = (
+        f'Ecology: removed={result["removed"]}, deferred until combat ends={result["deferred"]}, cancelled births={result["cancelled"]}, added={result["added"]}; scopes={len(result["scopes"])}, skipped={len(result["failures"])}.'
+    )
     if result["failures"]:
         result["message"] += "\n" + "\n".join(
             f"Map {m}, instance {i}, region {r}: {reason}"

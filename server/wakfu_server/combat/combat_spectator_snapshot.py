@@ -143,7 +143,8 @@ def _project_rehydrated_area_creators(effects, actor_id, area_rehydration):
     from .combat_effect_removal import _identity_fields
 
     kept, seen = [], set()
-    for row in decode_remote_effects(effects):
+    records = effects if isinstance(effects, tuple) else decode_remote_effects(effects)
+    for row in records:
         uid = _identity_fields(row.payload, integer_fields=(1,)).get(1)
         if uid in selected:
             if row.effect_class != selected[uid] or uid in seen:
@@ -151,7 +152,7 @@ def _project_rehydrated_area_creators(effects, actor_id, area_rehydration):
             seen.add(uid)
         else:
             kept.append(row)
-    return encode_remote_effects(kept)
+    return tuple(kept) if isinstance(effects, tuple) else encode_remote_effects(kept)
 
 
 def current_snapshot(
@@ -216,12 +217,10 @@ def current_snapshot(
     ):
         raise ValueError("Live fight leaders are not current actors")
 
-    from .combat_snapshot_actor_visibility import hidden_snapshot_actor_ids
+    from .combat_snapshot_actor_visibility import snapshot_actor_visibility
 
-    retired_summons = hidden_snapshot_actor_ids(fight)
-    actors = [
-        actor for actor in fight.actors.values() if actor.id not in retired_summons
-    ]
+    hidden, off_play = snapshot_actor_visibility(fight)
+    actors = [actor for actor in fight.actors.values() if actor.id not in hidden]
     if not actors or len(actors) > 127:
         raise ValueError("Unsupported live spectator roster size")
     from .combat_companions import bootstrap_actor_type
@@ -238,7 +237,7 @@ def current_snapshot(
                 actor_id=actor.id,
                 myB=bootstrap_actor_type(fight, actor),
                 myn=actor.team,
-                myC=1,
+                myC=2 if actor.id in off_play else 1,
                 myE=stats,
                 myF=effects,
             )

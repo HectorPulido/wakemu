@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "zinit-dormor-mercenary",
+  "evidence": [
+    "The original entry 1123/28036/2631 leads to dungeon 127, where the mandatory last room has Sor'Hon 4327.",
+    "The private post-victory action 28072 stands behind completion gate 28053. Only its separately bound two-second operation can earn 7519."
+  ],
+  "bindings": [
+    {
+      "id": "dormor-3589-sorhon",
+      "quest_id": 3589,
+      "objective_id": 7518,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 127
+      },
+      "maps": [
+        1131
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

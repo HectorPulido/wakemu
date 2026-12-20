@@ -6,6 +6,140 @@ from wakfu_server.combat_monster_world import spawn_monster, world_actor
 
 
 class MonsterWorldTests(unittest.TestCase):
+    def test_weakened_amybia_world_idle_preserves_the_private_fight_facing(self):
+        import json
+        from copy import deepcopy
+        from pathlib import Path
+        from types import SimpleNamespace
+        from wakfu_server import owned_story_attack_menu
+        from wakfu_server.combat_fixed_actor_placement import bind_initial_directions
+        from wakfu_server.combat_monster_world import spawn_group
+        from wakfu_server.dungeon_encounters import room_members
+        from wakfu_server.monsters import reference
+
+        profiles = Path(__file__).parents[1] / "wakfu_server/maps/owned_story_profiles"
+        config = json.loads(
+            (profiles / "ohwymi-sanctuary-807.configuration.v2.json").read_text()
+        )
+        room = config["topology"]["rooms"][0]
+        scene = room["encounter_scene"]
+        (source,) = config["compiled_plan"]["rooms"][0]["monsters"]
+        roster = [
+            dict(
+                ref_id=source["ref_id"],
+                count=source["count"],
+                min_level=source["native_min_level"],
+                max_level=source["native_max_level"],
+            )
+        ]
+        run = dict(
+            status="active",
+            instance_id=88,
+            current_room=1,
+            rooms=[dict(order=1, monsters=roster)],
+        )
+        (member,) = room_members(
+            run,
+            asset_map_id=807,
+            group_id=500,
+            anchor=tuple(room["anchor"]),
+            geometry={"cells": [tuple(cell) for cell in room["cells"]]},
+            fixed_actor_placements=scene["fixed_actor_placements"],
+            configuration=config,
+            select_level=lambda native, row: native["min_level"],
+        )
+        original = deepcopy(member)
+        self.assertEqual(
+            (member["ref"], member["fixed_actor_placement"]["direction"]), (3049, 3)
+        )
+
+        def direction(blob, *, appearance=3049, ref=3049, group=500, map_id=807):
+            reader = Reader(blob)
+            self.assertEqual(reader.number("B"), 11)
+            reader.take(17)  # actor id, actor type and account id
+            self.assertEqual(reader.text("H"), reference(ref)["name"])
+            self.assertEqual(
+                tuple(reader.number(kind) for kind in ("h", "i", "i", "h", "q")),
+                (appearance, 4, 5, 0, map_id),
+            )
+            facing = reader.number("B")
+            reader.take(1 + 5 + 11)  # position tail, visible level and fight fields
+            if reader.number("B"):
+                reader.take(2 * reader.number("H"))  # corpse world properties
+            # The tooltip adds the visible breed as an extra actor if its row is missing.
+            self.assertEqual(
+                tuple(reader.number(kind) for kind in ("q", "H", "h", "h")),
+                (group, 1, appearance, 115 if ref == 3049 else 1),
+            )
+            return facing
+
+        runtime = SimpleNamespace(owned_scene_spawn_group=spawn_group)
+        with patch.object(owned_story_attack_menu, "_active_room", return_value=None):
+            opcode, body = owned_story_attack_menu.group_packets(
+                runtime, [member], group_id=500
+            )[0]
+        self.assertEqual(opcode, 12608)
+        packet = Reader(body)
+        self.assertEqual(
+            tuple(packet.number(k) for k in ("B", "B", "B", "q")),
+            (0, 1, 1, member["id"]),
+        )
+        self.assertEqual(direction(packet.take(packet.number("H")), appearance=3022), 1)
+        packet.finish()
+        self.assertEqual(direction(world_actor(member, group_id=500, dead=True)), 3)
+        summon = dict(member, id=901)
+        self.assertEqual(
+            direction(world_actor(summon, group_id=500, summon_identity=True)), 3
+        )
+        foreign = deepcopy(member)
+        foreign["fixed_actor_placement"]["source"]["uri"] = "unrelated-placement"
+        self.assertEqual(direction(world_actor(foreign, group_id=500)), 3)
+        self.assertEqual(
+            direction(world_actor(dict(member, instance_id=0), group_id=500)), 3
+        )
+        self.assertEqual(
+            direction(world_actor(dict(member, map_id=805), group_id=500), map_id=805),
+            3,
+        )
+        ordinary = dict(member)
+        ordinary.pop("fixed_actor_placement")
+        self.assertEqual(direction(world_actor(ordinary, group_id=500, direction=7)), 7)
+        other = owned_instance(5525, 1, -901, map_id=807, instance_id=88, x=4, y=5, z=0)
+        other["fixed_actor_placement"] = dict(
+            member["fixed_actor_placement"], reference=5525
+        )
+        self.assertEqual(
+            direction(
+                world_actor(other, group_id=501, direction=7),
+                appearance=5525,
+                ref=5525,
+                group=501,
+            ),
+            3,
+        )
+
+        fighter = SimpleNamespace(
+            id=member["id"], controlled=False, position=(4, 5, 0), native_obstacle_id=1
+        )
+        fight = SimpleNamespace(
+            id=50, actors={fighter.id: fighter}, _in_play=lambda actor: actor is fighter
+        )
+        bind_initial_directions(fight, scene, {fighter.id: member})
+        self.assertEqual(fighter.direction, 3)
+        self.assertEqual(
+            direction(
+                world_actor(
+                    member,
+                    group_id=500,
+                    direction=fighter.direction,
+                    fighter=fighter,
+                    fight=fight,
+                )
+            ),
+            3,
+        )
+        self.assertEqual(member, original)
+
     @staticmethod
     def summon_only_members(instance_id=0, id_start=8700):
         from wakfu_server.monsters import REFERENCES

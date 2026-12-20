@@ -1,4 +1,5 @@
 """Real Registry transitions replay shared queues and collective ACK fencing."""
+
 from collections import deque
 import copy
 import json
@@ -20,7 +21,6 @@ from wakfu_server.combat_shared_reproduction import (
 )
 from wakfu_server.combat_reproduction import controlled_environment
 from wakfu_server.combat_timeline_snapshot import current_wire_turn
-
 
 CLOCKS = {"wall_time_ns": 1700000000000000000, "monotonic_ns": 0}
 POLICIES = {"WAKFU_NATIVE_AREA_CALLBACKS": "1", "WAKFU_NATIVE_GRANTED_CAST": "0"}
@@ -265,6 +265,10 @@ class SharedReproductionTests(unittest.TestCase):
             restore_shared_state(payload, [])
         for mutation in (
             lambda shared: setattr(shared, "future_lifecycle", {}),
+            lambda shared: setattr(shared, "turn_expiry_work", object()),
+            lambda shared: setattr(shared, "reconnect_placement_paused_at", 0),
+            lambda shared: setattr(shared, "pending_world_recoveries", []),
+            lambda shared: shared.reconnect_presentations.update({1: object()}),
             lambda shared: setattr(shared.fight, "rift_wave_state", {"wave": 1}),
             lambda shared: setattr(
                 shared, "join_context", {"rift_accepted_action": lambda *args: None}

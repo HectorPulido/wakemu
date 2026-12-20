@@ -1,0 +1,42 @@
+{
+  "schema": "owned-story-instance-v1",
+  "id": "amakna-riktus-1158",
+  "version": 1,
+  "map_id": 1158,
+  "entry": {
+    "kind": "native_npc_choice",
+    "map_id": 1225,
+    "reference_id": 4794,
+    "action_id": 1095,
+    "node_id": 4270,
+    "choice_id": 10569,
+    "position": [
+      -6,
+      -5,
+      0
+    ],
+    "interaction_anchor": [
+      -6,
+      -4,
+      0
+    ],
+    "interaction_range": 1,
+    "arrival": [
+      4052,
+      4057,
+      -1
+    ],
+    "direction": 1,
+    "evidence": "The last accepted Rick Tusse reply after 8815 opens the memory at the scripted arrival."
+  },
+  "native_entry_criterion": "IsAchievementRunning(4264) and IsAchievementObjectiveComplete(8815) and not IsAchievementObjectiveComplete(8896)",
+  "native_entry_payment": {
+    "reference": 0,
+    "quantity": 0
+  },
+  "exit_sources": [],
+  "controller_file": "amakna-riktus-1158.json",
+  "encounters_file": "amakna-riktus-1158-encounters.json",
+  "exploration_file": "amakna-riktus-1158.exploration.json",
+  "provenance": "Reviewed reconstruction of scenario 2341 on the original depressed floor. Objects 30671–30673 supply the three starting crate cells and 30674–30676 the three goals. The two sets have distinct native flags. Only this orientation is solvable from the scripted start. The original school Push and Undo programs handle each move and original goal deaths decide victory."
+}

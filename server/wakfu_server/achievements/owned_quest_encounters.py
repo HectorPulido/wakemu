@@ -109,9 +109,8 @@ def initialize(db, session, resolved, *, store):
             owner=owner, quest_id=selected["quest_id"], content_only=True
         )
         return
-    # The enclosing transition hydrates the full native journal from this
-    # committed state; an initialization failure rolls entry and progress back.
-    _advance(
+    # Scene hydration does not refresh the client's tracked objectives.
+    packets = _advance(
         db,
         store,
         character,
@@ -120,6 +119,8 @@ def initialize(db, session, resolved, *, store):
         f'owned-quest-entry:{session["instance_id"]}:{selected["quest_id"]}',
         dict(instance_id=session["instance_id"], route_key=route_key),
     )
+    if packets:
+        session.setdefault("entry_mission_packets", []).extend(packets)
     session["owned_quest_encounter"] = dict(owner=owner, quest_id=selected["quest_id"])
 
 

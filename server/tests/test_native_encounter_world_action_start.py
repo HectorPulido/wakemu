@@ -55,6 +55,81 @@ class EncounterWorldActionTests(unittest.TestCase):
     def admit(self):
         return subject.admit_records(self.character, self.request, **self.args)
 
+    def test_vault_guard_sword_admits_the_released_room_from_the_floor_switch(self):
+        from wakfu_server.dungeon_runtime import combat_area_cells
+
+        path = BASE.parent / "wakfu_server/maps/owned_story_profiles"
+        config = json.loads(
+            (path / "harebourg-guard-697.configuration.json").read_text()
+        )
+        plan, topology = config["compiled_plan"], config["topology"]
+        # The original sword sends 13222 directly, without an adjacent walk.
+        self.character.update(map_id=697, x=4, y=-24, z=0)
+        self.args.update(config=config)
+        del self.args["native_source"]
+        self.args["instance"].update(
+            context_route_key=config["route"]["key"],
+            context_policy_version=config["version"],
+        )
+        self.args["progress"].update(
+            rooms=plan["rooms"], catalog_hash=plan["document_sha256"]
+        )
+        self.args["spawn"].update(asset_map_id=697)
+        guard = dict(id=-900, ref=2647, map_id=697, instance_id=10000, x=-1, y=-23, z=0)
+        self.group.update(key=(697, 10000, 900), members=[guard])
+        self.request = struct.pack(">qq", -900, 364)
+        result = self.admit()
+        self.assertEqual(result["group_key"], self.group["key"])
+        self.assertEqual(result["position"], (-1, -23, 0))
+        self.assertEqual(
+            result["native_response"], (12421, struct.pack(">qqq", -900, 7, 364))
+        )
+        cells = combat_area_cells(topology, topology["rooms"][0])
+        self.assertIn((4, -24, 0), cells)
+        self.assertIn(result["position"], cells)
+
+        self.request = struct.pack(">qq", -900, 365)
+        with self.assertRaisesRegex(ValueError, "not declared"):
+            self.admit()
+        self.request = struct.pack(">qq", -900, 364)
+        self.args["spawn"] = {}
+        with self.assertRaisesRegex(ValueError, "stale room group"):
+            self.admit()
+
+    def test_nekark_sword_admits_only_the_first_dive_and_its_full_roster(self):
+        path = BASE.parent / "wakfu_server/maps/owned_story_profiles"
+        config = json.loads(
+            (path / "nations-nemotilus-seabed-1099.configuration.json").read_text()
+        )
+        plan = config["compiled_plan"]
+        self.character.update(map_id=1099, x=2, y=0)
+        self.args.update(config=config)
+        del self.args["native_source"]
+        self.args["instance"].update(
+            context_route_key=config["route"]["key"],
+            context_policy_version=config["version"],
+        )
+        self.args["progress"].update(
+            rooms=plan["rooms"], catalog_hash=plan["document_sha256"]
+        )
+        self.args["spawn"].update(asset_map_id=1099)
+        self.group.update(
+            key=(1099, 10000, 900),
+            members=[
+                dict(id=-900, ref=4135, map_id=1099, instance_id=10000, x=-3, y=0, z=0),
+                dict(id=-901, ref=4134, map_id=1099, instance_id=10000, x=-4, y=0, z=0),
+            ],
+        )
+        self.request = struct.pack(">qq", -900, 811)
+        self.assertEqual(
+            self.admit()["native_response"], (12421, struct.pack(">qqq", -900, 7, 811))
+        )
+        self.group["members"].pop()
+        with self.assertRaisesRegex(ValueError, "roster"):
+            self.admit()
+        self.args["instance"]["context_route_key"] = "quest-generic-1099-27263-2661"
+        self.assertIsNone(self.admit())
+
     def test_original_action_admits_same_actual_seven_native_members(self):
         before = deepcopy(self.args)
         result = self.admit()

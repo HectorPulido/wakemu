@@ -10,7 +10,6 @@ from functools import lru_cache
 import json
 from pathlib import Path
 
-
 _BILBYZA_INTRO_DEFINITION = (
     "992d3ce467619b36356eae136b4fa2d54a2b21630868d6c7725bd6215681fb8e"
 )
@@ -48,9 +47,9 @@ def achievement_queries(state, definition, character):
             and _digest(definition) == _WABBIT_LEGACY_DEFINITION
         ):
             native_complete = queries["IsAchievementComplete"]
-            queries[
-                "IsAchievementComplete"
-            ] = lambda quest_id: quest_id == 1408 or native_complete(quest_id)
+            queries["IsAchievementComplete"] = (
+                lambda quest_id: quest_id == 1408 or native_complete(quest_id)
+            )
     return queries
 
 
@@ -82,6 +81,10 @@ def objective_criteria(definition, objective):
     """Keep native objective gates with reviewed circular conditions repaired."""
     start, completion = objective["ckc"], objective["cke"]
     identity = (definition.get("d"), objective.get("d"))
+    if identity == (4280, 8909):
+        from .mission_branches import dependency_gate
+
+        return dependency_gate(definition, objective), completion
     if identity == (4722, 9824):
         from .conversation import _digest
 
@@ -158,7 +161,7 @@ def _index():
     return result
 
 
-def criterion(definition):
+def criterion(definition, *, running_objective=None):
     """Return the effective criterion without rewriting the native definition.
 
     An unknown or changed mercenary definition fails closed until its complete
@@ -179,8 +182,15 @@ def criterion(definition):
             raise ValueError("Unqualified Bilbyza introduction definition")
         # The two installed travel offers require each other to be active.
         # Locally 1512 is the new offer and 1510 remains valid history.
+        availability = raw.rstrip().removesuffix(" && IsAchievementActive(1510)")
+        if running_objective == 2830:
+            # Arrival on 458 starts 1260 independently. It blocks a new offer,
+            # but an accepted voyage can still earn its real boat departure.
+            availability = availability.removesuffix(
+                " and not IsAchievementRunning(1260)"
+            )
         return (
-            raw.rstrip().removesuffix(" && IsAchievementActive(1510)")
+            availability
             + " && not IsAchievementComplete(1510) && not IsAchievementActive(1510)"
         )
     if definition.get("d") == 1845:

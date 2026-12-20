@@ -1,4 +1,5 @@
 """Owned death settlement planning, distinct from HP mutation and death delivery."""
+
 from dataclasses import dataclass
 
 
@@ -47,16 +48,26 @@ def apply_death_reconciliation(fight, plan):
 
     defer_victory = defer_victory or defer_order_victory(fight, alive)
     if len(alive) < 2 and not defer_victory:
-        fight.order = list(plan.surviving_order)
-        fight.phase = "finished"
         from .native_order_trial_encounter import policy_for
 
         order_policy = policy_for(fight)
-        fight.winner = (
+        winner = (
             order_policy.npc_team
             if order_policy is not None
             else next(iter(alive), None)
         )
+        if winner is None:
+            # A player KO can trigger native self-kills on every remaining
+            # helper and opponent in the same resolution. A PvE wipe is a
+            # defeat even then. Never infer a side for duels or unbound fights.
+            from .combat_encounter_roles import EncounterRoles, frozen_roles
+
+            roles = frozen_roles(fight)
+            if type(roles) is EncounterRoles:
+                winner = roles.npc_team
+        fight.order = list(plan.surviving_order)
+        fight.phase = "finished"
+        fight.winner = winner
         fight._event("finished", winner=fight.winner)
     elif plan.current_id in plan.surviving_order:
         fight.order = list(plan.surviving_order)

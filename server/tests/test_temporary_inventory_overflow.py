@@ -29,6 +29,18 @@ class Rows:
 
 
 class TemporaryInventoryOverflowTests(unittest.TestCase):
+    def test_final_removals_chunk_on_event_boundaries_without_clear(self):
+        uids = list(range(1, 3001))
+        packets = delivery.temporary_updates(Rows([]), 196, removed_uids=uids)
+        self.assertGreater(len(packets), 1)
+        events = []
+        for opcode, body in packets:
+            self.assertEqual(opcode, 12691)
+            self.assertLessEqual(6 + len(body), 32767)
+            self.assertEqual(struct.unpack_from(">q", body)[0], 196)
+            events.extend(struct.iter_unpack(">Bqqh", body[8:]))
+        self.assertEqual(events, [(1, uid, -1, -1) for uid in uids])
+
     def test_native_snapshot_chunks_and_replay_order_preserve_every_item(self):
         owner = 196
         rows = [

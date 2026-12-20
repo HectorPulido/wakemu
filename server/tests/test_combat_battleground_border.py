@@ -43,6 +43,37 @@ class BattlegroundBorderTests(unittest.TestCase):
         self.assertIsNone(registered_area_pv(fight, -100).state_ledger)
         self.assertEqual(row["native_cells_xy"], ((0, 0),))
 
+    def test_border_scan_reuses_only_matching_terrain_and_rechecks_live_rows(self):
+        from unittest.mock import patch
+        from wakfu_server import combat_battleground_border as border
+
+        fight, arena = self.fixture()
+        terrain = fight.native_qi_snapshot
+        border._cached_border.cache_clear()
+        self.addCleanup(border._cached_border.cache_clear)
+        with patch.object(border, "_scan_border", wraps=border._scan_border) as scan:
+            row = install_battleground_border(fight, arena, reference=46, identity=-100)
+            border.verify_battleground_border(fight, row)
+            terrain["cell_masks"] = list(terrain["cell_masks"])
+            border.verify_battleground_border(fight, row)
+            self.assertEqual(scan.call_count, 1)
+            for changed in (dict(owner_id=7), dict(native_cells_xy=((1, 0),))):
+                with self.assertRaises(ValueError):
+                    border.verify_battleground_border(fight, dict(row, **changed))
+            self.assertEqual(scan.call_count, 1)
+            terrain["cell_masks"][0] = -257
+            with self.assertRaisesRegex(ValueError, "shape disagrees"):
+                border.verify_battleground_border(fight, row)
+            terrain["cell_masks"][0] = 128 | 4
+            terrain["x"] = 1
+            with self.assertRaisesRegex(ValueError, "shape disagrees"):
+                border.verify_battleground_border(fight, row)
+            self.assertEqual(scan.call_count, 3)
+            terrain["x"] = 0
+            terrain["cell_masks"][0] = 132.0
+            with self.assertRaisesRegex(ValueError, "signed-short"):
+                border.verify_battleground_border(fight, row)
+
     def test_original_entry_masks_deliver_area_caster_and_container(self):
         fight, arena = self.fixture()
         install_battleground_border(fight, arena, reference=46, identity=-100)
@@ -177,7 +208,7 @@ class BattlegroundBorderTests(unittest.TestCase):
             )
 
         actor_authority = OrdinaryActorAuthority(
-            characters={7: dict(id=7, breed=15, level=1)},
+            characters={7: dict(id=7, breed=15, level=1, map_id=527)},
             monsters={},
             decks={7: []},
             excluded_decks={7: []},

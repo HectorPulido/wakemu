@@ -8,6 +8,8 @@ Native nonautomatic assets require one 13984 attachment per loaded partition;
 import math
 import struct
 
+from . import npc_actor_identity
+
 
 def refresh_snapshots(body):
     """Share the native snapshot decoder without importing map catalogs."""
@@ -148,7 +150,12 @@ def _resource_stage_packet(body, stage):
 
 
 _SCOPE_FIELDS = ("session_id", "generation", "account_id", "map_id", "instance_id")
-_STATE_OBJECT_TYPES = {"Door", "GenericActivableInteractiveElement", "Teleporter"}
+_STATE_OBJECT_TYPES = {
+    "Door",
+    "GenericActivableInteractiveElement",
+    "Stele",
+    "Teleporter",
+}
 _STATE_HEADER = bytes.fromhex("01020000000602")
 
 
@@ -169,6 +176,26 @@ def _complete_element_state(record):
 
 def _object_partition(row):
     return math.floor(row["x"] / 18), math.floor(row["y"] / 18)
+
+
+def _story_pickup(body):
+    """Recognize one cwG placement allocated from the private story UID range."""
+    if len(body) < 29:
+        return None
+    count, uid, template, size = struct.unpack_from(">HqqH", body)
+    if (
+        count != 1
+        or not npc_actor_identity.MINIMUM <= uid <= npc_actor_identity.MAXIMUM
+        or template <= 0
+        or size + 28 != len(body)
+    ):
+        return None
+    packed = struct.unpack_from(">Q", body, len(body) - 8)[0]
+    if packed >> 46:
+        return None
+    x = (packed >> 28) - 131071
+    y = ((packed >> 10) & 0x3FFFF) - 131071
+    return uid, (x // 18, y // 18)
 
 
 class InteractivePublication:
@@ -195,11 +222,14 @@ class InteractivePublication:
         self.clear()
 
     def clear(self):
+        self.scene_context = object()
         self.identity = None
         self.visible = None
         self.attached = set()
         self.resource_appearances = {}
         self.element_states = {}
+        self.paid_steles = {}
+        self.pickups = {}
 
     def transform(self, data, scope):
         """Validate an entire framed write before committing publication state."""
@@ -219,20 +249,31 @@ class InteractivePublication:
                 raise ValueError("Invalid interactive loader position")
             frames.append((opcode, body, records, data[cursor : cursor + length]))
             cursor += length
+        instance = scope.get("instance_id")
+        private = type(instance) is int and (1 << 57) < instance < (1 << 60)
         if not any(
             opcode in (13984, 12344, 12318, 13256, 13974, 13135, 12782)
             or self.element_states
             and opcode in (13411, 13664)
+            or private
+            and opcode == 13664
+            or self.pickups
+            and opcode == 13082
             for opcode, _, _, _ in frames
         ):
             return data
         identity = tuple(scope.get(key) for key in _SCOPE_FIELDS)
+        scene_context = self.scene_context if identity == self.identity else object()
         visible = self.visible if identity == self.identity else None
         attached = set(self.attached) if identity == self.identity else set()
         resource_appearances = (
             dict(self.resource_appearances) if identity == self.identity else {}
         )
         element_states = dict(self.element_states) if identity == self.identity else {}
+        # Stele payments belong to the visit. The same client may unload a
+        # partition or reload this map after a failed attempt within that visit.
+        paid_steles = dict(self.paid_steles) if identity == self.identity else {}
+        pickups = dict(self.pickups) if identity == self.identity else {}
         track_elements = (
             self.baseline_state is not None and (scope.get("instance_id") or 0) > 0
         )
@@ -260,9 +301,11 @@ class InteractivePublication:
             # Native ciu handles every 13974 by clearing cdE, even when the
             # map and instance are unchanged and no 13256 precedes it.
             if opcode in (13256, 13974):
+                scene_context = object()
                 attached.clear()
                 resource_appearances.clear()
                 element_states.clear()
+                pickups.clear()
                 visible = None
                 output.append(original)
             elif opcode == 12318:
@@ -280,6 +323,9 @@ class InteractivePublication:
                     else:
                         emit_event(object_id, 12318, None, "unload")
                 attached = retained
+                pickups = {
+                    uid: entry for uid, entry in pickups.items() if entry[0] in visible
+                }
                 element_states = {
                     object_id: state
                     for object_id, state in element_states.items()
@@ -367,6 +413,8 @@ class InteractivePublication:
                         emit_event(object_id, opcode, None, "outside_visible")
                         continue
                     if track_elements and row.get("type") in _STATE_OBJECT_TYPES:
+                        if object_id in paid_steles and _complete_element_state(record):
+                            record = paid_steles[object_id]
                         previous, authoritative = element_states.get(
                             object_id, (None, False)
                         )
@@ -420,6 +468,24 @@ class InteractivePublication:
                 if (
                     track_elements
                     and row is not None
+                    and row.get("type") == "Stele"
+                    and _complete_element_state(body)
+                ):
+                    if body[17:19] == b"\x00\x01":
+                        paid_steles[object_id] = body
+                    else:
+                        paid_steles.pop(object_id, None)
+                    # A distant party member cannot update a nonexistent bDS.
+                    # Its first real 13984 attachment will carry the paid state.
+                    if (
+                        visible is None
+                        or _object_partition(row) not in visible
+                        or not (row.get("auto", False) or object_id in attached)
+                    ):
+                        continue
+                if (
+                    track_elements
+                    and row is not None
                     and row.get("type") in _STATE_OBJECT_TYPES
                     and visible is not None
                     and _object_partition(row) in visible
@@ -446,11 +512,35 @@ class InteractivePublication:
                     }
                 elif opcode == 13664 and len(body) >= 8:
                     element_states.pop(struct.unpack_from(">q", body)[0], None)
+                    # Combat settlement and scene hydration share this write gate.
+                    # A retained dynamic IE cannot be created twice in one partition.
+                    placement = _story_pickup(body) if private else None
+                    if placement is not None:
+                        uid, region = placement
+                        entry = (region, scope.get("character_id"), body)
+                        previous = pickups.pop(uid, None)
+                        if visible is not None and region in visible:
+                            if len(pickups) < 64:
+                                pickups[uid] = entry
+                            if previous == entry:
+                                continue
+                elif opcode == 13082 and pickups:
+                    # cwH can remove several instances in one packet.
+                    if len(body) < 2 or 2 + 8 * struct.unpack_from(">H", body)[
+                        0
+                    ] != len(body):
+                        pickups.clear()
+                    else:
+                        for (uid,) in struct.iter_unpack(">q", body[2:]):
+                            pickups.pop(uid, None)
                 output.append(original)
         result = b"".join(output)
+        self.scene_context = scene_context
         self.identity, self.visible, self.attached = identity, visible, attached
         self.resource_appearances = resource_appearances
         self.element_states = element_states
+        self.paid_steles = paid_steles
+        self.pickups = pickups
         for event in events:
             if (
                 self.trace is None

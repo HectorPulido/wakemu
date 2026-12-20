@@ -121,6 +121,96 @@ class ObjectivesPaidTravelPostgresTests(PostgresCase):
             resolved = player_travel.resolve(db, self.identity, "travel.dungeon.77")
             self.assertEqual(resolved["target"]["map_id"], 527)
 
+    def test_adventure_dungeon_summary_tracks_policy_switches_and_rosters(self):
+        from wakfu_server.objectives.adventure_dungeons import active_dungeons
+        from wakfu_server.objectives.adventure_sources import annotate_cards
+
+        key = "test-adventures-route"
+        with self.store.connection() as db:
+            for version in (1, 2):
+                config = {
+                    "version": version,
+                    "route": {
+                        "key": key,
+                        "definition_id": 7712,
+                        "entry_map_id": 500 + version,
+                        "start_map_id": 600,
+                        "entry_object_id": 40,
+                        "destination_id": 5,
+                    },
+                    "compiled_plan": {
+                        "rooms": [
+                            {
+                                "monsters": [
+                                    {"ref_id": 21, "count": 2, "native_max_level": 1},
+                                    {"ref_id": 23, "count": 0, "native_max_level": 2},
+                                ]
+                            },
+                            {
+                                "monsters": [
+                                    {
+                                        "ref_id": 21,
+                                        "count": 1,
+                                        "native_max_level": 10 + version,
+                                    },
+                                    {
+                                        "ref_id": 22,
+                                        "count": 1,
+                                        "native_max_level": "99",
+                                    },
+                                ]
+                            },
+                        ],
+                    },
+                }
+                db.execute(
+                    "INSERT INTO dungeon_runtime_configurations(route_key,policy_version,configuration) VALUES(%s,%s,%s)",
+                    (key, version, Jsonb(config)),
+                )
+            for version in (1, 2, 1):
+                db.execute(
+                    "INSERT INTO dungeon_runtime_active_configurations VALUES(%s,%s) "
+                    "ON CONFLICT(route_key) DO UPDATE SET policy_version=excluded.policy_version",
+                    (key, version),
+                )
+                rows = active_dungeons(db)
+                self.assertIs(rows, active_dungeons(db))
+                row = next(r for r in rows if r["route"]["key"] == key)
+                self.assertEqual(row["map_id"], 500 + version)
+                self.assertEqual(row["level"], 10 + version)
+                self.assertEqual(row["breeds"], (21, 22))
+                self.assertNotIn("rooms", row)
+            card = dict(
+                key="hunt",
+                state="available",
+                objectives=[dict(key="kill", current=0, target=1)],
+            )
+            definitions = [
+                dict(
+                    key="content-v1.dungeon.7712",
+                    definition=dict(enabled=True, title="Dungeon: Test Dungeon"),
+                ),
+                dict(
+                    key="hunt",
+                    definition=dict(
+                        objectives=[
+                            dict(
+                                key="kill",
+                                event="original_monster_killed",
+                                filters={"references": [21]},
+                            )
+                        ]
+                    ),
+                ),
+            ]
+            annotate_cards({"daily": [card]}, definitions, rows)
+            self.assertIn("Test Dungeon", card["source_hint"])
+            db.execute(
+                "DELETE FROM dungeon_runtime_active_configurations WHERE route_key=%s",
+                (key,),
+            )
+            self.assertFalse(any(r["route"]["key"] == key for r in active_dungeons(db)))
+
     def test_migration_188_corrects_quote_idempotently_without_changing_wallet(self):
         migration = (
             Path(__file__).resolve().parents[1]

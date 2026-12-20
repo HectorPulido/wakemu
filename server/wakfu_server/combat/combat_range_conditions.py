@@ -1,4 +1,5 @@
 """Native eLB totals and eKf/eKn range counts over explicit owned facts."""
+
 from dataclasses import dataclass
 from .combat_parameters import _float32
 
@@ -34,7 +35,9 @@ class RangeFighter:
     excluded_property: bool
     carried_barrel: bool
     timeline_excluded: bool = False
-    states: tuple = ()  # (reference, exact level, native caster ID), registered Qf carriers only.
+    states: (
+        tuple
+    ) = ()  # (reference, exact level, native caster ID), registered Qf carriers only.
     breed_id: int | None = None  # Exact native eGj.aXA signed short; unknown is not0.
 
 
@@ -212,6 +215,10 @@ def attest_state_area_population(fight, *, retained_reader=None):
         ):
             raise ValueError("Missing complete native Qq state-manager population")
     return tuple(result)
+
+
+_SOURCE_AREA_STATES = attest_state_area_population
+_SOURCE_REGISTERED_STATES = registered_state_carriers
 
 
 def area_state_count(

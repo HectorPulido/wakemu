@@ -5,7 +5,10 @@
       "object_id": 23865,
       "playable_quests": [
         2135,
-        2140
+        2137,
+        2140,
+        2141,
+        2142
       ],
       "interaction_anchor": {
         "x": 18,

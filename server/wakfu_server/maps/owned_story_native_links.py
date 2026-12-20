@@ -111,6 +111,53 @@ def selected_link(selected, body):
     return rows[0]
 
 
+def _stadium_arrival(db, store, character, generation, target):
+    """Record this native exit at its committed public endpoint before delivery."""
+    from psycopg.types.json import Jsonb
+    from wakfu_server.achievements import mission_toolkit
+
+    saved = store.character(character["account_id"], character["id"], db)
+    if (
+        saved is None
+        or saved["instance_id"] != 0
+        or any(saved[k] != character[k] for k in ("id", "account_id"))
+        or any(saved[k] != target[k] for k in ("map_id", "x", "y", "z"))
+    ):
+        raise ValueError("Cemetery exit did not reach the public stadium")
+    packets = mission_toolkit.settle(
+        db,
+        store,
+        saved,
+        token=f"owned-native-exit:{character['instance_id']}:{target['destination_id']}",
+        kind="transport_entered",
+        reference=target["destination_id"],
+    )
+    if not packets:
+        return
+    updated = db.execute(
+        "UPDATE dungeon_transition_outbox o SET mission_packets=o.mission_packets || %s "
+        "FROM dungeon_instances d WHERE d.instance_id=%s AND o.instance_id=d.instance_id "
+        "AND o.transition_revision=d.revision AND o.character_id=%s AND o.session_generation=%s "
+        "AND o.transition_kind='exit' AND o.status='pending' "
+        "AND o.source_map_id=%s AND o.source_instance_id=d.instance_id "
+        "AND o.destination_instance_id=0 AND o.destination_map_id=%s "
+        "AND o.destination_x=%s AND o.destination_y=%s AND o.destination_z=%s",
+        (
+            Jsonb([[opcode, payload.hex()] for opcode, payload in packets]),
+            character["instance_id"],
+            character["id"],
+            generation,
+            character["map_id"],
+            saved["map_id"],
+            saved["x"],
+            saved["y"],
+            saved["z"],
+        ),
+    )
+    if updated.rowcount != 1:
+        raise ValueError("Cemetery exit lost its pending stadium transition")
+
+
 def travel(
     db, store, account_id, generation, character, body, *, source_allowed, in_fight
 ):
@@ -152,25 +199,36 @@ def travel(
         raise ValueError("The requirements for this story portal are not met")
     queries = {"HasState": lambda state: has_state(character, state)}
     held = link.get("held_item")
-    if held is not None:
+    # Discovery unlocks the conversation. Only the following quest permits
+    # this exit, exactly as at the same public cemetery portal.
+    stadium = selected["id"] == "old-bonta-cemetery-1034" and (
+        character["map_id"],
+        link["source_id"],
+        link["destination_id"],
+        target["map_id"],
+    ) == (1034, 26233, 2374, 1035)
+    check_quests = held is not None or stadium
+    if check_quests:
         from wakfu_server.achievements import storage
+        from wakfu_server.dungeon_achievement_authority import queries_from_state
+
+        queries.update(queries_from_state(storage.load_locked(db, character["id"])))
+    if held is not None:
         from wakfu_server.combat_inventory_date_conditions import (
             complete_owned_item_quantity,
         )
-        from wakfu_server.dungeon_achievement_authority import queries_from_state
 
         if (
             complete_owned_item_quantity(character, (held["reference"],))
             < held["quantity"]
         ):
             raise ValueError("Owned native portal requires its actual held item")
-        queries.update(queries_from_state(storage.load_locked(db, character["id"])))
     if not dungeon_criteria.evaluate(
         store,
         target["criterion"],
         character=character,
         queries=queries,
-        bypass_mission_prerequisites=held is None,
+        bypass_mission_prerequisites=not check_quests,
     ):
         raise ValueError("Owned native portal item or world condition is not fulfilled")
     # Reviewed steps may identify the placed portal or its destination. Both
@@ -249,6 +307,8 @@ def travel(
         destination_for=lambda *_: destination,
         _db=db,
     )
+    if stadium:
+        _stadium_arrival(db, store, character, generation, target)
     return dict(internal=False, outcome=outcome)
 
 
@@ -292,11 +352,15 @@ def handle_session(session, *, source_allowed, in_fight):
         if presentation is not None:
             owned_story_dispatch.publish(session, presentation)
     if presentation is None:
+        from wakfu_server.dungeon_transition_delivery import transition_quest_packets
+
         # The durable leave already rebound the destination. Publish committed
         # deltas directly; refreshing reward state against the stale source
         # character here would merge old coordinates into the new baseline.
         runtime.send_batch(
-            state.connection, state.service, result["outcome"]["packets"]
+            state.connection,
+            state.service,
+            transition_quest_packets(result["outcome"]["packets"]),
         )
         session.deliver_dungeon_transitions(before_action=True)
     else:

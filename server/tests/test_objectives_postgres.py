@@ -47,9 +47,9 @@ def definition(
             }
         ],
         "schedule": schedule or {"type": "daily", "timezone": "UTC"},
-        "rewards": rewards
-        if rewards is not None
-        else [{"kind": "kamas", "amount": 100}],
+        "rewards": (
+            rewards if rewards is not None else [{"kind": "kamas", "amount": 100}]
+        ),
     }
 
 
@@ -597,6 +597,7 @@ class ObjectivesPostgresTests(PostgresCase):
                 self.store, self.account, self.generation, self.character
             )
             self.assertEqual(blocked["delivered"], [])
+            self.assertTrue(blocked["objective_bag_pending"])
             self.assertEqual(
                 blocked["capacity_pending"], [("fixture-objective", "2026-10-15", 0)]
             )
@@ -621,8 +622,72 @@ class ObjectivesPostgresTests(PostgresCase):
         self.assertEqual(
             delivered["delivered"], [("fixture-objective", "2026-10-15", 0)]
         )
+        self.assertFalse(delivered["objective_bag_pending"])
+        self.assertFalse(replay["objective_bag_pending"])
         self.assertEqual(replay["packets"], [])
         self.assertEqual(len(delivered["character"]["inventory_items"]), filler_count)
+
+    def test_full_bag_backlog_validates_every_row_and_reuses_capacity_per_poll(self):
+        from wakfu_server.achievements import rewards
+        from wakfu_server.custom_tasks import reward_delivery
+        from wakfu_server.inventory_move import ACQUISITION_STACKS
+
+        self.add_definition(target=1, rewards=[{"aeV": 5, "ckl": [27083, 100]}])
+        self.ingest(851, at=datetime(2026, 10, 15, 12, tzinfo=timezone.utc))
+        self.assertEqual(self.run_worker()["processed"], 1)
+        maximum = ACQUISITION_STACKS[27083]["maximum"]
+        with self.store.connection() as db:
+            # All cells occupied, only three units of compatible stack space.
+            db.execute(
+                "INSERT INTO inventory_items(character_id,reference,quantity,container,slot) "
+                "SELECT character_id,27083,%s-CASE WHEN kind=0 AND s=0 THEN 3 ELSE 0 END,uid,s "
+                "FROM inventory_containers CROSS JOIN LATERAL generate_series(0,capacity-1) s "
+                "WHERE character_id=%s",
+                (maximum, self.character),
+            )
+            db.execute(
+                "INSERT INTO objectives_rewards(character_id,definition_key,period_key,reward_index,payload) "
+                "SELECT character_id,definition_key,period_key,i,jsonb_build_object('aeV',5,'ckl',"
+                "CASE i WHEN 247 THEN '[27083,3,2]'::jsonb WHEN 248 THEN '[27083,3]'::jsonb "
+                "WHEN 249 THEN '[27083,2147483648]'::jsonb ELSE jsonb_build_array(27083,100+i) END) "
+                "FROM objectives_rewards CROSS JOIN generate_series(1,249) i WHERE character_id=%s",
+                (self.character,),
+            )
+
+        def poll():
+            return reward_delivery.deliver(
+                self.store, self.account, self.generation, self.character
+            )
+
+        with patch.dict(os.environ, {"WAKFU_OBJECTIVES_MODE": "external"}):
+            with self.assertRaisesRegex(
+                ValueError, "Invalid native achievement reward parameters"
+            ):
+                poll()
+            with self.store.connection() as db:
+                db.execute(
+                    "UPDATE objectives_rewards SET payload=%s "
+                    "WHERE character_id=%s AND reward_index=249",
+                    (Jsonb({"aeV": 5, "ckl": [27083, 1]}), self.character),
+                )
+            with (
+                patch.object(
+                    self.store, "character", wraps=self.store.character
+                ) as load,
+                patch.object(rewards, "grant", wraps=rewards.grant) as grant,
+            ):
+                result = poll()
+                self.assertEqual([key[2] for key in result["delivered"]], [248])
+                self.assertEqual(len(result["capacity_pending"]), 249)
+                self.assertEqual(grant.call_count, 4)
+                self.assertEqual(load.call_count, 1)
+                grant.reset_mock()
+                load.reset_mock()
+                retry = poll()
+                self.assertEqual(retry["packets"], [])
+                self.assertEqual(len(retry["capacity_pending"]), 249)
+                self.assertEqual(grant.call_count, 2)
+                self.assertEqual(load.call_count, 1)
 
     def test_committed_ingress_and_progress_notify_but_rolled_back_ingress_is_silent(
         self,
@@ -815,9 +880,10 @@ class ObjectivesPostgresTests(PostgresCase):
         def region(map_id, x, y):
             return {(100, 0): 77, (100, 1): 78, (200, 0): 90}.get((map_id, x), None)
 
-        with patch.dict(
-            os.environ, {"WAKFU_OBJECTIVES_MODE": "external"}, clear=False
-        ), patch.object(territory_cells, "region_at", side_effect=region):
+        with (
+            patch.dict(os.environ, {"WAKFU_OBJECTIVES_MODE": "external"}, clear=False),
+            patch.object(territory_cells, "region_at", side_effect=region),
+        ):
             with self.store.connection() as db:
                 db.execute(
                     "UPDATE characters SET map_id=100,instance_id=0,x=0,y=0 WHERE id=%s",
@@ -1220,13 +1286,13 @@ class ObjectivesPostgresTests(PostgresCase):
             native_summon_registrations={},
         )
         packet = (19531, b"normal-fight-result")
-        with patch.dict(
-            os.environ, {"WAKFU_OBJECTIVES_MODE": "external"}, clear=False
-        ), patch(
-            "wakfu_server.combat.combat_terminal_metadata.registered_summon_actor_ids",
-            return_value=frozenset(),
-        ), patch(
-            "wakfu_server.combat.fight_store._write_terminal_checkpoint"
+        with (
+            patch.dict(os.environ, {"WAKFU_OBJECTIVES_MODE": "external"}, clear=False),
+            patch(
+                "wakfu_server.combat.combat_terminal_metadata.registered_summon_actor_ids",
+                return_value=frozenset(),
+            ),
+            patch("wakfu_server.combat.fight_store._write_terminal_checkpoint"),
         ):
             first = settle_shared(
                 self.store,

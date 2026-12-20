@@ -1,10 +1,10 @@
 """Sn point-mover bLF gates run before movement resources or events commit."""
+
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from wakfu_server.combat_state import Actor, Fight
-
 
 MAP_ID = 910
 SOURCE_SHA256 = "eb36ad4b882069928893bdd5d7a0a360adcef2e71ce23f65386f446393dc0835"
@@ -219,9 +219,9 @@ class NativeWalkSurfacePolicyTests(unittest.TestCase):
         )
         actor.physical_radius = radius
         actor.native_death_status = {
-            "source": "fresh.bjo.constructor"
-            if kind == "bjo"
-            else "fresh.bjm.constructor",
+            "source": (
+                "fresh.bjo.constructor" if kind == "bjo" else "fresh.bjm.constructor"
+            ),
             "actor_kind": kind,
             "mwD": False,
             "dtM_status": None,
@@ -299,28 +299,23 @@ class NativeWalkSurfacePolicyTests(unittest.TestCase):
                 self.assertEqual(actor.position, (2, 56, 0))
 
     def _planner_fixture(self, *, kind="bje", radius=0, special_jump=False):
+        from wakfu_server.combat_geometry import published_geometry
+        from wakfu_server.combat_qi_surface_catalog import native_qi_surface_provenance
         from wakfu_server.combat_walk_surface_policy import (
             native_npc_walk_blocked_cells,
         )
         from wakfu_server.combat_tactical_ai import _distances, _nearest_distance
 
-        cells = {
-            (1, 56, 0),
-            (2, 56, 0),
-            (3, 56, 0),
-            (1, 55, 0),
-            (2, 55, 3),
-            (3, 55, 0),
-        }
-        edges = set()
-        for route in (
-            [(1, 56, 0), (2, 56, 0), (3, 56, 0)],
-            [(1, 56, 0), (1, 55, 0), (2, 55, 3), (3, 55, 0), (3, 56, 0)],
-        ):
-            edges.update(zip(route, route[1:]))
+        # The direct floor has bLF=7 (fight sterile). All six floors are
+        # rendered, including the four-step detour, so ground is independent.
+        start, via, goal = (-97, 8, -48), (-96, 8, -49), (-95, 8, -47)
+        detour = [start, (-97, 9, -46), (-96, 9, -47), (-95, 9, -47), goal]
+        cells = set(detour) | {via}
+        edges = set(zip(detour, detour[1:])) | {(start, via), (via, goal)}
+        self.assertTrue(edges <= published_geometry(1358).edges)
         actor = SimpleNamespace(
             id=7,
-            position=(1, 56, 0),
+            position=start,
             hp=100,
             physical_radius=radius,
             native_death_status={"actor_kind": kind},
@@ -331,10 +326,7 @@ class NativeWalkSurfacePolicyTests(unittest.TestCase):
             actors={7: actor},
             walkable=cells,
             edges=edges,
-            native_qi_surface_provenance={
-                "map_id": MAP_ID,
-                "source_sha256": SOURCE_SHA256,
-            },
+            native_qi_surface_provenance=native_qi_surface_provenance(1358),
         )
         return (
             fight,
@@ -344,13 +336,13 @@ class NativeWalkSurfacePolicyTests(unittest.TestCase):
             native_npc_walk_blocked_cells,
         )
 
-    def test_npc_planner_avoids_mob_sterile_surface_and_keeps_alternate_path(self):
+    def test_npc_planner_avoids_fight_sterile_surface_and_keeps_alternate_path(self):
         fight, actor, distances, nearest_distance, _ = self._planner_fixture()
         reached = distances(fight, actor.position, actor.id)
-        self.assertNotIn((2, 56, 0), reached)
-        self.assertIn((3, 56, 0), reached)
+        self.assertNotIn((-96, 8, -49), reached)
+        self.assertIn((-95, 8, -47), reached)
         self.assertEqual(
-            nearest_distance(fight, actor, lambda cell: cell == (3, 56, 0)), 4
+            nearest_distance(fight, actor, lambda cell: cell == (-95, 8, -47)), 4
         )
 
     def test_npc_only_filter_does_not_change_bjo_jump_or_radius_planning(self):
@@ -369,7 +361,7 @@ class NativeWalkSurfacePolicyTests(unittest.TestCase):
                 return_value=set(),
             ):
                 reached = distances(fight, actor.position, actor.id)
-            self.assertIn((2, 56, 0), reached)
+            self.assertIn((-96, 8, -49), reached)
 
 
 if __name__ == "__main__":

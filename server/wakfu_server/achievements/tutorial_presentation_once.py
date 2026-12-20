@@ -11,6 +11,13 @@ import time
 
 from . import storage
 
+# (group, scenario, original initializer) -> (fresh scene, matching close).
+# Lua 1961/15657 runs startCine again with the current player and the
+# authenticated Hadibal UID. Only 15658 needs that new scene's local state.
+_INDEPENDENT_SCENES = {
+    ("kelba-port-package", 1961, 15772): (15657, 15658),
+}
+
 
 def register_context(db, character, token):
     """Record one authenticated loaded client context, not every visible chunk."""
@@ -39,7 +46,7 @@ def register_context(db, character, token):
 
 
 def claim_group_event(db, character, group, scenario, event):
-    """Deliver an atomic narrative only in its first owned run/client context.
+    """Deliver each scene once in the client context owning its initialization.
 
     Mixed native initialization must precede dependent crew dialogue. A new
     connection never replays initialization or addresses its vanished actors.
@@ -82,13 +89,33 @@ def claim_group_event(db, character, group, scenario, event):
         instance_id=character["instance_id"],
         token=context["payload"]["token"],
     )
+    initializer = group["initializers"][str(scenario)]
+    receipt = dict(
+        kind="tutorial_presentation_group_event", scenario=scenario, event=event
+    )
     if admission is None:
         if event != group["start_event"]:
             return False
         storage.record_event(db, character["id"], key, identity)
     elif admission["payload"] != identity:
-        return False
-    initializer = group["initializers"][str(scenario)]
+        scene = _INDEPENDENT_SCENES.get((group["id"], scenario, initializer))
+        if (
+            scene is None
+            or event not in scene
+            or admission["payload"].get("instance_id") != character["instance_id"]
+        ):
+            return False
+        # Preserve the original event keys so a reconnect cannot replay a
+        # previously offered scene. A second disconnect invalidates its close.
+        if event == scene[0]:
+            receipt["token"] = identity["token"]
+        else:
+            start = db.execute(
+                "SELECT payload FROM character_achievement_events WHERE character_id=%s AND event_key=%s",
+                (character["id"], f"{key}:event:{scenario}:{scene[0]}"),
+            ).fetchone()
+            if start is None or start["payload"].get("token") != identity["token"]:
+                return False
     if (
         event != initializer
         and db.execute(
@@ -102,7 +129,7 @@ def claim_group_event(db, character, group, scenario, event):
         db,
         character["id"],
         f"{key}:event:{scenario}:{event}",
-        dict(kind="tutorial_presentation_group_event", scenario=scenario, event=event),
+        receipt,
     )
 
 

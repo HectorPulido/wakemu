@@ -1,4 +1,5 @@
 """Actual equipment plan pins definitions across factories and checkpoint JSON."""
+
 from copy import deepcopy
 import json
 import unittest
@@ -183,6 +184,81 @@ class OwnedEquipmentPinTests(unittest.TestCase):
         ] = 28871
         with self.assertRaisesRegex(ValueError, "integrity"):
             compiled_for_fight(restored, self.compiled)
+
+    def test_event_qualification_shares_immutable_pins_only_until_next_delivery(self):
+        from dataclasses import replace
+        from unittest.mock import patch
+        from wakfu_server import combat_equipment_finish as finish
+        from wakfu_server import combat_owned_equipment_pin as pins
+        from wakfu_server.combat_equipment_external_events import deliver_scoped_pairs
+        from wakfu_server.combat_static_catalogs import ImmutableCatalog
+
+        _, (fight, _) = self.pin()
+        character, authority = self.equipped()
+        character.update(id=8, account_id=4)
+        character["inventory_items"][0].update(uid=501, character_id=8)
+        character["builds"][0]["equipment"] = proto_field(
+            10, proto_field(8, 501) + proto_field(16, 10)
+        ).hex()
+        fight.actors[8] = replace(fight.actors[7], id=8, owner_id=4)
+        fight, _ = pin_transaction(
+            fight, character, authority, self.compiled, self.registry, owner_id=4
+        )
+        records = fight.native_owned_equipment_sources
+        expected = []
+        fight.native_owned_equipment_initializations = {}
+        for actor_id in (8, 7):
+            preparation = preparation_for_actor(fight, actor_id, self.compiled)
+            (source,) = preparation["sources"]
+            fields = (
+                "uid",
+                "reference",
+                "source_reference",
+                "attachment_field",
+                "roots",
+            )
+            fight.native_owned_equipment_initializations[actor_id] = dict(
+                sources=[{key: source[key] for key in fields}]
+            )
+            states = pins.execution_state_references(source, preparation["compiled"])
+            expected.append((actor_id, source, states))
+        with patch.object(
+            pins, "compiled_for_fight", wraps=compiled_for_fight
+        ) as build:
+            self.assertEqual(finish._qualified_sources(fight), tuple(expected))
+            self.assertEqual(build.call_count, 1)
+            restored = pins._plain(records)
+            fight.native_owned_equipment_sources = restored
+            self.assertEqual(
+                finish._qualified_sources(fight),
+                tuple(
+                    (actor, pins._plain(source), states)
+                    for actor, source, states in expected
+                ),
+            )
+            self.assertEqual(build.call_count, 3)
+            fight.native_owned_equipment_sources = records
+
+        channels = []
+
+        def replay(event, **kwargs):
+            channels.append(event.channel)
+            records["7"] = ImmutableCatalog(dict(restored["7"], sha256="bad"))
+            return ()
+
+        dispatcher = SimpleNamespace(
+            native_retention=SimpleNamespace(
+                fight=fight, view=lambda: SimpleNamespace(entries=())
+            ),
+            native_clone_authority=object(),
+            replay_event=replay,
+        )
+        with patch.object(finish, "_scope", return_value=frozenset({1})):
+            with self.assertRaisesRegex(ValueError, "integrity"):
+                deliver_scoped_pairs(
+                    dispatcher, event_id=1004, recipients=((8, 6), (8, 60))
+                )
+        self.assertEqual(channels, [6])
 
     def test_repeat_pin_and_foreign_owner_are_rejected_without_mutating_pin(self):
         character, (pinned, _) = self.pin()

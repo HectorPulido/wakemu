@@ -1,12 +1,29 @@
 import unittest
 import struct
 
-from wakfu_server.characters.ecology_feedback import describe, information
+from wakfu_server.ecology_feedback import describe, information
 
 
 class EcologyFeedbackTests(unittest.TestCase):
+    def test_unmanaged_family_reports_actual_population_and_affinity_only(self):
+        for before, after in ((33, 34), (34, 33)):
+            receipt = dict(
+                before_value=0,
+                after_value=0,
+                evidence=dict(
+                    before_population=before,
+                    after_population=after,
+                    minimum=None,
+                    maximum=None,
+                ),
+            )
+            self.assertEqual(
+                describe(receipt),
+                f"Population {before} → {after}. Affinity Neutral → Neutral.",
+            )
+
     def test_native_information_subtype_four_uses_utf8_signed_short_length(self):
-        text = "Ecosistema: á"
+        text = "Population 2 → 3"
         opcode, body = information(text)
         encoded = text.encode("utf-8")
         self.assertEqual(349, opcode)
@@ -20,7 +37,7 @@ class EcologyFeedbackTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     information(invalid)
 
-    def test_worsening_transition_uses_actual_negative_affinity_and_spanish_decimal(
+    def test_worsening_transition_uses_actual_negative_affinity_and_decimal_point(
         self,
     ):
         receipt = {
@@ -36,9 +53,9 @@ class EcologyFeedbackTests(unittest.TestCase):
             },
         }
         message = describe(receipt)
-        self.assertIn("empeora el equilibrio", message)
-        self.assertIn("0,25 puntos hacia Stasis", message)
-        self.assertIn("0,25% Wakfu → Neutral", message)
+        self.assertIn("disrupted the balance", message)
+        self.assertIn("0.25 points toward Stasis", message)
+        self.assertIn("0.25% Wakfu → Neutral", message)
 
     def test_neutral_inside_band_and_equal_distance_do_not_claim_a_reward(self):
         inside = {
@@ -63,10 +80,10 @@ class EcologyFeedbackTests(unittest.TestCase):
                 "distance_after": 1,
             },
         }
-        self.assertIn("mantiene el equilibrio", describe(inside))
-        self.assertIn("sin cambio de afinidad", describe(inside))
-        self.assertIn("no reduce el desequilibrio", describe(outside_but_equal))
-        self.assertNotIn("puntos hacia", describe(outside_but_equal))
+        self.assertIn("maintained the balance", describe(inside))
+        self.assertIn("Affinity did not change", describe(inside))
+        self.assertIn("left the imbalance unchanged", describe(outside_but_equal))
+        self.assertNotIn("points toward", describe(outside_but_equal))
 
     def test_saturated_receipt_reports_zero_actual_change(self):
         receipt = {
@@ -82,9 +99,9 @@ class EcologyFeedbackTests(unittest.TestCase):
             },
         }
         message = describe(receipt)
-        self.assertIn("mejora el equilibrio", message)
-        self.assertIn("sin cambio de afinidad", message)
-        self.assertNotIn("puntos hacia Wakfu", message)
+        self.assertIn("improved the balance", message)
+        self.assertIn("Affinity did not change", message)
+        self.assertNotIn("points toward Wakfu", message)
 
 
 if __name__ == "__main__":

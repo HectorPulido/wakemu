@@ -1,0 +1,521 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Survival Training. Collect fresh water and check the two physical traps in order on Sufokia. The water callback is 3195. Its separate type 12 points to an unrelated Amakna scene and does not grant progress.",
+  "definitions": [
+    {
+      "d": 4294,
+      "aHe": "IsAchievementActive(4294)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 717,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 8929,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 49,
+              "ckh": 63,
+              "cki": -60,
+              "ckj": 1135,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 8930,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8929)",
+          "ckd": [
+            {
+              "ckg": 71,
+              "ckh": 57,
+              "cki": -61,
+              "ckj": 1135,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 8931,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8930)",
+          "ckd": [
+            {
+              "ckg": 106,
+              "ckh": 32,
+              "cki": -60,
+              "ckj": 1135,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 8932,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8929) and IsAchievementObjectiveComplete(8930) and IsAchievementObjectiveComplete(8931)\r\nand IsAchievementObjectiveComplete(8924)",
+          "ckd": [
+            {
+              "ckg": 44,
+              "ckh": 76,
+              "cki": -59,
+              "ckj": 1135,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 8934,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8929) and IsAchievementObjectiveComplete(8930) and IsAchievementObjectiveComplete(8931)\r\nand IsAchievementObjectiveComplete(8922)",
+          "ckd": [
+            {
+              "ckg": 44,
+              "ckh": 84,
+              "cki": -59,
+              "ckj": 1135,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 8041,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            519358
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 8449,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21001,
+            12
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 36,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 4,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "sufokia-kokokobana-31111",
+      "quest_id": 4294,
+      "objective_id": 8929,
+      "mode": "gather",
+      "source": {
+        "x": 49.0,
+        "y": 63.0,
+        "z": -60.0,
+        "id": 31111,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "2_3",
+        "map_id": 1135,
+        "payload_hex": "02000000000b010000000d000001046f000000310000003fffc40001010101000f000000043134303400000007f00101",
+        "native_parameters": "1404",
+        "descriptor_id": 1404
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1404,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1706,
+            "clx": 25,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1748,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3194,
+                    "effect_type": 12,
+                    "criterion": "not IsHero()",
+                    "parameters": [
+                      "2340",
+                      "100"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3195,
+                    "effect_type": 1,
+                    "criterion": "",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1706,
+        "clx": 25,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1748,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3194,
+                "effect_type": 12,
+                "criterion": "not IsHero()",
+                "parameters": [
+                  "2340",
+                  "100"
+                ]
+              },
+              {
+                "native_class": "aLm",
+                "action_reference": 3195,
+                "effect_type": 1,
+                "criterion": "",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1748,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3194,
+            "effect_type": 12,
+            "criterion": "not IsHero()",
+            "parameters": [
+              "2340",
+              "100"
+            ]
+          },
+          {
+            "native_class": "aLm",
+            "action_reference": 3195,
+            "effect_type": 1,
+            "criterion": "",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          50,
+          63,
+          -60
+        ],
+        [
+          48,
+          63,
+          -60
+        ],
+        [
+          49,
+          62,
+          -60
+        ],
+        [
+          49,
+          64,
+          -60
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "2afc8a013d79c24015b34d334e826800d093baf8b9c0698d45f676a85052a324",
+      "timing_basis": "Three seconds from the original native action group.",
+      "evidence": "Journal marker 8929, exact Sufokia object and callback 3195. Only the completed gather qualifies."
+    },
+    {
+      "id": "sufokia-kokokobana-31113",
+      "quest_id": 4294,
+      "objective_id": 8930,
+      "mode": "gather",
+      "source": {
+        "x": 71.0,
+        "y": 57.0,
+        "z": -62.0,
+        "id": 31113,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "3_3",
+        "map_id": 1135,
+        "payload_hex": "02000000000b010000000d000001046f0000004700000039ffc200010101010002000000043133393300000000000101",
+        "native_parameters": "1393",
+        "descriptor_id": 1393
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1393,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1695,
+            "clx": 308,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1737,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3162,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4294)\r\nand IsAchievementObjectiveComplete(8929)\r\nand not IsAchievementObjectiveComplete(8930)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1695,
+        "clx": 308,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1737,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3162,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4294)\r\nand IsAchievementObjectiveComplete(8929)\r\nand not IsAchievementObjectiveComplete(8930)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1737,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3162,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4294)\r\nand IsAchievementObjectiveComplete(8929)\r\nand not IsAchievementObjectiveComplete(8930)",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          70,
+          57,
+          -60
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "2afc8a013d79c24015b34d334e826800d093baf8b9c0698d45f676a85052a324",
+      "timing_basis": "Three seconds from the original native action group.",
+      "evidence": "Journal marker 8930, exact Sufokia object and callback 3162. Only the completed gather qualifies."
+    },
+    {
+      "id": "sufokia-kokokobana-31112",
+      "quest_id": 4294,
+      "objective_id": 8931,
+      "mode": "gather",
+      "source": {
+        "x": 106.0,
+        "y": 32.0,
+        "z": -61.0,
+        "id": 31112,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "5_1",
+        "map_id": 1135,
+        "payload_hex": "02000000000b010000000d000001046f0000006a00000020ffc300010101010002000000043133393400000000000101",
+        "native_parameters": "1394",
+        "descriptor_id": 1394
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1394,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1696,
+            "clx": 308,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1738,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3163,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4294)\r\nand IsAchievementObjectiveComplete(8930)\r\nand not IsAchievementObjectiveComplete(8931)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1696,
+        "clx": 308,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1738,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3163,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4294)\r\nand IsAchievementObjectiveComplete(8930)\r\nand not IsAchievementObjectiveComplete(8931)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1738,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3163,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4294)\r\nand IsAchievementObjectiveComplete(8930)\r\nand not IsAchievementObjectiveComplete(8931)",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          105,
+          32,
+          -60
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "2afc8a013d79c24015b34d334e826800d093baf8b9c0698d45f676a85052a324",
+      "timing_basis": "Three seconds from the original native action group.",
+      "evidence": "Journal marker 8931, exact Sufokia object and callback 3163. Only the completed gather qualifies."
+    }
+  ]
+}

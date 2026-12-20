@@ -3,7 +3,7 @@
 The operator supplies an explicit reconstructed binding and the caller owns the
 session barrier, transaction, session.choose, commit/rollback and packet delivery.
 The item requirement must be backed by evidence; dialogue text is not executable
-policy. This module does not publish or activate quests.
+policy. Only a receipted delivery can trigger a published successor.
 """
 
 from dataclasses import dataclass
@@ -75,7 +75,7 @@ def settle(
     speaker_row may supply the caller's locked, publication-validated physical
     provider; it still passes the unchanged offered-edge authorization.
     """
-    from . import storage, wire
+    from . import mission_toolkit, storage, wire
     from .service import _owner, drain_rewards
     from wakfu_server.native_generic_rewards import _payment
 
@@ -150,15 +150,22 @@ def settle(
     event_key = f"native-quest-delivery:{binding.quest_id}:{binding.objective_id}"
     if not storage.record_event(db, character["id"], event_key, fact):
         raise ValueError("Quest delivery receipt is missing its progress")
+    successors = mission_toolkit.activate_earned_successor(
+        db, store, character, after, binding.quest_id, binding.objective_id, now_ms
+    )
     for identity, reward in intents:
         storage.claim_reward(db, character["id"], identity, "once", reward["d"], reward)
     storage.store(db, character["id"], after)
     packets = payment_packets + wire.changes(
-        character["id"], before, after, objectives, completed, now_ms
+        character["id"],
+        before,
+        after,
+        objectives,
+        completed,
+        now_ms,
+        definitions=successors,
     )
     packets.extend(drain_rewards(db, store, character))
-    from . import mission_toolkit
-
     for item in requirements:
         packets.extend(
             mission_toolkit.settle(

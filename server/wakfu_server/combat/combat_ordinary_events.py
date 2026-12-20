@@ -5,6 +5,7 @@ Qe.a emits L3/L4 after application. Ordinary actors have no carrier chain.
 Global recipients require an audited native iterator order when more than one
 manager has a matching global listener. No lifecycle event ID is synthesized.
 """
+
 from dataclasses import replace
 from contextvars import ContextVar
 from .combat_native_actor_lookup import native_actor
@@ -20,6 +21,7 @@ from . import combat_effect_area as _area_definitions
 from . import combat_area_property as _area_properties
 from . import combat_effect_area_geometry as _area_geometry
 from . import combat_fake_fighter as _fake_fighters
+from . import combat_summon_initialization as _summons
 
 _PURE_AREA_SOURCES = (
     _area_managers.registered_area_pv,
@@ -168,6 +170,41 @@ def _pure_area_recipient_read(fight, identity):
             for value in row.get("native_current_area_properties", ())
         )
     )
+
+
+_SOURCE_AREA_READ = _pure_area_recipient_read
+_SOURCE_ACTOR_LOOKUP = native_actor
+_SOURCE_DETACHED_LOOKUP = _summons.detached_actor
+_SOURCE_CONSTRUCTION = _summons._construction
+
+
+def _plain_actor_lookup(fight):
+    """Only a plain roster probe may separate two reads of one area proof."""
+    from .combat_retained_collections import OwnedMap
+    from .combat_state import Fight
+
+    if (
+        _pure_area_recipient_read is not _SOURCE_AREA_READ
+        or native_actor is not _SOURCE_ACTOR_LOOKUP
+        or _summons.detached_actor is not _SOURCE_DETACHED_LOOKUP
+        or _summons._construction is not _SOURCE_CONSTRUCTION
+        or _SOURCE_CONSTRUCTION.get()
+        or type(fight) is not Fight
+        or Fight.__getattribute__ is not object.__getattribute__
+        or "__getattr__" in Fight.__dict__
+        or "actors" in Fight.__dict__
+    ):
+        return False
+    actors = vars(fight).get("actors")
+    if type(actors) is OwnedMap:
+        for name in ("get", "__contains__", "__iter__", "__getattribute__"):
+            if getattr(OwnedMap, name) is not getattr(dict, name) or name in vars(
+                actors
+            ):
+                return False
+    elif type(actors) is not dict:
+        return False
+    return all(type(key) is int for key in actors)
 
 
 _PHASE_READ_PASS = object()
@@ -657,7 +694,7 @@ class OrdinaryHealingEvents:
             raise ValueError("Native source is not eXs")
         from .combat_state_managers import registered_area_pv
 
-        def verify_recipient(identity, *, retained_source=False):
+        def verify_recipient(identity, *, retained_source=False, checked_area=False):
             actor = native_actor(self.preview, identity)
             if actor is not None:
                 if (
@@ -683,9 +720,11 @@ class OrdinaryHealingEvents:
             # Healing/eXs still requires a fighter and its characteristics.
             from contextlib import nullcontext
 
-            guarded_area = _owns_phase_read_pass(
-                self
-            ) and not _pure_area_recipient_read(self.preview, identity)
+            guarded_area = (
+                _owns_phase_read_pass(self)
+                and not checked_area
+                and not _pure_area_recipient_read(self.preview, identity)
+            )
             boundary = (
                 self.replay._callback_read_boundary() if guarded_area else nullcontext()
             )
@@ -775,9 +814,11 @@ class OrdinaryHealingEvents:
             invocation.cell,
             event_ids,
             channel,
-            invocation.target_id
-            if invocation.target_id is not None
-            else invocation.caster_id,
+            (
+                invocation.target_id
+                if invocation.target_id is not None
+                else invocation.caster_id
+            ),
             parent,
             suppressed or 5 in flags,
             6 in flags,
@@ -944,13 +985,19 @@ class OrdinaryHealingEvents:
                             and identity not in self.preview.actors
                             and _pure_area_recipient_read(self.preview, identity)
                         )
+                        # The next lookup still resolves the live recipient.
+                        # Pass only this proof, never a manager or a result
+                        # across another recipient, source or callback.
+                        checked_area = pure_area and _plain_actor_lookup(self.preview)
                         if (
                             pure_reads
                             and identity not in self.preview.actors
                             and not pure_area
                         ):
                             self.replay.invalidate_read_pass()
-                        recipient = verify_recipient(identity)
+                        recipient = verify_recipient(
+                            identity, checked_area=checked_area
+                        )
                         if (
                             getattr(recipient, "native_is_area", False)
                             and not recipient.native_running_effect_manager
@@ -1174,9 +1221,11 @@ class OrdinaryResourceLossEvents(OrdinaryHealingEvents):
             self.events(effect, channel, plan, invocation),
             channel,
             invocation.target_id,
-            None
-            if invocation.native_trigger_context is None
-            else invocation.native_trigger_context["uid"],
+            (
+                None
+                if invocation.native_trigger_context is None
+                else invocation.native_trigger_context["uid"]
+            ),
             suppressed or 5 in flags,
             6 in flags,
             False,

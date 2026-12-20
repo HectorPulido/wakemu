@@ -1,4 +1,4 @@
-"""Environmental execution is authorized only by live map/instance occupancy.
+"""Gameplay requires live occupancy. Only terminal cleanup can run on vacancy.
 
 Use World's existing occupancy episodes, not persisted character coordinates,
 session expiry, database scans or a second simulation/presence registry.
@@ -26,6 +26,17 @@ def current(token, map_id, instance_id):
     return (
         token is not None and token[0].scope_presence(map_id, instance_id) == token[1]
     )
+
+
+def capture_cleanup(map_id, instance_id, *, vacancy):
+    """Vacancy is held across commit by World's scope barrier, never by a timer."""
+    if vacancy is None:
+        return capture(map_id, instance_id)
+    if vacancy["map_id"] != map_id or vacancy["world_instance_id"] != instance_id:
+        raise ValueError("Environmental cleanup crossed the reserved scope")
+    if _world is None or _world.scope_presence(map_id, instance_id) is not None:
+        return None
+    return (_world, None)
 
 
 def try_positions(token, map_id, instance_id):

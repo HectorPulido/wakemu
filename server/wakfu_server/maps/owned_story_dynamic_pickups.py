@@ -4,11 +4,17 @@ The scene placement and item award join are explicit reconstruction. Real native
 furniture templates, allocated instance identities, owner membership and prior
 victory receipts remain authoritative; no original static IE or loot is invented.
 """
+
 import struct
 
 from wakfu_server import owned_story_controller as controller
 from wakfu_server import owned_story_mechanics as mechanics
 from wakfu_server.achievements import storage, rewards
+
+# The pinned relic source predates the animation check. Template 21295
+# selects model 1442, whose 20682.anm only has 1_AnimStatique_1. Correct
+# the wire facing without changing the source digest of an existing UID.
+_PICKUP_FACINGS = {(17885, 21295, 0): 1}
 
 
 def policy(selected):
@@ -155,11 +161,14 @@ def packets(db, store, character):
         if not _available(db, character, row, selected, completed):
             continue
         publication = _publication(db, character, selected, row, create=True)
+        reference = row["item_reference"]
+        template = resolve_item(reference)["template_id"]
+        direction = row["direction"]
         item = dict(
-            item_ref=row["item_reference"],
-            template_id=resolve_item(row["item_reference"])["template_id"],
+            item_ref=reference,
+            template_id=template,
             item_uid=publication["uid"],
-            direction=row["direction"],
+            direction=_PICKUP_FACINGS.get((reference, template, direction), direction),
             virtual=False,
             **dict(zip(("x", "y", "z"), row["position"])),
         )

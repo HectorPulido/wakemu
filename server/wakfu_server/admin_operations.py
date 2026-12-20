@@ -1,10 +1,13 @@
 """Authenticated panel adapter to the isolated service lifecycle broker."""
+
 import json
 import os
 from pathlib import Path
 import re
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+
+from wakfu_server.admin_control import SERVICES
 
 
 class AdminOperations:
@@ -14,7 +17,7 @@ class AdminOperations:
             raise ValueError("Service controls are not configured")
         token = Path(token_path).read_text().strip()
         base = os.environ.get(
-            "WAKFU_ADMIN_CONTROL_URL", "http://admin-control:8094"
+            "WAKFU_ADMIN_CONTROL_URL", "http://admin-control:18085"
         ).rstrip("/")
         request = Request(
             base + path,
@@ -43,10 +46,10 @@ class AdminOperations:
     def restart_service(self, data, operator):
         if not isinstance(data, dict) or set(data) != {"service", "request_id"}:
             raise ValueError("Service and request_id are required")
-        if data["service"] not in {"world", "ecology", "shop", "ai", "profiler"}:
+        if data["service"] not in SERVICES:
             raise ValueError("Unsupported service")
         if not isinstance(data["request_id"], str) or not re.fullmatch(
-            r"[A-Za-z0-9_-]{1,100}", data["request_id"]
+            r"[A-Za-z0-9_-]{8,128}", data["request_id"]
         ):
             raise ValueError("Invalid restart request_id")
         result = self._control("/restart", data)

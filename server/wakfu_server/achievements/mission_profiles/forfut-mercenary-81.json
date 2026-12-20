@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "forfut-mercenary-81",
+  "evidence": [
+    "The Miseryeum is the active route for dungeon 101 via 25352 on 327. The final room on map 965 contains Viktoria-Franka Enstein 3735. Only authenticated dungeon completion qualifies."
+  ],
+  "bindings": [
+    {
+      "id": "forfut-2673-miseryeum",
+      "quest_id": 2673,
+      "objective_id": 5290,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 101
+      },
+      "maps": [
+        965
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

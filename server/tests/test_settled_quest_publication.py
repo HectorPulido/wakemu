@@ -106,6 +106,86 @@ class SettledQuestPublicationTests(unittest.TestCase):
         self.assertEqual(self.events[-1][1], saved)
         self.session.runtime.STORE.character.assert_called_once_with(8, 77)
 
+    def test_bistrogue_chest_refreshes_only_the_winners_signed_audience(self):
+        from wakfu_server import quest_npc
+        from wakfu_server.application.owned_story_generic_entry_dispatch import (
+            deliver_native_reward,
+        )
+
+        owner = dict(self.character, map_id=1250, instance_id=101, x=-91, y=-19, z=8)
+        source = quest_npc._reviewed_source()
+        self.enterContext(
+            patch.object(quest_npc, "scene_publication", return_value=(source,))
+        )
+        db = Mock()
+        db.execute.return_value.fetchall.return_value = [
+            item["row"]
+            for item in source["placements"]
+            if item["row"]["map_id"] == 1250
+        ]
+        snapshot = dict(
+            running=[4285, 4509], completed=[], objectives=[8959, 11681, 9255]
+        )
+        db.execute.return_value.fetchone.return_value = dict(snapshot=snapshot)
+        runtime = self.session.runtime
+        runtime.STORE.connection.return_value = nullcontext(db)
+        runtime.record = Mock()
+        sent = []
+        runtime.send = lambda _, service, opcode, body: sent.append((opcode, body))
+        runtime.send_batch = lambda _, service, packets: sent.extend(packets)
+        first, second, competing = (
+            -2251799935192016,
+            -2251799935192018,
+            -2251799934992018,
+        )
+        credit = (13832, struct.pack(">qi", owner["id"], 9255))
+        result = dict(
+            character=owner,
+            packets=[credit],
+            visual_packets=[],
+            notification_key=None,
+            replay=False,
+        )
+        deliver_native_reward(self.session, result, 31479)
+        self.assertEqual(sent[0], credit)
+        self.assertEqual([op for op, _ in sent], [13832, 12608, 12608])
+        self.assertEqual(
+            {struct.unpack_from(">q", body, 3)[0] for _, body in sent[1:]},
+            {first, second},
+        )
+
+        sent.clear()
+        db.reset_mock()
+        self.session.refresh_quest_speakers(
+            [
+                (13832, struct.pack(">qi", 999, 9255)),
+                (13312, credit[1]),
+                (13832, credit[1][:-1]),
+                (13832, struct.pack(">qi", owner["id"], 9254)),
+            ]
+        )
+        db.execute.assert_not_called()
+        self.assertFalse(sent)
+
+        # The 5714 audience takes precedence until its own terminal choice.
+        snapshot["running"].append(5714)
+        snapshot["objectives"].append(11723)
+        self.session.refresh_quest_speakers([credit])
+        self.assertEqual([op for op, _ in sent], [12304, 12608])
+        self.assertEqual(struct.unpack_from(">q", sent[-1][1], 3)[0], first)
+        sent.clear()
+        snapshot["objectives"].append(11699)
+        self.session.refresh_quest_speakers(
+            [(13832, struct.pack(">qi", owner["id"], 11699))]
+        )
+        self.assertEqual([op for op, _ in sent], [12304, 12608])
+        self.assertEqual(struct.unpack_from(">q", sent[0][1], 4)[0], competing)
+        self.assertEqual(struct.unpack_from(">q", sent[1][1], 3)[0], second)
+        sent.clear()
+        db.execute.return_value.fetchone.return_value = None
+        self.session.refresh_quest_speakers([credit])
+        self.assertFalse(any(op == 12608 for op, _ in sent))
+
     def test_empty_packets_skip_durable_reads_but_preserve_send_batch_contract(self):
         self.session.publish_settled_quest_packets([])
         self.session.runtime.STORE.character.assert_not_called()

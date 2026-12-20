@@ -1,12 +1,39 @@
 import copy
 import unittest
-from wakfu_server.maps.dungeon_runtime_config import (
+from collections import OrderedDict
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from wakfu_server import dungeon_runtime_config
+from wakfu_server.dungeon_runtime_config import (
     prepare_configuration,
     plan_from_configuration,
     level_selector,
     pinned_configuration,
     canonical_hash,
 )
+
+
+class PinnedRows:
+    def __init__(self, config, host="first"):
+        self.info = SimpleNamespace(host=host, port=5432, dbname="world", user="game")
+        self.config = config
+        self.revision = "row-1"
+        self.loads = 0
+
+    def execute(self, sql, params):
+        revision, route, version = params
+        if (route, version) != ("test", 1):
+            raise AssertionError("Unexpected pinned row")
+        if self.config is None:
+            return SimpleNamespace(fetchone=lambda: None)
+        value = None
+        if self.revision != revision:
+            self.loads += 1
+            value = copy.deepcopy(self.config)
+        return SimpleNamespace(
+            fetchone=lambda: dict(revision=self.revision, value=value)
+        )
 
 
 class RuntimeConfigTests(unittest.TestCase):
@@ -129,6 +156,58 @@ class RuntimeConfigTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             pinned_configuration(Database(), "test", 1, expected_plan_hash="c" * 64)
+
+    @patch.object(dungeon_runtime_config, "_PINNED", new_callable=OrderedDict)
+    def test_repeated_pin_shares_only_geometry_and_rechecks_run_hash(self, cache):
+        self.topology["exploration_geometry"] = dict(
+            cells=[[0, 0, 0], [1, 0, 0]], edges=[[[0, 0, 0], [1, 0, 0]]]
+        )
+        db = PinnedRows(self.configuration())
+        first = pinned_configuration(db, "test", 1)
+        geometry = first["topology"]["exploration_geometry"]
+        with self.assertRaises(TypeError):
+            geometry["edges"][0][0][0] = 7
+        first["topology"]["rooms"][0]["cells"].clear()
+        first["compiled_plan"]["rooms"][0]["monsters"][0]["count"] = 99
+        first["route"]["key"] = "another instance"
+        with patch.object(
+            dungeon_runtime_config, "canonical_hash", side_effect=AssertionError
+        ):
+            second = pinned_configuration(db, "test", 1, expected_plan_hash="b" * 64)
+            with self.assertRaisesRegex(ValueError, "differs from existing run"):
+                pinned_configuration(db, "test", 1, expected_plan_hash="c" * 64)
+        self.assertEqual(second, db.config)
+        self.assertIs(second["topology"]["exploration_geometry"], geometry)
+        self.assertEqual(db.loads, 1)
+        self.assertEqual(len(cache), 1)
+
+    @patch.object(dungeon_runtime_config, "_PINNED", new_callable=OrderedDict)
+    def test_pin_revalidates_replaced_rows_and_never_masks_missing_rows(self, cache):
+        db = PinnedRows(self.configuration())
+        pinned_configuration(db, "test", 1)
+        for key in ("route", "topology", "plan"):
+            with self.subTest(key=key):
+                db.revision = "replacement"
+                db.config = self.configuration()
+                db.config["evidence_hashes"][key] = "0" * 64
+                with self.assertRaisesRegex(ValueError, "hash mismatch"):
+                    pinned_configuration(db, "test", 1)
+        db.config = None
+        with self.assertRaisesRegex(ValueError, "missing"):
+            pinned_configuration(db, "test", 1)
+        self.assertEqual(len(cache), 1)
+
+    @patch.object(dungeon_runtime_config, "_PINNED", new_callable=OrderedDict)
+    def test_pin_is_source_specific_and_bounded(self, cache):
+        sources = [PinnedRows(self.configuration(), host) for host in ("a", "b", "c")]
+        for db in sources:
+            db.config["provenance"] = db.info.host
+            self.assertEqual(
+                pinned_configuration(db, "test", 1)["provenance"], db.info.host
+            )
+        self.assertEqual(len(cache), 2)
+        pinned_configuration(sources[0], "test", 1)
+        self.assertEqual(sources[0].loads, 2)
 
 
 if __name__ == "__main__":

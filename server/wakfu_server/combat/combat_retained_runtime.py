@@ -1,4 +1,5 @@
 """Persisted central fresh-cast retention registry, including native groups."""
+
 from .combat_owned_container_facts import OwnedContainerFacts
 from .combat_owned_container_row import OwnedContainerRow
 
@@ -216,7 +217,7 @@ def _retained_read_population(fight, *, runtime=None):
     ]
 
 
-def native_retained_condition_reader(fight):
+def native_retained_condition_reader(fight, *, _fallback=None):
     """Return one lazy read snapshot for a pure condition projection/query.
 
     The caller discards this reader when the query returns. It must never be
@@ -245,10 +246,15 @@ def native_retained_condition_reader(fight):
                 for entry in selected.entries
             )
         if population is None:
+            if _fallback is not None:
+                _fallback.append(True)
             population = _native_retained_condition_population(fight)
         return population.get(actor_id, ())
 
     return read
+
+
+_SOURCE_CONDITION_READER = native_retained_condition_reader
 
 
 def native_retained_condition_effects(fight, actor_id):
@@ -688,9 +694,11 @@ class NativeRetainedRuntime:
                 row["effect_class"],
                 invocation.reference,
                 owner_uid=row.get("state_uid"),
-                manager_id=row["caster_id"]
-                if definition["owner_on_caster"]
-                else row["target_id"],
+                manager_id=(
+                    row["caster_id"]
+                    if definition["owner_on_caster"]
+                    else row["target_id"]
+                ),
                 definition_type=definition["definition_type"],
                 definition_dispellable=definition["definition_dispellable"],
                 **container,
@@ -852,9 +860,9 @@ class NativeRetainedRuntime:
                 -1,
                 manager_id=state.target_id,
                 definition_type=0,
-                state_unremovable=flags["unremovable"]
-                if state.protected is None
-                else state.protected,
+                state_unremovable=(
+                    flags["unremovable"] if state.protected is None else state.protected
+                ),
                 state_dispellable=flags["dispellable"],
                 **container,
             )
@@ -1717,15 +1725,19 @@ class NativeRetainedRuntime:
         uid = (
             _healing_uid
             if _healing_uid is not None
-            else _damage_uid
-            if _damage_uid is not None
             else (
-                invocation.native_delayed_uid
-                if invocation.native_delayed_uid is not None
-                else invocation.native_running_uid
-                if effect["effect_class"] == 1080
-                and invocation.native_running_uid is not None
-                else self.fight.allocate_effect_uid()
+                _damage_uid
+                if _damage_uid is not None
+                else (
+                    invocation.native_delayed_uid
+                    if invocation.native_delayed_uid is not None
+                    else (
+                        invocation.native_running_uid
+                        if effect["effect_class"] == 1080
+                        and invocation.native_running_uid is not None
+                        else self.fight.allocate_effect_uid()
+                    )
+                )
             )
         )
         payload = group_payload(
@@ -1745,9 +1757,11 @@ class NativeRetainedRuntime:
                 else context.timing_payload
             ),
             initial_value=initial_value,
-            context_payload=None
-            if invocation.native_context_hex is None
-            else bytes.fromhex(invocation.native_context_hex),
+            context_payload=(
+                None
+                if invocation.native_context_hex is None
+                else bytes.fromhex(invocation.native_context_hex)
+            ),
         )
         if (
             effect["effect_class"] in DEFERRED_RUNNERS
@@ -1770,9 +1784,11 @@ class NativeRetainedRuntime:
                 timing_payload=context.timing_payload,
                 container_type=container["container_type"],
                 container_id=identity,
-                context_payload=None
-                if invocation.native_context_hex is None
-                else bytes.fromhex(invocation.native_context_hex),
+                context_payload=(
+                    None
+                    if invocation.native_context_hex is None
+                    else bytes.fromhex(invocation.native_context_hex)
+                ),
             )
         record = RetainedEffect(
             uid,
@@ -1910,9 +1926,9 @@ class NativeRetainedRuntime:
                 self.fight.id,
                 self.action_id,
                 effect_class=row["effect_class"],
-                target_id=record.manager_id
-                if row["target_id"] is None
-                else row["target_id"],
+                target_id=(
+                    record.manager_id if row["target_id"] is None else row["target_id"]
+                ),
                 uid=uid,
                 running_effect_payload=bytes.fromhex(row["payload"]),
             )
@@ -2077,12 +2093,14 @@ class NativeRetainedRuntime:
             raise ValueError("Native retained insertion order is inconsistent")
         view = NativeRetainedEffectView(
             self.fight,
-            _retained_read_population(self.fight, runtime=self)
-            if type(self) is NativeRetainedRuntime
-            else [
-                _retained_record(self.fight.native_retained_records[uid])
-                for uid in self.fight.native_retained_order
-            ],
+            (
+                _retained_read_population(self.fight, runtime=self)
+                if type(self) is NativeRetainedRuntime
+                else [
+                    _retained_record(self.fight.native_retained_records[uid])
+                    for uid in self.fight.native_retained_order
+                ]
+            ),
             population_verified_complete=self.fight.native_retained_tracking,
             _manager_pass=managers,
             _wire_pass=wire_pass,
@@ -2182,9 +2200,11 @@ class NativeRetainedRuntime:
                     self.fight.id,
                     self.action_id,
                     effect_class=row["effect_class"],
-                    target_id=entry.manager_id
-                    if row["target_id"] is None
-                    else row["target_id"],
+                    target_id=(
+                        entry.manager_id
+                        if row["target_id"] is None
+                        else row["target_id"]
+                    ),
                     uid=entry.uid,
                     running_effect_payload=bytes.fromhex(row["payload"]),
                 )
@@ -2194,14 +2214,16 @@ class NativeRetainedRuntime:
                 exists=lambda uid, old=previous: uid
                 in self.fight.native_owned_group_effects
                 or (old is not None and old[0](uid)),
-                remove=lambda uid, old=previous: self.remove_group(uid)
-                if uid in self.fight.native_owned_group_effects
-                else old[1](uid),
-                validate=lambda entry, old=previous, group_validate=validate: group_validate(
-                    entry
-                )
-                if entry.uid in self.fight.native_owned_group_effects
-                else old[2](entry),
+                remove=lambda uid, old=previous: (
+                    self.remove_group(uid)
+                    if uid in self.fight.native_owned_group_effects
+                    else old[1](uid)
+                ),
+                validate=lambda entry, old=previous, group_validate=validate: (
+                    group_validate(entry)
+                    if entry.uid in self.fight.native_owned_group_effects
+                    else old[2](entry)
+                ),
             )
         return removal
 

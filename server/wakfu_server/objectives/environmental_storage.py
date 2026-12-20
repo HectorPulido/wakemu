@@ -3,6 +3,7 @@
 The caller owns session/account/character locks and the transaction. Event rows
 serialize contributions; a catalog row never creates an enabled gameplay policy.
 """
+
 from hashlib import sha256
 import json
 
@@ -606,16 +607,20 @@ def _view(db, event, profile, participant, now_ms):
             publication,
             state_ordinal=status["state_ordinal"],
             variable_names=[row["name"] for row in rows],
-            native_time=publication["native_time"]
-            if publication["time_mode"] == "constant"
-            else rules.remaining_ms(countdown, now_ms),
+            native_time=(
+                publication["native_time"]
+                if publication["time_mode"] == "constant"
+                else rules.remaining_ms(countdown, now_ms)
+            ),
         )
         variables = [
             dict(
                 variable_index=row["variable_index"],
-                value=row["constant_value"]
-                if row["objective_key"] is None
-                else progress.get(row["objective_key"], 0),
+                value=(
+                    row["constant_value"]
+                    if row["objective_key"] is None
+                    else progress.get(row["objective_key"], 0)
+                ),
             )
             for row in rows
         ]
@@ -722,6 +727,31 @@ def _view(db, event, profile, participant, now_ms):
     )
 
 
+def _expire_locked(db, map_id, world_instance_id, now_ms, *, event_id=None):
+    """Settle under the scope lock. Only an occupied owner can claim rewards."""
+    target = "" if event_id is None else " AND instance_id=%s"
+    params = (map_id, world_instance_id, now_ms)
+    expired = db.execute(
+        "UPDATE environmental_event_instances SET state='expired',terminal_at_ms=deadline_ms,revision=revision+1 "
+        "WHERE map_id=%s AND world_instance_id=%s AND state IN ('proposed','active') AND deadline_ms<=%s"
+        + target
+        + " RETURNING *",
+        params if event_id is None else (*params, event_id),
+    ).fetchall()
+    for event in expired:
+        profile = _event_profile(db, event)
+        if profile["mode"] == "competitive":
+            from .environmental_evaluation import competition_finish
+
+            event = competition_finish(db, event, profile, now_ms)
+        _queue_cleanup(db, event, now_ms)
+        for participant in db.execute(
+            "SELECT * FROM environmental_participants WHERE instance_id=%s",
+            (event["instance_id"],),
+        ).fetchall():
+            _outbox(db, event, participant, "expired", now_ms)
+
+
 def refresh(
     db, *, account_id, character_id, location, now_ms, groups=None, wait_for_scope=True
 ):
@@ -738,23 +768,7 @@ def refresh(
         return dict(instances=[], deliveries=[], inactive_scope=True)
     if not presence.current(occupied, location["map_id"], location["instance_id"]):
         return dict(instances=[], deliveries=[], inactive_scope=True)
-    expired = db.execute(
-        "UPDATE environmental_event_instances SET state='expired',terminal_at_ms=deadline_ms,revision=revision+1 "
-        "WHERE map_id=%s AND world_instance_id=%s AND state IN ('proposed','active') AND deadline_ms<=%s RETURNING *",
-        (location["map_id"], location["instance_id"], now_ms),
-    ).fetchall()
-    for event in expired:
-        profile = _event_profile(db, event)
-        if profile["mode"] == "competitive":
-            from .environmental_evaluation import competition_finish
-
-            event = competition_finish(db, event, profile, now_ms)
-        _queue_cleanup(db, event, now_ms)
-        for participant in db.execute(
-            "SELECT * FROM environmental_participants WHERE instance_id=%s",
-            (event["instance_id"],),
-        ).fetchall():
-            _outbox(db, event, participant, "expired", now_ms)
+    _expire_locked(db, location["map_id"], location["instance_id"], now_ms)
     for event in db.execute(
         "UPDATE environmental_event_instances SET state='active',revision=revision+1 "
         "WHERE map_id=%s AND world_instance_id=%s AND state='proposed' AND started_at_ms<=%s "
@@ -807,6 +821,9 @@ def refresh(
             "AND region_id=%s ORDER BY profile_key,version",
             (location["map_id"], location["region_id"]),
         ).fetchall()
+    from .environmental_admission import Admission, prepare
+
+    waiting = set()
     for profile in profiles:
         _objectives(db, profile)
         if not profile["level_min"] <= level["level"] <= profile["level_max"]:
@@ -871,24 +888,18 @@ def refresh(
                 ).fetchone()
         if event["state"] not in ("proposed", "active"):
             continue
+        admission = prepare(
+            db, event, profile, groups=groups, scheduled=scheduled, now_ms=now_ms
+        )
+        if admission is Admission.WAITING:
+            waiting.add(event["instance_id"])
+        if admission is not Admission.READY:
+            continue
         db.execute(
             "INSERT INTO environmental_participants(instance_id,character_id,account_id,joined_at_ms) "
             "VALUES(%s,%s,%s,%s) ON CONFLICT DO NOTHING",
             (event["instance_id"], character_id, account_id, now_ms),
         )
-        if profile["family"] in ("group_defeat", "monster_defeat", "monster_destroy"):
-            from .environmental_groups import bind_available
-
-            if groups is not None:
-                from .environmental_group_population import populate
-
-                populate(db, event, groups, now_ms=now_ms)
-            if profile["family"] != "monster_destroy":
-                bind_available(db, event)
-        elif profile["family"] == "resource_collect":
-            from .environmental_resource_population import populate
-
-            populate(db, event, now_ms=now_ms)
     instances = []
     for event in db.execute(
         "SELECT e.* FROM environmental_event_instances e JOIN environmental_participants p USING(instance_id) "
@@ -906,6 +917,8 @@ def refresh(
             None if selected is None else selected["instance_id"],
         ),
     ).fetchall():
+        if event["instance_id"] in waiting:
+            continue
         participant = db.execute(
             "SELECT * FROM environmental_participants WHERE instance_id=%s AND character_id=%s",
             (event["instance_id"], character_id),

@@ -4,6 +4,11 @@ from copy import deepcopy
 
 from wakfu_server import owned_world_light_trial as light
 
+START_HINT = (
+    "In the dark, stand at (-1, 0) and right-click the lever one tile west "
+    "of your character at (-2, 0)."
+)
+
 
 def validate(trial, sources):
     config = trial["program"]
@@ -20,11 +25,28 @@ def validate(trial, sources):
         raise ValueError("Light course gates need original Door identities")
 
 
+def start_released(program):
+    return program.get("stage") in {"active", "success"}
+
+
 def gate_effects(trial, current):
     config = trial["program"]
     program = current.get("program") or {}
-    switches = set(program.get("switches", ()))
+    released = start_released(program)
+    switches = set(program.get("switches", ())) if released else set()
     result = {}
+    # The starting lever occupies the first walkable corridor cell. Clear
+    # both native collision flags while the attempt owns the passage.
+    if program:
+        starter = config["start_source"]
+        result[starter] = dict(
+            kind="element_state",
+            object_id=starter,
+            state=1,
+            visible=not released,
+            usable=not released,
+            blocks_movement=not released,
+        )
     for gate in config["gates"]:
         closed = not set(gate["switches"]) <= switches
         row = dict(
@@ -178,7 +200,7 @@ def advance(trial, current, event):
             )
         )
     changed = after != current
-    if changed and (begin or event["kind"] == "interact"):
+    if changed and (begin or "gate_opened" in events or "expired" in events):
         effects.extend(gate_effects(trial, after))
     return dict(
         state=after,
@@ -196,6 +218,8 @@ def feedback(trial, current):
     if program is None:
         return []
     remaining = max(0, program["deadline_ms"] - program["last_ms"]) // 1000
+    if program["stage"] == "failed" and trial["id"] == "light-labyrinth":
+        return [dict(kind="information", text="Time expired. " + START_HINT)]
     return [
         dict(
             kind="information",

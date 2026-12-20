@@ -203,7 +203,7 @@ def _apply_wander_bulk(store, groups, harvests, world, proposal, *, world_epoch)
         # Read this map once, then update its captured rosters after each CAS.
         # The native spatial reservation below fences only one group's SQL
         # commit, never the whole batch or socket publication.
-        current_groups = groups.snapshot(*scope)
+        current_groups = groups.wander_snapshot(*scope)
         groups_by_id = {
             group.get("group_id", group.get("key", (None, None, None))[2]): group
             for group in current_groups
@@ -315,9 +315,7 @@ def _apply_wander_bulk(store, groups, harvests, world, proposal, *, world_epoch)
             "skip_reason": (
                 "budget"
                 if budget_exhausted
-                else "cas_or_guard"
-                if skipped_groups
-                else None
+                else "cas_or_guard" if skipped_groups else None
             ),
         }
 
@@ -349,9 +347,7 @@ def apply(store, groups, harvests, world, proposal, *, world_epoch):
                 status=(
                     "applied"
                     if outcomes
-                    else "duplicate"
-                    if episode_current
-                    else "stale"
+                    else "duplicate" if episode_current else "stale"
                 ),
                 applied_groups=sum(row["status"] == "applied" for row in outcomes),
                 skipped_groups=sum(row["status"] == "skipped" for row in outcomes),
@@ -396,6 +392,8 @@ def apply(store, groups, harvests, world, proposal, *, world_epoch):
     birth_edges = (
         _edges(scope[0]) if kind == "reproduction" and not publication else None
     )
+    if kind == "reproduction" and not publication and proposal.get("destination"):
+        domain.birth_habitat(scope[0], proposal["destination"])
     if kind != "wander":
         _warm_spatial_scope(scope)
     with groups.lock, harvests.lock:
@@ -409,7 +407,7 @@ def apply(store, groups, harvests, world, proposal, *, world_epoch):
             if any(m["id"] in excluded for m in proposal["expected_members"]):
                 return {"status": "harvesting"}
             if kind == "wander" and not publication:
-                current_groups = groups.snapshot(*scope)
+                current_groups = groups.wander_snapshot(*scope)
                 if _path_occupied(
                     proposal["packets"],
                     proposal["expected_members"],

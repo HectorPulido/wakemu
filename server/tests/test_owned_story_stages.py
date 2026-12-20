@@ -106,30 +106,107 @@ class OwnedStoryStageTests(unittest.TestCase):
             )
         )
 
+    def test_flex_provisional_footprint_stays_in_room_two_at_the_west_edge(self):
+        from wakfu_server.combat_encounter_scene_helpers import prepare_scene_roster
+        from wakfu_server.combat_actor_snapshot import native_actor_catalog
+        from wakfu_server.combat_obstacle_condition import footprint
+
+        config = json.loads(
+            (PROFILES / "ereboria-5057-flex-lab-1383.configuration.json").read_text()
+        )
+        selected = admission.controller.policy(config)
+        owner = dict(id=7, account_id=2, map_id=1383, instance_id=99, x=8, y=-33, z=0)
+        guards = [
+            dict(id=-i, ref=ref, map_id=1383, instance_id=99, x=x, y=y, z=0)
+            for i, (ref, x, y) in enumerate(
+                ((5397, 17, -34), (5398, 16, -34), (5398, 17, -35)), 1
+            )
+        ]
+        db = Mock()
+        db.execute.return_value.fetchone.side_effect = [
+            dict(current_room=2, status="active"),
+            dict(current_room=2, status="active"),
+            dict(status="available", members=guards, asset_map_id=1383),
+        ]
+        store = SimpleNamespace(connection=lambda: nullcontext(db))
+        completed = {"lab-owner-ready", "lab-flex-stage-1-settled"}
+        with (
+            patch(
+                "wakfu_server.dungeon_runtime.configuration_for_instance",
+                return_value=({}, config),
+            ),
+            patch.object(
+                admission.controller, "_scope", return_value=(selected, completed)
+            ),
+            patch("wakfu_server.owned_story_refresh.pending", return_value=None),
+            patch(
+                "wakfu_server.achievements.storage.load_locked",
+                return_value=dict(
+                    running=[5057],
+                    objectives=[10514],
+                ),
+            ),
+            patch(
+                "wakfu_server.npc_actor_identity.allocate_block", return_value=100000
+            ),
+        ):
+            stage = admission.prepare(store, owner, guards)
+            members, _ = prepare_scene_roster(
+                store,
+                owner,
+                guards,
+                mission_allies=stage["mission_allies"],
+                helper_cells=stage["helper_cells"],
+            )
+        cells = {tuple(c) for c in config["topology"]["rooms"][1]["cells"]}
+        self.assertEqual(stage["helper_cells"], cells)
+        self.assertNotIn((6, -34, 0), cells)
+        self.assertEqual(tuple(members[:-1]), tuple(guards))
+        helper = members[-1]
+        self.assertEqual(helper["ref"], 5400)
+        center = tuple(helper[k] for k in "xyz")
+        radius = native_actor_catalog()["npc_profiles"]["5400"]["physical_radius"]
+        self.assertTrue(
+            {(x, y, center[2]) for x, y in footprint(center, radius)} <= cells
+        )
+
     def test_owned_stage_admits_native_ally_only_for_exact_durable_original_group(self):
+        configuration = json.loads(
+            (PROFILES / "zinit-reef-980.configuration.v2.json").read_text()
+        )
+        selected = admission.controller.policy(configuration)
+        room = configuration["topology"]["rooms"][0]
         character = dict(id=7, account_id=2, map_id=980, instance_id=99, x=0, y=-3, z=0)
         members = [
-            dict(id=-n - 1, ref=3771, map_id=980, instance_id=99, x=n, y=-3, z=0)
-            for n in range(3)
+            dict(
+                id=-n - 1,
+                ref=placement["reference"],
+                map_id=980,
+                instance_id=99,
+                **dict(zip("xyz", placement["cell"])),
+            )
+            for n, placement in enumerate(
+                room["encounter_scene"]["fixed_actor_placements"]
+            )
         ]
-        selected = dict(
-            map_id=980, steps=[dict(kind="room_admission", reference=1, requires=[])]
-        )
         db = Mock()
-        db.execute.side_effect = [
-            SimpleNamespace(fetchone=lambda: dict(current_room=1, status="active")),
-            SimpleNamespace(
-                fetchone=lambda: dict(
-                    members=members, status="available", asset_map_id=980
-                )
-            ),
-        ]
+
+        def execute(sql, params):
+            if "FROM dungeon_room_runs" in sql:
+                self.assertEqual(params, (99,))
+                value = dict(current_room=1, status="active")
+            elif "FROM dungeon_room_spawn_receipts" in sql:
+                self.assertEqual(params, (99, 1))
+                value = dict(members=members, status="available", asset_map_id=980)
+            else:
+                self.fail(f"Unexpected stage admission query: {sql}")
+            return SimpleNamespace(fetchone=lambda: value)
+
+        db.execute.side_effect = execute
         store = SimpleNamespace(connection=lambda: nullcontext(db))
         with patch(
             "wakfu_server.dungeon_runtime.configuration_for_instance",
-            return_value=({}, {}),
-        ), patch.object(
-            admission.controller, "policy", return_value=selected
+            return_value=({}, configuration),
         ), patch.object(
             admission.controller, "_scope", return_value=(selected, set())
         ), patch(
@@ -151,6 +228,11 @@ class OwnedStoryStageTests(unittest.TestCase):
             )
             self.assertEqual(settle.call_args.kwargs["kind"], "room_admission")
             self.assertEqual(settle.call_args.kwargs["reference"], 1)
+            displaced = deepcopy(members)
+            displaced[0]["x"] += 1
+            with self.assertRaisesRegex(ValueError, "durable live group"):
+                admission.prepare(store, character, displaced)
+            settle.assert_called_once()
         wrong = deepcopy(members)
         wrong[0]["ref"] = 3783
         with self.assertRaises(ValueError):

@@ -1,4 +1,5 @@
 """Neutral feedback for extracting a living monster's renewable product."""
+
 from .ecology_population import snapshot
 from .ecology_policy import decision
 from .ecology_feedback import describe, information
@@ -32,8 +33,8 @@ def change(db, character_id, monster, *, operation, locate=population_region):
     if not population["complete"] or type(region) is not int or region <= 0:
         return [
             information(
-                "Ecosistema: extraer este producto no elimina al monstruo "
-                "ni cambia tu afinidad. Población regional no disponible."
+                "Harvesting this product leaves the monster and your affinity unchanged. "
+                "Regional population data is unavailable."
             )
         ]
     family = reference(monster["ref"])["family_id"]

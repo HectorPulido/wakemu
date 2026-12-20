@@ -13,6 +13,7 @@ from wakfu_server.combat_drop_types import AwardBatch, DropDecision
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 from hashlib import sha256
+from wakfu_server.compact_catalog import monster_fields
 import json
 import secrets
 
@@ -57,7 +58,7 @@ def _canonical_json(value):
 def native_drop_catalog():
     path = DATA_ROOT / "monster-encyclopedia.json"
     raw = protocol_catalog.read_bytes(path)
-    catalog = protocol_catalog.load(path)
+    catalog = monster_fields(protocol_catalog.load)
     if not isinstance(catalog, dict) or catalog.get("schema_version") != 1:
         raise ValueError("Unsupported native monster loot catalog")
     monsters = catalog.get("monsters")
@@ -717,6 +718,10 @@ def resolve(
                 for row in extra
             )
         decisions = tuple(combined)
+    if "quest_complex_loot" in fight_context:
+        from wakfu_server.achievements import latatouille
+
+        decisions = latatouille.limit_new_awards(db, character_id, decisions)
     from .drop_allocation import allocate
 
     decisions, allocation = allocate(db, fight_id, character_id, decisions)

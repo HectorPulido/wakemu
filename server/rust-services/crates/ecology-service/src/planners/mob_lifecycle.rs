@@ -278,14 +278,17 @@ async fn load(
     table(kind)?;
     let valid:HashSet<i64>=db.query("SELECT m.monster_id FROM combat_group_members m JOIN combat_groups g USING(map_id,instance_id,group_id) WHERE m.map_id=$1 AND m.instance_id=$2 AND g.status!='defeated' ORDER BY g.group_id,m.monster_id FOR SHARE OF g",&[&map,&instance]).await?.iter().map(|r|r.get(0)).collect();
     let ids: Vec<i64> = valid.iter().copied().collect();
-    let rows=db.query("SELECT to_jsonb(p) FROM monster_life_plans p WHERE map_id=$1 AND instance_id=$2 AND kind=$3 AND monster_id=ANY($4) FOR UPDATE",&[&map,&instance,&kind,&ids]).await?;
-    let rows: std::collections::HashMap<i64, Value> = rows
-        .into_iter()
-        .map(|r| {
-            let v: Value = r.get(0);
-            (v["monster_id"].as_i64().unwrap(), v)
-        })
-        .collect();
+    // Existing plans only need their seed and block boundary for rollover.
+    let rows = db
+        .query(
+            "SELECT monster_id, block_start, seed FROM monster_life_plans
+             WHERE map_id=$1 AND instance_id=$2 AND kind=$3 AND monster_id=ANY($4)
+             FOR UPDATE",
+            &[&map, &instance, &kind, &ids],
+        )
+        .await?;
+    let rows: std::collections::HashMap<i64, tokio_postgres::Row> =
+        rows.into_iter().map(|row| (row.get(0), row)).collect();
     let mut inserts = Vec::new();
     let mut updates = Vec::new();
     for timer in timers {
@@ -295,8 +298,8 @@ async fn load(
         }
         let cycle = integer(timer, "cycle")?.max(1);
         if let Some(row) = rows.get(&id) {
-            if cycle >= integer(row, "block_start")? + BLOCK_SIZE {
-                let seed = row["seed"].as_str().context("Invalid life plan seed")?;
+            if cycle >= row.try_get::<_, i64>(1)? + BLOCK_SIZE {
+                let seed: &str = row.try_get(2)?;
                 let events = (cycle..cycle + BLOCK_SIZE)
                     .map(|c| event(seed, c))
                     .collect::<Result<Vec<_>>>()?;
@@ -350,26 +353,38 @@ pub async fn observe(
         return Ok(vec![]);
     }
     db.execute(&format!("DELETE FROM {table} t USING environmental_owned_group_members m JOIN environmental_owned_groups o USING(instance_id,group_ordinal) WHERE o.map_id=$1 AND o.world_instance_id=$2 AND t.map_id=$1 AND t.instance_id=$2 AND t.monster_id=m.monster_id"),&[&map,&instance]).await?;
-    let groups=db.query(&format!("SELECT to_jsonb(g) FROM combat_groups g WHERE map_id=$1 AND instance_id=$2 AND NOT EXISTS(SELECT 1 FROM objectives_public_hunts h WHERE h.map_id=g.map_id AND g.instance_id=0 AND h.group_id=g.group_id) AND {EXCLUSION} FOR UPDATE"),&[&map,&instance]).await?;
+    // Keep defeated rows under the same lock, but skip their unused rosters.
+    let groups = db
+        .query(
+            &format!(
+                "SELECT g.group_id, g.status,
+                        CASE WHEN g.status='defeated' THEN NULL ELSE g.members END
+                 FROM combat_groups g WHERE map_id=$1 AND instance_id=$2
+                 AND NOT EXISTS(SELECT 1 FROM objectives_public_hunts h
+                                WHERE h.map_id=g.map_id AND g.instance_id=0 AND h.group_id=g.group_id)
+                 AND {EXCLUSION} FOR UPDATE"
+            ),
+            &[&map, &instance],
+        )
+        .await?;
     let mut roster = Vec::new();
     let mut terminal = Vec::new();
     let mut initial = Vec::new();
     for row in groups {
-        let group: Value = row.get(0);
-        if group["status"] == "defeated" {
+        let status: &str = row.try_get(1)?;
+        if status == "defeated" {
             continue;
         }
-        for member in group["members"]
-            .as_array()
-            .context("Invalid lifecycle group roster")?
-        {
+        let group_id: i64 = row.try_get(0)?;
+        let members: Value = row.try_get(2)?;
+        for member in members.as_array().context("Invalid lifecycle group roster")? {
             let id = integer(member, "id")?;
             let reference = i32::try_from(integer(member, "ref")?)?;
             if !eligible_refs.contains(&reference) {
                 terminal.push(id);
             } else {
                 initial.push(json!({"monster_id":id,"reference":reference}));
-                roster.push((group.clone(), member.clone()));
+                roster.push((group_id, status == "available", id, i64::from(reference)));
             }
         }
     }
@@ -398,9 +413,7 @@ pub async fn observe(
         .collect();
     let mut updates = Vec::new();
     let mut due = Vec::new();
-    for (group, member) in roster {
-        let id = integer(&member, "id")?;
-        let reference = integer(&member, "ref")?;
+    for (group_id, available, id, reference) in roster {
         let old = timers.get(&id).context("Lifecycle timer vanished")?;
         let mut update = old.clone();
         if integer(old, "reference")? != reference {
@@ -409,7 +422,7 @@ pub async fn observe(
             update["last_active_ms"] = Value::Null;
             update["observer_generation"] = Value::Null;
             update["due"] = json!(false);
-        } else if group["status"] != "available" || excluded.contains(&id) {
+        } else if !available || excluded.contains(&id) {
             update["last_active_ms"] = Value::Null;
         } else {
             let elapsed = if old["observer_generation"].as_str() == Some(generation) {
@@ -429,7 +442,7 @@ pub async fn observe(
             update["due"] = json!(old["due"] == true || newly_due);
             update["cycle"] = json!(cycle);
             if newly_due {
-                due.push(json!({"map_id":map,"instance_id":instance,"group_id":integer(&group,"group_id")?,"monster_id":id,"reference":reference,"cycle":cycle}));
+                due.push(json!({"map_id":map,"instance_id":instance,"group_id":group_id,"monster_id":id,"reference":reference,"cycle":cycle}));
             }
         }
         updates.push(update);

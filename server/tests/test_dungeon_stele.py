@@ -1,4 +1,5 @@
 """Native stele packet, rotation and cumulative selection contracts."""
+
 import json
 from pathlib import Path
 import re
@@ -106,6 +107,61 @@ class DungeonSteleTests(unittest.TestCase):
                 for r in sorted(config["difficulties"], key=lambda r: r["id"])
             ],
         )
+
+    def test_browsed_tiers_offer_free_choices_without_unlocking_later_rewards(self):
+        def options(config, selection=None):
+            opcode, body = dungeon_stele.information(config, selection)
+            self.assertEqual(opcode, 13326)
+            tiers = {}
+            for tag, value in proto_fields(body):
+                if tag != 18:
+                    continue
+                fields = list(proto_fields(value))
+                tier_id = dict(fields)[8]
+                tiers[tier_id] = [
+                    dict(proto_fields(reward)) for key, reward in fields if key == 26
+                ]
+            return tiers
+
+        self.assertEqual(len(self.configurations), 35)
+        for config in self.configurations:
+            with self.subTest(stele=config["id"]):
+                choices = options(config)
+                free = []
+                for tier in config["tiers"]:
+                    rows = choices[tier["id"]]
+                    count = tier["free_rewards_count"]
+                    self.assertGreaterEqual(len(rows), count)
+                    self.assertLessEqual(len(rows), tier["dynamic_rewards_count"])
+                    self.assertTrue(all(row[32] == 0 for row in rows))
+                    free.extend(row[8] for row in rows[:count])
+                difficulties = [row["id"] for row in config["difficulties"]]
+                plan = dungeon_stele.plan(config, difficulties, free)
+                self.assertEqual(plan["paid_options"], 0)
+                self.assertEqual(plan["reward_ids"], sorted(free))
+                self.assertCountEqual(
+                    [
+                        row[8]
+                        for rows in options(config, plan).values()
+                        for row in rows
+                        if row[32]
+                    ],
+                    free,
+                )
+
+        # In D104 the first two tiers each provide one free pick.
+        config = next(c for c in self.configurations if c["id"] == 22)
+        chosen = dungeon_stele.plan(config, [69, 70], [330, 331])
+        self.assertEqual(chosen["paid_options"], 0)
+        selected = options(config, chosen)
+        self.assertIn({8: 330, 16: 19791, 24: 3, 32: 1}, selected[73])
+        self.assertIn({8: 331, 16: 19785, 24: 3, 32: 1}, selected[74])
+        with self.assertRaises(ValueError):
+            dungeon_stele.plan(config, [69], [331])
+        with self.assertRaises(ValueError):
+            dungeon_stele.plan(config, [69, 70], [selected[75][0][8]])
+        same_tier = dungeon_stele.plan(config, [69, 70], [327, 330])
+        self.assertEqual(same_tier["paid_options"], 1)
 
 
 class DungeonSteleUnscaledEncounterTests(unittest.TestCase):

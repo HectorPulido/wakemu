@@ -4,7 +4,16 @@ Original cvQ/cjD schedules aVk with the canonical position and flushes its
 queue. Its owned-current completion clears the pending movement latch via
 dbe.fcK/fcJ. This is a position correction, not a successful movement action.
 """
+
 import struct
+
+
+class MovementDenied(ValueError):
+    """Keep existing policy messages while recording the actual failed check."""
+
+    def __init__(self, message, **details):
+        super().__init__(message)
+        self.movement_diagnostics = {"movement_denial": details}
 
 
 def movement_rejection_packet(runtime, account_id, body, *, session_is_current=False):

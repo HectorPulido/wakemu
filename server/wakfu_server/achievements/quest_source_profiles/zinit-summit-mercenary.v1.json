@@ -1,0 +1,3824 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Summit board contracts. Native timed sources and scenarios. The five encounters use reconstructed one-member rosters.",
+  "definitions": [
+    {
+      "d": 3723,
+      "aHe": "IsAchievementActive(3723)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 659,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7719,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -47,
+              "ckh": -88,
+              "cki": 24,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7720,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -15,
+              "ckh": -27,
+              "cki": 21,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7721,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 15,
+              "ckh": -68,
+              "cki": -20,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7722,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 35,
+              "ckh": -56,
+              "cki": -22,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 6623,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21010,
+            4
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6622,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            83500638
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 186,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 0,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3724,
+      "aHe": "IsAchievementActive(3724)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 659,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7723,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -12,
+              "ckh": -36,
+              "cki": 27,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7724,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 12,
+              "ckh": -50,
+              "cki": 26,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7725,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 7,
+              "ckh": 3,
+              "cki": 26,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7726,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(7723) and IsAchievementObjectiveComplete(7724) and IsAchievementObjectiveComplete(7725)",
+          "ckd": [
+            {
+              "ckg": -12,
+              "ckh": 1,
+              "cki": 28,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 6625,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21010,
+            4
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6624,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            83500638
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 186,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 1,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3725,
+      "aHe": "IsAchievementActive(3725)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 659,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7737,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 1,
+              "ckh": -12,
+              "cki": 20,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7738,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 37,
+              "ckh": -83,
+              "cki": -16,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 6627,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21010,
+            8
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6626,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            83500638
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 186,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 3,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3726,
+      "aHe": "IsAchievementActive(3726)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 659,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7727,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 109,
+              "ckh": -98,
+              "cki": -20,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7728,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 13,
+              "ckh": -11,
+              "cki": 22,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7729,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -10,
+              "ckh": 6,
+              "cki": 20,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7730,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(7729)",
+          "ckd": [
+            {
+              "ckg": -12,
+              "ckh": 1,
+              "cki": 28,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 6629,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21010,
+            8
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6628,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            83500638
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 186,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 2,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3728,
+      "aHe": "IsAchievementActive(3728)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 660,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7709,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -18,
+              "ckh": -108,
+              "cki": 22,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7710,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -7,
+              "ckh": -149,
+              "cki": 20,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7711,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 18,
+              "ckh": -129,
+              "cki": 0,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 6633,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21010,
+            4
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6632,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            83500638
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 186,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 1,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3729,
+      "aHe": "IsAchievementActive(3729)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 660,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7713,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -53,
+              "ckh": -95,
+              "cki": 64,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7714,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -5,
+              "ckh": -162,
+              "cki": 20,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7715,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 98,
+              "ckh": -126,
+              "cki": -14,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 6635,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21010,
+            8
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6634,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            83500638
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 186,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 2,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3730,
+      "aHe": "IsAchievementActive(3730)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 660,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7716,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 24,
+              "ckh": -118,
+              "cki": -16,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7717,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 20,
+              "ckh": -103,
+              "cki": 22,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7718,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 78,
+              "ckh": -125,
+              "cki": -18,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 6637,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21010,
+            8
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6636,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            83500638
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 186,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 3,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    },
+    {
+      "d": 3731,
+      "aHe": "IsAchievementActive(3731)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 660,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 7706,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 92,
+              "ckh": -106,
+              "cki": -20,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7707,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 20,
+              "ckh": -105,
+              "cki": 0,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 7708,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -16,
+              "ckh": -113,
+              "cki": 20,
+              "ckj": 1124,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 6639,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21010,
+            4
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6638,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            83500638
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 186,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 1,
+      "cjZ": 0,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "zinit-summit-3723-28471",
+      "quest_id": 3723,
+      "objective_id": 7719,
+      "mode": "gather",
+      "source": {
+        "x": -47.0,
+        "y": -89.0,
+        "z": 24.0,
+        "id": 28471,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-3_-5",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d0000010464ffffffd1ffffffa7001800010101030001000000043132383200000000000101",
+        "native_parameters": "1282",
+        "descriptor_id": 1282
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1282,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1544,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1580,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2969,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3723) and !IsAchievementObjectiveComplete(7719)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1544,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1580,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2969,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3723) and !IsAchievementObjectiveComplete(7719)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1580,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2969,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3723) and !IsAchievementObjectiveComplete(7719)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -47,
+          -88,
+          24
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "5f0fe17d7292f7f50e75aca116e9993f5c57d49e99c1e678b98abe2acd91babf",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective.",
+      "timing_basis": "Original occupation from the installed action group.",
+      "native_feedback": [
+        2969
+      ]
+    },
+    {
+      "id": "zinit-summit-3723-28473",
+      "quest_id": 3723,
+      "objective_id": 7720,
+      "mode": "gather",
+      "source": {
+        "x": -16.0,
+        "y": -27.0,
+        "z": 21.0,
+        "id": 28473,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-2",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d0000010464fffffff0ffffffe5001500010101010001000000043132383300000000000101",
+        "native_parameters": "1283",
+        "descriptor_id": 1283
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1283,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1545,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1581,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2970,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3723) and !IsAchievementObjectiveComplete(7720)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1545,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1581,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2970,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3723) and !IsAchievementObjectiveComplete(7720)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1581,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2970,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3723) and !IsAchievementObjectiveComplete(7720)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -15,
+          -27,
+          21
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "5f0fe17d7292f7f50e75aca116e9993f5c57d49e99c1e678b98abe2acd91babf",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective.",
+      "timing_basis": "Original occupation from the installed action group.",
+      "native_feedback": [
+        2970
+      ]
+    },
+    {
+      "id": "zinit-summit-3723-28474",
+      "quest_id": 3723,
+      "objective_id": 7721,
+      "mode": "gather",
+      "source": {
+        "x": 14.0,
+        "y": -68.0,
+        "z": -20.0,
+        "id": 28474,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_-4",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d00000104640000000effffffbcffec00010101010001000000043132383400000000000101",
+        "native_parameters": "1284",
+        "descriptor_id": 1284
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1284,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1546,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1582,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2971,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3723) and !IsAchievementObjectiveComplete(7721)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1546,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1582,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2971,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3723) and !IsAchievementObjectiveComplete(7721)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1582,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2971,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3723) and !IsAchievementObjectiveComplete(7721)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          15,
+          -68,
+          -20
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "5f0fe17d7292f7f50e75aca116e9993f5c57d49e99c1e678b98abe2acd91babf",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective.",
+      "timing_basis": "Original occupation from the installed action group.",
+      "native_feedback": [
+        2971
+      ]
+    },
+    {
+      "id": "zinit-summit-3723-28475",
+      "quest_id": 3723,
+      "objective_id": 7722,
+      "mode": "gather",
+      "source": {
+        "x": 35.0,
+        "y": -57.0,
+        "z": -22.0,
+        "id": 28475,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "1_-4",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d000001046400000023ffffffc7ffea00010101030001000000043132383500000000000101",
+        "native_parameters": "1285",
+        "descriptor_id": 1285
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1285,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1547,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1583,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2972,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3723) and !IsAchievementObjectiveComplete(7722)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1547,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1583,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2972,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3723) and !IsAchievementObjectiveComplete(7722)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1583,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2972,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3723) and !IsAchievementObjectiveComplete(7722)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          35,
+          -56,
+          -22
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "5f0fe17d7292f7f50e75aca116e9993f5c57d49e99c1e678b98abe2acd91babf",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective.",
+      "timing_basis": "Original occupation from the installed action group.",
+      "native_feedback": [
+        2972
+      ]
+    },
+    {
+      "id": "zinit-summit-3724-28476",
+      "quest_id": 3724,
+      "objective_id": 7723,
+      "mode": "gather",
+      "source": {
+        "x": -12.0,
+        "y": -36.0,
+        "z": 27.0,
+        "id": 28476,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-2",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d0000010464fffffff4ffffffdc001b00010101010002000000043132383600000000000101",
+        "native_parameters": "1286",
+        "descriptor_id": 1286
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1286,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1548,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1584,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2973,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3724) and !IsAchievementObjectiveComplete(7723)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1548,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1584,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2973,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3724) and !IsAchievementObjectiveComplete(7723)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1584,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2973,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3724) and !IsAchievementObjectiveComplete(7723)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -13,
+          -36,
+          27
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "fab26b568b375b12a40f1fe21a31ff81df113e016b725728aeddf2d4cc89d0d9",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective.",
+      "timing_basis": "Original occupation from the installed action group.",
+      "native_feedback": [
+        2973
+      ]
+    },
+    {
+      "id": "zinit-summit-3724-28478",
+      "quest_id": 3724,
+      "objective_id": 7724,
+      "mode": "gather",
+      "source": {
+        "x": 12.0,
+        "y": -50.0,
+        "z": 26.0,
+        "id": 28478,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_-3",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d00000104640000000cffffffce001a00010101010004000000043132383700000000000101",
+        "native_parameters": "1287",
+        "descriptor_id": 1287
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1287,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1549,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1585,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2974,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3724) and !IsAchievementObjectiveComplete(7724)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1549,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1585,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2974,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3724) and !IsAchievementObjectiveComplete(7724)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1585,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2974,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3724) and !IsAchievementObjectiveComplete(7724)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          12,
+          -51,
+          27
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "fab26b568b375b12a40f1fe21a31ff81df113e016b725728aeddf2d4cc89d0d9",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective.",
+      "timing_basis": "Original occupation from the installed action group.",
+      "native_feedback": [
+        2974
+      ]
+    },
+    {
+      "id": "zinit-summit-3724-28479",
+      "quest_id": 3724,
+      "objective_id": 7725,
+      "mode": "gather",
+      "source": {
+        "x": 7.0,
+        "y": 3.0,
+        "z": 26.0,
+        "id": 28479,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_0",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d00000104640000000700000003001a0001010101000f000000043132383800000000000101",
+        "native_parameters": "1288",
+        "descriptor_id": 1288
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1288,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1550,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1586,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2975,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3724) and !IsAchievementObjectiveComplete(7725)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1550,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1586,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2975,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3724) and !IsAchievementObjectiveComplete(7725)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1586,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2975,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3724) and !IsAchievementObjectiveComplete(7725)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          7,
+          4,
+          26
+        ],
+        [
+          7,
+          2,
+          26
+        ],
+        [
+          6,
+          3,
+          27
+        ],
+        [
+          8,
+          3,
+          26
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "fab26b568b375b12a40f1fe21a31ff81df113e016b725728aeddf2d4cc89d0d9",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective.",
+      "timing_basis": "Original occupation from the installed action group.",
+      "native_feedback": [
+        2975
+      ]
+    },
+    {
+      "id": "zinit-summit-3725-28485",
+      "quest_id": 3725,
+      "objective_id": 7737,
+      "mode": "encounter",
+      "source": {
+        "x": 1.0,
+        "y": -12.0,
+        "z": 20.0,
+        "id": 28485,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_-1",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d000001046400000001fffffff400140001010101000b000000043133303400000000000101",
+        "native_parameters": "1304",
+        "descriptor_id": 1304
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1304,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1566,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1602,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2991,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3725) and !IsAchievementObjectiveComplete(7737) and !IsHero()",
+                    "parameters": [
+                      "2297"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1566,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1602,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2991,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3725) and !IsAchievementObjectiveComplete(7737) and !IsHero()",
+                "parameters": [
+                  "2297"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1602,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2991,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3725) and !IsAchievementObjectiveComplete(7737) and !IsHero()",
+            "parameters": [
+              "2297"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          1,
+          -11,
+          20
+        ],
+        [
+          2,
+          -12,
+          20
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [
+        {
+          "reference": 4210,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2297,
+        "begin_event": 18939,
+        "win_event": 18941,
+        "loss_event": 18942,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "45ae1a51254aef762f0068a31714d00d514059f84862f7cd69a63e964c579fb7",
+      "evidence": "The original guarded scene requires victory. Local reconstruction uses one Dreggon Warrior, explicitly guarding the notes in the contract.",
+      "timing_basis": "Original occupation from the installed action group."
+    },
+    {
+      "id": "zinit-summit-3725-28486",
+      "quest_id": 3725,
+      "objective_id": 7738,
+      "mode": "encounter",
+      "source": {
+        "x": 37.0,
+        "y": -83.0,
+        "z": -16.0,
+        "id": 28486,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "2_-5",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d000001046400000025ffffffadfff000010101010008000000043133303500000000000101",
+        "native_parameters": "1305",
+        "descriptor_id": 1305
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1305,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1567,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1603,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2992,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3725) and !IsAchievementObjectiveComplete(7738) and !IsHero()",
+                    "parameters": [
+                      "2298"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1567,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1603,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2992,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3725) and !IsAchievementObjectiveComplete(7738) and !IsHero()",
+                "parameters": [
+                  "2298"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1603,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2992,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3725) and !IsAchievementObjectiveComplete(7738) and !IsHero()",
+            "parameters": [
+              "2298"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          37,
+          -82,
+          -16
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [
+        {
+          "reference": 4210,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2298,
+        "begin_event": 18944,
+        "win_event": 18946,
+        "loss_event": 18947,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "45ae1a51254aef762f0068a31714d00d514059f84862f7cd69a63e964c579fb7",
+      "evidence": "The original guarded scene requires victory. Local reconstruction uses one Dreggon Warrior, explicitly guarding the notes in the contract.",
+      "timing_basis": "Original occupation from the installed action group."
+    },
+    {
+      "id": "zinit-summit-3726-28480",
+      "quest_id": 3726,
+      "objective_id": 7727,
+      "mode": "encounter",
+      "source": {
+        "x": 109.0,
+        "y": -98.0,
+        "z": -20.0,
+        "id": 28480,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "6_-6",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d00000104640000006dffffff9effec0001010101000f000000043133303100000000000000",
+        "native_parameters": "1301",
+        "descriptor_id": 1301
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1301,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1563,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1599,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2988,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3726) and !IsAchievementObjectiveComplete(7727) and !IsHero()",
+                    "parameters": [
+                      "2296"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1563,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1599,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2988,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3726) and !IsAchievementObjectiveComplete(7727) and !IsHero()",
+                "parameters": [
+                  "2296"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1599,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2988,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3726) and !IsAchievementObjectiveComplete(7727) and !IsHero()",
+            "parameters": [
+              "2296"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          109,
+          -97,
+          -20
+        ],
+        [
+          109,
+          -99,
+          -20
+        ],
+        [
+          108,
+          -98,
+          -20
+        ],
+        [
+          110,
+          -98,
+          -20
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [
+        {
+          "reference": 4229,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2296,
+        "begin_event": 18934,
+        "win_event": 18936,
+        "loss_event": 18937,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "0d74625f77714bf2d797d4f7ca34703b8d19d079c318a076a86a454182b35c1a",
+      "evidence": "The original guarded scene requires victory. Local reconstruction uses one Whirlibig, a guardian from the Lower Slope Puffball contract 3324.",
+      "timing_basis": "Original occupation from the installed action group."
+    },
+    {
+      "id": "zinit-summit-3726-28481",
+      "quest_id": 3726,
+      "objective_id": 7728,
+      "mode": "encounter",
+      "source": {
+        "x": 13.0,
+        "y": -11.0,
+        "z": 22.0,
+        "id": 28481,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_-1",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d00000104640000000dfffffff500160001010101000f000000043133303200000000000000",
+        "native_parameters": "1302",
+        "descriptor_id": 1302
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1302,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1564,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1600,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2989,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3726) and !IsAchievementObjectiveComplete(7728) and !IsHero()",
+                    "parameters": [
+                      "2295"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1564,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1600,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2989,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3726) and !IsAchievementObjectiveComplete(7728) and !IsHero()",
+                "parameters": [
+                  "2295"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1600,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2989,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3726) and !IsAchievementObjectiveComplete(7728) and !IsHero()",
+            "parameters": [
+              "2295"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          13,
+          -10,
+          21
+        ],
+        [
+          13,
+          -12,
+          22
+        ],
+        [
+          12,
+          -11,
+          22
+        ],
+        [
+          14,
+          -11,
+          22
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [
+        {
+          "reference": 4205,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2295,
+        "begin_event": 18929,
+        "win_event": 18931,
+        "loss_event": 18932,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "0d74625f77714bf2d797d4f7ca34703b8d19d079c318a076a86a454182b35c1a",
+      "evidence": "The original guarded scene requires victory. Local reconstruction uses one Beardger, named in the contract's honey requirement.",
+      "timing_basis": "Original occupation from the installed action group."
+    },
+    {
+      "id": "zinit-summit-3726-28482",
+      "quest_id": 3726,
+      "objective_id": 7729,
+      "mode": "gather",
+      "source": {
+        "x": -10.0,
+        "y": 6.0,
+        "z": 20.0,
+        "id": 28482,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_0",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d0000010464fffffff600000006001400010101010001000000043133303300000000000101",
+        "native_parameters": "1303",
+        "descriptor_id": 1303
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1303,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1565,
+            "clx": 66,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1601,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2990,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3726) and !IsAchievementObjectiveComplete(7729)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1565,
+        "clx": 66,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1601,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2990,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3726) and !IsAchievementObjectiveComplete(7729)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1601,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2990,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3726) and !IsAchievementObjectiveComplete(7729)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -9,
+          6,
+          20
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "0d74625f77714bf2d797d4f7ca34703b8d19d079c318a076a86a454182b35c1a",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective.",
+      "timing_basis": "Original occupation from the installed action group.",
+      "native_feedback": [
+        2990
+      ]
+    },
+    {
+      "id": "zinit-summit-3728-28462",
+      "quest_id": 3728,
+      "objective_id": 7709,
+      "mode": "encounter",
+      "source": {
+        "x": -18.0,
+        "y": -108.0,
+        "z": 22.0,
+        "id": 28462,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-6",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d0000010464ffffffeeffffff94001600010101010005000000043132393200000000000101",
+        "native_parameters": "1292",
+        "descriptor_id": 1292
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1292,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1554,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1590,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2979,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(3728) and !IsAchievementObjectiveComplete(7709)",
+                    "parameters": [
+                      "2294"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1554,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1590,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2979,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(3728) and !IsAchievementObjectiveComplete(7709)",
+                "parameters": [
+                  "2294"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1590,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2979,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(3728) and !IsAchievementObjectiveComplete(7709)",
+            "parameters": [
+              "2294"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -18,
+          -109,
+          20
+        ],
+        [
+          -17,
+          -108,
+          20
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [
+        {
+          "reference": 4259,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 2294,
+        "begin_event": 18924,
+        "win_event": 18926,
+        "loss_event": 18927,
+        "actor_slots": 8
+      },
+      "native_definition_sha256": "4c44fd0c68cf37d930fdcc7121b39787eb49ffb54d044cac6d4bb0677fb05369",
+      "evidence": "The original guarded scene requires victory. Local reconstruction uses one Sulfury, a local Ethernal in the toxic gas cloud.",
+      "timing_basis": "Original occupation from the installed action group."
+    },
+    {
+      "id": "zinit-summit-3728-28463",
+      "quest_id": 3728,
+      "objective_id": 7710,
+      "mode": "gather",
+      "source": {
+        "x": -7.0,
+        "y": -149.0,
+        "z": 20.0,
+        "id": 28463,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-9",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d0000010464fffffff9ffffff6b001400010101010001000000043132393300000000000101",
+        "native_parameters": "1293",
+        "descriptor_id": 1293
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1293,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1555,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1591,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2980,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3728) and !IsAchievementObjectiveComplete(7710)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1555,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1591,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2980,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3728) and !IsAchievementObjectiveComplete(7710)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1591,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2980,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3728) and !IsAchievementObjectiveComplete(7710)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -6,
+          -149,
+          20
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "4c44fd0c68cf37d930fdcc7121b39787eb49ffb54d044cac6d4bb0677fb05369",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective.",
+      "timing_basis": "Original occupation from the installed action group.",
+      "native_feedback": [
+        2980
+      ]
+    },
+    {
+      "id": "zinit-summit-3728-28464",
+      "quest_id": 3728,
+      "objective_id": 7711,
+      "mode": "gather",
+      "source": {
+        "x": 18.0,
+        "y": -129.0,
+        "z": 0.0,
+        "id": 28464,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "1_-8",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d000001046400000012ffffff7f000000010101010001000000043132393400000000000101",
+        "native_parameters": "1294",
+        "descriptor_id": 1294
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1294,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1556,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1592,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2981,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3728) and !IsAchievementObjectiveComplete(7711)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1556,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1592,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2981,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3728) and !IsAchievementObjectiveComplete(7711)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1592,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2981,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3728) and !IsAchievementObjectiveComplete(7711)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          19,
+          -129,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "4c44fd0c68cf37d930fdcc7121b39787eb49ffb54d044cac6d4bb0677fb05369",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective.",
+      "timing_basis": "Original occupation from the installed action group.",
+      "native_feedback": [
+        2981
+      ]
+    },
+    {
+      "id": "zinit-summit-3729-28465",
+      "quest_id": 3729,
+      "objective_id": 7713,
+      "mode": "gather",
+      "source": {
+        "x": -53.0,
+        "y": -95.0,
+        "z": 64.0,
+        "id": 28465,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-3_-6",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d0000010464ffffffcbffffffa1004000010101010001000000043132393500000000000101",
+        "native_parameters": "1295",
+        "descriptor_id": 1295
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1295,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1557,
+            "clx": 323,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1593,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2982,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3729) and !IsAchievementObjectiveComplete(7713)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1557,
+        "clx": 323,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1593,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2982,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3729) and !IsAchievementObjectiveComplete(7713)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1593,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2982,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3729) and !IsAchievementObjectiveComplete(7713)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -52,
+          -95,
+          64
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "d3843efea07aa8541475f22100a74b2294d14e61e1c19237db8ea17c0e41fdc1",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective. The installed client lacks a script for this action reference. Skip the empty feedback.",
+      "timing_basis": "Original occupation from the installed action group."
+    },
+    {
+      "id": "zinit-summit-3729-28466",
+      "quest_id": 3729,
+      "objective_id": 7714,
+      "mode": "gather",
+      "source": {
+        "x": -5.0,
+        "y": -162.0,
+        "z": 20.0,
+        "id": 28466,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-9",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d0000010464fffffffbffffff5e001400010101030001000000043132393600000000000101",
+        "native_parameters": "1296",
+        "descriptor_id": 1296
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1296,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1558,
+            "clx": 323,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1594,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2983,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3729) and !IsAchievementObjectiveComplete(7714)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1558,
+        "clx": 323,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1594,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2983,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3729) and !IsAchievementObjectiveComplete(7714)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1594,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2983,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3729) and !IsAchievementObjectiveComplete(7714)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -5,
+          -161,
+          20
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "d3843efea07aa8541475f22100a74b2294d14e61e1c19237db8ea17c0e41fdc1",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective. The installed client lacks a script for this action reference. Skip the empty feedback.",
+      "timing_basis": "Original occupation from the installed action group."
+    },
+    {
+      "id": "zinit-summit-3729-28467",
+      "quest_id": 3729,
+      "objective_id": 7715,
+      "mode": "gather",
+      "source": {
+        "x": 98.0,
+        "y": -126.0,
+        "z": -14.0,
+        "id": 28467,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "5_-7",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d000001046400000062ffffff82fff200010101030001000000043132393700000000000101",
+        "native_parameters": "1297",
+        "descriptor_id": 1297
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1297,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1559,
+            "clx": 323,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1595,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2984,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3729) and !IsAchievementObjectiveComplete(7715)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1559,
+        "clx": 323,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1595,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2984,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3729) and !IsAchievementObjectiveComplete(7715)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1595,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2984,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3729) and !IsAchievementObjectiveComplete(7715)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          98,
+          -125,
+          -14
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "d3843efea07aa8541475f22100a74b2294d14e61e1c19237db8ea17c0e41fdc1",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective. The installed client lacks a script for this action reference. Skip the empty feedback.",
+      "timing_basis": "Original occupation from the installed action group."
+    },
+    {
+      "id": "zinit-summit-3730-28468",
+      "quest_id": 3730,
+      "objective_id": 7716,
+      "mode": "gather",
+      "source": {
+        "x": 24.0,
+        "y": -118.0,
+        "z": -16.0,
+        "id": 28468,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "1_-7",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d000001046400000018ffffff8afff000010101010001000000043132393800000000000101",
+        "native_parameters": "1298",
+        "descriptor_id": 1298
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1298,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1560,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1596,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2985,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3730) and !IsAchievementObjectiveComplete(7716)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1560,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1596,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2985,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3730) and !IsAchievementObjectiveComplete(7716)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1596,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2985,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3730) and !IsAchievementObjectiveComplete(7716)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          25,
+          -118,
+          -19
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "1fdda51fdc6b07d97f5413774859723e7880ef56094c60cd3bf032d7144c7e56",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective.",
+      "timing_basis": "Original occupation from the installed action group.",
+      "native_feedback": [
+        2985
+      ]
+    },
+    {
+      "id": "zinit-summit-3730-28469",
+      "quest_id": 3730,
+      "objective_id": 7717,
+      "mode": "gather",
+      "source": {
+        "x": 20.0,
+        "y": -103.0,
+        "z": 22.0,
+        "id": 28469,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "1_-6",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d000001046400000014ffffff9900160001010101000e000000043132393900000000000101",
+        "native_parameters": "1299",
+        "descriptor_id": 1299
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1299,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1561,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1597,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2986,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3730) and !IsAchievementObjectiveComplete(7717)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1561,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1597,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2986,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3730) and !IsAchievementObjectiveComplete(7717)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1597,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2986,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3730) and !IsAchievementObjectiveComplete(7717)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          20,
+          -102,
+          20
+        ],
+        [
+          20,
+          -104,
+          20
+        ],
+        [
+          19,
+          -103,
+          20
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "1fdda51fdc6b07d97f5413774859723e7880ef56094c60cd3bf032d7144c7e56",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective.",
+      "timing_basis": "Original occupation from the installed action group.",
+      "native_feedback": [
+        2986
+      ]
+    },
+    {
+      "id": "zinit-summit-3730-28470",
+      "quest_id": 3730,
+      "objective_id": 7718,
+      "mode": "gather",
+      "source": {
+        "x": 78.0,
+        "y": -125.0,
+        "z": -18.0,
+        "id": 28470,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "4_-7",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d00000104640000004effffff83ffee00010101010002000000043133303000000000000101",
+        "native_parameters": "1300",
+        "descriptor_id": 1300
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1300,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1562,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1598,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2987,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3730) and !IsAchievementObjectiveComplete(7718)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1562,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1598,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2987,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3730) and !IsAchievementObjectiveComplete(7718)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1598,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2987,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3730) and !IsAchievementObjectiveComplete(7718)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          77,
+          -125,
+          -16
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "1fdda51fdc6b07d97f5413774859723e7880ef56094c60cd3bf032d7144c7e56",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective.",
+      "timing_basis": "Original occupation from the installed action group.",
+      "native_feedback": [
+        2987
+      ]
+    },
+    {
+      "id": "zinit-summit-3731-28459",
+      "quest_id": 3731,
+      "objective_id": 7706,
+      "mode": "gather",
+      "source": {
+        "x": 92.0,
+        "y": -106.0,
+        "z": -20.0,
+        "id": 28459,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "5_-6",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d00000104640000005cffffff96ffec00010101010004000000043132383900000000000101",
+        "native_parameters": "1289",
+        "descriptor_id": 1289
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1289,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1551,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1587,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2976,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3731) and !IsAchievementObjectiveComplete(7706)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1551,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1587,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2976,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3731) and !IsAchievementObjectiveComplete(7706)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1587,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2976,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3731) and !IsAchievementObjectiveComplete(7706)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          92,
+          -107,
+          -18
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "43ea13b7b26fe3930e7ae12a52c310a0ddcdac16d09a7f4b54ce2cfb7ad1c47f",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective.",
+      "timing_basis": "Original occupation from the installed action group.",
+      "native_feedback": [
+        2976
+      ]
+    },
+    {
+      "id": "zinit-summit-3731-28460",
+      "quest_id": 3731,
+      "objective_id": 7707,
+      "mode": "gather",
+      "source": {
+        "x": 20.0,
+        "y": -105.0,
+        "z": 0.0,
+        "id": 28460,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "1_-6",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d000001046400000014ffffff97000000010101010001000000043132393000000000000101",
+        "native_parameters": "1290",
+        "descriptor_id": 1290
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1290,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1552,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1588,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2977,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3731) and !IsAchievementObjectiveComplete(7707)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1552,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1588,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2977,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3731) and !IsAchievementObjectiveComplete(7707)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1588,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2977,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3731) and !IsAchievementObjectiveComplete(7707)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          21,
+          -105,
+          0
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "43ea13b7b26fe3930e7ae12a52c310a0ddcdac16d09a7f4b54ce2cfb7ad1c47f",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective.",
+      "timing_basis": "Original occupation from the installed action group.",
+      "native_feedback": [
+        2977
+      ]
+    },
+    {
+      "id": "zinit-summit-3731-28461",
+      "quest_id": 3731,
+      "objective_id": 7708,
+      "mode": "gather",
+      "source": {
+        "x": -16.0,
+        "y": -113.0,
+        "z": 20.0,
+        "id": 28461,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-7",
+        "map_id": 1124,
+        "payload_hex": "02000000000b010000000d0000010464fffffff0ffffff8f001400010101010009000000043132393100000000000101",
+        "native_parameters": "1291",
+        "descriptor_id": 1291
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1291,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1553,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 6000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1589,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2978,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(3731) and !IsAchievementObjectiveComplete(7708)",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1553,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 6000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1589,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2978,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(3731) and !IsAchievementObjectiveComplete(7708)",
+                "parameters": [
+                  "true"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1589,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2978,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(3731) and !IsAchievementObjectiveComplete(7708)",
+            "parameters": [
+              "true"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -16,
+          -112,
+          21
+        ],
+        [
+          -15,
+          -113,
+          20
+        ]
+      ],
+      "native_occupation_ms": 6000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "43ea13b7b26fe3930e7ae12a52c310a0ddcdac16d09a7f4b54ce2cfb7ad1c47f",
+      "evidence": "The original timed action at the named site is guarded by its own quest and objective.",
+      "timing_basis": "Original occupation from the installed action group.",
+      "native_feedback": [
+        2978
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "id": "sufokia-honor-among-thieves-4285",
+  "evidence": [
+    "Strip 31451 marks the approach to Bistrogue. Original opponents 2016 and 2018 appear together in room two of the installed non-Neo route 144. Both must be defeated.",
+    "The 4509 treasure comes from chest 31479 on map 1250. It is handed to the mercenary only after the two personal decisions."
+  ],
+  "bindings": [
+    {
+      "id": "contract-4285-8957",
+      "quest_id": 4285,
+      "objective_id": 8957,
+      "event": {
+        "kind": "world_walk_checkpoint",
+        "reference": 31451
+      },
+      "maps": [
+        1208
+      ],
+      "count": "operation",
+      "instances": [
+        0
+      ]
+    },
+    {
+      "id": "contract-4285-8959",
+      "quest_id": 4285,
+      "objective_id": 8959,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 2016
+      },
+      "maps": [
+        1250
+      ],
+      "count": "operation",
+      "owned_route": "native_dungeon_144"
+    },
+    {
+      "id": "contract-4285-11681",
+      "quest_id": 4285,
+      "objective_id": 11681,
+      "event": {
+        "kind": "monster_defeat",
+        "reference": 2018
+      },
+      "maps": [
+        1250
+      ],
+      "count": "operation",
+      "owned_route": "native_dungeon_144"
+    },
+    {
+      "id": "contract-4509-9255",
+      "quest_id": 4509,
+      "objective_id": 9255,
+      "event": {
+        "kind": "generic_item_acquired",
+        "reference": 31479
+      },
+      "maps": [
+        1250
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [
+    {
+      "parent_quest_id": 4285,
+      "objective_id": 8946,
+      "child_quest_id": 4295
+    },
+    {
+      "parent_quest_id": 4285,
+      "objective_id": 8956,
+      "child_quest_id": 4300
+    },
+    {
+      "parent_quest_id": 4285,
+      "objective_id": 9184,
+      "child_quest_id": 4509
+    }
+  ],
+  "activations": [
+    {
+      "id": "sufokia-getting-even-start",
+      "quest_id": 4509,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 144
+      },
+      "maps": [
+        1250
+      ],
+      "requires_objectives": [
+        11681
+      ]
+    }
+  ]
+}

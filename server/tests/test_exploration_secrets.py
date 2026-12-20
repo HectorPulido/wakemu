@@ -1,8 +1,10 @@
+import base64
+from contextlib import nullcontext
 import struct
 import hashlib
 import unittest
 import uuid
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from psycopg.types.json import Jsonb
 from postgres_case import PostgresCase
@@ -68,6 +70,90 @@ class ExplorationSecretTests(unittest.TestCase):
         self.assertEqual((count, section, size), (1, 4, len(body) - 12))
         self.assertEqual(secrets.account_packet(db), (opcode, body))
         self.assertEqual(body[12:].count(b"\x10\x01"), 11)
+
+
+class ExplorationReselectionTests(unittest.TestCase):
+    def setUp(self):
+        from wakfu_server import wire
+
+        self.wire = wire
+        # The final format-27 refresh in clip 194 replaced the selection grants.
+        self.body = struct.pack(">q", wire.TEMPLATE_CHARACTER) + bytes.fromhex(
+            "000a1b010003550237013201"
+        )
+
+    def character(self, enabled, *items):
+        return dict(
+            id=1830,
+            account_id=7,
+            map_id=1119,
+            exploration_secrets=secrets.load(
+                PolicyDatabase(dict(version=1, unlock_all=enabled))
+            ),
+            account_quest_items=[
+                dict(account_id=7, reference=reference, quantity=1)
+                for reference in items
+            ],
+        )
+
+    def replay(self, body, character):
+        from wakfu_server.application.world_publication import WorldPublication
+
+        db, runtime, connection = Mock(), Mock(wire=self.wire), object()
+        db.execute.return_value = []
+        runtime.STORE.connection.return_value = nullcontext(db)
+        runtime.STORE.account_kamas.return_value = 0
+        runtime.social.adapt.return_value = None
+        runtime.FRAMES = [
+            dict(direction="in", opcode=13046, body_base64=base64.b64encode(body))
+        ]
+        with patch(
+            "wakfu_server.combat_drop_delivery.temporary_bootstrap",
+            return_value=(b"", []),
+        ):
+            WorldPublication(runtime).replay(
+                connection, 0, 1, 7, character, generation="lease"
+            )
+        return runtime.send, connection
+
+    def test_selection_never_overwrites_exploration_powers_with_captured_properties(
+        self,
+    ):
+        for enabled, owned, powers in (
+            (True, (), (85, 105, 117, 118)),
+            (False, (), ()),
+            (False, (21599,), (118,)),
+            (False, (18103, 21599), (85, 118)),
+        ):
+            with self.subTest(enabled=enabled, owned=owned):
+                character = self.character(enabled, *owned)
+                full = secrets.world_properties(character)
+                if powers:
+                    self.assertEqual(struct.unpack_from(">BH", full), (1, len(powers)))
+                    self.assertCountEqual(
+                        struct.iter_unpack(">BB", full[3:]),
+                        [(key, 1) for key in powers],
+                    )
+                else:
+                    self.assertEqual(full, b"\x00")
+                send, _ = self.replay(self.body, character)
+                send.assert_not_called()
+
+    def test_world_refresh_rejects_broken_owner_frames_and_preserves_other_updates(
+        self,
+    ):
+        owner = self.character(True)
+        foreign = struct.pack(">q", 920) + self.body[8:]
+        other = struct.pack(">qhB", self.wire.TEMPLATE_CHARACTER, 1, 17)
+        for body in (foreign, other):
+            with self.subTest(body=body):
+                send, connection = self.replay(body, owner)
+                send.assert_called_once_with(
+                    connection, "world", 13046, self.wire.identity(body, 7, owner)
+                )
+        for broken in (self.body[:-1], self.body[:12] + b"\x00\x04" + self.body[14:]):
+            with self.subTest(broken=broken), self.assertRaises(ValueError):
+                self.replay(broken, owner)
 
 
 class ExplorationSecretPostgresTests(PostgresCase):

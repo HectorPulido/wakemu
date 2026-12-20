@@ -103,6 +103,10 @@ def set_admin(store, account_id, enabled, *, operator, reason):
             != 1
         ):
             raise ValueError("Cuenta desconocida")
+        if not enabled:
+            from wakfu_server.admin_sessions import revoke_account_web_sessions
+
+            revoke_account_web_sessions(db, account_id, include_player=False)
         db.execute(
             "INSERT INTO admin_role_audit(account_id,is_admin,operator,reason,changed_at) VALUES(%s,%s,%s,%s,%s)",
             (account_id, enabled, operator, reason, store.now()),

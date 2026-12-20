@@ -213,6 +213,34 @@ def read_text(path, encoding="utf8"):
     return read_bytes(path).decode(encoding)
 
 
+def _share_map_endpoints(document):
+    """Share immutable JSON cells across directed edges, keeping list semantics."""
+    if not isinstance(document, dict):
+        return
+    cells, edges = document.get("cells"), document.get("edges")
+    if not isinstance(cells, list) or not isinstance(edges, list):
+        return
+
+    def key(value):
+        # Never coerce malformed coordinates (notably True or 1.0) to integers.
+        if type(value) is list and len(value) == 3:
+            x, y, z = value
+            if type(x) is int and type(y) is int and type(z) is int:
+                return x, y, z
+        return None
+
+    positions = {k: cell for cell in cells if (k := key(cell)) is not None}
+    # Allocate the retained edges together. In-place edits pin arenas from the
+    # much larger temporary JSON graph even after its endpoints are released.
+    shared = []
+    for edge in edges:
+        if type(edge) is list and len(edge) == 2:
+            a, b = edge
+            edge = [positions.get(key(a), a), positions.get(key(b), b)]
+        shared.append(edge)
+    document["edges"] = shared
+
+
 @lru_cache(maxsize=32)
 def _decoded(revision, name):
     raw = read_bytes(DATA_ROOT / name)
@@ -223,7 +251,10 @@ def _decoded(revision, name):
             len(raw),
             revision,
         )
-    return json.loads(raw)
+    document = json.loads(raw)
+    if name.startswith("combat-maps/"):
+        _share_map_endpoints(document)
+    return document
 
 
 def load(path):
@@ -233,6 +264,16 @@ def load(path):
     # Domain indexes keep referencing this immutable source instead of each
     # reader decoding a second copy of large spell/state catalogs.
     revision, name = release(), _key(path)
+    if name in (
+        "item-equipment-effects.json",
+        "monsters.json",
+        "monster-encyclopedia.json",
+    ):
+        # Their dedicated compact indexes already retain all runtime inputs.
+        # Keeping a second, fully expanded tree in the general LRU defeats them.
+        return _decode_flights.run(
+            (revision, name), lambda: json.loads(read_bytes(path))
+        )
     return _decode_flights.run((revision, name), lambda: _decoded(revision, name))
 
 

@@ -175,6 +175,66 @@ class WithdrawalPlanTests(unittest.TestCase):
         self.assertEqual(self.fight.actors[10].hp, 45)
         self.assertEqual(self.runtime.action_id, 0)
 
+    def test_withdrawal_detaches_linked_stats_and_preserves_the_original_ledger(self):
+        from wakfu_server.combat_characteristic_link import bind_characteristic_stats
+        from wakfu_server.combat_state_ledger import RunningState
+        from wakfu_server.combat_state_membership import membership_actor_live
+
+        for member in self.fight.actors.values():
+            member.effect_stats = {1: member.hp, 7: member.ap}
+        bind_characteristic_stats(self.fight)
+        actor = self.fight.actors[10]
+        actor.state_ledger._entries = (
+            RunningState(101, 42, 1, 20, 10, -1, "target", False, (), 0, True, None),
+        )
+        owner = self.fight.native_retained_records.owner
+        self.assertIn(101, membership_actor_live(owner))
+
+        result = plan(self.session, self.fight, self.runtime)
+
+        before = result.initial_actor
+        self.assertEqual(before.hp, 45)
+        self.assertFalse(getattr(before, "pve_withdrawn", False))
+        self.assertIs(type(before.effect_stats), dict)
+        self.assertEqual(before.effect_stats, {1: 45, 7: 6})
+        self.assertIsNot(before.state_ledger, actor.state_ledger)
+        self.assertEqual(before.state_ledger._entries, actor.state_ledger._entries)
+        before.effect_stats[1] = 12
+        before.state_ledger._entries = ()
+        self.assertIn(101, membership_actor_live(owner))
+        self.assertIs(actor.effect_stats._fight, self.fight)
+        self.assertEqual(actor.effect_stats[1], 45)
+        self.assertIs(result.fight.actors[10].effect_stats._fight, result.fight)
+        self.assertTrue(result.fight.actors[10].pve_withdrawn)
+        self.assertEqual(result.fight.actors[10].effect_stats[1], 0)
+        self.assertEqual(result.fight.actors[20].hp, 55)
+        self.assertEqual(result.fight.phase, "active")
+        self.assertNotIn(12238, [op for op, _ in result.public_packets])
+        self.assertEqual(result.private_packets[0][0], 12238)
+
+    def test_last_owner_with_linked_stats_reaches_persistence_after_ally_ko(self):
+        from unittest.mock import Mock
+        from wakfu_server.combat_characteristic_link import bind_characteristic_stats
+        from wakfu_server.combat_shared_abandon import prepare
+
+        registry, shared, other = self.registry()
+        self.fight.apply_effect_damage(-200, other.character_id, 55)
+        for member in self.fight.actors.values():
+            member.effect_stats = {1: member.hp, 7: member.ap}
+        bind_characteristic_stats(self.fight)
+        store = Mock()
+        store.character.return_value = {"id": other.character_id}
+        store.connection.side_effect = RuntimeError("database unavailable")
+        character = {"id": 10, "account_id": 1}
+        with self.assertRaisesRegex(RuntimeError, "database unavailable"):
+            prepare(store, registry, self.session, character, b"")
+        store.connection.assert_called_once_with()
+        self.assertIs(shared.fight, self.fight)
+        self.assertEqual(shared.withdrawals, {})
+        self.assertEqual(self.fight.actors[10].hp, 45)
+        self.assertIs(self.fight.actors[10].effect_stats._fight, self.fight)
+        self.assertEqual(self.fight.actors[20].hp, 0)
+
     def test_withdrawn_character_wire_snapshot_tracks_zero_hp(self):
         from test_combat_actor_snapshot import ActorSnapshotTests
         from wakfu_server.combat_actor_snapshot import build_player_snapshot

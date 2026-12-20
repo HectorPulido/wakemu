@@ -89,7 +89,7 @@ def configure_domains(bridge, *, regional_bonuses=None):
                 identity,
                 generation,
                 674,
-                wire.chat(dict(character, name="Consola local"), str(error)),
+                wire.chat(dict(character, name="Local console"), str(error)),
             )
             return {"applied": True, "rejected": True}
         except Exception:
@@ -100,7 +100,7 @@ def configure_domains(bridge, *, regional_bonuses=None):
                 identity,
                 generation,
                 674,
-                wire.chat(dict(character, name="Consola local"), result["error"]),
+                wire.chat(dict(character, name="Local console"), result["error"]),
             )
         elif result.get("packet"):
             try:

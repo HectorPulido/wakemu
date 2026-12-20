@@ -1,0 +1,28 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "astrub-city-contracts",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/astrub-city-2141.v1.json",
+      "sha256": "5ae78429c55e8597f89d0210b4d20c2646d5780b56018e090b2835fcdc6e9a91"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/astrub-city-2142.v1.json",
+      "sha256": "fb4ff94c504cf0675efc66911cfdcab507aa10287642a671fab4867329061bb4"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/astrub-city-2137-morfor.json",
+      "sha256": "9ba177f575f703e4053e88065e78d5274213c5608ab69bf5f7240b3d6e9e19e6"
+    },
+    {
+      "kind": "mercenary_board",
+      "path": "wakfu_server/achievements/mission_batches/sources/astrub-city-board.json",
+      "sha256": "dd34a8c228787b2406aa91886e30676a925ab9f28fba36aeeff3e060b776ce9f"
+    }
+  ]
+}

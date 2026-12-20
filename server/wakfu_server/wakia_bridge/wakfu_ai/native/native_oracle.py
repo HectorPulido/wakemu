@@ -4,6 +4,7 @@ It contains transaction orchestration, not spell formulas or AI policy. Native
 handlers, ownership, targeting, timers and packet codecs remain authoritative.
 The stable world shim supplies the encounter and complete authority maps once.
 """
+
 from ..native.native_control import (
     effective_server_controlled,
     effective_affiliation,
@@ -699,9 +700,11 @@ class NativeOracle:
         source = (
             self.characters.get(actor.id)
             if actor.id in self.characters
-            else self.companions.get(actor.id)
-            if actor.id in self.companions
-            else self.monsters.get(actor.id)
+            else (
+                self.companions.get(actor.id)
+                if actor.id in self.companions
+                else self.monsters.get(actor.id)
+            )
         )
         if actor.id in self.companions:
             from wakfu_server.combat_companions import (
@@ -809,6 +812,10 @@ class NativeOracle:
             or any(type(c) is not int for c in target)
         ):
             raise ValueError("Native caster does not own requested spell/level/target")
+        if actor.id not in self.characters:
+            from wakfu_server.combat_ai_callback_spells import check_deliberate_cast
+
+            check_deliberate_cast(fight, self.monsters, spell)
         rng = (
             self._rng(fight, action)
             if forecast
@@ -1267,6 +1274,7 @@ class NativeOracle:
             or defensive_facing.get("stateRevision") != runtime.fight.sequence
         ):
             raise ValueError("Stale defensive facing evidence")
+        pending_facing = None
         if kind == "end_turn":
             if set(action) != {"type"} or candidate.fight.current is None:
                 raise ValueError("Invalid native end-turn commit")
@@ -1288,6 +1296,15 @@ class NativeOracle:
                 and boundary.__func__ is original
                 and capture_native_callbacks(candidate) is not None
             )
+            if shared_native_action_owned and owned and not controlled:
+                from wakfu_server.combat_ai_facing import PendingFacing
+                from .native_deadline import expired
+
+                # Admit the mandatory boundary only while the proposal is
+                # current. Facing remains optional after native END effects.
+                check()
+                pending_facing = PendingFacing(defensive_facing, expired)
+                defensive_facing = pending_facing
             with owned_native_delivery(candidate, original) if owned else nullcontext():
                 packets = (
                     boundary(
@@ -1380,7 +1397,11 @@ class NativeOracle:
         )
         if source is not None and fingerprint() != source:
             raise ValueError("Native source changed while staging action delivery")
-        check()
+        # Without advisory input this is already the mandatory fallback.
+        # Replaying it would run END effects and draw their RNG twice.
+        # Shared publication still checks the claim, actor and sequence.
+        if pending_facing is None or not pending_facing.fallback:
+            check()
         adopt_runtime(runtime, candidate)
         return packets
 

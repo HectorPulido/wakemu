@@ -1,5 +1,6 @@
 """The Rii starter is an idempotent supply, not quest completion."""
 
+from contextlib import nullcontext
 import unittest
 from unittest.mock import Mock, patch
 
@@ -14,7 +15,76 @@ class RiiStarterSeedTests(unittest.TestCase):
         self.character = {"id": 17, "account_id": 19}
         self.store = Mock()
 
-    def test_overripe_cut_recovers_seed_only_from_owned_flower_with_deficit(self):
+    def test_stranded_replacement_has_no_counter_credit_or_repeat_on_reopen(self):
+        character = dict(self.character, map_id=1385, instance_id=0)
+        state = {"running": [5155], "objectives": [10599, 10600]}
+        self.db.transaction.side_effect = nullcontext
+        self.db.execute.return_value.fetchone.side_effect = [
+            None,
+            {"attempts": 3, "growing": 0},
+            None,
+            {"attempts": 3, "growing": 0},
+            None,
+            {"attempts": 4, "growing": 0},
+        ]
+        with patch.object(
+            rii_starter_seed.storage, "load_locked", return_value=state
+        ), patch.object(
+            rii_starter_seed.storage, "record_event", side_effect=[True, False, True]
+        ) as reserve, patch.object(
+            rii_starter_seed.rewards, "_item", return_value=[(12471, b"seed")]
+        ) as grant:
+            outcomes = [
+                rii_starter_seed.recover_if_stranded(self.db, self.store, character)
+                for _ in range(3)
+            ]
+        self.assertEqual(
+            [[code for code, _ in row] for row in outcomes],
+            [[12471, 349], [], [12471, 349]],
+        )
+        self.assertEqual(
+            [c.args[2] for c in reserve.call_args_list],
+            [
+                "rii-flower-rescue:5155:3",
+                "rii-flower-rescue:5155:3",
+                "rii-flower-rescue:5155:4",
+            ],
+        )
+        self.assertEqual(grant.call_count, 2)
+        grant.assert_called_with(self.db, self.store, character, 31007, 1)
+        self.assertEqual(state, {"running": [5155], "objectives": [10599, 10600]})
+
+    def test_replacement_requires_running_lesson_and_no_usable_supply(self):
+        character = dict(self.character, map_id=1385, instance_id=0)
+        state = {"running": [5155], "objectives": []}
+        self.db.execute.return_value.fetchone.side_effect = [
+            (1,),
+            None,
+            {"attempts": 3, "growing": 1},
+        ]
+        with patch.object(
+            rii_starter_seed.storage, "load_locked", return_value=state
+        ) as load:
+
+            def check(actor):
+                self.assertEqual(
+                    rii_starter_seed.recover_if_stranded(self.db, self.store, actor), []
+                )
+
+            check(dict(character, map_id=527))
+            check(dict(character, instance_id=1))
+            load.assert_not_called()
+            check(character)
+            check(character)
+            state["objectives"] = [10598, 10599, 10600]
+            check(character)
+            state.update(running=[], objectives=[])
+            check(character)
+        self.db.transaction.assert_not_called()
+
+    def test_every_destructive_cut_recovers_seed_only_from_owned_flower_with_deficit(
+        self,
+    ):
         character = dict(self.character, map_id=1385, instance_id=0)
         resource = dict(
             resource_uid=44,
@@ -27,9 +97,16 @@ class RiiStarterSeedTests(unittest.TestCase):
         state = {"running": [5155], "objectives": [], "variables": {"759": 2}}
         with patch.object(rii_starter_seed.storage, "load_locked", return_value=state):
             self.db.execute.return_value.fetchone.return_value = (1,)
-            self.assertTrue(
-                rii_starter_seed.can_recover_from_cut(self.db, character, resource, cut)
-            )
+            for stage, action in ((2, 2268), (3, 2270), (4, 2271)):
+                with self.subTest(stage=stage):
+                    self.assertTrue(
+                        rii_starter_seed.can_recover_from_cut(
+                            self.db,
+                            character,
+                            dict(resource, stage=stage),
+                            dict(cut, action_id=action),
+                        )
+                    )
             self.assertEqual(self.db.execute.call_args.args[-1], (44, 17))
             self.db.execute.return_value.fetchone.return_value = None
             self.assertFalse(

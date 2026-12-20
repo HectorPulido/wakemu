@@ -301,13 +301,14 @@ def begin(
     db, store, account_id, generation, character_id, body, *, source_allowed, in_fight
 ):
     """Leave the real completed private story through its selected native exit."""
-    from wakfu_server import dungeon_exit, owned_story_exits
+    from wakfu_server import dungeon_exit, owned_story_exits, player_parties
 
     if not callable(source_allowed) or not callable(in_fight):
         raise ValueError(
             "Cinematic exit requires authoritative interaction/combat guards"
         )
-    store.lock_character(db, account_id, generation, character_id)
+    player_parties._lock_members(db, [character_id])
+    store.lock_transition_owner(db, account_id, generation, character_id)
     character = store.character(account_id, character_id, db)
     authenticated = owned_story_exits.authenticate_exit(
         db, store, character, body, source_allowed=source_allowed
@@ -507,7 +508,7 @@ def ready(db, store, account_id, generation, character_id):
 
 def finish(db, store, account_id, generation, character_id):
     """Finish by the native timeline, atomically retaining ordinary exit delivery."""
-    store.lock_character(db, account_id, generation, character_id)
+    store.lock_transition_owner(db, account_id, generation, character_id)
     source = store.character(account_id, character_id, db)
     current = pending(db, store, source)
     if current is None:

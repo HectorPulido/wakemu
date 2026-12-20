@@ -296,6 +296,21 @@ class DurableGroupsTests(PostgresCase):
         self.assertEqual(len(second.release_session(winner[1])), 1)
         self.assertFalse(self.groups.finish(winner, defeated=True))
 
+    def test_wander_snapshot_keeps_fighting_and_mixed_rosters_until_defeat(self):
+        mixed = (1134, 0, 770)
+        self.insert_legacy_group(mixed, self.summon_only_mixed_members())
+        self.insert_legacy_group(
+            (1134, 1, 771), self.summon_only_mixed_members(instance_id=1, id_start=9100)
+        )
+        lease, _ = self.groups.claim(self.key, "wander-test", self.fight_id)
+        rows = {row["key"]: row for row in self.groups.wander_snapshot(1134, 0)}
+        self.assertEqual(set(rows), {mixed, self.key})
+        self.assertEqual(rows[self.key]["status"], "fighting")
+        self.assertEqual([m["ref"] for m in rows[mixed]["members"]], [5373, 5373, 5374])
+        self.assertTrue(self.groups.finish(lease, defeated=True))
+        self.assertEqual(self.groups.wander_snapshot(1134, 0), [rows[mixed]])
+        self.assertEqual(self.persisted_members(self.key)["status"], "defeated")
+
     def test_scoped_snapshot_includes_fighting_groups_only_for_requested_location(self):
         other_instance = (1134, 1, 502)
         other_map = (1200, 0, 503)

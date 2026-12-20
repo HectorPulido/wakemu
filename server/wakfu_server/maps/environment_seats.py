@@ -1,4 +1,5 @@
 """Leased occupancy for installed stools and original native occupation packets."""
+
 import struct
 import hashlib
 
@@ -113,10 +114,18 @@ def sit(
             "INSERT INTO environment_seats VALUES(%s,%s,%s,%s,%s) RETURNING *",
             (character["map_id"], identity, account_id, generation, character["id"]),
         ).fetchone()
+        quest_packets = []
+        if character["map_id"] == 1207:
+            from wakfu_server.achievements.national_mine_contracts import seated
+
+            quest_packets = seated(db, store, character, identity)
     return dict(
         row,
         replay=False,
-        packets=[(13579, struct.pack(">Bhqq", 1, 16, identity, character["id"]))],
+        packets=[
+            (13579, struct.pack(">Bhqq", 1, 16, identity, character["id"])),
+            *quest_packets,
+        ],
         scene_packets=[occupancy(identity, character["id"])],
     )
 

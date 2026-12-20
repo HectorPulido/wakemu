@@ -3,6 +3,8 @@
 The breed reference supplies its native NPC visual data; sN only toggles
 visibility and never contains a player ProtoAppearance or arbitrary sprite ID.
 """
+
+from wakfu_server.compact_catalog import monster_fields
 import struct
 from functools import lru_cache
 from wakfu_server.monsters import owned_instance, reference
@@ -12,9 +14,8 @@ from wakfu_server.monsters import owned_instance, reference
 def corpse_collect_actions(monster_ref):
     """Keep native unrestricted/dead actions enabled; disable unknown criteria."""
     from wakfu_server import native_catalog
-    from wakfu_server.paths import DATA_ROOT
 
-    catalog = native_catalog.load(DATA_ROOT / "monster-encyclopedia.json")
+    catalog = monster_fields(native_catalog.load)
     for row in catalog["monsters"]:
         if row["ref"] == monster_ref:
             identities = tuple(
@@ -135,6 +136,23 @@ def world_actor(
         or not 0 <= direction < 8
     ):
         raise ValueError("Invalid own NPC group or direction")
+    # The weakened variant's idle frames are nearly transparent. Show the
+    # original Amybia in the sanctuary until combat. Its immunity must never
+    # enter the roster, fight appearance, spell resolution or death credit.
+    appearance_ref = monster["ref"]
+    if (
+        appearance_ref == 3049
+        and monster["map_id"] == 807
+        and monster["instance_id"]
+        and fixed is not None
+        and fixed["source"]["uri"] == "installed-ohwymi-sanctuary-807"
+        and fighter is None
+        and not dead
+        and not summon_identity
+        and companion_source is None
+    ):
+        appearance_ref = 3022
+        direction = 1
     if name is None:
         name = reference(monster["ref"])["name"]
     if not isinstance(name, str) or not name or len(name.encode("utf-8")) > 65535:
@@ -151,7 +169,7 @@ def world_actor(
             len(encoded_name),
         )
         + encoded_name
-        + struct.pack(">h", monster["ref"])
+        + struct.pack(">h", appearance_ref)
     )
     out += struct.pack(
         ">iihqBB",
@@ -216,8 +234,15 @@ def world_actor(
             or (member["id"] >= 0 and not summon_identity and companion_source is None)
         ):
             raise ValueError("Group member is not a verified own NPC on this map")
+    # The tooltip adds the visible actor if its breed is missing from the
+    # preview. Match its appearance there without modifying group membership.
     out += struct.pack(">qH", group_id, len(members)) + b"".join(
-        struct.pack(">hh", member["ref"], member["level"]) for member in members
+        struct.pack(
+            ">hh",
+            appearance_ref if member["id"] == monster["id"] else member["ref"],
+            member["level"],
+        )
+        for member in members
     )
     out += struct.pack(
         ">hh", -1, -1

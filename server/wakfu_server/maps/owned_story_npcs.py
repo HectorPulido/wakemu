@@ -1,8 +1,8 @@
 """Native noncombat NPCs inside authenticated, owner-scoped story instances.
 
 Templates carry explicit reviewed placements and native dialogue edges. Rendering
-never advances a quest; only an accepted scoped dialogue choice emits a trusted
-npc_spoken event through the common mission toolkit.
+never advances a quest. A scoped dialogue can use a reviewed controller step,
+mission toolkit event or the original qualified conversation.
 """
 
 from functools import lru_cache
@@ -35,8 +35,8 @@ SOURCE_FILES = {
     "enurado-trickree-847.json": "a25daae45403c991d6218c40d10a40845a991c8bf011b5e65cec6f7651e6700c",
     "enurado-embassy-864.json": "90d28a3f8b611633259694b2a94c0d3195eae4fc441e5dd3f5be860b68c2f55c",
     "bilbyza-stage-554-amulet-attendant.v4.json": "c3e9e6ba48db49fdec0600125e868592e3046d8ac31014510a021a3ac3add537",
-    "nations-nemotilus-1098-nautilor.json": "4b6c480e8c05623518307c07bcb7c798a4f46f3fb763f3ecafec9d1583a8582a",
-    "nations-nemotilus-merkator-1099-audience.json": "a76d32ce2d84046cc7eb621c46302258ae42c6ff0c0c9a1e3ddd969bc58b0b7d",
+    "nations-nemotilus-1098-nautilor.json": "57b2db187fd0015088181c30bac2ea2828a586100ab21cb88df5660ce596393a",
+    "nations-nemotilus-merkator-1099-audience.json": "509b9f63243814a3dfe85cef621437d102f3fd346539286d6df90968959ad90c",
     "nations-heart-1102-mimi.json": "52c5cc73ac146aec1369b1963de2024a40f686c50856106db4fc9cb9c85d24f5",
     "nations-sufokia-hangar-1096-milo.json": "5f50027eaa979e0bfb02c0f8914bbc1f4a1dc5cab82e533a10a825ace48ea43b",
     "nations-sufokia-hangar-1096-fleebagh-fare.json": "dfd88bd634cc4e6ad5e294ae991f7538e887c3ffcfffa0bf528029694fe1466c",
@@ -46,14 +46,15 @@ SOURCE_FILES = {
     "nations-sufokia-hangar-1096-bwork-debrief.json": "9e6b17b819eabc8facb2e8d14ce4e84bdaba5022a7388b2b84ec34c0f7c0f786",
     "nations-sufokia-hangar-1096-nautilor-errand.json": "fd85484b4102028af93091e9a12be20a3d69684a9cead678096a57f275d21f14",
     "nations-sufokia-hangar-1096-nautilor-fare.json": "5b767cdd3a7c67c14cae0b2e9abd25dd840aa2285559f6ce495aa6dff23554a8",
-    "nations-brakmar-factory-1063-tonguetwist.json": "05fd2ce6568149dd962b55e21f575ed3d8478b2169e72b14b14bee8bfaca385d",
-    "nations-brakmar-factory-1063-skrapur.json": "f6d9308d6c88eecae78cdf78ebb5f4a39e8a3c8e548f40b9548a644deecf4c0f",
-    "nations-brakmar-factory-1063-savhanna.json": "93034fa4c55bc3241560791caa67c8886cd1117c2dfa907bf2c5105af1579907",
-    "nations-brakmar-factory-1063-customs.json": "8e02b60d10e5c21a166f000abb0cb4c20cc23315c4c0417187d0b54a41549b9f",
-    "nations-brakmar-factory-1063-briefing.json": "393ed6136a759649600bcb1767ecb13876054306855fba09eac4ba955a9467df",
-    "nations-brakmar-factory-1063-attempt.json": "e143d1abfb72a705beff6112444792e614e2404041539611a5446c33a990d708",
+    "nations-brakmar-factory-1063-tonguetwist.json": "165b3eb6eac09ceca58b2da93c339e1413d5bfd348bc27c78aabcf0ad6cc00c5",
+    "nations-brakmar-factory-1063-skrapur.json": "a33cd707b463b7e2bff9d98137bec9603f25b5a07b9654946674d5d14df26804",
+    "nations-brakmar-factory-1063-savhanna.json": "b3a54c2cd4c7f1ad8131dadb4e9ad193ea78921f3f1b76668c48fa34e6245635",
+    "nations-brakmar-factory-1063-customs.json": "26eef4356cbe2af8e044adc87d90334203b98eb0d482cb97b4af1c3abd0bbeb0",
+    "nations-brakmar-factory-1063-briefing.json": "91376335a1824871aeaf0c95bfc4a038986409a95c29a0f0396200c15c9a4ec2",
+    "nations-brakmar-factory-1063-attempt.json": "92d05269171d97f10cc7b2edc1d8b3700adcd6e496e2d3bf9fb34a9f1a441152",
     "old-bonta-cemetery-1034-khan.json": "9ec80309c62dcfa86bf67e0624183af5381a4bd88182d1002c6afa78aecbb661",
-    "nations-aftermath-1117-ullu.json": "58e83a986729d9f42a6a41a15d31cdf33d1b904bf7f4b5a14c6823ca38965d12",
+    "old-bonta-cemetery-1034-mimi.json": "9ed1b5fa53e468b8f8ce52092a0f95a020153335af87db030388980fa5ecb009",
+    "nations-aftermath-1117-ullu.json": "e825e4c725c4757847468f1a85a8432792c4568f9836e735dd5883e2f6b4da5a",
     "nations-aftermath-1117-milo.json": "4b7c59f6f9f694ade0b2d1a2804fb1ecd422c40f31c97b88101050d02fac83ee",
     "zinit-vessel-1121-ullu.json": "d964c11943301b8e591fd3036dbfabd943f42d0dec5d635fabe1334261787fde",
     "ohwymi-castuc-chief-1755.v2.json": "31045325e467eae7be283c8989684db5fb9d4ff0f9d6b20c2a404fd390733ce9",
@@ -86,7 +87,8 @@ SOURCE_FILES = {
     "wild-estate-sufokia-715-start.json": "e24a1bce02e8a7baee0cd90e0e33dba8cc3b08f4a0c459c609f655c115f16a23",
     "wild-estate-sufokia-715-debrief.json": "3ab971df13090994807d0cf601d8a50601e7f939fd5fb3e64f22051adf9f2600",
     "whisper-prison-1299.json": "fb172803ccffde524e526af591bd14c4bccab49f4e75b3053e82415dbed677d0",
-    "zinit-shore-980.json": "4a494224766d4ec62d3e1aa268ce1bd0d38c37228307d905f4303ae1bd3d49f8",
+    "zinit-shore-980.json": "1047535930e661d5f6a843af80f3bd47fa73ad3844e1ca77baf132f63190bc16",
+    "zinit-shore-980.v2.json": "53f227da6666eb12da6761f72b1ccb8b27d8031120cb0f937b0bc9c67fcc035f",
     "kelba-port-946.json": "d7696c464cee547e74a7eed5212b418be36495fd896bf4a342687718bb1f4803",
     "kelba-shop-945-late.json": "17b1e73ed4bebd9603269b83c42323a9dc6413700a3365557b2ecb32e9e520b8",
     "kelba-hideout-948.json": "873c89f2ebcaf723a67ebe316215d2a810db8310405ace05097ed4632ffc905e",
@@ -144,8 +146,7 @@ def profiles():
             if (
                 not isinstance(values, list)
                 or any(
-                    type(value) is not int or not 0 < value < 2**31
-                    for value in values
+                    type(value) is not int or not 0 < value < 2**31 for value in values
                 )
                 or len(set(values)) != len(values)
             ):
@@ -621,6 +622,12 @@ def _dialogue_contract(profile, row, native):
     )
     if choice is None or graph.get((terminal, row["choice_id"]), -1) is not None:
         raise ValueError("Owned dialogue fact requires its exact terminal choice")
+    if "qualified_public_actor" in row:
+        # The native running choice is backed by a published conversation
+        # binding, rechecked with its full graph and placement at settlement.
+        if choice["criteria"] != f"IsAchievementRunning({profile['quest_id']})":
+            raise ValueError("Owned conversation lost its native running guard")
+        return graph, roots, terminal, choice["criteria"]
     if row.get("native_chapel_choice"):
         return graph, roots, terminal, _chapel_action_guard(row, native, graph, roots)
     if row.get("native_map_guard"):
@@ -687,6 +694,18 @@ def _dialogue_contract(profile, row, native):
     return graph, roots, terminal, guard
 
 
+def _emote_guards(step, objectives=()):
+    """Match only a speaker whose entire action guard is the emote objective."""
+    if step.get("kind") != "emote_performed":
+        return set()
+    return {
+        f"IsAchievementObjectiveComplete({effect['objective_id']})"
+        for effect in step["effects"]
+        if effect["kind"] == "quest_objective"
+        and effect["objective_id"] not in objectives
+    }
+
+
 def _rows(db, store, character, *, rendering=False):
     candidates = [p for p in profiles() if p["map_id"] == character.get("map_id")]
     if not candidates or not character.get("instance_id"):
@@ -709,6 +728,13 @@ def _rows(db, store, character, *, rendering=False):
 
     result = []
     objectives = set(state["objectives"])
+    # A relay can start the audience quest before the player signals the
+    # herald. Keep bootstrap and live rendering in sync across reselection.
+    hidden = set()
+    if rendering:
+        for step in selected.get("steps", ()):
+            if step.get("kind") == "emote_performed":
+                hidden.update(_emote_guards(step, objectives))
     for profile in candidates:
         if not rendering and (
             not set(profile.get("requires_objectives", ())) <= objectives
@@ -741,6 +767,8 @@ def _rows(db, store, character, *, rendering=False):
         ):
             continue
         for template in profile["npcs"]:
+            if hidden and template["action_criterion"] in hidden:
+                continue
             row = dict(
                 template,
                 actor_id=actor_id(character["instance_id"], template["template_id"]),
@@ -763,10 +791,43 @@ def rows(db, store, character, *, rendering=False):
     return [row for _, row, _ in _rows(db, store, character, rendering=rendering)]
 
 
+def actors_before_ready(db, store, character, selected, step_id):
+    """Snapshot visible identities only for steps that can unlock a speaker."""
+    guards = next(
+        (
+            _emote_guards(step)
+            for step in selected.get("steps", ())
+            if step["id"] == step_id
+        ),
+        set(),
+    )
+    if not any(
+        profile["controller_id"] == selected["id"]
+        and profile["map_id"] == character["map_id"]
+        and (
+            step_id in profile.get("render_requires", profile["requires"])
+            or (
+                guards
+                and any(row["action_criterion"] in guards for row in profile["npcs"])
+            )
+        )
+        for profile in profiles()
+    ):
+        return None
+    return {row["actor_id"] for row in rows(db, store, character, rendering=True)}
+
+
 def spawn_packets(
-    db, store, character, *, native=None, language="es", context_bootstrap=False
+    db,
+    store,
+    character,
+    *,
+    native=None,
+    language="es",
+    context_bootstrap=False,
+    known_actor_ids=(),
 ):
-    """Publish actors before the existing owned bootstrap acknowledgment.
+    """Publish missing actors at bootstrap or on authenticated arrival.
 
     Only the generation-authenticated World bootstrap may request rendering
     during a pending refresh. Talk and cinematic argument resolution retain
@@ -782,6 +843,7 @@ def spawn_packets(
             enabled_actions=row["action_ids"],
         )
         for profile, row, _ in _rows(db, store, character, rendering=context_bootstrap)
+        if row["actor_id"] not in known_actor_ids
     ]
 
 
@@ -911,6 +973,30 @@ def begin(store, account_id, generation, character, identity, action_id):
                     for npc in branch["npcs"]
                 ]
                 outcome["packets"].append(remove_message(sorted(retired)))
+            elif (
+                outcome.get("step") in profile.get("until", ())
+                and any(opcode == 13411 for opcode, _ in outcome["packets"])
+                and not any(
+                    npc["actor_id"] == identity
+                    for npc in rows(db, store, current, rendering=True)
+                )
+            ):
+                # An owner-only scene can create its own copy of the speaker.
+                # Retire the expired placement before Lua starts, preserving
+                # actors still visible on another branch or used as arguments.
+                from wakfu_server.combat_monster_world import remove_message
+
+                scenes = [
+                    effect
+                    for step in selected["steps"]
+                    if step["id"] == outcome["step"]
+                    for effect in step["effects"]
+                    if effect["kind"] == "scenario_event"
+                ]
+                if scenes and all(
+                    effect.get("arguments") == ["owner"] for effect in scenes
+                ):
+                    outcome["packets"].insert(0, remove_message([identity]))
             if outcome.get("applied") and row.get("action_feedback"):
                 from wakfu_server.ecology_feedback import information
 
@@ -949,6 +1035,7 @@ def begin(store, account_id, generation, character, identity, action_id):
             | {n for n, _ in graph}
             | {n for n in graph.values() if n is not None}
         )
+        npc_dialogue.add_native_exits(graph, native["node_index"], allowed_nodes)
         wallet = (
             _wallet_balance(db, account_id) if _kama_payment(row) is not None else None
         )
@@ -1026,6 +1113,67 @@ def begin(store, account_id, generation, character, identity, action_id):
         return session, [packet]
 
 
+def _qualified_reply(db, store, current, session, profile, row, state, request):
+    """Reuse an active public binding only at its identical private location."""
+    from dataclasses import replace
+    from wakfu_server import quest_npc
+    from wakfu_server.achievements import conversation
+
+    published = quest_npc.publication(db)
+    if published is None:
+        raise ValueError("Missing published conversation")
+    public, item = quest_npc._row(db, row["qualified_public_actor"], published)
+    key = (
+        row["reference_id"],
+        row["action_ids"][0],
+        request["node_id"],
+        request["choice_id"],
+    )
+    signature = conversation.placement_signature(public)
+    binding = quest_npc.select_binding(
+        published[2], key, state, placement_sha256=signature
+    )
+    if (
+        binding is None
+        or binding.quest_id != profile["quest_id"]
+        or binding.objective_id != row["objective_id"]
+        or binding.placement_sha256 != signature
+        or public["instance_id"] != 0
+        or item["quest_id"] != binding.quest_id
+        or item["activation_policy"] != "already_running"
+        or item["graph"] != row["graph"]
+        or item.get("interaction_anchor") != row.get("interaction_anchor")
+        or conversation.placement_signature(
+            dict(row, actor_id=public["actor_id"], instance_id=0)
+        )
+        != signature
+        or not dialogue_placement(row)
+        or any(
+            (
+                entry["reference_id"],
+                entry["action_id"],
+                entry["node_id"],
+                entry["choice_id"],
+            )
+            == key
+            for entry in published[0].get("turnins", ())
+        )
+    ):
+        raise ValueError("Private speaker differs from the published conversation")
+    # The conversation adapter authenticates the offered choice against the
+    # actual private actor. Its quest receipt is shared with the public visit.
+    return conversation.settle(
+        db,
+        store,
+        current,
+        session,
+        replace(binding, placement_sha256=conversation.placement_signature(row)),
+        published[1][binding.quest_id],
+        speaker_row=row,
+        **request,
+    )["packets"]
+
+
 def choose(store, account_id, generation, character, session, body):
     request = npc_dialogue.decode_request(12058, body)
     proof = session.owned_story_npc
@@ -1064,6 +1212,15 @@ def choose(store, account_id, generation, character, session, body):
             if reviewed_items:
                 _verify_reviewed_payment(current, reviewed_items)
             paid_packets = []
+            qualified = "qualified_public_actor" in row and terminal
+            if qualified:
+                if profile["quest_id"] not in state["running"]:
+                    raise ValueError("Owned conversation requires its running quest")
+                paid_packets.extend(
+                    _qualified_reply(
+                        db, store, current, session, profile, row, state, request
+                    )
+                )
             if paid:
                 from wakfu_server.achievements import (
                     conversation,
@@ -1216,7 +1373,7 @@ def choose(store, account_id, generation, character, session, body):
                     # A newly accepted confirmation can retry the same genuine
                     # available group after a loss without repeating its step.
                     story_confirmed = True
-                elif not paid:
+                elif not paid and not qualified:
                     packets += mission_toolkit.settle(
                         db,
                         store,

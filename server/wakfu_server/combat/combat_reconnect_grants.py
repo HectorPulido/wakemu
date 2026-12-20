@@ -4,6 +4,7 @@ Native13912 does not execute649. Exclude grants from both reset snapshots,
 then publish their exact retained carriers after ACTION and the final reset.
 Canonical retained payloads and execution flags are never modified.
 """
+
 import struct
 
 from .combat_effect_removal import _identity_fields
@@ -11,7 +12,8 @@ from .combat_remote_effects import decode_remote_effects, encode_remote_effects
 
 
 class ReconnectGrantProjection:
-    def __init__(self, carrier_packets):
+    def __init__(self, carrier_packets, *, fight=None):
+        self._fight = fight
         self._carriers = {}
         self._projected = set()
         self._final_projected = set()
@@ -37,7 +39,10 @@ class ReconnectGrantProjection:
 
     def effects(self, actor_id, effects, *, final=False):
         retained = []
-        for record in decode_remote_effects(effects):
+        records = (
+            effects if isinstance(effects, tuple) else decode_remote_effects(effects)
+        )
+        for record in records:
             if record.effect_class != 649:
                 retained.append(record)
                 continue
@@ -55,6 +60,26 @@ class ReconnectGrantProjection:
             if final and uid not in self._projected:
                 raise ValueError("Final reconnect grant lacks its bootstrap projection")
             (self._final_projected if final else self._projected).add(uid)
+        # myF has a signed short length. Repeated area replacement retains
+        # earlier eYQ creators in Qf after their Qs objects are gone. They
+        # have no visual to restore and must never be replayed as carriers.
+        # Keep even these inert records when the complete projection fits.
+        if (
+            self._fight is not None
+            and 2 + sum(10 + len(r.payload) for r in retained) > 32767
+        ):
+            areas = getattr(self._fight, "native_owned_area_effects", {})
+            active = getattr(self._fight, "native_effect_areas", {})
+            retired = {
+                (area["effect_class"], bytes.fromhex(area["payload"]))
+                for area in areas.values()
+                if area.get("executed") is True
+                and area.get("native_private_area") is None
+                and area["area_uid"] not in active
+            }
+            retained = [
+                r for r in retained if (r.effect_class, r.payload) not in retired
+            ]
         return encode_remote_effects(retained)
 
     def verify_complete(self, *, final=False):

@@ -61,9 +61,11 @@ def _same_sequence(actual, expected):
     if len(actual) != len(expected):
         return False
     return all(
-        _same_sequence(left, right)
-        if isinstance(right, (list, tuple))
-        else type(left) is type(right) and left == right
+        (
+            _same_sequence(left, right)
+            if isinstance(right, (list, tuple))
+            else type(left) is type(right) and left == right
+        )
         for left, right in zip(actual, expected)
     )
 
@@ -116,12 +118,58 @@ def freeze_owned_start_binding(fight, *, roles):
     return deepcopy(frozen)
 
 
+def _seed_start(fight, original):
+    """The 4072 carrier must be the source for its directional enemy searches."""
+    if original.reference != 173600:
+        return None
+    from .combat_encounter_roles import frozen_roles
+
+    roles = frozen_roles(fight)
+    if (
+        roles is None
+        or roles.policy != "wakemu-school-seed-player1-npc0-v1"
+        or roles.map_id != 1018
+        or roles.monster_references != (3907,)
+        or (roles.player_team, roles.npc_team) != (1, 0)
+    ):
+        return None
+    return dict(
+        policy=roles.policy,
+        map_id=1018,
+        monster_references=[3907],
+        boss_reference=3907,
+        boss_constructor_state=4071,
+        carrier_state=4072,
+        listener_reference=173600,
+        event_id=1001,
+        channel=60,
+        caster_code=2,
+        target_code=2,
+        effect_family=330,
+        selector_mask=1,
+        area_class="anD",
+        native_execution_mode=2,
+        parameter_count=1,
+        native_effect_flags=[17],
+        native_parameters=[0.0, 0.0],
+        native_children=[173637, 173601, 173603, 173605, 173607, 174918],
+        criterion=" and ".join(
+            f'GetSpecificEffectAreaCountInRange("target", {ref}, 0, 2) == 0'
+            for ref in range(1022, 1026)
+        ),
+        other_events=[74],
+    )
+
+
 def owned_start_caster(fight, source, *, entry, original, definition, effect):
     """Return an explicitly reconstructed caster or None; never create a Qe."""
     frozen = getattr(fight, "native_encounter_owned_start_binding", None)
     if frozen is None:
-        return None  # Historical/explicit None admissions do not gain a policy.
-    frozen = binding_from_record(frozen)
+        frozen = _seed_start(fight, original)
+        if frozen is None:
+            return None
+    else:
+        frozen = binding_from_record(frozen)
     if original.reference != frozen["listener_reference"]:
         return None
     from .combat_event_replay import NativeExternalEvent
@@ -162,7 +210,15 @@ def owned_start_caster(fight, source, *, entry, original, definition, effect):
         or effect.get("native_execution_mode") != frozen["native_execution_mode"]
         or not _same_sequence(
             effect.get("target_masks"),
-            [None, None, None, None, None, [frozen["event_id"]], None],
+            [
+                None,
+                None,
+                None,
+                frozen.get("other_events"),
+                None,
+                [frozen["event_id"]],
+                None,
+            ],
         )
         or definition.get("subscription") is not True
         or definition.get("event_reverse_subscription") is not True

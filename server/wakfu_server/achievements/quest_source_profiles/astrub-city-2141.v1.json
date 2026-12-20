@@ -1,0 +1,634 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Installed map 527 actions 620 and 621, native objective 4235 and scenario 1743. The journal points to the first false lead. The named single level 18 Ratifus Rex is a reviewed reconstruction of the server roster.",
+  "definitions": [
+    {
+      "d": 2141,
+      "aHe": "IsAchievementActive(2141)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 237,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 4235,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 107,
+              "ckh": -7,
+              "cki": 0,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 3682,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            29455
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4651,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20672,
+            8
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 21,
+      "cjQ": 2,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 2,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "astrub-city-2141-23937",
+      "quest_id": 2141,
+      "objective_id": 4235,
+      "source": {
+        "x": 107.0,
+        "y": -7.0,
+        "z": 0.0,
+        "id": 23937,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "5_-1",
+        "map_id": 527,
+        "payload_hex": "02000000000b010000000d000001020f0000006bfffffff90000000101010100080000000335313900000000000101",
+        "native_parameters": "519",
+        "descriptor_id": 519
+      },
+      "approaches": [
+        [
+          107,
+          -6,
+          0
+        ]
+      ],
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 519,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 600,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 620,
+                "criterion": "IsAchievementRunning(2141) && !IsHero()",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1567,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2141) && !IsHero()",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 600,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 620,
+            "criterion": "IsAchievementRunning(2141) && !IsHero()",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 1567,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2141) && !IsHero()",
+                "parameters": [
+                  "false"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 620,
+        "criterion": "IsAchievementRunning(2141) && !IsHero()",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 1567,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2141) && !IsHero()",
+            "parameters": [
+              "false"
+            ]
+          }
+        ]
+      },
+      "mode": "feedback",
+      "native_occupation_ms": 3000,
+      "native_definition_sha256": "770cc542f38749db7056c2ce5a238891f5b482b0c5c5c276c796963a01188b01",
+      "roster": [],
+      "scenario": null,
+      "evidence": "Installed genericIEActions/1567.lua displays quest.interact.not.what.im.looking.for. This search starts no fight and grants no objective.",
+      "native_feedback": [
+        1567
+      ]
+    },
+    {
+      "id": "astrub-city-2141-23939",
+      "quest_id": 2141,
+      "objective_id": 4235,
+      "source": {
+        "x": 103.0,
+        "y": -10.0,
+        "z": 0.0,
+        "id": 23939,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "5_-1",
+        "map_id": 527,
+        "payload_hex": "02000000000b010000000d000001020f00000067fffffff60000000101010100060000000335313900000000000101",
+        "native_parameters": "519",
+        "descriptor_id": 519
+      },
+      "approaches": [
+        [
+          103,
+          -11,
+          0
+        ],
+        [
+          102,
+          -10,
+          0
+        ]
+      ],
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 519,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 600,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 620,
+                "criterion": "IsAchievementRunning(2141) && !IsHero()",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1567,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2141) && !IsHero()",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 600,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 620,
+            "criterion": "IsAchievementRunning(2141) && !IsHero()",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 1567,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2141) && !IsHero()",
+                "parameters": [
+                  "false"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 620,
+        "criterion": "IsAchievementRunning(2141) && !IsHero()",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 1567,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2141) && !IsHero()",
+            "parameters": [
+              "false"
+            ]
+          }
+        ]
+      },
+      "mode": "feedback",
+      "native_occupation_ms": 3000,
+      "native_definition_sha256": "770cc542f38749db7056c2ce5a238891f5b482b0c5c5c276c796963a01188b01",
+      "roster": [],
+      "scenario": null,
+      "evidence": "Installed genericIEActions/1567.lua displays quest.interact.not.what.im.looking.for. This search starts no fight and grants no objective.",
+      "native_feedback": [
+        1567
+      ]
+    },
+    {
+      "id": "astrub-city-2141-23938",
+      "quest_id": 2141,
+      "objective_id": 4235,
+      "source": {
+        "x": 104.0,
+        "y": -20.0,
+        "z": 0.0,
+        "id": 23938,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "5_-2",
+        "map_id": 527,
+        "payload_hex": "02000000000b010000000d000001020f00000068ffffffec00000001010101000a0000000335313900000000000101",
+        "native_parameters": "519",
+        "descriptor_id": 519
+      },
+      "approaches": [
+        [
+          104,
+          -19,
+          0
+        ],
+        [
+          103,
+          -20,
+          0
+        ]
+      ],
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 519,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 600,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 620,
+                "criterion": "IsAchievementRunning(2141) && !IsHero()",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1567,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2141) && !IsHero()",
+                    "parameters": [
+                      "false"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 600,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 620,
+            "criterion": "IsAchievementRunning(2141) && !IsHero()",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 1567,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2141) && !IsHero()",
+                "parameters": [
+                  "false"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 620,
+        "criterion": "IsAchievementRunning(2141) && !IsHero()",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 1567,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2141) && !IsHero()",
+            "parameters": [
+              "false"
+            ]
+          }
+        ]
+      },
+      "mode": "feedback",
+      "native_occupation_ms": 3000,
+      "native_definition_sha256": "770cc542f38749db7056c2ce5a238891f5b482b0c5c5c276c796963a01188b01",
+      "roster": [],
+      "scenario": null,
+      "evidence": "Installed genericIEActions/1567.lua displays quest.interact.not.what.im.looking.for. This search starts no fight and grants no objective.",
+      "native_feedback": [
+        1567
+      ]
+    },
+    {
+      "id": "astrub-city-2141-23936",
+      "quest_id": 2141,
+      "objective_id": 4235,
+      "source": {
+        "x": 97.0,
+        "y": -25.0,
+        "z": 0.0,
+        "id": 23936,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "5_-2",
+        "map_id": 527,
+        "payload_hex": "02000000000b010000000d000001020f00000061ffffffe70000000101010100050000000335313800000000000101",
+        "native_parameters": "518",
+        "descriptor_id": 518
+      },
+      "approaches": [
+        [
+          97,
+          -26,
+          0
+        ],
+        [
+          98,
+          -25,
+          0
+        ]
+      ],
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 518,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 601,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 621,
+                "criterion": "IsAchievementRunning(2141) && !IsHero()",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1568,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2141) and not IsHero()",
+                    "parameters": []
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1569,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(2141) && !IsHero()",
+                    "parameters": [
+                      "1743"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "native_class": "aLo",
+            "id": 602,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 1,
+                "native_id": 622,
+                "criterion": "IsAchievementComplete(2141) && !IsHero()",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1570,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementComplete(2141) and not IsHero()",
+                    "parameters": [
+                      "False"
+                    ]
+                  },
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1571,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementComplete(2141) and not IsHero()",
+                    "parameters": [
+                      "true"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 601,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 621,
+            "criterion": "IsAchievementRunning(2141) && !IsHero()",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 1568,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2141) and not IsHero()",
+                "parameters": []
+              },
+              {
+                "native_class": "aLm",
+                "action_reference": 1569,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(2141) && !IsHero()",
+                "parameters": [
+                  "1743"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 621,
+        "criterion": "IsAchievementRunning(2141) && !IsHero()",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 1568,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2141) and not IsHero()",
+            "parameters": []
+          },
+          {
+            "native_class": "aLm",
+            "action_reference": 1569,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(2141) && !IsHero()",
+            "parameters": [
+              "1743"
+            ]
+          }
+        ]
+      },
+      "mode": "encounter",
+      "native_occupation_ms": 3000,
+      "native_definition_sha256": "770cc542f38749db7056c2ce5a238891f5b482b0c5c5c276c796963a01188b01",
+      "roster": [
+        {
+          "reference": 3277,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 1743,
+        "begin_event": 14449,
+        "begin_without_arguments": true,
+        "win_event": 14452,
+        "loss_event": 14451,
+        "actor_slots": 3
+      },
+      "evidence": "Native type 10 effect 1569 launches scenario 1743. Its start hook takes no arguments. Only settlement of the owned Ratifus Rex fight advances 4235."
+    }
+  ]
+}

@@ -163,11 +163,13 @@ def projected_deck(character, source, level):
         ("passive", PASSIVE_SLOT_LEVELS),
     ):
         slots[key] = [
-            spell
-            if spell in available
-            and available[spell]["kind"] == key
-            and level >= thresholds[index]
-            else 0
+            (
+                spell
+                if spell in available
+                and available[spell]["kind"] == key
+                and level >= thresholds[index]
+                else 0
+            )
             for index, spell in enumerate(decoded[key])
         ]
     result = encode_deck(slots["active"], slots["passive"], level)
@@ -210,21 +212,55 @@ def _equipment_at_cap(character, source, owned_level, level):
 
 
 def _aptitudes_at_cap(character, source, level):
-    """Carry a complete legal allocation; do not spend or redistribute points."""
-    from wakfu_server.aptitudes import validate
+    """Scale only over-budget categories on the temporary equipped sheet."""
+    from wakfu_server.aptitudes import (
+        BONUS_CATEGORY,
+        budgets,
+        validate,
+        validate_owned_sheet,
+    )
     from wakfu_server.wire import proto_field, proto_fields
 
     cap = proto_field(24, level)
-    blob = bytes.fromhex(source.get("aptitudes", ""))
-    if not blob:
-        return cap
     try:
+        blob = bytes.fromhex(source.get("aptitudes", ""))
+        if not blob:
+            return cap
+        owned = validate_owned_sheet(character, blob)
+    except (TypeError, ValueError):
+        # Invalid source data cannot acquire legitimacy by being scaled down.
+        return cap
+
+    available = budgets(level)
+    points = owned["allocations"].copy()
+    for category, spent in owned["spent"].items():
+        limit = available[category]
+        if spent <= limit:
+            continue
+        # Largest remainder with integer arithmetic. Original wire ordering
+        # cannot break a tie or transfer unused points between categories.
+        remaining = limit
+        remainders = []
+        for bonus, count in owned["allocations"].items():
+            if BONUS_CATEGORY[bonus] != category:
+                continue
+            points[bonus], remainder = divmod(count * limit, spent)
+            remaining -= points[bonus]
+            if remainder:
+                remainders.append((-remainder, bonus))
+        for _, bonus in sorted(remainders)[:remaining]:
+            points[bonus] += 1
+
+    if points == owned["allocations"]:
         projected = cap + b"".join(
             proto_field(tag, value) for tag, value in proto_fields(blob) if tag != 24
         )
-        validate(dict(character, level=level), projected)
-    except ValueError:
-        return cap
+    else:
+        projected = cap + b"".join(
+            proto_field(34, proto_field(8, bonus) + proto_field(16, count))
+            for bonus, count in points.items()
+        )
+    validate(dict(character, level=level), projected)
     return projected
 
 
@@ -346,7 +382,13 @@ def hydrate(db, character):
     result = project(character, context, row["value"])
     from wakfu_server.health_policy import visible
 
-    maximum = effective_health_max(result)
+    # A legitimate equipment zero belongs to its previous maximum. Derive
+    # the new maximum first, then apply the same wound rule as reconfigure.
+    if result.get("hp_zero_valid", False):
+        maximum = effective_health_max(dict(result, hp_zero_valid=False))
+        result["hp_zero_valid"] = result["hp_damage"] >= maximum
+    else:
+        maximum = effective_health_max(result)
     result["max_hp"] = maximum
     result["hp"] = visible(
         maximum,

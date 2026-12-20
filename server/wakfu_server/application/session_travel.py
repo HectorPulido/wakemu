@@ -6,6 +6,23 @@ from wakfu_server.performance_profiler import PROFILER
 from .dispatch_result import DispatchResult
 
 
+def _walk_on_landing(state):
+    """Bind a native walk-on request to the newly published movement route."""
+    actor = state.character
+    position = state.position
+    return (
+        state.account_id,
+        state.generation,
+        actor["id"],
+        actor["map_id"],
+        actor.get("instance_id", 0),
+        state.movement_state,
+        bytes(state.body),
+        (actor["x"], actor["y"], actor["z"]),
+        (position["x"], position["y"], position["z"]),
+    )
+
+
 class TravelSessionMixin:
     def handle_rii_zaap_scene(self):
         from wakfu_server import rii_zaap_scene
@@ -1412,7 +1429,9 @@ class TravelSessionMixin:
                 if configuration["topology"].get("owned_story_controller") is not None:
                     from . import owned_story_dispatch
 
-                    owned_story_dispatch.hydrate(self)
+                    # Room handoff may precede the loaded scene snapshot. Only
+                    # the latter can release a held post-combat cinematic.
+                    owned_story_dispatch.hydrate(self, room_handoff=True)
                     owned_story_dispatch.refresh_group(self)
                     with self.runtime.STORE.connection() as story_db:
                         progress = story_db.execute(
@@ -1638,6 +1657,10 @@ class TravelSessionMixin:
             }
 
         def bootstrap_dungeon_event(event):
+            from wakfu_server.dungeon_transition_delivery import (
+                transition_quest_packets,
+            )
+
             plan = self.runtime.dungeon_hydration.prepare_transition(
                 self.runtime.STORE,
                 self.state.account_id,
@@ -1660,6 +1683,9 @@ class TravelSessionMixin:
                 # The durable outbox remains pending; retry before changing
                 # this worker's scene or acknowledging delivery.
                 return False
+            from . import owned_world_light_dispatch
+
+            owned_world_light_dispatch.leave(self)
             self.cancel_crafting()
             self.runtime.WORLD.leave(self.state.character["id"], self.state.generation)
             prior_inventory = self.state.character
@@ -1679,8 +1705,14 @@ class TravelSessionMixin:
             ) == "exit" and dungeon_excavation_rules.scene_enabled(
                 prior_inventory["map_id"]
             )
-            if event.get("transition_kind") == "entry" or excavation_exit:
-                self.publish_entry_inventory(prior_inventory)
+            entering = event.get("transition_kind") == "enter"
+            if entering or excavation_exit:
+                # Hydration with the fixture provider already sent the owner's
+                # format 10 INVENTORIES. A second 13879 removal targets a
+                # missing pass. Public identity-only travel still needs it.
+                self.publish_entry_inventory(
+                    prior_inventory, personal_quests_loaded=True
+                )
             if excavation_exit:
                 from wakfu_server import consumable_buff_wire
 
@@ -1697,7 +1729,10 @@ class TravelSessionMixin:
             mission_packets = event.get("mission_packets")
             if mission_packets:
                 self.publish_settled_quest_packets(
-                    [(opcode, bytes.fromhex(body)) for opcode, body in mission_packets]
+                    transition_quest_packets(
+                        (opcode, bytes.fromhex(body))
+                        for opcode, body in mission_packets
+                    )
                 )
             arrival = getattr(self.state, "owned_entry_quest_packets", None)
             if arrival is not None and arrival[:3] == (
@@ -1706,8 +1741,8 @@ class TravelSessionMixin:
                 self.state.character["instance_id"],
             ):
                 self.state.owned_entry_quest_packets = None
-                self.publish_settled_quest_packets(arrival[3])
-            if event.get("transition_kind") == "enter":
+                self.publish_settled_quest_packets(transition_quest_packets(arrival[3]))
+            if entering:
                 from wakfu_server.achievements import native_dungeon_entry_objectives
 
                 dungeon_entry_packets = native_dungeon_entry_objectives.from_worker(
@@ -1858,10 +1893,6 @@ class TravelSessionMixin:
                     is None
                 )
                 if not native_zaap:
-                    from wakfu_server.combat_terrain import map_geometry
-
-                    self.state.map_geometry = map_geometry
-
                     self.state.destination_route = self.state.native_boats.resolve(
                         self.state.character,
                         self.state.body,
@@ -1873,7 +1904,6 @@ class TravelSessionMixin:
                             origin,
                             blocked=self.environment_blocked(),
                         ),
-                        geometry=self.state.map_geometry,
                         criterion_evaluator=transport_criteria.evaluator(
                             self.runtime.STORE, self.state.character
                         ),
@@ -2082,6 +2112,9 @@ class TravelSessionMixin:
 
         self.state.PositionOwnerBusy = PositionOwnerBusy
 
+        last_walk_on = getattr(self.state, "last_public_walk_on", None)
+        self.state.last_public_walk_on = None
+        remember_walk_on = False
         generic_route = False
         transport_committed = False
         mission_transport_packets = []
@@ -2170,7 +2203,7 @@ class TravelSessionMixin:
                         674,
                         self.runtime.wire.chat(
                             dict(self.state.character, name="Consola local"),
-                            "Guardado de posición en curso. Reintenta la acción.",
+                            "Saving your position. Please try the action again.",
                         ),
                     )
                     return DispatchResult.CONTINUE
@@ -2462,30 +2495,49 @@ class TravelSessionMixin:
                 and route["interactive_element_id"] == self.state.identity
                 for route in self.runtime.transports.CATALOG["routes"]
             )
-            if not self.state.artifact_action_request and (
-                not verified_tutorial
+            source = None
+            if (
+                not self.state.artifact_action_request
+                and not verified_tutorial
                 and self.state.identity is not None
-                and generic_transports.source(
+            ):
+                source = generic_transports.source(
                     self.state.character["map_id"], self.state.identity
                 )
-                is not None
-            ):
+            if source is not None:
                 from wakfu_server import seasonal_transport
 
+                allowed = teleporter_approach.callback(
+                    self.state.movement_state,
+                    map_id=self.state.character["map_id"],
+                    instance_id=self.state.character.get("instance_id", 0),
+                )
+                # A nearby walk-on can reattach during the same-map reload
+                # and send cpJ again. Never discard an admissible re-entry.
+                if (
+                    last_walk_on is not None
+                    and time.monotonic() <= last_walk_on[0]
+                    and _walk_on_landing(self.state) == last_walk_on[1]
+                    and not allowed(self.state.character, source)
+                ):
+                    return DispatchResult.CONTINUE
                 self.state.destination_route = generic_transports.resolve(
                     self.state.character,
                     self.state.body,
-                    source_allowed=teleporter_approach.callback(
-                        self.state.movement_state,
-                        map_id=self.state.character["map_id"],
-                        instance_id=self.state.character.get("instance_id", 0),
-                    ),
+                    source_allowed=allowed,
                     criterion_evaluator=seasonal_transport.evaluator(
                         self.runtime.STORE, self.state.character
                     ),
                     allow_item_payment=True,
                 )
                 generic_route = True
+                route = self.state.destination_route
+                remember_walk_on = (
+                    source.get("approach_mask") == 0
+                    and source["map_id"] == route["destination"]["map_id"]
+                    and not route.get("item_payment")
+                    and not route.get("criterion")
+                )
             elif not self.state.artifact_action_request:
                 self.state.destination_route = self.runtime.transports.resolve(
                     self.state.character, self.state.body
@@ -2560,7 +2612,7 @@ class TravelSessionMixin:
                 self.state.connection,
                 self.state.service,
                 *self.state.information(
-                    "Guardado de posición en curso. Reintenta la acción."
+                    "Saving your position. Please try the action again."
                 ),
             )
         except ValueError as error:
@@ -2619,6 +2671,11 @@ class TravelSessionMixin:
                 self.state.saved,
                 generic_route=generic_route,
             )
+            if remember_walk_on:
+                self.state.last_public_walk_on = (
+                    time.monotonic() + 3.0,
+                    _walk_on_landing(self.state),
+                )
             for (
                 self.state.message_id,
                 self.state.message_body,

@@ -1,5 +1,8 @@
 """Companion-pet authority per owned UID, separate from mount model IDs."""
+
 from psycopg.pq import TransactionStatus
+
+PET_ACCESSORY_TYPE = 849
 
 
 def _state(row):
@@ -111,6 +114,16 @@ def equipped(character):
         if entry["slot"] == 22:
             unit = units[entry["uid"]]
             if "pet" not in unit:
+                from wakfu_server.combat.combat_equipment_type_condition import (
+                    type_catalog,
+                )
+
+                # Standalone accessories share slot 22 but have no companion actor.
+                if (
+                    type_catalog()["items"].get(str(unit["reference"]))
+                    == PET_ACCESSORY_TYPE
+                ):
+                    return None
                 raise ValueError("Equipped pet has no authoritative companion state")
             return unit
     return None

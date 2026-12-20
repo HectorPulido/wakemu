@@ -3,6 +3,7 @@
 Room anchors and grade selection are authoritative inputs. This adapter never
 interprets a guide screenshot as coordinates or conflates an asset with a run.
 """
+
 from collections import deque
 from .dungeon_capacity import MAX_DUNGEON_MONSTERS
 
@@ -38,7 +39,9 @@ def reachable_cells(geometry, anchor, quantity, *, occupied=()):
     return tuple(selected)
 
 
-def enemy_formation(geometry, anchor, quantity, *, occupied=(), player_slots=6):
+def enemy_formation(
+    geometry, anchor, quantity, *, occupied=(), player_slots=6, preferred_center=None
+):
     """Separate NPC seeds from a reachable party formation on native terrain."""
     from wakfu_server.combat_placement_cells import generate
     from wakfu_server.combat_arena_selection import bounded_arena
@@ -89,6 +92,7 @@ def enemy_formation(geometry, anchor, quantity, *, occupied=(), player_slots=6):
     for center in sorted(
         set(distances) - blocked,
         key=lambda cell: (
+            cell != preferred_center,
             (cell[0] * count - center_x) ** 2 + (cell[1] * count - center_y) ** 2,
             distances[cell],
             cell,
@@ -263,6 +267,27 @@ def roster_members(
                 raise ValueError("Fixed world actors overlap reserved native cells")
             fixed_bodies.update(body)
     quantity = len(expanded) - len(fixed)
+    preferred_center = None
+    if (
+        asset_map_id == 545
+        and room_order == 1
+        and configuration is not None
+        and configuration.get("version") == 4
+        and configuration.get("route", {}).get("definition_id") == 57
+        and not fixed
+        and len(expanded) == 1
+        and expanded[0][0]["ref_id"] == 2430
+    ):
+        # The long approach pulls the room centroid behind an opaque pillar.
+        # Prefer the open arena center without fixing any combat placement.
+        from wakfu_server.combat_supreme_scene_policies import (
+            reconstructed_dragon_pig_scene,
+        )
+
+        scene = reconstructed_dragon_pig_scene(geometry)
+        occupied = set(map(tuple, occupied))
+        if not occupied.intersection(scene["boss_footprint"]):
+            preferred_center = scene["source"]
     ordinary_positions = (
         ()
         if not quantity
@@ -273,6 +298,7 @@ def roster_members(
                 quantity,
                 occupied=set(map(tuple, occupied)) | fixed_bodies,
                 player_slots=player_slots,
+                preferred_center=preferred_center,
             )
             if player_slots
             else reachable_cells(

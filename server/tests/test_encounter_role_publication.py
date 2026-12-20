@@ -1,4 +1,5 @@
 """Exact affiliation publications use immutable existing role storage."""
+
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -18,6 +19,19 @@ def document():
 
 
 class EncounterRolePublicationTests(unittest.TestCase):
+    def test_bovis_miauz_adds_only_the_complete_mimi_scope(self):
+        previous = publisher.validate(document())
+        revised = json.loads(
+            SOURCE.with_name("bovis-lair-1002.roles.v2.json").read_text()
+        )
+        rows = publisher.validate(revised)
+        self.assertEqual([row for row in rows if row in previous], previous)
+        (added,) = [row for row in rows if row not in previous]
+        self.assertEqual(added["monster_references"], [3840, 3841, 3842, 3854])
+        self.assertEqual(
+            (added["map_id"], added["player_team"], added["npc_team"]), (1002, 1, 0)
+        )
+
     def test_exact_native_scopes_reject_duplicate_or_malformed_affiliations(self):
         self.assertEqual(len(publisher.validate(document())), 4)
         for key, value in [

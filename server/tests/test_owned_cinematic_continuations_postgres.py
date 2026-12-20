@@ -1,7 +1,11 @@
 """Atomic cinematic return retains durable membership and native exit ACKs."""
 
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from hashlib import sha256
 import struct
+from threading import Event
+from time import monotonic, sleep
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -13,6 +17,43 @@ from test_owned_cinematic_continuations import DOCUMENT
 
 
 class OwnedCinematicReturnPostgresTests(PostgresCase):
+    @contextmanager
+    def competing_heartbeat(self, db, account, generation):
+        """Require the real transition to leave the session free while it waits."""
+        from wakfu_server.account_bans import require_access
+        from wakfu_server.intergame_domain import Intergame
+
+        guarded = Event()
+        waiter = db.info.backend_pid
+
+        def heartbeat():
+            with self.store.connection() as peer:
+                require_access(peer, account, self.store.now())
+                guarded.set()
+                deadline = monotonic() + 4
+                while monotonic() < deadline:
+                    if (
+                        peer.info.backend_pid
+                        in peer.execute(
+                            "SELECT pg_blocking_pids(%s) AS pids", (waiter,)
+                        ).fetchone()["pids"]
+                    ):
+                        break
+                    sleep(0.01)
+                else:
+                    self.fail("Cinematic transition never waited for the account")
+                peer.execute("SET LOCAL lock_timeout='500ms'")
+                Intergame(self.store)._authorize(
+                    peer, {"account_id": account, "generation": generation}
+                )
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            future = pool.submit(heartbeat)
+            self.assertTrue(guarded.wait(3))
+            db.execute("SET LOCAL lock_timeout='5s'")
+            yield
+            future.result(timeout=5)
+
     def test_two_real_private_stages_keep_native_world_interest_isolated_across_reconnect(
         self,
     ):
@@ -110,16 +151,17 @@ class OwnedCinematicReturnPostgresTests(PostgresCase):
                                 ),
                                 _db=db,
                             )
-                    module.begin(
-                        db,
-                        self.store,
-                        account,
-                        generation,
-                        character["id"],
-                        struct.pack(">qiBi", 23582, 2074, 0, 2),
-                        source_allowed=lambda *_: True,
-                        in_fight=lambda _: False,
-                    )
+                    with self.competing_heartbeat(db, account, generation):
+                        module.begin(
+                            db,
+                            self.store,
+                            account,
+                            generation,
+                            character["id"],
+                            struct.pack(">qiBi", 23582, 2074, 0, 2),
+                            source_allowed=lambda *_: True,
+                            in_fight=lambda _: False,
+                        )
                 staged = positions.rebind_selected(account, generation, character["id"])
                 self.assertEqual(
                     staged["instance_id"], module.stage_instance_id(character["id"])
@@ -224,13 +266,16 @@ class OwnedCinematicReturnPostgresTests(PostgresCase):
                 with positions.account_barrier(
                     owner["account"]
                 ), self.store.connection() as db:
-                    result = module.finish(
-                        db,
-                        self.store,
-                        owner["account"],
-                        owner["generation"],
-                        owner["character"],
-                    )
+                    with self.competing_heartbeat(
+                        db, owner["account"], owner["generation"]
+                    ):
+                        result = module.finish(
+                            db,
+                            self.store,
+                            owner["account"],
+                            owner["generation"],
+                            owner["character"],
+                        )
                 saved = positions.rebind_selected(
                     owner["account"], owner["generation"], owner["character"]
                 )

@@ -1776,6 +1776,22 @@ pub fn call(op: &str, data: &Value) -> Result<Value> {
             let source = json!({"cells":points,"edges":edges});
             Ok(json!({"key":register_graph(&source, "")?}))
         }
+        "geometry.edge_column" => {
+            let key = data["key"]
+                .as_str()
+                .ok_or_else(|| anyhow!("Missing spatial index key"))?;
+            let graph = lookup_graph(key)?;
+            let xy = [integer(data, "x")?, integer(data, "y")?];
+            // A landing can be either endpoint of a directed edge. Isolated
+            // cells are not walkable even when they share a landing column.
+            let points: BTreeSet<_> = graph
+                .edges
+                .iter()
+                .flat_map(|(a, b)| [a, b])
+                .filter(|p| p[..2] == xy)
+                .collect();
+            Ok(json!(points))
+        }
         "geometry.edge_contains" | "geometry.adjacent" => {
             let key = data["key"]
                 .as_str()
@@ -2015,6 +2031,19 @@ mod world_guard_tests {
         for bad in [json!([1, ""]), json!([13852, "00"]), json!([13852, "zz"])] {
             assert!(path_cells(&[bad]).is_err());
         }
+    }
+
+    #[test]
+    fn edge_column_keeps_both_directions_and_excludes_isolated_cells() {
+        let graph = json!({
+            "cells":[[3,-4,1],[3,-4,7],[3,-4,8],[4,-4,1],[3,-5,1],[9,9,0]],
+            "edges":[[[3,-4,1],[4,-4,1]],[[3,-4,1],[3,-5,1]],[[4,-4,1],[3,-4,7]]]
+        });
+        let key = register_graph(&graph, "column").unwrap();
+        let column = |x, y| call("geometry.edge_column", &json!({"key":key,"x":x,"y":y})).unwrap();
+        assert_eq!(column(3, -4), json!([[3,-4,1],[3,-4,7]]));
+        assert_eq!(column(3, -5), json!([[3,-5,1]]));
+        assert_eq!(column(9, 9), json!([]));
     }
 
     #[test]

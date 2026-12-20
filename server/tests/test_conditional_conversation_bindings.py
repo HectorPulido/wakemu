@@ -1,9 +1,10 @@
 """Exclusive native quest variants share a choice without implicit priority."""
+
 from copy import deepcopy
 from pathlib import Path
 import json
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from wakfu_server import quest_npc
 from wakfu_server.achievements import conversation, conversation_story_authoring
@@ -78,6 +79,50 @@ def fixture():
 
 
 class ConditionalConversationBindingTests(unittest.TestCase):
+    def test_publication_rechecks_source_and_isolates_cached_alternatives(self):
+        data, _, nodes, _, document = fixture()
+        native = {"node_index": nodes, "speakers": data["speakers"]}
+        db = Mock()
+        row = db.execute.return_value.fetchone
+        row.return_value = {"value": json.dumps(document)}
+        key = (1147, 61, 278, 7687)
+        with (
+            patch.object(quest_npc, "_validated_contract", None),
+            patch.object(
+                quest_npc,
+                "source_contract_digest",
+                return_value=conversation._digest(document),
+            ),
+            patch.object(
+                quest_npc.npc_dialogue, "catalog", return_value=native
+            ) as catalog,
+            patch.object(
+                quest_npc, "_validate_contract", wraps=quest_npc._validate_contract
+            ) as validate,
+        ):
+            value, definitions, bindings = quest_npc.publication(db)
+            value["placements"].clear()
+            definitions[2534]["cjJ"].clear()
+            bindings.alternatives[key].clear()
+            bindings.clear()
+            value, definitions, bindings = quest_npc.publication(db)
+            self.assertEqual(value, document)
+            self.assertIs(definitions[2534], value["definitions"][0])
+            self.assertEqual(bindings[key].quest_id, 2534)
+            self.assertEqual(bindings.alternatives[key][0].quest_id, 2533)
+            self.assertEqual(validate.call_count, 1)
+            self.assertEqual(db.execute.call_count, 2)
+
+            row.return_value = None
+            self.assertIsNone(quest_npc.publication(db))
+            row.return_value = {"value": json.dumps(dict(document, bindings=[]))}
+            with self.assertRaises(quest_npc.StaleConversationPublication):
+                quest_npc.publication(db)
+            row.return_value = {"value": json.dumps(document)}
+            catalog.return_value = deepcopy(native)
+            quest_npc.publication(db)
+            self.assertEqual(validate.call_count, 2)
+
     def test_xelorium_sage_reply_preserves_inquiry_for_each_saved_variant(self):
         document = quest_npc._reviewed_source()
         key = (3116, 551, 2640, 7591)
@@ -137,14 +182,17 @@ class ConditionalConversationBindingTests(unittest.TestCase):
             def fetchone(self):
                 return {"value": result}
 
-        with patch.object(
-            quest_npc,
-            "source_contract_digest",
-            return_value=conversation._digest(result),
-        ), patch.object(
-            quest_npc.npc_dialogue,
-            "catalog",
-            return_value={"node_index": nodes, "speakers": data["speakers"]},
+        with (
+            patch.object(
+                quest_npc,
+                "source_contract_digest",
+                return_value=conversation._digest(result),
+            ),
+            patch.object(
+                quest_npc.npc_dialogue,
+                "catalog",
+                return_value={"node_index": nodes, "speakers": data["speakers"]},
+            ),
         ):
             return quest_npc.publication(DB())
 

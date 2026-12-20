@@ -3,6 +3,7 @@
 Collection records use the native eSy/eSA layout. Combat projections remain
 separate from human characters and use their original NPC breed stat curves.
 """
+
 from bisect import bisect_right
 from functools import lru_cache
 import json
@@ -114,9 +115,11 @@ def _result(store, db, account_id, character_id, companion, *, applied):
         native_class="bHE",
         applied=applied,
         consumed=int(applied),
-        packets=[(13954, record(companion))]
-        if applied
-        else [refresh_packet(collection(db, account_id))],
+        packets=(
+            [(13954, record(companion))]
+            if applied
+            else [refresh_packet(collection(db, account_id))]
+        ),
     )
 
 
@@ -410,12 +413,17 @@ def select_main(db, account_id, main_character_id):
     ).fetchall()
     if all(row["owner_character_id"] == main_character_id for row in previous):
         return
-    from wakfu_server.heroes import _idle
+    from wakfu_server.heroes import CompanySelectionRejected, _idle
 
-    _idle(
-        db,
-        sorted({main_character_id, *(row["owner_character_id"] for row in previous)}),
-    )
+    try:
+        _idle(
+            db,
+            sorted(
+                {main_character_id, *(row["owner_character_id"] for row in previous)}
+            ),
+        )
+    except ValueError as error:
+        raise CompanySelectionRejected(str(error)) from error
     db.execute(
         "UPDATE account_companion_slots SET owner_character_id=%s WHERE account_id=%s",
         (main_character_id, account_id),

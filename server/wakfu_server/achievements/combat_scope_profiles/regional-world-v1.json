@@ -289,6 +289,17 @@
       "evidence": "Exact ordinary Streye family1079 in its original public habitat 91801. The native var739 counts actual original qualifying party-owner deaths."
     },
     {
+      "reference": 4693,
+      "quest_id": 4693,
+      "objective_id": 9708,
+      "variable_id": 715,
+      "maps": [1136],
+      "regions": [84401],
+      "families": [101],
+      "native_definition_sha256": "0537c11483c70d2582ae033401f0bc33e8d3709950dc8daf2c6b5af474e772ff",
+      "evidence": "The Prespic Alliance names Cania Plains and the native counter nbGliglisPrespicKilled requires ten. The installed territory 84401 on 1136 has a single Blibli monster family 101, including the original public Young Wild Sow 4760. Only defeated original public members qualify."
+    },
+    {
       "reference": 4991,
       "quest_id": 4991,
       "objective_id": 10277,

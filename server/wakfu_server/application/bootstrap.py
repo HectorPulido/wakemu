@@ -678,10 +678,12 @@ def refresh_public_hunts():
 
 
 def refresh_archmonster_scopes():
+    from wakfu_server.mission_population import MissionPopulation
     from wakfu_server.objectives.environmental_archmonster_runtime import (
         poll_occupied_scopes,
     )
 
+    population = MissionPopulation()
     while not STOPPING.wait(1):
         with PROFILER.span("background.refresh_archmonster_scopes"):
             try:
@@ -700,11 +702,20 @@ def refresh_archmonster_scopes():
                 record(
                     event="archmonster_scope_poll_failed", reason=type(error).__name__
                 )
+        with PROFILER.span("background.mission_population"):
+            try:
+                population.poll(STORE, WORLD, COMBAT_GROUPS)
+            except Exception as error:
+                record(
+                    event="mission_population_poll_failed", reason=type(error).__name__
+                )
 
 
 def refresh_environmental_outboxes():
+    from wakfu_server.objectives.environmental_expiry import DeferredExpiry
     from wakfu_server.objectives.environmental_outbox import publish_pending_scopes
 
+    expiry = DeferredExpiry()
     while not STOPPING.wait(1):
         with PROFILER.span("background.refresh_environmental_outboxes"):
             try:
@@ -712,6 +723,14 @@ def refresh_environmental_outboxes():
             except Exception as error:
                 record(
                     event="environmental_outbox_poll_failed",
+                    reason=type(error).__name__,
+                )
+        with PROFILER.span("background.deferred_environmental_expiry"):
+            try:
+                expiry.poll(STORE, WORLD)
+            except Exception as error:
+                record(
+                    event="environmental_expiry_deferred",
                     reason=type(error).__name__,
                 )
 
@@ -862,9 +881,15 @@ def main():
 
     weather_baselines = initialize_local_baselines(STORE)
     record(event="territory_weather_baselines_initialized", **weather_baselines)
+    from wakfu_server.idle_collection import IdleCollection
     from wakfu_server.performance_monitor import start_monitor
 
-    start_monitor(PROFILER, RUNTIME / "logs/profiles/performance-latest.json", STOPPING)
+    start_monitor(
+        PROFILER,
+        RUNTIME / "logs/profiles/performance-latest.json",
+        STOPPING,
+        idle_collection=IdleCollection(CONNECTIONS),
+    )
     from wakfu_server.global_tasks import GlobalTasks, SlowSaveAnnouncements
     from wakfu_server.position_checkpoint_worker import PositionCheckpointWorker
 

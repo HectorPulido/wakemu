@@ -15,6 +15,7 @@ from .combat_arena_selection import (
     full_room_encounter,
     compact_encounter,
     cardinal_border_cells,
+    nearer_wild_points,
 )
 from .combat_placement_cells import generate
 from .combat_arena_interior import safe_interior
@@ -96,6 +97,7 @@ def local_arena(
     full_room_scope=False,
     initial_obstacle_cells=(),
     fixed_member_positions=None,
+    wild_origin=None,
 ):
     stage_started, stage_cpu = time.monotonic(), time.thread_time()
 
@@ -417,34 +419,81 @@ def local_arena(
                 max(12, len(team)) for team in selection["placement"].values()
             ),
         )
-        placement = generate(
-            interior,
-            tuple(
-                (start, end)
-                for start, end in selection["edges"]
-                if start in interior
-                and end in interior
-                and start not in initial_obstacles
-                and end not in initial_obstacles
-                and (
-                    placement_ground_cells is None
-                    or (
-                        start in placement_ground_cells
-                        and end in placement_ground_cells
-                    )
-                )
-            ),
-            seeds=selection["placement"],
-            slots_per_team=12,
-            avoid_cells=(),
-            spread_teams=True,
-            occupied_cells=footprints
-            | (
-                set(interior) - placement_ground_cells
-                if placement_ground_cells is not None
-                else set()
-            ),
+        safe_edges = tuple(
+            (start, end)
+            for start, end in selection["edges"]
+            if start in interior
+            and end in interior
+            and start not in initial_obstacles
+            and end not in initial_obstacles
+            and (
+                placement_ground_cells is None
+                or (start in placement_ground_cells and end in placement_ground_cells)
+            )
         )
+        unavailable = (
+            set(interior) - placement_ground_cells
+            if placement_ground_cells is not None
+            else set()
+        )
+
+        def slots(seeds, occupied):
+            return generate(
+                interior,
+                safe_edges,
+                seeds=seeds,
+                slots_per_team=12,
+                avoid_cells=(),
+                spread_teams=True,
+                occupied_cells=occupied | unavailable,
+            )
+
+        placement = slots(selection["placement"], footprints)
+        # Evaluate origin only for a proven oversized opening. The existing
+        # interior, hazards, player slots and native movement edges stay fixed.
+        if (
+            wild_origin is not None
+            and ordinary_generated_placement
+            and compact
+            and relocate_monsters
+            and minimum_dimensions is None
+            and allowed_cells is None
+            and not player_radius
+            and not any(radii)
+            and len(placement[0]) == 12
+            and len(members) <= 12
+            and len(selection["placement"][0]) == 1
+        ):
+            left, top, right, bottom = selection["bounds"]
+            origin = selection["placement"][0][0]
+            max_side = size_range[1]
+            if (
+                max(right - left + 1, bottom - top + 1) > max_side
+                and all(
+                    abs(x - origin[0]) + abs(y - origin[1]) > max_side * 0.6
+                    for x, y, _ in actual_positions
+                )
+                and wild_origin()
+            ):
+                positions = nearer_wild_points(
+                    geometry,
+                    selection,
+                    interior - unavailable,
+                    member_point_cells,
+                    placement[0],
+                    max_side,
+                )
+                if positions is not None:
+                    seeds = {0: placement[0], 1: positions}
+                    closer = slots(seeds, placement[0] | set(positions))
+                    if closer[0] == placement[0] and len(closer[1]) >= len(
+                        placement[1]
+                    ):
+                        selection["participant_positions"] = list(
+                            zip(members, positions)
+                        )
+                        selection["placement"][1] = positions
+                        placement = closer
         # Placement and both teams share the same native hazard-free component.
         # The complete arena remains available for movement and native effects.
         stage("placement")

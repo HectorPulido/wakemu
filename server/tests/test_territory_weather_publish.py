@@ -2,11 +2,12 @@ import struct
 import unittest
 import ast
 import json
+from types import SimpleNamespace
 from source_view import WorldSourcePath as Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from wakfu_server.global_tasks import GlobalTasks
-from wakfu_server.territory_weather import publish_to_world
+from wakfu_server.territory_weather import presentation_payload, publish_to_world
 
 
 class TerritoryWeatherPublicationTests(unittest.TestCase):
@@ -15,6 +16,65 @@ class TerritoryWeatherPublicationTests(unittest.TestCase):
         return struct.pack(
             ">qb6fi", 123456789, -7, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, weather_id
         )
+
+    def test_office_door_clears_snow_without_changing_forecast_or_simulation(self):
+        from wakfu_server.application.ecology_publication import EcologyPublication
+        from wakfu_server.territory_cells import region_at
+
+        owner = dict(
+            id=1830,
+            map_id=1081,
+            instance_id=42,
+            x=0,
+            y=0,
+            z=0,
+            territory_stat_bonuses={},
+            _published_territory_stat_bonuses={},
+            territory_state_id=0,
+            _published_territory_state_id=0,
+        )
+        self.assertEqual(region_at(1081, 0, 0), 75301)
+        snow = struct.pack(">qb6fi", 75301, -1, 0.65, -4, 2, 0, 0.65, 0, 2)
+        weather = dict(
+            region_id=75301, native_payload=snow, forecast_payload=b"forecast"
+        )
+        runtime = Mock(OPEN_PLANTING=False, WORLD=SimpleNamespace(players={}))
+        with (
+            patch(
+                "wakfu_server.ecology_context.packet", return_value=(12789, b"flora")
+            ),
+            patch("wakfu_server.territory_bonuses.refresh_world", return_value=[]),
+            patch("wakfu_server.territory_weather.context", return_value=weather),
+        ):
+            EcologyPublication(runtime).send_planting_context("door", owner)
+        self.assertEqual(
+            [call.args[2:] for call in runtime.send.call_args_list],
+            [(12789, b"flora"), (13948, snow[:-4] + bytes(4)), (13895, b"forecast")],
+        )
+        self.assertIs(weather["native_payload"], snow)
+        for location in ((1081, 73901), (1063, 75301), (999999, 75301)):
+            self.assertIs(presentation_payload(*location, snow), snow)
+
+    def test_factory_periodic_weather_keeps_rain_off_after_door_arrival(self):
+        owner = dict(id=1830, map_id=1063, instance_id=42, x=0, y=0)
+        world = Mock()
+        world.snapshot.return_value = [owner, dict(owner, id=2, instance_id=0)]
+        world.live_identity.return_value = (7, owner)
+        world.send_to.return_value = True
+        # The opaque native identity need not match either map or territory.
+        rain = self.payload(1)
+        event = dict(
+            map_id=1063,
+            instance_id=42,
+            region_id=73901,
+            revision=2,
+            weather="LIGHT",
+            native_payload=rain,
+        )
+        self.assertEqual(publish_to_world(world, event), 1)
+        world.send_to.assert_called_once_with(1830, 7, 13948, self.payload(0))
+        self.assertEqual(event["weather"], "LIGHT")
+        self.assertIs(event["native_payload"], rain)
 
     def test_routes_only_to_the_exact_native_map_instance_and_region(self):
         # Native grid cells in map 1134: (-4,-7) belongs to 79201 and

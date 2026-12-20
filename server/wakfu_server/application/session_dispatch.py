@@ -11,8 +11,22 @@ from .dispatch_result import DispatchResult
 
 class SessionDispatchMixin:
     def dispatch_request(self):
+        interrupted_attack = None
         if self.state.opcode not in (33, 13932, 12239):
+            if self.state.opcode == 12870:
+                pending = getattr(self.state, "pending_actor_approach", None)
+                if isinstance(pending, dict) and pending.get("opcode") == 13130:
+                    interrupted_attack = pending
             self.state.pending_actor_approach = None
+            if getattr(self.state, "pending_mercenary_selection", None) is not None:
+                from wakfu_server import mercenary_boards
+                from .mercenary_board_dispatch import expire_pending
+
+                if self.state.opcode != 12864 and not (
+                    self.state.opcode == 12870
+                    and mercenary_boards.recognizes(self.state.body)
+                ):
+                    expire_pending(self, cancel=True)
         if self.state.loaded and (
             self.state.opcode in (12870, 13856)
             or getattr(self.state, "misty_crucible_browse", None) is not None
@@ -318,6 +332,10 @@ class SessionDispatchMixin:
         ):
             return self.handle_astrub_house_exit()
         elif self.state.opcode in (12870, 12363, 12864) and self.state.loaded:
+            if interrupted_attack is not None:
+                return self.handle_world_interaction(
+                    interrupted_attack=interrupted_attack
+                )
             return self.handle_world_interaction()
         elif self.state.opcode == 13826 and self.state.loaded:
             return self.handle_haven_furniture_move()

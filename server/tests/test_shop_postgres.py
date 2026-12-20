@@ -486,6 +486,140 @@ class ShopPostgresTests(PostgresCase):
         self.assertEqual(before_items, self.inventory())
         self.assertEqual(0, self.order_count())
 
+    def test_direct_delivery_notice_only_once_for_confirmed_inventory_orders(self):
+        from wakfu_server import wire
+
+        owner = self.character["id"]
+
+        def acknowledge(ids):
+            return shop_refresh.acknowledge(
+                self.store, self.account, owner, ids, self.generation
+            )
+
+        with self.store.connection() as db:
+            token_article = db.execute(
+                "INSERT INTO shop_articles(key,name,item_ref,quantity,price_kamas,category) "
+                "VALUES('shop-test-token','Token',12686,20,1000,'items') RETURNING id"
+            ).fetchone()["id"]
+        token = self.service.purchase(self.token, token_article, "purse")
+        self.assertIsNone(acknowledge([token["order_id"]]))
+        first = self.service.purchase(self.token, self.article_id, "first")
+        self.assertEqual(
+            first, self.service.purchase(self.token, self.article_id, "first")
+        )
+        speaker = dict(id=owner, name="Shop")
+        self.assertEqual(
+            acknowledge([first["order_id"]]),
+            (
+                674,
+                wire.chat(
+                    speaker,
+                    "Your purchase went straight to your inventory. No gift to claim.",
+                ),
+            ),
+        )
+        self.assertIsNone(acknowledge([first["order_id"]]))
+        for key in ("second", "third"):
+            self.service.purchase(self.token, self.article_id, key)
+        self.service.purchase(self.token, token_article, "another-purse")
+        batch = shop_refresh.pending(
+            self.store, self.account, self.character, self.generation
+        )
+        self.assertEqual(len(batch["order_ids"]), 3)
+        self.assertNotIn(674, [opcode for opcode, _ in batch["packets"]])
+        self.assertEqual(
+            acknowledge(batch["order_ids"]),
+            (
+                674,
+                wire.chat(
+                    speaker,
+                    "2 purchases went straight to your inventory. No gifts to claim.",
+                ),
+            ),
+        )
+        self.assertIsNone(acknowledge(batch["order_ids"]))
+        self.assertIsNone(
+            shop_refresh.pending(
+                self.store, self.account, self.character, self.generation
+            )
+        )
+
+    def test_shop_reuses_compatible_stack_and_sends_one_delta_before_ack(self):
+        import struct
+
+        from wakfu_server.inventory_move import STACKS
+
+        owner = self.character["id"]
+        maximum = STACKS[2027]["maximum"]
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE shop_articles SET quantity=2 WHERE id=%s", (self.article_id,)
+            )
+            db.execute(
+                "INSERT INTO inventory_items(character_id,reference,quantity,container,slot) "
+                "SELECT c.character_id,2021,1,c.uid,n FROM inventory_containers c "
+                "CROSS JOIN LATERAL generate_series(0,c.capacity-1) AS n "
+                "WHERE c.character_id=%s AND (c.uid<>%s OR n>=2)",
+                (owner, self.bag),
+            )
+            marked, target = [
+                db.execute(
+                    "INSERT INTO inventory_items(character_id,reference,quantity,container,slot) "
+                    "VALUES(%s,2027,%s,%s,%s) RETURNING uid",
+                    (owner, quantity, self.bag, slot),
+                ).fetchone()["uid"]
+                for slot, quantity in [(0, 1), (1, maximum - 4)]
+            ]
+            db.execute(
+                "INSERT INTO inventory_item_recycling_state(uid,socketed) VALUES(%s,true)",
+                (marked,),
+            )
+        live = self.store.character(self.account, owner)
+        first = self.service.purchase(self.token, self.article_id, "merge-one")
+        self.assertEqual(
+            first, self.service.purchase(self.token, self.article_id, "merge-one")
+        )
+        self.assertEqual(first["item"], dict(uid=target, reference=2027, quantity=2))
+        with patch.object(
+            self.service, "_receipt", side_effect=RuntimeError("receipt failed")
+        ):
+            with self.assertRaisesRegex(RuntimeError, "receipt failed"):
+                self.service.purchase(self.token, self.article_id, "merge-two")
+        self.assertEqual((self.wallet(), self.order_count()), (4000, 1))
+        second = self.service.purchase(self.token, self.article_id, "merge-two")
+        self.assertEqual(second["item"]["uid"], target)
+        update = shop_refresh.pending(self.store, self.account, live, self.generation)
+        self.assertCountEqual(
+            update["order_ids"], [first["order_id"], second["order_id"]]
+        )
+        changes = [p for p in update["packets"] if p[0] in (12470, 12471)]
+        self.assertEqual(changes, [(12470, struct.pack(">qh", target, 4))])
+        repeat = shop_refresh.pending(
+            self.store, self.account, update["character"], self.generation
+        )
+        self.assertFalse(any(p[0] in (12470, 12471) for p in repeat["packets"]))
+        args = (self.store, self.account, owner, update["order_ids"], self.generation)
+        self.assertEqual(shop_refresh.acknowledge(*args)[0], 674)
+        self.assertIsNone(shop_refresh.acknowledge(*args))
+        with self.assertRaisesRegex(ValueError, "Inventory full"):
+            self.service.purchase(self.token, self.article_id, "needs-space")
+        self.assertEqual((self.wallet(), self.order_count()), (3000, 2))
+        inventory = {row["uid"]: row["quantity"] for row in self.inventory()}
+        self.assertEqual((inventory[marked], inventory[target]), (1, maximum))
+        with self.store.connection() as db:
+            db.execute(
+                "DELETE FROM inventory_items WHERE character_id=%s AND container=%s AND slot=29",
+                (owner, self.bag),
+            )
+        third = self.service.purchase(self.token, self.article_id, "needs-space")
+        self.assertNotIn(third["item"]["uid"], (marked, target))
+        result = shop_refresh.pending(
+            self.store, self.account, update["character"], self.generation
+        )
+        self.assertEqual(
+            [p[0] for p in result["packets"] if p[0] in (12470, 12471)], [12471]
+        )
+
     def test_pending_refresh_retries_until_acknowledged(self):
         receipt = self.service.purchase(self.token, self.article_id, "refresh-order")
         character = self.store.character(self.account, self.character["id"])

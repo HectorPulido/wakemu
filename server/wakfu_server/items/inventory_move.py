@@ -120,6 +120,8 @@ def transfer(store, account_id, generation, character_id, body):
             owned_characters[owner] = store.character(account_id, owner, db)
         cross_owner = source["character_id"] != destination["character_id"]
         if cross_owner:
+            if item.get("instance_custody_id") is not None:
+                raise ValueError("Temporary dungeon tools must stay with their owner")
             from wakfu_server.wire import proto_fields
 
             for owned in owned_characters.values():
@@ -175,6 +177,8 @@ def transfer(store, account_id, generation, character_id, body):
             (destination["uid"], position),
         ).fetchone()
         if cross_owner and other is not None:
+            if other.get("instance_custody_id") is not None:
+                raise ValueError("Temporary dungeon tools must stay with their owner")
             for owned in owned_characters.values():
                 for build in owned["builds"].values():
                     for tag, value in proto_fields(bytes.fromhex(build["equipment"])):
@@ -459,9 +463,10 @@ def synchronization(character):
     return 13713, struct.pack(">qB", character["id"], 35) + bags(character)
 
 
-def reload_inventory(store, account_id, character):
+def reload_inventory(store, account_id, character, *, saved=None):
     """Refresh committed inventory without replacing live combat/map state."""
-    saved = store.character(account_id, character["id"])
+    if saved is None:
+        saved = store.character(account_id, character["id"])
     return dict(
         character,
         inventory_containers=saved["inventory_containers"],

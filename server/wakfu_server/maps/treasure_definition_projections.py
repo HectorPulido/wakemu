@@ -154,7 +154,7 @@ def project_snapshot_bodies(store, map_id, bodies, *, character=None):
             raise ValueError("Trailing native interactive snapshot bytes")
         projected = project_snapshot_rows(store, map_id, rows)
         native_generic_reward_stages.project_snapshot_rows(store, character, projected)
-        if map_id in (926, 1035, 1289):
+        if map_id in (926, 1019, 1035, 1289):
             from wakfu_server.environment_doors import project_quest_snapshots
 
             project_quest_snapshots(store, character, projected)

@@ -1,4 +1,5 @@
 """Opt-in disposable-schema integration; native catalogs are read-only."""
+
 from contextlib import contextmanager
 from datetime import datetime, timezone, timedelta
 import copy
@@ -10,7 +11,6 @@ from types import SimpleNamespace
 import struct
 import time
 import uuid
-from threading import RLock
 from unittest.mock import patch
 
 import psycopg
@@ -187,8 +187,7 @@ try:
     with raw() as db:
         db.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
         db.execute(sql.SQL("SET search_path TO {}").format(sql.Identifier(schema)))
-        db.execute(
-            """
+        db.execute("""
 CREATE TABLE accounts(id bigint PRIMARY KEY,is_admin boolean DEFAULT false);
 CREATE TABLE characters(id bigint PRIMARY KEY,account_id bigint,map_id integer,instance_id bigint,x integer,y integer,z integer,deleted_at timestamptz);
 CREATE TABLE sessions(account_id bigint PRIMARY KEY,character_id bigint,generation text,expires_at timestamptz);
@@ -214,8 +213,7 @@ CREATE SEQUENCE lua_exact_npc_actor_ids AS bigint START WITH 1125899906842624 IN
 CREATE TABLE settings(name text PRIMARY KEY,value jsonb);
 CREATE TABLE dungeon_stele_encounters(fight_id integer PRIMARY KEY,instance_id bigint,snapshot jsonb);
 CREATE TABLE fight_reward_awards(fight_id integer,character_id bigint,marker text);
-"""
-        )
+""")
         migration = Path(wakfu_server.__file__).resolve().parent.parent / "migrations"
         db.execute((migration / "071_dungeon_room_progression.sql").read_text())
         db.execute((migration / "074_dungeon_aborted_encounters.sql").read_text())
@@ -464,12 +462,7 @@ CREATE TABLE fight_reward_awards(fight_id integer,character_id bigint,marker tex
         and snapshot()["items"] == [],
     )
     sends = []
-    world = SimpleNamespace(
-        lock=RLock(),
-        players={"lease": ("lease", "peer", dict(map_id=910, instance_id=10))},
-        location=lambda actor: (actor["map_id"], actor["instance_id"]),
-        _send=lambda *packet: False,
-    )
+    world = SimpleNamespace(emit_confirmed_location=lambda *packet: False)
     confirmed = lambda *packet: dungeon_optional_encounters.publish_native_scene(
         world, *packet
     )
@@ -481,7 +474,7 @@ CREATE TABLE fight_reward_awards(fight_id integer,character_id bigint,marker tex
         is False
         and snapshot()["outbox"][0]["published"] is False,
     )
-    world._send = lambda *packet: sends.append(packet) or True
+    world.emit_confirmed_location = lambda *packet: sends.append(packet) or True
     check(
         "reconnect poll publishes committed group",
         dungeon_optional_encounters.publish_pending(
@@ -594,9 +587,11 @@ CREATE TABLE fight_reward_awards(fight_id integer,character_id bigint,marker tex
         visible = groups.available(910, 10)
         check(
             "actual group availability " + outcome,
-            (len(visible) == 1 and visible[0]["key"] == group_key)
-            if outcome != "victory"
-            else visible == [],
+            (
+                (len(visible) == 1 and visible[0]["key"] == group_key)
+                if outcome != "victory"
+                else visible == []
+            ),
         )
     with store.connection() as db:
         check(
@@ -764,11 +759,11 @@ CREATE TABLE fight_reward_awards(fight_id integer,character_id bigint,marker tex
                 level_policy_mode=cfg["level_policy"]["mode"],
                 metrics=metrics,
                 overlay_qualification=fixture is not None,
-                frozen_compiler_fixture_sha256=hashlib.sha256(
-                    compiler_fixture
-                ).hexdigest()
-                if compiler_fixture is not None
-                else None,
+                frozen_compiler_fixture_sha256=(
+                    hashlib.sha256(compiler_fixture).hexdigest()
+                    if compiler_fixture is not None
+                    else None
+                ),
                 limits=[
                     "Native catalogs and real formation/group validation used read-only.",
                     "Real PostgreSQL seed/access/group/outbox transaction; all mutable rows/sequences in disposable schema.",

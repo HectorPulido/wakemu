@@ -12,6 +12,16 @@ import struct
 from . import combat_death
 
 
+def flush_before_withdrawal(writer, fight_id):
+    """Drain writes authenticated by this owner before retiring its membership.
+
+    The worker needs the encounter lock to detach the pending state. Wait on
+    the socket thread before entering the registry's withdrawal transaction.
+    """
+    if not writer.flush_fight(fight_id, timeout=10):
+        raise ValueError("Combat is still saving. Please try leaving again.")
+
+
 @dataclass(frozen=True)
 class Withdrawal:
     fight: object
@@ -22,6 +32,18 @@ class Withdrawal:
     initial_actor: object
     removed_actor_ids: tuple
     turn_changed: bool
+
+
+def initial_actor_snapshot(actor):
+    # The pre-withdrawal receipt must not follow a live listener back into
+    # the fight while its actor is only partly reconstructed.
+    from .combat_characteristic_link import ObservableCharacteristicStats
+
+    stats = actor.effect_stats
+    memo = {}
+    if isinstance(stats, ObservableCharacteristicStats):
+        memo[id(stats)] = deepcopy(dict(stats), memo)
+    return deepcopy(actor, memo)
 
 
 def _clone_runtime(runtime, fight):
@@ -87,7 +109,7 @@ def plan(session, fight, runtime):
     A private normal cvF triggers that client's native12925 continuation. It
     must never enter the shared broadcast. The removed actor remains in the
     historical roster at zero HP for checkpoints, while health persistence
-    uses ``initial_actor`` rather than treating surrender as lethal damage.
+    reads the original fight before publishing the candidate.
     """
     actor = fight.actors.get(session.character_id)
     if (
@@ -370,7 +392,7 @@ def plan(session, fight, runtime):
         private,
         private_packets,
         tuple(public),
-        deepcopy(actor),
+        initial_actor_snapshot(actor),
         removed,
         turn_changed,
     )

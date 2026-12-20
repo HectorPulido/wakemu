@@ -13,6 +13,7 @@ class OwnedWorldStealthTrialTests(unittest.TestCase):
     def test_actual_school_profile_movement_and_native_attack_share_owned_reducer(self):
         from wakfu_server import owned_object_trials as trials
         from wakfu_server import owned_world_stealth_program
+        from wakfu_server.owned_object_trial_effects import executor
         from wakfu_server.application import (
             owned_world_stealth_actor_dispatch as actors,
         )
@@ -61,6 +62,21 @@ class OwnedWorldStealthTrialTests(unittest.TestCase):
             [12, 12, 16, 16, 20], [len(guard["patrol"]) for guard in config["guards"]]
         )
         initial = trials.initial_state(selected)
+
+        def messages(effects):
+            info = [row for row in effects if row["kind"] == "information"]
+            return [
+                body[4:].decode("utf-8")
+                for opcode, body in executor(selected)(None, None, {}, info)
+                if opcode == 349
+            ]
+
+        [entry] = messages(selected["entry_effects"])
+        self.assertIn("Avoid the two tiles", entry)
+        self.assertNotIn("displayed", entry)
+        quiet = trials.reduce(selected, initial, dict(kind="movement", cells=route[:3]))
+        self.assertEqual([], messages(quiet["effects"]))
+        self.assertTrue(quiet["changed"])
         prefix = trials.reduce(
             selected, initial, dict(kind="movement", cells=route[:20])
         )
@@ -81,6 +97,10 @@ class OwnedWorldStealthTrialTests(unittest.TestCase):
             ],
         )
         self.assertTrue(finished["state"]["trials"][trial["id"]]["complete"])
+        [exit_hint] = messages(finished["effects"])
+        self.assertIn("(6, -13)", exit_hint)
+        self.assertIn("walk north onto (6, -14)", exit_hint)
+        self.assertIn("step one tile south", exit_hint)
         replay = trials.reduce(
             selected, finished["state"], dict(kind="movement", cells=route)
         )
@@ -94,6 +114,22 @@ class OwnedWorldStealthTrialTests(unittest.TestCase):
         pose = guard["patrol"][0]
         program = stealth.begin(config, config["start"])
         program["position"] = list(pose["rear_cell"])
+        watch = deepcopy(program)
+        watch["guards"][str(guard["id"])]["suspicion"] = 1
+        [warning] = messages(
+            owned_world_stealth_program.feedback(trial, dict(program=watch))
+        )
+        self.assertIn("behind the guard", warning)
+        self.assertLess(len(warning), 100)
+        watch["stage"] = "failed"
+        [failure] = messages(
+            owned_world_stealth_program.feedback(
+                trial,
+                dict(program=watch),
+                events=[dict(kind="failure", reason="vision")],
+            )
+        )
+        self.assertIn("Spotted!", failure)
         isolated["trials"][trial["id"]] = dict(program=program)
         character = dict(
             id=5,
@@ -108,6 +144,9 @@ class OwnedWorldStealthTrialTests(unittest.TestCase):
         self.assertEqual(dict(kind="stealth_attack", guard_id=guard["id"]), event)
         hit1 = trials.reduce(selected, isolated, event)
         hit2 = trials.reduce(selected, hit1["state"], event)
+        [first_strike] = messages(hit1["effects"])
+        self.assertIn("Rear strike 1/2", first_strike)
+        self.assertEqual(["Guard neutralized."], messages(hit2["effects"]))
         status = hit2["state"]["trials"][trial["id"]]["program"]["guards"][
             str(guard["id"])
         ]

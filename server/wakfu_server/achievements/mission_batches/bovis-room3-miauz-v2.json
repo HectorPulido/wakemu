@@ -1,0 +1,18 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "bovis-room3-miauz-v2",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 388,
+  "entries": [
+    {
+      "kind": "encounter_roles",
+      "path": "wakfu_server/maps/owned_story_profiles/bovis-lair-1002.roles.v2.json",
+      "sha256": "c24bfac56a9b7bbbd7fafc2f0a7743a10129801f38b55af2243da90b6e914588"
+    },
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/bovis-lair-1002.configuration.v2.json",
+      "sha256": "abf02755d9e1b6706d714a21f7f4659fb4bf0c8095f5f018e482f1e52ea0525b"
+    }
+  ]
+}

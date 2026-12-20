@@ -19,7 +19,50 @@ from wakfu_server import dungeon_criteria
 
 SETTING = "native_mercenary_board_contracts"
 SOURCE = Path(__file__).with_name("native_mercenary_board_contracts.json")
-OFFER_TTL_MS = 60000
+OFFER_TTL_MS = 180000  # Fixed reading window for the entire contract list.
+
+# ENV view 786 has an almost transparent ground target even in its active pose.
+_GROUND_CONTRACTS = {
+    27818: (3280, 3281, 3282, 3283),
+    27820: (3317, 3319, 3320),
+}
+
+
+def _ground_hint(offer, definition):
+    quest = definition["d"]
+    # View 1608 has a nearly transparent hit area on the right of the gate.
+    if quest == 3321 and offer.board_id == 27820 and offer.map_id == 1119:
+        return (
+            "Stand at (4, -53) in Schnek Cave. Right-click the cave wall just "
+            "above the right edge of the tile at (4, -54). Choose the castle icon."
+        )
+    # Lower Slope view 1894 uses a taller, left-offset translucent entrance.
+    if quest == 3322 and offer.board_id == 27823 and offer.map_id == 1120:
+        return (
+            "Stand at (-77, -30) on the Lower Slope. Right-click the wall above "
+            "the tile at (-77, -31), slightly left of center. Choose the castle icon."
+        )
+    if quest not in _GROUND_CONTRACTS.get(offer.board_id, ()):
+        return None
+    sites = [
+        f"({point['ckg']}, {point['ckh']})"
+        for objective in definition["cjJ"]
+        if objective["d"] != 6913  # Mishell's report is a dialogue.
+        for point in objective.get("ckd", ())
+        if point.get("ckj") == offer.map_id
+    ]
+    if not sites:
+        return None
+    intro = "Talk to Mishell first. " if quest == 3283 else ""
+    duration = (
+        "3 seconds at the first site and 6 at the second"
+        if quest == 3283
+        else "6 seconds"
+    )
+    return (
+        f"{intro}Right-click the center of each unmarked tile at {', '.join(sites)}. "
+        f"Choose the action and stand still for {duration}."
+    )
 
 
 @dataclass(frozen=True)
@@ -33,6 +76,19 @@ class BoardOffer:
     source_sha256: str
     offered: tuple
     expires_at_ms: int
+    wire_action: int = 0
+
+
+def _board_key(board):
+    return board["source"]["id"], board["native_action"]["wire_action"]
+
+
+def _board_index(document):
+    """A national post can serve several distinct native menus."""
+    boards = {_board_key(row): row for row in document["boards"]}
+    if len(boards) != len(document["boards"]):
+        raise ValueError("Duplicate native mercenary board action")
+    return boards
 
 
 @lru_cache(maxsize=1)
@@ -82,6 +138,7 @@ def install(db, document):
         or document.get("schema") != "reviewed-native-mercenary-boards-v1"
     ):
         raise ValueError("Mercenary publication differs from reviewed source")
+    current = _board_index(document)
     previous = db.execute(
         "SELECT value FROM settings WHERE name=%s FOR UPDATE", (SETTING,)
     ).fetchone()
@@ -93,9 +150,8 @@ def install(db, document):
             raise ValueError(
                 "Mercenary publication would replace an existing definition"
             )
-        current = {b["source"]["id"]: b for b in document["boards"]}
         for board in old["boards"]:
-            new = current.get(board["source"]["id"])
+            new = current.get(_board_key(board))
             if (
                 new is None
                 or any(
@@ -115,16 +171,59 @@ def install(db, document):
     )
 
 
-def _position(character, board):
+@lru_cache(maxsize=128)
+def _board_approaches(revision, map_id, target, payload_hex):
+    """Cache only the original interaction cells for this catalog revision."""
+    from wakfu_server.combat_geometry import published_geometry
+    from wakfu_server.combat_sn_path import NativeSnColumns
+    from wakfu_server.native_interaction_approaches import native_interaction_approaches
+
+    payload = bytes.fromhex(payload_hex)
+    if len(payload) < 33:
+        return ()
+    return native_interaction_approaches(
+        published_geometry(map_id),
+        target,
+        direction=payload[30],
+        approach_mask=struct.unpack_from(">H", payload, 31)[0],
+        physical_columns=NativeSnColumns.from_published(map_id),
+        center_allowed=False,
+    )
+
+
+def _nearby(character, board):
     source = board["source"]
     anchor = board["interaction_anchor"]
+    if character["instance_id"] != 0 or character["map_id"] != source["map_id"]:
+        return False
     if (
-        character["instance_id"] != 0
-        or character["map_id"] != source["map_id"]
-        or abs(character["z"] - anchor["z"]) > 1
-        or abs(character["x"] - anchor["x"]) + abs(character["y"] - anchor["y"]) > 4
+        abs(character["z"] - anchor["z"]) <= 1
+        and abs(character["x"] - anchor["x"]) + abs(character["y"] - anchor["y"]) <= 4
     ):
+        return True
+
+    # A wall-mounted board can face a plaza below the authored promenade.
+    # Keep the height check exact on the alternate floor.
+    if (
+        source.get("type") != "GenericActivableInteractiveElement"
+        or abs(character["x"] - source["x"]) > 1
+        or abs(character["y"] - source["y"]) > 1
+    ):
+        return False
+    from wakfu_server import native_catalog
+
+    return tuple(character[k] for k in "xyz") in _board_approaches(
+        native_catalog.release(),
+        source["map_id"],
+        tuple(int(source[k]) for k in "xyz"),
+        source["payload_hex"],
+    )
+
+
+def _position(character, board):
+    if not _nearby(character, board):
         raise ValueError("Character is too far from the native mercenary board")
+    source = board["source"]
     from wakfu_server import native_catalog
     from wakfu_server.paths import DATA_ROOT
 
@@ -168,6 +267,24 @@ def open_board(store, account_id, generation, character, body):
     if type(body) is not bytes or len(body) != 12:
         raise ValueError("Invalid native board interactive request")
     identity, action, parameter = struct.unpack(">qHH", body)
+    if parameter:
+        raise ValueError("Not a native mercenary board ACTIVATE action")
+    return _check_board(store, account_id, generation, character, identity, action)
+
+
+def early_selection(store, account_id, generation, character, body):
+    """Identify a possible late ACTIVATE. Never issue a board offer here."""
+    if type(body) is not bytes or len(body) != 13:
+        raise ValueError("Invalid native mercenary selection")
+    quest, target, accepting = struct.unpack(">iqB", body)
+    if target != -1 or accepting != 1:
+        raise ValueError("Invalid native mercenary selection")
+    return _check_board(store, account_id, generation, character, None, None, quest)
+
+
+def _check_board(
+    store, account_id, generation, character, identity, action, quest=None
+):
     from wakfu_server.paid_containers import _leased_owner
     from wakfu_server.environment_interactions import _guard
 
@@ -176,16 +293,25 @@ def open_board(store, account_id, generation, character, body):
         if published is None:
             return None
         document, digest = published
-        board = next(
-            (b for b in document["boards"] if b["source"]["id"] == identity), None
-        )
-        if board is None:
-            return None
         _leased_owner(store, db, account_id, generation, character)
         _guard(db, character["id"])
         current = store.character(account_id, character["id"], db)
-        if action != board["native_action"]["wire_action"] or parameter != 0:
-            raise ValueError("Not a native mercenary board ACTIVATE action")
+        if quest is not None:
+            candidates = [
+                b
+                for b in document["boards"]
+                if quest in b["playable_quests"] and _nearby(current, b)
+            ]
+            if len(candidates) != 1:
+                return None
+            board = candidates[0]
+        else:
+            boards = _board_index(document)
+            board = boards.get((identity, action))
+            if board is None:
+                if any(post == identity for post, _ in boards):
+                    raise ValueError("Not a native mercenary board ACTIVATE action")
+                return None
         _position(current, board)
         state = storage.load_locked(db, current["id"])
         for criterion in (
@@ -197,6 +323,10 @@ def open_board(store, account_id, generation, character, body):
             ):
                 raise ValueError("Native mercenary board access is not met")
         definitions = {d["d"]: d for d in document["definitions"]}
+        if quest is not None:
+            if not _eligible(store, current, state, definitions[quest]):
+                return None
+            return (*_board_key(board), digest)
         offered = tuple(
             q
             for q in board["playable_quests"]
@@ -212,6 +342,7 @@ def open_board(store, account_id, generation, character, body):
             digest,
             offered,
             int(store.now().timestamp() * 1000) + OFFER_TTL_MS,
+            wire_action=action,
         )
 
 
@@ -243,9 +374,9 @@ def select(store, account_id, generation, character, offer, body):
         if published is None or published[1] != offer.source_sha256:
             raise ValueError("Mercenary board publication changed since offer")
         document, _digest = published
-        board = next(
-            b for b in document["boards"] if b["source"]["id"] == offer.board_id
-        )
+        board = _board_index(document).get((offer.board_id, offer.wire_action))
+        if board is None:
+            raise ValueError("Mercenary offer lost its native board action")
         if (current["map_id"], current["instance_id"]) != (
             offer.map_id,
             offer.instance_id,
@@ -288,4 +419,10 @@ def select(store, account_id, generation, character, offer, body):
         auto_track(after, identity)
         seed_counters(after, definition)
         storage.store(db, current["id"], after)
-        return wire.changes(current["id"], before, after, [], [], now_ms)
+        packets = wire.changes(current["id"], before, after, [], [], now_ms)
+    hint = _ground_hint(offer, definition)
+    if hint:
+        from wakfu_server.ecology_feedback import information
+
+        packets.append(information(hint))
+    return packets

@@ -1,4 +1,4 @@
-"""Public NPC walks respect native exploration clearance on Wabbit Island."""
+"""Public NPC walks respect native exploration clearance and player jumps."""
 
 import unittest
 
@@ -10,7 +10,6 @@ from wakfu_server.npc_approach_target import (
     exploration_approach_cells,
     exploration_geometry,
 )
-
 
 MAP = 1384
 START = (-54, -51, 6)
@@ -50,6 +49,32 @@ class NpcExplorationGeometryTests(unittest.TestCase):
         exact_goals = exploration_approach_cells(self.geometry, ROW)
         path = approach_path(self.geometry, stranded, exact_goals.__contains__)
         self.assertEqual(path, (stranded, ACTOR))
+
+    def test_ereboria_walks_cross_native_steps_missing_from_combat(self):
+        from wakfu_server import quest_npc
+
+        placements = quest_npc._reviewed_source()["placements"]
+        for actor, start in (
+            (-2251799934995047, (16, -75, -42)),
+            (-2251799934995059, (-11, -13, -50)),
+        ):
+            with self.subTest(actor=actor):
+                item = next(p for p in placements if p["row"]["actor_id"] == actor)
+                row = dict(item["row"], **item.get("interaction_anchor", {}))
+                terrain, exact = exploration_geometry(row["map_id"])
+                self.assertTrue(exact)
+                goals = exploration_approach_cells(terrain, row)
+                path = approach_path(terrain, start, goals.__contains__)
+                self.assertIn(path[-1], goals)
+                steps = list(zip(path, path[1:]))
+                self.assertTrue(any(abs(a[2] - b[2]) > 2 for a, b in steps))
+                for a, b in steps:
+                    self.assertIn(a, terrain.incoming[b])
+
+    def test_decorative_ereboria_surface_cannot_start_a_player_step(self):
+        terrain, exact = exploration_geometry(1360)
+        self.assertTrue(exact)
+        self.assertNotIn((2, -5, -46), terrain.outgoing)
 
     def test_astrub_hunters_can_be_reached_from_the_ground_corridor(self):
         from wakfu_server import quest_npc

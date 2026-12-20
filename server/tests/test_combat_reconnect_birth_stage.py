@@ -1,4 +1,5 @@
 """Native birth recovery stays private, ordered and fenced by a real witness."""
+
 from collections import deque
 from copy import deepcopy
 from types import SimpleNamespace
@@ -295,6 +296,7 @@ class ReconnectBirthStageTests(unittest.TestCase):
 
     def test_disconnect_discards_only_matching_transport_stage(self):
         registry, shared, owner, peer, _ = self.state()
+        registry.by_character[owner.character_id] = shared.fight.id
         old = Session(11, 25, "old-generation", 1314, 1)
         registry.publish(423, peer, ((12873, b"held"),))
         registry.disconnect(old)

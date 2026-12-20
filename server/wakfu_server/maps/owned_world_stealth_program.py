@@ -109,30 +109,39 @@ def advance(trial, current, event):
     )
 
 
-def feedback(trial, current):
+def feedback(trial, current, *, events=()):
+    """Report one immediate decision or outcome, never the entire patrol."""
     program = current.get("program")
-    if program is None:
+    if not program or program["stage"] in {"success", "declined"}:
+        # The signed success effects already include exit instructions.
         return []
     config = trial["program"]
+    last = events[-1] if events else {}
     if program["stage"] == "failed":
-        text = "The guards detected you. Return to the entrance and try again."
-    elif program["stage"] == "success":
-        text = (
-            "Infiltration complete. Use the far exit to return to the school gardens."
+        text = {
+            "vision": "Spotted! Avoid the two tiles ahead of each guard and the flanks of the second tile.",
+            "proximity": "Detected! Keep at least three tiles between you and the guard on the next patrol step.",
+            "nearby_guard_alert": "Alarm raised! Only take down a guard when the others are at least three tiles away.",
+        }.get(
+            last.get("reason"), "The guards detected you. Try again from the entrance."
         )
+    elif last.get("kind") == "guard_neutralized":
+        text = "Guard neutralized."
+    elif last.get("kind") == "rear_hit":
+        text = f'Rear strike {last["hits"]}/{config["rear_hits"]}. If the guard is alone, attack again without moving.'
     else:
-        rows = []
+        # Only the final pose is actionable after a multi-cell walk.
+        text = None
         for guard in config["guards"]:
             status = program["guards"][str(guard["id"])]
-            if status["hits"] >= config["rear_hits"]:
-                rows.append(f'{guard["id"]}: neutralized')
+            if status["hits"] >= config["rear_hits"] or status["suspicion"] != 1:
                 continue
             pose = guard["patrol"][status["patrol_index"]]
-            rows.append(
-                f'{guard["id"]}: {tuple(pose["position"])} rear {tuple(pose["rear_cell"])} '
-                f'hits {status["hits"]}/{config["rear_hits"]} '
-                f'alert {status["suspicion"]}/{config["suspicion_turns"]} '
-                f'vision {pose["vision_cells"]}'
-            )
-        text = "Guards — " + "; ".join(rows)
+            x, y, _ = pose["position"]
+            if pose["rear_cell"] == program["position"]:
+                text = f"You are behind the guard at ({x}, {y}). Only attack if the guard is alone."
+                break
+            text = f"Guard at ({x}, {y}) is suspicious. Move away on your next step."
+        if text is None:
+            return []
     return [dict(kind="information", text=text)]

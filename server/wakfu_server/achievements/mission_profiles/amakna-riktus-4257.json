@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "amakna-riktus-4257",
+  "evidence": [
+    "The journal names 4258 and 4264 as the two exact child quests. Their committed completions qualify only the corresponding parent steps.",
+    "Native region 79001 is Riktus Plain on Amakna. Only a personal scheduled environmental entitlement earned after the authenticated Didi assignment qualifies.",
+    "The 8791 marker points to Magik Riktus Den 1134/31453/3946. Active dungeon 138 on map 1249 requires the final Magik Hat 4520 in room three. Use the actual dungeon completion receipt, never a family kill or an unrelated Riktus Hat."
+  ],
+  "bindings": [
+    {
+      "id": "amakna-riktus-plain-environment",
+      "quest_id": 4258,
+      "objective_id": 8818,
+      "event": {
+        "kind": "environmental_completed",
+        "reference": 79001
+      },
+      "maps": [
+        1134
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "amakna-riktus-den",
+      "quest_id": 4257,
+      "objective_id": 8791,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 138
+      },
+      "maps": [
+        1249
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [
+    {
+      "parent_quest_id": 4257,
+      "objective_id": 8864,
+      "child_quest_id": 4258
+    },
+    {
+      "parent_quest_id": 4257,
+      "objective_id": 8790,
+      "child_quest_id": 4264
+    }
+  ],
+  "activations": []
+}

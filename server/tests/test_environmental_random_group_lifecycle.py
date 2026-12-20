@@ -1,4 +1,5 @@
 """Finite original-pool births and whole-victory secondary counters on SQL."""
+
 from collections import Counter
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -52,7 +53,8 @@ class EnvironmentalRandomGroupLifecycleTests(unittest.TestCase):
         # profile statements only; no repeated all790 bootstrap or fabricated
         # roster/cell data, and a declared two-candidate test schedule.
         raw = (
-            Path(__file__).parents[1] / "seeds/environmental_group_profiles.sql"
+            Path(__file__).parents[2]
+            / "database/seeds/environmental_group_profiles.sql"
         ).read_text()
         selected_statements = []
         for fragment in raw.split(";\n"):
@@ -114,14 +116,18 @@ class EnvironmentalRandomGroupLifecycleTests(unittest.TestCase):
 
         with patch.object(random, "_geometry", return_value=([], {})):
             initial = refresh()
-        event_id = initial["instances"][0]["instance_id"]
+        self.assertEqual(initial["instances"], [])
         with store.connection() as db:
+            self.assertIsNone(
+                db.execute("SELECT 1 FROM environmental_participants").fetchone()
+            )
             event = dict(
                 db.execute(
-                    "SELECT * FROM environmental_event_instances WHERE instance_id=%s",
-                    (event_id,),
+                    "SELECT * FROM environmental_event_instances WHERE profile_key=%s",
+                    (race,),
                 ).fetchone()
             )
+            event_id = event["instance_id"]
             self.assertEqual(event["profile_key"], race)
             header = dict(
                 db.execute(
@@ -207,6 +213,8 @@ class EnvironmentalRandomGroupLifecycleTests(unittest.TestCase):
             self.assertEqual(
                 population.populate(db, event, groups, now_ms=fixture.now_ms), ()
             )
+        # A committed roster is authoritative even within the retry delay.
+        self.assertEqual(refresh()["instances"][0]["instance_id"], event_id)
         with patch.object(
             fixture.world, "emit_location_batch", return_value=False
         ) as failed_send:
@@ -468,7 +476,9 @@ class EnvironmentalRandomGroupLifecycleTests(unittest.TestCase):
             self.assertEqual(random.frozen_birth_count(db, event, "group"), 30)
             self.assertEqual(random.frozen_birth_count(db, event, "monster"), len(draw))
             objective = storage._objectives(db, profile)[0]
-            self.assertEqual(objective["required_quantity"], len(draw))
+            # The original five personal kills yield a shared goal of twenty.
+            # The frozen draw controls births separately from that goal.
+            self.assertEqual(objective["required_quantity"], 20)
             self.assertEqual(profile["minimum_contribution"], 5)
             self.assertGreater(len(draw), 30)
             counts = Counter(r["group_ordinal"] for r in draw)
@@ -485,9 +495,10 @@ class EnvironmentalRandomGroupLifecycleTests(unittest.TestCase):
                         original["native_level"],
                     ),
                 )
-                storage._objectives(db, profile)
+                random.frozen_birth_count(db, event, "monster")
+            self.assertEqual(random.frozen_birth_count(db, event, "monster"), len(draw))
             self.assertEqual(
-                storage._objectives(db, profile)[0]["required_quantity"], len(draw)
+                storage._objectives(db, profile)[0]["required_quantity"], 20
             )
             self.assertEqual(
                 db.execute(

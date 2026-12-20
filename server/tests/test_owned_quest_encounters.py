@@ -254,6 +254,10 @@ class OwnedQuestEncounterTests(unittest.TestCase):
                         session["owned_quest_encounter"].get("content_only", False),
                         not advances,
                     )
+                    self.assertEqual(
+                        session.get("entry_mission_packets", []),
+                        [(13312, b"changed")] if advances else [],
+                    )
                     packets = quest.settle(
                         self.db, self.store, self.character, self.fight, self.originals
                     )

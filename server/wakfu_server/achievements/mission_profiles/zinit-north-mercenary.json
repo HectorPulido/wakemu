@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "id": "zinit-north-mercenary",
+  "evidence": [
+    "Four independent BackgroundDisplay reads with native descriptors 118 through 121 and a committed public stance.",
+    "English description 63.3579 requires defeating Kali on her own ground. Use full dungeon 121 victory on 1129 as the conservative interpretation of 7316. No objective clock was supplied.",
+    "Badgwitch 4318 is the mandatory final boss of dungeon 126. Only the completion on 1130 qualifies."
+  ],
+  "bindings": [
+    {
+      "id": "zinit-read-27966",
+      "quest_id": 3575,
+      "objective_id": 7447,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27966
+      },
+      "maps": [
+        1122
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-read-27967",
+      "quest_id": 3575,
+      "objective_id": 7448,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27967
+      },
+      "maps": [
+        1122
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-read-27968",
+      "quest_id": 3575,
+      "objective_id": 7449,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27968
+      },
+      "maps": [
+        1122
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-read-27969",
+      "quest_id": 3575,
+      "objective_id": 7450,
+      "event": {
+        "kind": "generic_action_completed",
+        "reference": 27969
+      },
+      "maps": [
+        1122
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-north-121",
+      "quest_id": 3579,
+      "objective_id": 7316,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 121
+      },
+      "maps": [
+        1129
+      ],
+      "count": "operation"
+    },
+    {
+      "id": "zinit-north-126",
+      "quest_id": 3584,
+      "objective_id": 7470,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 126
+      },
+      "maps": [
+        1130
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [],
+  "activations": []
+}

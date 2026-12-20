@@ -13,7 +13,14 @@ import threading
 import time
 import uuid
 
-SERVICES = ("world", "ecology", "shop", "ai", "profiler")
+SERVICE_IMAGES = {
+    "world": "WAKFU_WORLD_IMAGE",
+    "ecology": "WAKFU_ECOLOGY_IMAGE",
+    "web": "WAKFU_WEB_IMAGE",
+    "wakia": "WAKIA_IMAGE",
+    "profiler": "WAKFU_PROFILER_IMAGE",
+}
+SERVICES = tuple(SERVICE_IMAGES)
 
 
 class DockerControl:
@@ -24,13 +31,8 @@ class DockerControl:
         self.runner = runner
         if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", project):
             raise ValueError("Invalid Compose project")
-        if (
-            not (self.root / "compose.yaml").is_file()
-            or not (self.root / "server").is_dir()
-        ):
-            raise ValueError(
-                "Host project source must be mounted at its original absolute path"
-            )
+        if not (self.root / "compose.yaml").is_file():
+            raise ValueError("Host Compose file must be mounted at its original path")
         self.env = dict(os.environ)
         self.env["COMPOSE_PROJECT_NAME"] = project
         self.env["PWD"] = str(self.root)
@@ -131,235 +133,37 @@ class DockerControl:
                 )
         return result
 
-    def fingerprint(self):
-        """Include build inputs and tests; any concurrent source change aborts activation."""
-        files = [self.root / "compose.yaml"]
-        if (self.root / "compose.profiler.yaml").is_file():
-            files.append(self.root / "compose.profiler.yaml")
-        for path in (self.root / "server").rglob("*"):
-            if (
-                path.is_file()
-                and not any(
-                    part in {"__pycache__", ".git", "node_modules", ".venv"}
-                    for part in path.parts
-                )
-                and path.suffix not in {".pyc", ".pyo"}
-            ):
-                files.append(path)
-        digest = hashlib.sha256()
-        for path in sorted(files):
-            digest.update(str(path.relative_to(self.root)).encode())
-            digest.update(path.read_bytes())
-        return digest.hexdigest()
-
-    def active_catalog(self):
-        import psycopg
-        from psycopg.conninfo import make_conninfo
-
-        password = Path(os.environ["WAKFU_DATABASE_PASSWORD_FILE"]).read_text().strip()
-        dsn = make_conninfo(os.environ["WAKFU_DATABASE_URL"], password=password)
-        with psycopg.connect(dsn, connect_timeout=5) as db:
-            row = db.execute(
-                "SELECT revision FROM native_catalog_active WHERE id=1"
-            ).fetchone()
-        if not row or not re.fullmatch(r"[0-9a-f]{64}", row[0]):
-            raise RuntimeError("No valid active catalog release")
-        return row[0]
-
-    def configure_build(self):
-        self.env["WAKFU_CATALOG_REVISION"] = self.active_catalog()
-        for name, key in (
-            ("world", "WAKFU_WORLD_IMAGE"),
-            ("ecology", "WAKFU_ECOLOGY_IMAGE"),
-            ("shop", "WAKFU_SHOP_IMAGE"),
-        ):
-            item = self.container(name)
-            if item:
-                self.env[key] = item["image"]
-
-    def build(self, names):
-        self.run(self.compose + ["build", *names], timeout=1800)
-
-    def image(self, name):
-        images = self.run(self.compose + ["config", "--format", "json"], timeout=30)
-        config = json.loads(images)
-        image = config["services"][name].get("image")
-        if not image:
-            image = self.project + "-" + name
-        return image
-
-    def validate_world(self):
-        image = self.image("world")
-        self.run(
-            [
-                "docker",
-                "run",
-                "--rm",
-                "--network",
-                "none",
-                "--entrypoint",
-                "python3",
-                image,
-                "-m",
-                "compileall",
-                "-q",
-                "/app",
-            ],
-            timeout=180,
-        )
-        # Verify every shared domain module, root entry point and migration byte.
-        expected = {}
-        for relative in ("wakfu_server", "migrations"):
-            for path in (self.root / "server" / relative).rglob("*"):
-                if (
-                    path.is_file()
-                    and "__pycache__" not in path.parts
-                    and path.suffix not in {".pyc", ".pyo"}
-                ):
-                    expected[
-                        str(path.relative_to(self.root / "server"))
-                    ] = hashlib.sha256(path.read_bytes()).hexdigest()
-        for relative in (
-            "local_game_server.py",
-            "protocol_codec.py",
-            "docker-entrypoint.sh",
-        ):
-            expected[relative] = hashlib.sha256(
-                (self.root / "server" / relative).read_bytes()
-            ).hexdigest()
-        script = "import hashlib,json,pathlib,sys; expected=json.loads(sys.argv[1]); bad=[name for name,sha in expected.items() if not (pathlib.Path('/app')/name).is_file() or hashlib.sha256((pathlib.Path('/app')/name).read_bytes()).hexdigest()!=sha]; assert not bad, 'Image differs from shared source'"
-        self.run(
-            [
-                "docker",
-                "run",
-                "--rm",
-                "--network",
-                "none",
-                "--entrypoint",
-                "python3",
-                image,
-                "-c",
-                script,
-                json.dumps(expected),
-            ],
-            timeout=180,
-        )
-        test_dsn = os.environ.get("WAKFU_POSTGRES_TEST_URL", "")
-        from psycopg.conninfo import conninfo_to_dict
-
-        if conninfo_to_dict(test_dsn).get("dbname") in {
-            None,
-            "wakemu",
-            "wakemu_runtime",
-        }:
-            raise RuntimeError("An isolated test database must be configured")
-        secret_host = str(self.root / ".database/secrets/postgres-password")
-        command = [
-            "docker",
-            "run",
-            "--rm",
-            "--network",
-            self.project + "_isolated",
-            "--entrypoint",
-            "python3",
-            "-v",
-            str(self.root / "server/tests") + ":/validation/tests:ro",
-            "-v",
-            secret_host + ":/run/secrets/postgres-password:ro",
-            "-e",
-            "WAKFU_DATABASE_PASSWORD_FILE=/run/secrets/postgres-password",
-            "-e",
-            "WAKFU_DATABASE_URL=" + os.environ["WAKFU_DATABASE_URL"],
-            "-e",
-            "WAKFU_REDIS_URL="
-            + os.environ.get("WAKFU_REDIS_URL", "redis://redis:6379/0"),
-            "-e",
-            "WAKFU_CATALOG_REVISION=" + self.env["WAKFU_CATALOG_REVISION"],
-            "-e",
-            "WAKFU_POSTGRES_TEST_URL=" + test_dsn,
-            "-e",
-            "WAKFU_MIGRATIONS_TEST_DIR=/app/migrations",
-            "-e",
-            "PYTHONPATH=/app:/validation/tests",
-            image,
-            "-m",
-            "unittest",
-        ]
-        self.run(
-            command + ["test_live_console", "test_api_authorization"], timeout=1200
-        )
-
-    def activate(self, name, force=False):
-        if self.container(name) is None:
-            raise RuntimeError("Managed container disappeared before activation")
-        flags = ["up", "-d", "--no-deps", "--no-build", "--timeout", "60"]
-        if force:
-            flags.append("--force-recreate")
-        self.run(self.compose + flags + [name], timeout=180)
-        self.wait_healthy(name)
-
-    def wait_healthy(self, name, timeout=240):
+    def wait_healthy(self, name, container_id, timeout=240):
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             item = self.container(name)
-            if item:
-                state = item["state"]
-                if state.get("Health", {}).get("Status") == "healthy":
-                    return
-                if state.get("Status") in ("dead", "exited"):
-                    raise RuntimeError("Service exited during health verification")
+            if not item or item["id"] != container_id:
+                raise RuntimeError("Managed container changed during restart")
+            state = item["state"]
+            if state.get("Status") in ("dead", "exited"):
+                raise RuntimeError("Service exited during health verification")
+            if state.get("Health", {}).get("Status") == "healthy":
+                return
             time.sleep(2)
         raise RuntimeError("Service health deadline exceeded")
 
     def restart(self, name, phase):
-        if name not in SERVICES or self.container(name) is None:
+        """Restart just the selected container with its existing mounts and image."""
+        if name not in SERVICES:
+            raise ValueError("Unsupported service")
+        item = self.container(name)
+        if item is None:
             raise ValueError("Managed service is unavailable")
-        source = self.fingerprint()
-        phase("prepare")
-        self.configure_build()
-        if name == "world":
-            # Shop grants items through the same published native rules as World.
-            # Keep its package compatible when World publishes a new generation.
-            attached = [
-                n for n in ("shop", "ai", "ecology", "profiler") if self.container(n)
-            ]
-            phase("build")
-            self.build(["world"])
-            if any(n != "profiler" for n in attached):
-                self.build([n for n in attached if n != "profiler"])
-            phase("validate")
-            self.validate_world()
-            if self.fingerprint() != source:
-                raise RuntimeError(
-                    "Shared source changed during build; retry after changes settle"
-                )
-            if self.active_catalog() != self.env["WAKFU_CATALOG_REVISION"]:
-                raise RuntimeError(
-                    "Active catalog changed during build; retry after changes settle"
-                )
-            phase("restart_world")
-            self.activate("world", force=True)
-            for dependent in attached:
-                phase("restart_" + dependent)
-                self.activate(dependent, force=True)
-        else:
-            phase("build")
-            if name == "ai":
-                self.build(["world"])
-            self.build([name])
-            if name == "ai":
-                phase("validate")
-                self.validate_world()
-            if self.fingerprint() != source:
-                raise RuntimeError(
-                    "Shared source changed during build; retry after changes settle"
-                )
-            if self.active_catalog() != self.env["WAKFU_CATALOG_REVISION"]:
-                raise RuntimeError(
-                    "Active catalog changed during build; retry after changes settle"
-                )
-            phase("restart_" + name)
-            self.activate(name, force=True)
+        # Local Compose defaults can lag behind deployed image tags. A panel
+        # restart must preserve the existing container, including bind mounts.
+        self.env[SERVICE_IMAGES[name]] = item["image"]
+        phase("restart_" + name)
+        self.run(
+            self.compose + ["restart", "--no-deps", "--timeout", "60", name],
+            timeout=180,
+        )
+        phase("checking_health")
+        self.wait_healthy(name, item["id"])
         phase("healthy")
 
 

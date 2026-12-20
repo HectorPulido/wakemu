@@ -131,6 +131,11 @@ def reconcile(state, definitions, links, *, character, store, now_ms):
             )
             queries = queries_from_state(current)
             try:
+                start = objective["ckc"]
+                if (parent, objective_id) == (4280, 8909):
+                    from .mission_branches import dependency_gate
+
+                    start = dependency_gate(definition, objective)
                 eligible = all(
                     dungeon_criteria.evaluate(
                         store,
@@ -141,7 +146,7 @@ def reconcile(state, definitions, links, *, character, store, now_ms):
                     )
                     for criterion in (
                         native_effective_eligibility.criterion(definition),
-                        objective["ckc"],
+                        start,
                         objective["cke"],
                     )
                 )
@@ -219,6 +224,7 @@ def settle(
         ).fetchone()
         if receipt is None:
             raise ValueError("Recurring reward cycle lacks accepted mission authority")
+    fresh_rewards = set()
     for identity, reward in intents:
         rewards.validate(reward)
         cycle = reward_cycles.get(identity)
@@ -227,6 +233,7 @@ def settle(
             db, character["id"], identity, cycle_key, reward["d"], reward
         ):
             raise ValueError("Mission reward already claimed before completion")
+        fresh_rewards.add((identity, cycle_key, str(reward["d"])))
     if completed and reward_cycles:
         for identity, cycle in reward_cycles.items():
             if identity in completed:
@@ -248,13 +255,16 @@ def settle(
         definitions=definitions,
     )
     packets = _dependency_packet_order(packets, definitions, links)
-    packets.extend(drain_rewards(db, store, character))
+    packets.extend(drain_rewards(db, store, character, notice_for=fresh_rewards))
     if publish_completions and completed:
         from . import mission_toolkit
 
-        packets.extend(
-            mission_toolkit.settle_completions(db, store, character, completed)
-        )
+        # A linked achievement may defer its own items in the same turn-in.
+        for packet in mission_toolkit.settle_completions(
+            db, store, character, completed
+        ):
+            if packet != wire.BAG_REWARD_NOTICE or packet not in packets:
+                packets.append(packet)
         after = storage.load_locked(db, character["id"])
         objectives = sorted(
             set(objectives) | (set(after["objectives"]) - set(before["objectives"]))

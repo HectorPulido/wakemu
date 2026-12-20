@@ -4,13 +4,23 @@ Instantiate once at server startup with recover=True to release reservations
 whose in-memory fights were lost. Defeated groups are never revived by recovery.
 PostgreSQL migrations own tables; no DDL is issued during runtime.
 """
+
 from psycopg.types.json import Jsonb
 from psycopg.pq import TransactionStatus
 from datetime import datetime, timezone
 import time
 from copy import deepcopy
 from threading import RLock
+from weakref import WeakValueDictionary
 from wakfu_server.combat_groups import Groups
+
+
+class _ApproachPause:
+    """Shared only by callers walking to this group. Never a fight claim."""
+
+    def __init__(self, key):
+        self.key = key
+        self.until = time.monotonic() + 15
 
 
 class PersistentGroups:
@@ -18,8 +28,23 @@ class PersistentGroups:
         self.store = store
         self.lock = RLock()
         self.clock = clock
+        self._approaches = WeakValueDictionary()
         if recover:
             self.recover_reservations()
+
+    def pause_wander(self, key):
+        """Hold the public group's position while an attack walk is pending.
+
+        The caller owns the only strong reference, so canceling the walk also
+        drops its pause. Concurrent approaches share the original deadline.
+        """
+        if key[1] != 0:
+            return None
+        with self.lock:
+            pause = self._approaches.get(key)
+            if pause is None or time.monotonic() >= pause.until:
+                pause = self._approaches[key] = _ApproachPause(key)
+            return pause
 
     @staticmethod
     def _members(row):
@@ -149,6 +174,11 @@ class PersistentGroups:
                 raise ValueError("Wandering may only change positions")
         validator = Groups()
         validator.register(*key, moved_members)
+        # Both single and bulk wander apply under self.lock. Keep claims,
+        # harvesting and other group lifecycle operations independent.
+        pause = self._approaches.get(key)
+        if pause is not None and time.monotonic() < pause.until:
+            return False
         with self.store.connection() as db:
             db.execute(
                 "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
@@ -177,6 +207,27 @@ class PersistentGroups:
                 is not None
             )
 
+    def wander_snapshot(self, map_id, instance_id):
+        """Project living rosters from one fresh read under the wander lock.
+
+        The spatial predicates ignore defeated groups but fighting groups
+        still occupy cells. Each JSON roster belongs to this query alone.
+        """
+        with self.store.connection() as db:
+            return [
+                dict(
+                    key=(map_id, instance_id, row["group_id"]),
+                    status=row["status"],
+                    members=members,
+                )
+                for row in db.execute(
+                    "SELECT group_id,status,members,instance_id FROM combat_groups "
+                    "WHERE map_id=%s AND instance_id=%s AND status<>'defeated'",
+                    (map_id, instance_id),
+                )
+                if (members := self._members(row))
+            ]
+
     def snapshot(self, map_id=None, instance_id=None):
         if (map_id is None) != (instance_id is None):
             raise ValueError("Group snapshot requires map and instance together")
@@ -188,9 +239,11 @@ class PersistentGroups:
                     members=deepcopy(self._members(row)),
                 )
                 for row in db.execute(
-                    "SELECT * FROM combat_groups"
-                    if map_id is None
-                    else "SELECT * FROM combat_groups WHERE map_id=%s AND instance_id=%s",
+                    (
+                        "SELECT * FROM combat_groups"
+                        if map_id is None
+                        else "SELECT * FROM combat_groups WHERE map_id=%s AND instance_id=%s"
+                    ),
                     () if map_id is None else (map_id, instance_id),
                 )
                 if self._members(row)
@@ -260,6 +313,12 @@ class PersistentGroups:
                     for row in personal
                     if (row["map_id"], row["instance_id"], row["group_id"]) not in keys
                     and self._members(row)
+                )
+            if map_id == 1002 and instance_id > 0 and result:
+                from wakfu_server import owned_story_encounters
+
+                return owned_story_encounters.visible_bovis_groups(
+                    db, instance_id, result
                 )
             if (map_id, instance_id) == (1409, 0):
                 from wakfu_server import misty_sanctuary_controller
@@ -338,9 +397,11 @@ class PersistentGroups:
             "UPDATE combat_groups SET status=%s,generation=NULL,fight_id=NULL,revision=revision+1,defeated_at=%s WHERE map_id=%s AND instance_id=%s AND group_id=%s AND status='fighting' AND generation=%s AND fight_id=%s AND revision=%s",
             (
                 "defeated" if defeated else "available",
-                datetime.fromtimestamp(self.clock(), timezone.utc)
-                if defeated
-                else None,
+                (
+                    datetime.fromtimestamp(self.clock(), timezone.utc)
+                    if defeated
+                    else None
+                ),
                 *key,
                 generation,
                 fight_id,

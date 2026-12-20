@@ -1,0 +1,17 @@
+{
+  "schema": "wakemu-encounter-role-publication-v1",
+  "id": "school-seed-native-affiliation-v1",
+  "roles": [
+    {
+      "schema": "wakemu-encounter-roles-v1",
+      "policy": "wakemu-school-seed-player1-npc0-v1",
+      "authority": "School seed areas 1022–1025 require GetTeamId(\"target\") == 1 at 174779, 174939, 174951 and 174963. The player is the moving target and 5599 requires an opposing seed.",
+      "map_id": 1018,
+      "monster_references": [
+        3907
+      ],
+      "player_team": 1,
+      "npc_team": 0
+    }
+  ]
+}

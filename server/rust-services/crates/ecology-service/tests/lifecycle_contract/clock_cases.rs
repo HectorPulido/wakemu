@@ -27,6 +27,36 @@ async fn observe(
     )
     .await
 }
+
+#[tokio::test]
+#[ignore = "requires WAKFU_POSTGRES_TEST_URL dedicated test database"]
+async fn projected_rosters_keep_member_order_and_paused_groups() -> Result<()> {
+    let f = Fixture::new().await?;
+    f.group(1134, 0, 11, 4, -1, "available").await?;
+    f.group(1134, 0, 12, 4, -2, "fighting").await?;
+    f.group(1134, 0, 13, 4, -3, "defeated").await?;
+    let db = f.ctx.db.get().await?;
+    db.batch_execute(
+        r#"UPDATE combat_groups SET members=members || '[{"id":-4,"ref":5}]'::jsonb
+           WHERE group_id=11;
+           INSERT INTO combat_group_members VALUES(1134,0,11,-4);"#,
+    )
+    .await?;
+    drop(db);
+    let kind = "reproduction";
+    let config = policy(kind);
+    let mut due = Vec::new();
+    for now in [0, 60000] {
+        due.extend(observe(&f, kind, now, true, "a", &[], &[4, 5], &config).await?);
+    }
+    assert_eq!(due, vec![ticket(-1, 11, 4, 1), ticket(-4, 11, 5, 1)]);
+    assert_eq!(counts(&f, kind).await?, 3);
+    let paused = f.timer(kind, 1134, 0, -2).await?;
+    assert_eq!(paused["remaining_ms"], 60000);
+    assert!(paused["last_active_ms"].is_null());
+    f.close().await
+}
+
 async fn counts(f: &Fixture, kind: &str) -> Result<i64> {
     Ok(f.ctx
         .db

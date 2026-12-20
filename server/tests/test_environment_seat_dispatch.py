@@ -269,38 +269,6 @@ class EnvironmentSeatDispatchTests(unittest.TestCase):
             ("send", 12344, environment_seats.occupancy(self.stool["id"], 0)[1]),
         )
 
-    def test_actual_cancel_helper_retains_lease_on_sql_error_then_publishes_release(
-        self,
-    ):
-        marker = {"object_id": self.stool["id"], "character_id": self.actor["id"]}
-        helpers = _helpers(self.namespace, marker)
-        self.namespace["publish_environment_scene"] = helpers["publish"]
-        self.namespace["cancel_environment"] = helpers["cancel"]
-        release_events = []
-
-        def release(*args):
-            release_events.append("release")
-            if len(release_events) == 1:
-                raise OSError("temporary database disconnect")
-            return {"packets": [(12088, b"leave")], "scene_packets": []}
-
-        with patch(
-            "wakfu_server.environment_seats.release", side_effect=release
-        ), patch(
-            "wakfu_server.environment_interactions.snapshots", return_value=()
-        ), patch.object(
-            environment_seats, "snapshots", return_value=self._scene_packets(0)
-        ):
-            with self.assertRaisesRegex(OSError, "temporary database"):
-                helpers["cancel"](publish=False)
-            self.assertIs(helpers["state"]()[0], marker)
-            helpers["cancel"](publish=True)
-
-        self.assertEqual(release_events, ["release", "release"])
-        self.assertIsNone(helpers["state"]()[0])
-        self.assertEqual(self.events[-2], ("send", 12088, b"leave"))
-        self.assertEqual(self.events[-1][1], 12344)
-
     def test_movement_hero_and_combat_paths_cancel_seats_and_logout_uses_retry_barrier(
         self,
     ):

@@ -11,6 +11,51 @@ from .dispatch_result import DispatchResult
 
 
 class SessionSchedulerMixin:
+    def _record_turn_diagnostics(self):
+        mailbox = getattr(self.state.connection, "native_ai_diagnostics", None)
+        if mailbox is not None:
+            owner = (
+                self.state.account_id,
+                self.state.generation,
+                None if self.state.character is None else self.state.character["id"],
+            )
+            diagnostics, dropped = mailbox.drain(owner)
+            for fields in diagnostics:
+                self.runtime.record(**fields)
+            if dropped:
+                self.runtime.record(
+                    event="combat_background_diagnostics_dropped", count=dropped
+                )
+
+    def deliver_background_turn(self, owner, expected):
+        """A completion is a hint. Only the live owner may drain ordered output."""
+        state = self.state
+        if (
+            self.runtime.STOPPING.is_set()
+            or not state.loaded
+            or state.combat_session != owner
+            or state.character is None
+            or (state.account_id, state.generation, state.character["id"])
+            != (owner.account_id, owner.generation, owner.character_id)
+            or state.fight is None
+            or state.fight.id != expected.fight.id
+        ):
+            return
+        registry = self.runtime.COMBAT_SESSIONS.registry
+        if not expected.lock.acquire(blocking=False):
+            return
+        try:
+            if registry.lookup(state.fight.id, blocking=False) is not expected:
+                return
+            registry._member(expected, owner)
+        except ValueError:
+            return
+        finally:
+            expected.lock.release()
+        self._record_turn_diagnostics()
+        if self.refresh_shared_combat(blocking=False) is expected:
+            self.drain_shared_combat(blocking=False)
+
     def poll_session_idle(self):
         if self.runtime.STOPPING.is_set():
             return False
@@ -145,6 +190,10 @@ class SessionSchedulerMixin:
         if self.runtime.STOPPING.is_set():
             return False
         self.resume_actor_approach()
+        if getattr(self.state, "pending_mercenary_selection", None) is not None:
+            from .mercenary_board_dispatch import expire_pending
+
+            expire_pending(self)
         from . import source_quest_encounter_dispatch
 
         source_quest_encounter_dispatch.poll(self)
@@ -291,20 +340,7 @@ class SessionSchedulerMixin:
                     actor_id=self.state.character["id"],
                     reason=type(error).__name__,
                 )
-        mailbox = getattr(self.state.connection, "native_ai_diagnostics", None)
-        if mailbox is not None:
-            owner = (
-                self.state.account_id,
-                self.state.generation,
-                None if self.state.character is None else self.state.character["id"],
-            )
-            diagnostics, dropped = mailbox.drain(owner)
-            for fields in diagnostics:
-                self.runtime.record(**fields)
-            if dropped:
-                self.runtime.record(
-                    event="combat_background_diagnostics_dropped", count=dropped
-                )
+        self._record_turn_diagnostics()
         if self.state.character is not None and not self.state.loaded:
             self.state.character.update(
                 self.runtime.WORLD.guild_projection(
@@ -418,6 +454,8 @@ class SessionSchedulerMixin:
                     return True
                 if self.drain_shared_combat(blocking=False) is False:
                     return True
+                if getattr(self.state, "stale_turn_ack", None):
+                    self.warn_stalled_turn_ack(now)
                 if (
                     self.state.fight is not None
                     and self.state.fight.phase == "finished"
@@ -470,7 +508,6 @@ class SessionSchedulerMixin:
                 self.complete_flora_occupation(self.state.flora_retry_body)
             self._poll_optional("environment_scene", self.publish_environment_scene)
             self._poll_optional("national_progression", self.poll_national_progression)
-            self._poll_optional("environmental_events", self.poll_environmental_events)
             from psycopg.errors import DeadlockDetected, SerializationFailure
 
             try:
@@ -589,6 +626,12 @@ class SessionSchedulerMixin:
                         actor_id=self.state.character["id"],
                         reason=str(error),
                     )
+            elif (
+                self.state.combat_session is not None
+                and self.state.placement_deadline.poll_recovery(self.state.fight, now)
+                and self.recover_stalled_placement()
+            ):
+                return True
             if self.state.fight_messages is not None and self.state.fight is not None:
                 if self.state.combat_session is not None:
                     # A failed Ready/ACK callback can leave an unpublished NPC
@@ -757,7 +800,7 @@ class SessionSchedulerMixin:
                                 payload,
                             )
                         self.state.character = purchase["character"]
-                        shop_refresh.acknowledge(
+                        notice = shop_refresh.acknowledge(
                             self.runtime.STORE,
                             self.state.account_id,
                             self.state.character["id"],
@@ -765,6 +808,10 @@ class SessionSchedulerMixin:
                             self.state.generation,
                             purchase.get("feedback_revision"),
                         )
+                        if notice is not None:
+                            self.runtime.send(
+                                self.state.connection, self.state.service, *notice
+                            )
                         self.runtime.record(
                             event="shop_purchase_delivered",
                             actor_id=self.state.character["id"],
@@ -849,6 +896,12 @@ class SessionSchedulerMixin:
                     self.state.character["id"],
                     self.state.generation,
                     self.execute_test_command,
+                )
+            # Submit NOWAIT work after every foreground session writer, including
+            # the five-second consumable tick and company regeneration.
+            if self.state.pending_travel_resume is None:
+                self._poll_optional(
+                    "environmental_events", self.poll_environmental_events
                 )
             return True
         return time.monotonic() - self.state.connected_at < 30

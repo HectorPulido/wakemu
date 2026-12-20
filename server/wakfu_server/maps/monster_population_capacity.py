@@ -76,7 +76,9 @@ def snapshot(db, map_id, instance_id, *, groups=None):
     if groups is None:
         groups = list(
             db.execute(
-                "SELECT group_id,members FROM combat_groups "
+                "SELECT group_id,members,EXISTS(SELECT 1 FROM objectives_public_hunts h "
+                "WHERE h.map_id=combat_groups.map_id AND combat_groups.instance_id=0 "
+                "AND h.group_id=combat_groups.group_id) AS public_hunt FROM combat_groups "
                 "WHERE map_id=%s AND instance_id=%s AND status!='defeated' "
                 "AND NOT EXISTS(SELECT 1 FROM developer_item_test_groups t WHERE "
                 "(t.map_id,t.instance_id,t.group_id)=(combat_groups.map_id,combat_groups.instance_id,combat_groups.group_id))",

@@ -104,10 +104,45 @@ internal static class SpecificAiCases
             check(Specific(r)&&Cast(r,spell,11),"Brizlon offers another eligible player instead of the existing prisoner "+reference);
         }
     }
+    public static void PanicCases(Action<bool,string> check)
+    {
+        static Fixture Trial(int panic, int cell = 1, bool owned = true)
+        {
+            var f = new Fixture(3173);
+            f.Enemy["cell"] = cell;
+            States(f.Self, (3000, panic));
+            if (owned) f.Spells.Add(Spell(4485, 0, 1, 4, los:true, perTurn:1));
+            return f;
+        }
+        var f = Trial(29);
+        States(f.Enemy, (3000, 30));
+        check(Cast(f.Decide(), 91001), "Panic belongs to the caster");
+        foreach (int panic in new[] { 30, 33, 38, 46 })
+        {
+            f = Trial(panic);
+            var r = f.Decide();
+            check(Specific(r) && Cast(r, 4485, 10), "Wild Dragoturkey targets the adjacent trainer at Panic " + panic);
+        }
+        check(Cast(Trial(30, 4).Decide(), 4485, 10), "flight accepts range four");
+        check(!Cast(Trial(30, 9).Decide(), 4485), "flight respects native range");
+        check(!Cast(Trial(30, owned:false).Decide(), 4485), "flight requires the original owned spell");
+        f = Trial(30); f.Board["lineOfSight"] = Array.Empty<object>();
+        check(!Cast(f.Decide(), 4485), "flight respects sight");
+        f = Trial(30); f.Enemy["isPlayer"] = false;
+        check(!Cast(f.Decide(), 4485), "flight needs a player target");
+        f = Trial(30); f.History.Add(new { type="cast", spellId=4485 });
+        check(!Cast(f.Decide(), 4485), "no second free flight after commit");
+        f = Trial(30); f.Usage.Add(new { spellId=4485, count=0, remainingCooldown=2 });
+        check(!Cast(f.Decide(), 4485), "flight respects cooldown");
+        f = Trial(30); f.Excluded.Add(Key(Action(f.Decide())));
+        check(Cast(f.Decide(), 91001), "rejected flight allows ordinary alternatives");
+    }
+
     public static int Run()
     {
         int checks=0;void Check(bool ok,string name){if(!ok)throw new Exception("FAIL: "+name);Console.WriteLine("PASS: "+name);checks++;}
-        var mapping=new Dictionary<int,string>{{2431,"security-waves"},{2448,"gelax-waves"},{2977,"ates-linked-summon"},{3022,"omeba-tentacles"},{5039,"bulb-attacker-mark"},{5040,"bulb-attacker-mark"},{3870,"ful-moon-native-mechanics"},{5500,"tal-kasha-native-wakfu"},{5664,"nox-native-calendar"},{4251,"brizlon-prisoner"},{4280,"brizlon-prisoner"}};
+        PanicCases(Check);
+        var mapping=new Dictionary<int,string>{{3173,"wild-dragoturkey"},{2431,"security-waves"},{2448,"gelax-waves"},{2977,"ates-linked-summon"},{3022,"omeba-tentacles"},{5039,"bulb-attacker-mark"},{5040,"bulb-attacker-mark"},{3870,"ful-moon-native-mechanics"},{5500,"tal-kasha-native-wakfu"},{5664,"nox-native-calendar"},{4251,"brizlon-prisoner"},{4280,"brizlon-prisoner"}};
         foreach(var (reference,id) in mapping)
             Check(new Fixture(reference).Decide().GetProperty("strategyId").GetString()==id,"profile mapping stays explicit for reference"+reference);
         var f=new Fixture(999999);f.Spells.Add(Spell(3574,3,0,0,wp:1));var r=f.Decide();

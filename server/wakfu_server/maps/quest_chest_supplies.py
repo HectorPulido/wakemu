@@ -138,6 +138,29 @@ def definition(store, map_id, object_id):
         return _rule(db, map_id, object_id)
 
 
+def owns_story_action(db, configuration, map_id, body):
+    """Route sealed private chest requests to the normal timed container handler."""
+    if type(body) is not bytes or len(body) != 12:
+        return False
+    object_id, action, parameter = struct.unpack(">qHH", body)
+    if (action, parameter) != (22, 0):
+        return False
+    route = configuration.get("route", {})
+    if route.get("start_map_id") != map_id:
+        return False
+    rule = _rule(db, map_id, object_id)
+    return (
+        rule is not None
+        and rule["scene_scope"] == "owned_story"
+        and rule["owned_entry"]
+        == dict(
+            map_id=route["entry_map_id"],
+            object_id=route["entry_object_id"],
+            destination_id=route["destination_id"],
+        )
+    )
+
+
 def _key(rule):
     return f"quest-chest-supply:{rule['map_id']}:{rule['object_id']}"
 
@@ -599,9 +622,7 @@ def snapshots(store, account_id, map_id, *, character_id, object_ids=None):
                 (
                     0
                     if _key(rule) in claimed
-                    else 3
-                    if active and ticket["object_id"] == rule["object_id"]
-                    else 1
+                    else 3 if active and ticket["object_id"] == rule["object_id"] else 1
                 ),
             )
             for rule in rules

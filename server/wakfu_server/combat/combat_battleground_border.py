@@ -1,5 +1,7 @@
 """Native faP bootstrap PV and its QI.P shape, independent of fighter owners."""
 
+from functools import lru_cache
+
 POLICY = "wakemu.compact-cardinal-perimeter-v1"
 RECONSTRUCTED_POLICY = "wakemu.reconstructed-native-cardinal-perimeter-v1"
 DECLARED_COMPONENT_POLICY = "wakemu.reconstructed-native-component-perimeter-v1"
@@ -62,6 +64,32 @@ def validate_border_component(cells, edges, scope):
     return scope
 
 
+def _scan_border(qi):
+    return frozenset(
+        (x, y)
+        for y in range(qi.y, qi.y + qi.height)
+        for x in range(qi.x, qi.x + qi.width)
+        if qi.P(x, y)
+    )
+
+
+@lru_cache(maxsize=8)
+def _cached_border(x, y, width, height, masks):
+    from .combat_qi_snapshot import NativeQISnapshot
+
+    return _scan_border(
+        NativeQISnapshot(dict(x=x, y=y, width=width, height=height, cell_masks=masks))
+    )
+
+
+def _border_columns(qi):
+    # NativeQISnapshot validates the rectangle and freezes the current mask
+    # values. Never retain a fight, an area row or a mutable terrain record.
+    if len(qi.masks) > 4096:
+        return _scan_border(qi)
+    return _cached_border(qi.x, qi.y, qi.width, qi.height, qi.masks)
+
+
 def verify_battleground_border(fight, row):
     from .combat_qi_snapshot import NativeQISnapshot
 
@@ -75,12 +103,7 @@ def verify_battleground_border(fight, row):
     ):
         raise ValueError("Missing native faP bootstrap provenance")
     qi = NativeQISnapshot(fight.native_qi_snapshot)
-    actual = {
-        (x, y)
-        for y in range(qi.y, qi.y + qi.height)
-        for x in range(qi.x, qi.x + qi.width)
-        if qi.P(x, y)
-    }
+    actual = _border_columns(qi)
     cells = row.get("native_cells_xy")
     if (
         not isinstance(cells, (tuple, list))
@@ -200,12 +223,7 @@ def install_battleground_border(fight, arena, *, reference, identity):
         if cells != cardinal_border_cells(scope):
             raise ValueError("Declared border differs from native component perimeter")
     qi = NativeQISnapshot(fight.native_qi_snapshot)
-    actual = {
-        (x, y)
-        for y in range(qi.y, qi.y + qi.height)
-        for x in range(qi.x, qi.x + qi.width)
-        if qi.P(x, y)
-    }
+    actual = _border_columns(qi)
     if actual != {cell[:2] for cell in cells} or not cells <= fight.walkable:
         raise ValueError("Battleground perimeter disagrees with native QI.P")
     areas = fight.native_effect_areas

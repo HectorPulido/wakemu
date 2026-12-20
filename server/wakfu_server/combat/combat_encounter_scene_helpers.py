@@ -67,7 +67,7 @@ def _scene(character, members):
     return None
 
 
-def _cells(character, members, definitions):
+def _cells(character, members, definitions, *, helper_cells=None):
     """Choose adapted native reachable cells; never claim original anchors."""
     from .combat_geometry import published_geometry, prepare_geometry, reachable
     from .combat_actor_snapshot import native_actor_catalog
@@ -77,10 +77,15 @@ def _cells(character, members, definitions):
     catalog = native_actor_catalog()
     player = tuple(character[key] for key in ("x", "y", "z"))
     boss = tuple(members[0][key] for key in ("x", "y", "z"))
-    if player not in geometry.cells or boss not in geometry.cells:
+    floor = (
+        geometry.cells
+        if helper_cells is None
+        else geometry.cells.intersection(helper_cells)
+    )
+    if player not in floor or boss not in floor:
         raise ValueError("Scene helper participants lack actual native terrain")
-    common = reachable(player, geometry.cells, geometry.outgoing) & reachable(
-        boss, geometry.cells, geometry.outgoing
+    common = reachable(player, floor, geometry.outgoing) & reachable(
+        boss, floor, geometry.outgoing
     )
     occupied = set(footprint(player, catalog["default_actor_radius"]))
     for member in members:
@@ -118,7 +123,9 @@ def _cells(character, members, definitions):
     return selected
 
 
-def prepare_scene_roster(store, character, members, *, mission_allies=None):
+def prepare_scene_roster(
+    store, character, members, *, mission_allies=None, helper_cells=None
+):
     """Return extended ordinary sources and a frozen explicit reconstruction.
 
     Caller retains original world-group membership independently. Only this
@@ -159,7 +166,7 @@ def prepare_scene_roster(store, character, members, *, mission_allies=None):
     if scope is None:
         return members, None
     policy, definitions = scope
-    cells = _cells(character, members, definitions)
+    cells = _cells(character, members, definitions, helper_cells=helper_cells)
     from wakfu_server import native_catalog
     from wakfu_server.monsters import owned_instance
     from wakfu_server.npc_actor_identity import allocate_block
@@ -293,9 +300,7 @@ def validated_manifest(manifest):
     expected_original = (
         5848
         if source["policy"] == SPIRIT_POLICY
-        else 4689
-        if source["policy"] == RUEL_POLICY
-        else 3518
+        else 4689 if source["policy"] == RUEL_POLICY else 3518
     )
     if (
         actual != expected

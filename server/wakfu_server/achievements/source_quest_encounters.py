@@ -24,9 +24,12 @@ from . import (
     native_effective_eligibility,
 )
 from .service import _owner
+from .quest_source_receipts import ADMINISTRATIVE_VICTORY, GENUINE_VICTORY, SCHEMA
 from wakfu_server import kwismas_clothing
+from wakfu_server.native_interactive_activation import walkon_floor_matches
 from wakfu_server.objectives import local_pirate_crew
 from . import (
+    amakna_moogrr_contest,
     amakna_sample_encounter,
     eliocalypse_pact,
     kelba_mercenary_smuggler,
@@ -34,6 +37,7 @@ from . import (
     madrague_sand_hunt,
     neo_feca_outing,
     pandalucia_ghost_ambush,
+    quest_source_waves,
     resonance_defense,
     ruel_red_makhar,
     sadida_sylargh_encounter,
@@ -42,8 +46,8 @@ from . import (
     red_eyes,
 )
 
-SCHEMA = "owned-quest-source-encounters-v1"
 SETTING = "owned_quest_source_encounters"
+ASTRUB_RESERVE = "astrub-reserve-chaos-plants-2158"
 REGIONAL_HUNT = "ReviewedRegionHunt"
 LABORATORY_HENCHMEN = "misty-isle-5334-laboratory-henchmen"
 MISTY_ASSAULT_NOX = "misty-isle-5337-nox"
@@ -380,10 +384,90 @@ def _ordinary_position_handoff(row):
     return handoff
 
 
+def _observatory_handoff(row):
+    """The original three-second inspection starts a local wave challenge."""
+    source = row["source"]
+    action = row["action"]
+    handoff = row.get("ordinary_interaction_encounter")
+    gate = "IsAchievementRunning(2497) and !IsAchievementObjectiveComplete(4941)"
+    if (
+        (row["quest_id"], row["objective_id"]) != (2497, 4941)
+        or (source["type"], source["map_id"], source["id"], source["descriptor_id"])
+        != ("GenericActivableInteractiveElement", 929, 25063, 830)
+        or (source["x"], source["y"], source["z"]) != (5, -10, 0)
+        or row["approaches"] != [[5, -9, 0], [4, -10, 0]]
+        or row["mode"] != "encounter"
+        or row["scenario"] is not None
+        or row["native_occupation_ms"] != 3000
+        or row["group"]["id"] != 1040
+        or (action["native_id"], action["wire_action"], action.get("parameter", 0))
+        != (1060, 0, 0)
+        or action["criterion"] != gate
+        or action["effects"]
+        != [
+            dict(
+                native_class="aLm",
+                action_reference=2200,
+                effect_type=1,
+                criterion=gate,
+                parameters=[],
+            )
+        ]
+        or row.get("native_feedback") != [2200]
+        or type(handoff) is not dict
+        or set(handoff) != {"criterion", "evidence"}
+        or handoff["criterion"] != gate + " and !IsHero()"
+        or not handoff["evidence"]
+        or row.get("waves") != quest_source_waves.XEL_WAVES
+        or row["roster"] != quest_source_waves.XEL_WAVES[0]
+        or any(
+            type(member[key]) is not int
+            for wave in row["waves"]
+            for member in wave
+            for key in ("reference", "count")
+        )
+        or any(
+            key in row
+            for key in ("prelude_objective_id", "encounter_clearing", "owned_dungeon")
+        )
+    ):
+        raise ValueError(
+            "The Observatory requires the original inspection and three reviewed waves"
+        )
+    return handoff
+
+
 def _ordinary_interaction_handoff(row):
+    from .national_mine_contracts import MINE_SECTORS
+
+    if row["id"] in MINE_SECTORS:
+        if digest(row) != MINE_SECTORS[row["id"]]:
+            raise ValueError("Amakna mine battle differs from its reviewed source")
+        return row["ordinary_interaction_encounter"]
+    if row["id"] == quest_source_waves.XEL_BINDING:
+        return _observatory_handoff(row)
     handoff = row.get("ordinary_interaction_encounter")
     if handoff is None:
         return None
+    reserve = row["id"] == ASTRUB_RESERVE
+    if reserve and (
+        (row["quest_id"], row["objective_id"]) != (2158, 4275)
+        or (row["source"]["map_id"], row["source"]["id"]) != (888, 23650)
+        or row["action"]["wire_action"] != 0
+        or row["action"].get("parameter", 0) != 0
+        or row["action"]["effects"]
+        != [
+            {
+                "native_class": "aLm",
+                "action_reference": 1459,
+                "effect_type": 1,
+                "criterion": "!IsAchievementComplete(2158)",
+                "parameters": [],
+            }
+        ]
+        or row["roster"] != [{"reference": 3259, "count": 2}]
+    ):
+        raise ValueError("Reserve encounter lost its native chest or Chaos Plants")
     if (
         type(handoff) is not dict
         or set(handoff) != {"criterion", "evidence"}
@@ -397,6 +481,7 @@ def _ordinary_interaction_handoff(row):
         or row["native_occupation_ms"] != 0
         or (
             row["action"]["effects"] != []
+            and not reserve
             and not (
                 row["id"] == TEMPLE_BULAK
                 and (row["quest_id"], row["objective_id"]) == (5474, 11348)
@@ -489,6 +574,20 @@ def _regional_hunt(row, definitions):
     return hunt
 
 
+def _matches_source_approach(source, mode, point):
+    """A center-only inspection requires the exact native object floor."""
+    if len(point) != 3 or any(type(value) is not int for value in point):
+        return False
+    if mode == "gather" and source["type"] == "GenericActivableInteractiveElement":
+        payload = bytes.fromhex(source["payload_hex"])
+        if len(payload) < 33:
+            return False
+        mask = struct.unpack_from(">H", payload, 31)[0]
+        if mask == 0x100:
+            return tuple(point) == (source["x"], source["y"], source["z"])
+    return abs(point[0] - source["x"]) + abs(point[1] - source["y"]) == 1
+
+
 @lru_cache(maxsize=8)
 def _read_document(path):
     value = json.loads(path.read_text())
@@ -498,6 +597,8 @@ def _read_document(path):
     seen = set()
     for row in value["bindings"]:
         source, action = row["source"], row["action"]
+        if "waves" in row and row["id"] != quest_source_waves.XEL_BINDING:
+            raise ValueError("Undeclared quest-source waves")
         identity = source["id"]
         if (
             type(identity) is not int
@@ -520,7 +621,7 @@ def _read_document(path):
             )
             and row["id"] not in (eliocalypse_pact.BINDING, resonance_defense.BINDING)
             or source["auto"] is not False
-            or row["mode"] not in ("encounter", "gather")
+            or row["mode"] not in ("encounter", "gather", "feedback")
             or not row["evidence"]
             or row["native_definition_sha256"] != digest(definitions[row["quest_id"]])
             or row["objective_id"]
@@ -550,7 +651,9 @@ def _read_document(path):
         elif source["type"] == REGIONAL_HUNT:
             _regional_hunt(row, definitions)
         elif dialogue_handoff:
-            if row["id"] == kelba_mercenary_smuggler.BINDING:
+            if row["id"] == amakna_moogrr_contest.BINDING:
+                amakna_moogrr_contest.validate_binding(row)
+            elif row["id"] == kelba_mercenary_smuggler.BINDING:
                 kelba_mercenary_smuggler.validate_binding(row)
             elif row["id"] == sadida_sylargh_encounter.BINDING:
                 sadida_sylargh_encounter.validate_binding(row)
@@ -611,13 +714,9 @@ def _read_document(path):
             raise ValueError("Quest source lost its exact native action group")
         elif not book_handoff:
             for point in row["approaches"]:
-                if (
-                    len(point) != 3
-                    or any(type(v) is not int for v in point)
-                    or abs(point[0] - source["x"]) + abs(point[1] - source["y"]) != 1
-                ):
+                if not _matches_source_approach(source, row["mode"], point):
                     raise ValueError(
-                        "Quest source approach is not native adjacent terrain"
+                        "Quest source approach is outside the native interaction cells"
                     )
         if book_handoff:
             from . import pandalucia_meka_encounter
@@ -653,6 +752,10 @@ def _read_document(path):
             or _ordinary_position_handoff(row) is not None
             or _ordinary_interaction_handoff(row) is not None
         )
+        if "encounter_clearing" in row:
+            from . import quest_encounter_clearing
+
+            quest_encounter_clearing.validate(row)
         if row["mode"] == "encounter":
             if (
                 not row["roster"]
@@ -703,6 +806,15 @@ def _read_document(path):
                 )
             ):
                 raise ValueError("Quest source prelude is not its native read action")
+        if row["mode"] == "feedback" and (
+            source["type"] != "GenericActivableInteractiveElement"
+            or not row.get("native_feedback")
+            or any(effect["effect_type"] != 1 for effect in action["effects"])
+            or row["group"]["cod"]
+            or row["group"]["coe"]
+            or row["group"]["cof"]
+        ):
+            raise ValueError("A quest clue requires only its original native feedback")
         if "native_feedback" in row:
             expected_feedback = [
                 e["action_reference"]
@@ -755,7 +867,12 @@ def document():
 @lru_cache(maxsize=1)
 def registered_documents():
     paths = (
+        SOURCE.with_name("astrub-city-2141.v1.json"),
+        SOURCE.with_name("astrub-city-2142.v1.json"),
+        SOURCE.with_name("astrub-reserve-ambush.v1.json"),
         SOURCE.with_name("xel-present-box-security.v1.json"),
+        SOURCE.with_name("xelorium-mercenary-156.v1.json"),
+        SOURCE.with_name("xelorium-observatory-2497.v1.json"),
         SOURCE.with_name("ereboria-pirate-ambush.v1.json"),
         SOURCE.with_name("ereboria-goomy-continuation.v1.json"),
         SOURCE.with_name("whispering-lieutenant-4872.v1.json"),
@@ -770,19 +887,26 @@ def registered_documents():
         SOURCE.with_name("osamosa-mine-dolls.v1.json"),
         SOURCE.with_name("plantiguard-honey.v1.json"),
         SOURCE.with_name("brakmar-sidimote-inspections.v1.json"),
+        SOURCE.with_name("bonta-cania-4693.v1.json"),
+        SOURCE.with_name("forfut-mercenary-81.v1.json"),
         SOURCE.with_name("moon-mercenary-inspections.v1.json"),
         SOURCE.with_name("zinit-lower-slope-mercenary.v1.json"),
+        SOURCE.with_name("zinit-north-mercenary.v1.json"),
+        SOURCE.with_name("zinit-dormor-mercenary.v1.json"),
         SOURCE.with_name("zinit-schnek-mercenary.v1.json"),
         SOURCE.with_name("zinit-wild-beach-mishell.v1.json"),
         SOURCE.with_name("moon-zinit-archmonsters.v1.json"),
         SOURCE.with_name("1975-timed-alley.source-quest.json"),
         SOURCE.with_name("zinit-summit-noxine-3684.v1.json"),
+        SOURCE.with_name("zinit-summit-mercenary.v1.json"),
         SOURCE.with_name("pandalucia-library-mekas.v1.json"),
         SOURCE.with_name("pandalucia-ghost-ambush.v1.json"),
         SOURCE.with_name("sadida-sylargh.v1.json"),
         SOURCE.with_name("srambad-chapter-two-rescue.v1.json"),
         SOURCE.with_name("pandalucia-plantala-lure.v1.json"),
         SOURCE.with_name("amakna-mutant-sample.v1.json"),
+        SOURCE.with_name("amakna-4276.v1.json"),
+        SOURCE.with_name("amakna-4250.v1.json"),
         SOURCE.with_name("pandalucia-harebourg-image.v1.json"),
         SOURCE.with_name("resonance-bonta-monk-wine.v1.json"),
         SOURCE.with_name("resonance-brakmar-defense.v1.json"),
@@ -802,6 +926,10 @@ def registered_documents():
         SOURCE.with_name("kwismas-garments.v1.json"),
         SOURCE.with_name("neo-feca-outing.v1.json"),
         SOURCE.with_name("madrague-sand-hunts.v1.json"),
+        SOURCE.with_name("sufokia-kokokobana-4294.v1.json"),
+        SOURCE.with_name("sufokia-golden-api-4230.v1.json"),
+        SOURCE.with_name("amakna-mine-4266.v1.json"),
+        SOURCE.with_name("amakna-mine-4275.v1.json"),
         SOURCE.with_name("red-eyes-terminal.v1.json"),
     )
     documents = (document(), *(_read_document(path) for path in paths if path.exists()))
@@ -850,7 +978,7 @@ def _source_body(row):
 
 
 def publish(db, value, revision):
-    """Explicit additive source publication, with no player progress writes."""
+    """Publish reviewed sources without changing player progress."""
     if (
         value not in registered_documents()
         or revision != value["native_metadata_revision"]
@@ -899,7 +1027,9 @@ def publish(db, value, revision):
         elif source["type"] == madrague_sand_hunt.SOURCE_TYPE:
             madrague_sand_hunt.validate_source(row)
         elif source["type"] == pandalucia_ghost_ambush.SOURCE_TYPE:
-            if row["id"] == kelba_mercenary_smuggler.BINDING:
+            if row["id"] == amakna_moogrr_contest.BINDING:
+                amakna_moogrr_contest.validate_native_source()
+            elif row["id"] == kelba_mercenary_smuggler.BINDING:
                 kelba_mercenary_smuggler.validate_native_source()
             elif row["id"] == sadida_sylargh_encounter.BINDING:
                 sadida_sylargh_encounter.validate_native_source()
@@ -931,14 +1061,21 @@ def publish(db, value, revision):
                 raise ValueError("Quest source has no actual native destination floor")
         elif not {tuple(point) for point in row["approaches"]} <= geometry.cells:
             raise ValueError("Quest source has no actual native approach")
+        if "encounter_clearing" in row:
+            from . import quest_encounter_clearing
+
+            for point in row["approaches"]:
+                quest_encounter_clearing.origin(geometry, row, point)
         opening = (row.get("scenario") or {}).get("opening")
         if (
             opening is not None
             and tuple(opening["owner_position"]) not in geometry.cells
         ):
             raise ValueError("Quest cinematic endpoint has no native walkable terrain")
-        for member in row["roster"]:
+        for member in _all_members(row):
             native = monsters.reference(member["reference"])
+            if row["id"] == ASTRUB_RESERVE and native["min_level"] != 2:
+                raise ValueError("Reserve requires level 2 Chaos Plants")
             if not native["native_abilities"] or native["min_level"] <= 0:
                 raise ValueError("Quest encounter has no native fighting species")
             dungeon_monster_admission.require(
@@ -960,6 +1097,14 @@ def publish(db, value, revision):
     if old.get("enabled") is True and old.get("source_sha256"):
         sources[old["source_sha256"]] = old["native_revision"]
     sources[digest(value)] = revision
+    if any(row["id"] == ASTRUB_RESERVE for row in value["bindings"]):
+        # Replace the old immediate payout in this same publication transaction.
+        db.execute(
+            "DELETE FROM quest_interactive_bindings WHERE map_id=888 "
+            "AND object_id=23650 AND action_id=0 AND parameter=0 "
+            "AND quest_id=2158 AND objective_id=4275 AND revision=%s",
+            (revision,),
+        )
     db.execute(
         "INSERT INTO settings(name,value) VALUES(%s,%s) ON CONFLICT(name) DO UPDATE SET value=EXCLUDED.value",
         (
@@ -1325,13 +1470,27 @@ def _advance(db, store, character, row, *, event_key, evidence):
         count_completion(planned[0])
     if not storage.record_event(db, character["id"], event_key, evidence):
         raise ValueError("Quest source receipt conflicts with missing progress")
+    definitions = {definition["d"]: definition}
+    if row["id"] == pandalucia_ghost_ambush.BINDING:
+        from . import mission_toolkit
+
+        successors = mission_toolkit.activate_earned_successor(
+            db,
+            store,
+            character,
+            planned[0],
+            row["quest_id"],
+            row["objective_id"],
+            now_ms,
+        )
+        definitions.update(successors)
     result = mission_dependencies.settle(
         db,
         store,
         character,
         before,
         planned,
-        {definition["d"]: definition},
+        definitions,
         (),
         now_ms=now_ms,
     )
@@ -1452,6 +1611,65 @@ def on_red_eyes_passage(db, store, character):
     )
 
 
+@lru_cache(maxsize=1)
+def _ordinary_walkon_sources():
+    by_map = {}
+    for row in _all_bindings():
+        if row.get("ordinary_position_encounter") is None or row.get("owned_dungeon"):
+            continue
+        polygon = frozenset(map(tuple, row["activation_cells"]))
+        by_map.setdefault(row["source"]["map_id"], []).append((row, polygon))
+    return by_map
+
+
+def walkon_floor_request(character, origin, approved):
+    """The client's exact Point3 lookup can miss a trigger above a slope."""
+    if character.get("instance_id", 0):
+        return None
+    map_id = character["map_id"]
+    sources = _ordinary_walkon_sources().get(map_id)
+    if not sources:
+        return None
+    end = tuple(character[k] for k in ("x", "y", "z"))
+    if end not in approved or not 1 <= len(approved) <= 257:
+        return None
+    entered = approved.difference({tuple(origin[k] for k in ("x", "y", "z"))})
+    for row, polygon in sources:
+        # Let the native WALKON packet handle any literal crossing.
+        if polygon.isdisjoint(approved) and walkon_floor_matches(
+            map_id, polygon, entered
+        ):
+            return _source_body(row)
+    return None
+
+
+def _native_neighbor(row, position, geometry):
+    """Check an alternate client walk-up against the object's own floor mask."""
+    source = row["source"]
+    if (
+        source["type"] != "GenericActivableInteractiveElement"
+        or row.get("owned_dungeon")
+        or not row["approaches"]
+        or row["mode"] not in ("gather", "encounter")
+        or abs(position[0] - source["x"]) + abs(position[1] - source["y"]) != 1
+    ):
+        return False
+    from wakfu_server.combat_sn_path import NativeSnColumns
+    from wakfu_server.native_interaction_approaches import native_interaction_approaches
+
+    payload = bytes.fromhex(source["payload_hex"])
+    if len(payload) < 33:
+        return False
+    return position in native_interaction_approaches(
+        geometry,
+        [int(source[key]) for key in ("x", "y", "z")],
+        direction=payload[30],
+        approach_mask=struct.unpack_from(">H", payload, 31)[0],
+        physical_columns=NativeSnColumns.from_published(source["map_id"]),
+        center_allowed=False,
+    )
+
+
 def _source_position(
     character, row, body, *, db=None, generation=None, approved_positions=()
 ):
@@ -1497,7 +1715,10 @@ def _source_position(
             != {tuple(cell) for cell in native_interactive_activation.decode(source)}
         ):
             raise ValueError("Quest source lost its native WALKON polygon")
-        if position not in polygon:
+        if position in polygon:
+            return
+        positions = (position,)
+        if approved_positions:
             if (
                 not isinstance(approved_positions, (tuple, list, set, frozenset))
                 or not 1 <= len(approved_positions) <= 257
@@ -1508,14 +1729,22 @@ def _source_position(
                     for cell in approved_positions
                 )
                 or position not in approved_positions
-                or not polygon.intersection(approved_positions)
             ):
                 raise ValueError("Quest trigger is outside its actual movement path")
-        return
+            positions = approved_positions
+            if polygon.intersection(positions):
+                return
+        if owned is None and walkon_floor_matches(source["map_id"], polygon, positions):
+            return
+        raise ValueError("Quest trigger is outside its actual movement path")
+    geometry = published_geometry(source["map_id"])
     if (
-        position not in set(map(tuple, row["approaches"]))
-        or abs(character["x"] - source["x"]) + abs(character["y"] - source["y"]) > 1
-        or position not in published_geometry(source["map_id"]).cells
+        abs(character["x"] - source["x"]) + abs(character["y"] - source["y"]) > 1
+        or position not in geometry.cells
+        or (
+            position not in map(tuple, row["approaches"])
+            and not _native_neighbor(row, position, geometry)
+        )
     ):
         raise ValueError("Quest source is outside its actual native approach")
 
@@ -1592,7 +1821,11 @@ def interact(
             and _eligible(db, store, character, row, repeat_lure=True) is None
         ):
             return dict(handled=False, character=character, packets=[], target=None)
-        packets = [] if row["id"] == _DESPAIR_CRYPT else _feedback(db, character, row)
+        packets = (
+            []
+            if row["id"] == _DESPAIR_CRYPT or row["mode"] == "feedback"
+            else _feedback(db, character, row)
+        )
         if "prelude_objective_id" in row:
             prelude_mode = (
                 "prelude" if row["source"]["type"] == "PositionTrigger" else "gather"
@@ -1656,6 +1889,8 @@ def interact(
             + (opening["duration_ms"] + 250 if opening_shown else 0),
             opening_shown=opening_shown,
         )
+        if "waves" in row:
+            ticket["stage"] = quest_source_waves.current(db, character["id"], row)
         if row["source"]["type"] == "PositionTrigger":
             ticket["activation_path"] = [list(cell) for cell in approved_positions]
         if row["quest_id"] == 1975 and row["source"]["map_id"] == 844:
@@ -1752,6 +1987,14 @@ def _finish_action(
     red_eyes_week=None,
 ):
     identity = row["source"]["id"]
+    if row["mode"] == "feedback":
+        # A false lead has a real timed search, but produces no quest facts.
+        return dict(
+            handled=True,
+            character=character,
+            packets=_feedback(db, character, row),
+            target=None,
+        )
     if row["quest_id"] == 1975 and row["source"]["map_id"] == 844:
         from wakfu_server import srambad_hunt
 
@@ -1830,6 +2073,19 @@ def _finish_action(
                 **({"native_item_payment": payment} if reference else {}),
             ),
         )
+        # The journal marker at (26, -173) misses the entrance trigger on some paths.
+        if (
+            row["id"] == "brakmar-4696-house-inspection-32168"
+            and (13832, struct.pack(">qi", character["id"], 9738)) in packets
+        ):
+            from wakfu_server.ecology_feedback import information
+
+            packets.append(
+                information(
+                    "Near the Sidimote marker, walk from (27, -169) to (27, -168) "
+                    "to cross the entrance. Then read the notice at (30, -165)."
+                )
+            )
         return dict(handled=True, character=character, packets=packets, target=None)
     if row["id"] == PANDALUCIA_PLANTALA_LURE:
         from .pandalucia_plantala_encounter import instructions, retained_group
@@ -1850,6 +2106,10 @@ def _finish_action(
         result["packets"].append(instructions())
         return result
     key = _spawn_key(row, red_eyes_week=red_eyes_week)
+    stage = None
+    if "waves" in row:
+        stage = quest_source_waves.current(db, character["id"], row)
+        key = f"{key}:round:{stage[0]}"
     pirate_acceptance = None
     if row["id"] == local_pirate_crew.BINDING:
         pirate_acceptance = local_pirate_crew.current_scope(db, character)
@@ -1862,6 +2122,8 @@ def _finish_action(
     ).fetchone()
     if old is not None:
         receipt = old["payload"]
+        if stage is not None and receipt.get("stage") != stage:
+            raise ValueError("The retained battle belongs to a different wave")
         if (
             pirate_acceptance is not None
             and receipt.get("pirate_acceptance") != pirate_acceptance
@@ -1892,22 +2154,66 @@ def _finish_action(
             row,
             spawn_key=(
                 key
-                if pirate_acceptance is not None
+                if stage is not None
+                or pirate_acceptance is not None
                 or row["id"] == "red-eyes-4486-terminal-victory"
                 else None
             ),
+            stage=stage,
             spawn_origin=spawn_origin,
             pirate_acceptance=pirate_acceptance,
             red_eyes_week=red_eyes_week,
         )
         members = receipt["members"]
-    return _encounter_result(character, row, receipt, members)
+    result = _encounter_result(character, row, receipt, members)
+    if stage is not None:
+        result["packets"].append(quest_source_waves.announce(row, stage))
+    if "encounter_clearing" in row:
+        from . import quest_encounter_clearing
+
+        quest_encounter_clearing.announce(row, result)
+    return result
+
+
+# Only reviewed speaker-to-fighter pairs. Some dialogue encounters summon
+# an unrelated enemy while their speaker remains a separate character.
+_SPEAKER_COUNTERPARTS = {
+    sadida_sylargh_encounter.BINDING: (sadida_sylargh_encounter.ACTOR, 2354),
+}
+
+
+@lru_cache(maxsize=None)
+def _replacement_source(binding):
+    row = next(item for item in _all_bindings() if item["id"] == binding)
+    return row, _source_digest(row)
+
+
+def _replacement_speaker(receipt):
+    binding = receipt.get("binding")
+    pair = _SPEAKER_COUNTERPARTS.get(binding)
+    if pair is None:
+        return None
+    speaker, counterpart = pair
+    row, signature = _replacement_source(binding)
+    members = receipt["members"]
+    if (
+        receipt.get("schema") != SCHEMA
+        or receipt.get("source_sha256") != signature
+        or row["source"]["actor_id"] != speaker
+        or receipt["group_key"][:2] != [row["source"]["map_id"], 0]
+        or not members
+        or members[0].get("ref") != counterpart
+        or Counter(m["ref"] for m in members)
+        != Counter({r["reference"]: r["count"] for r in row["roster"]})
+    ):
+        return None
+    return speaker
 
 
 def _encounter_result(character, row, receipt, members):
     from wakfu_server.combat_monster_world import spawn_group
 
-    return dict(
+    result = dict(
         handled=True,
         character=character,
         packets=[],
@@ -1918,6 +2224,20 @@ def _encounter_result(character, row, receipt, members):
         ),
         binding=row["id"],
     )
+    if (
+        row["id"] in _SPEAKER_COUNTERPARTS
+        and receipt.get("binding") == row["id"]
+        and receipt.get("owner") == character["id"]
+        and receipt.get("members") == list(members)
+        and receipt["group_key"][:2] == [character["map_id"], character["instance_id"]]
+        and (speaker := _replacement_speaker(receipt)) is not None
+    ):
+        result["speaker_swap"] = speaker, tuple(m["id"] for m in members)
+    if row["id"] == kelba_mercenary_smuggler.BINDING:
+        from wakfu_server.owned_story_attack_menu import manual_attack_updates
+
+        result["scene_updates"] = manual_attack_updates(members)
+    return result
 
 
 def acknowledge_opening(store, account_id, generation, location, ticket, event):
@@ -2036,6 +2356,10 @@ def complete_operation(
         if not cancelled:
             _guard(db, character["id"])
             cancelled = _eligible(db, store, character, row, repeat_lure=True) is None
+        if not cancelled and "waves" in row:
+            cancelled = ticket.get("stage") != quest_source_waves.current(
+                db, character["id"], row
+            )
         if not cancelled and row["quest_id"] == 1975 and row["source"]["map_id"] == 844:
             from wakfu_server import srambad_hunt
 
@@ -2109,7 +2433,7 @@ def _finish_opening(db, character, row):
 
 
 def ordinary_source_formation(
-    geometry, origin, references, profiles, occupied, columns
+    geometry, origin, references, profiles, occupied, columns, *, candidates=None
 ):
     """Keep a native walking approach to the primary target for its whole group.
 
@@ -2152,14 +2476,15 @@ def ordinary_source_formation(
         raise SourceFormationUnavailable(
             "Quest-source owner lacks an ordinary native attack surface"
         )
-    candidates = sorted(
-        geometry.cells,
-        key=lambda cell: (
-            abs(cell[0] - origin[0]) + abs(cell[1] - origin[1]),
-            abs(cell[2] - origin[2]),
-            cell,
-        ),
-    )
+    if candidates is None:
+        candidates = sorted(
+            geometry.cells,
+            key=lambda cell: (
+                abs(cell[0] - origin[0]) + abs(cell[1] - origin[1]),
+                abs(cell[2] - origin[2]),
+                cell,
+            ),
+        )
     members = []
     for reference in references:
         radius = profiles["npc_profiles"][str(reference)]["physical_radius"]
@@ -2226,6 +2551,7 @@ def _spawn(
     *,
     spawn_key=None,
     spawn_origin=None,
+    stage=None,
     craft_receipt=None,
     pirate_acceptance=None,
     kwismas_cycle=None,
@@ -2255,6 +2581,10 @@ def _spawn(
     geometry = published_geometry(character["map_id"])
     if spawn_origin is not None:
         origin = kelba_mercenary_smuggler.spawn_origin(geometry, origin)
+    elif "encounter_clearing" in row:
+        from . import quest_encounter_clearing
+
+        origin = quest_encounter_clearing.origin(geometry, row, origin)
     profiles = native_actor_catalog()
     by_xy = {}
     for cell in geometry.cells:
@@ -2270,13 +2600,24 @@ def _spawn(
         for surface in by_xy.get(point, ())
         if abs(surface[2] - member["z"]) <= 1
     }
-    references = [
-        entry["reference"] for entry in row["roster"] for _ in range(entry["count"])
-    ]
+    roster = row["roster"]
+    if "waves" in row:
+        roster = quest_source_waves.roster(row, stage)
+        occupied.add(tuple(row["source"][key] for key in ("x", "y", "z")))
+    references = [entry["reference"] for entry in roster for _ in range(entry["count"])]
+    if row["id"] in (ASTRUB_RESERVE, "zinit-summit-3726-28481"):
+        # Keep the chest and the honey source selectable beside the spawned group.
+        occupied.add(tuple(row["source"][key] for key in ("x", "y", "z")))
+    if row["id"] == amakna_moogrr_contest.BINDING:
+        occupied.add((85, 48, 4))  # Keep the original contest speaker accessible.
     if row["source"]["type"] == REGIONAL_HUNT:
         from .moon_archmonster_hunts import outside_region
 
         occupied.update(outside_region(row, geometry, origin))
+    candidates = None
+    if row["id"] in zwombbit_encounters.BINDINGS:
+        occupied.update(zwombbit_encounters.SCENERY)
+        candidates = zwombbit_encounters.EXPERIMENT_CELLS
     positions = ordinary_source_formation(
         geometry,
         origin,
@@ -2284,6 +2625,7 @@ def _spawn(
         profiles,
         occupied,
         NativeSnColumns.from_published(character["map_id"]),
+        candidates=candidates,
     )
     magnitude = allocate_block(db, len(references))
     members = []
@@ -2311,6 +2653,8 @@ def _spawn(
         group_key=list(key),
         members=members,
     )
+    if stage is not None:
+        payload["stage"] = stage
     if craft_receipt is not None:
         payload["craft_receipt"] = craft_receipt
     if pirate_acceptance is not None:
@@ -2376,6 +2720,10 @@ def scenario_begin(db, character, binding, fight):
     slots = row["scenario"].get("actor_slots", 8)
     if len(identities) > slots or not set(identities) <= set(fight.actors):
         raise ValueError("Native scenario roster differs from its ordinary fight")
+    if row["scenario"].get("begin_without_arguments") is True:
+        return 13411, struct.pack(
+            ">BiiB", 0, row["scenario"]["begin_event"], row["scenario"]["id"], 0
+        )
     arguments = [
         receipt["group_key"][2],
         *identities,
@@ -2392,7 +2740,7 @@ def scenario_begin(db, character, binding, fight):
     ) + b"".join(struct.pack(">q", identity) for identity in arguments)
 
 
-def group_owners(db, groups):
+def group_owners(db, groups, *, dialogue_groups=None, receipts=None):
     references = _references()
     candidates = [
         (group, member)
@@ -2428,6 +2776,10 @@ def group_owners(db, groups):
         previous = owners.setdefault(tuple(group["key"]), saved["character_id"])
         if previous != saved["character_id"]:
             raise ValueError("Quest-source group has conflicting owners")
+        if receipts is not None:
+            receipts[tuple(group["key"])] = receipt
+        if dialogue_groups is not None and _replacement_speaker(receipt) is not None:
+            dialogue_groups.add(tuple(group["key"]))
     return owners
 
 
@@ -2474,18 +2826,26 @@ def publication_candidates(groups):
     )
 
 
-def publication_group_owners(db, groups):
+def publication_group_owners(db, groups, *, dialogue_groups=None, receipts=None):
     from .ruel_story import trace_group_owners
 
-    return group_owners(db, groups) | trace_group_owners(db, groups)
+    return group_owners(
+        db, groups, dialogue_groups=dialogue_groups, receipts=receipts
+    ) | trace_group_owners(db, groups)
 
 
-def visible_groups(db, groups, owner):
-    owned = publication_group_owners(db, groups)
+def visible_groups(db, groups, owner, *, receipts=None):
+    # An available replacement remains retryable through its original
+    # dialogue. Only the accepted reply publishes its hostile incarnation.
+    dialogue_groups = set()
+    owned = publication_group_owners(
+        db, groups, dialogue_groups=dialogue_groups, receipts=receipts
+    )
     return [
         group
         for group in groups
-        if tuple(group["key"]) not in owned or owned[tuple(group["key"])] == owner
+        if tuple(group["key"]) not in dialogue_groups
+        and (tuple(group["key"]) not in owned or owned[tuple(group["key"])] == owner)
     ]
 
 
@@ -2493,10 +2853,17 @@ def candidate_monsters(monsters):
     return any(member.get("ref") in _references() for member in monsters)
 
 
+def _all_members(row):
+    for roster in row.get("waves", (row["roster"],)):
+        yield from roster
+
+
 @lru_cache(maxsize=1)
 def _references():
     return frozenset(
-        entry["reference"] for binding in _all_bindings() for entry in binding["roster"]
+        entry["reference"]
+        for binding in _all_bindings()
+        for entry in _all_members(binding)
     )
 
 
@@ -2522,6 +2889,12 @@ def solo_source_group(db, character, monsters, group_key):
     scene = tuple(group_key[:2])
     if scene in ((1350, 0), (1351, 0)):
         bindings = _DESPAIR_ENCOUNTERS
+    elif scene == (888, 0):
+        bindings = (ASTRUB_RESERVE,)
+    elif scene == (929, 0):
+        bindings = (quest_source_waves.XEL_BINDING,)
+    elif scene == (amakna_moogrr_contest.MAP, 0):
+        bindings = (amakna_moogrr_contest.BINDING,)
     elif scene == (1309, 0):
         bindings = _VOID_PILLAR_DEFENSES
     elif scene == (1407, 0):
@@ -2602,6 +2975,12 @@ def bind_fight(db, store, character, fight_id, monsters, group_key, *, generatio
     eligibility = _eligible(db, store, character, row, repeat_lure=True)
     if eligibility is None:
         raise ValueError("Quest-source fight no longer has its active objective")
+    if "waves" in row:
+        quest_source_waves.check_group(row, payload, character)
+        if payload.get("source_sha256") != _source_digest(row) or payload[
+            "stage"
+        ] != quest_source_waves.current(db, character["id"], row):
+            raise ValueError("The quest battle is no longer the active wave")
     if row["id"] == kwismas_clothing.BINDING and payload.get(
         "kwismas_cycle"
     ) != kwismas_clothing.current_hunt_cycle(db, store, character, eligibility[0]):
@@ -2634,12 +3013,20 @@ def bind_fight(db, store, character, fight_id, monsters, group_key, *, generatio
         raise ValueError("The pirate challenge fight lacks its current acceptance")
     if row["source"]["type"] == zwombbit_encounters.SOURCE_TYPE:
         zwombbit_encounters.validate_retained_craft(db, character, row, payload)
-    storage.record_event(
+    admission = None
+    if row["id"] == kelba_mercenary_smuggler.BINDING:
+        admission = kelba_mercenary_smuggler.admit_bridge(
+            character, fight_id, row, payload, group_key, monsters
+        )
+    recorded = storage.record_event(
         db,
         character["id"],
         f"quest-source-fight:{fight_id}",
         dict(payload, fight_id=fight_id),
     )
+    if admission is not None and not recorded:
+        raise ValueError("Kelba bridge fight already admitted")
+    return admission
 
 
 def _settle_red_eyes(db, store, character, row, fight, payload, original):
@@ -2685,9 +3072,9 @@ def _settle_red_eyes(db, store, character, row, fight, payload, original):
         dict(
             schema=SCHEMA,
             kind=(
-                "administrative_original_encounter_victory"
+                ADMINISTRATIVE_VICTORY
                 if winning_team_operator_victory(fight)
-                else "genuine_original_encounter_victory"
+                else GENUINE_VICTORY
             ),
             fight_id=fight.id,
             group_key=payload["group_key"],
@@ -2743,6 +3130,22 @@ def settle(db, store, character, fight, original_monsters):
     if fight.phase != "finished" or type(fight.winner) is not int:
         raise ValueError("Quest-source fight is not genuinely finished")
     owner = fight.actors.get(character["id"])
+    roster = row["roster"]
+    if "waves" in row:
+        if (
+            owner is None
+            or not owner.controlled
+            or owner.owner_id != character["account_id"]
+            or payload.get("stage")
+            != quest_source_waves.current(db, character["id"], row)
+        ):
+            return []
+        quest_source_waves.check_group(row, payload, character)
+        if owner.team != fight.winner:
+            return quest_source_waves.reset_loss(db, character, row, payload, owner)
+        if getattr(owner, "pve_withdrawn", False):
+            return []
+        roster = quest_source_waves.roster(row, payload["stage"])
     if owner is None or not owner.controlled or owner.team != fight.winner:
         return []
     original = {member["id"] for member in original_monsters}
@@ -2768,10 +3171,12 @@ def settle(db, store, character, fight, original_monsters):
         ):
             raise ValueError("Library victory belongs to a different Tower visit")
     if row["id"] in (
+        ASTRUB_RESERVE,
         PANDALUCIA_PLANTALA_LURE,
         pandalucia_ghost_ambush.BINDING,
         sadida_sylargh_encounter.BINDING,
         *srambad_eminence_encounter.BINDINGS,
+        amakna_moogrr_contest.BINDING,
         amakna_sample_encounter.BINDING,
         eliocalypse_pact.BINDING,
         resonance_defense.BINDING,
@@ -2782,6 +3187,12 @@ def settle(db, store, character, fight, original_monsters):
         or getattr(owner, "pve_withdrawn", False)
     ):
         return []
+    if row["id"] == ASTRUB_RESERVE and (
+        payload["group_key"][:2] != [888, 0]
+        or (character["map_id"], character["instance_id"]) != (888, 0)
+        or sum(actor.controlled for actor in fight.actors.values()) != 1
+    ):
+        raise ValueError("Reserve equipment requires its original owner and scene")
     if row["id"] in _VOID_PILLAR_DEFENSES and (
         payload["group_key"][:2] != [1309, 0]
         or character["map_id"] != 1309
@@ -2892,6 +3303,12 @@ def settle(db, store, character, fight, original_monsters):
         or character["instance_id"] != 0
     ):
         raise ValueError("Ghost victory belongs to a different scene")
+    if row["id"] == amakna_moogrr_contest.BINDING and (
+        payload["group_key"][:2] != [amakna_moogrr_contest.MAP, 0]
+        or (character["map_id"], character["instance_id"])
+        != (amakna_moogrr_contest.MAP, 0)
+    ):
+        raise ValueError("Moogrr contest victory belongs to a different scene")
     if row["id"] == sadida_sylargh_encounter.BINDING and (
         payload["group_key"][:2] != [sadida_sylargh_encounter.MAP, 0]
         or character["map_id"] != sadida_sylargh_encounter.MAP
@@ -2913,7 +3330,7 @@ def settle(db, store, character, fight, original_monsters):
     ):
         raise ValueError("Quest-source victory lacks its real original enemy deaths")
     if Counter(member["ref"] for member in original_monsters) != Counter(
-        {member["reference"]: member["count"] for member in row["roster"]}
+        {member["reference"]: member["count"] for member in roster}
     ):
         raise ValueError(
             "Quest-source victory differs from its reviewed native formation"
@@ -2935,6 +3352,12 @@ def settle(db, store, character, fight, original_monsters):
         or participant["team"] != fight.winner
     ):
         raise ValueError("Quest-source victory has no normal durable settlement")
+    if "waves" in row:
+        if _eligible(db, store, character, row) is None:
+            return []
+        packets = quest_source_waves.record(db, character["id"], row, payload, won=True)
+        if packets:
+            return packets
     if row["id"] == "red-eyes-4486-terminal-victory":
         return _settle_red_eyes(db, store, character, row, fight, payload, original)
     if row["id"] == resonance_defense.BINDING:
@@ -2996,11 +3419,7 @@ def settle(db, store, character, fight, original_monsters):
         event_key=f"quest-source-victory:{row['id']}",
         evidence=dict(
             schema=SCHEMA,
-            kind=(
-                "administrative_original_encounter_victory"
-                if operator_victory
-                else "genuine_original_encounter_victory"
-            ),
+            kind=ADMINISTRATIVE_VICTORY if operator_victory else GENUINE_VICTORY,
             fight_id=fight.id,
             group_key=payload["group_key"],
             **proven_source,

@@ -1,4 +1,5 @@
 """Separate Jondo turn adapter; native World alone publishes game actions."""
+
 import json
 import math
 import os
@@ -16,8 +17,20 @@ from ..transport.framed import FramedClient
 from ..transport.endpoint import tcp_address
 from .jondo_snapshot import build_snapshot
 
-
 _LOG = logging.getLogger(__name__)
+
+
+@contextmanager
+def _advisory_stage(continuation, stage):
+    """Classify malformed planner data only, outside native guards and commits."""
+    try:
+        yield
+    except (AttributeError, LookupError, ArithmeticError) as error:
+        if continuation is None or not continuation.publication_required:
+            raise
+        from .world_shared import AdvisoryDecisionFailure
+
+        raise AdvisoryDecisionFailure(f"{stage}: {type(error).__name__}") from error
 
 
 @contextmanager
@@ -135,7 +148,7 @@ def run_prepared_turn(
     *,
     deadline,
     max_actions=12,
-    max_rejections=8
+    max_rejections=8,
 ):
     """Certify only chosen actions; a rejected choice never spends resources."""
     fight = runtime.fight
@@ -212,9 +225,10 @@ def run_prepared_turn(
                     prepared = None
                     rejected, failures = [], []
                 if prepared is None:
-                    prepared = build_snapshot(
-                        oracle, excluded_actions=rejected, budget_ms=budget_ms
-                    )
+                    with _advisory_stage(continuation, "snapshot"):
+                        prepared = build_snapshot(
+                            oracle, excluded_actions=rejected, budget_ms=budget_ms
+                        )
                 check()
                 budget_ms = max(
                     1, min(2000, int((deadline - time.monotonic()) * 1000) - 100)
@@ -237,9 +251,10 @@ def run_prepared_turn(
                 rpc_started = time.monotonic()
                 decision_attempts += 1
                 try:
-                    status, reply = transport.request(
-                        "/jondo/decide", request, deadline=deadline
-                    )
+                    with _advisory_stage(continuation, "request"):
+                        status, reply = transport.request(
+                            "/jondo/decide", request, deadline=deadline
+                        )
                 finally:
                     rpc_ms = (time.monotonic() - rpc_started) * 1000
                     decision_phases["plannerRpc"] += rpc_ms
@@ -296,7 +311,8 @@ def run_prepared_turn(
                 and checked_actions is _NATIVE_CHECKED_ACTIONS
                 and action_key is _NATIVE_ACTION_KEY
             )
-            candidates = list(checked_actions(reply, request))
+            with _advisory_stage(continuation, "reply"):
+                candidates = list(checked_actions(reply, request))
             # An end-turn suggestion is used after this reply's concrete
             # alternatives have had their own native validation opportunity.
             if rejected:
@@ -414,13 +430,15 @@ def run_prepared_turn(
                     decisionElapsedMs=(time.monotonic() - decision_started) * 1000,
                     jondoElapsedMs=reply.get("elapsedMs"),
                     jondoServiceTiming=_service_timing(reply),
-                    plannerDiagnostics=[
-                        item[:320]
-                        for item in reply.get("diagnostics", [])[:64]
-                        if isinstance(item, str)
-                    ]
-                    if isinstance(reply.get("diagnostics"), list)
-                    else [],
+                    plannerDiagnostics=(
+                        [
+                            item[:320]
+                            for item in reply.get("diagnostics", [])[:64]
+                            if isinstance(item, str)
+                        ]
+                        if isinstance(reply.get("diagnostics"), list)
+                        else []
+                    ),
                     jondoPlanReused=reply.get("planReused", False),
                     strategyId=reply.get("strategyId", "normal-jondo"),
                     strategyMode=reply.get("strategyMode", "normal"),
@@ -462,7 +480,7 @@ def run_npc_turn(
     stats_serializer=None,
     shared_adapter=None,
     session=None,
-    world_context=None
+    world_context=None,
 ):
     """Use the existing owner/Registry interface without the legacy planner."""
     if world_context is not None:

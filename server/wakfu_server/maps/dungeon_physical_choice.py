@@ -3,7 +3,9 @@
 Only an explicit shared-prefix branch policy opts in. The prefix, source plan
 hash and its admitted groups remain immutable; ordinary movement is unchanged.
 """
+
 from contextlib import ExitStack
+from time import sleep
 
 
 def frozen_rooms(configuration):
@@ -38,6 +40,7 @@ def commit_movement(
     from wakfu_server.position_staged_move import stage_move
     from wakfu_server import dungeon_branches, dungeon_runtime, dungeon_native_flow
     from wakfu_server.dungeon_entry_paths import (
+        DungeonOwnerBusy,
         prelock_combat_owner_nowait,
         lock_members_nowait,
     )
@@ -57,38 +60,9 @@ def commit_movement(
         )
         if selector is None:
             return None  # Unrelated ordinary walking never borrows another connection.
-    try:
-        # Read-only classification must release its connection before the
-        # previous movement checkpoint borrows a slot, including pool size one.
-        if preview_configuration is None:
-            with store.connection(timeout=0.25) as db:
-                _, preview = dungeon_runtime.configuration_for_instance(
-                    db, character["instance_id"]
-                )
-                if (
-                    preview["topology"].get("branch_selection_checkpoint") is None
-                    or preview["topology"].get("selected_branch") is not None
-                ):
-                    return None
-                frontier = db.execute(
-                    "SELECT current_room FROM dungeon_room_runs WHERE instance_id=%s",
-                    (character["instance_id"],),
-                ).fetchone()
-                if frontier is None:
-                    raise ValueError(
-                        "Physical native choice has no dungeon progression"
-                    )
-                selector = dungeon_branches.physical_selector(
-                    preview["topology"],
-                    movement,
-                    unlocked_room=frontier["current_room"],
-                )
-                if selector is None:
-                    return None
-        # All classification/catalog work and checkpoint pool waits precede
-        # owner/run locks. A raced move is rejected by the clean stage guard.
-        prepared_geometry = geometry() if callable(geometry) else geometry
-        positions.flush(account_id=account_id)
+
+    def commit_once():
+        nonlocal preflight_error
         with ExitStack() as transaction:
             db = transaction.enter_context(store.connection(timeout=0.25))
             with stage_move(
@@ -115,9 +89,13 @@ def commit_movement(
                 ):
                     raise ValueError("Physical native choice lost its active instance")
                 lock_members_nowait(db, [character["id"]])
-                prelock_combat_owner_nowait(
-                    db, account_id, generation, character["id"], store.now()
-                )
+                try:
+                    prelock_combat_owner_nowait(
+                        db, account_id, generation, character["id"], store.now()
+                    )
+                except DungeonOwnerBusy as error:
+                    preflight_error = error
+                    raise
                 from wakfu_server.simple_item_actions import _idle
 
                 _idle(db, character["id"], store.now())
@@ -234,6 +212,52 @@ def commit_movement(
                     instance_id=instance["instance_id"],
                     scene_packets=scene_packets,
                 )
+
+    try:
+        # Read-only classification must release its connection before the
+        # previous movement checkpoint borrows a slot, including pool size one.
+        if preview_configuration is None:
+            with store.connection(timeout=0.25) as db:
+                _, preview = dungeon_runtime.configuration_for_instance(
+                    db, character["instance_id"]
+                )
+                if (
+                    preview["topology"].get("branch_selection_checkpoint") is None
+                    or preview["topology"].get("selected_branch") is not None
+                ):
+                    return None
+                frontier = db.execute(
+                    "SELECT current_room FROM dungeon_room_runs WHERE instance_id=%s",
+                    (character["instance_id"],),
+                ).fetchone()
+                if frontier is None:
+                    raise ValueError(
+                        "Physical native choice has no dungeon progression"
+                    )
+                selector = dungeon_branches.physical_selector(
+                    preview["topology"],
+                    movement,
+                    unlocked_room=frontier["current_room"],
+                )
+                if selector is None:
+                    return None
+        # All classification/catalog work and checkpoint pool waits precede
+        # owner/run locks. A raced move is rejected by the clean stage guard.
+        prepared_geometry = geometry() if callable(geometry) else geometry
+        positions.flush(account_id=account_id)
+        # As for fight admission, retry only the specific owner lock failure
+        # before any choice writes. Both the movement token and the SQL locks
+        # must be released before waiting, then acquired and validated anew.
+        delays = iter((0.020, 0.050))
+        while True:
+            preflight_error = None
+            try:
+                return commit_once()
+            except DungeonOwnerBusy as error:
+                delay = next(delays, None)
+                if error is not preflight_error or delay is None:
+                    raise
+                sleep(delay)
     except (LockNotAvailable, PoolTimeout) as error:
         # Translation occurs after the database transaction has unwound. Neither
         # choice nor buffered endpoint was published on the rejected movement.

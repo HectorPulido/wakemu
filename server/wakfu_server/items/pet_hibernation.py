@@ -5,8 +5,11 @@ clear-state messages. Server expiry at that deadline and shifting both hunger
 baselines by the sleeping interval are Wakemu lifecycle policy, not recovered
 original server code. Pure projections never checkpoint or acquire row locks.
 """
+
 import struct
 from hashlib import sha256
+
+PET_TYPE = 582
 
 
 def clock_ms(now):
@@ -222,7 +225,7 @@ def try_start(store, db, account_id, character_id, request, pet, item, food, now
 
 
 def validate_equipment_change(character, previous_blob, selected):
-    """Existing sleeping units may remain stored; newly equipping them fails."""
+    """Require owned pet state on admission. Existing sleeping pets may stay."""
     from wakfu_server.wire import proto_fields
 
     previous = {
@@ -233,5 +236,11 @@ def validate_equipment_change(character, previous_blob, selected):
     owned = {row["uid"]: row for row in character.get("inventory_items", [])}
     for row in selected:
         item = owned[row["uid"]]
+        if row["slot"] == 22 and not isinstance(item.get("pet"), dict):
+            from wakfu_server.combat.combat_equipment_type_condition import type_catalog
+
+            # Slot 22 also holds standalone accessories without companion state.
+            if type_catalog()["items"].get(str(item["reference"])) == PET_TYPE:
+                raise ValueError("Pet equipment requires an owned companion state")
         if row["uid"] not in previous and "pet" in item and not active(item["pet"]):
             raise ValueError("An unhealthy or sleeping native pet cannot be equipped")

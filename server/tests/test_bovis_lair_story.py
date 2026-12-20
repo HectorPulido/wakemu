@@ -4,9 +4,10 @@ from copy import deepcopy
 from contextlib import nullcontext
 import json
 from pathlib import Path
+import struct
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from wakfu_server import owned_story_controller as controller, owned_story_mechanics
 from wakfu_server import combat_mission_allies
@@ -34,6 +35,240 @@ class BovisLairStoryTests(unittest.TestCase):
         self.assertEqual(native["interaction_approaches"]["25581"], [[5, -14, 0]])
         zone = next(row for row in native["objects"] if row["id"] == 25602)
         self.assertEqual(zone["type"], "ZoneTrigger")
+
+    def test_bridge_releases_both_door_and_hand_only_after_victory(self):
+        from wakfu_server.actor_approach import ApproachUnavailable, approach_path
+        from wakfu_server.combat_geometry import prepare_geometry
+
+        geometry = prepare_geometry(
+            json.loads(PROFILE.with_suffix(".exploration.json").read_text())
+        )
+        completed = {
+            "bovis-lair-explored",
+            "bovis-first-group-registered",
+            "bovis-door-opened",
+            "bovis-first-intro-finished",
+            "bovis-room1-admitted",
+        }
+
+        def flags(packets):
+            return {
+                struct.unpack_from(">q", body)[0]: struct.unpack_from(
+                    ">h6Bi", body, 17
+                )[:6]
+                for opcode, body in packets
+                if opcode == 12344
+            }
+
+        def cross_bridge():
+            movement = controller.collision_projection(self.profile, completed)
+            return approach_path(
+                geometry,
+                (5, -14, 0),
+                lambda cell: cell == (12, -14, 0),
+                blocked=movement["blocked"],
+            )
+
+        before = flags(controller.element_packets(self.profile, completed))
+        self.assertNotIn(25581, before)  # Retain the native interactive hand.
+        self.assertEqual(before[25596], (1, 1, 0, 0, 1, 1))
+        with self.assertRaises(ApproachUnavailable):
+            cross_bridge()
+
+        store = Mock()
+        store.now.return_value.timestamp.return_value = 1000
+        with patch.object(controller.storage, "record_event", return_value=True):
+            result = controller._settle(
+                object(),
+                store,
+                dict(id=7, instance_id=99),
+                self.profile,
+                completed,
+                kind="room_victory",
+                reference=1,
+                evidence=dict(fight_id=3131),
+                apply_effects=lambda *_: [],
+            )
+        self.assertEqual(flags(result["packets"])[25581], (0, 0, 0, 0, 0, 0))
+        completed.add(result["step"])
+        restored = flags(controller.element_packets(self.profile, completed))
+        self.assertEqual(restored[25581], (0, 0, 0, 0, 0, 0))
+        self.assertEqual(restored[25596], (0, 1, 0, 0, 0, 0))
+        self.assertEqual(restored[25599], (1, 1, 0, 0, 1, 1))
+        self.assertEqual(cross_bridge(), tuple((x, -14, 0) for x in range(5, 13)))
+
+    def test_mimi_scene_fires_on_a_validated_walk_through_the_zone(self):
+        from wakfu_server.application import owned_story_dispatch
+
+        native = owned_story_mechanics.sources(self.profile)
+        trigger = next(row for row in native["objects"] if row["id"] == 25602)
+        character = dict(id=7, map_id=1002, instance_id=99, x=32, y=-15, z=0)
+        connection = SimpleNamespace(owned_story_active=True)
+        session = SimpleNamespace(
+            state=SimpleNamespace(character=character, connection=connection),
+            runtime=SimpleNamespace(),
+        )
+        # The client extended an earlier walk ending on x=31 by one tile.
+        cells = [dict(x=x, y=-15, z=0) for x in range(27, 33)]
+        owned_story_dispatch.arm_movement(session, cells[:-1])
+        owned_story_dispatch.arm_movement(session, cells)
+        cells[3]["y"] = 0
+        path = connection.owned_story_arrival["path"]
+        self.assertEqual(path, tuple((x, -15, 0) for x in range(27, 33)))
+        completed = {"bovis-room2-victory"}
+
+        def observe(route, source=trigger, progress=completed, profile=self.profile):
+            return controller.movement_zone(profile, progress, [source], route)
+
+        self.assertEqual(observe(path), 25602)
+        self.assertEqual(observe(path[:-1]), 25602)
+        self.assertIsNone(observe(path[3:]))  # Leaving from inside is not entry.
+        self.assertIsNone(observe(path, progress=set()))
+        self.assertIsNone(observe(path, source=dict(trigger, type="PositionTrigger")))
+        mixed = deepcopy(self.profile)
+        step = next(
+            row for row in mixed["steps"] if row["id"] == "bovis-mimi-confrontation"
+        )
+        step["effects"].append(
+            dict(kind="quest_objective", quest_id=2711, objective_id=5346)
+        )
+        self.assertIsNone(observe(path, profile=mixed))
+
+        store = Mock()
+        store.now.return_value.timestamp.return_value = 1000
+        apply = Mock(return_value=[])
+        with (
+            patch.object(controller, "_scope", return_value=(self.profile, completed)),
+            patch.object(
+                controller.storage, "record_event", return_value=True
+            ) as record,
+        ):
+            with self.assertRaisesRegex(ValueError, "actual native arrival"):
+                controller.on_zone_trigger(
+                    object(),
+                    store,
+                    character,
+                    25602,
+                    accepted_path=path[:-1],
+                    apply_effects=apply,
+                )
+            result = controller.on_zone_trigger(
+                object(),
+                store,
+                character,
+                25602,
+                accepted_path=path,
+                apply_effects=apply,
+            )
+        apply.assert_called_once()
+        record.assert_called_once()
+        self.assertEqual(apply.call_args.args[-1][0]["event"], 16296)
+        self.assertEqual(
+            record.call_args.args[-1]["evidence"],
+            dict(object_id=25602, position=[30, -15, 0], endpoint=[32, -15, 0]),
+        )
+        completed.add(result["step"])
+        self.assertIsNone(observe(path))
+
+    def test_mimi_intro_defers_and_then_releases_the_same_automatic_group(self):
+        from wakfu_server import (
+            dungeon_runtime,
+            owned_story_admission,
+            owned_story_encounters,
+        )
+        from wakfu_server.application import owned_story_dispatch
+
+        configuration = json.loads(
+            PROFILE.with_suffix(".configuration.json").read_text()
+        )
+        room1, _, room3, _ = configuration["topology"]["rooms"]
+        owner = dict(id=7, account_id=2, instance_id=99, map_id=1002, x=32, y=-15, z=0)
+        completed = {"bovis-lair-explored", "bovis-room2-victory"}
+        members = [
+            dict(id=-11, ref=3840, x=36, y=-10, z=2),
+            dict(id=-12, ref=3841, x=35, y=-10, z=0),
+        ]
+        group = dict(
+            group_id=88,
+            room_order=3,
+            asset_map_id=1002,
+            status="available",
+            members=members,
+            replay=True,
+        )
+        db, store = Mock(), Mock()
+        store.connection.side_effect = lambda: nullcontext(db)
+        store.character.return_value = owner
+        db.execute.return_value.fetchall.return_value = [dict(id=7, account_id=2)]
+        runtime = SimpleNamespace(
+            STORE=store,
+            COMBAT_GROUPS=SimpleNamespace(store=store),
+            WORLD=Mock(),
+            owned_scene_spawn_group=Mock(return_value=b"pair"),
+        )
+        state = SimpleNamespace(
+            character=owner,
+            account_id=2,
+            generation="lease",
+            connection=SimpleNamespace(),
+            loaded=True,
+            fight=None,
+            spectator_session=None,
+            pending_guardian_attack=None,
+        )
+        session = SimpleNamespace(state=state, runtime=runtime)
+        snapshots = [dict(key=(1002, 99, 88)), dict(key=(1002, 99, 89))]
+        with (
+            patch.object(controller, "_scope", return_value=(self.profile, completed)),
+            patch.object(
+                owned_story_dispatch, "_configuration", return_value=configuration
+            ),
+            patch.object(dungeon_runtime, "ensure_current_room", return_value=group),
+            patch("wakfu_server.combat_terrain.map_geometry", return_value={}),
+            patch.object(
+                owned_story_admission, "observe_room_available", return_value=[]
+            ),
+        ):
+
+            def can_spawn(room):
+                return owned_story_encounters.can_spawn(
+                    db, runtime.COMBAT_GROUPS, 99, configuration, room
+                )
+
+            self.assertTrue(can_spawn(room1))  # 16166 needs the original four IDs.
+            self.assertFalse(can_spawn(room3))
+            completed.add("bovis-mimi-confrontation")
+            self.assertFalse(can_spawn(room3))
+            db.execute.return_value.fetchone.return_value = dict(group_id=88)
+            self.assertEqual(
+                owned_story_encounters.visible_bovis_groups(db, 99, snapshots),
+                snapshots[1:],
+            )
+            completed.add("bovis-mimi-intro-finished")
+            self.assertTrue(can_spawn(room3))
+            db.execute.return_value.fetchone.return_value = None
+            self.assertEqual(
+                owned_story_encounters.visible_bovis_groups(db, 99, snapshots),
+                snapshots,
+            )
+            db.execute.return_value.fetchone.return_value = group
+            for replay in (False, True):
+                group["replay"] = replay
+                runtime.WORLD.reset_mock()
+                state.pending_guardian_attack = None
+                owned_story_dispatch.refresh_group(
+                    session, settled_step="bovis-mimi-intro-finished"
+                )
+                self.assertEqual(state.owned_story_ambush_admission["group_id"], 88)
+                self.assertEqual(
+                    state.pending_guardian_attack,
+                    struct.pack(">qiihB", -11, 36, -10, 2, 0),
+                )
+                group["replay"] = True
+                owned_story_dispatch.refresh_group(session)
+                runtime.WORLD.emit_location.assert_called_once_with(
+                    1002, 99, 12608, b"pair"
+                )
 
     def test_first_door_and_mimi_scene_never_grant_rescue_or_boss_credit(self):
         steps = {row["id"]: row for row in self.profile["steps"]}
@@ -94,7 +329,7 @@ class BovisLairStoryTests(unittest.TestCase):
 
     def test_mimi_admission_is_exactly_scoped_to_original_team_and_bovis(self):
         character = dict(id=7, account_id=2, map_id=1002, instance_id=99)
-        for room, refs in [(3, (3840, 3841)), (4, (3845,))]:
+        for room, refs in [(3, (3840, 3841)), (3, (3840, 3841, 3842)), (4, (3845,))]:
             members = [
                 dict(id=-100 - index, ref=ref, x=index, y=0, z=0)
                 for index, ref in enumerate(refs)
@@ -104,6 +339,18 @@ class BovisLairStoryTests(unittest.TestCase):
             )
             policy = combat_mission_allies.validate(admission, character, members)
             self.assertEqual(policy["helpers"], (("mimi", 3854, 25, "player", "self"),))
+            if 3842 in refs:
+                # Both formations are valid independently. A frozen admission
+                # cannot downgrade to the old two-trainer formation.
+                with self.assertRaises(ValueError):
+                    combat_mission_allies.validate(admission, character, members[:-1])
+                with self.assertRaises(ValueError):
+                    combat_mission_allies.admit(
+                        character,
+                        members,
+                        policy=combat_mission_allies.BOVIS_POLICY,
+                        room=4,
+                    )
             changed = deepcopy(members)
             changed[0]["ref"] = 735
             with self.assertRaises(ValueError):
@@ -138,6 +385,97 @@ class BovisLairStoryTests(unittest.TestCase):
         self.assertFalse(_level_matches(rule, {"level": 22}))
         self.assertTrue(_level_matches(rule, {"level": 23}))
         self.assertEqual(rule["objective_id"], 5359)
+
+    def test_miauz_v2_is_an_original_passive_target_only_in_the_room_three_trio(self):
+        from wakfu_server import dungeon_encounters, dungeon_runtime_config, monsters
+        from wakfu_server import owned_story_encounters as encounters
+        from wakfu_server.combat_geometry import published_geometry
+        from wakfu_server.combat_terrain import map_geometry
+        from wakfu_server.combat_encounter_scene_policy import declared_spawn_cells
+
+        document = json.loads(
+            (PROFILE.parent / "bovis-lair-1002-encounters.v2.json").read_text()
+        )
+        configuration = json.loads(
+            PROFILE.with_suffix(".configuration.v2.json").read_text()
+        )
+        legacy = json.loads(PROFILE.with_suffix(".configuration.json").read_text())
+        self.assertEqual(configuration["route"], legacy["route"])
+        self.assertEqual(
+            configuration["topology"]["owned_story_controller"],
+            legacy["topology"]["owned_story_controller"],
+        )
+        geometry = published_geometry(1002)
+        exploration = configuration["topology"]["exploration_geometry"]
+        compiled, topology = encounters.compile_rooms(
+            document,
+            geometry=geometry,
+            exploration=exploration,
+            monster=monsters.reference,
+        )
+        self.assertEqual(compiled, configuration["compiled_plan"]["rooms"])
+        room = topology[2]
+        self.assertEqual(room, configuration["topology"]["rooms"][2])
+        self.assertEqual(
+            room["encounter_scene"], legacy["topology"]["rooms"][2]["encounter_scene"]
+        )
+        dungeon_runtime_config.require_monster_admission(configuration)
+        roster = [
+            dict(
+                ref_id=row["ref_id"],
+                count=row["count"],
+                role=row["role"],
+                min_level=row["native_min_level"],
+                max_level=row["native_max_level"],
+            )
+            for row in compiled[2]["monsters"]
+        ]
+        cells = set(map(tuple, room["cells"]))
+        terrain = map_geometry(1002)
+        section = dict(
+            terrain,
+            cells=tuple(cells),
+            edges=tuple(
+                (a, b)
+                for a, b in terrain["edges"]
+                if tuple(a) in cells and tuple(b) in cells
+            ),
+        )
+        members = dungeon_encounters.roster_members(
+            99,
+            roster,
+            asset_map_id=1002,
+            anchor=room["anchor"],
+            geometry=section,
+            group_id=88,
+            configuration=configuration,
+            room_order=3,
+            player_slots=6,
+            occupied=declared_spawn_cells(room["encounter_scene"]),
+            select_level=dungeon_runtime_config.level_selector(
+                configuration, room_order=3
+            ),
+        )
+        self.assertEqual([row["ref"] for row in members], [3840, 3841, 3842])
+        self.assertEqual(len({(row["x"], row["y"], row["z"]) for row in members}), 3)
+        native = monsters.reference(3842)
+        self.assertFalse(native["native_abilities"])
+        self.assertFalse(encounters.passive_target_admission(legacy, 3, 3842, native))
+        self.assertFalse(
+            encounters.passive_target_admission(configuration, 2, 3842, native)
+        )
+        with self.assertRaisesRegex(ValueError, "Miauz"):
+            encounters.passive_target_admission(
+                configuration, 3, 3842, dict(native, native_abilities=[1])
+            )
+        document["rooms"][2]["monsters"][2]["count"] = 2
+        with self.assertRaisesRegex(ValueError, "inert combat target"):
+            encounters.compile_rooms(
+                document,
+                geometry=geometry,
+                exploration=exploration,
+                monster=monsters.reference,
+            )
 
     def test_explicit_altitudes_keep_original_pillar_floor_without_inventing_cells(
         self,
@@ -188,9 +526,9 @@ class BovisLairStoryTests(unittest.TestCase):
             validated_manifest,
         )
 
-        rows = json.loads((PROFILE.parent / "bovis-lair-1002.roles.json").read_text())[
-            "roles"
-        ]
+        rows = json.loads(
+            (PROFILE.parent / "bovis-lair-1002.roles.v2.json").read_text()
+        )["roles"]
         by_scope = {
             (row["map_id"], tuple(row["monster_references"])): row["policy"]
             for row in rows
@@ -226,34 +564,49 @@ class BovisLairStoryTests(unittest.TestCase):
                 y=-13,
                 z=0,
             )
-            for index, ref in enumerate((3840, 3841))
+            for index, ref in enumerate((3840, 3841, 3842))
         )
-        admission = combat_mission_allies.admit(
-            character, originals, policy=combat_mission_allies.BOVIS_POLICY, room=3
-        )
-        with patch.object(
-            roles,
-            "_active_policy",
-            side_effect=lambda map_id, refs: by_scope.get((map_id, refs)),
-        ), patch.object(roles, "_version", side_effect=by_policy.__getitem__), patch(
-            "wakfu_server.combat_encounter_scene_helpers._cells",
-            return_value=[(36, -8, 0)],
-        ), patch(
-            "wakfu_server.npc_actor_identity.allocate_block", return_value=900
+        with (
+            patch.object(
+                roles,
+                "_active_policy",
+                side_effect=lambda map_id, refs: by_scope.get((map_id, refs)),
+            ),
+            patch.object(roles, "_version", side_effect=by_policy.__getitem__),
+            patch(
+                "wakfu_server.combat_encounter_scene_helpers._cells",
+                return_value=[(36, -8, 0)],
+            ),
+            patch("wakfu_server.npc_actor_identity.allocate_block", return_value=900),
         ):
-            roster, manifest = prepare_scene_roster(
-                SimpleNamespace(connection=lambda: nullcontext(None)),
-                character,
-                originals,
-                mission_allies=admission,
-            )
-            self.assertEqual(roster[-1]["ref"], 3854)
-            self.assertFalse(
-                validated_manifest(manifest)["helpers"][0]["reward_eligible"]
-            )
-            assigned = roles.role_assignment(1002, [row["ref"] for row in roster])
-            self.assertEqual((assigned.player_team, assigned.npc_team), (1, 0))
-            self.assertEqual(assigned.monster_references, (3840, 3841, 3854))
+            for version, members in ((1, originals[:2]), (2, originals)):
+                with self.subTest(version=version):
+                    admission = combat_mission_allies.admit(
+                        character,
+                        members,
+                        policy=combat_mission_allies.BOVIS_POLICY,
+                        room=3,
+                    )
+                    roster, manifest = prepare_scene_roster(
+                        SimpleNamespace(connection=lambda: nullcontext(None)),
+                        character,
+                        members,
+                        mission_allies=admission,
+                    )
+                    self.assertEqual(roster[-1]["ref"], 3854)
+                    self.assertFalse(
+                        validated_manifest(manifest)["helpers"][0]["reward_eligible"]
+                    )
+                    assigned = roles.role_assignment(
+                        1002, [row["ref"] for row in roster]
+                    )
+                    self.assertEqual((assigned.player_team, assigned.npc_team), (1, 0))
+                    self.assertEqual(
+                        assigned.policy, f"wakemu-bovis-room3-player1-npc0-v{version}"
+                    )
+                    self.assertEqual(
+                        roles.roles_from_record(assigned.record()), assigned
+                    )
 
     def test_physical_reentry_offer_keeps_exact_native_route_without_progress_grants(
         self,
@@ -271,6 +624,11 @@ class BovisLairStoryTests(unittest.TestCase):
         changed = deepcopy(config)
         changed["version"] += 1
         self.assertIsNone(owned_physical_offers._declaration(changed, source))
+        v2 = json.loads(PROFILE.with_suffix(".configuration.v2.json").read_text())
+        updated = owned_physical_offers._declaration(v2, source)
+        self.assertEqual(updated["policy_version"], 2)
+        self.assertEqual(updated["label"], offer["label"])
+        self.assertTrue(owned_physical_offers.placement(owned_physical_offers._row(v2)))
         self.assertIsNone(
             owned_physical_offers._declaration(config, dict(source, id=25511))
         )
@@ -466,12 +824,15 @@ class BovisLairStoryTests(unittest.TestCase):
                 3,
             ),
         ]
-        with patch(
-            "wakfu_server.combat_environment_participant_footprints.participant_footprints",
-            return_value=(),
-        ), patch(
-            "wakfu_server.combat_environment_participant_footprints.verified_participant_cells",
-            return_value=frozenset(),
+        with (
+            patch(
+                "wakfu_server.combat_environment_participant_footprints.participant_footprints",
+                return_value=(),
+            ),
+            patch(
+                "wakfu_server.combat_environment_participant_footprints.verified_participant_cells",
+                return_value=frozenset(),
+            ),
         ):
             for instance_id, map_id, filename, order in cases:
                 with self.subTest(instance=instance_id, order=order):

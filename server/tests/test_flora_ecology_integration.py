@@ -295,8 +295,7 @@ class FloraEcologyIntegrationTests(PostgresCase):
             [packet for packet in result["packets"] if packet[0] == 349],
             [
                 information(
-                    "Ecosistema: región del recurso no disponible; "
-                    "no se aplica un cambio de afinidad sin esos datos."
+                    "The resource’s region is unknown. " "Your affinity is unchanged."
                 )
             ],
         )
@@ -325,8 +324,8 @@ class FloraEcologyIntegrationTests(PostgresCase):
             [packet for packet in result["packets"] if packet[0] == 349],
             [
                 information(
-                    "Ecosistema: población regional incompleta; "
-                    "no se aplica un cambio de afinidad sin esos datos."
+                    "Regional population data is incomplete. "
+                    "Your affinity is unchanged."
                 )
             ],
         )

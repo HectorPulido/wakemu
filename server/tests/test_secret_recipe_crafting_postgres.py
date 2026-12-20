@@ -1,4 +1,5 @@
 """Native known-recipe secret craft lifecycle, using the production APIs."""
+
 import struct
 from collections import Counter
 
@@ -11,6 +12,75 @@ from wakfu_server.profession_store import ensure_learned
 
 
 class SecretRecipeCraftingPostgresTests(PostgresCase):
+    def test_matched_laboratory_recipe_without_component_echo_pays_one_batch(self):
+        from wakfu_server import quest_inventory
+        from wakfu_server.achievements import storage
+        from wakfu_server.character_levels import XP_BY_LEVEL
+
+        clock = [1000.0]
+        self.store.clock = lambda: clock[0]
+        account = self.store.register("lab-crafter", "local-password")["id"]
+        owner = self.store.create_character(account, "Lab Crafter")["id"]
+        generation = self.store.begin_session(account)
+        self.store.select_character(account, generation, owner)
+        ensure_learned(self.store, account, generation, owner, [82])
+        catalog = load_catalog()
+        station = dict(
+            table_uid=20108,
+            map_id=593,
+            instance_id=0,
+            definition_id=148,
+            profession_id=82,
+            in_range=True,
+        )
+        # The client matched recipe 3425 at the laboratory and omitted its components.
+        body = bytes.fromhex("0000000000004e8c00000d6100")
+        args = self.store, catalog, account, generation, owner
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE characters SET level=121,map_id=593,instance_id=0,x=-6,y=16,z=0 WHERE id=%s",
+                (owner,),
+            )
+            db.execute(
+                "UPDATE character_progression SET xp=%s WHERE character_id=%s",
+                (XP_BY_LEVEL[121], owner),
+            )
+        with self.assertRaisesRegex(ValueError, "running quest"):
+            begin(*args, 13382, body, station=station)
+        with self.store.connection() as db:
+            state = storage.load_locked(db, owner)
+            state["running"] = [1567]
+            storage.store(db, owner, state)
+        with self.assertRaisesRegex(
+            ValueError, "Insufficient unprotected crafting ingredients"
+        ):
+            begin(*args, 13382, body, station=station)
+
+        self._grant_ingredients(account, generation, owner, catalog.recipes[3425])
+        before = self._counts(self.store.character(account, owner))
+        for invalid in (
+            body[:-1],
+            body + b"\x00",
+            body[:-1] + b"\x01",
+            body + struct.pack(">ih", 17275, 12),
+        ):
+            with self.subTest(body=invalid.hex()), self.assertRaises(ValueError):
+                begin(*args, 13382, invalid, station=station)
+        started = begin(*args, 13382, body, station=station)
+        self.assertFalse(started["duplicate"])
+        self.assertEqual(self._counts(self.store.character(account, owner)), before)
+        clock[0] += started["duration_ms"] / 1000 + 0.01
+        finish = (*args, started["token"], started["version"], bytes.fromhex("020008"))
+        result = complete(*finish, station=station)
+        self.assertEqual(
+            result["products"],
+            [{"reference": 17582, "quantity": 1, "quest_item": True}],
+        )
+        self.assertTrue(complete(*finish, station=station)["replay"])
+        after = self.store.character(account, owner)
+        self.assertEqual(before - self._counts(after), {17275: 12, 17336: 8})
+        self.assertEqual(quest_inventory.quantity(after, (17582,)), 1)
+
     def test_native_book_unlocks_amakna_sword_craft_and_replay_is_idempotent(self):
         clock = [1000.0]
         self.store.clock = lambda: clock[0]

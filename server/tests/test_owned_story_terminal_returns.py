@@ -18,6 +18,111 @@ SCHOOL = json.loads(
 
 
 class OwnedStoryTerminalReturnTests(unittest.TestCase):
+    def test_recorded_solo_return_waits_for_final_scene_or_proven_failure(self):
+        from wakfu_server import owned_story_controller as controller
+
+        recorded = dict(kind="recorded_entry")
+        declaration = dict(
+            schema=returns.STEP_SCHEMA,
+            destination=recorded,
+            after_steps=["closing"],
+            room_order=1,
+            defeat_room_orders=[1],
+            abandon=recorded,
+            evidence="The victory scene precedes the prison return.",
+        )
+        selected = dict(
+            maximum_members=1,
+            terminal_returns=declaration,
+            steps=[
+                dict(id="solved", kind="room_victory", reference=1, requires=[]),
+                dict(
+                    id="closing",
+                    kind="scenario_complete",
+                    reference=19837,
+                    requires=["solved"],
+                ),
+            ],
+        )
+        for invalid in (
+            dict(declaration, room_order=2, defeat_room_orders=[2]),
+            dict(declaration, defeat_room_orders=[1, 2]),
+            dict(declaration, abandon=dict(kind="unverified")),
+        ):
+            with self.assertRaises(ValueError):
+                returns.policy(dict(selected, terminal_returns=invalid))
+        with self.assertRaises(ValueError):
+            returns.policy(dict(selected, maximum_members=2))
+        owner = dict(id=7, account_id=8, instance_id=123)
+        prison = dict(map_id=1225, x=-6, y=-4, z=0)
+        defeat = dict(
+            room_order=1,
+            payload=dict(
+                kind=returns.SCHEMA,
+                instance_id=123,
+                profile_sha256=controller._digest(selected),
+                victory=False,
+            ),
+        )
+        abandon = dict(
+            fight_id=33,
+            encounter_status="aborted",
+            fight_status="aborted",
+            abandon_return_acknowledged_at=1,
+        )
+        run = dict(instance_id=123)
+        for completed, receipts, expected in (
+            ({"solved"}, [None, None], None),
+            ({"solved", "closing"}, [run], prison),
+            (set(), [defeat, run], prison),
+            (set(), [None, dict(abandon, abandon_return_acknowledged_at=None)], None),
+            (set(), [None, abandon, run], prison),
+        ):
+            db = Mock()
+            db.execute.return_value.fetchone.side_effect = receipts
+            with (
+                patch.object(controller, "recognizes_instance", return_value=True),
+                patch.object(controller, "_scope", return_value=(selected, completed)),
+                patch(
+                    "wakfu_server.dungeon_recovery._recorded_exterior",
+                    return_value=prison,
+                ),
+            ):
+                self.assertEqual(returns.pending(db, Mock(), owner), expected)
+
+    def test_pool_returns_land_off_the_trigger_after_victory_or_defeat(self):
+        from wakfu_server import owned_story_controller as controller
+
+        root = ROOT / "wakfu_server/maps/owned_story_profiles"
+        for name, portal, y in (
+            ("north-turquoise", 27333, 7),
+            ("south-azure", 27334, 19),
+        ):
+            path = root / f"nations-temple-heart-{name}-1101.json"
+            selected = json.loads(path.read_text())
+            for victory in (True, False):
+                db = Mock()
+                db.execute.return_value.fetchone.side_effect = [
+                    dict(
+                        payload=dict(
+                            kind=returns.SCHEMA,
+                            instance_id=123,
+                            profile_sha256=controller._digest(selected),
+                            victory=victory,
+                        )
+                    ),
+                    dict(entry_map_id=1100, entry_object_id=portal),
+                ]
+                with (
+                    self.subTest(name=name, victory=victory),
+                    patch.object(controller, "recognizes_instance", return_value=True),
+                    patch.object(controller, "_scope", return_value=(selected, set())),
+                ):
+                    self.assertEqual(
+                        returns.pending(db, Mock(), dict(id=7, instance_id=123)),
+                        dict(map_id=1100, x=-7, y=y, z=-2),
+                    )
+
     def test_actual_temple_private_return_waits_for_corridor_escape_receipt(self):
         root = ROOT / "wakfu_server/maps/owned_story_profiles"
         selected = json.loads((root / "wild-temple-718.json").read_text())
@@ -41,10 +146,15 @@ class OwnedStoryTerminalReturnTests(unittest.TestCase):
         db = Mock()
         db.execute.return_value.fetchone.return_value = None
         store = Mock()
-        with patch(
-            "wakfu_server.owned_story_controller.recognizes_instance", return_value=True
-        ), patch(
-            "wakfu_server.owned_story_controller._scope", return_value=(selected, set())
+        with (
+            patch(
+                "wakfu_server.owned_story_controller.recognizes_instance",
+                return_value=True,
+            ),
+            patch(
+                "wakfu_server.owned_story_controller._scope",
+                return_value=(selected, set()),
+            ),
         ):
             self.assertIsNone(returns.pending(db, store, character))
             query, arguments = db.execute.call_args.args
@@ -186,16 +296,20 @@ class OwnedStoryTerminalReturnTests(unittest.TestCase):
         return db, store, fight, [participant], original, selected, configuration
 
     def stage(self, db, store, fight, participants, original, selected, configuration):
-        with patch(
-            "wakfu_server.dungeon_runtime.configuration_for_instance",
-            return_value=(None, configuration),
-        ), patch(
-            "wakfu_server.owned_story_controller.recognizes_instance",
-            return_value=True,
-        ), patch(
-            "wakfu_server.owned_story_controller.policy", return_value=selected
-        ), patch(
-            "wakfu_server.owned_story_controller._scope", return_value=(selected, set())
+        with (
+            patch(
+                "wakfu_server.dungeon_runtime.configuration_for_instance",
+                return_value=(None, configuration),
+            ),
+            patch(
+                "wakfu_server.owned_story_controller.recognizes_instance",
+                return_value=True,
+            ),
+            patch("wakfu_server.owned_story_controller.policy", return_value=selected),
+            patch(
+                "wakfu_server.owned_story_controller._scope",
+                return_value=(selected, set()),
+            ),
         ):
             return returns.stage(db, store, fight, participants, original)
 
@@ -299,34 +413,50 @@ class OwnedStoryTerminalReturnTests(unittest.TestCase):
                 if death:
                     fight.events.append(dict(kind="death", actor_id=7))
                 participants[0]["withdrawn"] = withdrawn
-                with patch(
-                    "wakfu_server.dungeon_runtime.configuration_for_instance",
-                    return_value=(None, config),
-                ), patch(
-                    "wakfu_server.owned_story_controller.recognizes_instance",
-                    return_value=True,
-                ), patch(
-                    "wakfu_server.owned_story_controller.policy", return_value=selected
-                ), patch(
-                    "wakfu_server.owned_story_controller._scope",
-                    return_value=(
-                        selected,
-                        {"manuscript-read", "doby-confirmed-ready"}
-                        if confirmed
-                        else {"manuscript-read"},
+                with (
+                    patch(
+                        "wakfu_server.dungeon_runtime.configuration_for_instance",
+                        return_value=(None, config),
                     ),
-                ), patch(
-                    "wakfu_server.achievements.storage.record_event", return_value=True
-                ), patch(
-                    "wakfu_server.achievements.storage.load_locked",
-                    return_value=dict(
-                        running=[1237], completed=[1236], objectives=[2209, 2225, 2210]
+                    patch(
+                        "wakfu_server.owned_story_controller.recognizes_instance",
+                        return_value=True,
                     ),
-                ), patch(
-                    "wakfu_server.owned_story_controller._settle",
-                    return_value=dict(packets=[]),
-                ) as settle, patch(
-                    "wakfu_server.achievements.mission_toolkit.settle", return_value=[]
+                    patch(
+                        "wakfu_server.owned_story_controller.policy",
+                        return_value=selected,
+                    ),
+                    patch(
+                        "wakfu_server.owned_story_controller._scope",
+                        return_value=(
+                            selected,
+                            (
+                                {"manuscript-read", "doby-confirmed-ready"}
+                                if confirmed
+                                else {"manuscript-read"}
+                            ),
+                        ),
+                    ),
+                    patch(
+                        "wakfu_server.achievements.storage.record_event",
+                        return_value=True,
+                    ),
+                    patch(
+                        "wakfu_server.achievements.storage.load_locked",
+                        return_value=dict(
+                            running=[1237],
+                            completed=[1236],
+                            objectives=[2209, 2225, 2210],
+                        ),
+                    ),
+                    patch(
+                        "wakfu_server.owned_story_controller._settle",
+                        return_value=dict(packets=[]),
+                    ) as settle,
+                    patch(
+                        "wakfu_server.achievements.mission_toolkit.settle",
+                        return_value=[],
+                    ),
                 ):
                     returns.stage(db, store, fight, participants, original)
                 self.assertEqual(
@@ -392,9 +522,10 @@ class OwnedStoryTerminalReturnTests(unittest.TestCase):
             fight.actors[7].owner_id = 2
             fight.actors[-11].hp = 0
             fight.events = [marker, dict(kind="finished", winner=0)]
-            with patch(
-                "wakfu_server.achievements.storage.record_event"
-            ) as record, self.assertRaisesRegex(ValueError, "native deaths"):
+            with (
+                patch("wakfu_server.achievements.storage.record_event") as record,
+                self.assertRaisesRegex(ValueError, "native deaths"),
+            ):
                 self.stage(
                     db, store, fight, participants, original, selected, configuration
                 )
@@ -422,9 +553,10 @@ class OwnedStoryTerminalReturnTests(unittest.TestCase):
             ),
             dict(kind="finished", winner=0),
         ]
-        with patch(
-            "wakfu_server.achievements.storage.record_event"
-        ) as record, self.assertRaisesRegex(ValueError, "native deaths"):
+        with (
+            patch("wakfu_server.achievements.storage.record_event") as record,
+            self.assertRaisesRegex(ValueError, "native deaths"),
+        ):
             self.stage(
                 db, store, fight, participants, original, selected, configuration
             )
@@ -445,9 +577,10 @@ class OwnedStoryTerminalReturnTests(unittest.TestCase):
                     selected,
                     configuration,
                 ) = self.fixture(**options)
-                with patch(
-                    "wakfu_server.achievements.storage.record_event"
-                ) as record, self.assertRaises(ValueError):
+                with (
+                    patch("wakfu_server.achievements.storage.record_event") as record,
+                    self.assertRaises(ValueError),
+                ):
                     self.stage(
                         db,
                         store,
@@ -485,12 +618,16 @@ class OwnedStoryTerminalReturnTests(unittest.TestCase):
         selected = SCHOOL
         store = Mock()
         store.character.return_value = dict(id=7, instance_id=123)
-        with patch(
-            "wakfu_server.owned_story_controller.recognizes_instance", return_value=True
-        ), patch(
-            "wakfu_server.owned_story_controller._scope", return_value=(selected, set())
-        ), patch.object(
-            returns, "policy", return_value=selected["terminal_returns"]
+        with (
+            patch(
+                "wakfu_server.owned_story_controller.recognizes_instance",
+                return_value=True,
+            ),
+            patch(
+                "wakfu_server.owned_story_controller._scope",
+                return_value=(selected, set()),
+            ),
+            patch.object(returns, "policy", return_value=selected["terminal_returns"]),
         ):
             db = Mock()
             db.execute.return_value.fetchone.return_value = {
@@ -536,12 +673,15 @@ class OwnedStoryTerminalReturnTests(unittest.TestCase):
                     "entry_destination_id": 4029,
                 },
             ]
-            with patch(
-                "wakfu_server.owned_story_controller._digest", return_value="unused"
-            ), patch(
-                "wakfu_server.dungeon_recovery._recorded_exterior",
-                return_value=dict(map_id=527, instance_id=0, x=44, y=-54, z=8),
-            ) as exterior:
+            with (
+                patch(
+                    "wakfu_server.owned_story_controller._digest", return_value="unused"
+                ),
+                patch(
+                    "wakfu_server.dungeon_recovery._recorded_exterior",
+                    return_value=dict(map_id=527, instance_id=0, x=44, y=-54, z=8),
+                ) as exterior,
+            ):
                 self.assertEqual(
                     returns.pending(
                         db, store, dict(id=7, account_id=2, instance_id=123)
@@ -614,13 +754,15 @@ class OwnedStoryTerminalReturnTests(unittest.TestCase):
             )
             self.assertEqual(result, destination)
 
-        with patch.object(
-            returns, "pending", side_effect=[destination, destination]
-        ) as pending, patch(
-            "wakfu_server.owned_story_controller._scope",
-            return_value=(SCHOOL, {}),
-        ), patch(
-            "wakfu_server.dungeon_exit._leave", side_effect=normal_exit
+        with (
+            patch.object(
+                returns, "pending", side_effect=[destination, destination]
+            ) as pending,
+            patch(
+                "wakfu_server.owned_story_controller._scope",
+                return_value=(SCHOOL, {}),
+            ),
+            patch("wakfu_server.dungeon_exit._leave", side_effect=normal_exit),
         ):
             self.assertTrue(returns.poll(session))
         self.assertEqual(pending.call_count, 2)

@@ -1,5 +1,9 @@
+import hashlib
+import json
 import unittest
 from contextlib import contextmanager
+from unittest.mock import patch
+from wakfu_server import combat_sn_path
 from wakfu_server.combat_sn_path import (
     NativePhysicalSurface,
     NativeSnColumns,
@@ -21,7 +25,7 @@ class NativeSnPathTests(unittest.TestCase):
         target=(2, 0, 0),
         columns=None,
         qi_z=lambda x, y: False,
-        **options
+        **options,
     ):
         rows = {(x, 0): (surface(),) for x in range(3)} if columns is None else columns
         return NativeSnPathAuthority(
@@ -180,6 +184,75 @@ class NativeSnColumnsTests(unittest.TestCase):
                 )
             ],
         )
+
+    def load_verified(self, data, *, checksum=None):
+        raw = json.dumps(data).encode()
+        manifest = json.dumps(
+            {
+                "schema": "native-Sn-Vy-bulk-v1",
+                "maps": [
+                    {
+                        "status": "exported",
+                        "map_id": 1,
+                        "output_sha256": checksum or hashlib.sha256(raw).hexdigest(),
+                        "source_sha256": "a" * 64,
+                    }
+                ],
+            }
+        ).encode()
+        publication = {
+            "schema": "native-Sn-publication-v1",
+            "bulk_manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+        }
+        catalog = combat_sn_path.protocol_catalog
+        with (
+            patch.object(catalog, "load", return_value=publication),
+            patch.object(catalog, "read_bytes", side_effect=[manifest, raw]),
+        ):
+            return NativeSnColumns._load_published(1)
+
+    def test_shared_ordered_columns_remain_local_to_verified_map(self):
+        data = self.data()
+        low = [0, 0, 0, 0, 1, False]
+        high = [9, -1, 0, -5, 3, True]
+        data["chunks"][0]["columns"].extend(
+            [
+                [1, 0, [low, high, low]],
+                [2, 0, [high, low, low]],
+            ]
+        )
+        data["chunks"].append(
+            dict(x=-18, y=0, width=18, height=18, columns=[[-1, 0, [low, high, low]]])
+        )
+        loaded = self.load_verified(data)
+        direct = NativeSnColumns(data, map_id=1, source_sha256="a" * 64)
+        self.assertEqual(loaded.chunks, direct.chunks)
+        column = loaded.column(1, 0)
+        self.assertIs(column, loaded.column(-1, 0))
+        self.assertIsNot(column, direct.column(1, 0))
+        self.assertIsNot(column[0], direct.column(0, 0)[0])
+        self.assertIs(column[0], column[2])
+        self.assertIs(column[0], loaded.column(0, 0)[0])
+        self.assertIs(column[1], loaded.column(2, 0)[0])
+        self.assertNotEqual(column, loaded.column(2, 0))
+        self.assertFalse(hasattr(column[0], "__dict__"))
+
+    def test_cache_hits_cannot_hide_invalid_raw_types_or_publication(self):
+        for index, value in enumerate((False, 0.0, False, 0.0, True, 0)):
+            with self.subTest(index=index):
+                data = self.data()
+                rows = data["chunks"][0]["columns"]
+                duplicate = list(rows[0][2][0])
+                duplicate[index] = value
+                rows.append([1, 0, [duplicate]])
+                with self.assertRaises(ValueError):
+                    self.load_verified(data)
+        with self.assertRaisesRegex(ValueError, "physical map changed"):
+            self.load_verified(self.data(), checksum="0" * 64)
+        with self.assertRaisesRegex(ValueError, "provenance"):
+            self.load_verified(dict(self.data(), source_sha256="b" * 64))
+        with self.assertRaises(ValueError):
+            self.load_verified(dict(self.data(), chunks=[[[0, 0, 18, 18], {}]]))
 
     def test_complete_native_columns_distinguish_empty_from_missing_chunk(self):
         columns = NativeSnColumns(self.data(), map_id=1, source_sha256="a" * 64)

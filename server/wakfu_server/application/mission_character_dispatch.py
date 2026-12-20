@@ -21,6 +21,12 @@ def ready(session):
             )
         if packets:
             session.publish_settled_quest_packets(packets)
+        if getattr(state, "pending_bag_reward_owner", None) == state.character["id"]:
+            from wakfu_server.achievements.wire import BAG_REWARD_NOTICE
+
+            if BAG_REWARD_NOTICE not in packets:
+                runtime.send(state.connection, state.service, *BAG_REWARD_NOTICE)
+            state.pending_bag_reward_owner = None
         return True
     except (ValueError, DatabaseError, PoolTimeout) as error:
         runtime.record(

@@ -71,6 +71,7 @@ class TerminalCharacterSelectionTests(unittest.TestCase):
             "drain_shared_combat": Mock(),
             "complete_test_fight": Mock(),
             "COMBAT_SESSIONS": Mock(),
+            "CHECKPOINT_WRITER": Mock(),
             "record": Mock(),
             "send": Mock(),
             "connection": object(),
@@ -108,6 +109,7 @@ class TerminalCharacterSelectionTests(unittest.TestCase):
             bag_session=None,
             ranch_session=None,
             checkpoint_fight=Mock(),
+            cancel_character_operations=Mock(),
             release_groups=Mock(),
             POSITIONS=SimpleNamespace(release=Mock()),
             STORE=SimpleNamespace(
@@ -284,9 +286,9 @@ class TerminalCharacterSelectionTests(unittest.TestCase):
             context["fight_messages"] = None
             context["group_lease"] = None
 
-        context[
-            "recover_pending_terminal_world"
-        ].side_effect = recover_proven_fresh_world
+        context["recover_pending_terminal_world"].side_effect = (
+            recover_proven_fresh_world
+        )
         self.selection_menu_context(context)
         # Restore the attached state and proof after preparing the post-return
         # menu dependencies; only the helper may consume this exact token.

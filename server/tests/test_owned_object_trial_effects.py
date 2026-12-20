@@ -12,7 +12,6 @@ from wakfu_server import owned_object_trials as trials
 from wakfu_server.maps import owned_object_trial_effects
 from wakfu_server.achievements import storage, tutorial_presentation_once
 
-
 ROOT = Path(__file__).parents[1] / "wakfu_server/maps/owned_object_trial_profiles"
 
 
@@ -22,6 +21,42 @@ class OwnedObjectTrialEffectsTests(unittest.TestCase):
         self.selected = trials.policy(
             {"topology": {"owned_object_trials": self.profile}}
         )
+
+    def test_university_success_guides_to_reception_in_one_existing_message(self):
+        from wakfu_server import owned_object_trial_effects as effects
+        from wakfu_server.ecology_feedback import information
+
+        for path, task in (
+            (ROOT / "nations-university-amphitheater-1032.json", "Compendium"),
+            (
+                ROOT.parent
+                / "owned_story_profiles"
+                / "nations-university-burning-library-1031.trials.json",
+                "two raiders in the rear aisle",
+            ),
+        ):
+            with self.subTest(task=task):
+                selected = json.loads(path.read_text())
+                original = deepcopy(selected)
+                success = selected["trials"][-1]["effects"]["success"]
+                (line,) = [
+                    effect for effect in success if effect["kind"] == "information"
+                ]
+                execute = effects.executor(selected)
+                (packet,) = execute(None, None, {}, [line])
+                self.assertEqual(packet[0], 349)
+                text = packet[1][4:].decode("utf-8")
+                self.assertIn(task, text)
+                self.assertIn("Jenry in reception at (0, -2)", text)
+                self.assertEqual(selected, original)
+                other = effects.executor({"id": "another-trial"})
+                self.assertEqual(
+                    other(None, None, {}, [line]), [information(line["text"])]
+                )
+                progress = {"kind": "information", "text": ["Progress: ", 2, "/3."]}
+                self.assertEqual(
+                    execute(None, None, {}, [progress]), [information("Progress: 2/3.")]
+                )
 
     def test_native_failure_regions_and_base_failure_feed_back_without_repeating_scene(
         self,

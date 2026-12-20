@@ -1,4 +1,5 @@
 """A complete source-qualified constructor keeps native deck scope and costs."""
+
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -200,7 +201,8 @@ class ScriptedFixedSurfaceAuthorityTests(unittest.TestCase):
         )
         from wakfu_server.combat_encounter_roles import role_assignment
         from wakfu_server.combat_terrain import prepare_terrain, local_arena
-        from wakfu_server.combat_encounter_scene_policy import bind_scene
+        from wakfu_server.combat_encounter_scene_policy import arena_scene, bind_scene
+        from wakfu_server.combat_encounter_scene_layout import scene_player_position
         from wakfu_server.combat_sn_path import NativeSnColumns
         from wakfu_server.combat_state import Actor, Fight
         from wakfu_server.combat_fixed_actor_placement import member_positions
@@ -301,6 +303,51 @@ class ScriptedFixedSurfaceAuthorityTests(unittest.TestCase):
             )
             arena["native_encounter_scene_helpers"] = manifest
             arena = adapt_helper_placement(char, members, arena)
+
+            # A returning player can stand on a bird's constructor cell before
+            # the automatic encounter starts. Only the combat pose may move.
+            overlap = dict(char, x=2, y=-4, z=0)
+            occupied = local_arena(
+                980,
+                char["instance_id"],
+                (2, -4, 0),
+                [(member["x"], member["y"], member["z"]) for member in members],
+                prepared_terrain=prepared,
+                allowed_cells=room["cells"],
+                full_room_scope=True,
+                fixed_member_positions=fixed,
+                member_radii=radii,
+                player_radius=native_actors["default_actor_radius"],
+                ordinary_npc_placement=False,
+            )
+            occupied["native_encounter_scene_helpers"] = manifest
+            occupied = adapt_helper_placement(overlap, members, occupied)
+            occupied = arena_scene(fixed_scene, occupied, overlap, members)
+            destination = scene_player_position(overlap, occupied)
+            self.assertIn(destination, occupied["placement_cells"][0])
+            self.assertNotIn(
+                destination, [tuple(p[1]) for p in occupied["participant_positions"]]
+            )
+            self.assertEqual((overlap["x"], overlap["y"], overlap["z"]), (2, -4, 0))
+            receipt = occupied["native_initial_player_relocation"]
+            self.assertEqual(
+                set(map(tuple, receipt["reserved_cells"])), set(fixed.values())
+            )
+            # A helper has no fixed slot. Neither adding its cell nor losing
+            # another bird's cell can be justified by the overlap at the origin.
+            helper = occupied["participant_positions"][-1][1]
+            for slots in (
+                [*receipt["reserved_cells"], list(helper)],
+                [list(fixed[0]), list(fixed[1])],
+            ):
+                changed = dict(
+                    occupied,
+                    native_initial_player_relocation=dict(
+                        receipt, reserved_cells=slots
+                    ),
+                )
+                with self.assertRaisesRegex(ValueError, "changed admitted scene slots"):
+                    scene_player_position(overlap, changed)
 
         self.assertEqual(set(arena["validated_cells"]), cells)
         self.assertEqual(

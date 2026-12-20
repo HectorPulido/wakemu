@@ -1,4 +1,5 @@
 """Explicit recovery publishes one coherent shared timeline without extending clocks."""
+
 import struct
 import unittest
 from wakfu_server.combat_shared import Registry, Session
@@ -122,6 +123,100 @@ class SharedTimelineRecoveryTests(unittest.TestCase):
         return registry.recover_timeline(
             shared.fight.id, session, struct.pack(">i", shared.fight.id), now_ms=now_ms
         )
+
+    def test_lethal_successor_start_waits_for_last_ack_before_owner_results(self):
+        from copy import deepcopy
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from wakfu_server.application.session_combat import CombatSessionMixin
+        from wakfu_server.combat_effect_area_codec import area_retirement
+        from wakfu_server.combat_terminal_retry import pending_terminal_settlement
+        from wakfu_server.combat_timeline_snapshot import current_wire_turn
+
+        registry, shared, sessions, _, _ = self.state()
+        owner = sessions[1]
+
+        def lethal_start(preview, *, actor_id, action_id):
+            candidate = deepcopy(preview)
+            candidate.apply_effect_damage(actor_id, -200, 1000)
+            return candidate, [area_retirement(candidate.id, action_id, 911)]
+
+        shared.runtime.turn_start_provider = lethal_start
+        counter = shared.fight.turn_id
+        registry.execute(
+            377,
+            owner,
+            65,
+            lambda fight, runtime: runtime.end_turn(
+                owner.account_id, 65, current_wire_turn(fight)
+            ),
+        )
+        self.assertEqual(shared.fight.phase, "finished")
+        self.assertEqual(shared.runtime.awaiting_ack, counter)
+        self.assertIn(13726, [op for op, _ in shared.runtime.pending])
+        handler = CombatSessionMixin()
+        handler.state = SimpleNamespace(
+            combat_session=owner, fight=shared.fight, TEST_MONSTERS=()
+        )
+        handler.refresh_shared_combat = lambda: shared
+        sources = Mock(side_effect=AssertionError("Premature owner settlement"))
+        handler.runtime = SimpleNamespace(
+            COMBAT_SESSIONS=SimpleNamespace(player_sources=sources)
+        )
+        for peer in sessions:
+            handler.complete_test_fight()
+            self.assertFalse(pending_terminal_settlement(shared))
+            released = registry.acknowledge(
+                377,
+                peer,
+                struct.pack(">i", counter),
+                lambda fight, runtime, body: runtime.acknowledge_turn(body),
+            )
+            self.assertEqual(released, peer == sessions[-1])
+        sources.assert_not_called()
+        self.assertTrue(pending_terminal_settlement(shared))
+        self.assertFalse(shared.runtime.pending)
+        sources.side_effect = RuntimeError("Reached settlement inputs")
+        with self.assertRaisesRegex(RuntimeError, "Reached settlement inputs"):
+            handler.complete_test_fight()
+        results = Mock(
+            return_value={
+                s.account_id: ((12755, b"report"), (12238, b"cleanup"))
+                for s in sessions
+            }
+        )
+        self.assertTrue(registry.settle_finished(377, owner, results))
+        self.assertFalse(registry.settle_finished(377, owner, results))
+        results.assert_called_once()
+        for peer in sessions:
+            codes = [
+                op for batch in registry.drain(377, peer) for op, _ in batch.packets
+            ]
+            self.assertEqual(codes.count(13726), 1)
+            self.assertLess(codes.index(12502), codes.index(13726))
+            self.assertEqual(codes[-3:], [13420, 12755, 12238])
+
+    def test_explicit_outcome_owner_keeps_terminal_recovery_during_ack(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from wakfu_server.application.session_combat import CombatSessionMixin
+        from wakfu_server.combat_command_recovery import apply_outcome
+
+        registry, shared, sessions, _, _ = self.state(pending=True)
+        owner = sessions[1]
+        apply_outcome(registry, owner, win=True)
+        self.assertIsNotNone(shared.runtime.awaiting_ack)
+        handler = CombatSessionMixin()
+        handler.state = SimpleNamespace(
+            combat_session=owner, fight=shared.fight, TEST_MONSTERS=()
+        )
+        handler.refresh_shared_combat = lambda: shared
+        sources = Mock(side_effect=RuntimeError("Reached settlement inputs"))
+        handler.runtime = SimpleNamespace(
+            COMBAT_SESSIONS=SimpleNamespace(player_sources=sources)
+        )
+        with self.assertRaisesRegex(RuntimeError, "Reached settlement inputs"):
+            handler.complete_test_fight()
 
     def test_foreign_recovery_broadcasts_same_current_owner_and_removed_summon(self):
         registry, shared, sessions, clock, _ = self.state()

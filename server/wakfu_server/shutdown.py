@@ -4,8 +4,10 @@ Np18 carries Uw16 SERVER_SHUTDOWN. cgW stores the reason; cgI handles the
 subsequent channel-close event by restoring the login handlers and UI.
 No reconnect token, official endpoint or automatic login is manufactured.
 """
+
 import socket
 import threading
+import time
 
 SERVER_SHUTDOWN = (18, b"\x10")
 
@@ -23,17 +25,25 @@ class Connections:
         self._lock = threading.Lock()
         self._entries = {}
         self._stopping = False
+        self._idle_since = None
 
     def register(self, peer, send):
         with self._lock:
             if self._stopping:
                 return False
+            self._idle_since = None
             self._entries[id(peer)] = (peer, send)
             return True
 
     def unregister(self, peer):
         with self._lock:
-            self._entries.pop(id(peer), None)
+            if self._entries.pop(id(peer), None) is not None and not self._entries:
+                self._idle_since = time.monotonic()
+
+    def idle_since(self):
+        """Return the last empty transition, excluding startup and shutdown."""
+        with self._lock:
+            return None if self._stopping else self._idle_since
 
     def drain(self):
         with self._lock:

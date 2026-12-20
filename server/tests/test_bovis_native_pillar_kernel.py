@@ -1,4 +1,5 @@
 """Representative real native catalog kernel; no AI, TLS or quest mutations."""
+
 from copy import deepcopy
 import json
 import os
@@ -129,12 +130,13 @@ class BovisNativePillarKernelTests(unittest.TestCase):
         from wakfu_server.combat_effect_area import native_effect_areas
         from wakfu_server.combat_area_orientation import creation_area_pv
         from wakfu_server.combat_ordinary_death import registered_ordinary_death
+        from wakfu_server.combat_effect_removal import _identity_fields
 
         for target_reference in (3845, 3774):
             with self.subTest(target_reference=target_reference):
                 fight, dispatcher, factory = self.fixture(target_reference)
                 row = fight.native_effect_areas[999]
-                self.assertEqual(row["direction"], -1)  # Native visual field.
+                self.assertEqual(row["direction"], -1)  # Authoritative facing.
                 self.assertEqual(
                     creation_area_pv(fight, 999).direction, 7
                 )  # Qq.bcy null owner.
@@ -177,10 +179,71 @@ class BovisNativePillarKernelTests(unittest.TestCase):
                 self.assertTrue(
                     any(e["source_id"] == 999 and e["target_id"] == -8 for e in events)
                 )
+                # The native client selects a broken Lua script from the
+                # original two damage IDs. Only their evaluated hit visuals
+                # change, leaving the actual player strike and removal intact.
+                hits = []
+                for opcode, body in dispatcher.native_state_handler.packets:
+                    if opcode != 12613:
+                        continue
+                    family = int.from_bytes(body[13:17], "big")
+                    if family not in (1, 3, 5, 28):
+                        continue
+                    fields = _identity_fields(body[19:])
+                    if fields[6] == 999 and family in (1, 3):
+                        self.assertEqual(body[12], 0)
+                        hits.append(
+                            (family, fields[3], fields[4], fields[7] - (1 << 64))
+                        )
+                    elif family == 5 and fields[7] == 999:
+                        self.assertEqual(fields[3], 162135)
+                    elif family == 28 and fields[7] == 999:
+                        self.assertEqual(fields[3], 171282)
+                applied = {
+                    event["target_id"]: event["amount"]
+                    for event in events
+                    if event["source_id"] == 999
+                }
+                # The hit carries full damage even when remaining HP clamps
+                # the loss reported by the event. The other hit can be blocked.
+                self.assertEqual(applied[-8], min(target_before, 250))
+                self.assertCountEqual(
+                    hits, [(1, 161622, 250, -8), (3, 114528, applied[-7], -7)]
+                )
                 if target_reference == 3774:
                     self.assertTrue(registered_ordinary_death(fight, fight.actors[-8]))
                 factory(fight, {"native_retained_container": {"present": False}})
                 self.assertEqual(fight.native_effect_areas, {})
+
+    def test_pillar_hit_visual_requires_matching_area_state_and_trigger(self):
+        from types import SimpleNamespace
+        from wakfu_server.combat_scene_area_states import pillar_damage_visual
+
+        invocation = SimpleNamespace(
+            reference=171290, caster_id=999, state_uid=10, native_trigger_context={}
+        )
+        source = dict(
+            reference=986,
+            native_area_contract="faW",
+            owner_id=None,
+            native_scene_state_receipt=[dict(state_id=4004)],
+            state_ledger=SimpleNamespace(
+                entries=[SimpleNamespace(uid=10, reference=4004)]
+            ),
+        )
+        fight = SimpleNamespace(native_effect_areas={999: source})
+        self.assertEqual(pillar_damage_visual(fight, invocation, 3), 114528)
+        for change in (
+            dict(reference=987),
+            dict(owner_id=7),
+            dict(native_scene_state_receipt=[]),
+        ):
+            fight.native_effect_areas[999] = dict(source, **change)
+            self.assertEqual(pillar_damage_visual(fight, invocation, 3), 171290)
+        fight.native_effect_areas[999] = source
+        for change in (dict(state_uid=11), dict(native_trigger_context=None)):
+            other = SimpleNamespace(**dict(vars(invocation), **change))
+            self.assertEqual(pillar_damage_visual(fight, other, 3), 171290)
 
     def test_marker_recipient_reconstruction_requires_explicit_authored_opt_in(self):
         from wakfu_server.combat_effect_dispatch import EffectInvocation

@@ -7,6 +7,7 @@ import tempfile
 import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from http.client import HTTPConnection
 from pathlib import Path
 
 from postgres_case import PostgresCase
@@ -14,7 +15,7 @@ from wakfu_server import intergame_codec as codec
 from wakfu_server.intergame_domain import Intergame, channel_id
 from wakfu_server.intergame_transport import make_server
 from wakfu_server.shop_domain import ShopService
-from wakfu_server.shop_http import ShopAdapter
+from wakfu_server.shop_http import ShopAdapter, make_server as make_shop_server
 
 
 class IntergamePostgresTests(PostgresCase):
@@ -80,14 +81,26 @@ class IntergamePostgresTests(PostgresCase):
         )
 
     def test_game99_native_http_issues_real_single_use_session_token(self):
-        adapter = ShopAdapter(ShopService(self.store))
-        response = adapter.dispatch(
+        shop = ShopService(self.store)
+        adapter = ShopAdapter(shop)
+        server = make_shop_server(shop, "127.0.0.1", 0)
+        self.addCleanup(server.server_close)
+        worker = threading.Thread(
+            target=server.serve_forever, args=(0.02,), daemon=True
+        )
+        worker.start()
+        self.addCleanup(worker.join, 2)
+        self.addCleanup(server.shutdown)
+        client = HTTPConnection(*server.server_address, timeout=3)
+        self.addCleanup(client.close)
+        client.request(
             "GET",
             "/json/Ankama/v5/Account/CreateToken?game=99",
-            {},
-            "",
-            self.first["api_key"],
+            headers={"APIKEY": self.first["api_key"]},
         )
+        http = client.getresponse()
+        self.assertEqual(http.status, 200)
+        response = json.load(http)
         identity = self.domain.authenticate(response["token"])
         self.assertEqual(identity["account_id"], self.first["id"])
         with self.assertRaises(PermissionError):
@@ -96,6 +109,7 @@ class IntergamePostgresTests(PostgresCase):
             ("POST", "?game=99"),
             ("GET", "?game=3"),
             ("GET", "?game=99&game=99"),
+            ("GET", "?game=99&game="),
         ]:
             with self.subTest(method=method, path=path), self.assertRaises(ValueError):
                 adapter.dispatch(

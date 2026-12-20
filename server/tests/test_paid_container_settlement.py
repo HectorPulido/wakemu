@@ -1,13 +1,64 @@
 """One shared paid-container contract over all seeded sources and leased items."""
+
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from queue import Queue
 import struct
+from time import monotonic, sleep
 from unittest.mock import patch
 
 from postgres_case import PostgresCase
 
 
 class PaidContainerSettlementTests(PostgresCase):
+    def test_story_poll_waits_for_intergame_without_reserving_session(self):
+        from wakfu_server.account_bans import require_access
+        from wakfu_server.intergame_domain import Intergame
+        from wakfu_server.paid_containers import _leased_owner
+
+        account = self.store.register("story-lock-order", "local-test-password")["id"]
+        character = self.store.create_character(account, "Story Lease")
+        generation = self.store.begin_session(account)
+        self.store.select_character(account, generation, character["id"])
+        owner = self.store.character(account, character["id"])
+        worker = Queue()
+
+        def poll():
+            with self.store.connection() as db:
+                db.execute("SET LOCAL lock_timeout='5s'")
+                worker.put(db.info.backend_pid)
+                _leased_owner(self.store, db, account, generation, owner)
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with self.store.connection() as db:
+                # Pause an Intergame heartbeat after its account guard. While
+                # World waits here it must leave the session free for the
+                # heartbeat to finish, even during a post-combat story poll.
+                require_access(db, account, self.store.now())
+                future = pool.submit(poll)
+                waiter = worker.get(timeout=3)
+                deadline = monotonic() + 3
+                while monotonic() < deadline:
+                    if (
+                        db.info.backend_pid
+                        in db.execute(
+                            "SELECT pg_blocking_pids(%s) AS pids", (waiter,)
+                        ).fetchone()["pids"]
+                    ):
+                        break
+                    sleep(0.01)
+                else:
+                    self.fail("Story poll never waited for the account guard")
+                db.execute("SET LOCAL lock_timeout='500ms'")
+                Intergame(self.store)._authorize(
+                    db, {"account_id": account, "generation": generation}
+                )
+            future.result(timeout=5)
+
+        self.store.begin_session(account)
+        with self.assertRaises(ValueError), self.store.connection() as db:
+            _leased_owner(self.store, db, account, generation, owner)
+
     def test_bulk_sources_and_atomic_occupation_repeat_cancel_reconnect(self):
         from wakfu_server import paid_containers as service
         from wakfu_server.achievements import rewards

@@ -1,9 +1,10 @@
 import struct
 import unittest
+from unittest.mock import patch
 from psycopg.types.json import Jsonb
 from postgres_case import PostgresCase
 from wakfu_server.creation import create, select_created
-from wakfu_server.characters import heroes
+from wakfu_server import heroes
 from wakfu_server.wire import appearance_section
 
 
@@ -108,6 +109,17 @@ class CreationTests(PostgresCase):
         generation = store.begin_session(account)
         store.select_character(account, generation, previous["id"])
         heroes.add(store, account, generation, previous["id"], companion["id"])
+        with store.connection() as db:
+            sidekick = db.execute(
+                "INSERT INTO account_companions(account_id,breed_ref,owner_character_id,name,hp,max_hp) "
+                "VALUES(%s,1,%s,'Sidekick',60,60) RETURNING id",
+                (account, previous["id"]),
+            ).fetchone()["id"]
+            db.execute(
+                "INSERT INTO account_companion_slots(account_id,slot,owner_character_id,companion_id) "
+                "VALUES(%s,0,%s,%s)",
+                (account, previous["id"], sidekick),
+            )
         encoded = b"New Main"
         body = (
             struct.pack(">qhB", -1, 3, len(encoded))
@@ -117,12 +129,23 @@ class CreationTests(PostgresCase):
         )
         status, created = create(store, account, generation, body)
         self.assertEqual(0, status)
-        selected = select_created(store, account, generation, created["id"])
+        with patch.object(heroes, "select_main", wraps=heroes.select_main) as align:
+            selected = select_created(store, account, generation, created["id"])
+        align.assert_called_once()
         roster = heroes.ensure_company_party(store, account, generation, selected["id"])
         self.assertEqual(created["id"], roster["leader"]["id"])
         self.assertEqual((companion["id"],), tuple(c["id"] for c in roster["heroes"]))
         self.assertEqual(-9065766, selected["appearance"]["skinColor"])
         with store.connection() as db:
+            owners = db.execute(
+                "SELECT s.owner_character_id AS slot_owner,c.owner_character_id AS actor_owner "
+                "FROM account_companion_slots s JOIN account_companions c ON c.id=s.companion_id "
+                "WHERE s.account_id=%s AND s.companion_id=%s",
+                (account, sidekick),
+            ).fetchone()
+            self.assertEqual(
+                owners, dict(slot_owner=selected["id"], actor_owner=selected["id"])
+            )
             party = db.execute(
                 "SELECT p.leader_id FROM player_parties p JOIN player_party_members m "
                 "ON m.party_id=p.id WHERE m.character_id=%s",

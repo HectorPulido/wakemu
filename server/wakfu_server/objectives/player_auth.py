@@ -1,12 +1,92 @@
-"""Reusable account-scoped embed links; World selects the active character."""
+"""Account-scoped player sessions follow the active character selected in World."""
+
 import hashlib
 import re
 import secrets
 from datetime import datetime, timedelta, timezone
 
+SESSION_TTL = timedelta(hours=8)
+
 
 class Unauthorized(ValueError):
     pass
+
+
+def verify_account(store, credentials):
+    if type(credentials) is not dict or set(credentials) != {"username", "password"}:
+        raise ValueError("Expected native account credentials")
+    username, password = credentials["username"], credentials["password"]
+    if (
+        type(username) is not str
+        or not re.fullmatch(r"[A-Za-z0-9_-]{3,32}", username)
+        or type(password) is not str
+        or not 8 <= len(password) <= 256
+    ):
+        raise ValueError("Invalid native account credentials")
+    # Store.authenticate checks the password and access policy only. In particular,
+    # it never calls begin_session, issues game tokens or replaces a World lease.
+    try:
+        account = store.authenticate(username, password)
+    except ValueError:
+        raise Unauthorized("Native account verification failed") from None
+    return account
+
+
+def login(store, credentials, *, allow_admin=True):
+    """Grant web access in one transaction. World owns the game login."""
+    return _login(store, credentials, allow_admin=allow_admin, launcher=False)
+
+
+def launcher_login(store, credentials):
+    """Give the desktop client a short-lived, single-use player link."""
+    return _login(store, credentials, allow_admin=False, launcher=True)["token"]
+
+
+def _login(store, credentials, *, allow_admin, launcher):
+    from wakfu_server.admin_sessions import grant_portal_session, portal_operator
+    from wakfu_server.account_bans import require_access
+    from .repository import ConflictError
+
+    account = verify_account(store, credentials)
+    with store.connection() as db:
+        try:
+            require_access(db, account["id"], store.now())
+        except ValueError:
+            raise Unauthorized("Native account verification failed") from None
+        operator = portal_operator(db, account["id"]) if allow_admin else None
+        expires = store.now() + (timedelta(minutes=2) if launcher else SESSION_TTL)
+        try:
+            identity = resolve_account(db, {"account_id": account["id"]})
+        except Unauthorized:
+            if not operator:
+                raise ConflictError(
+                    "Create a character in Wakemu, then sign in again."
+                ) from None
+            result = dict(
+                token=secrets.token_urlsafe(32), character_id=None, expires_at=expires
+            )
+        else:
+            db.execute(
+                "DELETE FROM objectives_player_tokens WHERE expires_at<CURRENT_TIMESTAMP"
+            )
+            if launcher:
+                return _issue_token(db, identity, "", expires, kind="launch")
+            result = _issue_token(db, identity, "", expires, kind="session")
+        if operator:
+            grant_portal_session(db, store, operator, result["token"])
+        result.update(
+            is_admin=bool(operator), has_character=result["character_id"] is not None
+        )
+        return result
+
+
+def logout(db, bearer):
+    token_hash = digest(bearer)
+    db.execute("DELETE FROM admin_panel_sessions WHERE token_sha256=%s", (token_hash,))
+    db.execute(
+        "DELETE FROM objectives_player_tokens WHERE digest=%s AND kind='session'",
+        (token_hash,),
+    )
 
 
 def digest(token):
@@ -127,27 +207,37 @@ def exchange_launch(db, token):
         raise Unauthorized("Player link is invalid or expired")
     identity = resolve_account(db, candidate)
     if candidate["kind"] == "launch":
-        # Retain compatibility for already issued legacy one-use launch links.
         lock_account_reference(db, candidate)
-        validate_identity(db, candidate, lock=True)
+        generation = candidate["generation"]
+        # Only legacy links are tied to a selected World lease.
+        if generation:
+            validate_identity(db, candidate, lock=True)
         consumed = db.execute(
             "UPDATE objectives_player_tokens SET consumed_at=CURRENT_TIMESTAMP WHERE digest=%s AND kind='launch' AND consumed_at IS NULL AND expires_at>CURRENT_TIMESTAMP RETURNING digest",
             (token_digest,),
         ).fetchone()
         if consumed is None:
             raise Unauthorized("Launch link is invalid, expired or already used")
-        expires = datetime.now(timezone.utc) + timedelta(minutes=30)
-        generation = candidate["generation"]
+        ttl = timedelta(minutes=30) if generation else SESSION_TTL
+        expires = datetime.now(timezone.utc) + ttl
     else:
         expires = candidate["expires_at"]
         generation = ""
+    # Offline embeds retain the character originally selected by the issuer.
+    session = _issue_token(db, candidate, generation, expires, kind="session")
+    session["character_id"] = identity["character_id"]
+    return session
+
+
+def _issue_token(db, identity, generation, expires, *, kind):
     bearer = secrets.token_urlsafe(32)
     db.execute(
-        "INSERT INTO objectives_player_tokens(digest,kind,account_id,character_id,generation,expires_at) VALUES(%s,'session',%s,%s,%s,%s)",
+        "INSERT INTO objectives_player_tokens(digest,kind,account_id,character_id,generation,expires_at) VALUES(%s,%s,%s,%s,%s,%s)",
         (
             digest(bearer),
-            candidate["account_id"],
-            candidate["character_id"],
+            kind,
+            identity["account_id"],
+            identity["character_id"],
             generation,
             expires,
         ),
@@ -157,7 +247,10 @@ def exchange_launch(db, token):
 
 def authenticate(db, bearer):
     row = db.execute(
-        "SELECT account_id,character_id,generation,expires_at FROM objectives_player_tokens WHERE digest=%s AND kind='session' AND expires_at>CURRENT_TIMESTAMP",
+        "SELECT account_id,character_id,generation,expires_at FROM objectives_player_tokens t "
+        "WHERE digest=%s AND kind='session' AND expires_at>CURRENT_TIMESTAMP "
+        "AND NOT EXISTS (SELECT 1 FROM account_bans b WHERE b.account_id=t.account_id "
+        "AND (b.expires_at IS NULL OR b.expires_at>CURRENT_TIMESTAMP))",
         (digest(bearer),),
     ).fetchone()
     if row is None:

@@ -6,6 +6,7 @@
   "policy_version": 1,
   "quest_id": 3014,
   "requires": ["aftermath-entered"],
+  "render_requires": [],
   "until": ["ullu-scene-offered"],
   "npcs": [
     {

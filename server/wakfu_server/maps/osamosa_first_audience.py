@@ -1,5 +1,6 @@
 """Resume the installed public Antechamber audience for its first arrival owner."""
 
+import struct
 from dataclasses import dataclass
 from time import monotonic
 from uuid import uuid4
@@ -27,6 +28,7 @@ class Pending:
     generation: str
     token: str
     expires: float
+    origin: tuple[int, int, int]
 
 
 def eligible(state):
@@ -96,7 +98,10 @@ def offer(store, account, generation, owner):
         if actual is None:
             return None, ()
     actors = _actor_rows()
-    pending = Pending(owner["id"], account, generation, uuid4().hex, monotonic() + 300)
+    origin = (actual["x"], actual["y"], actual["z"])
+    pending = Pending(
+        owner["id"], account, generation, uuid4().hex, monotonic() + 300, origin
+    )
     return pending, (
         *(spawn(actor, language=owner.get("language", "es")) for actor in actors),
         scenario_event(OPENING, SCENARIO, *(actor["actor_id"] for actor in actors)),
@@ -121,4 +126,16 @@ def complete(store, account, generation, owner, pending, event):
         if not result:
             return ()
     residents = (actor["actor_id"] for actor in _actor_rows())
-    return (scenario_event(FINISH, SCENARIO), remove_message(residents), *result)
+    packets = (scenario_event(FINISH, SCENARIO), remove_message(residents), *result)
+    # Scene 20941 walks the owner locally. Early skips can leave the actor
+    # between waypoints and 20942 has no return movement.
+    if (
+        scope(actual)
+        and pending.origin == (actual["x"], actual["y"], actual["z"])
+        and not any(opcode in (13259, 13530, 13974) for opcode, _ in packets)
+    ):
+        # A movement correction (13530) makes the client walk back from
+        # its cinematic waypoint and submit a path with an invalid start.
+        position = struct.pack(">qiihBB", actual["id"], *pending.origin, 0, 0)
+        return (*packets, (13259, position))
+    return packets

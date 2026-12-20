@@ -24,7 +24,6 @@ from wakfu_server import (
     pandalucia_plantala_trap,
 )
 
-
 _EARNED_ARTIFACT_REWARDS = {
     (325, 27553, 1146): (2795, 21598),
     (554, 27669, 1163): (2819, 21599),
@@ -125,6 +124,9 @@ def _positive_inventory_guard(criterion, reference):
     return any(guard.fullmatch(term.strip()) for term in terms) and all(
         guard.fullmatch(term.strip())
         or prerequisite.fullmatch(term.strip())
+        or re.fullmatch(
+            r"not\s+IsAchievementObjectiveComplete\([1-9][0-9]*\)", term.strip()
+        )
         or level.fullmatch(term.strip())
         for term in terms
     )
@@ -161,6 +163,29 @@ def weighted_snowdrift(map_id, object_id, descriptor_id):
 def despair_book_lane(map_id, object_id, descriptor_id):
     """The book is the crypt chest's second original action."""
     return (map_id, object_id, descriptor_id) == (1350, 33237, 1469)
+
+
+def hot_machine(map_id, object_id):
+    return (map_id, object_id) == (507, 18153)
+
+
+def validate_hot_instructions(rule, effects, approaches):
+    """Reserve the paid first action for interactive mission 1197."""
+    if (
+        (rule["descriptor_id"], rule["wire_action"], rule["mru"]) != (113, 1, 203)
+        or (rule["group_id"], rule["native_action_id"]) != (153, 153)
+        or (rule["group_cod"], rule["group_coe"], rule["group_cog"]) != (0, 0, 0)
+        or rule["group_cof"] is not True
+        or rule["action_criterion"] != ""
+        or rule["lifecycle_mode"] != "ONCE_PER_CHARACTER_RECONSTRUCTED"
+        or sorted(approaches) != [[-5, -56, -2], [-4, -57, -2]]
+        or [
+            (e["effect_reference"], e["effect_type"], e["criterion"], e["loot_list_id"])
+            for e in effects
+        ]
+        != [(315, 4, "", 2298)]
+    ):
+        raise ValueError("H.O.T. instructions require the original free second action")
 
 
 def _rule(db, map_id, object_id):
@@ -226,6 +251,8 @@ def _rule(db, map_id, object_id):
         or not rule["effects"]
     ):
         raise ValueError("Unqualified native generic reward program")
+    if hot_machine(map_id, object_id):
+        validate_hot_instructions(rule, rule["effects"], rule["approaches"])
     if despair_book_lane(map_id, object_id, rule["descriptor_id"]) and (
         rule["wire_action"] != 1
         or rule["native_action_id"] != 1865
@@ -553,9 +580,20 @@ class _TimedFixedReward:
     objective_id: int
     requires_objectives: tuple[int, ...] = ()
     payment: tuple[int, int, bool] = (0, 0, False)
+    script_reference: int | None = None
+    parent_quest: int | None = None
 
 
 _TIMED_STAGE_REWARDS = {
+    (1154, 31365): _TimedFixedReward(
+        1000, 3167, 26368, 4295, 8945, (8944,), script_reference=3166, parent_quest=4285
+    ),
+    (1154, 31688): _TimedFixedReward(
+        1000, 3173, 26369, 4295, 8945, (8944, 9427), parent_quest=4285
+    ),
+    (1250, 31479): _TimedFixedReward(
+        1000, 3171, 26583, 4509, 9255, (11681,), parent_quest=4285
+    ),
     (1122, 28107): _TimedFixedReward(1000, 2948, 22130, 3614, 7552),
     (1122, 28108): _TimedFixedReward(1000, 2949, 22130, 3614, 7553),
     (1122, 28109): _TimedFixedReward(1000, 2950, 22130, 3614, 7554),
@@ -623,10 +661,12 @@ def timed_fixed_source(map_id, object_id, duration, effects, *, payment=(0, 0, F
         )
     stage = _TIMED_STAGE_REWARDS.get((map_id, object_id))
     if stage is not None:
+        expected = [(stage.effect_reference, 12, [str(stage.item_reference), "1"])]
+        if stage.script_reference is not None:
+            expected.insert(0, (stage.script_reference, 1, []))
         return (
             duration == stage.duration_ms
-            and effects
-            == [(stage.effect_reference, 12, [str(stage.item_reference), "1"])]
+            and effects == expected
             and payment == stage.payment
         )
     if payment[:2] != (0, 0):
@@ -701,8 +741,8 @@ def _operation_identity(rule, character, account_id, generation, body):
     )
 
 
-def _completed_canyon_member(db, character, generation):
-    """Qualify the current member's own finished Canyon victory before either action edge."""
+def _completed_room_member(db, character, generation, route):
+    """Require the current lease and participation in this entry route's final win."""
     instance = character["instance_id"]
     if type(instance) is not int or instance <= 0:
         return False
@@ -720,16 +760,25 @@ def _completed_canyon_member(db, character, generation):
             "AND p.character_id=m.character_id AND p.team=e.player_team "
             "WHERE i.instance_id=%s AND m.character_id=%s AND p.account_id=%s "
             "AND m.session_generation=%s AND i.status='active' AND m.status='active' "
-            "AND i.context_route_key='native_dungeon_156' "
-            "AND (i.definition_id,i.template_id,i.start_map_id)=(156,159,1257) "
-            "AND (i.entry_map_id,i.entry_object_id,i.entry_destination_id)=(1252,31867,4035) "
+            "AND i.context_route_key=%s "
+            "AND (i.definition_id,i.template_id,i.start_map_id)=(%s,%s,%s) "
+            "AND (i.entry_map_id,i.entry_object_id,i.entry_destination_id)=(%s,%s,%s) "
             "AND r.status='completed' AND r.current_room=jsonb_array_length(r.rooms) "
             "AND e.encounter_scope='main' AND e.status='victory' AND f.status='finished' "
             'AND e.result @> \'{"victory":true,"completed":true}\'::jsonb '
             "FOR SHARE OF i,m NOWAIT",
-            (instance, character["id"], character["account_id"], generation),
+            (instance, character["id"], character["account_id"], generation, *route),
         ).fetchone()
         is not None
+    )
+
+
+def _completed_canyon_member(db, character, generation):
+    return _completed_room_member(
+        db,
+        character,
+        generation,
+        ("native_dungeon_156", 156, 159, 1257, 1252, 31867, 4035),
     )
 
 
@@ -783,8 +832,20 @@ def _timed_stage_ready(db, character, object_id, generation):
     stage = _TIMED_STAGE_REWARDS.get((character["map_id"], object_id))
     if stage is not None:
         objectives = set(state["objectives"])
+        valid_scene = (
+            _completed_room_member(
+                db,
+                character,
+                generation,
+                ("native_dungeon_144", 144, 147, 1250, 1208, 31685, 4021),
+            )
+            if (character["map_id"], object_id) == (1250, 31479)
+            else character["instance_id"] == 0
+        )
         if (
-            character["instance_id"] != 0
+            not valid_scene
+            or stage.parent_quest is not None
+            and stage.parent_quest not in state["running"]
             or stage.quest_id not in state["running"]
             or not set(stage.requires_objectives) <= objectives
             or stage.objective_id in objectives
@@ -872,6 +933,48 @@ def _settle_operation(db, store, character, account_id, generation, body, rule, 
         raise ValueError("Native reward occupation was already completed")
 
 
+def _reward_approach(actual, rule):
+    """Keep published stances and recover a missing native stair approach."""
+    position = tuple(actual[k] for k in "xyz")
+    if list(position) in rule["approaches"]:
+        return True
+    # The reconstructed list can omit the only side selected by the client
+    # when that tile is on a stair (e.g. the Despair crypt). Never substitute
+    # another floor in a listed column or expand a private or multi-side rule.
+    if (
+        actual.get("instance_id", 0)
+        or rule["approach_policy"] != "wakemu.reconstructed-cardinal-native-walkable.v1"
+        or abs(actual["x"] - rule["x"]) + abs(actual["y"] - rule["y"]) != 1
+        or actual["z"] == rule["z"]
+        or any(tuple(cell[:2]) == position[:2] for cell in rule["approaches"])
+    ):
+        return False
+    payload = bytes.fromhex(rule["payload_hex"])
+    if len(payload) < 33:
+        return False
+    direction, mask = struct.unpack_from(">BH", payload, 30)
+    if direction not in (1, 3, 5, 7) or mask not in (1, 2, 4, 8):
+        return False
+    from wakfu_server.combat_geometry import published_geometry
+    from wakfu_server.combat_sn_path import NativeSnColumns
+    from wakfu_server.native_interaction_approaches import native_interaction_approaches
+
+    geometry = published_geometry(rule["map_id"])
+    target = tuple(rule[k] for k in "xyz")
+    if position not in geometry.incoming.get(
+        target, ()
+    ) or position not in geometry.outgoing.get(target, ()):
+        return False
+    return native_interaction_approaches(
+        geometry,
+        target,
+        direction=direction,
+        approach_mask=mask,
+        physical_columns=NativeSnColumns.from_published(rule["map_id"]),
+        center_allowed=False,
+    ) == (position,)
+
+
 def _target(store, db, account_id, generation, character, body):
     from wakfu_server.paid_containers import _leased_owner
     from wakfu_server.simple_item_actions import _idle
@@ -910,7 +1013,11 @@ def _target(store, db, account_id, generation, character, body):
             actual.get(k, 0) != character.get(k, 0)
             for k in ("map_id", "instance_id", "x", "y", "z")
         )
-        or [actual[k] for k in ("x", "y", "z")] not in rule["approaches"]
+        or not _reward_approach(actual, rule)
+        or (
+            actual.get("instance_id", 0) != 0
+            and hot_machine(actual["map_id"], object_id)
+        )
     ):
         raise ValueError("Generic reward requires its owned current approach")
     _idle(db, actual["id"], store.now())
@@ -1167,6 +1274,14 @@ def claim(
                     object_id,
                 )
             )
+            if nileza_chest and not nileza_chest_complete:
+                # Script 534 reports a locked chest unconditionally. Its
+                # pre-payment criterion still gates the action above.
+                visual = [
+                    (opcode, body)
+                    for opcode, body in visual
+                    if opcode != 13270 or struct.unpack_from(">i", body, 8)[0] != 534
+                ]
         key = None
         if packets:
             key = f"generic-reward:{token}"

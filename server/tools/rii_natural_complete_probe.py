@@ -13,6 +13,7 @@ from tools.rii_guardian_complete_probe import (
     text,
 )
 from tools.rii_lessons_complete_probe import Run
+from tools.rii_probe_turn import owns_turn
 from wakfu_server import npc_world, generic_transports
 from wakfu_server.combat_terrain import published_geometry
 
@@ -246,6 +247,7 @@ class LiveRun(Run):
         self.live_cursor = 0
         self.live_ack = 1
         self.live_actor = None
+        self.resuming = False
 
     def ready_for_input(self):
         deadline = time.monotonic() + 25
@@ -256,6 +258,8 @@ class LiveRun(Run):
             for op, raw in messages:
                 if len(raw) < 20 or struct.unpack_from(">i", raw)[0] != self.fight_id:
                     continue
+                if op in (12502, 13482):
+                    self.resuming = False
                 if op == 12502:
                     self.peer.send(13510, struct.pack(">i", self.live_ack))
                     self.live_ack += 1
@@ -265,18 +269,11 @@ class LiveRun(Run):
             snap = self.checkpoint()
             if snap and snap["phase"] == "finished":
                 return snap
-            if snap and (
-                self.live_actor == self.char["id"]
-                or (
-                    snap.get("runtime", {}).get("awaiting_ack") is None
-                    and snap["order"][snap["turn_index"]] == self.char["id"]
-                )
+            # A start packet can precede the durable turn. Plan movement and
+            # spell targets only once that exact turn has reached SQL.
+            if (self.resuming or self.live_actor == self.char["id"]) and owns_turn(
+                snap, self.char["id"], self.live_ack
             ):
-                # The native start-turn packet is the client input authority. The SQL
-                # evidence checkpoint can still describe the preceding acknowledged turn.
-                snap["runtime"]["awaiting_ack"] = None
-                if self.char["id"] in snap["order"]:
-                    snap["turn_index"] = snap["order"].index(self.char["id"])
                 return snap
             time.sleep(0.05)
         raise AssertionError(("No native owned input", self.fight_id, self.live_actor))
@@ -314,6 +311,7 @@ def kill(monster):
             r.pop("active_ordinary_fight", None)
             save()
             return
+        run.resuming = True
         run.live_ack = max(1, snap.get("turn_id", 1))
         run.targets = [
             int(i)
@@ -327,7 +325,7 @@ def kill(monster):
             for op, raw in batch
             if op == 12502 and struct.unpack_from(">i", bytes.fromhex(raw))[0] == fid
         ]
-        if old and snap["order"][snap["turn_index"]] != c["id"]:
+        if old and snap.get("order") and snap["order"][snap["turn_index"]] != c["id"]:
             counter = snap.get("runtime", {}).get("awaiting_ack") or snap.get(
                 "turn_id", 1
             )
@@ -669,7 +667,7 @@ try:
                     run_ecology(p, s, a, c, goto, approach, kill, mark)
                     break
                 except AssertionError as error:
-                    if "Guardado de posición" not in str(
+                    if "Saving your position." not in str(
                         error
                     ) and "harvest target unreachable" not in str(error):
                         raise

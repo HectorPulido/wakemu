@@ -15,6 +15,43 @@ from wakfu_server import native_order_trial_encounter
 
 
 class NativeOrderTrialPublicationTests(unittest.TestCase):
+    def test_order_notices_only_change_with_requests_score_or_strikes(self):
+        from wakfu_server.ecology_feedback import information
+
+        notice = native_order_trial_presentation.order_notice
+        state = dict(
+            score=0,
+            strikes=0,
+            hard_mode=True,
+            orders=[["green", "pepper"]],
+            finished=False,
+            turn=1,
+        )
+        trial = dict(
+            state=state,
+            rules=dict(
+                weights=[["green", "pepper", 75]], strike_limit=3, score_threshold=400
+            ),
+        )
+        self.assertEqual(
+            notice(trial),
+            (
+                information(
+                    "Pizz'Larva | Score 0/400 | Strikes 0/3 | Orders: green + pepper (75)"
+                ),
+            ),
+        )
+        self.assertFalse(notice(dict(trial, state=dict(state, turn=2)), trial))
+        for change in (dict(orders=[]), dict(score=75), dict(strikes=1)):
+            self.assertEqual(
+                len(notice(dict(trial, state=dict(state, **change)), trial)), 1
+            )
+        normal = dict(state, hard_mode=False, finished=True, score=75)
+        self.assertEqual(
+            notice(dict(trial, state=normal), trial),
+            (information("Pizz'Larva | Score 75 | Strikes 0/3"),),
+        )
+
     def case(self, *, marker=True):
         prefix = [
             {"kind": "old-event", "sequence": 1},

@@ -1,4 +1,5 @@
 """Qualified Wakemu committed-step facts, separate from native null Qe."""
+
 from contextlib import contextmanager
 
 POLICY = "wakemu.committed-movement-recipient-v1"
@@ -105,7 +106,10 @@ def validate_movement_boundary_context(context, *, fight=None):
             return context
         if fight.edges is not None:
             if (tuple(origin), tuple(destination)) not in fight.edges:
-                raise ValueError("Committed movement lacks native terrain edge")
+                from .combat_owned_slope import committed_slope
+
+                if not committed_slope(fight, actor, origin, destination):
+                    raise ValueError("Committed movement lacks native terrain edge")
         elif origin[2] != destination[2]:
             raise ValueError("Committed altitude step lacks native terrain edge")
     return context

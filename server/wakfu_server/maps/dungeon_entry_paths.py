@@ -4,9 +4,11 @@ The source catalog remains immutable. A path is only a projection of its own
 six/or-more reviewed nodes; unrelated historical pins never acquire this policy.
 Native stairs are source-bound free interactions, not fabricated victory gates.
 """
+
 from copy import deepcopy
 from hashlib import sha256
 import json
+import time
 
 HINT_PREFIX = "hint:"
 POLICY = "native-entry-discriminated-encounter-paths-v1"
@@ -654,8 +656,7 @@ def pinned_reentry_path(db, instance, route):
 def lock_members_nowait(db, identities):
     """Use the existing party advisory keys without waiting while owning run."""
     if any(
-        type(identity) is not int or not 0 < identity < 2**63
-        for identity in identities
+        type(identity) is not int or not 0 < identity < 2**63 for identity in identities
     ):
         raise ValueError("Invalid player party member")
     for identity in sorted(set(identities)):
@@ -665,6 +666,10 @@ def lock_members_nowait(db, identities):
         ).fetchone()
         if row is None or row["locked"] is not True:
             raise ValueError("Dungeon party is busy; retry interaction")
+
+
+class DungeonOwnerBusy(ValueError):
+    """A required NOWAIT row lock was held by another transaction."""
 
 
 def owner_lock_query(db, statement, parameters, *, nonblocking):
@@ -678,15 +683,52 @@ def owner_lock_query(db, statement, parameters, *, nonblocking):
     try:
         return db.execute(statement + " NOWAIT", parameters)
     except LockNotAvailable as error:
-        raise ValueError("Dungeon participant is busy; retry interaction") from error
+        raise DungeonOwnerBusy(
+            "Dungeon participant is busy; retry interaction"
+        ) from error
+
+
+def create_fight_identity(
+    store, account_id, generation, character_id, *, team, on_created, before_owner_lock
+):
+    """Retry only rejected lock preflights, after the run lock is released."""
+    from wakfu_server import fight_store
+
+    def preflight(db):
+        nonlocal preflight_error
+        try:
+            before_owner_lock(db)
+        except DungeonOwnerBusy as error:
+            preflight_error = error
+            raise
+
+    delays = iter((0.020, 0.050))
+    while True:
+        preflight_error = None
+        try:
+            return fight_store.create(
+                store,
+                account_id,
+                generation,
+                character_id,
+                team=team,
+                on_created=on_created,
+                before_owner_lock=preflight,
+            )
+        except DungeonOwnerBusy as error:
+            # Only the exact exception raised before fight_store's first write
+            # qualifies. Never replay a participant, callback or commit failure.
+            delay = next(delays, None)
+            if error is not preflight_error or delay is None:
+                raise
+            time.sleep(delay)
 
 
 def lock_accounts_nowait(db, account_ids):
     """Own company mutation fences before any session/hero expansion work."""
     identities = sorted(set(account_ids))
     if any(
-        type(identity) is not int or not 0 < identity < 2**63
-        for identity in identities
+        type(identity) is not int or not 0 < identity < 2**63 for identity in identities
     ):
         raise ValueError("Invalid dungeon participant account")
     return owner_lock_query(

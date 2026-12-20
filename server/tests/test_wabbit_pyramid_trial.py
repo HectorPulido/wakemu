@@ -1,14 +1,14 @@
 """The rear pyramid portal opts in only after the native guard victory."""
 
 import json
+import struct
 from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 from wakfu_server import dungeon_instances, owned_object_trials, owned_physical_entry
-
 
 SOURCE = (
     Path(__file__).resolve().parents[1]
@@ -116,6 +116,67 @@ class WabbitPyramidTrialTests(unittest.TestCase):
                 "changed"
             ]
         )
+
+    def test_spice_visibility_follows_live_progress_and_reselection(self):
+        from wakfu_server import world_static
+        from wakfu_server.application import owned_object_trial_dispatch as dispatch
+
+        owner = dict(id=7, instance_id=91, map_id=1402, x=12, y=12, z=0)
+        state = SimpleNamespace(
+            loaded=True, character=owner, connection=SimpleNamespace(), service="world"
+        )
+        runtime = MagicMock()
+        session = SimpleNamespace(state=state, runtime=runtime)
+        db = runtime.STORE.connection.return_value.__enter__.return_value
+        progress = dict(running=[5254], completed=[], objectives=[10844])
+        db.execute.return_value.fetchone.return_value = dict(snapshot=progress)
+        durable = owned_object_trials.initial_state(self.policy)
+        hidden = world_static.dynamic_state(1402, 34818)
+        self.assertEqual(hidden[9:11], b"\x00\x00")
+        prefix = struct.pack(">qH", 34818, len(hidden))
+        reveal = [(12344, prefix + hidden[:9] + b"\x01\x01" + hidden[11:])]
+        reset = [(12344, prefix + hidden)]
+
+        def reload(chunks=((0, 0),)):
+            runtime.send_batch.reset_mock()
+            self.assertTrue(dispatch.hydrate(session, chunks=chunks))
+            if not runtime.send_batch.called:
+                return []
+            return runtime.send_batch.call_args.args[2]
+
+        def live():
+            return dispatch.projection(db, runtime.STORE, owner, self.policy)
+
+        with (
+            patch.object(dispatch, "_configuration", return_value={"topology": {}}),
+            patch.object(
+                owned_object_trials,
+                "snapshot",
+                return_value=dict(
+                    policy=self.policy,
+                    state=durable,
+                ),
+            ),
+            patch.object(owned_object_trials, "_load_state", return_value=durable),
+        ):
+            self.assertEqual(reload(), [])
+            durable["trials"]["cross-inner-gallery"] = {"complete": True}
+            self.assertEqual(live(), reset)
+            progress["objectives"].append(10845)
+            self.assertEqual(live(), reveal)
+            self.assertEqual(reload(), reveal)
+            self.assertEqual(reload({(1, 0)}), [])
+            progress["running"].clear()
+            self.assertEqual(reload(), reset)
+            progress["running"].append(5254)
+            progress["objectives"].append(10846)
+            self.assertEqual(live(), reset)
+            durable["trials"]["collect-spice"] = {"complete": True}
+            self.assertEqual(live(), reset)
+            self.assertEqual(reload(), reset)
+            owner["instance_id"] = 0
+            self.assertEqual(live(), [])
+        self.assertEqual(world_static.dynamic_state(1402, 34818), hidden)
 
 
 class WabbitRoyalProposalTests(unittest.TestCase):

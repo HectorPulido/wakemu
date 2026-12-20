@@ -181,8 +181,9 @@ class CombatTestAdjustmentsTests(unittest.TestCase):
                     maximum=10,
                 )
         for element, maximum in (("void", 10), ("fire", -1), ("fire", 1.5)):
-            with self.subTest(element=element, maximum=maximum), self.assertRaises(
-                ValueError
+            with (
+                self.subTest(element=element, maximum=maximum),
+                self.assertRaises(ValueError),
             ):
                 cap_monster_mastery(
                     self.fight,
@@ -408,6 +409,15 @@ class CombatTestAdjustmentsTests(unittest.TestCase):
             )
 
     def test_rejects_finished_fight_and_invalid_adjustments(self):
+        self.fight.phase = "placement"
+        with self.assertRaisesRegex(ValueError, "Wait for the first turn"):
+            lower_monster_hp(
+                self.fight,
+                self.runtime,
+                account_id=10,
+                character_id=1,
+                percentage=1,
+            )
         self.fight.phase = "finished"
         with self.assertRaises(ValueError):
             lower_monster_hp(

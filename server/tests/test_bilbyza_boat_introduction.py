@@ -19,7 +19,6 @@ from wakfu_server.achievements import (
 from wakfu_server.combat_geometry import published_geometry
 from wakfu_server.postgres import Database
 
-
 PROFILE = (
     Path(__file__).resolve().parents[1]
     / "wakfu_server/achievements/mission_profiles/bilbyza-boat-introduction.json"
@@ -82,6 +81,57 @@ class BilbyzaBoatIntroductionTests(unittest.TestCase):
         changed = dict(self.definitions[1512], cjI="")
         with self.assertRaisesRegex(ValueError, "Unqualified Bilbyza"):
             native_effective_eligibility.criterion(changed)
+
+    def test_accepted_voyage_survives_island_arrival_and_kiosk_progress(self):
+        for before in (
+            state(running=[1260, 1512], tracking=[1260, 1512]),
+            state(running=[1261, 1512], completed=[1260], objectives=[2389]),
+        ):
+            with self.subTest(running=before["running"]):
+                for event in (
+                    ("map_enter", 458),
+                    ("transport_entered", 19715),
+                    ("boat_departure", 20694),
+                ):
+                    self.assertEqual(self.plan(before, *event), (before, [], [], []))
+                after, rewards, objectives, completed = self.plan(
+                    before, "boat_departure", 19715
+                )
+                self.assertEqual((objectives, completed), ([2830], [1512]))
+                self.assertEqual(
+                    [(quest, row["d"]) for quest, row in rewards], [(1512, 2654)]
+                )
+                self.assertEqual(after["running"], before["running"][:-1])
+                self.assertEqual(after["completed"], before["completed"] + [1512])
+                self.assertEqual(after["objectives"], before["objectives"] + [2830])
+                self.assertEqual(
+                    after["tracking"], [q for q in before["tracking"] if q != 1512]
+                )
+                self.assertEqual(
+                    self.plan(after, "boat_departure", 19715), (after, [], [], [])
+                )
+
+    def test_running_island_story_does_not_admit_or_relax_other_voyage_gates(self):
+        blocked = state(running=[1260])
+        for event in (
+            ("character_ready", 0),
+            ("map_departure", 458),
+            ("boat_departure", 19715),
+        ):
+            self.assertEqual(self.plan(blocked, *event), (blocked, [], [], []))
+        running = state(running=[1260, 1512])
+        for before, character in (
+            (running, dict(self.source, level=84)),
+            (running, dict(self.source, map_id=458)),
+            (running, dict(self.source, instance_id=42)),
+            (state(running=[1260, 1510, 1512]), self.source),
+            (state(running=[1260, 1512], completed=[1510]), self.source),
+        ):
+            with self.subTest(before=before, character=character):
+                self.assertEqual(
+                    self.plan(before, "boat_departure", 19715, character=character),
+                    (before, [], [], []),
+                )
 
     def test_committed_boat_settles_departure_before_preserved_arrival_event(self):
         before = state()

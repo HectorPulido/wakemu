@@ -7,6 +7,7 @@ AdditionalDatas31/32 store booleans;10 stores effective maximum delta.
 Raw/effective maxima and percentages follow fff.aYU with Java int overflow
 and division truncation; raw PA minima must be explicit, never inferred.
 """
+
 from .combat_source_parent_index import OwnedStateSourceRow
 from wakfu_server import native_catalog as protocol_catalog
 from .combat_parameters import parameter_value
@@ -139,9 +140,11 @@ def maximum_application_amount(calculated, invocation, *, context_applied=False)
         if context_applied
         else apply_context_value(
             calculated,
-            None
-            if invocation.native_context_hex is None
-            else bytes.fromhex(invocation.native_context_hex),
+            (
+                None
+                if invocation.native_context_hex is None
+                else bytes.fromhex(invocation.native_context_hex)
+            ),
         )
     )
     if amount != -1 or invocation.native_trigger_context is None:
@@ -231,11 +234,17 @@ class NativeMaximumResourceHandler:
     def _context(self, effect, invocation):
         if effect["effect_class"] not in FAMILIES or len(effect["parameters"]) != 6:
             raise ValueError("Unsupported native eWN resource definition")
-        if registered_or_detached_actor(self.fight, invocation.target_id) is None or (
+        actor = registered_or_detached_actor(self.fight, invocation.target_id)
+        absent_area_pa = actor is None and _reduction_area_lacks_characteristic(
+            self.fight, invocation.target_id, FAMILIES[effect["effect_class"]][0]
+        )
+        if (actor is None and not absent_area_pa) or (
             not constructor_stat_context(self.fight, invocation)
             and (
                 self.fight.phase != "active"
-                or invocation.target_id not in self.fight.actors
+                or (
+                    invocation.target_id not in self.fight.actors and not absent_area_pa
+                )
                 or registered_source_pv(self.fight, invocation.caster_id) is None
             )
         ):
@@ -248,6 +257,11 @@ class NativeMaximumResourceHandler:
             or type(context.retained) is not bool
         ):
             raise ValueError("Unverified native maximum execution/guards")
+        if absent_area_pa and context.retained:
+            # As for eWR, a null PV.bax() cannot own a running Qe or timer.
+            area = registered_source_pv(self.fight, invocation.target_id)
+            if area.native_running_effect_manager is False:
+                context = replace(context, retained=False)
         return context
 
     def _events(self, effect):
@@ -274,9 +288,11 @@ class NativeMaximumResourceHandler:
         amount = maximum_calculated_amount(amount, invocation)
         amount = apply_context_value(
             amount,
-            None
-            if invocation.native_context_hex is None
-            else bytes.fromhex(invocation.native_context_hex),
+            (
+                None
+                if invocation.native_context_hex is None
+                else bytes.fromhex(invocation.native_context_hex)
+            ),
         )
         return context, amount, apply_current, remove_current
 
@@ -357,29 +373,36 @@ class NativeMaximumResourceHandler:
                 raise ValueError(
                     "Native maximum retention changed during synchronous L2"
                 )
-        amount = maximum_application_amount(
-            amount if runner is None else runner.value, invocation, context_applied=True
-        )
         actor = registered_or_detached_actor(self.fight, invocation.target_id)
         stat, cap = family
-        current, raw, maximum, minimum, raw_min, percent, low, high = _snapshot(
-            actor, stat
-        )
+        amount = amount if runner is None else runner.value
         flags = effect.get("native_effect_flags")
         if cap is not None and not isinstance(flags, (list, tuple)):
             raise ValueError("Missing native maximum effect flags")
-        if cap is not None and 17 not in flags:
-            amount = min(_int32(cap - raw), amount)
-        updated_raw = (
-            raw if raw == (1 << 31) - 1 else max(raw_min, _int32(raw + amount))
-        )
-        updated = effective_maximum(updated_raw, percent, low, high)
-        actual = _int32(updated_raw - raw)
-        effective_delta = _int32(updated - maximum)
-        # PA.op clamps current first; PA.nG then applies effective maximum delta.
-        after = current if stat in actor.effect_frozen else min(current, updated)
-        if apply_current and stat not in actor.effect_frozen:
-            after = max(minimum, min(updated, _int32(after + effective_delta)))
+        if actor is None:
+            # eWN.c 0..20 -> 251: verified area without this PA calls
+            # mu(true) before the -1 substitution. Its Qe still runs.
+            _reduction_area_lacks_characteristic(self.fight, invocation.target_id, stat)
+            actual, effective_delta = amount, 0
+        else:
+            amount = maximum_application_amount(
+                amount, invocation, context_applied=True
+            )
+            current, raw, maximum, minimum, raw_min, percent, low, high = _snapshot(
+                actor, stat
+            )
+            if cap is not None and 17 not in flags:
+                amount = min(_int32(cap - raw), amount)
+            updated_raw = (
+                raw if raw == (1 << 31) - 1 else max(raw_min, _int32(raw + amount))
+            )
+            updated = effective_maximum(updated_raw, percent, low, high)
+            actual = _int32(updated_raw - raw)
+            effective_delta = _int32(updated - maximum)
+            # PA.op clamps current first; PA.nG then applies effective maximum delta.
+            after = current if stat in actor.effect_frozen else min(current, updated)
+            if apply_current and stat not in actor.effect_frozen:
+                after = max(minimum, min(updated, _int32(after + effective_delta)))
 
         uid = uid or self.allocate_uid()
 
@@ -389,7 +412,7 @@ class NativeMaximumResourceHandler:
                 base_uid=invocation.base_uid,
                 generic_effect=invocation.reference,
                 caster_id=invocation.caster_id,
-                target_id=actor.id,
+                target_id=invocation.target_id,
                 value=value,
                 timing_payload=context.timing_payload,
             )
@@ -408,7 +431,9 @@ class NativeMaximumResourceHandler:
             shift_hp_raw_current,
         )
 
-        if stat == 1 and hp_raw_present(actor):
+        if actor is None:
+            pass  # No resource setter or characteristic change notification.
+        elif stat == 1 and hp_raw_present(actor):
             if raw != (1 << 31) - 1:
                 set_hp_raw_maximum(actor, updated_raw)
             if apply_current and effective_delta != 0:
@@ -447,7 +472,7 @@ class NativeMaximumResourceHandler:
         if context.retained:
             self.fight.owned_stat_effects[uid] = OwnedStateSourceRow(
                 uid=uid,
-                target_id=actor.id,
+                target_id=invocation.target_id,
                 caster_id=invocation.caster_id,
                 effect_class=effect["effect_class"],
                 family="eWN",
@@ -459,7 +484,11 @@ class NativeMaximumResourceHandler:
                 state_uid=invocation.state_uid,
                 timer=None if context.timer is None else dict(vars(context.timer)),
             )
-        if runner is None or not runner.notification_suppressed:
+            if actor is None:
+                self.fight.owned_stat_effects[uid][
+                    "native_absent_characteristic"
+                ] = True
+        if actor is not None and (runner is None or not runner.notification_suppressed):
             self.packets.append(
                 evaluated_effect_delivery(
                     self.fight.id,
@@ -498,6 +527,8 @@ class NativeMaximumResourceHandler:
 
 def remove_maximum_resource(handler, uid):
     entry = handler.fight.owned_stat_effects[uid]
+    if entry.get("native_absent_characteristic") is True:
+        return _remove_absent_area_resource(handler, uid, entry)
     actor = registered_or_detached_actor(handler.fight, entry["target_id"])
     if actor is None:
         raise ValueError("Missing native maximum resource removal actor")
@@ -1016,24 +1047,27 @@ class NativeMaximumReductionHandler(NativeMaximumResourceHandler):
         )
 
 
+def _remove_absent_area_resource(handler, uid, entry):
+    # Both eWN and eWO skip PA restoration when PV.a(PC) is false.
+    _reduction_area_lacks_characteristic(
+        handler.fight, entry["target_id"], entry["stat_id"]
+    )
+    packet = running_effect_removal(
+        handler.fight.id,
+        handler.action_id,
+        effect_class=entry["effect_class"],
+        target_id=entry["target_id"],
+        uid=uid,
+        running_effect_payload=bytes.fromhex(entry["payload"]),
+    )
+    del handler.fight.owned_stat_effects[uid]
+    handler.packets.append((13560, packet))
+
+
 def remove_maximum_reduction(handler, uid):
     entry = handler.fight.owned_stat_effects[uid]
     if entry.get("native_absent_characteristic") is True:
-        _reduction_area_lacks_characteristic(
-            handler.fight, entry["target_id"], entry["stat_id"]
-        )
-        # eWO.bbR skips all PA restoration when PV.a(PC) is false.
-        packet = running_effect_removal(
-            handler.fight.id,
-            handler.action_id,
-            effect_class=entry["effect_class"],
-            target_id=entry["target_id"],
-            uid=uid,
-            running_effect_payload=bytes.fromhex(entry["payload"]),
-        )
-        del handler.fight.owned_stat_effects[uid]
-        handler.packets.append((13560, packet))
-        return
+        return _remove_absent_area_resource(handler, uid, entry)
     actor = registered_or_detached_actor(handler.fight, entry["target_id"])
     if actor is None:
         raise ValueError("Missing native maximum resource removal actor")

@@ -6,6 +6,7 @@ are fresh. Withdrawal payloads are deliberately represented by membership keys:
 withdrawal, join, takeover, settlement and dispatch are separate boundaries.
 Trusted callers bind providers and supply operations; payloads select no code.
 """
+
 from collections import deque
 from copy import deepcopy
 
@@ -45,12 +46,31 @@ _OPTIONAL_FIELDS = frozenset(
         "duel_disconnected_character_id",
         "duel_finish_reason",
         "reconnect_turn_end_packets",
+        "reconnect_end_turn_history",
         "reconnect_remaining_turn_seconds",
         "native_ai_turn_claim",
     }
 )
 _EXCLUDED_FIELDS = frozenset(
     {"lock", "dispatch_lock", "withdrawals", "outboxes", "join_context"}
+)
+# Ordinary execute/ACK can recreate these services only at their idle defaults.
+_IDLE_NONE = frozenset(
+    {
+        "checkpoint_publication",
+        "reconnect_placement_paused_at",
+        "turn_expiry_work",
+        "turn_expiry_result",
+    }
+)
+_IDLE_MAPS = frozenset(
+    {
+        "pending_world_recoveries",
+        "pending_publication_recoveries",
+        "publication_recovery_origins",
+        "reconnect_presentations",
+        "completed_reconnect_presentations",
+    }
 )
 _SESSION_FIELDS = ("account_id", "character_id", "generation", "map_id", "instance_id")
 _ERRORS = {
@@ -103,13 +123,15 @@ def lease_result(session, *, result=None, error=None):
     return {
         "session": _session_fact(session),
         "result": result if error is None else None,
-        "error": None
-        if error is None
-        else {
-            "type": type(error).__module__ + "." + type(error).__name__,
-            "message": str(error),
-            "args": tuple(error.args),
-        },
+        "error": (
+            None
+            if error is None
+            else {
+                "type": type(error).__module__ + "." + type(error).__name__,
+                "message": str(error),
+                "args": tuple(error.args),
+            }
+        ),
     }
 
 
@@ -186,8 +208,17 @@ def _check_boundary(shared):
         raise UnsupportedSharedReproduction(
             "Rift accepted-action providers need a separate recipe"
         )
-    if vars(shared).keys() - (_DATA_FIELDS | _OPTIONAL_FIELDS | _EXCLUDED_FIELDS):
+    if vars(shared).keys() - (
+        _DATA_FIELDS | _OPTIONAL_FIELDS | _EXCLUDED_FIELDS | _IDLE_NONE | _IDLE_MAPS
+    ):
         raise UnsupportedSharedReproduction("Unknown shared lifecycle fields")
+    if any(getattr(shared, field) is not None for field in _IDLE_NONE) or any(
+        type(value) is not dict or value
+        for value in (getattr(shared, field, None) for field in _IDLE_MAPS)
+    ):
+        raise UnsupportedSharedReproduction(
+            "Active shared lifecycle needs a separate recipe"
+        )
     if shared.join_context is not None and type(shared.join_context) is not dict:
         raise UnsupportedSharedReproduction("Shared context must be explicit data")
     if any(
@@ -230,6 +261,10 @@ def capture_shared_state(shared, *, registry=None, preserve_scalars=False):
         field: getattr(shared, field)
         for field in sorted(_OPTIONAL_FIELDS)
         if hasattr(shared, field)
+        and (
+            field != "reconnect_end_turn_history"
+            or shared.reconnect_end_turn_history is not None
+        )
     }
     state["join_context"] = _context_projection(shared.join_context)
     state["withdrawal_accounts"] = tuple(shared.withdrawals)

@@ -1,4 +1,5 @@
 """Native cvK12727 death animation from authoritative own fight state."""
+
 import struct
 
 
@@ -95,9 +96,7 @@ def death_messages(runtime, actor_id, *, fighter_state=None):
     previous_state = (
         0
         if writer == "owned.aTS.F.type0"
-        else 2
-        if writer == "owned.aTS.F.type2"
-        else None
+        else 2 if writer == "owned.aTS.F.type2" else None
     )
     if (actor_id in sent or previous_state is not None) and not (
         fighter_state == 2 and previous_state == 0
@@ -143,10 +142,16 @@ def death_messages(runtime, actor_id, *, fighter_state=None):
             raise ValueError("Finisher cleanup belongs to another fight")
         decoded.append((opcode, payload))
     # Preflight status writes before committing QI/global collection mutations.
-    from copy import deepcopy
+    from copy import copy, deepcopy
     from .combat_native_death_status import apply_native_fighter_state_transition
 
-    status_preview = deepcopy(actor)
+    # A linked stat listener points back to the fight. Recursively cloning
+    # the actor would register a half-built actor through that back-reference.
+    # The transition only writes the status and reads world properties.
+    status_preview = copy(actor)
+    status_preview.native_death_status = deepcopy(
+        getattr(actor, "native_death_status", None)
+    )
     apply_native_fighter_state_transition(status_preview, fighter_state)
     if fighter_state == 2:
         status_preview.native_death_status.pop("pending_restoration", None)
@@ -158,8 +163,6 @@ def death_messages(runtime, actor_id, *, fighter_state=None):
 
     # Serialize every packet on a shallow runtime preview before committing.
     # _prefix only advances the preview's logical counter; QI remains private.
-    from copy import copy
-
     wire_preview = copy(runtime)
     prefix = wire_preview._prefix()
     body = prefix + struct.pack(">qB", actor_id, fighter_state)

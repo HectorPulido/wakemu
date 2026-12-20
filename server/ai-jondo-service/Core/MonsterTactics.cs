@@ -271,6 +271,7 @@ namespace Jondo.Unity.Server.Managers
             /// tackle rule (<see cref="Tackle"/>), handed in by the fight. Nothing by default.
             /// </summary>
             public Func<Fighter, int, int, int, Tackle.Loss> TackleAt { get; init; } = (_, _, _, _) => Tackle.Loss.None;
+            public IReadOnlyDictionary<int, (int Once, Dictionary<int, Tackle.Loss> Costs)>? NativeTackle { get; init; }
 
             public bool Occupied(int cell) => Fighters.Any(f => f.IsAlive && FootprintAt(f, f.CellId).Contains(cell));
             // Evaluate occupancy after the candidate caster's hypothetical route.
@@ -382,6 +383,9 @@ namespace Jondo.Unity.Server.Managers
         /// </summary>
         public sealed record Route(List<int> Path, int ActionPoints, int MovementPoints)
         {
+            // Only actual departures pay, including a free first contact.
+            // A portal transfer adds cells to Path without another departure.
+            internal int PaidContacts { get; init; }
             public double Danger { get; init; }
             /// <summary>The points the walk costs beyond its steps: what the tackles take.</summary>
             public int LostToTackles(Fighter monster)
@@ -1013,6 +1017,18 @@ namespace Jondo.Unity.Server.Managers
             return true;
         }
 
+        private static Tackle.Loss Departure(Board board, Fighter monster, int cell, Route route, out int paid)
+        {
+            paid = route.PaidContacts;
+            if (board.NativeTackle != null && board.NativeTackle.TryGetValue(cell, out var contact))
+            {
+                var cost = contact.Costs[paid & contact.Once];
+                paid |= contact.Once;
+                return cost;
+            }
+            return board.TackleAt(monster, cell, route.ActionPoints, route.MovementPoints);
+        }
+
         public static Dictionary<int, Route> Routes(Board board, Fighter monster)
         {
             if (board.MovementDanger != null) return PreferredRoutes(DangerRoutes(board, monster), monster);
@@ -1030,15 +1046,16 @@ namespace Jondo.Unity.Server.Managers
                 var route = routes[here];
 
                 // Leaving this cell: the tackle is paid before the step.
-                var loss = board.TackleAt(monster, here, route.ActionPoints, route.MovementPoints);
+                var loss = Departure(board, monster, here, route, out int paid);
                 int actionPoints = route.ActionPoints - loss.ActionPoints;
                 int movementPoints = route.MovementPoints - loss.MovementPoints;
-                if (movementPoints <= 0) continue;
+                if (movementPoints <= 0 || actionPoints < 0) continue;
 
                 foreach (int next in MapGeometry.GetNeighbors(here))
                 {
                     if (!CanOccupy(board, monster, next, blocked)) continue;
-                    var candidate = new Route(new List<int>(route.Path) { next }, actionPoints, movementPoints - 1);
+                    var candidate = new Route(new List<int>(route.Path) { next }, actionPoints, movementPoints - 1)
+                        { PaidContacts = paid };
                     // Walked onto a portal that is on, the walk stops there and the network takes
                     // him on (FightHandler, StopAtThePortal and CrossPortalAsync): he is at its way
                     // out with what he had left. One crossing a walk: the two portals go off.
@@ -1046,7 +1063,8 @@ namespace Jondo.Unity.Server.Managers
                         && WayOut(board, monster, next) is int exit)
                     {
                         if (exit == next || !CanOccupy(board, monster, exit, blocked)) continue;
-                        candidate = new Route(new List<int>(route.Path) { next, exit }, actionPoints, movementPoints - 1);
+                        candidate = new Route(new List<int>(route.Path) { next, exit }, actionPoints, movementPoints - 1)
+                            { PaidContacts = paid };
                         if (routes.TryGetValue(exit, out var there) && !Better(candidate, there)) continue;
                         routes[exit] = candidate;
                         queue.Enqueue(exit);
@@ -1088,10 +1106,10 @@ namespace Jondo.Unity.Server.Managers
                 if (!SearchAvailable(board)) break;
                 if (!labels[item.Cell].Any(v => ReferenceEquals(v.Route, item.Route))) continue;
                 var route = item.Route;
-                var loss = board.TackleAt(monster, item.Cell, route.ActionPoints, route.MovementPoints);
+                var loss = Departure(board, monster, item.Cell, route, out int paid);
                 int ap = route.ActionPoints - loss.ActionPoints;
                 int mp = route.MovementPoints - loss.MovementPoints;
-                if (mp <= 0) continue;
+                if (mp <= 0 || ap < 0) continue;
                 foreach (int next in MapGeometry.GetNeighbors(item.Cell))
                 {
                     if (!CanOccupy(board, monster, next, blocked)) continue;
@@ -1107,7 +1125,7 @@ namespace Jondo.Unity.Server.Managers
                         danger += board.MovementDanger?.Invoke(exit) ?? 0;
                         portalUsed = true;
                     }
-                    var candidate = new Route(path, ap, mp - 1) { Danger = danger };
+                    var candidate = new Route(path, ap, mp - 1) { Danger = danger, PaidContacts = paid };
                     if (!labels.TryGetValue(destination, out var known)) labels[destination] = known = new();
                     bool Dominates(Route a, Route b) => a.ActionPoints >= b.ActionPoints
                         && a.MovementPoints >= b.MovementPoints && a.Danger <= b.Danger

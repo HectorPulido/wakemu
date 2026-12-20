@@ -5,12 +5,11 @@ before registering these proposals. Catalog readers use the process-pinned
 published native release, including its ordinary geometry cache semantics.
 """
 
-
 from functools import lru_cache
 from types import MappingProxyType
 
 
-def require_prepared_revision(revision, map_id, *, domain="monsters"):
+def require_prepared_revision(revision, map_id, *, domain="monsters", point_npcs=False):
     """Keep a prepared habitat pin when all of its actual inputs are unchanged."""
     from wakfu_server.native_catalog_compatibility import require_source_revision
 
@@ -23,6 +22,11 @@ def require_prepared_revision(revision, map_id, *, domain="monsters"):
     )
     if domain == "monsters":
         paths = shared + ("monster-growth-catalog.json", "monsters.json")
+        if point_npcs:
+            paths += (
+                f"native-sn-columns/{map_id}.json",
+                "native-qi-surfaces/manifest.json",
+            )
     elif domain == "flora":
         paths = shared + (
             "plant-resources.json",
@@ -34,20 +38,19 @@ def require_prepared_revision(revision, map_id, *, domain="monsters"):
     require_source_revision(revision, paths)
 
 
-def prepare(map_id, region_id):
+def prepare(map_id, region_id, *, point_npcs=False):
     """Prewarm immutable native habitat data outside world gameplay fences."""
     from wakfu_server import native_catalog
 
     if any(
-        type(value) is not int or not 0 < value < 2**31
-        for value in (map_id, region_id)
+        type(value) is not int or not 0 < value < 2**31 for value in (map_id, region_id)
     ):
         raise ValueError("Invalid administrative population scope")
-    return _prepare(native_catalog.release(), map_id, region_id)
+    return _prepare(native_catalog.release(), map_id, region_id, point_npcs)
 
 
 @lru_cache(maxsize=64)
-def _prepare(revision, map_id, region_id):
+def _prepare(revision, map_id, region_id, point_npcs):
     from .monster_initial_population import REGIONS
     from .monster_minigame_policy import effective_ordinary_summon_only_references
     from .monster_maturation import CATALOG
@@ -124,6 +127,27 @@ def _prepare(revision, map_id, region_id):
         if candidates
         else ()
     )
+    if point_npcs and positions:
+        # Planting and movement also cover bridges where ordinary point NPCs
+        # cannot start a fight. Filter before sampling anchors and BFS edges so
+        # the entire group is born on eligible floors, including its followers.
+        from . import combat_ground_support
+        from .combat_qi_surface_catalog import native_qi_surface_provenance
+        from .combat_sn_path import NativeSnColumns
+        from .combat_walk_surface_policy import native_npc_point_placement_allowed
+
+        columns = NativeSnColumns.from_published(map_id)
+        provenance = native_qi_surface_provenance(map_id)
+        if columns.source_sha256 != provenance["source_sha256"]:
+            raise ValueError("Monster habitat physical source differs from arena")
+        ground = combat_ground_support._map(map_id, columns.source_sha256, revision)
+        positions = tuple(
+            cell
+            for cell in positions
+            if native_npc_point_placement_allowed(
+                columns, cell, _ground_supported=ground is None or cell in ground
+            )
+        )
     native_cells = set(positions)
     edges = {(tuple(start), tuple(end)) for start, end in geometry.get("edges", ())}
     adjacency = {position: [] for position in positions}
@@ -143,6 +167,7 @@ def _prepare(revision, map_id, region_id):
     return MappingProxyType(
         dict(
             revision=revision,
+            point_npcs=point_npcs,
             map_id=map_id,
             region_id=region_id,
             capacity=region["monster_capacity"],
@@ -306,7 +331,9 @@ def plan_groups(
     native = prepare(map_id, region_id) if prepared is None else prepared
     if (native["map_id"], native["region_id"]) != (map_id, region_id):
         raise ValueError("Prepared administrative habitat is stale or foreign")
-    require_prepared_revision(native["revision"], map_id)
+    require_prepared_revision(
+        native["revision"], map_id, point_npcs=native.get("point_npcs", False)
+    )
     candidates = native["all_candidates"]
     if not candidates:
         return []

@@ -1,0 +1,589 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Railing Against the Rails. The seated break is a separate native seat receipt. The ambush requires a genuine win.",
+  "definitions": [
+    {
+      "d": 4266,
+      "aHe": "IsAchievementActive(4266)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 716,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 8826,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -10,
+              "ckh": -114,
+              "cki": 39,
+              "ckj": 1207,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 8827,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8826)",
+          "ckd": [
+            {
+              "ckg": 7,
+              "ckh": -72,
+              "cki": 20,
+              "ckj": 1207,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 8828,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8827)",
+          "ckd": [
+            {
+              "ckg": -25,
+              "ckh": -70,
+              "cki": 20,
+              "ckj": 1207,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 8829,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8827)",
+          "ckd": [
+            {
+              "ckg": -71,
+              "ckh": -43,
+              "cki": 20,
+              "ckj": 1207,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 8830,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8828)\r\nand IsAchievementObjectiveComplete(8829)",
+          "ckd": [
+            {
+              "ckg": -100,
+              "ckh": -44,
+              "cki": 0,
+              "ckj": 1207,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 8009,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21008,
+            12
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 8008,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            70999858
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 156,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 11,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "amakna-mine-30705",
+      "quest_id": 4266,
+      "objective_id": 8826,
+      "mode": "gather",
+      "source": {
+        "x": -10.0,
+        "y": -114.0,
+        "z": 40.0,
+        "id": 30705,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-1_-7",
+        "map_id": 1207,
+        "payload_hex": "02000000000b010000000d00000104b7fffffff6ffffff8e00280001010101000b000000043133373600000000000000",
+        "native_parameters": "1376",
+        "descriptor_id": 1376
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1376,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1672,
+            "clx": 305,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 4000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1714,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3138,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4266)\r\nand not IsAchievementObjectiveComplete(8826)",
+                    "parameters": [
+                      "False"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1672,
+        "clx": 305,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 4000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1714,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3138,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4266)\r\nand not IsAchievementObjectiveComplete(8826)",
+                "parameters": [
+                  "False"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1714,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3138,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4266)\r\nand not IsAchievementObjectiveComplete(8826)",
+            "parameters": [
+              "False"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -9,
+          -114,
+          40
+        ],
+        [
+          -11,
+          -114,
+          40
+        ],
+        [
+          -10,
+          -113,
+          41
+        ]
+      ],
+      "native_occupation_ms": 4000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "59567bf5baa6e0065eb48df496d04297b82378e72fa72c4c28065804f7c3f6e4",
+      "timing_basis": "Original native action group duration.",
+      "evidence": "Native Amakna Mine object 30705 and callback 3138 with the original action guard."
+    },
+    {
+      "id": "amakna-mine-30706",
+      "quest_id": 4266,
+      "objective_id": 8828,
+      "mode": "gather",
+      "source": {
+        "x": -25.0,
+        "y": -70.0,
+        "z": 21.0,
+        "id": 30706,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-2_-4",
+        "map_id": 1207,
+        "payload_hex": "02000000000b010000000d00000104b7ffffffe7ffffffba001500010101030001000000043133373700000000000000",
+        "native_parameters": "1377",
+        "descriptor_id": 1377
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1377,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1673,
+            "clx": 305,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 4000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1715,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3139,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementObjectiveComplete(8827)\r\nand not IsAchievementObjectiveComplete(8828)",
+                    "parameters": [
+                      "False"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1673,
+        "clx": 305,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 4000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1715,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3139,
+                "effect_type": 1,
+                "criterion": "IsAchievementObjectiveComplete(8827)\r\nand not IsAchievementObjectiveComplete(8828)",
+                "parameters": [
+                  "False"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1715,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3139,
+            "effect_type": 1,
+            "criterion": "IsAchievementObjectiveComplete(8827)\r\nand not IsAchievementObjectiveComplete(8828)",
+            "parameters": [
+              "False"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -25,
+          -69,
+          21
+        ]
+      ],
+      "native_occupation_ms": 4000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "59567bf5baa6e0065eb48df496d04297b82378e72fa72c4c28065804f7c3f6e4",
+      "timing_basis": "Original native action group duration.",
+      "evidence": "Native Amakna Mine object 30706 and callback 3139 with the original action guard."
+    },
+    {
+      "id": "amakna-mine-30709",
+      "quest_id": 4266,
+      "objective_id": 8829,
+      "mode": "gather",
+      "source": {
+        "x": -71.0,
+        "y": -43.0,
+        "z": 21.0,
+        "id": 30709,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-4_-3",
+        "map_id": 1207,
+        "payload_hex": "02000000000b010000000d00000104b7ffffffb9ffffffd5001500010101010001000000043133373800000000000000",
+        "native_parameters": "1378",
+        "descriptor_id": 1378
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1378,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1674,
+            "clx": 305,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 4000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1716,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3140,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementObjectiveComplete(8827)\r\nand not IsAchievementObjectiveComplete(8829)",
+                    "parameters": [
+                      "False"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1674,
+        "clx": 305,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 4000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1716,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3140,
+                "effect_type": 1,
+                "criterion": "IsAchievementObjectiveComplete(8827)\r\nand not IsAchievementObjectiveComplete(8829)",
+                "parameters": [
+                  "False"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1716,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3140,
+            "effect_type": 1,
+            "criterion": "IsAchievementObjectiveComplete(8827)\r\nand not IsAchievementObjectiveComplete(8829)",
+            "parameters": [
+              "False"
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -70,
+          -43,
+          21
+        ]
+      ],
+      "native_occupation_ms": 4000,
+      "roster": [],
+      "scenario": null,
+      "native_definition_sha256": "59567bf5baa6e0065eb48df496d04297b82378e72fa72c4c28065804f7c3f6e4",
+      "timing_basis": "Original native action group duration.",
+      "evidence": "Native Amakna Mine object 30709 and callback 3140 with the original action guard."
+    },
+    {
+      "id": "amakna-mine-crow",
+      "quest_id": 4266,
+      "objective_id": 8830,
+      "mode": "encounter",
+      "source": {
+        "chunk": "-6_-3",
+        "id": 30704,
+        "payload_hex": "02000000000b010000000d00000104b7ffffff9bffffffd00000000100010100000007ffffff99ffffffce0001ffffff99ffffffcf0001ffffff9affffffce0002ffffff9affffffcf0000ffffff9bffffffcf0001ffffff9cffffffcf0005ffffff9dffffffcf0006000000000000000000",
+        "x": -101.0,
+        "y": -48.0,
+        "map_id": 1207,
+        "z": 0.0,
+        "auto": false,
+        "type": "PositionTrigger"
+      },
+      "activation_cells": [
+        [
+          -103,
+          -50,
+          1
+        ],
+        [
+          -103,
+          -49,
+          1
+        ],
+        [
+          -102,
+          -50,
+          2
+        ],
+        [
+          -102,
+          -49,
+          0
+        ],
+        [
+          -101,
+          -49,
+          1
+        ],
+        [
+          -100,
+          -49,
+          5
+        ],
+        [
+          -99,
+          -49,
+          6
+        ]
+      ],
+      "approaches": [],
+      "native_occupation_ms": 0,
+      "scenario": null,
+      "roster": [
+        {
+          "reference": 4535,
+          "count": 1
+        },
+        {
+          "reference": 4536,
+          "count": 1
+        },
+        {
+          "reference": 4534,
+          "count": 1
+        }
+      ],
+      "action": {
+        "wire_action": 5,
+        "parameter": 0,
+        "effects": [],
+        "criterion": "IsAchievementRunning(4265) and IsAchievementRunning(4266) and IsAchievementObjectiveComplete(8828) and IsAchievementObjectiveComplete(8829) and not IsAchievementObjectiveComplete(8830) and not IsHero()"
+      },
+      "native_definition_sha256": "59567bf5baa6e0065eb48df496d04297b82378e72fa72c4c28065804f7c3f6e4",
+      "ordinary_position_encounter": {
+        "native_scenario": 2345,
+        "native_event": 19849,
+        "script_sha256": "2e78d364902916d212ead961d535aebee37d4b4d96876d5d1f4a13ea092ebda6",
+        "evidence": "19849 shows three black Riktus with visuals 120501766, 120501767 and 120501768. 19867 starts combat. 19871 identifies victory. Use the three matching Elite Riktus species."
+      },
+      "evidence": "Trigger 30704 covers the approach after both cart inspections. An actual personal battle against the Elite Riktus replaces the Black Crow presentation."
+    }
+  ]
+}

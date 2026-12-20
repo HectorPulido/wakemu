@@ -511,9 +511,7 @@ class NativeServerRuntimeAdapter:
                 in_fight=(
                     authority.native_constructor_in_fight
                     if detached_authority(preview, actor) is authority
-                    else True
-                    if preview.phase == "active"
-                    else None
+                    else True if preview.phase == "active" else None
                 ),
                 physical_radius=actor.physical_radius,
                 direction=actor.direction,
@@ -634,9 +632,11 @@ class NativeServerRuntimeAdapter:
         obstacle = (
             None
             if constructor_without_qi
-            else combined_cell_obstacle
-            if combined_cell_facts
-            else self.cast.cell_obstacle(preview, plan, effect, invocation)
+            else (
+                combined_cell_obstacle
+                if combined_cell_facts
+                else self.cast.cell_obstacle(preview, plan, effect, invocation)
+            )
         )
         if obstacle is not None and type(obstacle) is not bool:
             raise ValueError("Invalid native cell obstacle")
@@ -739,9 +739,9 @@ class NativeServerRuntimeAdapter:
                         selected.is_native_ehg is True
                         or selected.is_native_fighter is True
                     ):
-                        triggering[
-                            "triggering_effect_" + role + "_id"
-                        ] = selected.actor_id
+                        triggering["triggering_effect_" + role + "_id"] = (
+                            selected.actor_id
+                        )
                 # A PV without proven eHg authority remains unknown.
 
         boundary = getattr(invocation, "native_cast_boundary_context", None)
@@ -837,12 +837,35 @@ class NativeServerRuntimeAdapter:
                     raise NativeCriterionRuntimeFailure(
                         "Native eKn criterion has no constructor combat context"
                     )
-                # Range evaluation is read-only. Share this validation only
-                # inside this call, then discard it before any effect mutates.
-                retained_reader = native_retained_condition_reader(preview)
-                area_state_rows = attest_state_area_population(
-                    preview, retained_reader=retained_reader
+                # Always build a fresh retained reader. Only a pure selection
+                # may share the resulting area tuples before any child runs.
+                from .combat_retained_runtime import _SOURCE_CONDITION_READER
+                from .combat_range_conditions import (
+                    _SOURCE_AREA_STATES,
+                    _SOURCE_REGISTERED_STATES,
                 )
+
+                if (
+                    combined_cell_facts
+                    and not own_team_states
+                    and native_retained_condition_reader is _SOURCE_CONDITION_READER
+                    and attest_state_area_population is _SOURCE_AREA_STATES
+                    and registered_state_carriers is _SOURCE_REGISTERED_STATES
+                ):
+                    fallback = []
+                    retained_reader = native_retained_condition_reader(
+                        preview, _fallback=fallback
+                    )
+                    area_state_rows = condition_cell_batch.state_areas(
+                        condition_actor_by_identity, retained_reader, fallback
+                    )
+                else:
+                    if combined_cell_facts:
+                        condition_cell_batch.state_area_rows = None
+                    retained_reader = native_retained_condition_reader(preview)
+                    area_state_rows = attest_state_area_population(
+                        preview, retained_reader=retained_reader
+                    )
                 if owner.lower() == "caster":
                     state_caster = source.id
                 elif owner.lower() == "target":
@@ -989,9 +1012,11 @@ class NativeServerRuntimeAdapter:
                     metadata = (
                         projected_retired[0]
                         if projected_retired is not None
-                        else authority_for(candidate)
-                        if reuse_range_facts
-                        else self._actor(preview, candidate)
+                        else (
+                            authority_for(candidate)
+                            if reuse_range_facts
+                            else self._actor(preview, candidate)
+                        )
                     )
                     if human_only:
                         from .combat_team_count_conditions import human_actor_type
@@ -1047,11 +1072,18 @@ class NativeServerRuntimeAdapter:
                 return fighters_breed_count(
                     tuple(rows), center=center, maximum=maximum, breed=breed_reference
                 )
-            map_id = (
-                authority_for(source)
-                if reuse_range_facts
-                else self._actor(preview, source)
-            ).native_instance_id
+            from .combat_effect_area_targets import NativeAreaTarget
+
+            if relation == "state" and not los and isinstance(source, NativeAreaTarget):
+                # eLr can originate from the verified Qq itself. Its state
+                # count needs its position and affiliation, never fighter stats.
+                map_id = None
+            else:
+                map_id = (
+                    authority_for(source)
+                    if reuse_range_facts
+                    else self._actor(preview, source)
+                ).native_instance_id
             if range_input is not None and range_input.range_population is None:
                 range_input.range_population = tuple(rows)
                 source_key = ("properties", source.id)
@@ -1852,9 +1884,7 @@ class NativeServerRuntimeAdapter:
                 else (
                     "own"
                     if owned.lower() == "ownareas"
-                    else "team"
-                    if owned.lower() == "teamareas"
-                    else "all"
+                    else "team" if owned.lower() == "teamareas" else "all"
                 )
             )
             selected_id = selected_relationship_id(selector)
@@ -2279,9 +2309,7 @@ class NativeServerRuntimeAdapter:
                 target_position=(
                     invocation.cell
                     if native_cell_argument
-                    else target.position
-                    if target is not None
-                    else None
+                    else target.position if target is not None else None
                 ),
                 aligned=aligned,
             )
@@ -2650,9 +2678,7 @@ class NativeServerRuntimeAdapter:
                     else (
                         "other"
                         if invocation.target_id is not None
-                        else "null"
-                        if invocation.cell is None
-                        else "cell"
+                        else "null" if invocation.cell is None else "cell"
                     )
                 )
             ),

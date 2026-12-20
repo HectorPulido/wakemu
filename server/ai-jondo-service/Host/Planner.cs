@@ -369,8 +369,35 @@ internal static class Planner
                     if (visible) los.Add(key);
                 }
             var tackle = new Dictionary<int, Tackle.Loss>();
+            Dictionary<int, (int Once, Dictionary<int, Tackle.Loss> Costs)>? nativeTackle = null;
+            int remainingCosts = 256;
             if (boardData.TryGetProperty("tackle", out var losses))
-                foreach (var loss in losses.EnumerateArray()) tackle[Int(loss, "cell")] = new Tackle.Loss(Int(loss, "ap"), Int(loss, "mp"));
+                foreach (var loss in losses.EnumerateArray())
+                {
+                    int cell = Int(loss, "cell");
+                    var initial = new Tackle.Loss(Int(loss, "ap"), Int(loss, "mp"));
+                    tackle[cell] = initial;
+                    if (!loss.TryGetProperty("once", out var mask)) continue;
+                    int once = mask.GetInt32();
+                    int count = System.Numerics.BitOperations.PopCount((uint)once);
+                    var after = loss.GetProperty("after");
+                    if (once <= 0 || count > 3 || cell < 0 || cell >= cells.Length
+                        || after.GetArrayLength() != (1 << count) - 1
+                        || after.GetArrayLength() > remainingCosts)
+                        throw new ArgumentException("Invalid native tackle contact table");
+                    remainingCosts -= after.GetArrayLength();
+                    var costs = new Dictionary<int, Tackle.Loss> { [0] = initial };
+                    foreach (var entry in after.EnumerateArray())
+                    {
+                        if (entry.GetArrayLength() != 3) throw new ArgumentException("Invalid native tackle entry");
+                        int paid = entry[0].GetInt32(), ap = entry[1].GetInt32(), mp = entry[2].GetInt32();
+                        if (paid <= 0 || (paid & once) != paid || ap < 0 || mp < 0
+                            || !costs.TryAdd(paid, new Tackle.Loss(ap, mp)))
+                            throw new ArgumentException("Invalid native tackle cost");
+                    }
+                    nativeTackle ??= new();
+                    nativeTackle.Add(cell, (once, costs));
+                }
             var danger = new Dictionary<int, double>();
             if (boardData.TryGetProperty("movementDanger", out var dangerData))
                 foreach (var row in dangerData.EnumerateArray())
@@ -459,7 +486,8 @@ internal static class Planner
                 SearchContinues = CanFinish,
                 MovementDanger = danger.Values.Any(cost => cost > 0)
                     ? cell => danger.GetValueOrDefault(cell) : null,
-                TrackResourceRoutes = tackle.Values.Any(loss => loss.ActionPoints > 0 || loss.MovementPoints > 0),
+                NativeTackle = nativeTackle,
+                TrackResourceRoutes = nativeTackle != null || tackle.Values.Any(loss => loss.ActionPoints > 0 || loss.MovementPoints > 0),
                 SpellMovementCost = spell => nativeCosts[(spell.Id, spell.Grade)].Mp,
                 SpellWakfuCost = spell => nativeCosts[(spell.Id, spell.Grade)].Wp,
                 HasEstimatedSummonBook = estimatedSummonBooks.Count > 0,

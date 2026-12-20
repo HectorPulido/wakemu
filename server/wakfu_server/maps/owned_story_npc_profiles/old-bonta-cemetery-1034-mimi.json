@@ -1,0 +1,32 @@
+{
+  "schema": "owned-story-npcs-v1",
+  "id": "old-bonta-cemetery-1034-mimi",
+  "controller_id": "old-bonta-cemetery-1034",
+  "map_id": 1034,
+  "policy_version": 1,
+  "quest_id": 2767,
+  "physical_visit": true,
+  "render_requires": [],
+  "requires": ["stadium-discovered"],
+  "npcs": [
+    {
+      "template_id": 2,
+      "reference_id": 3905,
+      "action_ids": [732],
+      "action_criterion": "!IsInFight()",
+      "dialogue_root": 3381,
+      "choice_id": 8365,
+      "choice_type": 8,
+      "objective_id": 5574,
+      "qualified_public_actor": -2251799934992767,
+      "graph": [[3381, 8365, 0], [3381, 8342, 0]],
+      "x": 26,
+      "y": -46,
+      "z": -4,
+      "direction": 3,
+      "interaction_range": 1,
+      "interaction_anchor": {"x": 26, "y": -45, "z": -4},
+      "provenance": "Same cemetery placement, native dialogue and objective as the public stadium conversation. Only the private owner who discovered the stadium can talk to Mimi."
+    }
+  ]
+}

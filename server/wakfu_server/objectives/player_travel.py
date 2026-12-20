@@ -186,16 +186,22 @@ def _eligible(db, identity):
             (identity["account_id"],),
         ).fetchall()
     }
-    now = datetime.now(timezone.utc)
-    result = {}
-    for row in db.execute(
+    definitions = db.execute(
         "SELECT key,definition FROM objectives_definitions ORDER BY key"
-    ).fetchall():
+    ).fetchall()
+    return eligible_rules(
+        definitions, completed, actor["level"], datetime.now(timezone.utc)
+    )
+
+
+def eligible_rules(definitions, completed, level, now):
+    result = {}
+    for row in definitions:
         rule = row["definition"]
         band = rule.get("level_range", {"minimum": 1, "maximum": MAX_CHARACTER_LEVEL})
         if (
             rule["enabled"]
-            and band["minimum"] <= actor["level"] <= band["maximum"]
+            and band["minimum"] <= level <= band["maximum"]
             and all(key in completed for key in rule.get("prerequisite_keys", []))
             and period_key(rule["schedule"], now) is not None
         ):
@@ -225,7 +231,7 @@ def _entrance_target(db, revision, source):
     )
 
 
-def actions(db, identity, action_key=None):
+def actions(db, identity, action_key=None, *, routes=None, rules=None):
     """Resolve authored dungeon entrances independently of public transport stops."""
     requested_dungeon = None
     if action_key is not None:
@@ -239,11 +245,13 @@ def actions(db, identity, action_key=None):
     cost_kamas = configured["value"] if configured else 500
     if type(cost_kamas) is not int or not 1 <= cost_kamas <= 2147483647:
         raise ValueError("Invalid objective travel cost")
-    rules = _eligible(db, identity)
-    routes = db.execute(
-        "SELECT c.configuration->'route' AS route FROM dungeon_runtime_configurations c "
-        "JOIN dungeon_runtime_active_configurations a USING(route_key,policy_version) ORDER BY c.route_key"
-    ).fetchall()
+    if rules is None:
+        rules = _eligible(db, identity)
+    if routes is None:
+        routes = db.execute(
+            "SELECT c.configuration->'route' AS route FROM dungeon_runtime_configurations c "
+            "JOIN dungeon_runtime_active_configurations a USING(route_key,policy_version) ORDER BY c.route_key"
+        ).fetchall()
     # A route can start inside another dungeon. Such an entrance is not a public
     # destination and must not create a new instance-zero copy of a private map.
     private_maps = {row["route"]["start_map_id"] for row in routes}

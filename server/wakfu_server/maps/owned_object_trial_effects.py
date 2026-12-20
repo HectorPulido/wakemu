@@ -3,7 +3,43 @@
 import struct
 
 from wakfu_server.achievements import storage
-from wakfu_server import owned_story_mechanics
+from wakfu_server import owned_story_mechanics, owned_world_light_program
+
+# The native waypoint leads to a different corridor. Keep the frozen trial
+# definitions and their receipts intact and clarify the existing success line.
+_TRIAL_HINTS = {
+    (
+        "huppermage-infiltration-1028",
+        "Infiltrate the Hoodlum hideout. Each accepted step advances all five guards by one patrol cell. Avoid their displayed forward vision and stay away from a guard for two consecutive steps. Use Attack twice from a guard's current rear to neutralize it; doing so near another guard raises the alarm. Reach the far exit at(6,-14,0) or neutralize all five. Guard poses and danger cells update after each step.",
+    ): (
+        "Reach (6, -14) or neutralize all five guards. Each step moves the patrol. "
+        "Avoid the two tiles ahead of each guard and do not stay within two tiles for two steps. "
+        "To take down an isolated guard, use Attack twice from behind without moving."
+    ),
+    (
+        "huppermage-infiltration-1028",
+        "You reached the guards' far exit. Use the native exit to return to the school gardens.",
+    ): (
+        "Infiltration complete. To return to the gardens, stand at (6, -13), then walk "
+        "north onto (6, -14). If already on the exit, step one tile south first."
+    ),
+    (
+        "huppermage-labyrinth-1027",
+        "Use the starting lever at(-2,0) from(-1,0). You have120seconds; each of seven lamps adds30seconds. Collect at least4lights, open the doors with their levers and reach the far exit. Traps return you to the start while time continues.",
+    ): owned_world_light_program.START_HINT
+    + (
+        " You have 120 seconds. Each lamp adds 30 seconds. Collect four to turn "
+        "your light green. Use levers to open doors. Traps send you back without pausing time."
+    ),
+    (
+        "nations-university-amphitheater-1032",
+        "You have the Compendium. Return through the entrance and speak to Jenry.",
+    ): "You have the Compendium. Return through the entrance and speak to Jenry in reception at (0, -2).",
+    (
+        "nations-university-burning-library-1031-investigation",
+        "The Codex has been taken. Defeat the two raiders in the rear aisle, then report back to Jenry in the hall.",
+    ): "The Codex has been taken. Defeat the two raiders in the rear aisle, then report to Jenry in reception at (0, -2).",
+}
 
 
 class Packets(list):
@@ -109,7 +145,9 @@ def executor(selected):
                     raise ValueError(
                         "Trial information must be native text or resolved progress"
                     )
-                packets.append(information(text))
+                packets.append(
+                    information(_TRIAL_HINTS.get((selected.get("id"), text), text))
+                )
             elif kind == "inventory_transfer":
                 # The signed declaration qualifies outputs; the client supplies
                 # only its native object action, never item IDs or quantities.

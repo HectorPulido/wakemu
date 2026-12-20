@@ -2,7 +2,6 @@
 
 import json
 from copy import deepcopy
-from hashlib import sha256
 from pathlib import Path
 import socket
 import struct
@@ -14,22 +13,13 @@ from unittest.mock import Mock, patch
 
 from postgres_case import PostgresCase
 
-
-ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / ".runtime/quest-archetypes/pizza/candidate-native-source"
 ADMISSION_SOURCES = (
     Path(__file__).with_name("fixtures") / "native_pizzlarva_admission_sources.json"
 )
-ENABLED_FIXTURE = SOURCE / "enabled-context-fixture"
 ENABLED_CONFIG = (
-    ENABLED_FIXTURE
-    / "server/wakfu_server/maps/owned_story_profiles/astrub-pizzlarva-885.configuration.json"
+    Path(__file__).resolve().parents[1]
+    / "wakfu_server/maps/owned_story_profiles/astrub-pizzlarva-885.configuration.json"
 )
-ENABLED_ADMISSION = (
-    ENABLED_FIXTURE
-    / "server/wakfu_server/achievements/order_trial_profiles/astrub_pizzlarva_admission.json"
-)
-ENABLED_RECEIPT = ENABLED_FIXTURE / "receipt.json"
 
 
 class _Profiler:
@@ -40,6 +30,63 @@ class _Profiler:
 class NativeOrderTrialOwnedSpawnTests(PostgresCase):
     def test_actual3044_produces_native307_with_original3127_initialization(self):
         self._run_owned_fixture()
+
+    def test_order_callback_resolves_exact_dispatcher_without_retaining_it(self):
+        from weakref import ref
+        from types import SimpleNamespace
+        from wakfu_server import combat_effect_runtime
+        from wakfu_server.combat_runtime_backrefs import resolved_owner
+
+        def probe(case):
+            preview = deepcopy(case.runtime.fight)
+            dispatcher, _ = case.factory(
+                preview, {"native_retained_container": {"present": False}}
+            )
+            handler = dispatcher.native_state_handler
+            self.assertIs(handler.fight, preview)
+            self.assertIs(
+                resolved_owner(handler.native_order_selection_dispatcher), dispatcher
+            )
+
+            class Replacement:
+                _active_ancestors = (1337,)
+
+            replacement = Replacement()
+            resolver, candidates, preflight, selection = deepcopy(
+                (
+                    dispatcher.resolve,
+                    dispatcher.multiple_group_candidates,
+                    dispatcher.pt_preflight,
+                    handler.native_order_selection_dispatcher,
+                ),
+                {id(dispatcher): replacement},
+            )
+            # Keep the handler alive to exercise both the selection edge and
+            # the resolver closures. No cyclic collection should be necessary.
+            pointer = ref(dispatcher)
+            del dispatcher
+            self.assertIsNone(pointer())
+            self.assertIs(handler.fight, preview)
+
+            self.assertIs(resolved_owner(selection), replacement)
+            copied = candidates.__self__
+            self.assertIs(copied, resolver.arguments[1])
+            self.assertIs(preflight.arguments[0], copied.actors)
+            for callback in (resolver, copied.actors, copied.fresh_group_population):
+                self.assertIs(resolved_owner(callback.arguments[0]), replacement)
+            # The spirit-specific branch must read this clone's ancestry.
+            with patch.object(
+                combat_effect_runtime,
+                "_spirit_damage_recipient",
+                side_effect=LookupError("observed copied owner"),
+            ) as spirit:
+                with self.assertRaisesRegex(LookupError, "observed copied owner"):
+                    resolver({}, SimpleNamespace(reference=178276))
+                self.assertEqual(
+                    spirit.call_args.args[2], replacement._active_ancestors
+                )
+
+        self._run_owned_fixture(probe=probe)
 
     def test_diagnostic_original3127_first_larva_turn_invocations(self):
         from wakfu_server.combat_effect_dispatch import EffectDispatcher
@@ -366,13 +413,15 @@ class NativeOrderTrialOwnedSpawnTests(PostgresCase):
                         "owner_turn": owner_turn_index + 1,
                         "turn_id": previous_turn,
                         "larva_before": before,
-                        "larva_after": None
-                        if larva_after is None
-                        else (
-                            larva_after.position,
-                            larva_after.hp,
-                            larva_after.mp,
-                            larva_after.direction,
+                        "larva_after": (
+                            None
+                            if larva_after is None
+                            else (
+                                larva_after.position,
+                                larva_after.hp,
+                                larva_after.mp,
+                                larva_after.direction,
+                            )
                         ),
                         "command": getattr(fight, "native_order_commands", {}).get(
                             str(larva.id)
@@ -387,12 +436,14 @@ class NativeOrderTrialOwnedSpawnTests(PostgresCase):
                             )
                             for event in npc_batch
                         ],
-                        "escape_outcome": None
-                        if outcome is None
-                        else outcome.get("source"),
-                        "escape_native_event": None
-                        if escape_witness is None
-                        else escape_witness["native_event"],
+                        "escape_outcome": (
+                            None if outcome is None else outcome.get("source")
+                        ),
+                        "escape_native_event": (
+                            None
+                            if escape_witness is None
+                            else escape_witness["native_event"]
+                        ),
                         "failure_before": failure_before,
                         "failure_after": owner_failures_after,
                         "area_batch_events": deepcopy(area_batches),
@@ -456,18 +507,12 @@ class NativeOrderTrialOwnedSpawnTests(PostgresCase):
         from wakfu_server.position_buffer import Positions
         from wakfu_server.spells import default_deck
 
-        receipt = json.loads(ENABLED_RECEIPT.read_text())
-        source_bytes = ENABLED_ADMISSION.read_bytes()
-        self.assertEqual(
-            sha256(source_bytes).hexdigest(), receipt["enabled_raw_sha256"]
-        )
-        self.assertEqual(
-            admission.SOURCE_SHA256, receipt["canonical_source_unchanged_sha256"]
-        )
-        capability = admission.validate(json.loads(source_bytes))
+        # Exercise the same reviewed admission and context as a live kitchen.
+        capability = admission.document()
         self.assertTrue(capability["enabled"])
         self.assertEqual(
-            admission.digest(capability), receipt["enabled_canonical_digest"]
+            admission.digest(capability),
+            "53cb5987849218a58b3756acdef65443d22284915e8846a900c016f1cdcb87bd",
         )
         configuration = json.loads(ENABLED_CONFIG.read_text())
         account = self.store.register("native-spawn-owner", "isolated-test-password")[
@@ -480,20 +525,7 @@ class NativeOrderTrialOwnedSpawnTests(PostgresCase):
         self.store.select_character(account, generation, char_id)
         previous_routes = dungeon_instances._ROUTES
         left = right = None
-        source_document = order_context._document
-
-        def fixture_source_document(name, expected_sha256):
-            if name == ENABLED_ADMISSION.name:
-                self.assertEqual(expected_sha256, receipt["enabled_raw_sha256"])
-                self.assertEqual(sha256(source_bytes).hexdigest(), expected_sha256)
-                return json.loads(source_bytes)
-            return source_document(name, expected_sha256)
-
-        source_pin_patch = patch.object(
-            order_context, "_document", side_effect=fixture_source_document
-        )
         try:
-            source_pin_patch.start()
             with self.store.connection() as db:
                 dungeon_runtime_config.install_configuration(db, configuration)
                 db.execute(
@@ -899,7 +931,6 @@ class NativeOrderTrialOwnedSpawnTests(PostgresCase):
                     )
                 )
         finally:
-            source_pin_patch.stop()
             dungeon_instances._ROUTES = previous_routes
             if left is not None:
                 left.close()

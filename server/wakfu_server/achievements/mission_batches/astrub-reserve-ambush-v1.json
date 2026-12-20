@@ -1,0 +1,13 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "astrub-reserve-ambush-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 388,
+  "entries": [
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/astrub-reserve-ambush.v1.json",
+      "sha256": "2d94ab50116c85fd5939b3688345169f9a5694ebd032cb9aa23439d93d253f44"
+    }
+  ]
+}

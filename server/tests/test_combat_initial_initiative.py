@@ -10,7 +10,6 @@ from unittest.mock import patch
 from wakfu_server.combat_state import Actor, Fight
 from wakfu_server.combat_ready import prepare_ready
 
-
 ROOT = Path(__file__).resolve().parents[1] / "wakfu_server"
 
 
@@ -36,6 +35,57 @@ class InitialInitiativeTests(unittest.TestCase):
         fight.ready(2, defer_first_turn=True)
         self.assertEqual(fight.current.id, -9)
         self.assertFalse(any(row["kind"] == "turn_started" for row in fight.events))
+
+    def test_solo_setup_reorders_placement_before_native_first_preparation(self):
+        # Foo Zero: 12847 placed the 102 INIT opponent before the 80 INIT
+        # player. Setup added 25, but SU still promoted the old list on 13477.
+        hero = Actor(7, 0, (2, -29, 72), 100, 8, 4, 80, 100, 1, True)
+        opponent = Actor(-7, 1, (2, -27, 72), 100, 8, 4, 102, 100)
+        fight = Fight(
+            3283,
+            [hero, opponent],
+            {hero.position, opponent.position},
+            {0: {hero.position}, 1: {opponent.position}},
+        )
+        effect = (12613, struct.pack(">iii", fight.id, 1, -1) + b"initiative")
+
+        def setup(preview, action_id):
+            self.assertEqual(preview.order, [-7, 7])
+            preview.actors[7].initiative += 25
+            preview.finalize_initial_turn()
+            return preview, (effect,)
+
+        final, messages, packets = prepare_ready(
+            fight,
+            1,
+            True,
+            initialize=setup,
+            stats_serializer=lambda actor: b"stats",
+            effects_serializer=lambda: b"\0\0",
+        )
+        ops = [opcode for opcode, _ in packets]
+        self.assertNotIn(13477, ops)
+        self.assertEqual(
+            [op for op in ops if op in (12053, 12514, 13337, 12613, 13482)],
+            [12514, 12053, 12514, 13337, 12613, 13482],
+        )
+        # Delivery assigns the initialization packet its own native action ID.
+        self.assertEqual(packets[ops.index(12613)][1][12:], b"initiative")
+        recovery = packets[ops.index(12053)][1]
+        # cvn's 6-byte header and 9-byte controller prefix precede SU.
+        state = recovery[15:]
+        self.assertEqual(struct.unpack_from(">hiB", state), (1, 0, 2))
+        self.assertEqual(struct.unpack_from(">bqqbqq", state, 15), (2, 7, -7, 2, 7, -7))
+        for opcode in (13337, 13482):
+            self.assertEqual(
+                struct.unpack_from(">q", packets[ops.index(opcode)][1], 12)[0], 7
+            )
+        self.assertEqual((final.current.id, final.turn_id), (7, 1))
+        self.assertEqual(
+            (final.actors[7].turn_count, final.actors[-7].turn_count), (1, 0)
+        )
+        self.assertFalse(messages.native_initial_timeline_restore_pending)
+        self.assertFalse(messages.awaiting_ack)
 
     def test_owned_setup_bonus_changes_first_team_once_before_wire_delivery(self):
         fight = self.fight()

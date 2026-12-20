@@ -1,4 +1,4 @@
-"""Bridge an earned Brakmar Galleries environmental success to the mission journal."""
+"""Bridge earned regional environmental successes to the mission journal."""
 
 from hashlib import sha256
 
@@ -12,17 +12,49 @@ MINE_CHAFERS = 4697
 PARENT = 4288
 SURFACE_OBJECTIVE = 9730
 MINE_OBJECTIVE = 9741
+RIKTUS_PLAIN = 79001
+_OBJECTIVES = {(MAP_ID, GALLERIES): MINE_OBJECTIVE, (1134, RIKTUS_PLAIN): 8818}
+_DIDI_DEFINITION = "069d95b64b4bb3dc21a0afcf0f70bbe4932f533bdb73d53a82ac6040948de973"
 
 
 def matches(event, location):
-    return (event["map_id"], event["world_instance_id"], event["region_id"]) == (
-        MAP_ID,
-        0,
-        GALLERIES,
-    ) and (location["map_id"], location["instance_id"], location.get("region_id")) == (
-        MAP_ID,
-        0,
-        GALLERIES,
+    scope = event["map_id"], event["region_id"]
+    return (
+        scope in _OBJECTIVES
+        and event["world_instance_id"] == location["instance_id"] == 0
+        and scope == (location["map_id"], location.get("region_id"))
+    )
+
+
+def _ready(db, character_id, state, region, earned_at):
+    if region == RIKTUS_PLAIN:
+        if not {4257, 4258} <= set(state["running"]) or 8787 not in state["objectives"]:
+            return False
+        # An unacknowledged result from before Didi's assignment cannot count.
+        start = db.execute(
+            """SELECT payload, floor(extract(epoch FROM created_at) * 1000)::bigint AS accepted
+            FROM character_achievement_events WHERE character_id=%s AND event_key=%s""",
+            (character_id, "native-quest-conversation-activation:4258"),
+        ).fetchone()
+        return (
+            start is not None
+            and start["accepted"] <= earned_at
+            and start["payload"]
+            == dict(
+                kind="qualified_native_conversation_activation_v1",
+                quest_id=4258,
+                speaker_id=-2251799934994792,
+                native_definition_sha256=_DIDI_DEFINITION,
+            )
+        )
+    surface_completed = state["completion_dates"].get(str(SURFACE_CHAFERS))
+    return (
+        MINE_CHAFERS in state["running"]
+        and PARENT in state["running"]
+        and SURFACE_OBJECTIVE in state["objectives"]
+        and SURFACE_CHAFERS in state["completed"]
+        and type(surface_completed) is int
+        and earned_at >= surface_completed
     )
 
 
@@ -50,16 +82,10 @@ def settle(db, store, event, participant, delivery, *, location):
     ):
         return []
     state = storage.load_locked(db, character_id)
-    surface_completed = state["completion_dates"].get(str(SURFACE_CHAFERS))
-    already_credited = MINE_OBJECTIVE in state["objectives"]
-    if not already_credited and (
-        MINE_CHAFERS not in state["running"]
-        or PARENT not in state["running"]
-        or SURFACE_OBJECTIVE not in state["objectives"]
-        or SURFACE_CHAFERS not in state["completed"]
-        or type(surface_completed) is not int
-        or earned_at < surface_completed
-    ):
+    map_id, region = event["map_id"], event["region_id"]
+    objective = _OBJECTIVES[map_id, region]
+    already_credited = objective in state["objectives"]
+    if not already_credited and not _ready(db, character_id, state, region, earned_at):
         return []
     entitlement = db.execute(
         """SELECT r.entitlement_id, EXISTS (
@@ -79,7 +105,7 @@ def settle(db, store, event, participant, delivery, *, location):
         AND r.earned_at_ms=%s AND e.map_id=%s AND e.world_instance_id=0
         AND e.region_id=%s AND p.map_id=e.map_id AND p.region_id=e.region_id
         AND p.sealed""",
-        (event["instance_id"], account_id, character_id, earned_at, MAP_ID, GALLERIES),
+        (event["instance_id"], account_id, character_id, earned_at, map_id, region),
     ).fetchone()
     if entitlement is None or not (entitlement["scheduled"] or already_credited):
         return []
@@ -87,20 +113,20 @@ def settle(db, store, event, participant, delivery, *, location):
     if already_credited:
         # The send may fail after the journal transaction commits. Rebuild the
         # absolute objective update only for the same unacknowledged success.
-        receipt = f"mission-toolkit:{EVENT_KIND}:{GALLERIES}:{sha256(token.encode()).hexdigest()}"
+        receipt = f"mission-toolkit:{EVENT_KIND}:{region}:{sha256(token.encode()).hexdigest()}"
         previous = db.execute(
             "SELECT payload FROM character_achievement_events "
             "WHERE character_id=%s AND event_key=%s",
             (character_id, receipt),
         ).fetchone()
         if previous is None or previous["payload"] != dict(
-            kind=EVENT_KIND, reference=GALLERIES, map_id=MAP_ID, quantity=1
+            kind=EVENT_KIND, reference=region, map_id=map_id, quantity=1
         ):
             return []
-        return wire.changes(character_id, state, state, [MINE_OBJECTIVE], [], earned_at)
+        return wire.changes(character_id, state, state, [objective], [], earned_at)
     character = store.character(account_id, character_id, db)
     if character is None or (character["map_id"], character["instance_id"]) != (
-        MAP_ID,
+        map_id,
         0,
     ):
         return []
@@ -110,5 +136,5 @@ def settle(db, store, event, participant, delivery, *, location):
         character,
         token,
         EVENT_KIND,
-        GALLERIES,
+        region,
     )

@@ -1,4 +1,5 @@
 """Adapt the complete embedding session context without another world patch."""
+
 from ..native.native_control import effective_server_controlled
 from wakfu_server.combat_automatic_npc_turn import requires_automatic_npc_turn_end
 from ..planning.team_blackboard import observe, confirm
@@ -84,14 +85,17 @@ def execute(runtime, world_context, runner, *, native_runner_authority=None):
                 bindings["character"],
                 bindings["TEST_MONSTERS_BY_ID"],
                 mailbox,
+                wakeup=getattr(bindings["connection"], "combat_wakeup", None),
                 expected_turn=expected_turn,
                 native_runner_authority=native_runner_authority,
             )
             if status in ("submitted", "capacity"):
                 bindings["record"](
-                    event="combat_background_native_scheduled"
-                    if status == "submitted"
-                    else "combat_background_native_capacity",
+                    event=(
+                        "combat_background_native_scheduled"
+                        if status == "submitted"
+                        else "combat_background_native_capacity"
+                    ),
                     fight_id=shared.fight.id,
                     actor_id=actor_id,
                     turn_id=turn_id,

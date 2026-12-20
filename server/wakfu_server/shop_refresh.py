@@ -41,11 +41,20 @@ def pending(store, account_id, character, generation=None):
         kamas=balance,
     )
     purchased = {order["item_uid"] for order in orders}
-    packets = [
-        insertion(item, notification=True)
-        for item in refreshed["inventory_items"]
-        if item["uid"] in purchased
-    ]
+    previous = {item["uid"]: item for item in character["inventory_items"]}
+    packets = []
+    for item in refreshed["inventory_items"]:
+        uid = item["uid"]
+        if uid not in purchased:
+            continue
+        before = previous.get(uid)
+        if before is None:
+            packets.append(insertion(item, notification=True))
+        elif before["reference"] == item["reference"]:
+            # Publish once per acquired UID, even for several orders before a poll.
+            delta = item["quantity"] - before["quantity"]
+            if delta > 0:
+                packets.append((12470, struct.pack(">qh", uid, delta)))
     from wakfu_server.items.quest_inventory import changes as quest_changes
 
     packets.extend(quest_changes(character, refreshed))
@@ -69,7 +78,7 @@ def pending(store, account_id, character, generation=None):
 def acknowledge(
     store, account_id, character_id, order_ids, generation=None, feedback_revision=None
 ):
-    """Acknowledge only the orders whose packets were sent successfully."""
+    """Return one chat notice for newly acknowledged physical deliveries only."""
     if not order_ids and feedback_revision is None:
         return
     from wakfu_server import shop_feedback
@@ -78,9 +87,23 @@ def acknowledge(
         shop_feedback.acknowledge(
             db, account_id, character_id, generation, feedback_revision
         )
-        db.execute(
-            "UPDATE shop_orders SET notified_at=now() "
+        acknowledged = db.execute(
+            "UPDATE shop_orders AS o SET notified_at=now() "
             "WHERE account_id=%s AND character_id=%s AND id=ANY(%s) "
-            "AND notified_at IS NULL",
+            "AND notified_at IS NULL "
+            "RETURNING EXISTS (SELECT 1 FROM inventory_items i "
+            "WHERE i.uid=o.item_uid AND i.character_id=o.character_id "
+            "AND i.reference=o.item_ref) AS in_bag",
             (account_id, character_id, order_ids),
+        ).fetchall()
+    # Only the winning acknowledgement can send this optional clarification.
+    count = sum(row["in_bag"] for row in acknowledged)
+    if count:
+        from wakfu_server import wire
+
+        message = (
+            "Your purchase went straight to your inventory. No gift to claim."
+            if count == 1
+            else f"{count} purchases went straight to your inventory. No gifts to claim."
         )
+        return 674, wire.chat(dict(id=character_id, name="Shop"), message)

@@ -1,10 +1,66 @@
 """Protocol operations for one lease-bound World session."""
 
+from contextlib import ExitStack
 import socket
 import struct
 import subprocess
 import time
 from .dispatch_result import DispatchResult
+
+# These actions consume a pending snapshot before dispatch. Use the
+# same set when deciding whether a first action already owns replay.
+_READY_ACTIONS = (
+    13331,
+    12366,
+    13578,
+    12772,
+    12296,
+    13686,
+    12870,
+    13220,
+    13284,
+    13481,
+    1156,
+    1031,
+    1074,
+    1066,
+    13074,
+    13224,
+    13188,
+    13831,
+    13140,
+    12997,
+    13037,
+    12510,
+    12593,
+    12203,
+    12781,
+    13406,
+    12027,
+    13113,
+    784,
+    657,
+    672,
+    799,
+    12449,
+    12787,
+    13993,
+    12294,
+)
+
+
+def _initial_public_scene(state):
+    """Identify a public join that will replay before this request finishes."""
+    character = state.character
+    if (
+        (state.opcode != 14689 and state.opcode not in _READY_ACTIONS)
+        or state.fight is not None
+        or state.combat_session is not None
+        or character["map_id"] == 9
+        or character.get("instance_id", 0) != 0
+    ):
+        return None
+    return character["id"], state.generation, character["map_id"], 0
 
 
 class ProtocolSessionMixin:
@@ -29,8 +85,24 @@ class ProtocolSessionMixin:
         """Fence world actions with durable position while combat owns its own state."""
         character = self.state.character
         opcode = self.state.opcode
+        pending = getattr(self.state, "pending_inventory_refresh", None)
+        if pending is not None and (
+            character is None
+            or pending
+            != (self.state.account_id, self.state.generation, character["id"])
+        ):
+            self.state.pending_inventory_refresh = pending = None
         if character is None or opcode in (13331, 12925):
             # The return ACK handler owns its position checkpoint and retry.
+            return True
+        if (
+            opcode in (13003, 12010)
+            and pending is None
+            and self.state.service == "world"
+        ):
+            # After map load the client advertises locale and chat languages.
+            # Neither consumes a position. Keep normal dispatch diagnostics
+            # and the separate checkpoint for a pending inventory correction.
             return True
         if self.state.fight is not None and opcode in (
             12161,
@@ -68,13 +140,24 @@ class ProtocolSessionMixin:
                     13222,
                     13241,
                     13520,
+                    14689,
                 ):
                     raise
-                # A background checkpoint can win the gate just after the
-                # approach move. Let it finish before retrying admission once.
-                with self.runtime.POSITIONS.account_barrier(
-                    self.state.account_id, timeout=0.15
-                ):
+                # Walking onto a portal can coincide with the previous move's
+                # SQL commit and Redis acknowledgement. Allow one more wait
+                # for that account lock only, before retrying the flush once.
+                with ExitStack() as admission:
+                    barrier = self.runtime.POSITIONS.account_barrier
+                    try:
+                        admission.enter_context(
+                            barrier(scope["account_id"], timeout=0.15)
+                        )
+                    except PositionOwnerBusy:
+                        if opcode != 12296 or self.state.fight is not None:
+                            raise
+                        admission.enter_context(
+                            barrier(scope["account_id"], timeout=0.15)
+                        )
                     self.runtime.flush_positions(**scope)
             if (
                 opcode in (12058, 12296, 12535, 13222)
@@ -92,11 +175,27 @@ class ProtocolSessionMixin:
                 self.state.service,
                 674,
                 self.runtime.wire.chat(
-                    dict(character, name="Consola local"),
-                    "Guardado de posición en curso. Reintenta la acción.",
+                    dict(character, name="Local console"),
+                    "Saving your position. Please try the action again.",
                 ),
             )
+            if opcode == 12804 and self.state.loaded:
+                self.restore_rejected_inventory_move()
             return False
+        if pending is not None and self.state.loaded:
+            self.restore_rejected_inventory_move()
+            if opcode == 12804:
+                # A second optimistic move used an uncorrected source slot.
+                self.runtime.send(
+                    self.state.connection,
+                    self.state.service,
+                    674,
+                    self.runtime.wire.chat(
+                        dict(character, name="Local console"),
+                        "Wait for your bags to refresh, then move the item again.",
+                    ),
+                )
+                return False
         return True
 
     def handle_handshake(self):
@@ -496,7 +595,9 @@ class ProtocolSessionMixin:
                             self.state.character, self.state.body
                         )
                     )
-                gateway = activation(self.state.character, self.state.body)
+                gateway = activation(
+                    self.state.character, self.state.body, store=self.runtime.STORE
+                )
             except ValueError as error:
                 self.runtime.record(
                     event="seasonal_gateway_rejected",
@@ -601,9 +702,10 @@ class ProtocolSessionMixin:
         ):
             seat_phase, seat_occupation = struct.unpack(">Bh", self.state.body)
             if seat_occupation == 16:
-                if seat_phase == 3:
+                # Clicking the floor while seated sends phase 2. The client
+                # waits for stop 12088 before it will send a movement path.
+                if seat_phase in (2, 3):
                     self.cancel_environment()
-                # Phase2 completes the sitting animation; occupancy remains.
                 return DispatchResult.CONTINUE
         if self.state.flora_ticket is not None and self.state.opcode in (
             13331,
@@ -695,45 +797,21 @@ class ProtocolSessionMixin:
         if (
             self.state.selected
             and not self.state.loaded
-            and self.state.opcode
-            in (
-                14689,
-                13331,
-                12366,
-                13578,
-                12772,
-                12296,
-                13686,
-                12870,
-                13220,
-                13284,
-                13481,
-                1156,
-                1031,
-                1074,
-                1066,
-                13074,
-                13224,
-                13188,
-                13831,
-                13140,
-                12997,
-                13037,
-                12510,
-                12593,
-                12203,
-                12781,
-                13406,
-                12027,
-                13113,
-                784,
-                657,
-                672,
-                799,
-                12449,
-                12787,
-                13993,
-                12294,
+            and (
+                self.state.opcode in _READY_ACTIONS
+                or self.state.opcode
+                in (
+                    14689,
+                    12767,  # Inventory move and equipment changes.
+                    12804,
+                    12995,  # Harvest, dialogue and encounter requests.
+                    13222,
+                    12058,
+                    12535,
+                    13130,
+                    13241,
+                    12197,
+                )
             )
         ):
             from wakfu_server import astrub_arrival_scene
@@ -807,20 +885,15 @@ class ProtocolSessionMixin:
                     self.state.character,
                     generation=self.state.generation,
                 )
-            initial_public_ready = (
-                self.state.opcode == 14689
-                and self.state.character["map_id"] != 9
-                and self.state.character.get("instance_id", 0) == 0
-            )
+            joined_scene = _initial_public_scene(self.state)
             self.runtime.join_world(
                 self.state.generation,
                 self.state.connection,
                 self.state.character,
-                # The public ready request will replay these dynamic creates
-                # later in this dispatch. Cached-map first actions still get
-                # their immediate scene.
-                defer_scene_snapshot=initial_public_ready,
-                scene_replay_in_request=initial_public_ready,
+                # A cached-map first action can own this replay too. Other
+                # first actions still need immediate dynamic creates.
+                defer_scene_snapshot=joined_scene is not None,
+                scene_replay_in_request=joined_scene is not None,
             )
             self.runtime.acknowledge_rift_login_bootstrap(
                 self.state.account_id, self.state.generation, self.state.character
@@ -976,7 +1049,11 @@ class ProtocolSessionMixin:
             # Bootstrap can arrive before the client finishes loading its
             # scene. Initial login needs the same complete post-load replay
             # as map transitions, even when no movement request follows.
-            self.mark_static_sync_pending(player_roster_delivered=initial_public_ready)
+            # Login recovery can replace the destination after the first join.
+            self.mark_static_sync_pending(
+                player_roster_delivered=joined_scene is not None
+                and joined_scene == _initial_public_scene(self.state)
+            )
             if (
                 self.state.character["map_id"] == 1361
                 and self.state.fight is None
@@ -1047,45 +1124,7 @@ class ProtocolSessionMixin:
         if (
             self.state.loaded
             and self.state.world_snapshot_pending
-            and self.state.opcode
-            in (
-                13331,
-                12366,
-                13578,
-                12772,
-                12296,
-                13686,
-                12870,
-                13220,
-                13284,
-                13481,
-                1156,
-                1031,
-                1074,
-                1066,
-                13074,
-                13224,
-                13188,
-                13831,
-                13140,
-                12997,
-                13037,
-                12510,
-                12593,
-                12203,
-                12781,
-                13406,
-                12027,
-                13113,
-                784,
-                657,
-                672,
-                799,
-                12449,
-                12787,
-                13993,
-                12294,
-            )
+            and self.state.opcode in _READY_ACTIONS
         ):
             self.sync_loaded_world_snapshot(force=True)
         self.state.rift_start_run = None

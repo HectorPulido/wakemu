@@ -1,4 +1,5 @@
 """Publish the complete reviewed NPC candidate through its real SQL installer."""
+
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -24,6 +25,11 @@ class QuestNpcPublicationPostgresTests(PostgresCase):
     ):
         document = json.loads(SOURCE.read_text())
         actors = [p["row"]["actor_id"] for p in document["placements"]]
+        native = {
+            p["row"]["actor_id"]
+            for p in document["placements"]
+            if "existing_native_actor" in p
+        }
         qualified = [p for p in document["placements"] if p.get("native_opening_roots")]
         self.assertGreaterEqual(len(qualified), 4)
         quest_npc.source_contract_digest.cache_clear()
@@ -42,13 +48,15 @@ class QuestNpcPublicationPostgresTests(PostgresCase):
                 self.assertEqual(summary["bindings"], len(document["bindings"]))
                 published = quest_npc.publication(db)
                 self.assertEqual(published[0], document)
-                self.assertEqual(
-                    db.execute(
-                        "SELECT count(*) AS n FROM world_dialogue_npcs WHERE actor_id=ANY(%s)",
-                        (actors,),
-                    ).fetchone()["n"],
-                    len(actors),
-                )
+                # Overlays keep their existing native actor. They do not
+                # require a second physical row in the dialogue table.
+                rows = db.execute(
+                    "SELECT actor_id FROM world_dialogue_npcs WHERE actor_id=ANY(%s) AND enabled "
+                    "UNION ALL SELECT actor_id FROM world_native_npc_placements "
+                    "WHERE actor_id=ANY(%s) AND enabled",
+                    (sorted(set(actors) - native), sorted(native)),
+                ).fetchall()
+                self.assertCountEqual([r["actor_id"] for r in rows], actors)
 
                 malformed = deepcopy(document)
                 target = next(

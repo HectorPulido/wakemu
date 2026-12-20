@@ -8,10 +8,22 @@ import math
 import struct
 from datetime import datetime
 from functools import lru_cache
+from .native_interior_territories import INTERIOR_TERRITORIES
 from .territory_cells import region_at
 
 WEATHER = ("ABSENT", "LIGHT", "HEAVY", "STORM")
 _UNSET = object()
+
+
+def presentation_payload(map_id, region_id, payload):
+    """Clear precipitation on 13948 delivery without changing simulated weather."""
+    # The leading native identity is opaque. Match the exact territory from
+    # worlds.lib, independent of ownership and the instance's public/private scope.
+    if (map_id, region_id) not in INTERIOR_TERRITORIES:
+        return payload
+    # Both callers validated the 37-byte ctm body. Send ABSENT even on first
+    # entry so outdoor precipitation cannot linger after crossing a door.
+    return payload[:-4] + struct.pack(">i", WEATHER.index("ABSENT"))
 
 
 def decode(payload):
@@ -484,6 +496,7 @@ def publish_to_world(world, event):
     if type(payload) is not bytes or decode(payload)["weather"] != event.get("weather"):
         raise ValueError("Inconsistent weather publication event")
     _require_known_territory(event["map_id"], event["region_id"])
+    payload = presentation_payload(event["map_id"], event["region_id"], payload)
     delivered = 0
     failed = 0
     for snapshot in world.snapshot():

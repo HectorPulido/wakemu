@@ -4,11 +4,11 @@ A creation group closes asynchronously. Its original12502/aUM is the native
 completion witness;13510 here never invents or advances an authoritative turn.
 All later public batches remain ordered behind this private presentation.
 """
+
 from collections import deque
 from dataclasses import dataclass, field
 import struct
 import time
-
 
 MAX_BUFFER_BYTES = 8 * 1024 * 1024
 MAX_BUFFER_BATCHES = 256
@@ -30,6 +30,7 @@ class BirthPresentation:
     resume_packets: tuple
     marker_packets: tuple = ()
     canonical_marker: bool = False
+    deferred_marker: tuple = ()
 
     def __post_init__(self):
         if (
@@ -48,6 +49,17 @@ class BirthPresentation:
 
         native_packets(self.resume_packets)
         native_packets(self.marker_packets)
+        if self.deferred_marker:
+            native_packets(self.deferred_marker)
+            if (
+                self.canonical_marker
+                or not self.marker_packets
+                or tuple(op for op, _ in self.deferred_marker) != (12502, 13420)
+                or len(self.deferred_marker[0][1]) != 28
+                or struct.unpack_from(">q", self.deferred_marker[0][1], 12)[0]
+                not in self.actor_ids
+            ):
+                raise ValueError("Invalid deferred summon turn-end marker")
         if any(opcode not in (12502, 13420) for opcode, _ in self.marker_packets):
             raise ValueError(
                 "Reconnect witness requires original end-turn presentation"

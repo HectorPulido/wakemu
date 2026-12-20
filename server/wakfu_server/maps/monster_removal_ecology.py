@@ -3,10 +3,11 @@
 The caller determines victory from the resolved fight. This module neither
 executes combat actions nor decides winners, damage, spells or turn order.
 """
+
 from collections import Counter
 from psycopg.pq import TransactionStatus
 
-from .ecology_population import snapshot
+from .ecology_population import quest_source_groups, snapshot
 from .ecology_policy import decision
 from .ecology_feedback import describe, information
 from .personal_ecology import apply
@@ -93,7 +94,9 @@ def finish(
         return {"applied": True, "packets": [], "receipts": []}
     evaluations = []
     unresolved = False
-    if defeated:
+    # Source-triggered enemies have a normal combat lease but were never
+    # wildlife. Settle the lease below without counting a regional removal.
+    if defeated and not quest_source_groups(db, *key[:2], (row,)):
         population = snapshot(
             db,
             *key[:2],
@@ -148,8 +151,8 @@ def finish(
     if unresolved:
         packets.append(
             information(
-                "Ecosistema: grupo retirado. No se pudo determinar su población regional; "
-                "no se aplica un cambio de afinidad Wakfu/Stasis sin esos datos."
+                "Monster group removed. Regional population data is unavailable. "
+                "Your Wakfu/Stasis affinity is unchanged."
             )
         )
     return {"applied": True, "packets": packets, "receipts": receipts}

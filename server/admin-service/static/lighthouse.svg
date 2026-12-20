@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 750" fill="none">
+  <defs>
+    <path id="star" fill="#ffda78" d="M0-10 2-2 9 0 2 2 0 10-2 2-9 0-2-2Z"/>
+    <g id="pine">
+      <path fill="#10343b" d="M-3 0v-16h6V0l-3 2z"/>
+      <path fill="#149383" d="M0-79-14-46h4l-10 21h5l-9 15 24 7 24-7-9-15h5l-10-21h4z"/>
+      <path fill="#0b5554" d="M0-79v76l24-7-9-15h5l-10-21h4z"/>
+      <path fill="#51b698" d="M0-79-14-46-4-55zM-10-46-20-25-5-34zM-15-25-24-10-7-16z"/>
+    </g>
+    <g id="reef">
+      <path fill="#215a62" d="M0 0 35-18 70 0 35 18z"/>
+      <path fill="#1b4c55" d="M0 0v16l35 18V18z"/>
+      <path fill="#0f313d" d="M70 0v16L35 34V18z"/>
+    </g>
+    <path id="ripple" d="m-17 0 17 8 17-8" stroke="#4a9991" stroke-width="2" stroke-linecap="round"/>
+  </defs>
+  <g stroke="#357478">
+    <circle cx="330" cy="376" r="280" stroke-dasharray="3 9"/>
+    <circle cx="330" cy="376" r="258"/>
+    <circle cx="330" cy="376" r="246" stroke-dasharray="1 15" stroke-width="7"/>
+    <path d="M330 68v73m0 500v46M30 376h63m474 0h63"/>
+  </g>
+  <use href="#star" x="330" y="94"/>
+  <use href="#star" x="490" y="230"/>
+  <use href="#star" x="180" y="175"/>
+  <use href="#star" x="108" y="348"/>
+  <use href="#star" x="547" y="520"/>
+  <use href="#star" x="200" y="566"/>
+  <g fill="#9dd4c5">
+    <circle cx="426" cy="185" r="3"/><circle cx="238" cy="133" r="2.5"/><circle cx="195" cy="243" r="2"/>
+    <circle cx="135" cy="310" r="3"/><circle cx="557" cy="301" r="2.5"/><circle cx="395" cy="123" r="2"/>
+    <circle cx="572" cy="419" r="3"/><circle cx="88" cy="474" r="2"/><circle cx="489" cy="567" r="2"/>
+  </g>
+  <path d="M331 263 68 207 32 311 331 274z" fill="#ffdc7b" opacity=".13"/>
+  <path d="M130 426 323 320 544 435 334 550z" fill="#5bc8ad" opacity=".15"/>
+  <use href="#reef" transform="translate(90 451)"/>
+  <use href="#reef" transform="translate(481 473) scale(.85)"/>
+  <use href="#reef" transform="translate(443 529) scale(.55)"/>
+  <use href="#ripple" x="178" y="508"/><use href="#ripple" x="201" y="538"/><use href="#ripple" x="414" y="571"/>
+  <use href="#ripple" x="107" y="425"/><use href="#ripple" x="537" y="443"/>
+  <path fill="#2e7374" d="M149 401v49l42 21v21l46 23v-11l51 26v20l46 24V438z"/>
+  <path fill="#1d5159" d="M191 423v69l46 23v-69zm97 39v88l46 24v-78z"/>
+  <path fill="#0c3039" d="M334 472v102l52-26v-14l48-24v-18l38-19v11l46-23v-60z"/>
+  <path fill="#1c4d54" d="M386 463v71l48-24v-70zm86-41v62l46-23v-60z"/>
+  <path fill="#26917c" d="M149 401 334 308 518 401v18l-184 93-185-93z"/>
+  <path fill="#77c59e" d="M149 401 334 308 518 401 334 494z"/>
+  <path fill="#b6dd9e" d="m149 401 185-93 53 27-185 93z"/>
+  <path fill="#ffe0a0" d="m290 397 25-12 82 41-42 22 40 15-26 14-66-29 42-22z"/>
+  <use href="#pine" transform="translate(218 396) scale(.9)"/>
+  <use href="#pine" transform="translate(250 379) scale(1.15)"/>
+  <use href="#pine" transform="translate(250 420) scale(.72)"/>
+  <use href="#pine" transform="translate(441 389) scale(1.1)"/>
+  <use href="#pine" transform="translate(463 410) scale(.77)"/>
+  <use href="#pine" transform="translate(415 412) scale(.86)"/>
+  <path fill="#29626a" d="m275 387 56-27 56 27v14l-56 27-56-27z"/>
+  <path fill="#faf1d6" d="m275 387 56-27 56 27-56 27z"/>
+  <path fill="#fff2ce" d="m299 296 32 13v94l-46-22z"/>
+  <path fill="#c58c58" d="m363 296-32 13v94l46-22z"/>
+  <path fill="#e36945" d="M295 319 331 335v34l-41-20z"/>
+  <path fill="#b84f38" d="M367 319 331 335v34l41-20z"/>
+  <path fill="#173e47" d="M303 389v-16q2-11 12 0l2 23zm40-40v-11l7-4v11zM309 314v-11l7 4v11z"/>
+  <path fill="#d08f47" d="m280 280 51-22 51 22v12l-51 24-51-24z"/>
+  <path fill="#ffdb83" d="m280 280 51-22 51 22-51 24z"/>
+  <path fill="#fff8ba" d="M301 241h60v40l-30 14-30-14z"/>
+  <path fill="#ffbd48" d="M361 241v40l-30 14v-38z"/>
+  <path d="M301 241v40l30 14 30-14v-40m-30 54v-41" stroke="#1b5058" stroke-width="5"/>
+  <path fill="#f29d48" d="m289 239 42-47 42 47-42 22z"/>
+  <path fill="#be5235" d="M331 192v69l42-22z"/>
+  <path d="M331 197v-38" stroke="#ffe19c" stroke-width="4"/>
+  <path fill="#f5b949" d="M333 159h39l-12 10 12 10h-39z"/>
+  <path d="m186 229 119 35-122 16" stroke="#ffe19c" stroke-opacity=".65" stroke-width="1.5"/>
+</svg>

@@ -2,6 +2,7 @@
 
 No fallback execution modes, realtime clocks, delayed effects or trigger values.
 """
+
 from .combat_effects import _integer, _varint
 from .combat_parameters import parameter_value, _float32, _integer as java_integer
 import math
@@ -172,8 +173,15 @@ def native_state_timeline(fight, clock_actor_id, *, current_phase=None):
                 from .combat_summon_retirement import retired_summon_actor
 
                 registered_retired = retired_summon_actor(fight, clock_actor_id)
+        # An active faW can trigger its own states and cast timed effects.
+        # It keeps its own UID and SU's absent index, never its owner's turn.
         if not registered_off_play and not registered_retired:
-            raise ValueError("Missing state clock actor")
+            from .combat_state_managers import registered_fake_fighter_manager
+
+            if clock_actor is not None or not registered_fake_fighter_manager(
+                fight, clock_actor_id
+            ):
+                raise ValueError("Missing state clock actor")
     # SU.bhN counts cycles. A repeated activation increments turn_count but
     # must not advance retained timers, including after the base is restored.
     round_number = getattr(fight, "native_timeline_round", actor.turn_count)
@@ -241,9 +249,9 @@ class NativeEffectTimingProvider:
             existing_state_from_definition(
                 dict(
                     definition,
-                    protected=definition["protected"]
-                    if e.protected is None
-                    else e.protected,
+                    protected=(
+                        definition["protected"] if e.protected is None else e.protected
+                    ),
                 ),
                 e.level,
             )

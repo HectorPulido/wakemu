@@ -1,4 +1,5 @@
 """Reconnect constructs each summon before authoritative timeline restoration."""
+
 from copy import deepcopy
 from types import SimpleNamespace
 import struct
@@ -62,6 +63,122 @@ def timeline_fields(data):
 
 
 class ReconnectSummonTimelineTests(unittest.TestCase):
+    def test_unpublished_start_birth_waits_for_original_begin_batch(self):
+        from wakfu_server.combat_runtime_messages import RuntimeMessages
+
+        fight, summon, shared = fixture(False)
+        fight.order = [100, summon.id, 200, -200]
+        fight.turn_index = 2
+        runtime = shared.runtime = RuntimeMessages(fight, clock=lambda: 0.0)
+        runtime.awaiting_ack = 12
+        shared.ack = SimpleNamespace(turn=12, received=set())
+        marker = (12502, struct.pack(">iiiqii", fight.id, 10, -1, 100, -1, 0))
+        shared.reconnect_turn_end_packets = (
+            marker,
+            (13420, struct.pack(">i", fight.id)),
+        )
+        birth = fight.native_summon_creation_deliveries[summon.id]
+        creation = (birth["opcode"], bytes.fromhex(birth["payload_hex"]))
+        runtime.pending = [
+            (13337, struct.pack(">iiiqq", fight.id, 11, -1, 200, 30000)),
+            creation,
+            (13482, struct.pack(">iiiqq", fight.id, 12, -1, 200, 30000)),
+        ]
+        packets = owned_snapshot(
+            fight,
+            shared,
+            SimpleNamespace(account_id=1, character_id=100),
+            actor_payload=lambda *args: (b"owned-stats", bytes(2)),
+        )
+        self.assertNotIn(creation, packets)
+        self.assertEqual(packets[-2], marker)
+        self.assertFalse(hasattr(packets, "presentation"))
+        phase, orders, progress, cursor, counter = timeline_fields(
+            decode_bootstrap(packets[0][1])["myG"]
+        )
+        self.assertEqual((phase, orders[0][cursor], counter), (1, 100, 12))
+        self.assertEqual(orders[0][cursor + 1], 200)
+        self.assertNotIn(summon.id, orders[0])
+        self.assertNotIn(summon.id, progress)
+        self.assertEqual(runtime.pending.count(creation), 1)
+
+    def test_ending_summon_uses_real_base_marker_then_its_own_ack(self):
+        from collections import deque
+        from wakfu_server.combat_reconnect_birth_stage import PendingBirthPresentation
+        from wakfu_server.combat_runtime_messages import RuntimeMessages
+        from wakfu_server.combat_shared import Registry, Session, SharedFight
+
+        fight, summon, view = fixture(False)
+        # A real summon ends 12, then the pending pair must start 13 once.
+        fight.order = [100, summon.id, 200, -200]
+        fight.turn_index = 2
+        runtime = RuntimeMessages(fight, clock=lambda: 0.0)
+        owner = Session(1, 100, "replacement", 1134, 0)
+        shared = SharedFight(fight, 1134, 0, runtime, join_context=view.join_context)
+        registry = Registry(lambda session: session == owner)
+        registry.fights[fight.id] = shared
+        shared.participants = {1: owner}
+        shared.connected = {1}
+        shared.outboxes = {1: deque()}
+        flush = (13420, struct.pack(">i", fight.id))
+
+        def ending(counter, actor):
+            runtime.awaiting_ack = counter
+            packet = (
+                12502,
+                struct.pack(">iiiqii", fight.id, counter, -1, actor, -1, 0),
+            )
+            registry.publish(fight.id, owner, (packet, flush))
+            registry.drain(fight.id, owner)
+            return packet
+
+        previous = ending(11, 100)
+        canonical = ending(12, summon.id)
+        shared.ack.arm(12, (owner,))
+        runtime.pending = [
+            (op, struct.pack(">iiiqq", fight.id, op, -1, fight.current.id, 30000))
+            for op in (13337, 13482)
+        ]
+        packets = owned_snapshot(
+            fight, shared, owner, actor_payload=lambda *args: (b"owned-stats", bytes(2))
+        )
+        initial = timeline_fields(decode_bootstrap(packets[0][1])["myG"])
+        self.assertEqual(
+            (initial[0], initial[-1], initial[1][0][initial[3]]), (1, 11, 100)
+        )
+        self.assertIn(previous, packets)
+        self.assertNotIn(canonical, packets)
+        shared.reconnect_presentations[1] = PendingBirthPresentation.bind(
+            owner, packets.presentation
+        )
+
+        def release(candidate, staged, body):
+            return staged.acknowledge_turn(body)
+
+        self.assertFalse(
+            registry.acknowledge(fight.id, owner, struct.pack(">i", 11), release)
+        )
+        self.assertEqual(shared.ack.turn, 12)
+        self.assertFalse(shared.ack.received)
+        tail = registry.drain(fight.id, owner)[0].packets
+        self.assertEqual(tail[-2:], (canonical, flush))
+        self.assertEqual(tail[-3][0], 12053)
+        phase, orders, _, index, turn = timeline_fields(tail[-3][1][15:])
+        self.assertEqual((phase, turn, orders[0][index]), (1, 12, summon.id))
+        self.assertEqual(orders[0][index + 1], 200)
+        self.assertTrue(
+            registry.acknowledge(fight.id, owner, struct.pack(">i", 12), release)
+        )
+        self.assertEqual(
+            [
+                op
+                for batch in registry.drain(fight.id, owner)
+                for op, _ in batch.packets
+            ],
+            [13337, 13482],
+        )
+        self.assertEqual((shared.fight.turn_id, shared.fight.current.id), (13, 200))
+
     def test_original_pending_or_historical_marker_keeps_real_counter_and_owner(self):
         for pending, historical_actor in ((True, 100), (False, 100), (False, 999999)):
             with self.subTest(pending=pending, historical_actor=historical_actor):

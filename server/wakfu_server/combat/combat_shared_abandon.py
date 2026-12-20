@@ -1,8 +1,15 @@
 """Last-living-owner shared abort with real per-account exit continuations."""
+
 from collections import deque
 from copy import deepcopy
 
-from .combat_pve_withdraw import Withdrawal, _clone_runtime, live_owner_accounts, plan
+from .combat_pve_withdraw import (
+    Withdrawal,
+    _clone_runtime,
+    initial_actor_snapshot,
+    live_owner_accounts,
+    plan,
+)
 from .combat_terminal_metadata import registered_summon_actor_ids
 
 
@@ -174,7 +181,7 @@ def prepare(store, registry, session, character, body, *, groups=None, shared=No
                 private,
                 tuple(packets),
                 (),
-                deepcopy(root),
+                initial_actor_snapshot(root),
                 root_ids,
                 False,
             ),

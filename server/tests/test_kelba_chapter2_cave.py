@@ -1,7 +1,10 @@
 """Representative contracts for the native Kelba chapter-two cave slice."""
+
 from contextlib import nullcontext
+from datetime import datetime, timezone
 import json
 from pathlib import Path
+import struct
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -20,6 +23,69 @@ def load(path):
 
 
 class KelbaChapterTwoCaveTests(unittest.TestCase):
+    def test_both_entry_quests_play_all_scenes_then_replace_cinematic_kabrok(self):
+        from wakfu_server import owned_story_npcs
+        from wakfu_server.achievements import owned_quest_encounters
+        from wakfu_server.combat_monster_world import remove_message
+
+        controller = owned_story_controller
+        selected = controller.policy(load(STORY / "kelba-cave-952.configuration.json"))
+        instance = (1 << 57) + 31
+        owner = dict(id=91, map_id=952, instance_id=instance, x=-1, y=0, z=0)
+        model = owned_story_npcs.actor_id(instance, 900)
+        speaker = owned_story_npcs.actor_id(instance, 1)
+        db, store = Mock(), Mock()
+        db.execute.return_value.fetchone.return_value = {"context_policy_version": 1}
+        store.now.return_value = datetime.now(timezone.utc)
+        for quest, objective in ((2547, 5046), (2548, 5047)):
+            completed = set()
+            state = dict(running=[quest], completed=[], objectives=[], variables={})
+
+            def record(_db, _owner, _key, receipt):
+                completed.add(receipt["step"])
+                return True
+
+            with (
+                self.subTest(quest=quest),
+                patch.object(controller, "_scope", return_value=(selected, completed)),
+                patch.object(controller, "recognizes_instance", return_value=True),
+                patch.object(controller.storage, "load_locked", return_value=state),
+                patch.object(controller.storage, "record_event", side_effect=record),
+                patch.object(
+                    tutorial_presentation_once, "claim_group_event", return_value=True
+                ),
+                patch.object(
+                    owned_quest_encounters, "_advance", return_value=[]
+                ) as earn,
+            ):
+                for step in selected["steps"]:
+                    outcome = controller._settle(
+                        db,
+                        store,
+                        owner,
+                        selected,
+                        completed.copy(),
+                        kind=step["kind"],
+                        reference=step["reference"],
+                        evidence={},
+                        apply_effects=owned_story_mechanics.executor(selected),
+                    )
+                    packets = outcome["packets"]
+                    event = step["effects"][0]["event"]
+                    if event != 19799:
+                        earn.assert_not_called()
+                        self.assertEqual(
+                            packets[-1],
+                            (13411, struct.pack(">BiiBq", 0, event, 1967, 1, model)),
+                        )
+                self.assertEqual(earn.call_count, 1)
+                self.assertEqual(earn.call_args.args[4], objective)
+                self.assertEqual(packets[-2], remove_message([model]))
+                self.assertEqual(packets[-1][0], 12608)
+                self.assertEqual(
+                    struct.unpack_from(">q", packets[-1][1], 3)[0], speaker
+                )
+
     def test_discovery_requires_original_cinematic_before_separate_native_talk(self):
         policy = owned_story_controller.policy(
             {

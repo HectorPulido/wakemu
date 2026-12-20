@@ -2,6 +2,9 @@
 
 import hashlib
 import json
+from collections import OrderedDict
+from copy import deepcopy
+from threading import Lock
 
 from .dungeon_catalog import DungeonPlan, MonsterRoster, RoomPlan
 from .dungeon_capacity import MAX_DUNGEON_MONSTERS
@@ -384,25 +387,27 @@ def active_configuration(db, route_key):
     return pinned_configuration(db, route_key, selected["policy_version"])
 
 
-def pinned_configuration(db, route_key, version, *, expected_plan_hash=None):
-    if type(version) is not int or version <= 0:
-        raise ValueError("Invalid pinned dungeon configuration version")
-    row = db.execute(
-        "SELECT configuration AS value FROM dungeon_runtime_configurations "
-        "WHERE route_key=%s AND policy_version=%s",
-        (route_key, version),
-    ).fetchone()
-    if row is None:
-        raise ValueError("Selected dungeon runtime configuration is missing")
-    config = row["value"]
+# Migration 114 makes each version immutable. Recheck visibility and the
+# physical row in the same statement that supplies JSON on a miss. This also
+# distinguishes an uncommitted insert later rolled back or a replaced table.
+_PINNED_SQL = """
+    SELECT revision, CASE WHEN revision = %s::text THEN NULL ELSE configuration END AS value
+    FROM (
+        SELECT ROW(current_database(), pg_postmaster_start_time(),
+                   tableoid, xmin, ctid)::text AS revision, configuration
+        FROM dungeon_runtime_configurations
+        WHERE route_key=%s AND policy_version=%s
+    ) AS pinned
+"""
+_PINNED = OrderedDict()
+_PINNED_LOCK = Lock()
+_MAX_PINNED = 2
+
+
+def _validated_configuration(config, route_key, version):
     if config["route"]["key"] != route_key or config["version"] != version:
         raise ValueError("Selected dungeon runtime identity conflicts")
     plan_from_configuration(config)
-    if (
-        expected_plan_hash is not None
-        and config["compiled_plan"]["document_sha256"] != expected_plan_hash
-    ):
-        raise ValueError("Pinned dungeon roster differs from existing run")
     if (
         canonical_hash(config["topology"]) != config["evidence_hashes"]["topology"]
         or canonical_hash(config["route"]) != config["evidence_hashes"]["route"]
@@ -426,3 +431,46 @@ def pinned_configuration(db, route_key, version, *, expected_plan_hash=None):
             ),
         )
     return config
+
+
+def pinned_configuration(db, route_key, version, *, expected_plan_hash=None):
+    if type(version) is not int or version <= 0:
+        raise ValueError("Invalid pinned dungeon configuration version")
+    info = getattr(db, "info", None)
+    cached = None
+    if isinstance(getattr(info, "host", None), str):
+        key = (info.host, info.port, info.dbname, info.user, route_key, version)
+        with _PINNED_LOCK:
+            cached = _PINNED.get(key)
+            if cached is not None:
+                _PINNED.move_to_end(key)
+        revision = cached[0] if cached is not None else None
+        row = db.execute(_PINNED_SQL, (revision, route_key, version)).fetchone()
+    else:
+        # Adapters without a PostgreSQL source identity cannot share snapshots.
+        key = None
+        row = db.execute(
+            "SELECT configuration AS value FROM dungeon_runtime_configurations "
+            "WHERE route_key=%s AND policy_version=%s",
+            (route_key, version),
+        ).fetchone()
+    if row is None:
+        raise ValueError("Selected dungeon runtime configuration is missing")
+    if cached is not None and row["revision"] == cached[0]:
+        config = cached[1]
+    else:
+        config = _validated_configuration(row["value"], route_key, version)
+        if key is not None:
+            with _PINNED_LOCK:
+                _PINNED[key] = (row["revision"], config)
+                _PINNED.move_to_end(key)
+                while len(_PINNED) > _MAX_PINNED:
+                    _PINNED.popitem(last=False)
+    if (
+        expected_plan_hash is not None
+        and config["compiled_plan"]["document_sha256"] != expected_plan_hash
+    ):
+        raise ValueError("Pinned dungeon roster differs from existing run")
+    # FrozenGeometry.__deepcopy__ shares only the immutable, validated graph.
+    # Room and encounter projections must remain local to the caller.
+    return deepcopy(config) if key is not None else config

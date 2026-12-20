@@ -1,0 +1,25 @@
+{
+  "schema": "quest-interaction-batch-v1",
+  "bindings": [
+    {
+      "status": "reviewed",
+      "map_id": 1384,
+      "object_id": 19887,
+      "action_id": 0,
+      "parameter": 0,
+      "x": -62,
+      "y": -49,
+      "z": 6,
+      "object_type": "GenericActivableInteractiveElement",
+      "max_distance": 1,
+      "approach_cells": [-61, -49, 6],
+      "required_item": 17540,
+      "required_quantity": 10,
+      "quest_id": 1513,
+      "objective_id": 2832,
+      "native_criterion": "",
+      "native_effect_reference": 368,
+      "evidence": "The installed 2832 locator coincides with Wabbit Sm6 object 19887. Descriptor 170, native action 191 and effect 368 identify the storeroom and its payment of ten units of item 17540. Use the east approach and require the owner to have earned 2831 before payment."
+    }
+  ]
+}

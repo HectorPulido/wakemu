@@ -1,4 +1,5 @@
 """Owned native summon reconstruction crosses the real shared ACK boundary."""
+
 from collections import deque
 import struct
 import unittest
@@ -121,7 +122,7 @@ class OwnedReconnectDispatchTests(unittest.TestCase):
                     initial = prefix[early][1]
                     self.assertEqual(struct.unpack_from(">i", initial)[0], fight.id)
                     self.assertEqual(initial[15:], boot["myG"])
-                    self.assertEqual(initial[21], 0)  # Original INITIAL phase.
+                    self.assertEqual(initial[21], 0 if current_summon else 1)
                     self.assertNotIn(carrier, prefix)
                     self.assertEqual(
                         shared.ack.received, {1} if previously_acknowledged else set()
@@ -169,10 +170,21 @@ class OwnedReconnectDispatchTests(unittest.TestCase):
                     recovery = next(
                         body for opcode, body in continuation if opcode == 12053
                     )
-                    _, orders, _, index, turn = timeline_fields(recovery[15:])
-                    self.assertEqual(orders[0][index], shared.fight.current.id)
+                    phase, orders, _, index, turn = timeline_fields(recovery[15:])
+                    self.assertEqual(phase, 2)  # BETWEEN before the real begin.
+                    self.assertEqual(orders[0][index + 1], shared.fight.current.id)
                     self.assertEqual(orders[0].count(summon.id), 1)
-                    self.assertEqual(turn, shared.fight.turn_id)
+                    self.assertEqual(turn + 1, shared.fight.turn_id)
+                    self.assertEqual(continuation[-1][0], 12053)
+                    self.assertEqual(
+                        [
+                            op
+                            for batch in resumed
+                            for op, _ in batch.packets
+                            if op in (13337, 13482)
+                        ],
+                        [13337, 13482],
+                    )
                     self.assertEqual(release_calls, [struct.pack(">i", counter)])
                     self.assertIsNone(shared.ack.turn)
                     self.assertIsNone(shared.runtime.awaiting_ack)

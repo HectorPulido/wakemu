@@ -8,7 +8,7 @@ import struct
 from unittest.mock import Mock, patch
 
 from postgres_case import PostgresCase
-from wakfu_server import health_store, resource_collect, native_catalog
+from wakfu_server import health_store, resource_collect
 from wakfu_server.planting_cells import cells
 from wakfu_server.progression import XP_BY_LEVEL
 from wakfu_server.world import World
@@ -68,11 +68,16 @@ class EnvironmentalOwnedResourcePopulationTests(PostgresCase):
 
     def profile(self):
         with self.store.connection() as db:
+            # The profile and its action share the same frozen source revision.
+            revision = db.execute(
+                "SELECT catalog_revision FROM environmental_resource_action_source_versions "
+                "WHERE source_key='installed-environmental-source-v1'"
+            ).fetchone()["catalog_revision"]
             db.execute(
                 "INSERT INTO environmental_runtime_profiles "
                 "(profile_key,version,native_scenario_id,family,mode,map_id,region_id,duration_ms,anchor_ms,level_min,level_max,authority,source_sha256,catalog_revision) "
                 "VALUES('owned-resource',1,-1320,'resource_collect','collaborative',327,56601,900000,%s,81,245,'test-only completion target',%s,%s)",
-                (self.now_ms - 1000, "0" * 64, native_catalog.release()),
+                (self.now_ms - 1000, "0" * 64, revision),
             )
             # Bounded fixture completion target2; original scenario population
             # size100 and its original resource/action/location are unchanged.
@@ -133,6 +138,47 @@ class EnvironmentalOwnedResourcePopulationTests(PostgresCase):
             self.store, self.account, self.generation, prepared
         )
 
+    def test_no_targets_waits_without_enrollment_then_keeps_depleted_progress(self):
+        self.profile()
+        with patch.object(presence, "try_positions", return_value=None) as busy:
+            for _ in range(2):
+                snapshot = self.refresh()
+                self.assertEqual(snapshot["instances"], [])
+                self.assertEqual(snapshot["resource_publications"], ())
+            busy.assert_called_once()
+        with self.store.connection() as db:
+            self.assertIsNone(
+                db.execute("SELECT 1 FROM environmental_participants").fetchone()
+            )
+            event_id = db.execute(
+                "SELECT instance_id FROM environmental_event_instances"
+            ).fetchone()["instance_id"]
+        self.clock[0] += 3
+        self.assertEqual(self.refresh()["instances"][0]["instance_id"], event_id)
+        with self.store.connection() as db:
+            uids = db.execute(
+                "SELECT resource_uid FROM environmental_owned_resources WHERE instance_id=%s",
+                (event_id,),
+            ).fetchall()
+            self.assertEqual(len(uids), 100)
+            for row in uids:
+                population.retire(
+                    db,
+                    row["resource_uid"],
+                    reason="interaction",
+                    now_ms=int(self.clock[0] * 1000),
+                )
+        with patch.object(population, "populate") as spawn:
+            self.assertEqual(self.refresh()["instances"][0]["instance_id"], event_id)
+            spawn.assert_not_called()
+        with self.store.connection() as db:
+            self.assertEqual(
+                db.execute(
+                    "SELECT count(*) AS n FROM environmental_participants"
+                ).fetchone()["n"],
+                1,
+            )
+
     def test_original_population_real_profession_zero_occupation_and_atomic_cleanup(
         self,
     ):
@@ -181,7 +227,8 @@ class EnvironmentalOwnedResourcePopulationTests(PostgresCase):
         self.assertEqual(len(first["resource_publications"]), 100)
         connection = SelectedEnvironmentalEvents()
         self.world.deliver_batch = Mock(side_effect=OSError("injected socket failure"))
-        with self.assertRaises(OSError):
+        # A failed map broadcast defers the batch and leaves it unacknowledged.
+        self.assertFalse(
             connection.refresh(
                 self.store,
                 self.world,
@@ -193,6 +240,8 @@ class EnvironmentalOwnedResourcePopulationTests(PostgresCase):
                 checkpoint=lambda: None,
                 now_ms=self.now_ms,
             )
+        )
+        self.world.deliver_batch.assert_called_once()
         with self.store.connection() as db:
             self.assertEqual(
                 db.execute(

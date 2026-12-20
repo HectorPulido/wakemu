@@ -1,9 +1,11 @@
-"""Shopi protocol adapter tests without a database or network server."""
+"""Shopi and native HAAPI protocol tests without a database."""
 
+from http.client import HTTPConnection
+import threading
 import unittest
 from unittest.mock import patch
 
-from wakfu_server.shop_http import ShopAdapter
+from wakfu_server.shop_http import ShopAdapter, make_server
 from wakfu_server.shop_http import article as serialize_article
 
 
@@ -138,6 +140,26 @@ class ShopHttpTests(unittest.TestCase):
         self.assertTrue(url.endswith("/item-icons/2027.jpg"))
         reference = value["single_references"][0]["reference"]["game_action_reference"]
         self.assertEqual(url, reference["images"][0]["uri"])
+
+    def test_shop_search_folds_accents_without_changing_native_names(self):
+        route = "/es/shops/WAKFU_INGAME/articles:search"
+        label = "Máscara mística"
+        self.domain.rows[0].update(id=18425, item_ref=32967, name=label)
+        self.domain.rows[2].update(name=label)  # Also in a disabled category.
+        for text in ("mistica", "MÍSTICA", "mi\u0301stica", "mascara mistica"):
+            with self.subTest(text=text):
+                found = self.adapter.dispatch("POST", route, {"text": text}, "")
+                self.assertEqual(found["count"], 1)
+                (value,) = found["values"]
+                self.assertEqual((value["id"], value["name"]), ("18425", label))
+                ref = value["single_references"][0]["reference"][
+                    "game_action_reference"
+                ]
+                self.assertEqual(ref["name"], label)
+        self.assertEqual(
+            self.adapter.dispatch("POST", route, {"text": "mascara-mistica"}, ""),
+            {"count": 0, "values": []},
+        )
 
     def test_large_catalog_promotions_search_and_pages_have_bounded_payloads(self):
         self.domain.rows = [
@@ -404,3 +426,68 @@ class ShopHttpTests(unittest.TestCase):
             self.adapter.dispatch(
                 "GET", "/json/Ankama/v5/Money/OgrinsAmount", {}, "", "stale-api-token"
             )
+
+    def test_authenticated_native_poll_page_and_unpublished_calendar(self):
+        route = "/json/Ankama/v5/Cms/PollInGame/Get"
+        query = "?site=wakfu&lang=es&page=1&count=10"
+        self.assertEqual(
+            [], self.adapter.dispatch("GET", route + query, {}, "", self.token)
+        )
+        with self.assertRaises(PermissionError):
+            self.adapter.dispatch("GET", route + query, {}, self.token, "")
+        for method, params in (
+            ("POST", query),
+            ("GET", "?site=wakfu"),
+            ("GET", query + "&page=2"),
+            ("GET", query.replace("page=1", "page=bad")),
+            ("GET", query.replace("count=10", "count=-1")),
+        ):
+            with self.subTest(method=method, params=params), self.assertRaises(
+                ValueError
+            ):
+                self.adapter.dispatch(method, route + params, {}, "", self.token)
+        with self.assertRaises(LookupError):
+            self.adapter.dispatch(
+                "GET", "/json/Ankama/v5/Almanax/GetEvent", {}, "", self.token
+            )
+
+    def test_native_device_form_is_acknowledged_without_retaining_device_data(self):
+        server = make_server(self.domain, "127.0.0.1", 0)
+        self.addCleanup(server.server_close)
+        worker = threading.Thread(
+            target=server.serve_forever, args=(0.02,), daemon=True
+        )
+        worker.start()
+        self.addCleanup(worker.join, 2)
+        self.addCleanup(server.shutdown)
+        path = "/json/Ankama/v5/Account/SendDeviceInfos"
+        form = "application/x-www-form-urlencoded; charset=UTF-8"
+        body = (
+            "session_id=123&connection_type=ANKAMA&client_type=STANDALONE"
+            "&device=PC&device_uid=private-fixture"
+        )
+        for data, mime, key, expected in (
+            (body, form, self.token, 204),
+            (body, form, "", 401),
+            (body, "application/json", self.token, 400),
+            (body + "&session_id=2", form, self.token, 400),
+            (body + "&private-fixture", form, self.token, 400),
+        ):
+            with self.subTest(expected=expected), self.assertLogs(
+                "wakfu_server.shop_http", level="INFO"
+            ) as messages:
+                client = HTTPConnection(*server.server_address, timeout=3)
+                try:
+                    client.request(
+                        "POST", path, data, {"Content-Type": mime, "APIKEY": key}
+                    )
+                    response = client.getresponse()
+                    self.assertEqual(response.status, expected)
+                    payload = response.read()
+                    if expected == 204:
+                        self.assertEqual(payload, b"")
+                        self.assertIsNone(response.getheader("Content-Length"))
+                    self.assertNotIn(b"private-fixture", payload)
+                    self.assertNotIn("private-fixture", "".join(messages.output))
+                finally:
+                    client.close()

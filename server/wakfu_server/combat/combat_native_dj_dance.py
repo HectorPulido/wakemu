@@ -524,12 +524,23 @@ def observe_native_state(
         pending["source_sha256"] = digest(pending)
         fight.native_dj_setup_pending = pending
         return None
+    if entry.reference not in INPUTS:
+        return None
+    if getattr(fight, "native_dj_dance", None) is not None:
+        # After an incomplete turn, 3700 retains 1941 and replaces the four
+        # order carriers. A player's own command also rewrites state levels
+        # but must never start another attempt.
+        if (
+            effect.get("effect_class") == 304
+            and active_spell_id(fight) == SETUP_SPELL
+            and tuple(active_roots) == SETUP_SPELL_ROOTS
+            and invocation.caster_id == entry.caster_id
+            and invocation.target_id == owner.id
+        ):
+            return _refresh_order(fight, owner, entry.caster_id, actor_reference)
+        return None
     pending = getattr(fight, "native_dj_setup_pending", None)
-    if (
-        pending is None
-        or entry.reference not in INPUTS
-        or getattr(fight, "native_dj_dance", None) is not None
-    ):
+    if pending is None:
         return None
     if active_spell_id(fight) == SETUP_SPELL and (
         tuple(active_roots) != SETUP_SPELL_ROOTS
@@ -589,16 +600,74 @@ def observe_native_state(
     return contract
 
 
+def _refresh_order(fight, owner, caster_id, actor_reference):
+    state = _validate_contract(fight.native_dj_dance)
+    caster = fight.actors.get(caster_id)
+    entries = owner.state_ledger.entries
+    if (
+        state["stage"] != "active"
+        or (owner.id, owner.owner_id) != (state["owner_id"], state["owner_account_id"])
+        or caster_id != state["setup_actor_id"]
+        or caster is None
+        or caster.team == owner.team
+        or actor_reference(caster) != SETUP_ACTOR
+        or not any(
+            row.uid == state["challenge_state_uid"]
+            and row.reference == CHALLENGE_STATE
+            and row.caster_id == caster_id
+            for row in entries
+        )
+    ):
+        return None
+    colors = [row for row in entries if row.reference in INPUTS]
+    old = {row["uid"] for row in state["expected"]}
+    if len(colors) != 4 or any(
+        row.caster_id != caster_id or row.target_id != owner.id or row.uid in old
+        for row in colors
+    ):
+        return None
+    try:
+        ordered = _native_state_rows(
+            dict(reference=row.reference, level=row.level, uid=row.uid)
+            for row in colors
+        )
+    except ValueError:
+        return None
+    validate_fight(fight)
+    fresh = dict(state, expected=ordered, index=0, accepted=[])
+    fresh["source_sha256"] = digest(
+        {key: value for key, value in fresh.items() if key != "source_sha256"}
+    )
+    fight.native_dj_dance = fresh
+    fight.native_dj_setup_pending = None
+    return fresh
+
+
 class _NativeDjEvent(dict):
     """A cast witness tied to the preview that accepted its native action."""
 
 
 def _publish_input(fight, **fields):
-    row = _NativeDjEvent(fight._event("native_dj_dance_input", **fields))
+    order = [row["uid"] for row in fight.native_dj_dance["expected"]]
+    row = _NativeDjEvent(
+        fight._event("native_dj_dance_input", order_uids=order, **fields)
+    )
     row._origin = ref(fight)
     row._source_digest = digest(row)
     fight.events[-1] = row
     return row
+
+
+def _order_inputs(fight, state):
+    """Retain previous attempts in the audit trail without carrying their credit."""
+    order = [row["uid"] for row in state["expected"]]
+    return [
+        event
+        for event in fight.events
+        if type(event) is _NativeDjEvent
+        and event.get("kind") == "native_dj_dance_input"
+        and event.get("order_uids") == order
+    ]
 
 
 class _NativeDjTerminalEvent(dict):
@@ -637,10 +706,8 @@ def finish_challenge(fight, runtime):
     failed = state["stage"] == "failed"
     input_events = [
         event
-        for event in fight.events
-        if type(event) is _NativeDjEvent
-        and event.get("kind") == "native_dj_dance_input"
-        and event.get("result", {}).get("kind")
+        for event in _order_inputs(fight, state)
+        if event.get("result", {}).get("kind")
         in ("input_accepted", "scenario_completed", "failed")
     ]
     receipts = [*state["accepted"], *state["failures"]] if failed else state["accepted"]
@@ -743,12 +810,7 @@ def validate_fight(fight):
         or owner.controlled is not True
     ):
         raise ValueError("Native DJ challenge lost its real controlled owner/state")
-    events = [
-        event
-        for event in fight.events
-        if isinstance(event, _NativeDjEvent)
-        and event.get("kind") == "native_dj_dance_input"
-    ]
+    events = _order_inputs(fight, state)
     receipts = [*state["accepted"], *state["failures"]]
     for index, receipt in enumerate(receipts):
         matches = [
@@ -757,9 +819,7 @@ def validate_fight(fight):
         expected_result = (
             "failed"
             if receipt["kind"] == "wrong_input"
-            else "scenario_completed"
-            if index == 3
-            else "input_accepted"
+            else "scenario_completed" if index == 3 else "input_accepted"
         )
         if (
             len(matches) != 1
@@ -887,6 +947,14 @@ def adopt_witnesses(destination, candidate, *, previous_sequence):
     return total
 
 
+def _control_shortcuts(spells):
+    # The client has six slots per fight bar. Leave the two deck bars alone
+    # and align the four colors on the two temporary bars.
+    for index, spell in enumerate(spells):
+        row, slot = divmod(index, 4)
+        yield 2 + row, slot, spell
+
+
 def install_control_book(fight, actor_id, packets, *, action_id, allocate_uid):
     """Copy the real2518 commands onto the owner after 1941 is present.
 
@@ -945,13 +1013,13 @@ def install_control_book(fight, actor_id, packets, *, action_id, allocate_uid):
         metadata=metadata,
     )
     installed = []
-    for slot, spell in enumerate(spells):
+    for bar, slot, spell in _control_shortcuts(spells):
         before = set(fight.owned_stat_effects)
         handler(
             {
                 "effect_class": 649,
                 "parameters": [
-                    2.0,
+                    float(bar),
                     0.0,
                     float(slot),
                     0.0,

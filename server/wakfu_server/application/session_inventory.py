@@ -910,9 +910,7 @@ class InventorySessionMixin:
                     7
                     if "reachable" in self.state.message
                     or "current map" in self.state.message
-                    else 10
-                    if "ingredient" in self.state.message
-                    else 1
+                    else 10 if "ingredient" in self.state.message else 1
                 )
             )
             try:
@@ -1572,7 +1570,7 @@ class InventorySessionMixin:
                 )
                 return DispatchResult.CONTINUE
             if self.state.fight is not None:
-                raise ValueError("Sal del combate para plantar")
+                raise ValueError("Finish combat before planting.")
 
             self.state.character = self.runtime.owned_planting_character(
                 self.state.character,
@@ -1621,7 +1619,7 @@ class InventorySessionMixin:
                 self.state.service,
                 674,
                 self.runtime.wire.chat(
-                    dict(self.state.character, name="Consola local"), str(error)
+                    dict(self.state.character, name="Local console"), str(error)
                 ),
             )
         return DispatchResult.FALLTHROUGH
@@ -2543,15 +2541,51 @@ class InventorySessionMixin:
             )
         return DispatchResult.FALLTHROUGH
 
-    def handle_equipment_action(self):
-        from wakfu_server.inventory_move import (
-            transfer,
-            synchronization,
-            reload_inventory,
-        )
+    def restore_rejected_inventory_move(self):
+        """Undo a client-side 12804 move, retaining the live scene and position."""
+        from psycopg_pool import PoolTimeout
+        from wakfu_server import heroes, hero_private_scene, hero_wire
+        from wakfu_server.inventory_items import equipment_inventory
+        from wakfu_server.inventory_move import reload_inventory, synchronization
 
-        self.state.synchronization = synchronization
-        self.state.reload_inventory = reload_inventory
+        state = self.state
+        store = self.runtime.STORE
+        main_id = state.character["id"]
+        try:
+            with store.connection(timeout=0.25) as db:
+                roster = heroes.load_roster(db, store, state.account_id, main_id)
+        except PoolTimeout:
+            # Retry only the read. Never retain or replay an item move.
+            state.pending_inventory_refresh = (
+                state.account_id,
+                state.generation,
+                main_id,
+            )
+            self.runtime.record(event="inventory_refresh_deferred", actor_id=main_id)
+            return
+
+        roster = hero_private_scene.project(
+            roster, self.active_private_session(), state.character, state.generation
+        )
+        state.character = reload_inventory(
+            store, state.account_id, state.character, saved=roster["leader"]
+        )
+        self.runtime.send(
+            state.connection, state.service, *synchronization(state.character)
+        )
+        for hero in roster["heroes"]:
+            self.runtime.send(
+                state.connection,
+                state.service,
+                *hero_wire.refresh(self.runtime.OWNED_HERO_TEMPLATE, hero),
+            )
+            self.runtime.send(
+                state.connection, state.service, *equipment_inventory(hero)
+            )
+        state.pending_inventory_refresh = None
+
+    def handle_equipment_action(self):
+        from wakfu_server.inventory_move import transfer
 
         try:
             self.state.result = transfer(
@@ -2605,57 +2639,7 @@ class InventorySessionMixin:
                     self.state.failure_message("inventory_move", error)
                 ),
             )
-            self.state.character = self.state.reload_inventory(
-                self.runtime.STORE, self.state.account_id, self.state.character
-            )
-            self.state.message_id, self.state.message_body = self.state.synchronization(
-                self.state.character
-            )
-            self.runtime.send(
-                self.state.connection,
-                self.state.service,
-                self.state.message_id,
-                self.state.message_body,
-            )
-            from wakfu_server import (
-                heroes,
-                hero_wire,
-                hero_private_scene,
-            )
-
-            self.state.heroes = heroes
-            self.state.hero_wire = hero_wire
-            self.state.hero_private_scene = hero_private_scene
-            from wakfu_server.inventory_items import equipment_inventory
-
-            self.state.equipment_inventory = equipment_inventory
-
-            with self.runtime.STORE.connection() as self.state.db:
-                self.state.roster = self.state.heroes.load_roster(
-                    self.state.db,
-                    self.runtime.STORE,
-                    self.state.account_id,
-                    self.state.character["id"],
-                )
-            self.state.roster = self.state.hero_private_scene.project(
-                self.state.roster,
-                self.active_private_session(),
-                self.state.character,
-                self.state.generation,
-            )
-            for hero in self.state.roster["heroes"]:
-                self.runtime.send(
-                    self.state.connection,
-                    self.state.service,
-                    *self.state.hero_wire.refresh(
-                        self.runtime.OWNED_HERO_TEMPLATE, hero
-                    ),
-                )
-                self.runtime.send(
-                    self.state.connection,
-                    self.state.service,
-                    *self.state.equipment_inventory(hero),
-                )
+            self.restore_rejected_inventory_move()
             self.runtime.record(
                 event="inventory_move_rejected",
                 actor_id=self.state.character["id"],
@@ -3149,10 +3133,10 @@ class InventorySessionMixin:
                 # are the only sources for this side-effect-free
                 # factory preflight. The active Ready path repeats
                 # it against the actual companion Actor and pin.
-                handler_options[
-                    "native_admission"
-                ] = lambda companion, owner, entries, level: self.state.preflight_custody(
-                    owner, companion, entries, level
+                handler_options["native_admission"] = (
+                    lambda companion, owner, entries, level: self.state.preflight_custody(
+                        owner, companion, entries, level
+                    )
                 )
             self.state.result = handler(
                 self.runtime.STORE,
@@ -3271,9 +3255,7 @@ class InventorySessionMixin:
                 else (
                     11
                     if "full" in self.state.text
-                    else 13
-                    if "Dead" in self.state.text
-                    else 15
+                    else 13 if "Dead" in self.state.text else 15
                 )
             )
             self.runtime.send(
@@ -3343,9 +3325,7 @@ class InventorySessionMixin:
                 else (
                     11
                     if "full" in self.state.text
-                    else 13
-                    if "Dead" in self.state.text
-                    else 15
+                    else 13 if "Dead" in self.state.text else 15
                 )
             )
             self.runtime.send(

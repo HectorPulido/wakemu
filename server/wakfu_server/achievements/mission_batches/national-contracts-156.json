@@ -1,0 +1,48 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "national-contracts-156",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/amakna-mine-4266.v1.json",
+      "sha256": "3b17b8286f9ead0e63a59db38826cbc779cb112884a37984fb11899f250e4139"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/amakna-mine-4275.v1.json",
+      "sha256": "edf557cc6d90efc0b643573aba655c8fb3ff21026e1c2ecfb891d57e1b3f6c54"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/amakna-sworn-enemy-4265.json",
+      "sha256": "d71e8db464849eed821257db6e22a9354c9dea07266074aba4d40deae8d0efec"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/sufokia-honor-among-thieves-4285.json",
+      "sha256": "46dd0d06d0b302b28a14da39b5fb32b587658ecd42aad3f2fa7a7f28e495929a"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/sufokia-4295.json",
+      "sha256": "d6ff195f1bc139f31f77e9973133f4e19aee6f6ea84e5b22ed2cf2227296133d"
+    },
+    {
+      "kind": "native_generic",
+      "path": "wakfu_server/achievements/mission_batches/sufokia-4295.native-generic.json",
+      "sha256": "9526c2e9b17d139ae706abb0c11583fe24af039033eb51d21f54f24cdc731e9f"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/maps/native_quest_conversation_contracts.json",
+      "sha256": "4a62b051d119892096b5a6f3b55c450598bbda51e7f26c9bb61161569c09202c"
+    },
+    {
+      "kind": "mercenary_board",
+      "path": "wakfu_server/maps/native_mercenary_board_contracts.json",
+      "sha256": "7c81778523c2a70c354df678f3b36cecfc41d047f1cf6ca1a850ab86ac5f85cb"
+    }
+  ]
+}

@@ -111,6 +111,37 @@ class NativeTackleMovementTests(unittest.TestCase):
             before,
         )
 
+    def test_ai_tackle_projection_reweights_mixed_contacts_using_native_facing(self):
+        from wakfu_server.wakia_bridge.wakfu_ai.bridge.jondo_snapshot import (
+            _tackle_departure,
+        )
+
+        fight, actor, enemy = self.fixture()
+        actor.position = (-1, 0, 0)
+        point = copy.deepcopy(enemy)
+        point.id, point.position = 9, (-2, 1, 0)
+        fight.actors[point.id] = point
+        enemy.physical_radius = 1
+        path = [(-1, 1, 0), (-1, 2, 0)]
+        capture = []
+        movement_tackle_cost(fight, actor, path, capture=capture)
+        bits = {enemy.id: 2}
+        first = _tackle_departure(fight, actor, path[0], 0, bits, 256)
+        self.assertEqual(first, dict(cell=0, ap=1, mp=2, once=2, after=[[2, 0, 0]]))
+        actor.position = path[0]
+        mixed = _tackle_departure(fight, actor, path[1], 1, bits, 255)
+        self.assertEqual(capture[1]["causer_ids"], (point.id,))
+        # Only the rear-facing point contact remains after the first step.
+        self.assertEqual(mixed["after"], [[2, capture[1]["ap"], capture[1]["mp"]]])
+        self.assertEqual(mixed["after"], [[2, 0, 1]])
+        legacy = dict(cell=1, ap=mixed["ap"], mp=mixed["mp"])
+        self.assertEqual(_tackle_departure(fight, actor, path[1], 1, bits, 0), legacy)
+        enemy.physical_radius = 0
+        self.assertEqual(
+            _tackle_departure(fight, actor, path[1], 1, {}, 256),
+            dict(cell=1, ap=0, mp=1),
+        )
+
     def test_client_codec_failure_rolls_back_both_tackle_resources(self):
         from wakfu_server.combat_runtime_messages import RuntimeMessages
         from wakfu_server.combat_movement_runtime import apply_client

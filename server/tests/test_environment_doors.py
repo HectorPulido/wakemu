@@ -129,6 +129,102 @@ class StadiumDoorTests(unittest.TestCase):
             eligible.assert_not_called()
 
 
+class SchoolPassageTests(unittest.TestCase):
+    def test_skip_unrelated_walks_but_check_intermediate_and_diagonal_cells(self):
+        owner = dict(id=45, map_id=1019, instance_id=0)
+        native = Mock()
+        native.call.return_value = ()
+        db = Mock()
+        db.execute.return_value = FakeCursor(None)
+        store = FakeStore(db)
+
+        def walk(x, y, *steps):
+            movement = dict(
+                start_position=dict(x=x, y=y, z=0),
+                steps=[dict(dx=dx, dy=dy, dz=0) for dx, dy in steps],
+            )
+            doors.validate_movement(store, owner, movement)
+            return native.call.call_args.kwargs["blocked"]
+
+        with patch.object(doors, "blocked_cells", return_value=frozenset()), patch(
+            "wakfu_server.spatial_native.get_spatial", return_value=native
+        ):
+            self.assertEqual(walk(48, -37, (1, 0), (-1, 0)), [])
+            db.execute.assert_not_called()
+            gate = [(48, -38, 0)]
+            self.assertEqual(walk(48, -36, (0, -1), (0, -1), (0, -1)), gate)
+            self.assertEqual(walk(48, -37, (1, -1)), gate)
+            self.assertEqual(walk(47, -38, (1, -1)), gate)
+            self.assertEqual(db.execute.call_count, 3)
+
+    def test_labyrinth_uses_active_flag_for_entry_and_return(self):
+        from wakfu_server.dungeon_object_states import physical_door_payload
+        from wakfu_server.treasure_definition_projections import project_snapshot_bodies
+
+        owner = dict(id=45, map_id=1019, instance_id=0)
+        portal = world_static.dynamic_state(1019, 25725)
+        gate = world_static.dynamic_state(1019, 25726)
+
+        def frame(payload):
+            return (
+                struct.pack(">hqh", 2, 25725, len(portal))
+                + portal
+                + struct.pack(">qh", 25726, len(payload))
+                + payload
+            )
+
+        initial = frame(gate)
+        opened = frame(physical_door_payload(opened=True))
+        db = Mock()
+        store = FakeStore(db)
+        movement = dict(
+            start_position=dict(x=48, y=-37, z=0), steps=[dict(dx=0, dy=-1, dz=0)]
+        )
+        native = Mock()
+        native.call.return_value = ()
+        with patch.object(doors, "blocked_cells", return_value=frozenset()), patch(
+            "wakfu_server.spatial_native.get_spatial", return_value=native
+        ), patch(
+            "wakfu_server.treasure_definition_projections.project_snapshot_rows",
+            side_effect=lambda _store, _map, rows: rows,
+        ):
+            for running, completed, active, eligible in (
+                ([2788], [], [2788], True),
+                ([2789], [], [2789], True),
+                ([2790], [2788], [2788, 2790], True),
+                ([2791], [2788], [2791], False),
+                ([], [], [], False),
+            ):
+                with self.subTest(active=active):
+                    snapshot = dict(
+                        running=running,
+                        completed=completed,
+                        active=active,
+                        objectives=[],
+                    )
+                    db.execute.return_value = FakeCursor(dict(snapshot=snapshot))
+                    self.assertEqual(
+                        project_snapshot_bodies(
+                            store, 1019, [initial], character=owner
+                        ),
+                        (opened if eligible else initial,),
+                    )
+                    doors.validate_movement(store, owner, movement)
+                    self.assertEqual(
+                        native.call.call_args.kwargs["blocked"],
+                        [] if eligible else [(48, -38, 0)],
+                    )
+                    self.assertEqual(db.execute.call_args.args[1], (45,))
+
+            db.reset_mock()
+            private = dict(owner, instance_id=10)
+            self.assertEqual(
+                project_snapshot_bodies(store, 1019, [initial], character=private),
+                (initial,),
+            )
+            db.execute.assert_not_called()
+
+
 class OsamosaPassageTests(unittest.TestCase):
     def test_completed_owner_can_see_and_walk_through_native_exit(self):
         from wakfu_server.dungeon_object_states import (

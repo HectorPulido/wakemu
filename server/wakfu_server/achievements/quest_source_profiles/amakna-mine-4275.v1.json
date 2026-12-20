@@ -1,0 +1,526 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Reviewed reconstruction of the three mine battles. The three actual timers, predecessors and actions are native. Exact enemy formations are unknown. The inspected sector does not count until victory.",
+  "definitions": [
+    {
+      "d": 4275,
+      "aHe": "IsAchievementActive(4266)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 716,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 8867,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": -114,
+              "ckh": -62,
+              "cki": 40,
+              "ckj": 1207,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 8868,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8867)",
+          "ckd": [
+            {
+              "ckg": -102,
+              "ckh": -75,
+              "cki": 40,
+              "ckj": 1207,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 8869,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(8868)",
+          "ckd": [
+            {
+              "ckg": -117,
+              "ckh": -78,
+              "cki": 40,
+              "ckj": 1207,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 8020,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            70999858
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 8021,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21008,
+            12
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 156,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 12,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "amakna-mine-30881",
+      "quest_id": 4275,
+      "objective_id": 8867,
+      "mode": "encounter",
+      "source": {
+        "x": -114.0,
+        "y": -62.0,
+        "z": 40.0,
+        "id": 30881,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-7_-4",
+        "map_id": 1207,
+        "payload_hex": "02000000000b010000000d00000104b7ffffff8effffffc200280001010101000f000000043133383500000000000000",
+        "native_parameters": "1385",
+        "descriptor_id": 1385
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1385,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1681,
+            "clx": 305,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1723,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3148,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4275)\r\nand not IsAchievementObjectiveComplete(8867)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1681,
+        "clx": 305,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1723,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3148,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4275)\r\nand not IsAchievementObjectiveComplete(8867)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1723,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3148,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4275)\r\nand not IsAchievementObjectiveComplete(8867)",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -113,
+          -62,
+          40
+        ],
+        [
+          -115,
+          -62,
+          41
+        ],
+        [
+          -114,
+          -63,
+          41
+        ],
+        [
+          -114,
+          -61,
+          40
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [
+        {
+          "reference": 4534,
+          "count": 1
+        }
+      ],
+      "scenario": null,
+      "native_definition_sha256": "7f0e2549481a9c71a2a643100c2db6cf97d0654217ccba59089ba136d8649d47",
+      "timing_basis": "Original native action group duration.",
+      "evidence": "Native Amakna Mine object 30881 and callback 3148 with the original action guard.",
+      "ordinary_interaction_encounter": {
+        "criterion": "IsAchievementRunning(4275)\r\nand not IsAchievementObjectiveComplete(8867) and IsAchievementRunning(4265) and not IsHero()",
+        "evidence": "Scenario 2345 events 19908 to 19910 require a real victory. The local reconstruction uses an Elite Shooter and an increasing number of Elite Riktus allies. Original formations were not recovered."
+      }
+    },
+    {
+      "id": "amakna-mine-30882",
+      "quest_id": 4275,
+      "objective_id": 8868,
+      "mode": "encounter",
+      "source": {
+        "x": -102.0,
+        "y": -75.0,
+        "z": 40.0,
+        "id": 30882,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-6_-5",
+        "map_id": 1207,
+        "payload_hex": "02000000000b010000000d00000104b7ffffff9affffffb500280001010101000f000000043133383600000000000000",
+        "native_parameters": "1386",
+        "descriptor_id": 1386
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1386,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1682,
+            "clx": 305,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1724,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3149,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4275)\r\nand IsAchievementObjectiveComplete(8867)\r\nand not IsAchievementObjectiveComplete(8868)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1682,
+        "clx": 305,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1724,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3149,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4275)\r\nand IsAchievementObjectiveComplete(8867)\r\nand not IsAchievementObjectiveComplete(8868)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1724,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3149,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4275)\r\nand IsAchievementObjectiveComplete(8867)\r\nand not IsAchievementObjectiveComplete(8868)",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -101,
+          -75,
+          41
+        ],
+        [
+          -103,
+          -75,
+          40
+        ],
+        [
+          -102,
+          -76,
+          40
+        ],
+        [
+          -102,
+          -74,
+          40
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [
+        {
+          "reference": 4534,
+          "count": 1
+        },
+        {
+          "reference": 4535,
+          "count": 1
+        }
+      ],
+      "scenario": null,
+      "native_definition_sha256": "7f0e2549481a9c71a2a643100c2db6cf97d0654217ccba59089ba136d8649d47",
+      "timing_basis": "Original native action group duration.",
+      "evidence": "Native Amakna Mine object 30882 and callback 3149 with the original action guard.",
+      "ordinary_interaction_encounter": {
+        "criterion": "IsAchievementRunning(4275)\r\nand IsAchievementObjectiveComplete(8867)\r\nand not IsAchievementObjectiveComplete(8868) and IsAchievementRunning(4265) and not IsHero()",
+        "evidence": "Scenario 2345 events 19911 to 19913 require a real victory. The local reconstruction uses an Elite Shooter and an increasing number of Elite Riktus allies. Original formations were not recovered."
+      }
+    },
+    {
+      "id": "amakna-mine-30883",
+      "quest_id": 4275,
+      "objective_id": 8869,
+      "mode": "encounter",
+      "source": {
+        "x": -117.0,
+        "y": -78.0,
+        "z": 40.0,
+        "id": 30883,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "-7_-5",
+        "map_id": 1207,
+        "payload_hex": "02000000000b010000000d00000104b7ffffff8bffffffb200280001010101000f000000043133383700000000000000",
+        "native_parameters": "1387",
+        "descriptor_id": 1387
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 1387,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1683,
+            "clx": 305,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1725,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 3150,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(4275)\r\nand IsAchievementObjectiveComplete(8868)\r\nand not IsAchievementObjectiveComplete(8869)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1683,
+        "clx": 305,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1725,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 3150,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(4275)\r\nand IsAchievementObjectiveComplete(8868)\r\nand not IsAchievementObjectiveComplete(8869)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1725,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 3150,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(4275)\r\nand IsAchievementObjectiveComplete(8868)\r\nand not IsAchievementObjectiveComplete(8869)",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          -116,
+          -78,
+          40
+        ],
+        [
+          -118,
+          -78,
+          40
+        ],
+        [
+          -117,
+          -79,
+          40
+        ],
+        [
+          -117,
+          -77,
+          40
+        ]
+      ],
+      "native_occupation_ms": 3000,
+      "roster": [
+        {
+          "reference": 4534,
+          "count": 1
+        },
+        {
+          "reference": 4535,
+          "count": 1
+        },
+        {
+          "reference": 4536,
+          "count": 1
+        }
+      ],
+      "scenario": null,
+      "native_definition_sha256": "7f0e2549481a9c71a2a643100c2db6cf97d0654217ccba59089ba136d8649d47",
+      "timing_basis": "Original native action group duration.",
+      "evidence": "Native Amakna Mine object 30883 and callback 3150 with the original action guard.",
+      "ordinary_interaction_encounter": {
+        "criterion": "IsAchievementRunning(4275)\r\nand IsAchievementObjectiveComplete(8868)\r\nand not IsAchievementObjectiveComplete(8869) and IsAchievementRunning(4265) and not IsHero()",
+        "evidence": "Scenario 2345 events 20285 to 20287 require a real victory. The local reconstruction uses an Elite Shooter and an increasing number of Elite Riktus allies. Original formations were not recovered."
+      }
+    }
+  ]
+}

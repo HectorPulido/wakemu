@@ -11,8 +11,9 @@ STEP_SCHEMA = "owned-story-step-return-v1"
 def _step_destination(selected, value):
     if value.get("destination") == {"kind": "recorded_entry"}:
         steps = value.get("after_steps")
+        fields = {"schema", "after_steps", "destination", "evidence"}
         if (
-            set(value) != {"schema", "after_steps", "destination", "evidence"}
+            not fields <= set(value)
             or not isinstance(steps, list)
             or not steps
             or any(type(step) is not str for step in steps)
@@ -21,6 +22,30 @@ def _step_destination(selected, value):
             or not value["evidence"]
         ):
             raise ValueError("Malformed owned recorded-entry step return")
+        if set(value) != fields:
+            # A solo challenge may have a closing cinematic on success, but
+            # nothing to acknowledge after a defeat or a confirmed forfeit.
+            room = value.get("room_order")
+            required = set(steps)
+            for row in reversed(selected["steps"]):
+                if row["id"] in required:
+                    required.update(row["requires"])
+            if (
+                set(value) != fields | {"room_order", "defeat_room_orders", "abandon"}
+                or selected.get("maximum_members") != 1
+                or type(room) is not int
+                or room <= 0
+                or value["defeat_room_orders"] != [room]
+                or type(value["defeat_room_orders"][0]) is not int
+                or value["abandon"] != value["destination"]
+                or not any(
+                    row["id"] in required
+                    and row["kind"] == "room_victory"
+                    and row["reference"] == room
+                    for row in selected["steps"]
+                )
+            ):
+                raise ValueError("Owned step failure must match its required solo room")
         return None
     if (
         not {
@@ -132,6 +157,29 @@ def _step_destination(selected, value):
     return {k: target[k] for k in ("map_id", "x", "y", "z")}
 
 
+def _automatic_solo_trial(selected, value):
+    """Only a single fight forced by loading its room has no choice to decline."""
+    start = selected.get("automatic_room_start")
+    steps = selected.get("steps", ())
+    if (
+        selected.get("maximum_members") != 1
+        or not start
+        or start.get("schema") != "owned-room-auto-start-v1"
+        or start.get("room_order") != value["room_order"]
+        or len(steps) != 2
+    ):
+        return False
+    ready, win = steps
+    return (
+        ready["kind"] == "world_ready"
+        and not ready["requires"]
+        and start["requires"] == [ready["id"]]
+        and win["kind"] == "room_victory"
+        and win["reference"] == value["room_order"]
+        and win["requires"] == start["requires"]
+    )
+
+
 def policy(selected):
     value = selected.get("terminal_returns")
     if value is None:
@@ -184,6 +232,10 @@ def policy(selected):
     if target == {"kind": "recorded_entry"}:
         if value["defeat"] != target:
             raise ValueError("Owned terminal defeat lacks its qualified entry portal")
+        # A confirmed white flag must leave an automatic solo challenge before
+        # the next room poll can start it again. Keep the pinned source intact.
+        if "abandon" not in value and _automatic_solo_trial(selected, value):
+            return dict(value, abandon=dict(target))
         return value
     if (
         not isinstance(target, dict)
@@ -612,6 +664,15 @@ def _recorded_terminal_destination(db, character):
     return destination
 
 
+def step_return_ready(declaration, completed):
+    """Match the automatic return against the owner's earned story steps."""
+    return (
+        declaration is not None
+        and declaration["schema"] == STEP_SCHEMA
+        and set(declaration["after_steps"]) <= completed
+    )
+
+
 def pending(db, store, character):
     from wakfu_server import owned_story_controller as controller
 
@@ -622,10 +683,11 @@ def pending(db, store, character):
     if declaration is None:
         return None
     if declaration["schema"] == STEP_SCHEMA:
-        steps_complete = set(declaration["after_steps"]) <= completed
+        steps_complete = step_return_ready(declaration, completed)
         if (
             not steps_complete
             and _step_failure(db, character, selected, declaration) is None
+            and _acknowledged_abandon(db, character, declaration) is None
         ):
             return None
         if (
@@ -700,10 +762,10 @@ def pending(db, store, character):
                 raise ValueError(
                     "Owned terminal portal differs from its actual entrance"
                 )
-        return dict(
-            map_id=target["source_map_id"],
-            **dict(zip(("x", "y", "z"), target["position"])),
-        )
+        from wakfu_server.generic_transports import portal_return_cell
+
+        cell = portal_return_cell(target["source_map_id"], target["position"])
+        return dict(map_id=target["source_map_id"], **dict(zip(("x", "y", "z"), cell)))
     return _recorded_terminal_destination(db, character)
 
 
@@ -758,9 +820,8 @@ def poll(session):
                 db, runtime.STORE, state.character, check_position=False
             )
             declaration = policy(selected)
-            if (
-                declaration["schema"] == STEP_SCHEMA
-                and not set(declaration["after_steps"]) <= completed
+            if declaration["schema"] == STEP_SCHEMA and not step_return_ready(
+                declaration, completed
             ):
                 failure = _step_failure(db, state.character, selected, declaration)
                 event = (
@@ -824,8 +885,12 @@ def poll(session):
             state.account_id, state.generation, state.character["id"]
         )
     if loss_packets or return_packets:
+        from wakfu_server.dungeon_transition_delivery import transition_quest_packets
+
         runtime.send_batch(
-            state.connection, state.service, loss_packets + return_packets
+            state.connection,
+            state.service,
+            transition_quest_packets(loss_packets + return_packets),
         )
     session.deliver_dungeon_transitions(before_action=True)
     return True

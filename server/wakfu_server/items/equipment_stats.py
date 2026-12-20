@@ -6,19 +6,21 @@ eWN maximum+current and scalar eWQ passives are evaluated.
 Other effects remain explicitly reported, never converted to invented bonuses.
 Competitive dungeon profile bonuses are separately authorized local policy.
 """
+
 from wakfu_server import native_catalog as protocol_catalog
 import json
 from functools import lru_cache
 from wakfu_server.paths import DATA_ROOT
+from wakfu_server.compact_catalog import ReferenceIndex
 from wakfu_server.equipment import validate_sheet
 from wakfu_server.health import maximum
 
-CATALOG = {
-    item["reference"]: item
-    for item in protocol_catalog.load(DATA_ROOT / "item-equipment-effects.json")[
-        "items"
-    ]
-}
+CATALOG = ReferenceIndex(
+    protocol_catalog.load,
+    DATA_ROOT / "item-equipment-effects.json",
+    "items",
+    "reference",
+)
 
 
 @lru_cache(maxsize=None)

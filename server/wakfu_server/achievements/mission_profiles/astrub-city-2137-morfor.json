@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "astrub-city-2137-morfor",
+  "evidence": [
+    "City board 23865 admits native rank 3 contract 2137. Objective 4229 points to the Raised Vault entrance 24025 at (75, 92) in Astrub.",
+    "The final main room of dungeon 89 on map 901 contains Morfor 3216. Require the winning participant's completed dungeon event. The contract carries no additional Stasis or downscaling requirement."
+  ],
+  "bindings": [
+    {
+      "id": "astrub-city-4229-raised-vault",
+      "quest_id": 2137,
+      "objective_id": 4229,
+      "event": {
+        "kind": "dungeon_completed",
+        "reference": 89
+      },
+      "count": "operation",
+      "maps": [901]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

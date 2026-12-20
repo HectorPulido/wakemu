@@ -4,6 +4,7 @@ The fixed repository dispatcher functions are compiled in isolation so no world
 listener starts. Combat operations, providers, serializers and Registry paths
 are their real implementations; diagnostic persistence alone is intercepted.
 """
+
 import ast
 import copy
 import os
@@ -19,7 +20,6 @@ from wakfu_server.combat_shared import Batch, Session, Transition
 from wakfu_server.combat_session_adapter import CombatSessionAdapter
 import test_combat_incident_dispatch_integration as dispatch
 import test_combat_reproduction_actions as native
-
 
 CLOCKS = {"wall_time_ns": 1700000000000000000, "monotonic_ns": 123000000000}
 POLICIES = {"WAKFU_NATIVE_AREA_CALLBACKS": "1", "WAKFU_NATIVE_GRANTED_CAST": "0"}
@@ -67,6 +67,14 @@ class SharedActionIncidentReplayTests(unittest.TestCase):
                 if (owner, identity) != (3, 7):
                     raise ValueError("Unexpected fixture owner")
                 return character
+
+            def combat_public_character(self, owner, identity, *, include_world):
+                source = self.character(owner, identity)
+                return {
+                    key: source[key]
+                    for key in ("id", "account_id", "level", "breed", "map_id", "xp")
+                    if key in source
+                }
 
             def current_character_session(self, owner, generation, identity):
                 return (owner, generation, identity) == (3, "native-shared-fixture", 7)
@@ -274,9 +282,9 @@ class SharedActionIncidentReplayTests(unittest.TestCase):
                     character_reads_before,
                     "Capturing end-turn must not add a diagnostic Store.character read",
                 )
-            receipt[
-                "origin"
-            ] = "actual-native-dispatcher-fixture-not-live-client-incident"
+            receipt["origin"] = (
+                "actual-native-dispatcher-fixture-not-live-client-incident"
+            )
             self.assertEqual(len(receipt["operations"]), 1)
             self.assertEqual(
                 decode_state(receipt["request"])["wire_request"],

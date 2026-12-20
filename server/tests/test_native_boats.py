@@ -101,6 +101,55 @@ class NativeBoatTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.resolve(geometry=lambda m: {"edges": edges})
 
+    def test_catalog_boat_only_consults_arrival_authority_for_empty_edge_column(self):
+        def resolve():
+            return native_boats.resolve(
+                self.character, self.body, source_allowed=lambda actor, dock: True
+            )
+
+        expected = self.resolve()
+        with patch("wakfu_server.spatial_geometry.catalog_edges") as edges, patch(
+            "wakfu_server.combat_terrain.map_geometry"
+        ) as geometry, patch("wakfu_server.native_boat_arrivals.arrival") as arrival:
+            column = edges.return_value.native_index.call
+            column.return_value = [[-3, -4, 6]]
+            self.assertEqual(resolve(), expected)
+            edges.assert_called_once_with(794)
+            column.assert_called_once_with("geometry.edge_column", x=-3, y=-4)
+            column.return_value = [[-3, -4, 6], [-3, -4, 7]]
+            with self.assertRaisesRegex(ValueError, "not uniquely walkable"):
+                resolve()
+            geometry.assert_not_called()
+            arrival.assert_not_called()
+            column.return_value = []
+            arrival.return_value = (-3, -4, 6)
+            self.assertEqual(resolve(), expected)
+            geometry.assert_called_once_with(794)
+            arrival.assert_called_once_with(
+                native_boats._indexes()[0][21678], geometry.return_value
+            )
+
+    def test_only_missing_column_operation_falls_back_to_original_edges(self):
+        from wakfu_server.spatial_native import NativeSpatialError
+
+        def resolve():
+            return native_boats.resolve(
+                self.character, self.body, source_allowed=lambda actor, dock: True
+            )
+
+        with patch("wakfu_server.spatial_geometry.catalog_edges") as edges, patch(
+            "wakfu_server.combat_terrain.map_geometry", side_effect=self.geometry
+        ) as geometry:
+            column = edges.return_value.native_index.call
+            column.side_effect = NativeSpatialError(
+                "invalid", "Unknown native geometry operation: geometry.edge_column"
+            )
+            self.assertEqual(resolve(), self.resolve())
+            column.side_effect = NativeSpatialError("invalid", "Invalid geometry")
+            with self.assertRaisesRegex(NativeSpatialError, "Invalid geometry"):
+                resolve()
+            geometry.assert_called_once_with(794)
+
     def test_unknown_criteria_do_not_become_unconditional(self):
         for expression in (
             "False",

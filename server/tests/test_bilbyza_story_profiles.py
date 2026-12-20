@@ -20,7 +20,6 @@ from wakfu_server import monsters
 from wakfu_server.owned_story_configuration import compile_story
 from wakfu_server.storage.postgres import Database
 
-
 ROOT = Path(__file__).resolve().parents[1]
 MAPS = ROOT / "wakfu_server/maps/owned_story_profiles"
 ACHIEVEMENTS = ROOT / "wakfu_server/achievements"
@@ -309,6 +308,24 @@ class BilbyzaStoryProfileTests(unittest.TestCase):
                     session.choose(2081, 4898), (npc_dialogue.NODE_RESPONSE, bytes(4))
                 )
 
+    def test_king_admission_requires_earned_party_completion(self):
+        profile = load(ACHIEVEMENTS / "mission_profiles/bilbyza-85-introduction.json")
+        for completed in ([1260], [1260, 1261]):
+            with self.subTest(completed=completed):
+                after, rewards, objectives, finished = mission_toolkit_planner.plan(
+                    state(completed=completed),
+                    self.native,
+                    profile,
+                    dict(kind="quest_completed", reference=1261, quantity=1),
+                    character=dict(
+                        id=7, account_id=2, map_id=560, instance_id=42, level=85
+                    ),
+                    store=object(),
+                    now_ms=123456,
+                )
+                self.assertEqual(after["running"], [1262] if 1261 in completed else [])
+                self.assertEqual((rewards, objectives, finished), ([], [], []))
+
     def test_king_followups_extend_existing_actor_and_preserve_intro(self):
         source = load(
             ROOT / "wakfu_server/maps/native_quest_conversation_contracts.json"
@@ -325,7 +342,15 @@ class BilbyzaStoryProfileTests(unittest.TestCase):
         updated = next(p for p in source["placements"] if p["row"]["actor_id"] == actor)
         self.assertEqual(
             {tuple(edge) for edge in updated["graph"]},
-            {(2080, 5043, 0), (2080, 5042, 0), (2080, 4894, 0), (2080, 4895, 0)},
+            {
+                (2080, 5043, 0),
+                (2080, 5042, 0),
+                (2080, 4895, 0),
+                (2080, 4894, 2163),
+                (2163, 5195, 2164),
+                (2164, 5196, 2165),
+                (2165, 5197, 0),
+            },
         )
         for native in (1266, 1269):
             self.assertIn(self.native[native], source["definitions"])
@@ -347,6 +372,34 @@ class BilbyzaStoryProfileTests(unittest.TestCase):
             },
             {(1262, 2391), (1266, 2396), (1269, 2399)},
         )
+        self.assertEqual(updated["activation_policy"], "already_running")
+        self.assertFalse(updated.get("available_quests_on_open"))
+        nodes = {row["id"]: row for row in dialogue["nodes"]}
+        graph = {(n, choice): target for n, choice, target in updated["graph"]}
+        character = dict(id=7, account_id=2, map_id=458, instance_id=0, level=85)
+        for running in (1512, 1260, 1261, 1262, 1266):
+            with self.subTest(running=running):
+                authority = queries_from_state(state(running=[running]))
+                session = npc_dialogue.DialogueSession(
+                    nodes,
+                    graph,
+                    authorize_choice=lambda choice: quest_npc._criterion(
+                        None, character, choice["criteria"], authority
+                    ),
+                )
+                session.open(2080, actor, lambda a, n: a == actor)
+                if running == 1262:
+                    reply = session.choose(2080, 5043)
+                elif running == 1266:
+                    session.choose(2080, 4894)
+                    session.choose(2163, 5195)
+                    session.choose(2164, 5196)
+                    reply = session.choose(2165, 5197)
+                else:
+                    with self.assertRaisesRegex(ValueError, "choice was not offered"):
+                        session.choose(2080, 5043)
+                    reply = session.choose(2080, 5042)
+                self.assertEqual(reply, (npc_dialogue.NODE_RESPONSE, bytes(4)))
 
     def test_party_and_raft_compile_against_original_geometry_transports_and_monsters(
         self,

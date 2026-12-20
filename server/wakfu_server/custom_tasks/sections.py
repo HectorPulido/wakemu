@@ -1,4 +1,5 @@
 """Native gift-window sections and deterministic objective pagination."""
+
 import math
 
 SECTIONS = (
@@ -88,7 +89,7 @@ def project(snapshot, definitions, section, page):
         f"Objectives: {section} — page {page}/{pages}",
         "\n".join(counts)
         + "\nUse !tasks <section> <page> to change this Gifts window. "
-        "Rewards are delivered automatically. Use !adventures for your account dashboard.",
+        "Rewards are delivered automatically. Use !adventures for browser sign-in instructions.",
     )
     result = [header] + selected[(page - 1) * PAGE_SIZE : page * PAGE_SIZE]
     if not selected:

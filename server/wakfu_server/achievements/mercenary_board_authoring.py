@@ -4,9 +4,34 @@ The native client opens its own mercenary UI before sending cpF. Its selection
 packet supplies no board identity, so only a fresh server-owned board offer
 may authorize acceptance. Visibility never supplies earning authority.
 """
+
 from copy import deepcopy
 
 from . import native_effective_eligibility
+
+
+def _story_effect_matches(definition, effect):
+    """National contract levels and prior completions live on effect 11."""
+    level = definition.get("cjP")
+    if type(level) is not int or level <= 0 or type(effect.get("criterion")) is not str:
+        return False
+    if definition["d"] == 4265:
+        # Descriptor 1366, action 2. A level-only predicate would drop all
+        # four native prerequisites, since this quest's own cjI is empty.
+        return (
+            level == 156
+            and definition["cjG"] == 712
+            and effect.get("action_reference") == 3131
+            and effect["criterion"].splitlines()
+            == [
+                "GetRealLevel() >= 156",
+                "and IsAchievementComplete(4250)",
+                "and IsAchievementComplete(4268)",
+                "and IsAchievementComplete(4276)",
+                "and IsAchievementComplete(4257)",
+            ]
+        )
+    return effect["criterion"] == f"GetRealLevel() >= {level}"
 
 
 def compile_contracts(
@@ -20,9 +45,8 @@ def compile_contracts(
     included, seen = set(), set()
     for declaration in manifest["boards"]:
         identity = declaration["object_id"]
-        if type(identity) is not int or identity <= 0 or identity in seen:
-            raise ValueError("Invalid or duplicate native board")
-        seen.add(identity)
+        if type(identity) is not int or identity <= 0:
+            raise ValueError("Invalid native board")
         source = sources[identity]
         if source["type"] != "GenericActivableInteractiveElement" or source["auto"]:
             raise ValueError(
@@ -37,20 +61,27 @@ def compile_contracts(
             raise ValueError("Invalid reviewed native board category")
         if type(wire_action) is not int or not 0 <= wire_action <= 65535:
             raise ValueError("Invalid reviewed native board wire action")
+        key = identity, wire_action
+        if key in seen:
+            raise ValueError("Duplicate native board action")
+        seen.add(key)
         matches = []
         for group in descriptor["groups"]:
             for action in group["actions"]:
+                if native_category is not None and action["wire_action"] != wire_action:
+                    continue
                 for effect in action["effects"]:
-                    if effect["effect_type"] == 11 and (
-                        native_category is None
-                        or effect["parameters"] == [str(native_category)]
-                    ):
+                    if effect["effect_type"] == 11:
                         matches.append((group, action, effect))
         if len(matches) != 1:
             raise ValueError("Ambiguous native mercenary board effect")
         group, action, effect = matches[0]
         if (
-            action["wire_action"] != wire_action
+            (
+                native_category is not None
+                and effect["parameters"] != [str(native_category)]
+            )
+            or action["wire_action"] != wire_action
             or action["raw_cob"] != 1
             or group["cnd"] != 0
             or group["cod"] != 0
@@ -72,12 +103,11 @@ def compile_contracts(
                 and definition.get("cjW") is False
                 and definition.get("aeV") == 3
                 and definition.get("isVisible") is True
-                and type(definition.get("cjP")) is int
-                and definition["cjP"] > 0
-                and effect["criterion"] == f"GetRealLevel() >= {definition['cjP']}"
+                and _story_effect_matches(definition, effect)
             )
             if (
-                (definition.get("cjW") is not True and not story_category)
+                definition["d"] != quest
+                or (definition.get("cjW") is not True and not story_category)
                 or definition["cjG"] != category
                 or definition.get("aqb") is not False
                 or any(definition.get(k) != 0 for k in ("cjU", "cjL", "getDuration"))

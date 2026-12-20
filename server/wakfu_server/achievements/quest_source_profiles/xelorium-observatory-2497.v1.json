@@ -1,0 +1,237 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Xelorium Past 2497. The original investigation and optional private Harebourg visit are separate. The roster and three waves are local content.",
+  "definitions": [
+    {
+      "d": 2497,
+      "aHe": "IsAchievementActive(2497)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 309,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 4941,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 128,
+              "ckh": 43,
+              "cki": -92,
+              "ckj": 922,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 4043,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            24448044
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 6301,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            21008,
+            8
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 156,
+      "cjQ": 4,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 3,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "xel-2497-25063",
+      "quest_id": 2497,
+      "objective_id": 4941,
+      "source": {
+        "x": 5.0,
+        "y": -10.0,
+        "z": 0.0,
+        "id": 25063,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_-1",
+        "map_id": 929,
+        "payload_hex": "02000000000b010000000d00000103a100000005fffffff600000001010101000a0000000338333000000000000101",
+        "native_parameters": "830",
+        "descriptor_id": 830
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 830,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 1040,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 3000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 1060,
+                "criterion": "IsAchievementRunning(2497) and !IsAchievementObjectiveComplete(4941)",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 2200,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2497) and !IsAchievementObjectiveComplete(4941)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 1040,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 3000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 1060,
+            "criterion": "IsAchievementRunning(2497) and !IsAchievementObjectiveComplete(4941)",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 2200,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2497) and !IsAchievementObjectiveComplete(4941)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 1060,
+        "criterion": "IsAchievementRunning(2497) and !IsAchievementObjectiveComplete(4941)",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 2200,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2497) and !IsAchievementObjectiveComplete(4941)",
+            "parameters": []
+          }
+        ]
+      },
+      "approaches": [
+        [
+          5,
+          -9,
+          0
+        ],
+        [
+          4,
+          -10,
+          0
+        ]
+      ],
+      "mode": "encounter",
+      "native_occupation_ms": 3000,
+      "native_feedback": [
+        2200
+      ],
+      "scenario": null,
+      "roster": [
+        {
+          "reference": 3539,
+          "count": 1
+        }
+      ],
+      "waves": [
+        [
+          {
+            "reference": 3539,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "reference": 3539,
+            "count": 1
+          },
+          {
+            "reference": 3538,
+            "count": 1
+          }
+        ],
+        [
+          {
+            "reference": 3539,
+            "count": 1
+          },
+          {
+            "reference": 3538,
+            "count": 1
+          },
+          {
+            "reference": 3537,
+            "count": 1
+          }
+        ]
+      ],
+      "native_definition_sha256": "4eb0c638731e661595b69c611fa1b9ca1f486b0f9dd1a6dd3e103bec9311f7a9",
+      "timing_basis": "The original investigation action group 1040 occupies the owner for three seconds.",
+      "ordinary_interaction_encounter": {
+        "criterion": "IsAchievementRunning(2497) and !IsAchievementObjectiveComplete(4941) and !IsHero()",
+        "evidence": "The original action ends with an animation. Three owner-bound battles reconstruct the missing server-side wave challenge."
+      },
+      "evidence": "Local reconstruction on the public Time Observatory floor. The three level 156 machines belong to the installed Past contract family. Each round adds one machine. Losing restarts the challenge, and only the last victory counts for the journal."
+    }
+  ]
+}

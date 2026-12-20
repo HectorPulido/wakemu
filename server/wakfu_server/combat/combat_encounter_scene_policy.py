@@ -42,6 +42,33 @@ def _state_programs(descriptor):
     return programs
 
 
+def _isolated_center_region(region, map_id, cells):
+    """Restore a native fixture floor excluded by the walking component."""
+    from .combat_geometry import coordinate, published_geometry
+
+    center = coordinate(region["center"])
+    radius = region["radius"]
+    native = published_geometry(map_id)
+    if (
+        type(radius) is not int
+        or radius < 1
+        or center not in native.cells
+        or native.incoming.get(center)
+        or native.outgoing.get(center)
+    ):
+        raise ValueError("Encounter center must be an isolated native surface")
+    # Only the isolated floor can be added. No movement edges connect to it,
+    # so neither team's reachable placement slots can take the fixture's cell.
+    selected = sorted(
+        cell
+        for cell in set(cells) | {center}
+        if max(abs(cell[0] - center[0]), abs(cell[1] - center[1])) <= radius
+    )
+    if _digest(selected) != region["cells_sha256"]:
+        raise ValueError("Native encounter platform differs from the reviewed terrain")
+    return selected
+
+
 def prepare_scene(descriptor, *, scope, room_cells):
     """Freeze authoring data only after normal pinned-room encounter admission."""
     if descriptor is None:
@@ -111,6 +138,12 @@ def prepare_scene(descriptor, *, scope, room_cells):
         or type(scope.get("evidence_hashes")) is not dict
     ):
         raise ValueError("Encounter scene lacks pinned configuration evidence")
+    if "isolated_center_region" in descriptor:
+        if not descriptor["full_room_scope"]:
+            raise ValueError("An isolated encounter center needs its complete platform")
+        cells = _isolated_center_region(
+            descriptor["isolated_center_region"], scope["map_id"], cells
+        )
     glyphs = descriptor.get("native_initial_glyphs", ())
     if type(glyphs) not in (list, tuple):
         raise ValueError("Invalid authored initial glyph declarations")
@@ -543,7 +576,7 @@ def scene_actor_binding(fight, actor, monsters):
 
 
 _COMPATIBILITY_SHA256 = (
-    "debc294bd56f002284454d430c2b766838eb90367e21ec568461e052e85c0af9"
+    "1a89a3828238c42f9508bb152ae63388f2172ed1c89cce4610c16f3af0d72cc0"
 )
 
 

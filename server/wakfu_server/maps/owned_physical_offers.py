@@ -28,7 +28,7 @@ SOURCE_FILES = (
     ("astrub-cemetery-nest.json", SOURCE_SHA256),
     (
         "bovis-lair-1002.json",
-        "0047e1f18d8dcd79ac70fd66a194cb19f99030b3b867c0a00126aebbdaa1d4d5",
+        "21c6c17e93db5097071e59d9f84a52549c37a8408f3bf92488663be97c4bd581",
     ),
     (
         "archaeology-2698.json",
@@ -52,7 +52,6 @@ _FACTORY_OFFERS = {
     declaration.ROUTE: declaration
     for declaration in (desolation_factory_trial, protozetime_daily_trial)
 }
-_NEO_SOURCE_MAPS = frozenset(raid.source_map for raid in RAIDS)
 
 
 def _neo_raid(route_key, source=None):
@@ -128,7 +127,7 @@ def policy():
         raise ValueError(
             "Physical entrance model/action differs from its original native source"
         )
-    identities, sources = set(), {}
+    identities, sources, bindings = set(), {}, {}
     for offer in document["offers"]:
         if (
             set(offer)
@@ -163,9 +162,22 @@ def policy():
             source == desolation_factory_trial.SOURCE[:2]
             and {key, sources.get(source)} == _FACTORY_OFFERS.keys()
         )
-        if key in identities or (source in sources and not shared_factory):
+        # Revisions of a single offer may pin a new configuration. The active
+        # version still resolves to exactly one original source and destination.
+        identity = (key, offer["policy_version"])
+        binding = (
+            source,
+            offer["destination_id"],
+            offer["native_source_sha256"],
+            offer["label"],
+        )
+        if (
+            identity in identities
+            or bindings.setdefault(key, binding) != binding
+            or (source in sources and sources[source] != key and not shared_factory)
+        ):
             raise ValueError("Physical entrance offers overlap at one native source")
-        identities.add(key)
+        identities.add(identity)
         sources[source] = key
     return document
 
@@ -396,16 +408,23 @@ def rows(db, store, character):
     if character.get("instance_id", 0) != 0:
         return ()
     declarations = {
-        r["route_key"]: r
+        r["route_key"]
         for r in policy()["offers"]
         if r["source_map_id"] == character["map_id"]
     }
-    if not declarations and character["map_id"] not in _NEO_SOURCE_MAPS:
+    # Restrict the active route/version join before reading large dungeon plans.
+    # Keep every eligible source here. Ownership and journal checks still follow.
+    route_keys = declarations | {
+        f"native_neo_raid_{raid.dungeon}"
+        for raid in RAIDS
+        if raid.source_map == character["map_id"]
+    }
+    if not route_keys:
         return ()
     installed = db.execute(
         "SELECT q.configuration FROM dungeon_runtime_active_configurations a "
         "JOIN dungeon_runtime_configurations q ON q.route_key=a.route_key "
-        "AND q.policy_version=a.policy_version WHERE "
+        "AND q.policy_version=a.policy_version WHERE a.route_key=ANY(%s) AND "
         "(q.configuration->'route'->>'entry_map_id')::bigint=%s "
         "AND (q.configuration->'topology'->'owned_story_controller' IS NOT NULL "
         "OR q.configuration->'topology'->'owned_quest_encounter' IS NOT NULL "
@@ -413,7 +432,7 @@ def rows(db, store, character):
         "OR q.configuration->'topology'->'protozetime_daily_trial' IS NOT NULL "
         "OR q.configuration->'route'->>'registration_policy'=%s) "
         "ORDER BY a.route_key",
-        (character["map_id"], neo_raid_route.REGISTRATION),
+        (sorted(route_keys), character["map_id"], neo_raid_route.REGISTRATION),
     ).fetchall()
     result, seen = [], set()
     for record in installed:

@@ -1,11 +1,11 @@
 """Authenticated objective management API and independent durable event worker."""
+
 import hmac
 import json
 import logging
 import os
 from pathlib import Path
 import threading
-import time
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -76,16 +76,25 @@ class Handler(BaseHTTPRequestHandler):
 
     def handle_request(self, mutation):
         path = urlsplit(self.path).path
-        if path == "/player" or path.startswith(("/player/", "/player-api/")):
-            from wakfu_server.objectives.player_http import dispatch
+        connection = getattr(self.server, "connection", connect)
+        if path == "/" and self.command == "GET":
+            self.send_response(302)
+            self.send_header("Location", "/player/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        from wakfu_server.objectives import player_http
 
-            return dispatch(self, connect, Path(__file__).resolve().parent / "static")
+        if player_http.is_player_route(path):
+            return player_http.dispatch(
+                self, connection, Path(__file__).resolve().parent / "static"
+            )
         if not self.authorized():
             return self.send_json(401, {"error": "Unauthorized"})
         parsed = urlsplit(self.path)
         query = parse_qs(parsed.query)
         try:
-            with connect() as db:
+            with connection() as db:
                 if (
                     parsed.path == "/v1/player/gamedock-launch"
                     and self.command == "POST"
@@ -97,7 +106,8 @@ class Handler(BaseHTTPRequestHandler):
                     if not 1 <= size <= 4096:
                         raise ValueError("Invalid request size")
                     credentials = json.loads(self.rfile.read(size))
-                    store = Store(DATABASE_URL)
+                    shared = getattr(self.server, "store", None)
+                    store = shared or Store(DATABASE_URL)
                     try:
                         result = gamedock.launch(store, credentials)
                     except player_auth.Unauthorized:
@@ -105,7 +115,8 @@ class Handler(BaseHTTPRequestHandler):
                             401, {"error": "Native account verification failed"}
                         )
                     finally:
-                        store.close()
+                        if shared is None:
+                            store.close()
                     return self.send_json(200, result)
                 if not mutation and parsed.path == "/health":
                     return self.send_json(200, status(db))
@@ -325,27 +336,29 @@ def tick_pvp(db):
     tick_coordinator(db, "pvp_scheduler_error", pvp.tick)
 
 
-def worker():
+def worker(*, stop=None, connection=None):
     from wakfu_server.objectives import assignments, hunts
 
-    while True:
+    stop = stop or threading.Event()
+    connection = connection or connect
+    while not stop.is_set():
         try:
             with psycopg.connect(
                 DATABASE_URL, autocommit=True, **connection_options()
             ) as listener:
                 listener.execute("LISTEN wakemu_objectives_events")
-                while True:
-                    with connect() as db:
+                while not stop.is_set():
+                    with connection() as db:
                         result = repository.process_batch(db)
                     # Savepoints do not release transaction advisory/FK locks.
                     # Each coordinator commits before a different domain starts.
-                    with connect() as db:
+                    with connection() as db:
                         tick_coordinator(
                             db, "assignment_scheduler_error", assignments.ensure_online
                         )
-                    with connect() as db:
+                    with connection() as db:
                         tick_coordinator(db, "hunt_scheduler_error", hunts.tick)
-                    with connect() as db:
+                    with connection() as db:
                         tick_pvp(db)
                     if result["processed"] + result["failed"] >= 100:
                         continue
@@ -354,20 +367,48 @@ def worker():
                         break
         except Exception:
             LOG.exception("Objective worker reconnecting after failure")
-            time.sleep(1)
+            stop.wait(1)
 
 
-def main():
-    logging.basicConfig(level=logging.INFO)
+def make_server(host, port, *, store=None, handler=Handler):
     token = Path(os.environ["WAKFU_OBJECTIVES_TOKEN_FILE"]).read_text().strip()
     if len(token) < 32:
         raise ValueError("Objective service token must contain at least 32 characters")
-    threading.Thread(target=worker, daemon=True, name="objective-evaluator").start()
-    server = ThreadingHTTPServer(
-        ("0.0.0.0", int(os.environ.get("WAKFU_OBJECTIVES_PORT", "8094"))), Handler
-    )
+    from wakfu_server.objectives.player_http import LoginGuard
+
+    server = ThreadingHTTPServer((host, port), handler)
+    server.login_guard = LoginGuard()
     server.token = token
-    server.serve_forever()
+    server.store = store
+    if store is not None:
+        # Handler commits are explicit. The pool owns the connection context.
+        server.connection = store.database.pool.connection
+    return server
+
+
+def main():
+    from wakfu_server.storage.store import Store
+
+    logging.basicConfig(level=logging.INFO)
+    store = Store(DATABASE_URL)
+    stop = threading.Event()
+    try:
+        port = int(os.environ.get("WAKFU_OBJECTIVES_PORT", "8094"))
+        with make_server("0.0.0.0", port, store=store) as server:
+            thread = threading.Thread(
+                target=worker,
+                daemon=True,
+                name="objective-evaluator",
+                kwargs={"stop": stop, "connection": store.database.pool.connection},
+            )
+            thread.start()
+            try:
+                server.serve_forever()
+            finally:
+                stop.set()
+                thread.join(5)
+    finally:
+        store.close()
 
 
 if __name__ == "__main__":

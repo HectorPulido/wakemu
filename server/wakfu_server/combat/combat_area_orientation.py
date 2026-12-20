@@ -1,4 +1,4 @@
-"""Original Qq orientation getters and the separate fbb mutable setter."""
+"""Original Qq orientation getters and the faW and fbb mutable setters."""
 
 
 def creation_area_pv(fight, identity, *, _seen=frozenset()):
@@ -57,12 +57,13 @@ def orientation_area_pv(fight, identity):
         return None
     row = retained_area_pv_row(fight, identity)
     definition = native_effect_areas().get(str(row.get("reference")))
-    # fbb overrides both Qq.bcy and Qq.a(aAS). Other Qq subtypes must
-    # retain their own contracts; the base setter itself is a no-op.
-    verified_simple_area(row, definition)
+    # registered_area_pv validates the faW constructor and its QI registration.
+    # A summoned faW stores bkU, independently of fbb's SIMPLE constructor.
+    if row["native_area_contract"] != "faW" or row.get("owner_id") is None:
+        verified_simple_area(row, definition)
     direction = row.get("direction")
     if type(direction) is not int or direction not in range(-1, 10):
-        raise ValueError("Missing native fbb orientation")
+        raise ValueError("Missing native area orientation")
     pv.direction = direction
     return pv
 
@@ -72,12 +73,20 @@ def set_area_direction(fight, actor, direction):
     from .combat_effect_area_geometry import registered_area_cells
     from .combat_effect_area import native_effect_areas
 
-    orientation_area_pv(fight, actor.id)
+    if orientation_area_pv(fight, actor.id) is None:
+        raise ValueError("Missing registered orientation area")
     if type(direction) is not int or direction not in range(-1, 10):
-        raise ValueError("Missing native fbb direction value")
+        raise ValueError("Missing native area direction value")
     row = retained_area_pv_row(fight, actor.id)
     definition = native_effect_areas()[str(row["reference"])]
-    cells = registered_area_cells(definition, row["cell"], direction)
+    reference = (
+        row.get("native_geometry_reference")
+        if row["native_area_contract"] == "faW"
+        else None
+    )
+    cells = registered_area_cells(
+        definition, row["cell"], direction, reference=reference
+    )
     row["direction"] = direction
     row["native_cells_xy"] = cells
     actor.direction = direction

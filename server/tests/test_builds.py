@@ -324,6 +324,60 @@ class BuildTests(PostgresCase):
         self.assertEqual(removed["builds"][0]["equipment"], empty.hex())
         self.assertEqual(removed["inventory_items"], [item])
 
+    def test_hp_percent_save_rescales_exploration_without_healing_or_starting_a_clock(
+        self,
+    ):
+        from wakfu_server import health_store
+        from wakfu_server.progression import level_xp
+
+        self.store.clock = lambda: 1000
+        actor = self.character["id"]
+        owner = (self.account, self.generation, actor)
+        with self.store.connection() as db:
+            # Use D162's neutral floor so territory modifiers cannot alter the baseline.
+            db.execute(
+                "UPDATE characters SET level=203,map_id=1282,x=93,y=-91,z=0 WHERE id=%s",
+                (actor,),
+            )
+            db.execute(
+                "UPDATE character_progression SET xp=%s WHERE character_id=%s",
+                (level_xp(203), actor),
+            )
+        health_store.initialize(self.store, *owner, exploration=True)
+
+        def save(points):
+            level = wire.proto_field(24, (1 << 64) - 1)
+            blobs = dict(
+                sheet=wire.proto_field(8, 0)
+                + wire.proto_field(18, b"Default")
+                + level
+                + wire.proto_field(56, 1)
+                + wire.proto_field(64, 1),
+                equipment=builds.EMPTY_EQUIPMENT,
+                deck=b"",
+                aptitudes=level
+                + wire.proto_field(
+                    34, wire.proto_field(8, 1) + wire.proto_field(16, points)
+                ),
+            )
+            return self.store.save_build(*owner, 0, blobs)
+
+        before = save(27)
+        self.assertEqual(before["max_hp"], 4326)
+        health_store.sync(self.store, *owner, 4326, 3326, coefficient=145)
+        saved = save(41)
+        self.assertEqual(
+            (saved["max_hp"], saved["hp"], saved["hp_damage"]), (5491, 4491, 1000)
+        )
+        tick = health_store.tick(self.store, *owner, saved["hp"], now_ms=1004000)
+        self.assertEqual((tick["regeneration_coefficient"], tick["hp"]), (184, 4675))
+
+        self.store.clock = lambda: 1004
+        health_store.sync(self.store, *owner, 4675, 4675, coefficient=0)
+        reduced = save(27)
+        tick = health_store.tick(self.store, *owner, reduced["hp"], now_ms=1008000)
+        self.assertEqual((tick["regeneration_coefficient"], tick["hp"]), (0, 3510))
+
     def test_active_and_inactive_aptitude_builds_reconfigure_canonical_wounds(self):
         from wakfu_server.health_store import initialize, sync
         from wakfu_server.aptitudes import validate
@@ -331,7 +385,8 @@ class BuildTests(PostgresCase):
 
         with self.store.connection() as db:
             db.execute(
-                "UPDATE characters SET level=142 WHERE id=%s", (self.character["id"],)
+                "UPDATE characters SET level=142,map_id=1282,x=93,y=-91,z=0 WHERE id=%s",
+                (self.character["id"],),
             )
             db.execute(
                 "UPDATE character_progression SET xp=%s WHERE character_id=%s",

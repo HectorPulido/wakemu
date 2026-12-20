@@ -9,6 +9,7 @@ import struct
 
 from .npc_dialogue import DialogueSession, catalog, interactions_enabled
 from .npc_capture_contracts import authorized_identity
+from .npc_interaction_anchors import physical_placement
 from . import npc_objective_facts, npc_protectors, npc_observed_dialogue
 
 
@@ -38,6 +39,19 @@ INTERACTION_REQUEST = 13222
 MIN_ID = -4503599627370495
 MAX_ID = -2251799813685248
 
+# These speaker models have only 1_AnimStatique in npcs.jar. Facing 3
+# mirrors that pose. Other facings can leave a registered actor invisible.
+_SINGLE_IDLE_VISUALS = frozenset(
+    {
+        1300045,
+        1300059,
+        1300079,
+        1300104,
+        1110805412,
+        1115205622,
+    }
+)
+
 
 def decode_interaction(body):
     if len(body) != 16:
@@ -52,7 +66,10 @@ def validate_placements(rows, native=None):
     identities, positions = set(), set()
     for row in rows:
         identity = row["actor_id"]
-        position = tuple(row[key] for key in ("map_id", "instance_id", "x", "y", "z"))
+        physical = physical_placement(row)
+        position = tuple(
+            physical[key] for key in ("map_id", "instance_id", "x", "y", "z")
+        )
         if (
             type(identity) is not int
             or not (
@@ -153,7 +170,9 @@ def validate_placements(rows, native=None):
     return tuple(rows)
 
 
-def load_scene(db, map_id, instance_id, *, character=None, store=None):
+def load_scene(
+    db, map_id, instance_id, *, character=None, store=None, continuing_actor=None
+):
     project_templates = instance_id > 0 and character is not None and store is not None
     rows = db.execute(
         "SELECT npc.*,row_to_json(contract) AS native_capture_contract, "
@@ -184,6 +203,7 @@ def load_scene(db, map_id, instance_id, *, character=None, store=None):
                 rows, published, db, store, character, instance_id
             )
             if (offer := quest_npc.personal_offer(row)) is None
+            or row["actor_id"] == continuing_actor
             or quest_npc.personal_offer_visible(db, store, character, offer)
         ]
     else:
@@ -240,6 +260,7 @@ def nearby(character, row):
     """Check the actor's configured range and its reachable interaction floor."""
     from .npc_interaction_anchors import interaction_anchor
 
+    row = physical_placement(row)
     anchor = interaction_anchor(row)
     return (
         (character["map_id"], character["instance_id"])
@@ -271,7 +292,9 @@ def spawn(row, native=None, language="es", *, enabled_actions=()):
     from wakfu_server import quest_npc
 
     offer = quest_npc.personal_offer(row)
-    if offer is not None and offer["label"] is not None:
+    # "Talk" describes the interaction. The native dialogue portrait also
+    # reads this actor's name, so keep the localized speaker for that offer.
+    if offer is not None and offer["label"] not in (None, "Talk"):
         name = offer["label"]
     if row.get("_physical_offer") is not None:
         # Only the source-attested entrance publisher may replace a model's
@@ -291,8 +314,33 @@ def spawn(row, native=None, language="es", *, enabled_actions=()):
         + name
         + struct.pack(">h", row["reference_id"])
     )
+    physical = physical_placement(row)
+    direction = physical["direction"]
+    if direction not in (1, 3) and speaker.get("visual_id") in _SINGLE_IDLE_VISUALS:
+        direction = 1
+    # Private Hadibal and Kabrok speakers only have 1_AnimStatique.
+    # Kabrok's 5_AnimStatique-Nu belongs to the separate cinematic actor.
+    # Keep the signed direction for action and quest validation.
+    if row.get("template_id") is not None and speaker.get("visual_id") in (
+        1030008,
+        173603580,
+    ):
+        direction = 1
+    # These models only have 1_AnimStatique. Even facings resolve to a
+    # missing idle in both the cinematic and the subsequent conversations.
+    if direction % 2 == 0:
+        if speaker.get("visual_id") == 1300051:
+            direction = 3
+        elif speaker.get("visual_id") in (163503105, 163503106):
+            direction = 1
     out += struct.pack(
-        ">iihqBB", row["x"], row["y"], row["z"], row["map_id"], row["direction"], 0
+        ">iihqBB",
+        physical["x"],
+        physical["y"],
+        physical["z"],
+        physical["map_id"],
+        direction,
+        0,
     )
     out += b"\x01" + struct.pack(">hH", level, 0)
     out += b"\x00" + struct.pack(">iBBBBbB", -1, 0, 0, 0, 0, -1, 0)

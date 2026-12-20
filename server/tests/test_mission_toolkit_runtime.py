@@ -79,7 +79,7 @@ class MissionToolkitRuntimeTests(unittest.TestCase):
         ) as receipt, patch.object(
             toolkit.mission_dependencies,
             "settle",
-            return_value={"packets": [(13371, b"journal")]},
+            return_value={"packets": [(13371, b"journal")], "completed": []},
         ) as settlement:
             result = toolkit.settle(
                 self.db,

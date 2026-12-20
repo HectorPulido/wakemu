@@ -1,4 +1,5 @@
 """Temporary loot uses the selected main's lease for its actual loaded owner."""
+
 import struct
 
 from postgres_case import PostgresCase
@@ -56,12 +57,14 @@ class TemporaryInventoryHeroTests(PostgresCase):
     def test_active_hero_claim_get_all_recycle_and_replay_preserve_main(self):
         hero_id = self.hero["character"]["id"]
         uid = self._temporary_item(self.hero)
+        claim_uid = uid
         body = self.claim_body(self.hero, uid)
         claimed = self.call(combat_drop_delivery.claim, body)
         self.assertEqual(claimed["character"]["id"], hero_id)
         self.assertTrue(claimed["applied"])
         self.assertFalse(self.call(combat_drop_delivery.claim, body)["applied"])
         uid = self._temporary_item(self.hero)
+        transfer_uid = uid
         body = self.bulk_body(self.hero, uid)
         transferred = self.call(combat_drop_delivery.bulk_transfer, body)
         self.assertEqual(transferred["source"]["id"], hero_id)
@@ -73,11 +76,14 @@ class TemporaryInventoryHeroTests(PostgresCase):
         self.assertEqual(recycled["character"]["id"], hero_id)
         self.assertTrue(recycled["applied"])
         self.assertFalse(self.call(temporary_recycling.recycle, body)["applied"])
-        for result in (claimed, transferred, recycled):
+        for result, removed in (
+            (claimed, claim_uid),
+            (transferred, transfer_uid),
+            (recycled, uid),
+        ):
             updates = [body for opcode, body in result["packets"] if opcode == 12691]
-            self.assertTrue(updates)
-            self.assertTrue(
-                all(struct.unpack_from(">q", body)[0] == hero_id for body in updates)
+            self.assertEqual(
+                updates, [struct.pack(">qBqqh", hero_id, 1, removed, -1, -1)]
             )
         with self.store.connection() as db:
             self.assertEqual(

@@ -1,4 +1,5 @@
 """Independent optional encounter authority; mandatory progress is read-only."""
+
 import json
 from wakfu_server.dungeon_optional_checkpoint import require_access
 
@@ -186,14 +187,7 @@ def combat_cells(db, group_key, config, progress, participants):
 
 def publish_native_scene(world, map_id, instance_id, opcode, payload):
     """Confirm writes through the existing World native sender; retry on failure."""
-    with world.lock:
-        peers = [
-            peer
-            for _, peer, actor in world.players.values()
-            if world.location(actor) == (map_id, instance_id)
-        ]
-        delivered = [world._send(peer, opcode, payload) for peer in peers]
-        return bool(delivered) and all(delivered)
+    return world.emit_confirmed_location(map_id, instance_id, opcode, payload)
 
 
 def publish_pending(store, groups, *, instance_id, publish):

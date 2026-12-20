@@ -9,7 +9,6 @@ from wakfu_server import world_static
 from wakfu_server.environment_interactions import _guard, _position
 from wakfu_server.inventory_items import _lease
 
-
 _STADIUM_MAP = 1035
 _STADIUM_SURVEY = 2768
 _STADIUM_ROUTE_DOORS = {
@@ -18,6 +17,9 @@ _STADIUM_ROUTE_DOORS = {
     26281: (-26, -129, -23),
 }
 _NATIVE_CLOSED_DOOR = "01020000000602000101000001010000000000"
+_SCHOOL_LABYRINTH_MAP = 1019
+_SCHOOL_LABYRINTH_QUEST = 2788
+_SCHOOL_PASSAGE_DOORS = {25726: (48, -38, 0)}
 _XELORIUM_TEMPLE_MAP = 926
 _XELORIUM_TEMPLE_QUEST = 2431
 _XELORIUM_LIGHT_CLOSED_DOOR = "01020000000602000101000000010000000000"
@@ -70,6 +72,16 @@ def _stadium_survey_open(store, character):
 
 
 def _passage_open(store, character, quest_id):
+    if quest_id == _SCHOOL_LABYRINTH_QUEST:
+        # This door occupies teleporter 25725. Destination 2333 requires
+        # either native Active flag, which can outlive quest completion.
+        from wakfu_server.dungeon_achievement_authority import queries
+
+        try:
+            active = queries(store, character["id"])["IsAchievementActive"]
+            return active(quest_id) or active(2789)
+        except ValueError:
+            return False
     if quest_id == _OSAMOSA_ENTRANCE_QUEST:
         with store.connection() as db:
             return (
@@ -88,6 +100,12 @@ def _passage_open(store, character, quest_id):
 def _passage(character):
     if _is_public_stadium(character):
         return _STADIUM_SURVEY, _STADIUM_ROUTE_DOORS, {_NATIVE_CLOSED_DOOR}
+    if (
+        character is not None
+        and character["map_id"] == _SCHOOL_LABYRINTH_MAP
+        and character.get("instance_id", 0) == 0
+    ):
+        return _SCHOOL_LABYRINTH_QUEST, _SCHOOL_PASSAGE_DOORS, {_NATIVE_CLOSED_DOOR}
     if (
         character is not None
         and character["map_id"] == _XELORIUM_TEMPLE_MAP
@@ -313,6 +331,32 @@ def blocked_cells(store, map_id, instance_id):
     )
 
 
+def _touches_passage(movement, doors):
+    """Skip owner lookups away from a door. Native navigation still checks Z."""
+    start = movement.get("start_position")
+    steps = movement.get("steps")
+    if not isinstance(start, dict) or not isinstance(steps, (list, tuple)):
+        return True
+    cells = {(x, y) for x, y, _ in doors.values()}
+    x, y = start.get("x"), start.get("y")
+    if type(x) is not int or type(y) is not int:
+        return True
+    for step in steps:
+        if not isinstance(step, dict):
+            return True
+        dx, dy = step.get("dx"), step.get("dy")
+        if type(dx) is not int or type(dy) is not int:
+            return True
+        nx, ny = x + dx, y + dy
+        if (nx, ny) in cells:
+            return True
+        # navigation.closed_doors also checks both sides of diagonals.
+        if dx and dy and ((nx, y) in cells or (x, ny) in cells):
+            return True
+        x, y = nx, ny
+    return False
+
+
 def validate_movement(store, character, movement):
     """Reject ordinary exploration paths crossing a closed native door.
 
@@ -324,7 +368,9 @@ def validate_movement(store, character, movement):
     passage = _passage(character)
     if passage is not None:
         quest_id, doors, _ = passage
-        if not _passage_open(store, character, quest_id):
+        if _touches_passage(movement, doors) and not _passage_open(
+            store, character, quest_id
+        ):
             blocked = blocked.union(doors.values())
     if character["map_id"] == 1409 and character.get("instance_id", 0) == 0:
         from wakfu_server.misty_sanctuary_barriers import DOOR_CELLS, closed_cells

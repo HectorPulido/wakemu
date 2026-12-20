@@ -4,9 +4,11 @@ Native producers must construct rows with this type from the outset. Never
 wrap an already published caller row: its external aliases are authoritative.
 Map replacement/admission and every map mutation require owner bind gateways.
 """
+
+from contextlib import contextmanager
+from contextvars import ContextVar
 from copy import deepcopy, _keep_alive
 from weakref import WeakKeyDictionary, ref
-
 
 SOURCE_MAPS = (
     "owned_stat_effects",
@@ -18,6 +20,18 @@ SOURCE_MAPS = (
 
 _SOURCE_ATOMIC_TYPES = frozenset((type(None), bool, int, float, complex, str, bytes))
 _SOURCE_MEMO_MISSING = object()
+_READ_ONLY_INDEX = ContextVar("read_only_source_parent_index", default=None)
+
+
+@contextmanager
+def read_only_source_parents(fight):
+    """Keep a projection from consuming the source fight's pending index updates."""
+    owner = getattr(fight, "_native_retained_owner", None)
+    token = _READ_ONLY_INDEX.set(getattr(owner, "source_parents", None))
+    try:
+        yield
+    finally:
+        _READ_ONLY_INDEX.reset(token)
 
 
 def _copy_source_payload(payload, memo):
@@ -216,6 +230,10 @@ class SourceParentIndex:
 
     def parents(self, source_maps):
         """Return exact integer parent membership, or None for legacy fallback."""
+        # A fresh transaction clone has dirty bindings. A read-only consumer
+        # can scan the actual source rows until the next mutable reconciliation.
+        if self.dirty and _READ_ONLY_INDEX.get() is self:
+            return None
         if not self.valid or any(
             source_maps.get(name) is not self.maps[name] for name in SOURCE_MAPS
         ):

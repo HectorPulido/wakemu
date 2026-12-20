@@ -44,7 +44,7 @@ class FakeGroups:
         self.move_results = list(move_results or ())
         self.move_calls = []
 
-    def snapshot(self, *_scope):
+    def wander_snapshot(self, *_scope):
         return self.rows
 
     def move_members(self, key, expected, replacement):

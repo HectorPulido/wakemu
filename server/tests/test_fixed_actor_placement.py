@@ -1,6 +1,8 @@
 """Fixed source actors reserve native bodies without moving ordinary scenes."""
+
 import unittest
 from types import SimpleNamespace
+from unittest.mock import patch
 from wakfu_server.combat_arena_selection import full_room_encounter
 from wakfu_server.combat_fixed_actor_placement import (
     declarations,
@@ -72,6 +74,61 @@ class FixedActorPlacementTests(unittest.TestCase):
                     self.assertNotIn(
                         tuple(result["participant_player_position"][1]), body
                     )
+
+    def test_relocation_uses_full_native_body_and_separate_spawn_slots(self):
+        from wakfu_server.combat_encounter_scene_policy import prepare_scene
+        from wakfu_server.combat_initial_player_relocation import validated_destination
+
+        g = self.geometry()
+        center, origin, spawn = (9, 2, 0), (8, 2, 0), (0, 10, 0)
+        selected = full_room_encounter(
+            g,
+            origin,
+            [(3, 3, 0)],
+            member_radii=(1,),
+            fixed_member_positions={0: center},
+            reserved_cells=[spawn],
+        )
+        scene = prepare_scene(
+            dict(
+                self.descriptor(),
+                schema_version=1,
+                policy_id="test-fixed-body",
+                authority="fixture",
+                source_uri="native:fixture",
+                full_room_scope=True,
+                native_initial_spawn_cells=[list(spawn)],
+            ),
+            scope=dict(
+                map_id=1,
+                instance_id=0,
+                group_id=1,
+                room_order=1,
+                policy_version=1,
+                route_key="fixture",
+                evidence_hashes={},
+            ),
+            room_cells=g["cells"],
+        )
+        actor = dict(reference=71, position=center, physical_radius=1)
+        arena = dict(
+            selected,
+            validated_cells=g["cells"],
+            valid_edges=g["edges"],
+            placement_cells=selected["placement"],
+            native_encounter_scene=scene,
+            native_environment_participant_footprints=dict(map_id=1, actors=[actor]),
+        )
+        catalog = dict(npc_profiles={"71": dict(physical_radius=1)})
+        with patch(
+            "wakfu_server.combat_actor_snapshot.native_actor_catalog",
+            return_value=catalog,
+        ):
+            destination = validated_destination(arena, original=origin)
+            self.assertNotIn(destination, covered_cells(center, 1, g["cells"]))
+            actor["physical_radius"] = 0
+            with self.assertRaisesRegex(ValueError, "admitted native actor"):
+                validated_destination(arena, original=origin)
 
     def test_unique_initial_reference_and_native_facing_are_preserved(self):
         desc = self.descriptor()

@@ -1,4 +1,5 @@
 """Real ENIRIPSA innate grants, Contra Natura and complete Cunejo branches."""
+
 import random
 import struct
 import unittest
@@ -93,7 +94,7 @@ class AniripsaGrantSummonPipelineTests(unittest.TestCase):
                 rng=rng,
             )[0],
         )
-        advance_actual_turn(runtime)
+        return advance_actual_turn(runtime)
 
     def next_player_turn(self, fight, fixture):
         self.end_current_turn(fight, fixture)

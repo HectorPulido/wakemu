@@ -60,6 +60,57 @@ class LevelPublicationTests(unittest.TestCase):
 
 
 class CombatReturnLevelPublicationTests(unittest.TestCase):
+    def test_full_hp_aptitude_binds_before_unchanged_return_statistics(self):
+        from copy import deepcopy
+        from wakfu_server import builds, equipment_stats
+        from wakfu_server.characters import hero_wire
+
+        sheet = wire.proto_field(24, (1 << 64) - 1)
+        for points, wound, rebind in ((41, 0, True), (41, 1, False), (0, 0, False)):
+            with self.subTest(points=points, wound=wound):
+                aptitude = sheet + wire.proto_field(
+                    34, wire.proto_field(8, 1) + wire.proto_field(16, points)
+                )
+                main = dict(
+                    id=3,
+                    account_id=7,
+                    level=208,
+                    breed=8,
+                    hp=1,
+                    x=1,
+                    y=2,
+                    z=0,
+                    map_id=851,
+                    instance_id=77,
+                    active_build_index=1,
+                    builds={
+                        1: dict(
+                            sheet=sheet.hex(),
+                            equipment=builds.EMPTY_EQUIPMENT.hex(),
+                            aptitudes=aptitude.hex(),
+                        )
+                    },
+                )
+                main["max_hp"] = equipment_stats.effective_character(main)["max_hp"]
+                main["hp"] = main["max_hp"] - wound
+                original = deepcopy(main)
+                expected = [(15548, b"main"), (23548, b"roster")]
+                if rebind:
+                    expected.append((13811, b"\x00" * 7 + b"\x03\x01"))
+                expected.append(hero_wire.statistics(main))
+                with patch.object(
+                    level_publication, "refresh", return_value=expected[:2]
+                ):
+                    actual = level_publication.combat_return(
+                        main,
+                        [main],
+                        participant_ids=(3,),
+                        entity_template=b"template",
+                        roster_template=b"roster",
+                    )
+                self.assertEqual(actual, expected)
+                self.assertEqual(main, original)
+
     def test_only_loaded_owned_combat_heroes_refresh_without_activation(self):
         from wakfu_server.characters import hero_wire
 

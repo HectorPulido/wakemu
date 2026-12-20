@@ -191,6 +191,161 @@ def object_room(topology, source):
     return room
 
 
+def _portal_approach_gates(topology):
+    """Bind an unresolved Door only on the sole step into a paired portal.
+
+    A gate can sit inside one room, so region separation alone misses it.
+    The free reverse transfer must land on its actual native collision cell.
+    Project onto a copy so existing runs retain their signed configuration.
+    """
+    candidates = [
+        row
+        for row in topology.get("unresolved_native_elements", ())
+        if row.get("kind") == "physical_gate" and row.get("regions") == []
+    ]
+    if (
+        not candidates
+        or topology.get("branch_routes")
+        or topology.get("entry_path_policy")
+    ):
+        return topology
+    from wakfu_server import generic_transports, world_static
+    from wakfu_server.dungeon_native_door_collision import native_blocking_cells
+    from wakfu_server.dungeon_optional_rooms import cell_rooms, main_room_orders
+
+    map_id = topology["asset_map_id"]
+    rooms = cell_rooms(topology, reject_ambiguous=True)
+    main = set(main_room_orders(topology))
+    edges = topology["exploration_geometry"]["edges"]
+    portals = {}
+    for binding in topology["doors"]:
+        start, end = binding["source_room"], binding["destination_room"]
+        if start not in main or end not in main or abs(start - end) != 1:
+            continue
+        source = generic_transports.source(map_id, binding["source_id"])
+        if not source or len(source["destinations"]) != 1:
+            continue
+        dest = source["destinations"][0]
+        center = tuple(source[k] for k in "xyz")
+        landing = tuple(dest[k] for k in "xyz")
+        if (
+            dest["map_id"] == map_id
+            and dest["destination_id"] == binding["destination_id"]
+            and not dest["criterion"].strip()
+            and dest["cyZ"] < 0
+            and not dest["cyX"]
+            and not dest["cyW"]
+            and dest["native_altitude_walkable"]
+            and not source["approach_blocks_center"]
+            and not source["approach_positions"]
+            and tuple(binding["source_position"]) == center
+            and tuple(binding["destination_position"]) == landing
+            and list(map(tuple, binding["native_approach_cells"])) == [center]
+            and rooms.get(center) == start
+            and rooms.get(landing) == end
+        ):
+            portals.setdefault((start, end), []).append((center, landing))
+
+    native = {
+        row["id"]: row for row in world_static.objects(map_id) if row["type"] == "Door"
+    }
+    gates = list(topology["physical_doors"])
+    for (start, end), forward in portals.items():
+        reverse = portals.get((end, start), ())
+        if start >= end or len(forward) != 1 or len(reverse) != 1:
+            continue
+        source, arrival = forward[0]
+        back, stair = reverse[0]
+        if {tuple(a) for a, b in edges if tuple(b) == source} != {stair}:
+            continue
+        if not any(tuple(a) == arrival and tuple(b) == back for a, b in edges):
+            continue
+        matches = []
+        for row in candidates:
+            identity = row["source_id"]
+            obj = native.get(identity)
+            if (
+                obj
+                and (obj["x"], obj["y"]) == stair[:2]
+                and tuple(obj[k] for k in "xyz") == tuple(row["position"])
+                and stair in native_blocking_cells(map_id, row["position"])
+                and world_static.dynamic_state(map_id, identity)
+                == bytes.fromhex("01020000000602000101010001010000000000")
+            ):
+                matches.append(row)
+        if len(matches) == 1 and not any(
+            gate["source_id"] == matches[0]["source_id"] for gate in gates
+        ):
+            gates.append(
+                dict(
+                    source_id=matches[0]["source_id"],
+                    position=matches[0]["position"],
+                    source_room=start,
+                    destination_room=end,
+                )
+            )
+    return dict(topology, physical_doors=gates)
+
+
+def _trigger_gate_packets(topology, map_id, unlocked_room):
+    """Clear each released native trigger once, including multi-cell zones."""
+    gates = topology.get("position_trigger_gates")
+    if not gates:
+        return ()
+    import struct
+    from wakfu_server import (
+        dungeon_object_states,
+        native_interactive_activation,
+        world_static,
+    )
+    from wakfu_server.dungeon_optional_rooms import cell_rooms, main_room_orders
+
+    rooms = cell_rooms(topology, reject_ambiguous=True)
+    main = main_room_orders(topology)
+    objects = world_static._MAPS.get(map_id, {})
+    # bDf reports WALKON from the approach while its own tile is solid.
+    # Retain the native baseline until victory. Afterward, clear both
+    # collision flags even on a late chunk replay or a reconnect.
+    opened = dungeon_object_states.state_payload(
+        state_id=0, visible=False, usable=False
+    )
+    destinations = {}
+    zones = {}
+    for gate in gates:
+        identity = gate["source_id"]
+        native = objects.get(identity)
+        position = tuple(gate["position"])
+        destination = gate["destination_room"]
+        if (
+            not native
+            or native["type"] not in ("PositionTrigger", "ZoneTrigger")
+            or gate["native_object_type"] != native["type"]
+            or rooms.get(position) != destination
+            or destination not in main
+            or gate["source_room"] != destination - 1
+            or gate["source_room"] not in main
+            or destinations.setdefault(identity, destination) != destination
+        ):
+            raise ValueError("Dungeon trigger differs from its native room boundary")
+        if native["type"] == "ZoneTrigger":
+            # One state packet unlocks the entire zone. Require every literal
+            # cell to belong to that same boundary before publishing it.
+            zones.setdefault(identity, []).append(position)
+        elif tuple(native[key] for key in ("x", "y", "z")) != position and list(
+            position
+        ) not in native_interactive_activation.decode(native):
+            raise ValueError("Dungeon trigger differs from its native room boundary")
+    for identity, positions in zones.items():
+        cells = native_interactive_activation.decode(objects[identity])
+        if sorted(positions) != sorted(map(tuple, cells)):
+            raise ValueError("Dungeon trigger differs from its native room boundary")
+    return tuple(
+        (12344, struct.pack(">qH", identity, len(opened)) + opened)
+        for identity, destination in destinations.items()
+        if destination <= unlocked_room
+    )
+
+
 def _progress_packets(
     topology,
     *,
@@ -245,6 +400,7 @@ def _progress_packets(
         return transport_packets
     import struct
 
+    topology = _portal_approach_gates(topology)
     gate_ids = {d["source_id"] for d in topology["physical_doors"]}
     from wakfu_server import dungeon_branches
 
@@ -256,10 +412,14 @@ def _progress_packets(
         completed=completed,
         blocked_source_ids=dungeon_branches.unselected_gate_ids(topology),
     )
-    return transport_packets + tuple(
-        packet
-        for packet in gate_packets
-        if struct.unpack_from(">q", packet[1])[0] in gate_ids
+    return (
+        transport_packets
+        + tuple(
+            packet
+            for packet in gate_packets
+            if struct.unpack_from(">q", packet[1])[0] in gate_ids
+        )
+        + _trigger_gate_packets(topology, map_id, unlocked_room)
     )
 
 
@@ -331,6 +491,7 @@ def validate_movement(topology, request, *, unlocked_room, completed=False):
         if topology.get("policy") == MIXED_POLICY:
             from wakfu_server.dungeon_native_door_collision import native_blocking_cells
 
+            topology = _portal_approach_gates(topology)
             cells.update(
                 {
                     cell: g["destination_room"]

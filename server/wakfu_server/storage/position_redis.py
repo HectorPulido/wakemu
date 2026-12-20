@@ -218,7 +218,7 @@ class RedisPositions(Positions):
                 return 0
         started = time.monotonic()
         with _recoverable_position_lock(), ExitStack() as transaction:
-            db = transaction.enter_context(self.store.connection(timeout=0.25))
+            db = self._checkpoint_connection(transaction)
             self.observe("pool", started, account_id=scope.get("account_id"))
             with self.flush_barrier(**scope) as accounts:
                 self._ack_pending(accounts)

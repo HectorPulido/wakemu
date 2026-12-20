@@ -3,6 +3,7 @@
 Caller flushes position write-behind before execution and handles world transition
 bootstrap/broadcast. Commands are development privileges, not ordinary chat.
 """
+
 import secrets
 import os
 import shlex
@@ -52,6 +53,32 @@ def parse_target(text):
     if target is not None and not target.strip():
         raise ValueError("El nombre de destino está vacío")
     return " ".join([command, *args]), target
+
+
+def teleport_destination(command, values):
+    """Validate the requested floor before an admin exit can retire the source."""
+    # The emergency Astrub return uses the native central zaap 19249 arrival.
+    map_id, x, y, z = (527, 0, 32, 0) if command == "!astrub" else values
+    if not any(tuple(cell) == (x, y, z) for cell in map_geometry(map_id)["cells"]):
+        raise ValueError(
+            "La casilla de destino no es transitable en la geometría nativa"
+        )
+    if command == "!tp":
+        from .combat_conditions import UnknownCondition
+        from .combat_sn_path import NativeSnColumns
+        from .native_interaction_approaches import native_approach_height
+
+        try:
+            column = NativeSnColumns.from_published(map_id).column(x, y) or ()
+        except UnknownCondition:
+            column = ()
+        # A map may export terrain without the corresponding physical column.
+        # Check only a known floor, without moving the player to another layer.
+        if any(row.z == z for row in column) and native_approach_height(column, z) != z:
+            raise ValueError(
+                "The destination is obstructed. Choose a clear floor nearby."
+            )
+    return dict(map_id=map_id, instance_id=0, x=x, y=y, z=z)
 
 
 def execute(
@@ -205,9 +232,9 @@ def execute(
     elif command == "!ayuda":
         result["message"] = HELP
     elif command == "!pos":
-        result[
-            "message"
-        ] = "mapa={map_id} instancia={instance_id} x={x} y={y} z={z}".format(**current)
+        result["message"] = (
+            "mapa={map_id} instancia={instance_id} x={x} y={y} z={z}".format(**current)
+        )
     elif command == "!nivel":
         from .progression import level_xp
         from . import health_store
@@ -282,13 +309,7 @@ def execute(
             message=f"{amount} kamas añadidos; saldo={row['kamas']}",
         )
     elif command in ("!tp", "!astrub"):
-        # Native central Astrub zaap 19249 arrival, independent of arbitrary !tp rights.
-        map_id, x, y, z = (527, 0, 32, 0) if command == "!astrub" else values
-        if (x, y, z) not in {tuple(cell) for cell in map_geometry(map_id)["cells"]}:
-            raise ValueError(
-                "La casilla de destino no es transitable en la geometría nativa"
-            )
-        destination = dict(map_id=map_id, instance_id=0, x=x, y=y, z=z)
+        destination = teleport_destination(command, values)
         from .console_relocation import relocate
 
         result["character"] = relocate(

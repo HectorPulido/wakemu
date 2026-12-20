@@ -236,6 +236,21 @@ def _selection_key(item):
     return masks(item)
 
 
+def _stage_overflow(targets, reference, bound, masks, quantity):
+    """Fold only new, compatible units from this owner's current award."""
+    rule = STACKS[reference]
+    key = (reference, bound, masks)
+    if rule["minimal_mergeable"]:
+        target = targets.get(key)
+        if target is not None and target["quantity"] + quantity <= rule["maximum"]:
+            target["quantity"] += quantity
+            return None
+    stack = dict(quantity=quantity)
+    if rule["minimal_mergeable"]:
+        targets[key] = stack
+    return stack
+
+
 def apply(store, db, batch):
     """Apply all accepted decisions once, placing any overflow durably.
 
@@ -392,6 +407,8 @@ def apply(store, db, batch):
         slot_use[item["container"]].add(item["slot"])
     by_uid = {item["uid"]: item for item in items}
     results = []
+    overflow_targets = {}
+    pending = []
 
     for entry, existing, selection in attempts:
         if existing is not None:
@@ -465,7 +482,21 @@ def apply(store, db, batch):
 
         temporary_uid = None
         if remaining:
-            temporary_uid = allocate(db)
+            # 12691 folds stacks visually and 13447 sends only displayed UIDs.
+            # Anchor the stack to its first attempt. Later contributors keep
+            # their own delivery receipts but have no standalone UID on replay.
+            stack = _stage_overflow(
+                overflow_targets,
+                entry.item_reference,
+                drop_bound,
+                selected_masks,
+                remaining,
+            )
+            if stack is not None:
+                temporary_uid = allocate(db)
+                pending.append(
+                    (temporary_uid, entry, selected_masks, drop_bound, stack)
+                )
         temporary_quantity = remaining
         db.execute(
             "INSERT INTO fight_drop_delivery_receipts "
@@ -500,26 +531,6 @@ def apply(store, db, batch):
             if selection is not None:
                 save(db, item["uid"], selection)
             _save_binding(db, item["uid"], item["reference"], item["bound"])
-        if temporary_uid is not None:
-            db.execute(
-                "INSERT INTO temporary_combat_items "
-                "(uid,character_id,reference,quantity,damage_elements,resistance_elements,bound,"
-                "fight_id,defeated_actor_id,drop_row_index,attempt_index) "
-                "VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
-                (
-                    temporary_uid,
-                    character_id,
-                    entry.item_reference,
-                    temporary_quantity,
-                    None if selected_masks is None else selected_masks[0],
-                    None if selected_masks is None else selected_masks[1],
-                    drop_bound,
-                    fight_id,
-                    entry.defeated_actor_id,
-                    entry.drop_row_index,
-                    entry.attempt_index,
-                ),
-            )
         results.append(
             dict(
                 fight_id=fight_id,
@@ -534,16 +545,43 @@ def apply(store, db, batch):
                 temporary_uid=temporary_uid,
             )
         )
+    for uid, entry, masks, bound, stack in pending:
+        db.execute(
+            "INSERT INTO temporary_combat_items "
+            "(uid,character_id,reference,quantity,damage_elements,resistance_elements,bound,"
+            "fight_id,defeated_actor_id,drop_row_index,attempt_index) "
+            "VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+            (
+                uid,
+                character_id,
+                entry.item_reference,
+                stack["quantity"],
+                None if masks is None else masks[0],
+                None if masks is None else masks[1],
+                bound,
+                fight_id,
+                entry.defeated_actor_id,
+                entry.drop_row_index,
+                entry.attempt_index,
+            ),
+        )
     return results
 
 
-def _temporary_update_rows(rows, character_id):
+def _temporary_update_rows(rows, character_id, *, removed_uids=()):
     header = struct.pack(">q", _integer(character_id, "temporary owner", 1))
-    body = bytearray(header + b"\x03")  # CLEAR exactly once per full snapshot.
+    body = bytearray(header)
+    if removed_uids and not rows:
+        # CLEAR only refreshes the grid (bGe.dXa). Removing the final displayed
+        # UID invokes bGe.af to switch heroes or close the temporary dialog.
+        # fmU treats destination -1 as removal without a second bag transfer.
+        events = (struct.pack(">Bqqh", 1, uid, -1, -1) for uid in removed_uids)
+    else:
+        body.append(3)  # CLEAR exactly once per full snapshot.
+        events = (b"\x00" + _temporary_item_form(dict(row)) for row in rows)
     packets = []
     body_limit = _TEMPORARY_FRAME_LIMIT - 6
-    for row in rows:
-        event = b"\x00" + _temporary_item_form(dict(row))
+    for event in events:
         if len(header) + len(event) > body_limit:
             raise ValueError("Temporary item event exceeds native replay packet budget")
         if len(body) + len(event) > body_limit:
@@ -554,10 +592,12 @@ def _temporary_update_rows(rows, character_id):
     return packets
 
 
-def temporary_updates(db, character_id):
-    """Bounded CLEAR+ADD sequence for rewards, claims, recycling and replay."""
+def temporary_updates(db, character_id, *, removed_uids=()):
+    """Report displayed UIDs on a fresh drain, otherwise replay the durable snapshot."""
     character_id = _integer(character_id, "temporary owner", 1)
-    return _temporary_update_rows(_temporary_rows(db, character_id), character_id)
+    return _temporary_update_rows(
+        _temporary_rows(db, character_id), character_id, removed_uids=removed_uids
+    )
 
 
 def temporary_update(db, character_id):
@@ -1045,7 +1085,8 @@ def claim(store, account_id, generation, character_id, body):
         )
         return dict(
             character=character,
-            packets=packets + temporary_updates(db, character_id),
+            packets=packets
+            + temporary_updates(db, character_id, removed_uids=(source["uid"],)),
             applied=True,
         )
 
@@ -1060,6 +1101,41 @@ def decode_bulk_transfer(body):
     if any(uid <= 0 for uid in uids) or len(set(uids)) != len(uids):
         raise ValueError("Invalid12294 item identities")
     return dict(source_character=source, destination_character=destination, uids=uids)
+
+
+def _self_get_all_rows(rows, uids):
+    """Match a complete native 12691 display, otherwise keep the exact selection.
+
+    fmG.ck folds compatible ADD_ITEMs in UID order. deX sends just the visible
+    UIDs in 12294. Bootstrap and partial transfers can name individual units,
+    so never infer a hidden row across fights, sessions or stack boundaries.
+    """
+    wanted = set(uids)
+    exact = [row for row in rows if row["uid"] in wanted]
+    if len(exact) != len(wanted) or len(exact) == len(rows):
+        return exact
+    displayed = set()
+    quantities = {}
+    for row in rows:
+        if not row["current_award"] or row["fight_id"] != rows[0]["fight_id"]:
+            return exact
+        rule = STACKS.get(row["reference"])
+        if not rule or not rule["minimal_mergeable"]:
+            displayed.add(row["uid"])
+            continue
+        key = (
+            row["reference"],
+            row["bound"],
+            row["damage_elements"],
+            row["resistance_elements"],
+        )
+        if key not in quantities:
+            displayed.add(row["uid"])
+            quantities[key] = 0
+        quantities[key] += row["quantity"]
+        if quantities[key] > rule["maximum"]:
+            return exact
+    return rows if displayed == wanted else exact
 
 
 def bulk_transfer(store, account_id, generation, character_id, body):
@@ -1095,13 +1171,23 @@ def bulk_transfer(store, account_id, generation, character_id, body):
                 + destination_packets,
                 applied=False,
             )
-        rows = db.execute(
-            "SELECT * FROM temporary_combat_items WHERE character_id=%s AND uid=ANY(%s) ORDER BY uid FOR UPDATE",
-            (character_id, request["uids"]),
-        ).fetchall()
-        if len(rows) != len(request["uids"]):
+        same_owner = request["destination_character"] == character_id
+        if same_owner:
+            pending = db.execute(
+                "SELECT t.*, a.generation=%s AND a.account_id=%s AS current_award "
+                "FROM temporary_combat_items t LEFT JOIN fight_drop_awards a USING(fight_id,character_id) "
+                "WHERE t.character_id=%s ORDER BY t.uid FOR UPDATE OF t",
+                (generation, account_id, character_id),
+            ).fetchall()
+            rows = _self_get_all_rows(pending, request["uids"])
+        else:
+            rows = db.execute(
+                "SELECT * FROM temporary_combat_items WHERE character_id=%s AND uid=ANY(%s) ORDER BY uid FOR UPDATE",
+                (character_id, request["uids"]),
+            ).fetchall()
+        if not set(request["uids"]).issubset(row["uid"] for row in rows):
             raise ValueError("12294 includes a foreign or unavailable temporary UID")
-        if request["destination_character"] == character_id:
+        if same_owner:
             _bulk_self_transfer(store, account_id, db, character_id, rows)
             _record_transfer(db, character_id, 2, body, character_id)
             character, packets = _inventory_snapshot(
@@ -1126,7 +1212,9 @@ def bulk_transfer(store, account_id, generation, character_id, body):
             return dict(
                 source=character,
                 destination=character,
-                packets=packets + temporary_updates(db, character_id),
+                # fmU removes only UIDs present in the client's visible model.
+                packets=packets
+                + temporary_updates(db, character_id, removed_uids=request["uids"]),
                 applied=True,
             )
         containers = [
@@ -1204,7 +1292,7 @@ def bulk_transfer(store, account_id, generation, character_id, body):
             source=source_character,
             destination=destination_character,
             packets=source_packets
-            + temporary_updates(db, character_id)
+            + temporary_updates(db, character_id, removed_uids=request["uids"])
             + destination_packets,
             applied=True,
         )

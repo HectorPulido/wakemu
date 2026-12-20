@@ -6,7 +6,7 @@ import random
 from collections import Counter
 from unittest.mock import patch
 
-from wakfu_server import ecology_admin_planner
+from wakfu_server import ecology_admin_planner, native_catalog_compatibility
 import wakfu_server.native_catalog  # noqa: F401 - initializes the package attribute fixture patch
 
 
@@ -150,7 +150,7 @@ class EcologyAdminPlannerTests(unittest.TestCase):
         }
         modules = {
             "wakfu_server.native_catalog": types.SimpleNamespace(
-                release=lambda: "ecology-planner-test"
+                release=lambda: "e" * 64
             ),
             "wakfu_server.monster_initial_population": types.SimpleNamespace(
                 REGIONS={(1000, 7): self.region}
@@ -184,6 +184,13 @@ class EcologyAdminPlannerTests(unittest.TestCase):
         )
         self.package_patch.start()
         self.addCleanup(self.package_patch.stop)
+        compatibility = patch.object(
+            native_catalog_compatibility,
+            "native_catalog",
+            modules["wakfu_server.native_catalog"],
+        )
+        compatibility.start()
+        self.addCleanup(compatibility.stop)
         self.addCleanup(ecology_admin_planner._prepare.cache_clear)
         ecology_admin_planner._prepare.cache_clear()
 
@@ -230,7 +237,7 @@ class EcologyAdminPlannerTests(unittest.TestCase):
     def test_prepared_catalog_is_cached_and_immutable(self):
         prepared = ecology_admin_planner.prepare(1000, 7)
         self.assertIs(prepared, ecology_admin_planner.prepare(1000, 7))
-        self.assertEqual(prepared["revision"], "ecology-planner-test")
+        self.assertEqual(prepared["revision"], "e" * 64)
         self.assertEqual(
             {
                 family: {row["reference"] for row in refs}

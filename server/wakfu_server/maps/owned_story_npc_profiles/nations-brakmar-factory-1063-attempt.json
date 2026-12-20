@@ -5,6 +5,7 @@
   "map_id": 1063,
   "policy_version": 1,
   "quest_id": 2771,
+  "render_requires": [],
   "requires": [
     "lebbocq-factory-briefing"
   ],

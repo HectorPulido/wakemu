@@ -122,6 +122,7 @@ class MovementRejectionDispatchTests(unittest.TestCase):
                 actor, runtime.fight if current is None else current
             ),
             area_movement_provider=provider,
+            publish_incarnam_combat_guides=lambda actor_id, action: None,
             record=lambda **event: records.append(event),
             send=lambda connection, service, opcode, body: sent.append((opcode, body)),
         )
@@ -129,6 +130,13 @@ class MovementRejectionDispatchTests(unittest.TestCase):
         turn = (fight.turn_id, fight.current.turn_count)
         exec(dispatch, namespace)
         self.assertEqual(records[-1]["event"], "combat_movement_rejected")
+        denial = records[-1]["movement_denial"]
+        self.assertEqual(denial["code"], "resources")
+        self.assertEqual(denial["available_mp"], 3)
+        self.assertGreater(denial["required_mp"], denial["available_mp"])
+        self.assertEqual(
+            denial["required_mp"], len(rejected_path) + denial["tackle_mp"]
+        )
         self.assertEqual(snapshot(fight), before)
         self.assertEqual(runtime.action_id, 0)
         self.assertEqual(

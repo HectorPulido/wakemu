@@ -1,4 +1,5 @@
 """Scoped advisory phase policy; actual native AI execution is qualified separately."""
+
 from copy import deepcopy
 from types import SimpleNamespace
 import unittest
@@ -153,6 +154,66 @@ class ScriptedPhaseOwnershipTests(unittest.TestCase):
     def test_phase_declaration_cannot_fabricate_an_owned_ability(self):
         with self.assertRaisesRegex(ValueError, "missing from actual owned book"):
             callbacks.deliberate_spells(self.fight, {7503: 100}, self.monsters)
+
+
+class DespairPhaseOwnershipTests(unittest.TestCase):
+    def test_disintegration_is_owned_but_only_the_corruption_callback_can_cast_it(self):
+        from wakfu_server import combat_encounter_roles, combat_tactical_ai, monsters
+        from wakfu_server.wakia_bridge.wakfu_ai.native.native_oracle import NativeOracle
+
+        # D176 final room, including the original constructor from fight 3781.
+        boss = SimpleNamespace(
+            id=-200, team=1, controlled=False, hp=297865, effective_level=238
+        )
+        refs = (5274, 5274, 5275, 5275, 5276, 5276, 5276, 5277)
+        receipt = dict(
+            initialized=True,
+            ref=5277,
+            descriptor_level=238,
+            raw_triples=[6952, 1, 1, 5596, 1, 1],
+        )
+        fight = SimpleNamespace(
+            current=boss,
+            phase="active",
+            native_npc_initialization_receipts={-200: receipt},
+            native_encounter_roles=combat_encounter_roles._ordinary(
+                1308, refs
+            ).record(),
+        )
+        sources = {-200: dict(id=-200, ref=5277)}
+        book = {
+            a["spell_id"]: a["spell_level"]
+            for a in monsters.native_abilities(5277, 238)
+        }
+        advice = callbacks.deliberate_spells(fight, book, sources)
+        self.assertEqual(book, {7234: 200, 7235: 200, 7265: 200})
+        self.assertEqual(advice, {7234: 200, 7235: 200})
+        for spell in advice:
+            callbacks.check_deliberate_cast(fight, sources, spell)
+
+        action = dict(
+            type="cast", spellId=7265, level=200, targetId=-200, target=[-23, -76, 36]
+        )
+        oracle = SimpleNamespace(
+            owned_spells=lambda _: book, characters={}, monsters=sources
+        )
+        with self.assertRaisesRegex(ValueError, "native corruption callback"):
+            NativeOracle.cast(
+                oracle, SimpleNamespace(fight=fight), action, forecast=False
+            )
+        provider = combat_tactical_ai.NativeProvider({}, sources, b"")
+        with patch.object(combat_tactical_ai, "state_key", return_value="test"):
+            with self.assertRaisesRegex(ValueError, "native corruption callback"):
+                provider.preview(fight, action, 5, forecast=False)
+
+        with patch.dict(receipt, initialized=False):
+            with self.assertRaisesRegex(ValueError, "original boss role"):
+                callbacks.deliberate_spells(fight, book, sources)
+        with patch.object(boss, "native_summon_source", {}, create=True):
+            self.assertEqual(callbacks.deliberate_spells(fight, book, sources), book)
+        with patch.dict(fight.native_encounter_roles, map_id=552):
+            self.assertEqual(callbacks.deliberate_spells(fight, book, sources), book)
+            callbacks.check_deliberate_cast(fight, sources, 7265)
 
 
 class SpiritPhaseOwnershipTests(unittest.TestCase):

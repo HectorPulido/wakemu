@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "wabbit-latatouille",
+  "evidence": [
+    "Native 1513 objective 2831 requires variable 320 (nbWabbitlationdeLiz) to reach ten. Count original item 17540 only on authenticated combat loot delivery from public Wabbit Island. The complex drop permissions identify Black Wo Wabbits and Fatt Lenalds.",
+    "Only the accepted Lenald offer starts this quest. Objective 2832 uses the separate original storeroom action 19887 and consumes ten earned Lice Lations."
+  ],
+  "bindings": [
+    {
+      "id": "lenald-lice-lations",
+      "quest_id": 1513,
+      "objective_id": 2831,
+      "event": {
+        "kind": "combat_loot",
+        "reference": 17540
+      },
+      "count": "quantity",
+      "variable_id": 320,
+      "maps": [1384],
+      "instances": [0]
+    }
+  ],
+  "links": [],
+  "activations": []
+}

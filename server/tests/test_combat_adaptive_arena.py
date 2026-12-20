@@ -21,6 +21,8 @@ def grid(width, height):
 
 class AdaptiveArenaTests(unittest.TestCase):
     def local_arena_fixtures(self, geometry):
+        from wakfu_server.combat_qi_surfaces import NativeQISurfaces
+
         stack = ExitStack()
         stack.enter_context(
             patch(
@@ -29,7 +31,17 @@ class AdaptiveArenaTests(unittest.TestCase):
         )
         stack.enter_context(
             patch(
-                "wakfu_server.combat_terrain.native_qi_surfaces", return_value=object()
+                "wakfu_server.combat_terrain.native_qi_surfaces",
+                return_value=NativeQISurfaces(
+                    dict(
+                        schema="native-QI-Vy-columns-v1",
+                        map_id=777,
+                        source_sha256="7" * 64,
+                        chunks=[],
+                    ),
+                    map_id=777,
+                    source_sha256="7" * 64,
+                ),
             )
         )
         stack.enter_context(
@@ -43,7 +55,13 @@ class AdaptiveArenaTests(unittest.TestCase):
         stack.enter_context(
             patch(
                 "wakfu_server.combat_terrain.native_qi_surface_provenance",
-                return_value={"map_id": 777},
+                return_value={"map_id": 777, "source_sha256": "7" * 64},
+            )
+        )
+        stack.enter_context(
+            patch(
+                "wakfu_server.combat_terrain._ground_support.supported",
+                return_value=True,
             )
         )
         stack.enter_context(
@@ -221,9 +239,11 @@ class AdaptiveArenaTests(unittest.TestCase):
             ),
             patch(
                 "wakfu_server.combat_terrain.selected_gap_indices",
-                side_effect=lambda _map_id, _cells, policy: gaps
-                if policy == POLICY
-                else self.fail("unexpected local arena gap policy"),
+                side_effect=lambda _map_id, _cells, policy: (
+                    gaps
+                    if policy == POLICY
+                    else self.fail("unexpected local arena gap policy")
+                ),
             ),
         ):
             initial = local_arena(

@@ -1,0 +1,223 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Installed reserve chest 23650 and action 566. The private ambush and formation are a reviewed reconstruction.",
+  "definitions": [
+    {
+      "d": 2158,
+      "aHe": "IsAchievementActive(2158)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 3,
+      "cjG": 184,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 4274,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 54,
+              "ckh": -11,
+              "cki": 0,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 4275,
+          "ckb": true,
+          "ckc": "IsAchievementObjectiveComplete(4274)",
+          "ckd": [
+            {
+              "ckg": 54,
+              "ckh": -11,
+              "cki": 0,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 3633,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            500
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 3652,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            12686,
+            20
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": false,
+      "cjP": 4,
+      "cjQ": 1,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": true,
+      "cjW": false,
+      "cjX": 0,
+      "cjY": 0,
+      "cjZ": 2,
+      "cka": "ach.298.2158",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "astrub-reserve-chaos-plants-2158",
+      "source": {
+        "x": 4.0,
+        "y": -3.0,
+        "z": 0.0,
+        "id": 23650,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "0_-1",
+        "map_id": 888,
+        "payload_hex": "02000000000b010000000d000001037800000004fffffffd00000001010101000a0000000335303700000000000101",
+        "native_parameters": "507",
+        "descriptor_id": 507
+      },
+      "mode": "encounter",
+      "quest_id": 2158,
+      "objective_id": 4275,
+      "native_definition_sha256": "59ae7abd9d42a58d86b360a02155ff2407c329736302c2badab01f6201ae62ea",
+      "approaches": [
+        [
+          3,
+          -3,
+          0
+        ],
+        [
+          4,
+          -2,
+          0
+        ],
+        [
+          4,
+          -4,
+          0
+        ]
+      ],
+      "native_occupation_ms": 0,
+      "scenario": null,
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 566,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 1459,
+            "effect_type": 1,
+            "criterion": "!IsAchievementComplete(2158)",
+            "parameters": []
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 546,
+        "clx": 86,
+        "cod": 0,
+        "coe": 0,
+        "cof": true,
+        "cnd": 0,
+        "cog": 0,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 566,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 1459,
+                "effect_type": 1,
+                "criterion": "!IsAchievementComplete(2158)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 507,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 546,
+            "clx": 86,
+            "cod": 0,
+            "coe": 0,
+            "cof": true,
+            "cnd": 0,
+            "cog": 0,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 566,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1459,
+                    "effect_type": 1,
+                    "criterion": "!IsAchievementComplete(2158)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "ordinary_interaction_encounter": {
+        "criterion": "IsAchievementRunning(2158) and IsAchievementObjectiveComplete(4274) and not IsAchievementObjectiveComplete(4275) and not IsAchievementComplete(2158) and not IsHero()",
+        "evidence": "Owner opens the reserve chest after entry. Local encounter reconstruction based on the attack in dialogue choice 15250 and the description of 2159. The installed effect 1459 supplies no fight scenario."
+      },
+      "roster": [
+        {
+          "reference": 3259,
+          "count": 2
+        }
+      ],
+      "evidence": "Two native level 2 Chaos Plants guard the equipment. Only victory grants 4275. Normal completion then activates 2159 with its original debrief and rewards."
+    }
+  ]
+}

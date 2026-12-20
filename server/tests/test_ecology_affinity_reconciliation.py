@@ -179,9 +179,9 @@ class AffinityReconciliationPostgresTests(PostgresCase):
         self.assertEqual(len(published), 2)
         world.information.assert_called_once()
         self.assertEqual(world.information.call_args.args[0], character["id"])
-        self.assertIn("0.50 puntos hacia Wakfu", world.information.call_args.args[1])
+        self.assertIn("0.50 points toward Wakfu", world.information.call_args.args[1])
         self.assertIn(
-            "No es una recompensa por reproducción natural",
+            "This correction is unrelated to natural reproduction",
             world.information.call_args.args[1],
         )
 

@@ -25,6 +25,7 @@ _REVIEWED_MORPH_COMPATIBLE_PARENTS = {
         "42c92df22787c4dab5af8641708df41f6f7ef5c93a713541ce047776b87492d4"
     )
 }
+_MORPH_SOURCES = ("native-class-morph-profiles.json", "combat-state-definitions.json")
 
 
 def _morph_digest(value):
@@ -53,15 +54,12 @@ def _reviewed_morph_profiles():
 
 
 def _merge_reviewed_morph_profiles(document):
+    from wakfu_server.native_catalog_compatibility import require_source_revision
+
     revision = protocol_catalog.release()
     pinned = _REVIEWED_MORPH_COMPATIBLE_PARENTS.get(revision, revision)
     if pinned != revision:
-        from wakfu_server.native_catalog_compatibility import require_source_revision
-
-        require_source_revision(
-            pinned,
-            ("native-class-morph-profiles.json", "combat-state-definitions.json"),
-        )
+        require_source_revision(pinned, _MORPH_SOURCES)
         revision = pinned
     supplement = _REVIEWED_MORPH_SUPPLEMENTS.get(revision)
     data = (
@@ -70,7 +68,22 @@ def _merge_reviewed_morph_profiles(document):
         else _read_reviewed_morph_profiles(*supplement)
     )
     if revision != data["native_catalog_revision"]:
-        return document  # Other releases retain only their own native profiles.
+        # An unrelated catalog publication can leave both transformation
+        # sources intact. Only inherit a supplement with identical inputs.
+        for source, spec in _REVIEWED_MORPH_SUPPLEMENTS.items():
+            candidate = _read_reviewed_morph_profiles(*spec)
+            if candidate["native_catalog_revision"] != source or candidate[
+                "base_canonical_sha256"
+            ] != _morph_digest(document):
+                continue
+            try:
+                require_source_revision(source, _MORPH_SOURCES)
+            except ValueError:
+                continue
+            data = candidate
+            break
+        else:
+            return document
     if _morph_digest(document) != data["base_canonical_sha256"]:
         raise ValueError("Reviewed morphology base native source changed")
     profiles = dict(document["profiles"])

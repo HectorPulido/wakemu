@@ -2,9 +2,9 @@
 
 from wakfu_server import mission_transport
 from wakfu_server.achievements import mission_toolkit, storage
+from wakfu_server.achievements.quest_source_receipts import VICTORY_KINDS
 from wakfu_server.paid_containers import _leased_owner
 from wakfu_server.simple_item_actions import _idle
-
 
 QUEST = 5337
 BRIEFED, AUDIENCE, VICTORY, REGROUPED = 11465, 11466, 11467, 11468
@@ -14,10 +14,6 @@ CUBE = (1448, 176, 172, 0)
 LANDING = dict(begin=(1448, 161, -153, 0, 5), arena=(1448, 176, 178, 0, 7))
 RETURN = "misty-isle-assault:arena-return"
 VICTORY_RECEIPT = "quest-source-victory:misty-isle-5337-nox"
-VICTORY_KINDS = (
-    "genuine_original_encounter_victory",
-    "administrative_original_encounter_victory",
-)
 
 
 def at_site(character, site):
@@ -143,8 +139,10 @@ def perform(store, account_id, generation, location, action):
         notice = (
             "Approach the theater platform at (157,-153) and use !assault meet."
             if endpoint == "begin"
-            else "Take the arena return passage at (178,192)."
-            if won
-            else "Approach the cube at (176,172) and use !assault challenge."
+            else (
+                "Take the arena return passage at (178,192)."
+                if won
+                else "Approach the cube at (176,172) and use !assault challenge."
+            )
         )
         return packets + travel_packets, (saved, direction), notice

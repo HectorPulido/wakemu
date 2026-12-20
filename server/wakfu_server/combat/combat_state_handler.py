@@ -4,6 +4,7 @@ Use only on a spell transaction preview. Clock/flags must come from an audited
 runtime context, not a guessed duration. The ledger retains subscribed roots
 for later event delivery; this handler executes only immediate roots.
 """
+
 from .combat_state_managers import state_manager
 from dataclasses import dataclass, replace
 from contextlib import nullcontext
@@ -265,9 +266,11 @@ class NativeStateHandler:
         runner.set_calculated(
             apply_context_value(
                 0,
-                None
-                if invocation.native_context_hex is None
-                else bytes.fromhex(invocation.native_context_hex),
+                (
+                    None
+                    if invocation.native_context_hex is None
+                    else bytes.fromhex(invocation.native_context_hex)
+                ),
             )
         )
         self.prepared_runners[runner.uid] = runner
@@ -389,9 +392,11 @@ class NativeStateHandler:
                 runner.set_calculated(
                     apply_context_value(
                         0,
-                        None
-                        if invocation.native_context_hex is None
-                        else bytes.fromhex(invocation.native_context_hex),
+                        (
+                            None
+                            if invocation.native_context_hex is None
+                            else bytes.fromhex(invocation.native_context_hex)
+                        ),
                     )
                 )
                 self._phase(effect, invocation, runner, 1)
@@ -550,6 +555,11 @@ class NativeStateHandler:
             if self.applied_state_scope is None
             else self.applied_state_scope(entry)
         )
+        immediate_caster = entry.caster_id
+        if entry.reference == 7411:
+            from .combat_remington_bomb_line import line_origin
+
+            immediate_caster = line_origin(self, invocation, entry)
         with scope:
             for child_id in entry.effect_ids:
                 child, _ = self._published_rows.row(self.catalog, "effects", child_id)
@@ -600,18 +610,22 @@ class NativeStateHandler:
                         invocation,
                         reference=child_id,
                         level=entry.level,
-                        caster_id=entry.caster_id,
+                        caster_id=immediate_caster,
                         target_id=entry.target_id,
                         cell=state_manager(self.fight, entry.target_id).position,
                         base_uid=None,
                         native_running_uid=None,
                         state_uid=uid,
-                        native_context_hex="0801100020ffffffffffffffffff0128013000380040004800"
-                        if self.register_subscription is not None
-                        else invocation.native_context_hex,
-                        native_value_scope=None
-                        if self.register_subscription is not None
-                        else invocation.native_value_scope,
+                        native_context_hex=(
+                            "0801100020ffffffffffffffffff0128013000380040004800"
+                            if self.register_subscription is not None
+                            else invocation.native_context_hex
+                        ),
+                        native_value_scope=(
+                            None
+                            if self.register_subscription is not None
+                            else invocation.native_value_scope
+                        ),
                         native_explicit_target=False,
                         # eZk.bbA is true: c(Qe,boolean) calls child.g(bfs)
                         # before bal(), including empty-area graphical roots.

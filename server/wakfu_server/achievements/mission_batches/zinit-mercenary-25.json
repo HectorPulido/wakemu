@@ -1,0 +1,48 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "zinit-mercenary-25",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/zinit-north-mercenary.v1.json",
+      "sha256": "19bee516a4b4c8446f9fc5ac02813f0e5cbc43b639099f2f4c149a58d582e297"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-north-mercenary.json",
+      "sha256": "6bb3d6729fbeedc857de5a7bdfe5551f262e8bd8cd0cd5b6369be4398495bc6d"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/zinit-dormor-mercenary.v1.json",
+      "sha256": "549a59e2e87b57e8ed515ed4b5e90944080a62bdc4f85906b7da0bb56da43c5d"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-dormor-mercenary.json",
+      "sha256": "094ddab668078c020f876edb971250e5609896c7e4bbbc443283c95e163b48ff"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/zinit-summit-mercenary.v1.json",
+      "sha256": "447b94c7f608abcf5a7ed0b9cb42fa70fad4dd672a177fcffd8cb082f80b8874"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/zinit-summit-mercenary.json",
+      "sha256": "5627266c2ec617bca8f60dfd2625fa6f585e08cd0bd5f25c99c7f8765194493f"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/achievements/mission_batches/sources/zinit-mercenary-25-conversation.json",
+      "sha256": "f30986373980f635b7a8091a22bd61d9ec1e02148dc85f9f990b54ea7041048c"
+    },
+    {
+      "kind": "mercenary_board",
+      "path": "wakfu_server/achievements/mission_batches/sources/zinit-mercenary-25-mercenary_board.json",
+      "sha256": "147884e6a18605dcd1efa367bd835e7ca12296c73843ace9d55de17488db59d6"
+    }
+  ]
+}

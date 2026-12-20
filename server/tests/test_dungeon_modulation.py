@@ -225,6 +225,99 @@ class DungeonAutomaticProfileTests(unittest.TestCase):
         self.assertIn(127, builds.catalog_indices(projected))
         self.assertEqual(builds.effective_sheet_level(projected, 1), 200)
 
+    def test_equipped_projection_trims_only_over_budget_aptitude_categories(self):
+        from copy import deepcopy
+        from unittest.mock import Mock
+        from wakfu_server import aptitudes
+        from wakfu_server.wire import proto_field
+
+        def allocations(pairs):
+            return b"".join(
+                proto_field(34, proto_field(8, bonus) + proto_field(16, count))
+                for bonus, count in pairs
+            )
+
+        def hydrate(character):
+            db = Mock()
+            db.execute.return_value.fetchone.side_effect = (
+                dict(
+                    instance_id=91,
+                    competitive=True,
+                    competitive_max_level=185,
+                    revision=3,
+                ),
+                dict(value=dungeon_modulation.DEFAULT_POLICY),
+            )
+            return dungeon_modulation.hydrate(db, character)
+
+        original = self.character()
+        original["inventory_items"] = [
+            dict(uid=111, reference=2026, character_id=31, quantity=1)
+        ]
+        sheet = original["builds"][1]
+        sheet["equipment"] = proto_field(
+            10, proto_field(8, 111) + proto_field(16, 0)
+        ).hex()
+        empty = hydrate(original)
+        # Retained level 199 on a current-level sheet. Both strength entries
+        # have half-point remainders, and the smaller ID comes last on wire.
+        pairs = [(31, 36), (23, 12), (16, 10), (1, 40), (18, 3), (2, 1)]
+        sheet["aptitudes"] = (proto_field(24, 199) + allocations(pairs)).hex()
+        saved = deepcopy(original)
+        projected = hydrate(original)
+        self.assertEqual(original, saved)
+        self.assertEqual(projected["builds"][1], saved["builds"][1])
+        temporary = projected["builds"][projected["active_build_index"]]
+        parsed = aptitudes.validate_owned_sheet(
+            projected, bytes.fromhex(temporary["aptitudes"])
+        )
+        self.assertEqual(parsed["sheet_level"], 185)
+        self.assertEqual(
+            parsed["allocations"], {31: 34, 23: 12, 16: 9, 1: 37, 18: 3, 2: 1}
+        )
+        self.assertEqual(aptitudes.bonuses(projected)["stats"][27], 90)
+        self.assertGreater(projected["max_hp"], empty["max_hp"])
+        self.assertEqual(projected["hp"], projected["max_hp"] - 17)
+        self.assertEqual(projected["hp_damage"], 17)
+
+        cap = proto_field(24, 185)
+        legal = allocations([(31, 12), (1, 4)])
+        for source, expected in (
+            (proto_field(24, 199) + legal, cap + legal),
+            (proto_field(24, 199) + allocations([(1, 51)]), cap),
+            (proto_field(24, 201) + legal, cap),
+            (proto_field(24, 199) + legal + legal, cap),
+        ):
+            with self.subTest(source=source):
+                sheet["aptitudes"] = source.hex()
+                self.assertEqual(
+                    dungeon_modulation._aptitudes_at_cap(original, sheet, 185), expected
+                )
+
+    def test_equipment_zero_only_survives_a_cap_covered_by_the_saved_wound(self):
+        from unittest.mock import Mock
+
+        character = self.character()
+        character.update(hp=0, hp_zero_valid=True, hp_damage=character["max_hp"])
+        for level in (50, 185):
+            db = Mock()
+            db.execute.return_value.fetchone.side_effect = (
+                dict(
+                    instance_id=91,
+                    competitive=True,
+                    competitive_max_level=level,
+                    revision=3,
+                ),
+                dict(value=dungeon_modulation.DEFAULT_POLICY),
+            )
+            capped = dungeon_modulation.hydrate(db, character)
+            self.assertEqual(capped["hp_zero_valid"], level == 50)
+            self.assertEqual(capped["hp_damage"], character["hp_damage"])
+            self.assertEqual(
+                capped["hp"], max(0, capped["max_hp"] - character["hp_damage"])
+            )
+        self.assertTrue(character["hp_zero_valid"])
+
     def test_free_slot_does_not_replace_owned_high_index_and_projection_is_single_use(
         self,
     ):

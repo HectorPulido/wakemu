@@ -1,16 +1,13 @@
 """Character creation for an authenticated world connection."""
+
 from protocol_codec import decode_body
 
 
 def select_created(store, account_id, generation, character_id):
     """Prepare creation's automatic selection for the same world join as login."""
-    from wakfu_server import heroes
-
-    character = store.select_character(
+    return store.select_character(
         account_id, generation, character_id, just_created=True
     )
-    heroes.select_main(store, account_id, generation, character_id)
-    return character
 
 
 def create(store, account_id, generation, body):

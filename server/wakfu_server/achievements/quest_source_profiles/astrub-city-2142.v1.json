@@ -1,0 +1,925 @@
+{
+  "schema": "owned-quest-source-encounters-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "provenance": "Astrub city contract 2142. Installed map 527, descriptors 512 through 517, original scenario events, and native objective positions. Occupation follows the existing Astrub convention of interpreting cog as milliseconds. The scenario scripts accept actor IDs without naming species. General, Archer and Lancer use the corresponding native Restless Souls with their original stats and spells.",
+  "definitions": [
+    {
+      "d": 2142,
+      "aHe": "IsAchievementActive(2142)",
+      "aeV": 3,
+      "aqb": false,
+      "bwX": 2014,
+      "cjG": 237,
+      "cjH": true,
+      "cjI": "",
+      "cjJ": [
+        {
+          "d": 4236,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 24,
+              "ckh": 113,
+              "cki": 0,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 4237,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 27,
+              "ckh": 93,
+              "cki": 0,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 4238,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 61,
+              "ckh": 95,
+              "cki": 0,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 4239,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 42,
+              "ckh": 78,
+              "cki": 0,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 4240,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 47,
+              "ckh": 117,
+              "cki": 0,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        },
+        {
+          "d": 4241,
+          "ckb": true,
+          "ckc": "",
+          "ckd": [
+            {
+              "ckg": 79,
+              "ckh": 79,
+              "cki": 0,
+              "ckj": 527,
+              "native_class": "aJO"
+            }
+          ],
+          "cke": "",
+          "ckf": [],
+          "native_class": "aJN"
+        }
+      ],
+      "cjK": [
+        {
+          "d": 3683,
+          "aeV": 6,
+          "ckk": false,
+          "ckl": [
+            29455
+          ],
+          "native_class": "aJP"
+        },
+        {
+          "d": 4652,
+          "aeV": 5,
+          "ckk": false,
+          "ckl": [
+            20672,
+            8
+          ],
+          "native_class": "aJP"
+        }
+      ],
+      "cjL": 0,
+      "cjM": false,
+      "cjN": false,
+      "cjO": true,
+      "cjP": 21,
+      "cjQ": 2,
+      "cjR": true,
+      "cjS": -1,
+      "cjT": 0,
+      "cjU": 0,
+      "cjV": false,
+      "cjW": true,
+      "cjX": 0,
+      "cjY": 2,
+      "cjZ": 3,
+      "cka": "",
+      "isVisible": true,
+      "getDuration": 0,
+      "native_class": "aJM"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "astrub-2142-4236",
+      "quest_id": 2142,
+      "objective_id": 4236,
+      "source": {
+        "x": 24.0,
+        "y": 113.0,
+        "z": 0.0,
+        "id": 23927,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "1_6",
+        "map_id": 527,
+        "payload_hex": "02000000000b010000000d000001020f00000018000000710000000101010100030000000335313500000000000101",
+        "native_parameters": "515",
+        "descriptor_id": 515
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 515,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 561,
+            "clx": 52,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 1000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 581,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1483,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4236)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 581,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 1483,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4236)",
+            "parameters": []
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 561,
+        "clx": 52,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 1000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 581,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 1483,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4236)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          23,
+          113,
+          0
+        ],
+        [
+          25,
+          113,
+          0
+        ],
+        [
+          24,
+          114,
+          0
+        ]
+      ],
+      "mode": "gather",
+      "native_occupation_ms": 1000,
+      "native_definition_sha256": "6d7e3e2374990ad21acacd8d4fb35ca1d02346e3226039761ba26bd30d1fe152",
+      "roster": [],
+      "scenario": null,
+      "evidence": "Native grave 23927 has a type 1 effect and no installed Lua callback. Complete its owner-bound interaction after the occupation, without requiring combat or granting an item."
+    },
+    {
+      "id": "astrub-2142-4237",
+      "quest_id": 2142,
+      "objective_id": 4237,
+      "source": {
+        "x": 27.0,
+        "y": 93.0,
+        "z": 0.0,
+        "id": 23912,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "1_5",
+        "map_id": 527,
+        "payload_hex": "02000000000b010000000d000001020f0000001b0000005d0000000101010100030000000335313200000000000101",
+        "native_parameters": "512",
+        "descriptor_id": 512
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 512,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 558,
+            "clx": 52,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 1000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 578,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1475,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4237) && !IsHero()",
+                    "parameters": [
+                      "1737"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 578,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 1475,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4237) && !IsHero()",
+            "parameters": [
+              "1737"
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 558,
+        "clx": 52,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 1000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 578,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 1475,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4237) && !IsHero()",
+                "parameters": [
+                  "1737"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          26,
+          93,
+          0
+        ],
+        [
+          28,
+          93,
+          0
+        ],
+        [
+          27,
+          94,
+          0
+        ]
+      ],
+      "mode": "encounter",
+      "native_occupation_ms": 1000,
+      "native_definition_sha256": "6d7e3e2374990ad21acacd8d4fb35ca1d02346e3226039761ba26bd30d1fe152",
+      "roster": [
+        {
+          "reference": 3265,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 1737,
+        "begin_event": 14430,
+        "win_event": 14453,
+        "loss_event": 14432
+      },
+      "evidence": "Native grave 23912 starts scenario 1737. One matching Restless Soul is a reconstructed formation. Only victory over the source-bound group earns the objective."
+    },
+    {
+      "id": "astrub-2142-4238",
+      "quest_id": 2142,
+      "objective_id": 4238,
+      "source": {
+        "x": 61.0,
+        "y": 95.0,
+        "z": 0.0,
+        "id": 23929,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "3_5",
+        "map_id": 527,
+        "payload_hex": "02000000000b010000000d000001020f0000003d0000005f0000000101010300030000000335313600000000000101",
+        "native_parameters": "516",
+        "descriptor_id": 516
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 516,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 562,
+            "clx": 52,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 1000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 582,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1486,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4238)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 582,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 1486,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4238)",
+            "parameters": []
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 562,
+        "clx": 52,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 1000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 582,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 1486,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4238)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          61,
+          94,
+          0
+        ],
+        [
+          62,
+          95,
+          0
+        ],
+        [
+          61,
+          96,
+          0
+        ]
+      ],
+      "mode": "gather",
+      "native_occupation_ms": 1000,
+      "native_definition_sha256": "6d7e3e2374990ad21acacd8d4fb35ca1d02346e3226039761ba26bd30d1fe152",
+      "roster": [],
+      "scenario": null,
+      "evidence": "Native grave 23929 has a type 1 effect and no installed Lua callback. Complete its owner-bound interaction after the occupation, without requiring combat or granting an item."
+    },
+    {
+      "id": "astrub-2142-4239",
+      "quest_id": 2142,
+      "objective_id": 4239,
+      "source": {
+        "x": 42.0,
+        "y": 78.0,
+        "z": 0.0,
+        "id": 23913,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "2_4",
+        "map_id": 527,
+        "payload_hex": "02000000000b010000000d000001020f0000002a0000004e0000000101010100030000000335313300000000000101",
+        "native_parameters": "513",
+        "descriptor_id": 513
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 513,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 559,
+            "clx": 52,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 1000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 579,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1478,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4239) && !IsHero()",
+                    "parameters": [
+                      "1738"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 579,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 1478,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4239) && !IsHero()",
+            "parameters": [
+              "1738"
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 559,
+        "clx": 52,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 1000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 579,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 1478,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4239) && !IsHero()",
+                "parameters": [
+                  "1738"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          41,
+          78,
+          0
+        ],
+        [
+          43,
+          78,
+          0
+        ],
+        [
+          42,
+          79,
+          0
+        ]
+      ],
+      "mode": "encounter",
+      "native_occupation_ms": 1000,
+      "native_definition_sha256": "6d7e3e2374990ad21acacd8d4fb35ca1d02346e3226039761ba26bd30d1fe152",
+      "roster": [
+        {
+          "reference": 3264,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 1738,
+        "begin_event": 14435,
+        "win_event": 14454,
+        "loss_event": 14437
+      },
+      "evidence": "Native grave 23913 starts scenario 1738. One matching Restless Soul is a reconstructed formation. Only victory over the source-bound group earns the objective."
+    },
+    {
+      "id": "astrub-2142-4240",
+      "quest_id": 2142,
+      "objective_id": 4240,
+      "source": {
+        "x": 47.0,
+        "y": 117.0,
+        "z": 0.0,
+        "id": 23931,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "2_6",
+        "map_id": 527,
+        "payload_hex": "02000000000b010000000d000001020f0000002f000000750000000101010300030000000335313700000000000101",
+        "native_parameters": "517",
+        "descriptor_id": 517
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 517,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 563,
+            "clx": 52,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 1000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 583,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1489,
+                    "effect_type": 1,
+                    "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4240)",
+                    "parameters": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 583,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 1489,
+            "effect_type": 1,
+            "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4240)",
+            "parameters": []
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 563,
+        "clx": 52,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 1000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 583,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 1489,
+                "effect_type": 1,
+                "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4240)",
+                "parameters": []
+              }
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          47,
+          116,
+          0
+        ],
+        [
+          48,
+          117,
+          0
+        ],
+        [
+          47,
+          118,
+          0
+        ]
+      ],
+      "mode": "gather",
+      "native_occupation_ms": 1000,
+      "native_definition_sha256": "6d7e3e2374990ad21acacd8d4fb35ca1d02346e3226039761ba26bd30d1fe152",
+      "roster": [],
+      "scenario": null,
+      "evidence": "Native grave 23931 has a type 1 effect and no installed Lua callback. Complete its owner-bound interaction after the occupation, without requiring combat or granting an item."
+    },
+    {
+      "id": "astrub-2142-4241",
+      "quest_id": 2142,
+      "objective_id": 4241,
+      "source": {
+        "x": 79.0,
+        "y": 79.0,
+        "z": 0.0,
+        "id": 23914,
+        "auto": false,
+        "type": "GenericActivableInteractiveElement",
+        "chunk": "4_4",
+        "map_id": 527,
+        "payload_hex": "02000000000b010000000d000001020f0000004f0000004f0000000101010100030000000335313400000000000101",
+        "native_parameters": "514",
+        "descriptor_id": 514
+      },
+      "descriptor": {
+        "native_class": "aLl",
+        "descriptor_id": 514,
+        "groups": [
+          {
+            "native_class": "aLo",
+            "id": 560,
+            "clx": 52,
+            "cod": 0,
+            "coe": 0,
+            "cof": false,
+            "cnd": 0,
+            "cog": 1000,
+            "actions": [
+              {
+                "native_class": "aLn",
+                "wire_action": 0,
+                "native_id": 580,
+                "criterion": "",
+                "raw_cob": 1.0,
+                "effects": [
+                  {
+                    "native_class": "aLm",
+                    "action_reference": 1481,
+                    "effect_type": 10,
+                    "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4241) && !IsHero()",
+                    "parameters": [
+                      "1739"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "native_class": "aLn",
+        "wire_action": 0,
+        "native_id": 580,
+        "criterion": "",
+        "raw_cob": 1.0,
+        "effects": [
+          {
+            "native_class": "aLm",
+            "action_reference": 1481,
+            "effect_type": 10,
+            "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4241) && !IsHero()",
+            "parameters": [
+              "1739"
+            ]
+          }
+        ]
+      },
+      "group": {
+        "native_class": "aLo",
+        "id": 560,
+        "clx": 52,
+        "cod": 0,
+        "coe": 0,
+        "cof": false,
+        "cnd": 0,
+        "cog": 1000,
+        "actions": [
+          {
+            "native_class": "aLn",
+            "wire_action": 0,
+            "native_id": 580,
+            "criterion": "",
+            "raw_cob": 1.0,
+            "effects": [
+              {
+                "native_class": "aLm",
+                "action_reference": 1481,
+                "effect_type": 10,
+                "criterion": "IsAchievementRunning(2142) and !IsAchievementObjectiveComplete(4241) && !IsHero()",
+                "parameters": [
+                  "1739"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "approaches": [
+        [
+          78,
+          79,
+          0
+        ],
+        [
+          80,
+          79,
+          0
+        ],
+        [
+          79,
+          80,
+          0
+        ]
+      ],
+      "mode": "encounter",
+      "native_occupation_ms": 1000,
+      "native_definition_sha256": "6d7e3e2374990ad21acacd8d4fb35ca1d02346e3226039761ba26bd30d1fe152",
+      "roster": [
+        {
+          "reference": 3266,
+          "count": 1
+        }
+      ],
+      "scenario": {
+        "id": 1739,
+        "begin_event": 14439,
+        "win_event": 14455,
+        "loss_event": 14441
+      },
+      "evidence": "Native grave 23914 starts scenario 1739. One matching Restless Soul is a reconstructed formation. Only victory over the source-bound group earns the objective."
+    }
+  ]
+}

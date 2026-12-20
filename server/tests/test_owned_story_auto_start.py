@@ -1,4 +1,4 @@
-"""Focused normal-attack autostart from the pinned Huppermage room group."""
+"""Focused normal-attack autostart from pinned owned story room groups."""
 
 import json
 from pathlib import Path
@@ -76,6 +76,7 @@ class OwnedStoryAutoStartTests(unittest.TestCase):
         self.store = self.Store(self.db, self.character)
         self.state = SimpleNamespace(
             loaded=True,
+            service="world",
             character=dict(self.character),
             fight=None,
             combat_session=None,
@@ -85,8 +86,14 @@ class OwnedStoryAutoStartTests(unittest.TestCase):
             account_id=19,
             generation="generation-1",
         )
+        self.notices = []
         self.session = SimpleNamespace(
-            state=self.state, runtime=SimpleNamespace(STORE=self.store)
+            state=self.state,
+            runtime=SimpleNamespace(
+                STORE=self.store,
+                send=lambda *args: self.notices.append(args),
+                wire=SimpleNamespace(chat=lambda row, text: text),
+            ),
         )
 
     class Database:
@@ -132,7 +139,7 @@ class OwnedStoryAutoStartTests(unittest.TestCase):
             if "SELECT status FROM dungeon_room_encounters" in query:
                 if "encounter_scope='main'" not in query or params != (
                     self.case.character["instance_id"],
-                    1,
+                    self.case.durable_group.get("room_order", 1),
                 ):
                     raise AssertionError((query, params))
                 return Cursor(self.case.previous_encounter)
@@ -168,6 +175,269 @@ class OwnedStoryAutoStartTests(unittest.TestCase):
             return owned_story_auto_start.queue(
                 self.session, self.group, configuration=self.configuration, **kwargs
             )
+
+    def test_throne_challenge_needs_arrival_and_entry_into_the_room(self):
+        path = PROFILE.with_name("osamosa-throne-challenge-1287.configuration.json")
+        self.configuration = json.loads(path.read_text())
+        self.selected = owned_story_controller.policy(self.configuration)
+        actor = dict(id=-99001, ref=5214, map_id=1287, instance_id=501, x=0, y=-13, z=0)
+        self.group = dict(group_id=701, members=[actor])
+        self.durable_group.update(asset_map_id=1287, room_order=1, members=[actor])
+        self.character.update(map_id=1287, x=0, y=0, z=0)
+        self.state.character.update(self.character)
+        self.story_receipt.update(
+            step="throne-arrived",
+            profile_sha256=owned_story_controller._digest(self.selected),
+        )
+        self.assertFalse(self.call_queue())
+        self.character["y"] = self.state.character["y"] = -5
+        with patch.object(
+            owned_story_controller, "_scope", return_value=(self.selected, set())
+        ):
+            self.assertFalse(self.call_queue())
+        self.assertTrue(self.call_queue())
+        self.assertEqual(
+            self.state.pending_guardian_attack,
+            struct.pack(">qiihB", actor["id"], 0, -13, 0, 0),
+        )
+        self.assertEqual(
+            self.state.owned_story_ambush_admission["ready_steps"], ("throne-arrived",)
+        )
+        self.assertFalse(self.call_queue())
+
+    def test_pandora_corridor_waits_for_security_trigger_and_live_room(self):
+        path = PROFILE.with_name("pandora-security-corridor-841.configuration.json")
+        self.configuration = json.loads(path.read_text())
+        self.selected = owned_story_controller.policy(self.configuration)
+        self.assertNotIn("automatic_room_start", self.selected)
+        (victory,) = (
+            step for step in self.selected["steps"] if step["kind"] == "room_victory"
+        )
+        rule = dict(
+            room_order=1, requires=["security-armed"], evidence=victory["evidence"]
+        )
+        self.assertEqual(
+            owned_story_auto_start.declaration(self.selected),
+            dict(schema="owned-room-auto-start-v2", rooms=[rule]),
+        )
+        self.assertIsNone(owned_story_auto_start.requirements(self.selected, 2))
+        changed = dict(self.selected, provenance="Unreviewed controller")
+        self.assertIsNone(owned_story_auto_start.declaration(changed))
+
+        (room,) = self.configuration["topology"]["rooms"]
+        self.character.update(map_id=841, x=0, y=-10, z=0)
+        self.state.character.update(self.character)
+        monsters = self.configuration["compiled_plan"]["rooms"][0]["monsters"]
+        actors = [
+            dict(
+                id=-99001 - index,
+                ref=monster["ref_id"],
+                map_id=841,
+                instance_id=501,
+                **dict(zip("xyz", room["cells"][index])),
+            )
+            for index, monster in enumerate(monsters)
+        ]
+        self.group = dict(group_id=701, members=tuple(actors))
+        self.durable_group = dict(
+            group_id=701,
+            asset_map_id=841,
+            room_order=1,
+            members=actors,
+            status="available",
+        )
+        execute = self.db.execute
+
+        def before_trigger(query, params=None):
+            if "FROM character_achievement_events" in query:
+                return Cursor(rows=[])
+            return execute(query, params)
+
+        with patch.object(self.db, "execute", side_effect=before_trigger):
+            self.assertFalse(self.call_queue())
+        self.story_receipt.update(
+            step="security-armed",
+            profile_sha256=owned_story_controller._digest(self.selected),
+        )
+        self.durable_group["room_order"] = 2
+        self.assertFalse(self.call_queue())
+        self.durable_group["room_order"] = 1
+        self.character["z"] = self.state.character["z"] = 1
+        self.assertFalse(self.call_queue())
+        self.assertIsNone(self.state.pending_guardian_attack)
+        self.character["z"] = self.state.character["z"] = 0
+        self.assertTrue(self.call_queue())
+        self.assertEqual(
+            self.state.pending_guardian_attack,
+            struct.pack(">qiihB", actors[0]["id"], *room["cells"][0], 0),
+        )
+        ticket = self.state.owned_story_ambush_admission
+        self.assertEqual(ticket["ready_steps"], ("security-armed",))
+        self.assertEqual(ticket["room_order"], 1)
+        self.assertFalse(self.call_queue())
+
+    def test_pandora_trophy_defense_stays_manual_after_energy_check(self):
+        path = PROFILE.with_name("pandora-trophy-defense-842.configuration.json")
+        self.configuration = json.loads(path.read_text())
+        selected = owned_story_controller.policy(self.configuration)
+        self.assertIsNone(owned_story_auto_start.declaration(selected))
+        self.assertIsNone(owned_story_auto_start.requirements(selected, 1))
+        self.state.character.update(map_id=842, x=0, y=-13, z=14)
+        completed = {"trophy-arrived", "energy-checked"}
+        with patch.object(
+            owned_story_controller, "_scope", return_value=(selected, completed)
+        ):
+            self.assertFalse(self.call_queue())
+        self.assertIsNone(self.state.pending_guardian_attack)
+        self.assertFalse(self.db.calls)  # No lookup of an automatic spawn.
+
+    def test_pinned_voyage_only_queues_the_three_victory_gated_deck_rooms(self):
+        path = PROFILE.with_name("zinit-reef-980.configuration.v2.json")
+        self.configuration = json.loads(path.read_text())
+        selected = owned_story_controller.policy(self.configuration)
+        digest = "182ceb4b09fb99a01fb74ae18d62d2277dd4cfcbb7c37819928d28ea9a4722c3"
+        self.assertNotIn("automatic_room_start", selected)
+        policy = owned_story_auto_start.declaration(selected)
+        self.assertEqual(policy["schema"], "owned-room-auto-start-v2")
+        self.assertEqual(
+            [(row["room_order"], row["requires"]) for row in policy["rooms"]],
+            [(1, []), (2, ["voyage-stage-1-victory"]), (3, ["voyage-stage-2-victory"])],
+        )
+        for order in (4, 5, 6):
+            self.assertIsNone(owned_story_auto_start.requirements(selected, order))
+        # Preserve existing pinned receipts. A different controller with the same
+        # id cannot inherit this exception or request an empty prerequisite list.
+        self.assertEqual(owned_story_controller._digest(selected), digest)
+        changed = dict(selected, provenance="Modified voyage")
+        self.assertIsNone(owned_story_auto_start.declaration(changed))
+        with self.assertRaises(ValueError):
+            owned_story_auto_start.declaration(
+                dict(changed, automatic_room_start=policy)
+            )
+
+    def test_voyage_deck_needs_live_spawn_owner_pose_and_previous_victory(self):
+        path = PROFILE.with_name("zinit-reef-980.configuration.v2.json")
+        self.configuration = json.loads(path.read_text())
+        self.selected = owned_story_controller.policy(self.configuration)
+        completed = set()
+        self.state.character.update(map_id=980, x=1, y=-2, z=0)
+        with patch.object(
+            owned_story_controller, "_scope", return_value=(self.selected, completed)
+        ):
+            for room in self.configuration["topology"]["rooms"][:3]:
+                order = room["order"]
+                placements = room["encounter_scene"]["fixed_actor_placements"]
+                members = [
+                    dict(
+                        id=-98001 - index,
+                        ref=actor["reference"],
+                        map_id=980,
+                        instance_id=501,
+                        **dict(zip("xyz", actor["cell"])),
+                    )
+                    for index, actor in enumerate(placements)
+                ]
+                self.group = dict(group_id=700 + order, members=tuple(members))
+                self.durable_group.update(
+                    room_order=order,
+                    group_id=700 + order,
+                    asset_map_id=980,
+                    members=members,
+                    status="available",
+                )
+                if order > 1:
+                    completed.add(f"voyage-stage-{order - 1}-admission")
+                    self.assertFalse(self.call_queue())
+                    completed.add(f"voyage-stage-{order - 1}-victory")
+                self.durable_group["status"] = "fighting"
+                self.assertFalse(self.call_queue())
+                self.durable_group["status"] = "available"
+                self.state.character["z"] = -6
+                self.assertFalse(self.call_queue())
+                self.state.character["z"] = 0
+                self.assertTrue(self.call_queue())
+                self.assertEqual(
+                    self.state.pending_guardian_attack,
+                    struct.pack(">qiihB", members[0]["id"], *placements[0]["cell"], 0),
+                )
+                self.assertEqual(
+                    self.state.owned_story_ambush_admission["room_order"], order
+                )
+                self.assertFalse(self.call_queue())
+                self.state.pending_guardian_attack = None
+                self.state.selected_group = dict(key=(980, 501, 700 + order))
+                owned_story_auto_start.rejected_placement(self.state)
+                self.assertFalse(self.call_queue())
+                self.assertFalse(self.call_queue())
+                self.state.character["x"] = 0
+                self.assertFalse(
+                    self.call_queue()
+                )  # This cell is outside the deck arena.
+                self.state.character["y"] = -3
+                self.assertTrue(self.call_queue())
+                self.state.pending_guardian_attack = None
+                self.state.character.update(x=1, y=-2)
+                for result in ("defeat", "aborted"):
+                    self.previous_encounter = dict(status=result)
+                    self.notices.clear()
+                    self.assertFalse(self.call_queue())
+                    self.assertFalse(self.call_queue())
+                    self.state.character.update(x=0, y=-3)
+                    self.assertFalse(self.call_queue())
+                    self.assertEqual(len(self.notices), 1)
+                    self.assertEqual(
+                        owned_story_auto_start.deck_retry_position(
+                            self.state.connection, self.state.character
+                        ),
+                        (980, 0, -3, 0),
+                    )
+                    self.state.character.update(x=1, y=-2)
+                    self.assertTrue(self.call_queue())
+                    self.assertIsNone(self.state.connection.owned_story_deck_retry)
+                    self.state.pending_guardian_attack = None
+                self.previous_encounter = None
+
+    def test_non_deck_retry_waits_for_fresh_approach_after_return_and_reconnect(self):
+        # The platform owner can return at 5 HP already next to the first enemy.
+        self.character.update(x=125, hp=5)
+
+        def walk_to(x):
+            self.character["x"] = self.state.character["x"] = x
+            return self.call_queue()
+
+        for result in ("defeat", "aborted"):
+            with self.subTest(result=result):
+                self.previous_encounter = dict(status=result)
+                self.notices.clear()
+                for generation in ("return", "reconnect"):
+                    self.state.connection = SimpleNamespace(
+                        owned_story_auto_frontier=None
+                    )
+                    self.state.generation = generation
+                    self.state.character = dict(self.character)
+                    self.state.pending_guardian_attack = None
+                    self.state.owned_story_ambush_admission = None
+                    self.assertFalse(self.call_queue())
+                    self.assertFalse(self.call_queue())  # Idle on the adjacent tile.
+                    self.assertIsNone(self.state.pending_guardian_attack)
+                    self.assertIsNone(self.state.owned_story_ambush_admission)
+                self.assertEqual([notice[2] for notice in self.notices], [674, 674])
+
+                self.assertFalse(walk_to(126))  # Walking away must stay safe.
+                self.durable_group["status"] = "fighting"
+                self.assertFalse(walk_to(125))
+                self.durable_group["status"] = "available"
+                self.assertFalse(walk_to(126))
+                self.assertTrue(walk_to(125))
+                self.assertEqual(
+                    self.state.pending_guardian_attack,
+                    struct.pack(">qiihB", -99001, 124, -15, 0, 0),
+                )
+                self.assertEqual(
+                    self.state.owned_story_ambush_admission["generation"], "reconnect"
+                )
+                self.assertIsNone(self.state.connection.owned_story_deck_retry)
+                self.assertFalse(self.call_queue())
 
     def test_dj_retry_waits_for_accepted_speaker_after_a_prior_attempt(self):
         path = PROFILE.with_name("bilbyza-raft-557.dj-candidate.configuration.json")
@@ -264,14 +534,14 @@ class OwnedStoryAutoStartTests(unittest.TestCase):
             self.state.pending_guardian_attack,
             struct.pack(">qiihB", -99001, 124, -15, 0, 0),
         )
-        self.assertEqual(len(self.db.calls), 4)
+        self.assertEqual(len(self.db.calls), 5)
         self.assertTrue(
             owned_story_auto_start.queue(
                 self.session, self.group, configuration=self.configuration
             )
             is False
         )
-        self.assertEqual(len(self.db.calls), 4)  # Duplicate pending queue is inert.
+        self.assertEqual(len(self.db.calls), 5)  # Duplicate pending queue is inert.
 
         self.state.pending_guardian_attack = None
         changed = [dict(row) for row in self.group_members]
@@ -282,7 +552,7 @@ class OwnedStoryAutoStartTests(unittest.TestCase):
         ):
             self.call_queue()
         self.assertIsNone(self.state.pending_guardian_attack)
-        self.assertEqual(len(self.db.calls), 8)
+        self.assertEqual(len(self.db.calls), 10)
 
     def test_wild_estate_room_two_waits_for_actual_pose_then_queues_native_group(self):
         path = Path(__file__).parents[1] / (
@@ -400,6 +670,8 @@ class OwnedStoryAutoStartTests(unittest.TestCase):
             self.assertTrue(
                 owned_story_auto_start.room_ready(self.selected, rule, completed)
             )
+            self.assertFalse(self.call_queue())  # Rest after the previous defeat.
+            self.character["y"] = self.state.character["y"] = -32
             self.assertTrue(self.call_queue())
             self.assertEqual(
                 self.state.pending_guardian_attack,

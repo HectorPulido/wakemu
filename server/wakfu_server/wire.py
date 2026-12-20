@@ -928,6 +928,24 @@ def native_xp_rate_packet(rate_bp):
     )
 
 
+def captured_world_properties(opcode, body):
+    """Identify a reference actor's complete csZ properties snapshot in replay."""
+    if opcode != 13046 or len(body) < 11 or body[10] != 27:
+        return False
+    actor, size = struct.unpack_from(">qh", body)
+    if actor != TEMPLATE_CHARACTER:
+        return False
+    if size != len(body) - 10 or size < 2 or body[11] not in (0, 1):
+        raise ValueError("Invalid captured world property update")
+    if body[11] == 0:
+        valid = size == 2
+    else:
+        valid = size >= 4 and size == 4 + 2 * struct.unpack_from(">H", body, 12)[0]
+    if not valid:
+        raise ValueError("Invalid captured world property count")
+    return True
+
+
 def adapt(opcode, body, account_id, character=None, *, kamas=None):
     if opcode == 472 and SYNTHETIC_BOOTSTRAP:
         if (

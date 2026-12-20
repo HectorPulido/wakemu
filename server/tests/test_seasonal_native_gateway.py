@@ -1,4 +1,5 @@
 """Native seasonal gateway projection keeps ordinary transport authority."""
+
 import struct
 import unittest
 from unittest.mock import patch
@@ -81,6 +82,85 @@ class SeasonalNativeGatewayTests(unittest.TestCase):
                     struct.unpack(">qiBi", activation["body"]),
                     (source_id, binding["destination"]["destination_id"], 0, 2),
                 )
+
+    def test_paid_chief_return_projects_only_the_owners_reusable_entrance(self):
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+        from wakfu_server import dungeon_transport, owned_story_reentry
+        from wakfu_server import seasonal_native_gateway as native
+
+        route = dungeon_instances.EntryRoute(
+            key="quest-map-726-20440-1413",
+            template_id=1000726,
+            definition_id=1000726,
+            entry_map_id=711,
+            entry_object_id=20440,
+            destination_id=1413,
+            start_map_id=726,
+            criterion="",
+            native_template_id=-1,
+        )
+        self.routes[route.key] = route
+        row = self.row(711, 20440)
+        db = object()
+        store = SimpleNamespace(connection=lambda: nullcontext(db))
+        tracker = InteractivePublication(
+            lambda _: (row,),
+            attachment_projector=lambda item, scope: native.attachment(
+                item, scope, store=store
+            ),
+        )
+        scope = dict(
+            session_id="peer",
+            generation="lease",
+            account_id=3,
+            character_id=7,
+            map_id=711,
+            instance_id=0,
+        )
+        loader = frame(12318, struct.pack(">ii", -79, -124))
+        state = world_static._DUNGEON_ENTRY_STATE
+        snapshot = frame(13984, struct.pack(">hqH", 1, 20440, len(state)) + state)
+        click = struct.pack(">qHH", 20440, 0, 0)
+        actor = dict(id=7, map_id=711, instance_id=0)
+        owners = set()
+
+        def eligible(connection, owner, resolved):
+            self.assertIs(connection, db)
+            self.assertEqual(resolved["route"], route)
+            return owner in owners
+
+        with patch.object(
+            owned_story_reentry, "can_project_paid_return", side_effect=eligible
+        ):
+            first = packets(tracker.transform(loader + snapshot, scope))
+            self.assertEqual([op for op, _ in first], [12318, 13984])
+            self.assertIsNone(native.activation(actor, click, store=store))
+            owners.add(7)
+            for reset in (frame(13256), frame(13974), b""):
+                if not reset:
+                    scope.update(generation="new-lease")
+                frames = packets(tracker.transform(reset + loader + snapshot, scope))
+                opcode, body = frames[-1]
+                self.assertEqual(
+                    (opcode, struct.unpack_from(">hqq", body)),
+                    (13664, (1, 20440, 19825)),
+                )
+                self.assertIn(b"{1;desc.mru.entrer}", body)
+                self.assertEqual(
+                    packets(tracker.transform(snapshot, scope))[0][0], 12344
+                )
+            transfer = native.activation(actor, click, store=store)
+            resolved = dungeon_transport.resolve_request(711, transfer["body"])
+            self.assertEqual(resolved["route"], route)
+            gate = resolved["native_destination"]
+            self.assertEqual((gate["item_reference"], gate["cyW"]), (17828, 1))
+            self.assertEqual(
+                resolved["source"]["approach_positions"], [dict(x=-79, y=-124, z=-40)]
+            )
+            self.assertIsNone(native.activation(dict(actor, id=8), click, store=store))
+            owners.clear()
+            self.assertIsNone(native.activation(actor, click, store=store))
 
     def test_wrong_uid_map_private_scope_and_action_cannot_select_a_route(self):
         actor = dict(map_id=472, instance_id=0)

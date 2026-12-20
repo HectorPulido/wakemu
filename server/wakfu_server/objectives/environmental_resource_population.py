@@ -4,6 +4,7 @@ Original scenario counts/actions are source authority. Exact placement cells
 and catalog_cvF transitions are separately declared server policies. Stage0
 publication disables collection; full native spatial removal is not certified.
 """
+
 import secrets
 
 from . import environmental_presence as presence
@@ -221,9 +222,20 @@ def populate(db, event, *, now_ms):
         occupied, event["map_id"], event["world_instance_id"]
     ):
         return ()
-    spawned = []
-    for cell in available:
-        uid = secrets.randbits(62) + 1
+    spawned = tuple(secrets.randbits(62) + 1 for _ in available)
+    memberships = [
+        dict(
+            entity_kind="resource",
+            entity_id=uid,
+            reference=source["resource_reference"],
+            source_key=f"event-resource:{event['instance_id']}:{cell['ordinal']}:{POLICY}",
+            spawn_owned=True,
+        )
+        for cell, uid in zip(available, spawned)
+    ]
+    if storage.register_memberships(db, event["instance_id"], memberships) is False:
+        return ()
+    for cell, uid in zip(available, spawned):
         db.execute(
             "INSERT INTO planted_resources "
             "(resource_uid,map_id,instance_id,x,y,z,resource_reference,stage,creation_time) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)",
@@ -238,19 +250,6 @@ def populate(db, event, *, now_ms):
                 source["native_step"],
                 now_ms,
             ),
-        )
-        storage.register_memberships(
-            db,
-            event["instance_id"],
-            [
-                dict(
-                    entity_kind="resource",
-                    entity_id=uid,
-                    reference=source["resource_reference"],
-                    source_key=f"event-resource:{event['instance_id']}:{cell['ordinal']}:{POLICY}",
-                    spawn_owned=True,
-                )
-            ],
         )
         db.execute(
             "INSERT INTO environmental_owned_resources "
@@ -274,8 +273,11 @@ def populate(db, event, *, now_ms):
             "INSERT INTO environmental_resource_publications(resource_uid,stage,created_at_ms) VALUES(%s,%s,%s)",
             (uid, source["native_step"], now_ms),
         )
-        spawned.append(uid)
-    return tuple(spawned)
+    if not presence.current(occupied, event["map_id"], event["world_instance_id"]):
+        raise ValueError(
+            "Environmental resource lost occupied admission during population"
+        )
+    return spawned
 
 
 def assert_cell_available(db, *, map_id, instance_id, x, y):
@@ -298,7 +300,7 @@ def assert_cell_available(db, *, map_id, instance_id, x, y):
         raise ValueError("Environmental publication still reserves this planting cell")
 
 
-def retire(db, resource_uid, *, now_ms, reason):
+def retire(db, resource_uid, *, now_ms, reason, vacancy=None):
     from . import environmental_storage as storage
 
     rules.integer(resource_uid, "owned resource", minimum=1)
@@ -312,7 +314,13 @@ def retire(db, resource_uid, *, now_ms, reason):
     ).fetchone()
     if owned is None:
         raise ValueError("Resource is not an owned environmental population member")
-    occupied = presence.capture(owned["map_id"], owned["world_instance_id"])
+    if vacancy is not None and (
+        reason != "cleanup" or owned["instance_id"] != vacancy["instance_id"]
+    ):
+        raise ValueError("Vacant resource retirement requires its terminal event")
+    occupied = presence.capture_cleanup(
+        owned["map_id"], owned["world_instance_id"], vacancy=vacancy
+    )
     if occupied is None:
         return False
     storage._scope_lock(db, owned["map_id"], owned["world_instance_id"])
@@ -378,10 +386,10 @@ def retire(db, resource_uid, *, now_ms, reason):
     return True
 
 
-def cleanup(db, *, map_id, instance_id, now_ms, limit=128):
+def cleanup(db, *, map_id, instance_id, now_ms, limit=128, vacancy=None):
     from . import environmental_storage as storage
 
-    occupied = presence.capture(map_id, instance_id)
+    occupied = presence.capture_cleanup(map_id, instance_id, vacancy=vacancy)
     if occupied is None:
         return ()
     rules.integer(limit, "owned resource cleanup batch", minimum=1)
@@ -395,9 +403,10 @@ def cleanup(db, *, map_id, instance_id, now_ms, limit=128):
         "SELECT c.* FROM environmental_cleanup_outbox c JOIN environmental_event_instances e USING(instance_id) "
         "WHERE e.map_id=%s AND e.world_instance_id=%s AND e.state IN ('completed','expired','cancelled') "
         "AND c.entity_kind='resource' AND c.action='despawn_owned' AND c.completed_at_ms IS NULL "
+        "AND c.instance_id=COALESCE(%s::bigint,c.instance_id) "
         "AND EXISTS(SELECT 1 FROM environmental_owned_resources r WHERE r.resource_uid=c.entity_id AND r.instance_id=c.instance_id) "
         "ORDER BY c.instance_id,c.entity_id LIMIT %s FOR UPDATE OF c SKIP LOCKED",
-        (map_id, instance_id, limit),
+        (map_id, instance_id, vacancy and vacancy["instance_id"], limit),
     ).fetchall()
     completed = []
     for row in rows:
@@ -406,7 +415,7 @@ def cleanup(db, *, map_id, instance_id, now_ms, limit=128):
             (row["entity_id"],),
         ).fetchone()
         if prior["retired_at_ms"] is None and not retire(
-            db, row["entity_id"], now_ms=now_ms, reason="cleanup"
+            db, row["entity_id"], now_ms=now_ms, reason="cleanup", vacancy=vacancy
         ):
             continue
         if not presence.current(occupied, map_id, instance_id):
@@ -435,38 +444,35 @@ def pending_publications(db, *, map_id, instance_id, now_ms, limit=256):
     if not presence.current(occupied, map_id, instance_id):
         return ()
     rows = db.execute(
-        "SELECT p.publication_id,p.stage,r.* FROM environmental_resource_publications p "
-        "JOIN environmental_owned_resources r USING(resource_uid) WHERE r.map_id=%s AND r.world_instance_id=%s "
+        "SELECT p.publication_id,p.stage,r.*,crop.resource_uid AS current_uid,"
+        "crop.resource_reference AS current_reference,crop.stage AS current_stage "
+        "FROM environmental_resource_publications p "
+        "JOIN environmental_owned_resources r USING(resource_uid) "
+        "LEFT JOIN planted_resources crop ON (crop.map_id,crop.instance_id,crop.x,crop.y)="
+        "(r.map_id,r.world_instance_id,r.x,r.y) "
+        "WHERE r.map_id=%s AND r.world_instance_id=%s "
         "AND p.published_at_ms IS NULL AND p.superseded_at_ms IS NULL "
         "ORDER BY p.publication_id LIMIT %s FOR UPDATE OF p",
         (map_id, instance_id, limit),
     ).fetchall()
     deliveries = []
+    superseded = []
     for row in rows:
-        physical = db.execute(
-            "SELECT resource_uid,resource_reference,stage FROM planted_resources "
-            "WHERE map_id=%s AND instance_id=%s AND x=%s AND y=%s",
-            (map_id, instance_id, row["x"], row["y"]),
-        ).fetchone()
-        stale = (row["stage"] == 0 and physical is not None) or (
+        stale = (row["stage"] == 0 and row["current_uid"] is not None) or (
             row["stage"] != 0
             and (
                 row["retired_at_ms"] is not None
-                or physical is None
                 or (
-                    physical["resource_uid"],
-                    physical["resource_reference"],
-                    physical["stage"],
+                    row["current_uid"],
+                    row["current_reference"],
+                    row["current_stage"],
                 )
                 != (row["resource_uid"], row["reference"], row["stage"])
             )
         )
         if stale:
             # A delayed stage0 must never disable a newer player crop at XY.
-            db.execute(
-                "UPDATE environmental_resource_publications SET superseded_at_ms=%s WHERE publication_id=%s",
-                (now_ms, row["publication_id"]),
-            )
+            superseded.append(row["publication_id"])
             continue
         resource = dict(
             row, instance_id=instance_id, resource_reference=row["reference"]
@@ -477,6 +483,11 @@ def pending_publications(db, *, map_id, instance_id, now_ms, limit=256):
             else resource_packet(resource)
         )
         deliveries.append(dict(publication_id=row["publication_id"], packets=(packet,)))
+    if superseded:
+        db.execute(
+            "UPDATE environmental_resource_publications SET superseded_at_ms=%s WHERE publication_id=ANY(%s)",
+            (now_ms, superseded),
+        )
     return tuple(deliveries)
 
 

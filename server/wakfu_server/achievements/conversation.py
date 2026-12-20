@@ -4,6 +4,7 @@ Only a server-installed binding can connect a native quest objective to an
 accredited conversation edge. No binding is synthesized from an objective's
 compass marker, choice ordering, translated text, or proximity to a portal.
 """
+
 from dataclasses import dataclass
 import hashlib
 import json
@@ -206,6 +207,19 @@ def settle(
     )
     if not objectives:
         return dict(applied=False, packets=[], completed=[], new_objectives=[])
+    if (binding.quest_id, binding.objective_id) in ((4281, 8926), (4280, 8912)):
+        from .mission_branches import apply_team_choice
+
+        after, intents, objectives, completed = apply_team_choice(
+            db,
+            store,
+            character,
+            session,
+            definition,
+            fact,
+            (after, intents, objectives, completed),
+            now_ms,
+        )
     event_key = f"native-quest-conversation:{binding.quest_id}:{binding.objective_id}"
     if not storage.record_event(db, character["id"], event_key, fact):
         raise ValueError("Quest conversation receipt is missing its progress")
@@ -226,7 +240,17 @@ def settle(
                 db, store, character, before, planned, fact, now_ms=now_ms
             )
         )
-    from . import mission_dependencies
+    from . import mission_dependencies, mission_toolkit
+
+    # A native reply can unlock an objective whose child was completed first.
+    # Include its published links in this same settlement and packet sequence.
+    native, links = mission_toolkit.pending_parent_links(
+        db, after, parent=binding.quest_id
+    )
+    if links and native[binding.quest_id] == definition:
+        definitions.update(native)
+    else:
+        links = ()
 
     outcome = mission_dependencies.settle(
         db,
@@ -235,7 +259,7 @@ def settle(
         before,
         planned,
         definitions,
-        (),
+        links,
         now_ms=now_ms,
     )
     return dict(

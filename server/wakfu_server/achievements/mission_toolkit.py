@@ -6,6 +6,7 @@ metadata and immutable profiles are queried by their event index, never scanned
 from a full catalogue at each operation.
 """
 
+from collections import OrderedDict
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -17,7 +18,10 @@ from psycopg.types.json import Jsonb
 from . import mission_dependencies, mission_toolkit_contract as contract
 from . import mission_toolkit_planner as planner, storage
 
-_CACHE = {}
+# Keep the current 273 active profiles, including the 155 selected at login,
+# with limited headroom for publications and no retained event or player data.
+_CACHE_LIMIT = 320
+_CACHE = OrderedDict()
 _CACHE_LOCK = RLock()
 RII_PROFILE = Path(__file__).with_name("mission_profiles") / "rii.json"
 
@@ -47,15 +51,23 @@ def _identities(profile):
     return ids
 
 
-def definitions(db, profile, revision=None):
-    """Read only this declaration's referenced, immutable native definitions."""
+def _declared_ids(profile):
     try:
-        identities = _identities(profile)
+        return _identities(profile)
     except (KeyError, TypeError, AttributeError) as error:
         raise ValueError("Malformed mission profile declarations") from error
+
+
+def definitions(db, profile, revision=None):
+    """Read only this declaration's referenced, immutable native definitions."""
+    identities = _declared_ids(profile)
     if not identities:
         return {}
     revision = _revision(db) if revision is None else revision
+    return _native_definitions(db, identities, revision)
+
+
+def _native_definitions(db, identities, revision):
     rows = db.execute(
         "SELECT definition_id,data FROM native_quest_metadata_definitions "
         "WHERE revision=%s AND definition_id=ANY(%s)",
@@ -235,23 +247,8 @@ def install_rii(db, *, activate=False):
     return install(db, json.loads(RII_PROFILE.read_text()), activate=activate)
 
 
-def _load(db, row):
-    context = tuple(
-        getattr(db.info, name, None) for name in ("host", "port", "dbname", "options")
-    )
-    key = (
-        *context,
-        row["profile_id"],
-        row["version"],
-        row["native_revision"],
-        row["sha256"],
-    )
-    with _CACHE_LOCK:
-        found = _CACHE.get(key)
-    if found is not None:
-        return found
-    native = definitions(db, row["document"], row["native_revision"])
-    profile = contract.validate(row["document"], native)
+def _compile_profile(document, native):
+    profile = contract.validate(document, native)
 
     def index(entries):
         result = {}
@@ -264,7 +261,7 @@ def _load(db, row):
     for link in profile["links"]:
         children.setdefault(link["child_quest_id"], []).append(link)
         parents.setdefault(link["parent_quest_id"], []).append(link)
-    found = dict(
+    return dict(
         profile=profile,
         native=native,
         bindings=index(profile["bindings"]),
@@ -272,11 +269,75 @@ def _load(db, row):
         children=children,
         parents=parents,
     )
+
+
+def _load_profiles(db, rows):
+    """Batch immutable misses from one event lookup, retaining its exact order."""
+    if not rows:
+        return []
+    info = db.info
+    context = tuple(
+        getattr(info, name, None) for name in ("host", "port", "dbname", "options")
+    )
+    keys = [
+        (
+            context,
+            row["profile_id"],
+            row["version"],
+            row["native_revision"],
+            row["sha256"],
+        )
+        for row in rows
+    ]
+    loaded = {}
     with _CACHE_LOCK:
-        if len(_CACHE) >= 64:
-            _CACHE.pop(next(iter(_CACHE)))
-        _CACHE[key] = found
-    return found
+        for key in keys:
+            if key in _CACHE:
+                loaded[key] = _CACHE[key]
+                _CACHE.move_to_end(key)
+    missing = [(key, row) for key, row in zip(keys, rows) if key not in loaded]
+    if missing:
+        # Activation can change between statements. Read the exact immutable
+        # versions selected above, without following the active pointer again.
+        documents = {}
+        if any(row.get("document") is None for _, row in missing):
+            documents = {
+                (item["profile_id"], item["version"]): item["document"]
+                for item in db.execute(
+                    "SELECT p.profile_id,p.version,p.document FROM mission_toolkit_profiles p "
+                    "JOIN unnest(%s::text[],%s::integer[]) AS ids(profile_id,version) "
+                    "USING(profile_id,version)",
+                    (
+                        [row["profile_id"] for _, row in missing],
+                        [row["version"] for _, row in missing],
+                    ),
+                ).fetchall()
+            }
+        revision = rows[0]["native_revision"]
+        requested = {}
+        for key, row in missing:
+            document = row.get("document")
+            if document is None:
+                document = documents.get((row["profile_id"], row["version"]))
+            if document is None or row["native_revision"] != revision:
+                raise ValueError("Missing or inconsistent mission profile publication")
+            requested[key] = (document, _declared_ids(document))
+        identities = set().union(*(ids for _, ids in requested.values()))
+        native = _native_definitions(db, identities, revision) if identities else {}
+        # Compile outside the shared lock. Publish only fully validated batches.
+        for key, (document, ids) in requested.items():
+            loaded[key] = _compile_profile(document, {i: native[i] for i in ids})
+        with _CACHE_LOCK:
+            for key in requested:
+                loaded[key] = _CACHE.setdefault(key, loaded[key])
+                _CACHE.move_to_end(key)
+                if len(_CACHE) > _CACHE_LIMIT:
+                    _CACHE.popitem(last=False)
+    return [loaded[key] for key in keys]
+
+
+def _load(db, row):
+    return _load_profiles(db, [row])[0]
 
 
 def _selected(index, event, character):
@@ -387,8 +448,12 @@ def effective_character(db, store, character):
 
 def _event_profiles(db, event, character, excluded):
     """Read active declarations through the producer index, including follow-ups."""
+    # Keep the single-profile cold path at two queries. Larger events only
+    # transfer documents for cache misses, never all documents on every login.
     rows = db.execute(
-        "SELECT DISTINCT p.* FROM mission_toolkit_event_index i "
+        "SELECT DISTINCT ON (p.profile_id) p.profile_id,p.version,p.native_revision,p.sha256,"
+        "CASE WHEN count(*) OVER ()=1 THEN p.document END AS document "
+        "FROM mission_toolkit_event_index i "
         "JOIN mission_toolkit_active a USING(profile_id,version) "
         "JOIN mission_toolkit_profiles p USING(profile_id,version) "
         "WHERE i.kind=%s AND (i.reference=%s OR i.reference IS NULL) "
@@ -396,12 +461,116 @@ def _event_profiles(db, event, character, excluded):
         "ORDER BY p.profile_id",
         (event["kind"], event.get("reference")),
     ).fetchall()
+    rows = [row for row in rows if row["profile_id"] not in excluded]
+    profiles = [_load(db, rows[0])] if len(rows) == 1 else _load_profiles(db, rows)
     return [
         projected
-        for row in rows
-        if row["profile_id"] not in excluded
-        and (projected := _project(_load(db, row), event, character)) is not None
+        for profile in profiles
+        if (projected := _project(profile, event, character)) is not None
     ]
+
+
+def activate_earned_successor(db, store, character, state, quest, objective, now_ms):
+    """Apply a published admission to the producer's fresh, receipted plan.
+
+    These two prerequisites precede their source quest's final objective.
+    Reuse only the successor's public recovery rule, without replaying login
+    or settling other profiles. The producer saves and publishes both changes.
+    """
+    route = {
+        (4670, 9649): ("pandalucia-forest-handoffs", 4671),
+        (4673, 9667): ("pandalucia-tomb-and-regional-summary", 4674),
+    }.get((quest, objective))
+    if route is None or objective not in state["objectives"]:
+        return {}
+    profile_id, successor = route
+    if successor in state["running"] or successor in state["completed"]:
+        return {}
+    row = db.execute(
+        "SELECT p.profile_id,p.version,p.native_revision,p.sha256,p.document "
+        "FROM mission_toolkit_active a JOIN mission_toolkit_profiles p USING(profile_id,version) "
+        "WHERE a.profile_id=%s AND p.native_revision=(SELECT revision FROM "
+        "native_quest_metadata_releases ORDER BY imported_at DESC LIMIT 1)",
+        (profile_id,),
+    ).fetchone()
+    if row is None:
+        return {}
+    profile = _load(db, row)
+    rules = profile["activations"].get(("character_ready", 0), ())
+    admissions = [rule for rule in rules if rule["quest_id"] == successor]
+    activated = planner._activate(
+        state,
+        profile["native"],
+        admissions,
+        [rule["event"] for rule in admissions],
+        character=character,
+        store=store,
+        now_ms=now_ms,
+    )
+    return {successor: profile["native"][successor]} if activated else {}
+
+
+def pending_parent_links(db, state, *, parent=None):
+    """Find published links whose child was earned before the parent was ready.
+
+    Only consider dated completions and currently running parents. Looking up
+    links directly avoids replaying child rewards, bindings or activations.
+    """
+    running = set(state["running"])
+    if parent is not None:
+        running.intersection_update((parent,))
+    completed = [
+        child for child in state["completed"] if str(child) in state["completion_dates"]
+    ]
+    if not running or not completed:
+        return {}, ()
+    rows = db.execute(
+        "SELECT DISTINCT p.native_revision, (link->>'parent_quest_id')::int AS parent, "
+        "(link->>'objective_id')::int AS objective, i.reference AS child "
+        "FROM mission_toolkit_event_index i "
+        "JOIN mission_toolkit_active a USING(profile_id,version) "
+        "JOIN mission_toolkit_profiles p USING(profile_id,version) "
+        "CROSS JOIN LATERAL jsonb_array_elements(p.document->'links') link "
+        "WHERE i.kind='quest_completed' AND i.reference=ANY(%s) "
+        "AND i.reference=(link->>'child_quest_id')::int "
+        "AND (link->>'parent_quest_id')::int=ANY(%s) "
+        "AND (link->>'objective_id')::int<>ALL(%s) "
+        "AND p.native_revision=(SELECT revision FROM native_quest_metadata_releases "
+        "ORDER BY imported_at DESC LIMIT 1) ORDER BY parent,objective,child",
+        (completed, sorted(running), state["objectives"]),
+    ).fetchall()
+    if not rows:
+        return {}, ()
+    ids = {row[key] for row in rows for key in ("parent", "child")}
+    native = _native_definitions(db, ids, rows[0]["native_revision"])
+    # Timed and recurring missions require their own cycle and reward custody.
+    links = tuple(
+        (row["parent"], row["objective"], row["child"])
+        for row in rows
+        if all(
+            native[row[key]].get(field, 0) == 0
+            for key in ("parent", "child")
+            for field in ("cjU", "cjL", "getDuration")
+        )
+    )
+    return native, links
+
+
+def reconcile_parent_links(db, store, character):
+    """Recover missing parent objectives under the selected owner's lease."""
+    before = storage.load_locked(db, character["id"])
+    native, links = pending_parent_links(db, before)
+    if not links:
+        return []
+    now_ms = int(store.now().timestamp() * 1000)
+    planned = mission_dependencies.reconcile(
+        before, native, links, character=character, store=store, now_ms=now_ms
+    )
+    if not planned[2]:
+        return []
+    return mission_dependencies.settle(
+        db, store, character, before, planned, native, (), now_ms=now_ms
+    )["packets"]
 
 
 def _settle(
@@ -722,9 +891,9 @@ def settle_combat(db, store, character, *, fight_id, breeds):
         ).fetchone()
     character = dict(
         character,
-        mission_combat_owned_route=None
-        if owned is None
-        else owned["context_route_key"],
+        mission_combat_owned_route=(
+            None if owned is None else owned["context_route_key"]
+        ),
     )
     packets, applied = [], set()
     for breed, quantity in sorted(Counter(breeds).items()):

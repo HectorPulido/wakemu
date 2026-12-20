@@ -462,9 +462,13 @@ class EffectDispatcher:
                     self._prepared_scopes[-1].append((effect, selected))
             candidate_filter = False
             if effect["effect_class"] == 345:
-                from .combat_multiple_target_group import multiple_target_spec
+                from .combat_multiple_target_group import (
+                    multiple_target_spec,
+                    selection_values,
+                )
 
-                candidate_filter = multiple_target_spec(values)[1]
+                target_values = selection_values(effect, selected, ancestors, values)
+                candidate_filter = multiple_target_spec(target_values)[1]
             elif effect["effect_class"] == 349:
                 from .combat_cell_group import cell_group_mode
 
@@ -731,6 +735,7 @@ class EffectDispatcher:
                 success = applied or success
             elif effect["effect_class"] == 345:
                 from .combat_multiple_target_group import select_multiple_targets
+                from .combat_condition_cell_batch import multiple_target_scope
 
                 if self.group_retention is None or not callable(
                     self.multiple_group_candidates
@@ -755,12 +760,15 @@ class EffectDispatcher:
                     return evaluate_condition(effect["criteria"], context)
 
                 targets = select_multiple_targets(
-                    values,
+                    target_values,
                     self.multiple_group_candidates(effect, selected),
                     caster_position=self.actor_position(selected.caster_id),
                     position=self.actor_position,
                     condition=candidate_condition,
                     rng=self.group_random,
+                    condition_scope=lambda items: multiple_target_scope(
+                        self, effect, activation, evaluate_condition, items
+                    ),
                 )
                 applied = False
                 target_scope = (

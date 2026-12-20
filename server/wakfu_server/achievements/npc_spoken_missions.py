@@ -51,60 +51,68 @@ def on_open(store, account_id, generation, character, row, action_id, session, d
             or not quest_npc._nearby_placement(actual, scene_row, item)
         ):
             raise ValueError("NPC spoken source is no longer in the owned scene")
-        state = storage.load_locked(db, actual["id"])
-        authority = queries_from_state(state)
-        packets = []
-        for binding in item.get("spoken_objectives", []):
-            if (
-                action_id not in binding["action_ids"]
-                or binding["objective_id"] in state["objectives"]
-            ):
-                continue
-            try:
-                running = authority["IsAchievementRunning"](binding["quest_id"])
-            except ValueError:
-                # Missing native period authority cannot earn progress, but
-                # must not make an unrelated ordinary greeting unusable.
-                continue
-            if not running:
-                continue
-            criterion = binding.get("criterion")
-            if criterion and not quest_npc._criterion(
-                store, actual, criterion, authority
-            ):
-                continue
-            if (binding["quest_id"], binding["objective_id"]) == (3878, 8268):
-                from . import ouginak_certificate
+        return settle_locked(db, store, actual, current, item, action_id)
 
-                packets.extend(
-                    ouginak_certificate.settle(
-                        db, store, actual, state, current, action_id
-                    )
-                )
-                continue
-            token = (
-                f"native-npc-spoken-actor:{current['actor_id']}"
-                if binding.get("distinct_actor")
-                else "native-npc-spoken:" + uuid4().hex
-            )
+
+def settle_locked(db, store, actual, current, item, action_id, *, report=None):
+    """Apply a validated opening or its single authenticated terminal report."""
+    from wakfu_server import quest_npc
+
+    state = storage.load_locked(db, actual["id"])
+    authority = queries_from_state(state)
+    packets = []
+    for binding in item.get("spoken_objectives", []):
+        if (
+            report is not None
+            and (binding["quest_id"], binding["objective_id"]) != report
+        ):
+            continue
+        if (
+            action_id not in binding["action_ids"]
+            or binding["objective_id"] in state["objectives"]
+        ):
+            continue
+        try:
+            running = authority["IsAchievementRunning"](binding["quest_id"])
+        except ValueError:
+            # Missing native period authority cannot earn progress, but
+            # must not make an unrelated ordinary greeting unusable.
+            continue
+        if not running:
+            continue
+        criterion = binding.get("criterion")
+        if criterion and not quest_npc._criterion(store, actual, criterion, authority):
+            continue
+        if (binding["quest_id"], binding["objective_id"]) == (3878, 8268):
+            from . import ouginak_certificate
+
             packets.extend(
-                mission_toolkit.settle(
-                    db,
-                    store,
-                    actual,
-                    token=token,
-                    kind="npc_spoken",
-                    reference=binding["objective_id"],
-                )
+                ouginak_certificate.settle(db, store, actual, state, current, action_id)
             )
-            text = binding.get("text")
-            if text and (
-                item.get("spoken_only")
-                or binding["objective_id"]
-                in storage.load_locked(db, actual["id"])["objectives"]
-            ):
-                from wakfu_server.ecology_feedback import information
+            continue
+        token = (
+            f"native-npc-spoken-actor:{current['actor_id']}"
+            if binding.get("distinct_actor")
+            else "native-npc-spoken:" + uuid4().hex
+        )
+        packets.extend(
+            mission_toolkit.settle(
+                db,
+                store,
+                actual,
+                token=token,
+                kind="npc_spoken",
+                reference=binding["objective_id"],
+            )
+        )
+        text = binding.get("text")
+        if text and (
+            item.get("spoken_only")
+            or binding["objective_id"]
+            in storage.load_locked(db, actual["id"])["objectives"]
+        ):
+            from wakfu_server.ecology_feedback import information
 
-                label = item.get("personal_offer", {}).get("label")
-                packets.append(information(f"{label}: {text}" if label else text))
-        return packets
+            label = item.get("personal_offer", {}).get("label")
+            packets.append(information(f"{label}: {text}" if label else text))
+    return packets

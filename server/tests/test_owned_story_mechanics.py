@@ -129,23 +129,28 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
         from wakfu_server.achievements import rewards
 
         item = Mock(return_value=[(13879, b"actual-item")])
-        with patch.object(mechanics, "sources", return_value=self.native), patch.object(
-            mechanics, "allowed", return_value=True
-        ), patch.object(rewards, "_item", item):
+        with (
+            patch.object(mechanics, "sources", return_value=self.native),
+            patch.object(mechanics, "allowed", return_value=True),
+            patch.object(rewards, "_item", item),
+        ):
             result = mechanics._loot(
                 "db", self.store, self.character, self.profile, 2437
             )
         self.assertEqual(result, [(13879, b"actual-item")])
         item.assert_called_once_with("db", self.store, self.character, 18722, 1)
         item.reset_mock()
-        with patch.object(mechanics, "sources", return_value=self.native), patch.object(
-            mechanics, "allowed", return_value=False
-        ), patch.object(
-            __import__("wakfu_server.combat_inventory_date_conditions", fromlist=["x"]),
-            "complete_owned_item_quantity",
-            return_value=1,
-        ), patch.object(
-            rewards, "_item", item
+        with (
+            patch.object(mechanics, "sources", return_value=self.native),
+            patch.object(mechanics, "allowed", return_value=False),
+            patch.object(
+                __import__(
+                    "wakfu_server.combat_inventory_date_conditions", fromlist=["x"]
+                ),
+                "complete_owned_item_quantity",
+                return_value=1,
+            ),
+            patch.object(rewards, "_item", item),
         ):
             self.assertEqual(
                 mechanics._loot("db", self.store, self.character, self.profile, 2437),
@@ -241,9 +246,11 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
         advance = Mock(return_value=[(12345, b"objective")])
         ordinary_packet = (13422, b"unchanged native element state")
         apply = mechanics.executor(self.profile)
-        with patch.object(storage, "load_locked", return_value=state), patch.object(
-            owned_quest_encounters, "_advance", advance
-        ), patch.object(controller, "element_packets", return_value=[ordinary_packet]):
+        with (
+            patch.object(storage, "load_locked", return_value=state),
+            patch.object(owned_quest_encounters, "_advance", advance),
+            patch.object(controller, "element_packets", return_value=[ordinary_packet]),
+        ):
             result = apply("db", self.store, self.character, effects)
 
         self.assertEqual(result, [ordinary_packet, (12345, b"objective")])
@@ -268,9 +275,11 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
         advance = Mock(
             side_effect=[ObjectivePrerequisiteUnavailable("not ready"), accepted]
         )
-        with patch.object(mechanics, "sources", return_value=self.native), patch.object(
-            storage, "load_locked", return_value=state
-        ), patch.object(owned_quest_encounters, "_advance", advance):
+        with (
+            patch.object(mechanics, "sources", return_value=self.native),
+            patch.object(storage, "load_locked", return_value=state),
+            patch.object(owned_quest_encounters, "_advance", advance),
+        ):
             result = mechanics.executor(self.profile)(
                 "db", self.store, self.character, effects
             )
@@ -280,9 +289,11 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
         self.assertEqual([call.args[4] for call in advance.call_args_list], [2, 3])
 
         malformed = Mock(side_effect=ValueError("malformed native objective"))
-        with patch.object(mechanics, "sources", return_value=self.native), patch.object(
-            storage, "load_locked", return_value=state
-        ), patch.object(owned_quest_encounters, "_advance", malformed):
+        with (
+            patch.object(mechanics, "sources", return_value=self.native),
+            patch.object(storage, "load_locked", return_value=state),
+            patch.object(owned_quest_encounters, "_advance", malformed),
+        ):
             with self.assertRaisesRegex(ValueError, "malformed native objective"):
                 mechanics.executor(self.profile)(
                     "db", self.store, self.character, effects[:1]
@@ -311,12 +322,16 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
         apply = mechanics.executor(self.profile)
         db = Mock()
         character = dict(self.character)
-        with patch.object(mechanics, "sources", return_value=self.native), patch.object(
-            storage,
-            "load_locked",
-            side_effect=[dict(running=[], completed=[])] * 2
-            + [dict(running=[2166], completed=[])] * 6,
-        ), patch.object(tutorial_presentation_once, "claim", claim):
+        with (
+            patch.object(mechanics, "sources", return_value=self.native),
+            patch.object(
+                storage,
+                "load_locked",
+                side_effect=[dict(running=[], completed=[])] * 2
+                + [dict(running=[2166], completed=[])] * 6,
+            ),
+            patch.object(tutorial_presentation_once, "claim", claim),
+        ):
             # Visiting before assignment emits neither scene nor once-only claim.
             questless = apply(db, self.store, character, [scene, unassigned])
             self.assertEqual(questless, [])
@@ -353,13 +368,14 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
         character = dict(self.character)
         db = Mock()
         apply = mechanics.executor(self.profile)
-        with patch.object(mechanics, "sources", return_value=self.native), patch.object(
-            storage, "load_locked", return_value=dict(running=[], completed=[])
-        ), patch.object(
-            storage, "record_event", return_value=True
-        ) as record, patch.object(
-            tutorial_presentation_once, "claim"
-        ) as claim:
+        with (
+            patch.object(mechanics, "sources", return_value=self.native),
+            patch.object(
+                storage, "load_locked", return_value=dict(running=[], completed=[])
+            ),
+            patch.object(storage, "record_event", return_value=True) as record,
+            patch.object(tutorial_presentation_once, "claim") as claim,
+        ):
             suppressed = apply(db, self.store, character, intro["effects"])
             self.assertEqual(suppressed, [])
             self.assertTrue(suppressed.suppressed_presentations)
@@ -373,8 +389,9 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
 
         callback_packets = mechanics.MechanicPackets()
         callback_packets.append((13411, b"mechanical continuation"))
-        with patch.object(storage, "record_event", side_effect=remember), patch.object(
-            mechanics, "sources", return_value=self.native
+        with (
+            patch.object(storage, "record_event", side_effect=remember),
+            patch.object(mechanics, "sources", return_value=self.native),
         ):
             result = controller._settle(
                 db,
@@ -395,12 +412,13 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
         self.assertTrue(suppressed_receipt["presentation_suppressed"])
 
         query = Mock(return_value=SimpleNamespace(fetchone=lambda: None))
-        with patch.object(
-            storage, "load_locked", return_value=dict(running=[2166], completed=[])
-        ), patch.object(storage, "record_event", return_value=True), patch.object(
-            db, "execute", query
-        ), patch.object(
-            mechanics, "sources", return_value=self.native
+        with (
+            patch.object(
+                storage, "load_locked", return_value=dict(running=[2166], completed=[])
+            ),
+            patch.object(storage, "record_event", return_value=True),
+            patch.object(db, "execute", query),
+            patch.object(mechanics, "sources", return_value=self.native),
         ):
             shown = apply(db, self.store, character, intro["effects"])
         self.assertTrue(any(body[1:5] == struct.pack(">i", 14265) for _, body in shown))
@@ -426,16 +444,18 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
         )
         guide_claim = Mock(side_effect=[True, False])
         scene_claim = Mock(return_value=True)
-        with patch.object(
-            tutorial_presentation_once, "claim_guide", guide_claim
-        ), patch.object(tutorial_presentation_once, "claim", scene_claim), patch.object(
-            storage,
-            "load_locked",
-            side_effect=[
-                dict(running=[], completed=[]),
-                dict(running=[7001], completed=[]),
-            ],
-        ) as load:
+        with (
+            patch.object(tutorial_presentation_once, "claim_guide", guide_claim),
+            patch.object(tutorial_presentation_once, "claim", scene_claim),
+            patch.object(
+                storage,
+                "load_locked",
+                side_effect=[
+                    dict(running=[], completed=[]),
+                    dict(running=[7001], completed=[]),
+                ],
+            ) as load,
+        ):
             self.assertTrue(
                 mechanics._presentation_claim(
                     "db",
@@ -525,9 +545,13 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
             presentation_quests={"15992": 2015},
         )
         claim = Mock(return_value=True)
-        with patch.object(mechanics, "sources", return_value=native), patch.object(
-            storage, "load_locked", return_value=dict(running=[], completed=[])
-        ), patch.object(tutorial_presentation_once, "claim_group_event", claim):
+        with (
+            patch.object(mechanics, "sources", return_value=native),
+            patch.object(
+                storage, "load_locked", return_value=dict(running=[], completed=[])
+            ),
+            patch.object(tutorial_presentation_once, "claim_group_event", claim),
+        ):
             self.assertFalse(
                 mechanics._presentation_claim(
                     "db",
@@ -539,9 +563,13 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
             )
             claim.assert_not_called()
 
-        with patch.object(mechanics, "sources", return_value=native), patch.object(
-            storage, "load_locked", return_value=dict(running=[2015], completed=[])
-        ), patch.object(tutorial_presentation_once, "claim_group_event", claim):
+        with (
+            patch.object(mechanics, "sources", return_value=native),
+            patch.object(
+                storage, "load_locked", return_value=dict(running=[2015], completed=[])
+            ),
+            patch.object(tutorial_presentation_once, "claim_group_event", claim),
+        ):
             self.assertTrue(
                 mechanics._presentation_claim(
                     "db",
@@ -596,16 +624,16 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
 
         moved = Mock(return_value=(13530, b"position"))
         payment = Mock()
-        with patch.object(mechanics, "sources", return_value=self.native), patch.object(
-            mechanics, "allowed", return_value=True
-        ), patch.object(
-            combat_inventory_date_conditions,
-            "complete_owned_item_quantity",
-            return_value=1,
-        ), patch.object(
-            native_generic_rewards, "_payment", payment
-        ), patch.object(
-            mechanics, "move", moved
+        with (
+            patch.object(mechanics, "sources", return_value=self.native),
+            patch.object(mechanics, "allowed", return_value=True),
+            patch.object(
+                combat_inventory_date_conditions,
+                "complete_owned_item_quantity",
+                return_value=1,
+            ),
+            patch.object(native_generic_rewards, "_payment", payment),
+            patch.object(mechanics, "move", moved),
         ):
             packets = mechanics.native_transfer(
                 "db", self.store, self.character, self.profile, 23590, 1410
@@ -618,14 +646,15 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
         from wakfu_server import combat_inventory_date_conditions
 
         moved = Mock()
-        with patch.object(mechanics, "sources", return_value=self.native), patch.object(
-            mechanics, "allowed", return_value=True
-        ), patch.object(
-            combat_inventory_date_conditions,
-            "complete_owned_item_quantity",
-            return_value=0,
-        ), patch.object(
-            mechanics, "move", moved
+        with (
+            patch.object(mechanics, "sources", return_value=self.native),
+            patch.object(mechanics, "allowed", return_value=True),
+            patch.object(
+                combat_inventory_date_conditions,
+                "complete_owned_item_quantity",
+                return_value=0,
+            ),
+            patch.object(mechanics, "move", moved),
         ):
             with self.assertRaisesRegex(ValueError, "actual native artifact"):
                 mechanics.native_transfer(
@@ -916,6 +945,116 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
                         )
                     )
 
+    def test_cire_center_only_diamond_stays_walkable_before_and_after_opening(self):
+        from wakfu_server import world_static
+        from wakfu_server.combat_sn_path import NativeSnColumns
+
+        selected = json.loads((ROOT / "ereboria-cire-1366.json").read_text())
+        objects = mechanics.sources(selected)["objects"]
+        diamond = next(row for row in objects if row["id"] == 33379)
+        self.assertEqual(
+            struct.unpack_from(">H", bytes.fromhex(diamond["payload_hex"]), 31)[0], 256
+        )
+        cell = tuple(int(diamond[key]) for key in "xyz")
+        self.assertEqual(cell, (6, -11, 0))
+        columns = NativeSnColumns.from_published(1366)
+        with patch.object(world_static, "objects", return_value=objects):
+            for completed, visible, usable in (
+                (set(), True, True),
+                ({"cire-door-open"}, False, False),
+            ):
+                with self.subTest(completed=completed):
+                    state = next(
+                        effect
+                        for effect in controller.presentation_state(selected, completed)
+                        if effect["object_id"] == 33379
+                    )
+                    self.assertIs(state["visible"], visible)
+                    self.assertIs(state["usable"], usable)
+                    self.assertFalse(state["blocks_movement"])
+                    (packet,) = [
+                        (opcode, body)
+                        for opcode, body in controller.element_packets(
+                            selected, completed
+                        )
+                        if struct.unpack_from(">q", body)[0] == 33379
+                    ]
+                    self.assertEqual(packet[0], 12344)
+                    self.assertEqual(
+                        struct.unpack_from(">h6Bi", packet[1], 17),
+                        (1, visible, usable, 0, 0, 0, 0, 0),
+                    )
+                    collision = controller.collision_projection(
+                        selected, completed, columns=columns
+                    )
+                    self.assertIn(cell, collision["opened"])
+                    self.assertNotIn(cell, collision["blocked"])
+
+    def test_freezepop_lab_chest_keeps_its_native_pose_and_victory_gate(self):
+        from wakfu_server import world_static
+
+        cfg = json.loads(
+            (ROOT / "frigost-freezepop-lab-522.configuration.json").read_text()
+        )
+        selected = cfg["topology"]["owned_story_controller"]
+        digest = controller._digest(selected)
+        owner = dict(self.character, map_id=522, x=-22, y=0, z=0)
+        completed = {
+            "workshop-ready",
+            "entry-formation-defeated",
+            "workshop-gate-opened",
+        }
+        action = dict(kind="interactive", reference=18142, wire_action=0)
+
+        def chest(packets):
+            (body,) = [
+                body
+                for op, body in packets
+                if op == 12344 and struct.unpack_from(">q", body)[0] == 18142
+            ]
+            return struct.unpack_from(">h6B", body, 17)
+
+        with (
+            patch.object(
+                world_static,
+                "objects",
+                return_value=mechanics.sources(selected)["objects"],
+            ),
+            patch.object(controller.storage, "record_event", return_value=True),
+        ):
+            self.assertEqual(
+                chest(controller.element_packets(selected, completed)),
+                (1, 1, 0, 0, 0, 0, 0),
+            )
+            self.assertIsNone(controller.plan(selected, completed, **action))
+            result = controller._settle(
+                None,
+                self.store,
+                owner,
+                selected,
+                completed,
+                kind="room_victory",
+                reference=2,
+                evidence={},
+                apply_effects=mechanics.executor(selected),
+            )
+            self.assertEqual(result["step"], "workshop-formation-defeated")
+            self.assertEqual(chest(result["packets"]), (1, 1, 1, 0, 0, 0, 0))
+            completed.add(result["step"])
+            self.assertEqual(
+                chest(controller.element_packets(selected, completed)),
+                chest(result["packets"]),
+            )
+            step = controller.plan(selected, completed, **action)
+            self.assertEqual(step["id"], "workshop-chest-examined")
+            completed.add(step["id"])
+            self.assertEqual(
+                chest(controller.element_packets(selected, completed)),
+                (3, 1, 0, 0, 0, 0, 0),
+            )
+            self.assertIsNone(controller.plan(selected, completed, **action))
+            self.assertEqual(controller._digest(selected), digest)
+
     def test_other_story_passages_restore_the_native_state_after_reconnect(self):
         from wakfu_server import world_static
 
@@ -964,6 +1103,76 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
                 mechanics.scenario_packet(selected, 18331)
         self.assertEqual(packet, (13411, struct.pack(">BiiB", 0, 18319, 2235, 0)))
 
+    def test_frozen_wild_shell_keeps_native_pose_and_reserves_rewards_for_victory(self):
+        cfg = json.loads(
+            (ROOT / "zinit-wild-shell-cave-1138.configuration.json").read_text()
+        )
+        selected = cfg["topology"]["owned_story_controller"]
+        digest = controller._digest(selected)
+        completed = set()
+        owner = dict(self.character, map_id=1138, x=113, y=-10, z=-9)
+        victory = dict(kind="room_victory", reference=1)
+        apply = Mock(wraps=mechanics.executor(selected))
+
+        def shell(packets):
+            (body,) = [
+                body
+                for opcode, body in packets
+                if opcode == 12344 and struct.unpack_from(">q", body)[0] == 27548
+            ]
+            return struct.unpack_from(">h6B", body, 17)
+
+        def examine():
+            return controller.interact(
+                None,
+                self.store,
+                owner,
+                struct.pack(">qHH", 27548, 0, 0),
+                apply_effects=apply,
+            )
+
+        with (
+            patch(
+                "wakfu_server.world_static.objects",
+                return_value=mechanics.sources(selected)["objects"],
+            ),
+            patch.object(controller, "_scope", return_value=(selected, completed)),
+            patch.object(
+                controller.storage, "record_event", return_value=True
+            ) as record,
+        ):
+            self.assertEqual(
+                shell(controller.element_packets(selected, completed)),
+                (1, 1, 1, 0, 0, 0, 0),
+            )
+            self.assertIsNone(controller.plan(selected, completed, **victory))
+            result = examine()
+            self.assertEqual(result["step"], "examine-abandoned-shell")
+            self.assertEqual(shell(result["packets"]), (1, 1, 0, 0, 0, 0, 0))
+            completed.add(result["step"])
+            self.assertEqual(
+                shell(controller.element_packets(selected, completed)),
+                shell(result["packets"]),
+            )
+            self.assertEqual(examine()["packets"], [])
+            record.assert_called_once()
+            apply.assert_called_once()
+            self.assertEqual(
+                [effect["kind"] for effect in apply.call_args.args[-1]],
+                ["element_state"],
+            )
+            self.assertEqual(
+                controller.plan(selected, completed, **victory)["effects"],
+                [
+                    dict(
+                        kind="reviewed_item_grant",
+                        source_id="wild-cave-abandoned-shell",
+                    ),
+                    dict(kind="quest_objective", quest_id=3227, objective_id=6748),
+                ],
+            )
+            self.assertEqual(controller._digest(selected), digest)
+
     def test_frozen_wild_shell_source_accepts_only_its_exact_descriptor_action(self):
         selected = json.loads((ROOT / "zinit-wild-shell-cave-1138.json").read_text())
         raw = json.loads(
@@ -1003,9 +1212,10 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
                 (16046, (1.5,)),
                 (16046, (1 << 63,)),
             ):
-                with self.subTest(
-                    event=event, arguments=arguments
-                ), self.assertRaisesRegex(ValueError, "arguments"):
+                with (
+                    self.subTest(event=event, arguments=arguments),
+                    self.assertRaisesRegex(ValueError, "arguments"),
+                ):
                     mechanics.scenario_packet(selected, event, arguments)
 
         self.assertEqual(
@@ -1034,10 +1244,13 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
         db = object()
         actor_id = npc_world.MIN_ID + 1
         # _arguments imports the resolver lazily from its public module.
-        with patch.object(mechanics, "sources", return_value=native), patch(
-            "wakfu_server.owned_story_npcs.argument_actor",
-            return_value=actor_id,
-        ) as resolver:
+        with (
+            patch.object(mechanics, "sources", return_value=native),
+            patch(
+                "wakfu_server.owned_story_npcs.argument_actor",
+                return_value=actor_id,
+            ) as resolver,
+        ):
             arguments = mechanics._arguments(
                 db, dict(self.character), effect, selected, store=store
             )
@@ -1058,11 +1271,13 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
         )
 
         for invalid_id in (0, 1, npc_world.MAX_ID + 1, npc_world.MIN_ID - 1):
-            with self.subTest(invalid_id=invalid_id), patch.object(
-                mechanics, "sources", return_value=native
-            ), patch(
-                "wakfu_server.owned_story_npcs.argument_actor",
-                return_value=invalid_id,
+            with (
+                self.subTest(invalid_id=invalid_id),
+                patch.object(mechanics, "sources", return_value=native),
+                patch(
+                    "wakfu_server.owned_story_npcs.argument_actor",
+                    return_value=invalid_id,
+                ),
             ):
                 with self.assertRaisesRegex(ValueError, "actual scoped actor"):
                     mechanics._arguments(
@@ -1122,8 +1337,9 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
                 raise AssertionError(f"Unexpected read-only role query: {sql}")
 
         state = {"running": [], "completed": [], "objectives": []}
-        with patch.object(mechanics, "sources", return_value=native), patch.object(
-            storage, "load_locked", return_value=state
+        with (
+            patch.object(mechanics, "sources", return_value=native),
+            patch.object(storage, "load_locked", return_value=state),
         ):
             self.assertIs(
                 mechanics.authorize_action(
@@ -1151,8 +1367,9 @@ class OwnedStoryMechanicsTests(unittest.TestCase):
                 "Unsupported dungeon criterion arguments",
             ),
         ):
-            with self.subTest(criterion=criterion), self.assertRaisesRegex(
-                ValueError, message
+            with (
+                self.subTest(criterion=criterion),
+                self.assertRaisesRegex(ValueError, message),
             ):
                 evaluate(self.store, criterion, character=character, queries=queries)
         self.assertFalse(

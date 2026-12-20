@@ -57,11 +57,7 @@ def _register(map_id, entrances):
             world_static._DUNGEON_ENTRY_STATE,
             positions,
             *(
-                (
-                    world_static._DUNGEON_ENTRY_STATE
-                    if row["id"] in entrances
-                    else world_static.dynamic_state(map_id, row["id"])
-                )
+                world_static.snapshot_state(map_id, row["id"], entrances)
                 for row in rows
             ),
         ),

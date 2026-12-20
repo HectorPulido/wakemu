@@ -41,12 +41,13 @@ DECLARATIONS = {
     BOVIS_POLICY: {
         "mission": 2711,
         "map_id": 1002,
-        "rooms": {3: (3840, 3841), 4: (3845,)},
+        "rooms": {3: (3840, 3841, 3842), 4: (3845,)},
+        "legacy_rooms": {3: (3840, 3841)},
         "helpers": (("mimi", 3854, 25, "player", "self"),),
         "facts": (
             "Original2045 room3/16175 and room4/16207 declare Mimi in combat",
             "Native3854 level25, original5509/5511 and4206 initial state retained",
-            "Native3842 has no spellbook and is not fabricated as an ordinary enemy",
+            "Miauz 3842 is a passive member of the revised room 3 formation",
             "Real owned TeamMissile and Bovis victories remain separate story outcomes",
         ),
     },
@@ -119,7 +120,10 @@ def admit(character, members, *, policy=POLICY, room):
     refs = tuple(sorted(member["ref"] for member in members))
     if (
         type(room) is not int
-        or contract["rooms"].get(room) != refs
+        or (
+            contract["rooms"].get(room) != refs
+            and contract.get("legacy_rooms", {}).get(room) != refs
+        )
         or character.get("map_id") != contract["map_id"]
         or type(character.get("instance_id")) is not int
         or character["instance_id"] <= 0

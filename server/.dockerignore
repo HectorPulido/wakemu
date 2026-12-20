@@ -53,3 +53,7 @@ wakfu_server/__pycache__/
 !admin-control-service/service.py
 
 **/._*
+
+!web-service/Dockerfile
+!web_service.py
+!web-service/healthcheck.py

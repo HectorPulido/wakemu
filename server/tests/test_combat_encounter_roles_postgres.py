@@ -1,4 +1,5 @@
 """Database authority and immutable committed versions across active changes."""
+
 from unittest.mock import patch
 
 import psycopg
@@ -14,6 +15,43 @@ class EncounterRoleAuthorityTests(PostgresCase):
         roles._version.cache_clear()
         self.addCleanup(roles._version.cache_clear)
         self.enterContext(patch.object(roles, "_database", return_value=self.store))
+
+    def test_vertox_clock_uses_challenger_one_only_for_the_full_boss_room(self):
+        from wakfu_server.combat_encounter_roles import (
+            EncounterRoles,
+            ORDINARY_POLICY,
+            role_assignment,
+            roles_from_record,
+        )
+
+        roster = (3398, 3396, 3396, 3395, 3395, 3397, 3397)
+        roles = role_assignment(916, roster)
+        self.assertEqual(roles.policy, "wakemu-vertox-player1-npc0-v1")
+        self.assertEqual((roles.player_team, roles.npc_team), (1, 0))
+        self.assertEqual(
+            roles_from_record(roles.record(), map_id=916, monster_references=roster),
+            roles,
+        )
+        for map_id, members in (
+            (915, roster),
+            (916, roster[1:]),
+            (916, roster[:-1]),
+            (916, (3398,)),
+            (916, roster + (3398,)),
+        ):
+            with self.subTest(map_id=map_id, members=members):
+                self.assertEqual(
+                    role_assignment(map_id, members).policy, ORDINARY_POLICY
+                )
+        previous = EncounterRoles(
+            ORDINARY_POLICY,
+            "ordinary-existing-constructor-role-policy",
+            916,
+            tuple(sorted(roster)),
+            0,
+            1,
+        )
+        self.assertEqual(roles_from_record(previous.record()), previous)
 
     def test_ogrest_ivory_scope_excludes_neo_and_preserves_committed_ordinary_roles(
         self,

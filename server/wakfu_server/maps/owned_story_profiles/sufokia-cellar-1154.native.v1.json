@@ -1,0 +1,159 @@
+{
+  "schema": "owned-story-native-sources-v1",
+  "map_id": 1154,
+  "objects": [
+    {
+      "x": 7560.0,
+      "y": 7568.0,
+      "z": 0.0,
+      "id": 31689,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "420_420",
+      "map_id": 1154,
+      "payload_hex": "02000000000b010000000d000001048200001d8800001d90000000010101010003000000043134303200000000000101",
+      "native_parameters": "1402",
+      "descriptor_id": 1402
+    },
+    {
+      "x": 7569.0,
+      "y": 7568.0,
+      "z": 0.0,
+      "id": 31729,
+      "auto": false,
+      "type": "GenericActivableInteractiveElement",
+      "chunk": "420_420",
+      "map_id": 1154,
+      "payload_hex": "02000000000b010000000d000001048200001d9100001d90000000010101010001000000043134303000000000000101",
+      "native_parameters": "1400",
+      "descriptor_id": 1400
+    }
+  ],
+  "programs": {
+    "31689": {
+      "native_class": "aLl",
+      "descriptor_id": 1402,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1704,
+          "clx": 66,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1746,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 3186,
+                  "effect_type": 3,
+                  "criterion": "(GetX() == 7561) and (GetY() == 7568)\r\nand IsAchievementActive(4295)\r\nand IsAchievementObjectiveComplete(9427)",
+                  "parameters": [
+                    "{7559, 7568, 0}",
+                    "1154",
+                    "5",
+                    "100"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 3188,
+                  "effect_type": 3,
+                  "criterion": "(GetX() == 7559) and (GetY() == 7568)\r\nand IsAchievementActive(4295)\r\nand IsAchievementObjectiveComplete(9427)",
+                  "parameters": [
+                    "{7561, 7568, 0}",
+                    "1154",
+                    "1",
+                    "100"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 3189,
+                  "effect_type": 1,
+                  "criterion": "not ((GetX() == 7559) and (GetY() == 7568)) and not ((GetX() == 7561) and (GetY() == 7568))\r\nand IsAchievementActive(4295)\r\nand IsAchievementObjectiveComplete(9427)",
+                  "parameters": [
+                    "false"
+                  ]
+                },
+                {
+                  "native_class": "aLm",
+                  "action_reference": 3190,
+                  "effect_type": 1,
+                  "criterion": "not ((GetX() == 7559) and (GetY() == 7568)) and not ((GetX() == 7561) and (GetY() == 7568))\r\nand IsAchievementActive(4295)\r\nand IsAchievementObjectiveComplete(9427)",
+                  "parameters": [
+                    "true"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "31729": {
+      "native_class": "aLl",
+      "descriptor_id": 1400,
+      "groups": [
+        {
+          "native_class": "aLo",
+          "id": 1702,
+          "clx": 305,
+          "cod": 0,
+          "coe": 0,
+          "cof": false,
+          "cnd": 0,
+          "cog": 0,
+          "actions": [
+            {
+              "native_class": "aLn",
+              "wire_action": 0,
+              "native_id": 1744,
+              "criterion": "",
+              "raw_cob": 1.0,
+              "effects": [
+                {
+                  "native_class": "aLm",
+                  "action_reference": 3174,
+                  "effect_type": 1,
+                  "criterion": "",
+                  "parameters": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "interaction_approaches": {
+    "31689": [
+      [
+        7559,
+        7568,
+        0
+      ],
+      [
+        7561,
+        7568,
+        0
+      ]
+    ],
+    "31729": [
+      [
+        7570,
+        7568,
+        0
+      ]
+    ]
+  },
+  "provenance": "Native Sufokia map objects, interaction masks and generic programs. Server callback 3174 is reconstructed from door 31689 and hidden objective 9427."
+}

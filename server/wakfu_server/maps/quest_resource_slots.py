@@ -499,6 +499,23 @@ def authorize(db, store, account, generation, character, resource, native_action
     )
 
 
+def private_harvest_draw(db, account, action_id, resource_uid, token):
+    """Retry a rolled-back occupation with its original private draw."""
+    from wakfu_server.random_item_actions import PrivateDraw
+
+    if not isinstance(token, str) or not token:
+        raise ValueError("Native harvest draw requires its actual occupation token")
+    entropy = db.execute(
+        "SELECT secret FROM random_item_entropy WHERE singleton=true"
+    ).fetchone()
+    if entropy is None:
+        raise ValueError("Missing private native harvest entropy")
+    nonce = int(sha256(token.encode()).hexdigest()[:15], 16)
+    return PrivateDraw(
+        bytes(entropy["secret"]), account, action_id, resource_uid, nonce
+    )
+
+
 def products(store, db, account, generation, character, authorization):
     """Draw original quest-resource products inside the occupation transaction."""
     fixed = authorization.get("native_fixed_product")
@@ -538,28 +555,17 @@ def products(store, db, account, generation, character, authorization):
         )
     if "native_loot" not in authorization:
         return None
-    from wakfu_server.random_item_actions import draw_products, PrivateDraw
+    from wakfu_server.random_item_actions import draw_products
     from wakfu_server.item_action_delivery import grant_outputs
     from wakfu_server import owned_story_mechanics
 
     tables = authorization["loot_tables"]
-    token = authorization.get("occupation_token")
-    if not isinstance(token, str) or not token:
-        raise ValueError("Native harvest draw requires its actual occupation token")
-    entropy = db.execute(
-        "SELECT secret FROM random_item_entropy WHERE singleton=true"
-    ).fetchone()
-    if entropy is None:
-        raise ValueError("Missing private native harvest entropy")
-    # A rollback retries this occupation's same private draw. A new genuine
-    # timed occupation receives a different server-issued UUID token.
-    nonce = int(sha256(token.encode()).hexdigest()[:15], 16)
-    rng = PrivateDraw(
-        bytes(entropy["secret"]),
+    rng = private_harvest_draw(
+        db,
         account,
         authorization["native_action_id"],
         authorization["resource_uid"],
-        nonce,
+        authorization.get("occupation_token"),
     )
     resolved = draw_products(
         authorization["native_loot"]["table_id"],
@@ -576,7 +582,7 @@ def products(store, db, account, generation, character, authorization):
 
 
 def apply(db, store, resource, token):
-    """Native depletion plus reviewed refill; normal receipt forbids replay."""
+    """Return a direct retirement only when the slot stays depleted."""
     from wakfu_server.fixed_resource_slots import restore_resource
 
     row = db.execute(
@@ -609,8 +615,10 @@ def apply(db, store, resource, token):
             (resource["resource_uid"],),
         )
         return dict(resource, stage=0)
-    # Preserve native depletion as the immediate World outcome. The established
-    # outbox publishes a fresh full resource using the reviewed refill policy.
+    # This slot refills in the same transaction. Publishing the intermediate
+    # stage zero would start a native death animation that can outlive the
+    # refill. The outbox alone publishes the final state, so peers still
+    # showing this exact resource keep their actor without a second 13135.
     if not restore_resource(db, row, store.now(), spawn_flag="quest_resource_spawn"):
         raise ValueError("Quest resource refill could not retain its native cell")
-    return dict(resource, stage=0)
+    return None

@@ -98,6 +98,30 @@
           "native_source_sha256": "fef149e4ea7100cd873a11ce039af76e54cc4d428a3f5f656f7967ebf5f18f35"
         }
       ]
+    },
+    {
+      "route_key": "quest-generic-1099-27263-2657",
+      "plan_sha256": "4f2fc4022b6461a0ac57dfb041c1a44955fec0ee00c0cef99a2f52718f8a59c0",
+      "document_sha256": "bc1e86495dc4d6e8305e256cbd9dc8efbcc192b843eade7fe6e0c6fc17888337",
+      "actions": [
+        {
+          "monster_reference": 4135,
+          "action_id": 811,
+          "native_source_sha256": "49160e747ad5a5c1a479cfadabff5a6eece3adc902dc570acb909d391d231304"
+        }
+      ]
+    },
+    {
+      "route_key": "quest-generic-697-20088-400",
+      "plan_sha256": "8a6cf8381c6e2f0861c0b45cfc3cd9d4eccfdcd9db75e6a8ac7da0b4a3398de7",
+      "document_sha256": "6f712edad4def92cd45df7f3907904e5cbb3cfbecce64a62f92b147b5a566b5d",
+      "actions": [
+        {
+          "monster_reference": 2647,
+          "action_id": 364,
+          "native_source_sha256": "60815016cb25293196d14a4cd34cde4d67557d90f91ca2aebedc8c4a6064bd72"
+        }
+      ]
     }
   ]
 }

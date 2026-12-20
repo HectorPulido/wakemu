@@ -5,6 +5,7 @@ are explicit operation-owned working inputs, released before RNG/effects.
 Every cell still resolves its actual target, builds its full context and runs
 the original evaluator in order against one transaction-owned working input.
 """
+
 import ast
 from .combat_retained_collections import OwnedMap
 from types import MethodType
@@ -14,7 +15,6 @@ from .combat_native_criterion_failure import (
 )
 from . import combat_conditions as _condition_module
 
-
 PURE_CALLS = frozenset(
     (
         "IsTargetCellFree",
@@ -23,7 +23,13 @@ PURE_CALLS = frozenset(
         "GetEnnemyCountInRange",
         "GetAlliesCountInRange",
         "GetSpecificEffectAreaCountInRange",
+        "CellContainsSpecificEffectArea",
+        "GetStateCountInRange",
     )
+)
+_STATE_AREA_SCOPE = object()
+_TARGET_AREA_CALLS = frozenset(
+    ("IsSpecificArea", "IsSpecific", "HasState", "CellContainsSpecificEffectArea")
 )
 
 
@@ -129,6 +135,10 @@ def _native_area_population_inert(fight):
 
 
 def pure_cell_criteria(criteria):
+    return _pure_calls(criteria, PURE_CALLS)
+
+
+def _pure_calls(criteria, allowed):
     from .combat_local_criteria import parse_local_criterion
 
     if type(criteria) is not str or not criteria.strip():
@@ -138,13 +148,13 @@ def pure_cell_criteria(criteria):
         calls = [node for node in ast.walk(root) if isinstance(node, ast.Call)]
         if not calls or any(
             not isinstance(node.func, ast.Name)
-            or node.func.id not in PURE_CALLS
+            or node.func.id not in allowed
             or node.keywords
             for node in calls
         ):
             return False
         if any(
-            node.id not in PURE_CALLS
+            node.id not in allowed
             for node in ast.walk(root)
             if isinstance(node, ast.Name)
         ):
@@ -152,6 +162,55 @@ def pure_cell_criteria(criteria):
         return True
     except (ValueError, TypeError):
         return False
+
+
+def _pure_target_filter(dispatcher, effect, activation, evaluator, candidates):
+    """Admit only the native, read-only eYC area identity filter."""
+    from .combat_effect_dispatch import EffectInvocation
+
+    factory = dispatcher.native_condition_cell_batch_factory
+    if (
+        type(factory) is not NativeCellBatchFactory
+        or factory.dispatcher is not dispatcher
+        or activation is not None
+        or len(candidates) < 2
+        or not _canonical_evaluator(evaluator)
+        or not _inert_effect(effect)
+        or not _pure_calls(effect.get("criteria"), _TARGET_AREA_CALLS)
+        or "IsSpecific" not in effect["criteria"]
+        or any(
+            type(item) is not EffectInvocation
+            or type(item.target_id) is not int
+            or item.native_target_cell_argument is not False
+            for item in candidates
+        )
+        or factory.changed()
+    ):
+        return False
+    fight = factory.fight
+    rows = getattr(fight, "native_effect_areas", None)
+    # Anchored rows refresh against the live owner at each lookup. Keep those
+    # and historical or opaque populations on the original per-target path.
+    return (
+        type(rows) is OwnedMap
+        and all(row.get("native_area_contract") != "faN" for row in rows.values())
+        and _inert(getattr(fight, "native_global_pv_collections", None))
+        and all(item.target_id in rows for item in candidates)
+    )
+
+
+def multiple_target_scope(dispatcher, effect, activation, evaluator, candidates):
+    from .combat_condition_selection_scope import condition_actor_selection_scope
+    from .combat_effect_area_queries import _AREA_SELECTION_CACHE_OWNER
+
+    # Only the validated area order is shared. Every candidate still builds
+    # its own actor context, resolves its actual PV and evaluates the criterion.
+    return condition_actor_selection_scope(
+        enabled=_pure_target_filter(
+            dispatcher, effect, activation, evaluator, candidates
+        ),
+        cache_owner=_AREA_SELECTION_CACHE_OWNER,
+    )
 
 
 def _native_effect_mapping(mapping, depth=0):
@@ -390,6 +449,7 @@ class LegacyConditionCellBatch:
         self.active, self.registry = False, None
         self.range_population = None
         self.range_population_anchor = None
+        self.state_area_rows = None
         self.condition_program = None
         self.condition_program_criteria = None
 
@@ -405,6 +465,7 @@ class LegacyConditionCellBatch:
         self.active, self.registry = False, None
         self.range_population = None
         self.range_population_anchor = None
+        self.state_area_rows = None
         program, self.condition_program = self.condition_program, None
         self.condition_program_criteria = None
         if program is not None:
@@ -414,6 +475,34 @@ class LegacyConditionCellBatch:
         if not self.active:
             return self.factory.context(invocation)
         return self.factory.context(invocation, condition_cell_batch=self)
+
+    def state_areas(self, cache, read, fallback):
+        """Reuse only plain Qs carrier tuples in this exact pure selection."""
+        from .combat_condition_selection_scope import current_condition_actor_cache
+        from .combat_range_conditions import attest_state_area_population
+
+        active = current_condition_actor_cache(self.adapter, self.fight)
+        if (
+            active is not cache
+            or not self.active
+            or type(getattr(self.fight, "native_effect_areas", None)) is not OwnedMap
+        ):
+            return attest_state_area_population(self.fight, retained_reader=read)
+        # An opaque nested callback clears the selection cache in place.
+        # Never retain its old facts across that invalidation or a new batch.
+        if self.state_area_rows is not None:
+            previous, rows = self.state_area_rows
+            if cache.get(_STATE_AREA_SCOPE) is previous:
+                return rows
+            self.state_area_rows = None
+            if self.factory.changed():
+                return attest_state_area_population(self.fight, retained_reader=read)
+        stamp = object()
+        cache[_STATE_AREA_SCOPE] = stamp
+        rows = attest_state_area_population(self.fight, retained_reader=read)
+        if cache.get(_STATE_AREA_SCOPE) is stamp and not fallback and _inert(rows):
+            self.state_area_rows = stamp, rows
+        return rows
 
     def evaluate(self, criteria, context, evaluator):
         if not self.active:

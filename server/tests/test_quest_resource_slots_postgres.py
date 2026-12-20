@@ -13,7 +13,6 @@ from wakfu_server.planting import RESOURCES
 from wakfu_server.progression import XP_BY_LEVEL
 from wakfu_server.wire import proto_field
 
-
 ROOT = Path(__file__).resolve().parents[1] / "wakfu_server"
 RESOURCE_PROFILE = json.loads(
     (ROOT / "maps/quest_resource_profiles/whisper-paint1295.json").read_text()
@@ -188,12 +187,24 @@ class QuestResourceSlotsPostgresTests(PostgresCase):
             == tuple(target["approach"]),
         )
         self.assertEqual(prepared["rule"]["duration_ms"], 3000)
+        from wakfu_server.planting_runtime import Plantings
+
+        publisher = Plantings(self.store)
+        original = []
+        publisher.publish_growth(
+            None, publish=original.append, resource_uid=target["resource_uid"]
+        )
         before_xp = self.store.character(account, character["id"])["xp"]
         ticket = resource_collect.reserve(self.store, account, generation, prepared)
         self.assertEqual(ticket["duration_ms"], 3000)
         clock[0] += 3.0
         result = resource_collect.complete(self.store, ticket, struct.pack(">Bh", 2, 3))
         self.assertTrue(result["applied"])
+        # The occupation really depleted the point, but the same transaction
+        # restored it. Never start a client-side death animation in between.
+        self.assertEqual(result["outcome"]["stage"], 0)
+        self.assertEqual(result["world_packets"], [])
+        resource_collect.acknowledge_publication(self.store, result)
         self.assertEqual(result["outcome"]["quantity"], 0)
         self.assertEqual(result["outcome"]["xp"], 0)
         replay = resource_collect.complete(self.store, ticket, struct.pack(">Bh", 2, 3))
@@ -227,7 +238,8 @@ class QuestResourceSlotsPostgresTests(PostgresCase):
             self.assertEqual(
                 db.execute(
                     "SELECT count(*) AS n FROM planting_growth_outbox "
-                    "WHERE resource_uid=%s AND resource->>'quest_resource_spawn'='true'",
+                    "WHERE resource_uid=%s AND NOT published "
+                    "AND resource->>'quest_resource_spawn'='true'",
                     (target["resource_uid"],),
                 ).fetchone()["n"],
                 1,
@@ -235,3 +247,26 @@ class QuestResourceSlotsPostgresTests(PostgresCase):
         self.assertEqual(
             self.store.character(account, character["id"])["xp"], before_xp
         )
+
+        # A viewer who already sees the paint retains it. A new viewer still
+        # receives one full appearance from the ordinary growth publisher.
+        from wakfu_server.interactive_publication import InteractivePublication
+
+        deliveries = []
+        publisher.publish_growth(
+            None, publish=deliveries.append, resource_uid=target["resource_uid"]
+        )
+        self.assertEqual(deliveries, original)
+        (delivery,) = deliveries
+        ((opcode, body),) = delivery["packets"]
+        self.assertEqual(opcode, 13135)
+        appearance = struct.pack(">IH", 6 + len(body), opcode) + body
+        loader = struct.pack(">IHii", 14, 12318, *target["position"][:2])
+        scope = dict(
+            map_id=1295, instance_id=0, account_id=account, generation=generation
+        )
+        peer = InteractivePublication(lambda _: ())
+        self.assertEqual(
+            peer.transform(loader + appearance, scope), loader + appearance
+        )
+        self.assertEqual(peer.transform(appearance, scope), b"")

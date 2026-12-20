@@ -16,6 +16,40 @@ from wakfu_server import dungeon_instances, generic_transports
 _REQUEST = struct.Struct(">qiBi")
 
 
+def _attach_entry_missions(db, session):
+    """Commit a solo admission's journal deltas alongside its map bootstrap."""
+    packets = session.get("entry_mission_packets")
+    transition = session.get("transition")
+    if not packets or not transition or transition.get("already_entered"):
+        return
+    from psycopg.types.json import Jsonb
+
+    (owner,) = session["members"]
+    updated = db.execute(
+        "UPDATE dungeon_transition_outbox o SET mission_packets=o.mission_packets || %s "
+        "FROM dungeon_instance_members m WHERE o.instance_id=%s AND o.party_id=%s "
+        "AND o.transition_revision=%s AND o.character_id=%s "
+        "AND o.transition_kind='enter' AND o.status='pending' "
+        "AND o.destination_map_id=%s AND o.destination_instance_id=o.instance_id "
+        "AND m.instance_id=o.instance_id AND m.character_id=o.character_id "
+        "AND m.party_id=o.party_id AND m.session_generation=o.session_generation "
+        "AND m.status='active'",
+        (
+            Jsonb([[opcode, body.hex()] for opcode, body in packets]),
+            session["instance_id"],
+            session["party_id"],
+            session["revision"],
+            owner,
+            transition["map_id"],
+        ),
+    )
+    if updated.rowcount != 1:
+        raise ValueError("Quest entry lost its owner's pending map transition")
+    # The worker reads this event only after destination hydration. Do not
+    # additionally send its contents through the transient session queue.
+    del session["entry_mission_packets"]
+
+
 def resolve_request(entry_map_id, body):
     """Return a verified configured route/destination, or None for other links."""
     if type(entry_map_id) is not int or entry_map_id <= 0:
@@ -222,6 +256,7 @@ def enter_resolved(
             from wakfu_server import owned_story_controller
 
             owned_story_controller.initialize(db, session, resolved, store=store)
+        _attach_entry_missions(db, session)
         native = resolved["native_destination"]
         trials = db.execute(
             "SELECT configuration->'topology'->'owned_object_trials' AS policy "

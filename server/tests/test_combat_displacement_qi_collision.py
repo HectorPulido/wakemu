@@ -1,4 +1,5 @@
 """Forced collision observes actual QK population before shared AP reactions."""
+
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -281,6 +282,34 @@ class ForcedCollisionQITests(unittest.TestCase):
         )
         self.assertEqual(events[1], ("finish",))
         self.assertEqual(tuple(self.fight.native_qi_slots[0]["position"]), (1, 0))
+
+    def test_blocked_slide_exposes_stationary_arrival_without_counting_a_step(self):
+        from wakfu_server.combat_effect_removal import _identity_fields
+
+        for family in (300, 301, 305, 331):
+            with self.subTest(family=family):
+                self.setUp()
+                self.actor.position = (1, 0, 0)
+                self.fight.native_qi_slots[0]["position"] = [1, 0]
+                collisions, paths = [], []
+                self.handler.collision_executor = lambda *a, **kw: collisions.append(
+                    (kw["value"], kw["collider_id"])
+                )
+                self.fight._event = lambda kind, **kw: paths.append(kw["path"])
+                self.assertTrue(self.execute(family))
+                self.assertEqual(self.actor.position, (1, 0, 0))
+                self.assertEqual(
+                    tuple(self.fight.native_qi_slots[0]["position"]), (1, 0)
+                )
+                self.assertEqual(paths, [[]])
+                self.assertEqual(collisions, [(0, 8)] if family in (300, 301) else [])
+                ((opcode, body),) = self.packets
+                self.assertEqual((opcode, body[12]), (12613, 0))
+                messages = {}
+                fields = _identity_fields(body[19:], messages=messages)
+                self.assertEqual(fields[4], 0)
+                # eXD.f reads the last field 70 point for 1033.lua.
+                self.assertEqual(messages[8].hex(), "b204080a06080110001800")
 
     def test_nonreactive_331_and_305_truncate_without_collision_callback(self):
         for effect_class in (331, 305):

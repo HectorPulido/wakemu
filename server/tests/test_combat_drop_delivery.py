@@ -27,6 +27,57 @@ class GuaranteedDraw:
         return 0
 
 
+class NativeGetAllSelectionTests(unittest.TestCase):
+    def test_temporary_stacks_respect_native_boundaries(self):
+        from unittest.mock import patch
+
+        from wakfu_server.combat_drop_delivery import _stage_overflow
+
+        targets = {}
+        first = _stage_overflow(targets, 21740, False, (0, 0), 98)
+        self.assertIsNotNone(_stage_overflow(targets, 21740, True, (0, 0), 1))
+        self.assertIsNotNone(_stage_overflow(targets, 21740, False, (2, 0), 1))
+        self.assertIsNotNone(_stage_overflow(targets, 21740, False, None, 1))
+        self.assertIsNotNone(_stage_overflow({}, 21740, False, (0, 0), 1))
+        self.assertIsNone(_stage_overflow(targets, 21740, False, (0, 0), 1))
+        self.assertIsNotNone(_stage_overflow(targets, 21740, False, (0, 0), 1))
+        self.assertEqual(first["quantity"], 99)
+        with patch.dict(STACKS[21740], minimal_mergeable=False):
+            self.assertIsNotNone(_stage_overflow(targets, 21740, False, (0, 0), 1))
+
+    def test_expand_only_a_complete_same_fight_display_of_compatible_stacks(self):
+        from wakfu_server.combat_drop_delivery import _self_get_all_rows
+
+        first = dict(
+            uid=1,
+            reference=9738,
+            quantity=1,
+            fight_id=3446,
+            current_award=True,
+            bound=False,
+            damage_elements=None,
+            resistance_elements=None,
+        )
+        merged = dict(first, uid=2)
+        other = dict(first, uid=3, reference=16774)
+        rows = [first, merged, other]
+        self.assertEqual(_self_get_all_rows(rows, [1]), [first])
+        self.assertEqual(_self_get_all_rows(rows, [1, 3]), rows)
+        self.assertEqual(_self_get_all_rows(rows, [2, 3]), [merged, other])
+        self.assertEqual(_self_get_all_rows(rows[:2], [1]), rows[:2])
+        for change in (
+            dict(fight_id=2),
+            dict(current_award=False),
+            dict(quantity=9999),
+            dict(bound=True),
+            dict(damage_elements=2, resistance_elements=0),
+            dict(reference=16774),
+        ):
+            with self.subTest(change=change):
+                pending = [first, dict(merged, **change)]
+                self.assertEqual(_self_get_all_rows(pending, [1]), [first])
+
+
 class CombatDropDeliveryTests(PostgresCase):
     def setUp(self):
         super().setUp()
@@ -370,6 +421,109 @@ class CombatDropDeliveryTests(PostgresCase):
             ).fetchone()["n"]
             self.assertEqual(inventory_total, 34)
 
+    def test_new_overflow_uses_one_uid_per_stack_before_native_recycling(self):
+        """Fight 3704 had four receipts but the client selected three cells."""
+        from unittest.mock import patch
+
+        from wakfu_server import combat_drops, temporary_recycling
+        from wakfu_server.combat_drop_delivery import _temporary_item_form
+
+        self._fill_base_bag()
+        catalog = native_drop_catalog()
+        monsters = [4318, 4204, 4205]
+        subset = {
+            ref: [
+                row
+                for row in catalog["monsters"][ref]
+                if row["reference_id"] in (21719, 21759, 21740)
+            ]
+            for ref in monsters
+        }
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE inventory_items SET reference=27083 WHERE character_id=%s "
+                "AND container=(SELECT uid FROM inventory_containers WHERE character_id=%s AND kind=0) AND slot=0",
+                (self.character_id, self.character_id),
+            )
+            with patch.object(
+                combat_drops,
+                "native_drop_catalog",
+                return_value=dict(catalog, monsters=subset),
+            ):
+                batch = resolve(
+                    self.store,
+                    db,
+                    account_id=self.account_id,
+                    generation=self.generation,
+                    character_id=self.character_id,
+                    fight_id=self.fight_id,
+                    monsters=[
+                        dict(actor_id=-i, reference=ref)
+                        for i, ref in enumerate(monsters, 1)
+                    ],
+                    prospecting_bonus=0,
+                    can_loot=True,
+                    fight_context={},
+                    rng=GuaranteedDraw(),
+                )
+            placements = apply(self.store, db, batch)
+            self.assertEqual([r["temporary_quantity"] for r in placements], [1] * 4)
+            rows = db.execute(
+                "SELECT * FROM temporary_combat_items WHERE character_id=%s ORDER BY uid",
+                (self.character_id,),
+            ).fetchall()
+            self.assertEqual(
+                sorted((r["reference"], r["quantity"]) for r in rows),
+                [(21719, 1), (21740, 2), (21759, 1)],
+            )
+            self.assertEqual(apply(self.store, db, batch), placements)
+            self.assertEqual(
+                temporary_update(db, self.character_id),
+                (
+                    12691,
+                    struct.pack(">qB", self.character_id, 3)
+                    + b"".join(b"\x00" + _temporary_item_form(r) for r in rows),
+                ),
+            )
+            section = temporary_section(db, self.character_id)
+            decoded = [
+                dict(proto_fields(value))
+                for tag, value in proto_fields(section[2:])
+                if tag == 10
+            ]
+            self.assertEqual(
+                [(v[8], v[16], v[24]) for v in decoded],
+                [(r["uid"], r["reference"], r["quantity"]) for r in rows],
+            )
+        uids = [r["uid"] for r in rows]
+        _, body = temporary_recycling.request(self.character_id, uids)
+        args = (self.store, self.account_id, self.generation, self.character_id, body)
+        result = temporary_recycling.recycle(*args, rng=lambda: 0.5)
+        self.assertEqual(result["receipt"]["destroyed_items"], 4)
+        self.assertEqual(
+            result["packets"][2],
+            (
+                12691,
+                struct.pack(">q", self.character_id)
+                + b"".join(struct.pack(">Bqqh", 1, uid, -1, -1) for uid in uids),
+            ),
+        )
+        self.assertFalse(temporary_recycling.recycle(*args)["applied"])
+        with self.store.connection() as db:
+            apply(self.store, db, batch)
+            self.assertFalse(
+                db.execute(
+                    "SELECT FROM temporary_combat_items WHERE character_id=%s",
+                    (self.character_id,),
+                ).fetchone()
+            )
+            receipts = db.execute(
+                "SELECT temporary_quantity FROM fight_drop_delivery_receipts "
+                "WHERE fight_id=%s AND character_id=%s",
+                (self.fight_id, self.character_id),
+            )
+            self.assertEqual([r["temporary_quantity"] for r in receipts], [1] * 4)
+
     def test_partial_capacity_places_what_fits_and_keeps_exact_remainder(self):
         self._fill_base_bag(leave=1)
         with self.store.connection() as db:
@@ -534,6 +688,90 @@ class CombatDropDeliveryTests(PostgresCase):
                 ).fetchone()["n"],
                 1,
             )
+
+    def test_native_get_all_transfers_three_drops_from_two_visible_uids_once(self):
+        """Fight 3446 presented both 9738 drops as one temporary stack."""
+        cid = self.character_id
+        with self.store.connection() as db:
+            db.execute(
+                "INSERT INTO fight_drop_awards(fight_id,character_id,account_id,generation,"
+                "policy_version,snapshot,snapshot_sha256) VALUES(%s,%s,%s,%s,1,'{}',%s)",
+                (self.fight_id, cid, self.account_id, self.generation, "0" * 64),
+            )
+            for enemy, ref in ((-9001, 16774), (-9002, 9738), (-9003, 9738)):
+                source = (self.fight_id, cid, enemy, ref)
+                db.execute(
+                    "INSERT INTO fight_drop_attempt_receipts(fight_id,character_id,defeated_actor_id,"
+                    "monster_reference,drop_row_index,attempt_index,item_reference,success,quantity,"
+                    "quantity_min,quantity_max,base_probability,raw_probability,effective_probability,"
+                    "draw_numerator,quantity_draw_numerator,roll_count,native_roll_max,native_min_prospection) "
+                    "VALUES(%s,%s,%s,1,0,0,%s,true,1,1,1,1,1,1,0,0,1,100,0)",
+                    source,
+                )
+                db.execute(
+                    "INSERT INTO fight_drop_delivery_receipts(fight_id,character_id,defeated_actor_id,"
+                    "drop_row_index,attempt_index,item_reference,awarded_quantity,inventory_quantity,"
+                    "temporary_quantity) VALUES(%s,%s,%s,0,0,%s,1,0,1)",
+                    source,
+                )
+                db.execute(
+                    "INSERT INTO temporary_combat_items(fight_id,character_id,defeated_actor_id,"
+                    "drop_row_index,attempt_index,reference,quantity,bound) "
+                    "VALUES(%s,%s,%s,0,0,%s,1,false)",
+                    source,
+                )
+            first, second, hidden = (
+                row["uid"]
+                for row in db.execute(
+                    "SELECT uid FROM temporary_combat_items WHERE character_id=%s ORDER BY uid",
+                    (cid,),
+                )
+            )
+
+        def transfer(last):
+            body = struct.pack(">qqhqq", cid, cid, 2, first, last)
+            return bulk_transfer(
+                self.store, self.account_id, self.generation, cid, body
+            )
+
+        with self.assertRaisesRegex(ValueError, "foreign or unavailable"):
+            transfer(hidden + 1)
+        for applied in (True, False):
+            result = transfer(second)
+            self.assertIs(result["applied"], applied)
+            if applied:
+                packets = result["packets"]
+                removed = struct.pack(">q", cid) + b"".join(
+                    struct.pack(">Bqqh", 1, uid, -1, -1) for uid in (first, second)
+                )
+                self.assertEqual(
+                    [body for op, body in packets if op == 12691], [removed]
+                )
+                self.assertEqual([op for op, _ in packets].count(13713), 1)
+            with self.store.connection() as db:
+                items = db.execute(
+                    "SELECT reference,quantity FROM inventory_items WHERE character_id=%s "
+                    "AND reference IN (9738,16774) ORDER BY reference",
+                    (cid,),
+                )
+                self.assertEqual(
+                    [(r["reference"], r["quantity"]) for r in items],
+                    [(9738, 2), (16774, 1)],
+                )
+                self.assertIsNone(
+                    db.execute(
+                        "SELECT uid FROM temporary_combat_items WHERE character_id=%s",
+                        (cid,),
+                    ).fetchone()
+                )
+                self.assertEqual(
+                    db.execute(
+                        "SELECT count(*) AS n FROM temporary_inventory_transfer_receipts "
+                        "WHERE source_character_id=%s AND operation=2",
+                        (cid,),
+                    ).fetchone()["n"],
+                    1,
+                )
 
     def test_native_get_all_same_character_merges_full_bag_and_retries_once(self):
         self._fill_base_bag()

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "sufokia-golden-api-4230",
+  "evidence": [
+    "The journal requires child completions 4232 and 4233 for parent objectives 8863 and 8732.",
+    "Only the native Golden Api 26270 received from a verified Sufokia harvest counts. Native loot table 2018, entry 8011, requires running 4230, completed 8732 and outstanding 8733."
+  ],
+  "bindings": [
+    {
+      "id": "sufokia-golden-api-harvest",
+      "quest_id": 4230,
+      "objective_id": 8733,
+      "event": {
+        "kind": "resource_harvest",
+        "reference": 26270
+      },
+      "maps": [
+        1135
+      ],
+      "instances": [
+        0
+      ],
+      "count": "operation"
+    }
+  ],
+  "links": [
+    {
+      "parent_quest_id": 4230,
+      "objective_id": 8863,
+      "child_quest_id": 4232
+    },
+    {
+      "parent_quest_id": 4230,
+      "objective_id": 8732,
+      "child_quest_id": 4233
+    }
+  ],
+  "activations": []
+}

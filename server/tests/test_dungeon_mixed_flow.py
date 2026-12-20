@@ -1,4 +1,5 @@
 """Mixed native traversal keeps intra-room transports separate from progress."""
+
 import copy
 import struct
 import unittest
@@ -121,6 +122,172 @@ class MixedNativeFlowTests(unittest.TestCase):
                 self.topology, request, unlocked_room=1
             )
         dungeon_native_flow.validate_movement(self.topology, request, unlocked_room=2)
+
+    def test_pischina_releases_only_earned_native_trigger_cells_on_each_replay(self):
+        from wakfu_server import world_static
+
+        positions = {
+            31447: (2, [24, 15, 1]),
+            31448: (3, [33, 6, 1]),
+            31449: (4, [52, -4, 1]),
+            31450: (4, [53, -4, 1]),
+        }
+        rooms = [dict(order=n, cells=[]) for n in range(1, 5)]
+        rooms[0]["cells"].append([24, 16, 1])
+        gates = []
+        for source, (destination, cell) in positions.items():
+            self.assertEqual(
+                world_static.dynamic_state(912, source)[12:14], b"\x01\x01"
+            )
+            rooms[destination - 1]["cells"].append(cell)
+            gates.append(
+                dict(
+                    source_id=source,
+                    source_room=destination - 1,
+                    destination_room=destination,
+                    native_object_type="PositionTrigger",
+                    position=cell,
+                )
+            )
+        topology = dict(
+            policy=dungeon_native_flow.MIXED_POLICY,
+            asset_map_id=912,
+            rooms=rooms,
+            physical_doors=[],
+            physical_exit_objects=[],
+            doors=[],
+            position_trigger_gates=gates,
+        )
+
+        def replay(room):
+            with patch("wakfu_server.generic_transports._CATALOG", []):
+                return dungeon_native_flow.packets(
+                    topology, map_id=912, instance_id=99, unlocked_room=room
+                )
+
+        for room in range(1, 5):
+            packets = replay(room)
+            self.assertEqual(packets, replay(room))
+            self.assertEqual(
+                [struct.unpack_from(">q", body)[0] for _, body in packets],
+                [
+                    identity
+                    for identity, (order, _) in positions.items()
+                    if order <= room
+                ],
+            )
+            for opcode, body in packets:
+                self.assertEqual(opcode, 12344)
+                self.assertEqual(
+                    body[10:], bytes.fromhex("01020000000602000000000000000000000000")
+                )
+        gates[0]["position"] = [24, 16, 1]
+        with self.assertRaisesRegex(ValueError, "native room boundary"):
+            replay(2)
+
+    def test_masked_riktus_opens_only_the_literal_trigger_cell_in_the_earned_room(self):
+        from wakfu_server import native_interactive_activation, world_static
+
+        native = world_static._MAPS[301][31790]
+        self.assertEqual(tuple(native[k] for k in "xyz"), (-2, -65, 0))
+        activation, other, unrelated = [-3, -67, 0], [-8, -59, 0], [-3, -66, 0]
+        cells = native_interactive_activation.decode(native)
+        self.assertIn(activation, cells)
+        self.assertIn(other, cells)
+        self.assertNotIn(unrelated, cells)
+        gate = dict(
+            source_id=31790,
+            source_room=3,
+            destination_room=4,
+            native_object_type="PositionTrigger",
+            position=activation,
+        )
+        topology = dict(
+            policy=dungeon_native_flow.MIXED_POLICY,
+            asset_map_id=301,
+            rooms=[
+                dict(order=1, cells=[[-3, -24, 0]]),
+                dict(order=2, cells=[[-18, -36, 0]]),
+                dict(order=3, cells=[other]),
+                dict(order=4, cells=[activation, unrelated]),
+            ],
+            physical_doors=[],
+            physical_exit_objects=[],
+            doors=[],
+            position_trigger_gates=[gate],
+        )
+
+        def replay(room):
+            with patch("wakfu_server.generic_transports._CATALOG", []):
+                return dungeon_native_flow.packets(
+                    topology, map_id=301, instance_id=99, unlocked_room=room
+                )
+
+        self.assertFalse(replay(3))
+        opened = bytes.fromhex("01020000000602000000000000000000000000")
+        self.assertEqual(
+            list(replay(4)), [(12344, struct.pack(">qH", 31790, len(opened)) + opened)]
+        )
+        self.assertEqual(len(replay(4)), 1)
+        for invalid in (unrelated, other):
+            with self.subTest(position=invalid):
+                gate["position"] = invalid
+                with self.assertRaisesRegex(ValueError, "native room boundary"):
+                    replay(4)
+
+    def test_nine_native_zone_cells_share_one_release_and_one_room_boundary(self):
+        from wakfu_server import native_interactive_activation, world_static
+
+        cells = native_interactive_activation.decode(world_static._MAPS[448][16538])
+        self.assertEqual(len(cells), 9)
+        rooms = [dict(order=n, cells=[]) for n in range(1, 5)]
+        rooms[2]["cells"] = list(cells)
+        gates = [
+            dict(
+                source_id=16538,
+                source_room=2,
+                destination_room=3,
+                native_object_type="ZoneTrigger",
+                position=cell,
+            )
+            for cell in cells
+        ]
+        topology = dict(
+            policy=dungeon_native_flow.MIXED_POLICY,
+            asset_map_id=448,
+            rooms=rooms,
+            physical_doors=[],
+            physical_exit_objects=[],
+            doors=[],
+            position_trigger_gates=gates,
+        )
+
+        def replay(room):
+            with patch("wakfu_server.generic_transports._CATALOG", []):
+                return dungeon_native_flow.packets(
+                    topology, map_id=448, instance_id=99, unlocked_room=room
+                )
+
+        self.assertFalse(replay(2))
+        opened = bytes.fromhex("01020000000602000000000000000000000000")
+        for room in (3, 4):
+            self.assertEqual(
+                list(replay(room)),
+                [(12344, struct.pack(">qH", 16538, len(opened)) + opened)],
+            )
+
+        last = gates.pop()
+        with self.assertRaisesRegex(ValueError, "native room boundary"):
+            replay(3)
+        gates.append(last)
+        cell = rooms[2]["cells"].pop()
+        with self.assertRaisesRegex(ValueError, "native room boundary"):
+            replay(3)
+        # Each row is locally valid, but an overlay would release both rooms.
+        rooms[3]["cells"].append(cell)
+        last.update(source_room=3, destination_room=4)
+        with self.assertRaisesRegex(ValueError, "native room boundary"):
+            replay(3)
 
     def test_native_teleport_does_not_authorize_non_native_walking(self):
         request = dict(

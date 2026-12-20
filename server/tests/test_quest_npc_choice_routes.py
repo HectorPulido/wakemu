@@ -11,7 +11,6 @@ from unittest.mock import Mock, patch
 from wakfu_server import quest_npc
 from wakfu_server.achievements import conversation
 
-
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -75,6 +74,36 @@ class _Session:
 
 
 class QuestNpcChoiceRouteTests(unittest.TestCase):
+    def test_talk_offers_use_localized_speaker_names_and_keep_explicit_aliases(self):
+        from wakfu_server import npc_world
+
+        contract = quest_npc._reviewed_source()
+        checked = set()
+        for item in contract["placements"]:
+            label = item.get("personal_offer", {}).get("label")
+            if label not in ("Talk", "Mysterious Individual"):
+                continue
+            row = dict(item["row"], _quest_publication=(contract, {}, {}))
+            ref = row["reference_id"]
+            for language, translations in self.native["translations"].items():
+                with self.subTest(speaker=ref, language=language):
+                    expected = (
+                        translations[f"content.7.{ref}"] if label == "Talk" else label
+                    )
+                    opcode, body = npc_world.spawn(row, self.native, language)
+                    self.assertEqual(opcode, 12608)
+                    identity, length = struct.unpack_from(">qH", body, 3)
+                    self.assertEqual(
+                        (identity, length), (row["actor_id"], len(body) - 13)
+                    )
+                    size = struct.unpack_from(">H", body, 31)[0]
+                    self.assertEqual(body[33 : 33 + size].decode(), expected)
+                    self.assertEqual(struct.unpack_from(">h", body, 33 + size)[0], ref)
+                    checked.add((label, expected))
+        self.assertIn(("Talk", "Mercenario de Amakna"), checked)
+        self.assertIn(("Talk", "Amakna Mercenary"), checked)
+        self.assertIn(("Mysterious Individual", "Mysterious Individual"), checked)
+
     def test_personal_offer_supports_independent_stages_on_the_same_speaker(self):
         db = Mock()
         store = Mock()
@@ -105,6 +134,7 @@ class QuestNpcChoiceRouteTests(unittest.TestCase):
             ROOT / "database/protocol/npc-dialogues.json.gz", "rt"
         ) as source:
             native = json.load(source)
+        self.native = native
         self.node = next(row for row in native["nodes"] if row["id"] == 3206)
         self.row = {
             "actor_id": -2251799934981740,

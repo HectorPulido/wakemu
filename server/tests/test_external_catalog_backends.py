@@ -1,4 +1,5 @@
 """Bounded record-reader contracts; SQL and Redis transports are isolated doubles."""
+
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
@@ -37,9 +38,11 @@ class CacheRedis:
             keys, sizes = args[:count], args[count : count * 2]
             limit = args[-1]
             return [
-                value
-                if value is not None and len(value) == size and len(value) <= limit
-                else None
+                (
+                    value
+                    if value is not None and len(value) == size and len(value) <= limit
+                    else None
+                )
                 for key, size in zip(keys, sizes)
                 for value in [self.rows.get(key)]
             ]
@@ -59,6 +62,65 @@ class CacheRedis:
 
 
 class ExternalCatalogBackendTests(unittest.TestCase):
+    def test_single_record_reads_restore_pool_mode_and_keep_normal_transactions(self):
+        from unittest.mock import PropertyMock
+        from wakfu_server import postgres
+        from wakfu_server.native_catalog_index import BoundedByteCache
+        from wakfu_server.native_compiled_catalog import CompiledCatalogBackend
+
+        database = object.__new__(postgres.Database)
+        database.pool = MagicMock()
+        db = database.pool.connection.return_value.__enter__.return_value
+        db.autocommit = db.closed = False
+        backend = CompiledCatalogBackend(
+            lambda: database, CacheRedis, cache=BoundedByteCache()
+        )
+        descriptor = dict(revision="a" * 64, collection="fixture", count=1)
+        raw = b'{"id":7}'
+        row = dict(record_key="7", ordinal=0, sha256=hashlib.sha256(raw).hexdigest())
+
+        def lookup(sql, params):
+            self.assertTrue(db.autocommit)
+            result = MagicMock()
+            payload = (
+                dict(source_bytes=len(raw)) if "source_bytes" in sql else dict(raw=raw)
+            )
+            result.fetchall.return_value = [{**row, **payload}]
+            return result
+
+        db.execute.side_effect = lookup
+        self.assertEqual(backend.many_bytes(descriptor, [7]), {7: raw})
+        self.assertEqual(db.execute.call_count, 2)
+        self.assertFalse(db.autocommit)
+        db.transaction.assert_not_called()
+        with database.connection(timeout=0.25) as regular:
+            self.assertFalse(regular.autocommit)
+        database.pool.connection.assert_called_with(timeout=0.25)
+        db.transaction.assert_called_once_with()
+
+        with patch.object(postgres, "_observe_duration") as observe:
+            with self.assertRaisesRegex(RuntimeError, "read failed"):
+                with backend.connection(single_read=True):
+                    raise RuntimeError("read failed")
+            self.assertFalse(db.autocommit)
+            self.assertEqual(observe.call_args.args[0], "postgres.transaction")
+            self.assertTrue(observe.call_args.kwargs["error"])
+            database.pool.connection.side_effect = TimeoutError()
+            with self.assertRaises(TimeoutError):
+                with database.connection(timeout=0.1, single_read=True):
+                    self.fail("Pool timeout must not yield a connection")
+            database.pool.connection.assert_called_with(timeout=0.1)
+            self.assertEqual(observe.call_args.args[0], "postgres.pool_wait")
+            self.assertTrue(observe.call_args.kwargs["error"])
+            database.pool.connection.side_effect = None
+
+        mode = PropertyMock(side_effect=[False, None, RuntimeError("restore failed")])
+        with patch.object(type(db), "autocommit", mode, create=True):
+            with self.assertRaisesRegex(RuntimeError, "restore failed"):
+                with backend.connection(single_read=True):
+                    pass
+        db.close.assert_called_once_with()
+
     def test_real_redis_lua_admission_and_bounded_reads_use_isolated_keys(self):
         from wakfu_server.native_catalog_index import redis_admit
         from wakfu_server.native_compiled_catalog import _BOUNDED_MGET
@@ -498,6 +560,7 @@ class ExternalCatalogBackendTests(unittest.TestCase):
             publisher_path.parent.mkdir()
             schema_path.parent.mkdir()
             publisher_path.write_bytes(b"publisher-v1")
+            (server / "tools/reuse_compiled_variants.py").write_bytes(b"reuse-v1")
             schema_path.write_bytes(b"schema-v1")
             with patch.object(public, "__file__", str(module_path)):
                 public._compiler_source_bytes.cache_clear()

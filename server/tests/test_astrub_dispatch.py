@@ -44,6 +44,7 @@ class AstrubDispatcherTests(PostgresCase):
                     "deferred_native_combat_attachment",
                     "submit_ecology_admin_command",
                     "ecology_admin_coordination",
+                    "consume_rift_entry_combat_retirement",
                     "deliver_rift_transition",
                     "emergency_exit_current_combat",
                     "recover_aborted_publication_cohort",
@@ -51,7 +52,7 @@ class AstrubDispatcherTests(PostgresCase):
                 | extra_helpers
             )
         ]
-        self.assertEqual(len(helpers), 6 + len(extra_helpers))
+        self.assertEqual(len(helpers), 7 + len(extra_helpers))
         function = deepcopy(
             next(
                 node

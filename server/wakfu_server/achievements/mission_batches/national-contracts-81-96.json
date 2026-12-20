@@ -1,0 +1,38 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "national-contracts-81-96",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "owned_instance",
+      "path": "wakfu_server/maps/owned_story_profiles/amakna-riktus-1158.configuration.json",
+      "sha256": "ada59c5cd9bb23383c1af0bb896f973b1521fb8a69c2f77b7217d6898907049a"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/forfut-mercenary-81.v1.json",
+      "sha256": "87d0851b923f882e67e0bf819a060685abb4792d1f32c128e3290eb6d74cf221"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/forfut-mercenary-81.json",
+      "sha256": "eb2c8d0a5f33e2ae0b6168d90ac01f98f956f8967e09c15c511c40a40171a807"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/amakna-riktus-4257.json",
+      "sha256": "4a6be86fe2702880588b52f4b587c8e85592311fa1bcb008bc6b034279bb18e8"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/achievements/mission_batches/sources/national-contracts-81-96-conversation.json",
+      "sha256": "7d37e3a0776063c77fc9a09de80c9b973ea64dcd645ebe78e2526cf57d36736d"
+    },
+    {
+      "kind": "mercenary_board",
+      "path": "wakfu_server/achievements/mission_batches/sources/national-contracts-81-96-mercenary_board.json",
+      "sha256": "38b4c34d3a7ce4ea70788b368c8183200d61248f1499295c5e0dbe21f69ee2df"
+    }
+  ]
+}

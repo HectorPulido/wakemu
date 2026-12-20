@@ -105,8 +105,7 @@ class PreparedMonsterEcologyPostgresTests(PostgresCase):
     # Frozen seeded lifecycle output (seed=17*32, version1, cycles1..32).
     # Rust mob_lifecycle::event owns planning; these rows only establish the
     # durable World fence for receipt/CAS tests. No Python planner is invoked.
-    FROZEN_DECISIONS = json.loads(
-        r"""[
+    FROZEN_DECISIONS = json.loads(r"""[
 {"cycle":1,"draw":0.010467071100477399,"group_draw":0.7258884206631919,"destination_draw":0.762735189984985,"variant_seed":"0e04e1e2b252af726f6a8cc8d07173e481c9a19afa2ec0e2181377818467baff","attempts":0},
 {"cycle":2,"draw":0.6847553813097158,"group_draw":0.5656484624534008,"destination_draw":0.6475118353848149,"variant_seed":"5d2415d37a578f6b28adf28f076a48076fc925dad6a7cf7a5bf42a017c666615","attempts":0},
 {"cycle":3,"draw":0.3203400275008157,"group_draw":0.6398962823931253,"destination_draw":0.9631859486843126,"variant_seed":"bfe7b126ecd0486af7dec0188c761f9bb949f2bfab2339978381b66fa3382e86","attempts":0},
@@ -139,8 +138,7 @@ class PreparedMonsterEcologyPostgresTests(PostgresCase):
 {"cycle":30,"draw":0.023765862273021354,"group_draw":0.5879410429422223,"destination_draw":0.007918374584599985,"variant_seed":"48f8d0a2f685b0d91d05b96b9cfb72c9881c496cd8a57e0f4acc7638cce852b3","attempts":0},
 {"cycle":31,"draw":0.4700566759963827,"group_draw":0.03721173795841848,"destination_draw":0.2557212160307817,"variant_seed":"5f7b1a5715647f3b9a02eb8b4bf73c04902cd1ab2acfd3464bfb7c7bf77437f5","attempts":0},
 {"cycle":32,"draw":0.36504024690582937,"group_draw":0.4164717456286823,"destination_draw":0.5434907260775089,"variant_seed":"4fba09760bb14f066ca24a019de2f22a6aaf4c35231ac7e5fd16a230208dc0f3","attempts":0}
-]"""
-    )
+]""")
 
     def _proposal(self, kind, member):
         self.assertIn(kind, ("maturation", "reproduction"))
@@ -336,6 +334,35 @@ class PreparedMonsterEcologyPostgresTests(PostgresCase):
             )
         self.assertEqual(self._apply(proposal), {"status": "stale_group"})
         self.assertEqual(self._count("monster_reproduction_receipts", member["id"]), 0)
+
+    def test_dense_region_settles_one_declined_birth_without_reroll(self):
+        member = self._register(4, 98302, -98302)
+        self._due_timer("monster_reproduction_timers", member)
+        proposal = self._proposal("reproduction", member)
+        self.assertIsNotNone(proposal["child"])
+        # One living parent fills this synthetic region. Rust's existing
+        # draw would have given birth in the absence of regional pressure.
+        with patch(
+            "wakfu_server.territory_cells.region_at", return_value=900
+        ), patch.object(monster_reproduction, "_density_targets", return_value=(1, {})):
+            self.assertEqual(self._apply(proposal), {"status": "applied"})
+        self.assertEqual(self._apply(proposal), {"status": "duplicate"})
+        self.assertEqual(self.published, [])
+        with self.store.connection() as db:
+            rows = db.execute(
+                "SELECT r.child_id,r.probability,r.draw,t.due FROM monster_reproduction_receipts r "
+                "JOIN monster_reproduction_timers t USING(map_id,instance_id,monster_id) "
+                "WHERE r.map_id=%s AND r.instance_id=0 AND r.monster_id=%s",
+                (self.map_id, member["id"]),
+            ).fetchall()
+            self.assertEqual(len(rows), 1)
+            self.assertIsNone(rows[0]["child_id"])
+            self.assertFalse(rows[0]["due"])
+            self.assertGreater(rows[0]["probability"], 0)
+            self.assertLess(rows[0]["probability"], rows[0]["draw"])
+            self.assertIsNone(
+                db.execute("SELECT 1 FROM monster_reproduction_outbox").fetchone()
+            )
 
     def test_prepared_reproduction_respects_live_zone_member_cap(self):
         member = self._register(4, 98401, -98401)

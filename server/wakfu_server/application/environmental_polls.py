@@ -1,29 +1,62 @@
 """Bound the database work scheduled by exploration readers."""
 
 from concurrent.futures import ThreadPoolExecutor
-from threading import BoundedSemaphore
+from threading import BoundedSemaphore, Lock
 
 
 class EnvironmentalPolls:
     def __init__(self, *, workers=3, capacity=128):
-        self._workers = ThreadPoolExecutor(
-            max_workers=workers, thread_name_prefix="wakfu-environmental"
+        if workers < 1:
+            raise ValueError("At least one environmental worker is required")
+        self._workers = tuple(
+            ThreadPoolExecutor(
+                max_workers=1, thread_name_prefix=f"wakfu-environmental-{index}"
+            )
+            for index in range(workers)
         )
         self._capacity = BoundedSemaphore(capacity)
+        self._lock = Lock()
+        self._load = [0] * workers
+        self._scopes = {}
 
-    def submit(self, operation, *args):
+    def submit(self, operation, *args, scope=None):
+        """Serialize a map/instance before SQL without blocking another worker."""
         if not self._capacity.acquire(blocking=False):
             return None
-        try:
-            pending = self._workers.submit(operation, *args)
-        except BaseException:
+        with self._lock:
+            # PostgreSQL uses one advisory lock per map/instance. Keep each
+            # active scope on one FIFO and forget it after its last future.
+            if scope is not None and scope in self._scopes:
+                index, count = self._scopes[scope]
+            else:
+                index = min(range(len(self._workers)), key=self._load.__getitem__)
+                count = 0
+            self._load[index] += 1
+            if scope is not None:
+                self._scopes[scope] = (index, count + 1)
+
+        def release(_):
+            with self._lock:
+                self._load[index] -= 1
+                if scope is not None:
+                    remaining = self._scopes[scope][1] - 1
+                    if remaining:
+                        self._scopes[scope] = (index, remaining)
+                    else:
+                        del self._scopes[scope]
             self._capacity.release()
+
+        try:
+            pending = self._workers[index].submit(operation, *args)
+        except BaseException:
+            release(None)
             raise
-        pending.add_done_callback(lambda _: self._capacity.release())
+        pending.add_done_callback(release)
         return pending
 
     def shutdown(self):
-        self._workers.shutdown(cancel_futures=True)
+        for worker in self._workers:
+            worker.shutdown(cancel_futures=True)
 
 
 def prepare_selected_poll(runtime, identity, location, checkpoint):
@@ -55,10 +88,14 @@ def prepare_selected_poll(runtime, identity, location, checkpoint):
         groups=getattr(runtime, "COMBAT_GROUPS", None),
         background=True,
         checkpoint=(
-            lambda: runtime.flush_positions(
-                account_id=account_id, generation=generation, character_id=character_id
+            (
+                lambda: runtime.flush_positions(
+                    account_id=account_id,
+                    generation=generation,
+                    character_id=character_id,
+                )
             )
-        )
-        if checkpoint
-        else None,
+            if checkpoint
+            else None
+        ),
     )

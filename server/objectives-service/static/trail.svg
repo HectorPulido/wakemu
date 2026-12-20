@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 480" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#12383f"/><stop offset=".68" stop-color="#298b85"/><stop offset="1" stop-color="#80c7a2"/>
+    </linearGradient>
+    <path id="star" d="M0-7 1-1 6 0 1 1 0 7-1 1-6 0-1-1Z" fill="#ffe699"/>
+    <g id="pine">
+      <path fill="#10343b" d="M0-108 23-50 14-52 32-21 19-24 38 0H-38L-19-24-32-21-14-52-23-50Z"/>
+      <path fill="#17545a" d="M0-108 23-50 14-52 32-21 19-24 38 0H0Z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h420v480H0z"/>
+  <circle cx="238" cy="178" r="115" stroke="#e0fff7" stroke-opacity=".2" stroke-dasharray="2 6"/>
+  <circle cx="238" cy="178" r="83" fill="#ffde89" fill-opacity=".1"/>
+  <circle cx="238" cy="178" r="62" fill="#ffda86"/>
+  <path d="M124 151h77l-21-9-25 2-12-4Zm158 30h103l-12-9-33 3-21-10Z" fill="#fff4c6" opacity=".7"/>
+  <use href="#star" x="69" y="92"/><use href="#star" x="131" y="57"/><use href="#star" x="315" y="96"/>
+  <use href="#star" x="374" y="49"/><use href="#star" x="98" y="132"/><use href="#star" x="222" y="78"/>
+  <path fill="#509d95" d="m0 199 56-35 89 75 58-41 39 19 102-77 76 53v220H0Z"/>
+  <path fill="#98c9a2" d="m344 140-35 42 15-4 25 19-4-24 37 31Z"/>
+  <path fill="#226b6c" d="M0 261 100 174l109 97 71-34 86-42 54 32v253H0Z"/>
+  <path fill="#4c9d90" d="m100 174 57 94-17-5-27-14-8-25-25-6Z"/>
+  <path fill="#17565a" d="m0 240 110 39 118 49 99-60 93 2v210H0Z"/>
+  <path fill="#0f3e47" d="M0 348 130 322l57-6 59-21 56-4 63 33 55 2v154H0Z"/>
+  <path fill="#f3c46c" d="M262 295c-81 27 40 33-35 51-95 23 41 32 59 71l-68 18c28-36-155-62-8-94 65-14-33-30 52-46Z"/>
+  <path d="M263 297v-55" stroke="#f2de9d" stroke-width="3"/>
+  <path fill="#eb7a43" d="M264 243h34l-8 9 8 8h-34Z"/>
+  <use href="#pine" transform="translate(24 361) scale(1.25)"/>
+  <use href="#pine" transform="translate(101 360) scale(.7)"/>
+  <use href="#pine" transform="translate(359 354) scale(.78)"/>
+  <use href="#pine" transform="translate(403 372) scale(1.55)"/>
+  <path fill="#0b3039" d="M0 332q126 13 225 87 69-54 195-81v142H0Z"/>
+  <path fill="#255e61" d="m0 332 119 49 30 21 78 17-105-56Zm420 6-74 34-37 5-84 42 91-31Z"/>
+</svg>

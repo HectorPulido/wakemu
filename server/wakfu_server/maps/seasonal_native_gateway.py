@@ -3,18 +3,22 @@
 Original bBH custom actions avoid obsolete client-side flE gates. Admission
 still executes the exact configured native transport and its ordinary guards.
 """
+
 import struct
 import re
 
 PROTOTYPE_ID = 19825  # Original aLM: blank GenericActivableInteractiveElement39.
 _REVIEWED = frozenset(((527, 20179, 443), (472, 17452, 476)))
+# Native Teleporter menus insist on showing the original item price even
+# when this character can resume the very same paid narrative instance.
+_PAID_RETURNS = frozenset(((711, 20440, 1413, 726, 17828, 1),))
 _RELAXED_PREREQUISITE = re.compile(
     r"\b(?:IsAfter|IsBefore|GetDate|HasState|IsAchievementRunning|"
     r"IsAchievementComplete|IsAchievementObjectiveComplete)\s*\("
 )
 
 
-def binding(map_id, source_id):
+def binding(map_id, source_id, *, store=None, character_id=None):
     from wakfu_server import (
         generic_transports,
         dungeon_instances,
@@ -37,13 +41,24 @@ def binding(map_id, source_id):
     if source is None or len(source["destinations"]) != 1:
         return None
     destination = source["destinations"][0]
-    if (
+    paid_return = (
         map_id,
         source_id,
+        destination["destination_id"],
         destination["map_id"],
-    ) not in _REVIEWED and _RELAXED_PREREQUISITE.search(
-        destination["criterion"]
-    ) is None:
+        destination.get("item_reference"),
+        destination.get("cyW"),
+    ) in _PAID_RETURNS
+    if (
+        not paid_return
+        and (
+            map_id,
+            source_id,
+            destination["map_id"],
+        )
+        not in _REVIEWED
+        and _RELAXED_PREREQUISITE.search(destination["criterion"]) is None
+    ):
         return None
     route = dungeon_instances.route_for_entry(
         map_id, source_id, destination["destination_id"]
@@ -56,6 +71,16 @@ def binding(map_id, source_id):
     resolved = resolve_request(map_id, request)
     if resolved is None or resolved["route"].start_map_id != destination["map_id"]:
         return None
+    if paid_return:
+        from wakfu_server import owned_story_reentry
+
+        if store is None or character_id is None:
+            return None
+        with store.connection() as db:
+            if not owned_story_reentry.can_project_paid_return(
+                db, character_id, resolved
+            ):
+                return None
     return dict(source=source, destination=destination, route_key=route.key)
 
 
@@ -146,16 +171,23 @@ def attachment(row, scope, *, store=None):
     artifact = exploration_artifact_actions.attachment(row, scope, store=store)
     if artifact is not None:
         return artifact
-    current = binding(scope.get("map_id"), row["id"])
+    current = binding(
+        scope.get("map_id"),
+        row["id"],
+        store=store,
+        character_id=scope.get("character_id"),
+    )
     return None if current is None else projected_attachment(row, current)
 
 
-def activation(character, body):
+def activation(character, body, *, store=None):
     """Translate only the qualified owned native ACTIVATE request's route."""
     if not isinstance(body, bytes) or len(body) != 12:
         return None
     source_id, action, padding = struct.unpack(">qHH", body)
-    current = binding(character["map_id"], source_id)
+    current = binding(
+        character["map_id"], source_id, store=store, character_id=character.get("id")
+    )
     if current is None:
         return None
     if character.get("instance_id", 0) != 0 or padding != 0:

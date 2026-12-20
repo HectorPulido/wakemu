@@ -1,4 +1,5 @@
 """Cooperative owner-thread deadline shared by native SDK operations."""
+
 from contextlib import contextmanager
 from contextvars import ContextVar
 import time
@@ -24,13 +25,22 @@ class NativeSearchAllowanceExceeded(TimeoutError):
     """A private query exhausted search time while its owner can still commit."""
 
 
-def remaining():
+def _time_left():
     active = _ACTIVE.get()
     if active is None:
         return None
     deadline, clock = active
-    value = deadline - observe_clock("native_deadline.monotonic", clock())
-    if value <= 0:
+    return deadline - observe_clock("native_deadline.monotonic", clock())
+
+
+def expired():
+    value = _time_left()
+    return value is not None and value <= 0
+
+
+def remaining():
+    value = _time_left()
+    if value is not None and value <= 0:
         raise TimeoutError("Native AI turn deadline reached")
     return value
 

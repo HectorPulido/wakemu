@@ -1,4 +1,5 @@
 """Production mode factories using the ordinary durable combat services."""
+
 import secrets
 import time
 
@@ -123,10 +124,13 @@ def callbacks(app):
         state.TEST_GROUP_KEY = None
         state.fight_started_at = pending["started_at"]
         state.placement_deadline.start(fight.id, 60000, state.fight_started_at)
+        from wakfu_server.native_order_trial_presentation import order_notice
+
+        wall = "upper left" if proof.hard_mode else "upper right"
         instructions = (
-            "Pizz'Larva: Match the color and ingredient shown in each order. "
-            "Tenderize the larva once, pick up the ingredient from its barrel, "
-            "garnish the larva, then push it into an oven."
+            "Pizz'Larva: Pick up the requested ingredient from a barrel. "
+            "Tenderize a matching larva once, garnish it, then push it "
+            f"into an orange oven opening on the {wall} wall."
         )
         if proof.hard_mode:
             minimum_score = fight.native_order_trial["rules"]["score_threshold"]
@@ -137,7 +141,11 @@ def callbacks(app):
         runtime.send_batch(
             state.connection,
             state.service,
-            (*pending["packets"], information(instructions)),
+            (
+                *pending["packets"],
+                information(instructions),
+                *order_notice(fight.native_order_trial),
+            ),
         )
         pending.clear()
         return True

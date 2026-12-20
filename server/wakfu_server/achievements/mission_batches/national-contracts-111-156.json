@@ -1,0 +1,48 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "national-contracts-111-156",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 394,
+  "entries": [
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/sufokia-golden-api-4230.v1.json",
+      "sha256": "a85f72558498b01080ad7e601dd58a53ccccd2f3776b059f4d6c85ec41faa11e"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/sufokia-golden-api-4230.json",
+      "sha256": "e8fca5ee098c9760ece5c45c3033c53973dcad7dca58b1af8be4e4dc34e58ac6"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/xelorium-mercenary-156.v1.json",
+      "sha256": "2a7ee79e29c517ef5c1879e8330abf63a1bd1c7c0560955c97c855e035ea9dde"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/xelorium-mercenary-2513.json",
+      "sha256": "081bc8e1d066092d1b024672a6af1b1295cb07b0a130a25f81140bc2962112d7"
+    },
+    {
+      "kind": "source_quest",
+      "path": "wakfu_server/achievements/quest_source_profiles/xelorium-observatory-2497.v1.json",
+      "sha256": "8428fde0eea9f1032af2022095a3b22d360e3acc876fd60eea3d0aa5e14eea15"
+    },
+    {
+      "kind": "toolkit",
+      "path": "wakfu_server/achievements/mission_profiles/xelorium-mercenary-2498.json",
+      "sha256": "5c3d0828445259e3b34d5e07e8adc01df8caee268c16dc6d883c77c82361fc5f"
+    },
+    {
+      "kind": "conversation",
+      "path": "wakfu_server/achievements/mission_batches/sources/national-contracts-111-156-conversation.json",
+      "sha256": "388e152c7663ffb3ecd1184cce25cdb5bb8871960f24c670d3d7c29253109547"
+    },
+    {
+      "kind": "mercenary_board",
+      "path": "wakfu_server/achievements/mission_batches/sources/national-contracts-111-156-mercenary_board.json",
+      "sha256": "b2e87a6c787ffa057e7d9e73ee5a1dcd89e7cf822a183366b838b8405f3d1ca3"
+    }
+  ]
+}

@@ -3,6 +3,8 @@
 import struct
 import time
 
+from wakfu_server.dungeon_transition_delivery import transition_quest_packets
+
 
 def _transition(app, selected, body, *, owned=False, operation_ticket=None):
     from wakfu_server import owned_story_generic_entry as entry
@@ -61,8 +63,9 @@ def _transition(app, selected, body, *, owned=False, operation_ticket=None):
         state.character["id"],
         transition=transition,
     )
-    if result.get("source_packets"):
-        runtime.send_batch(state.connection, state.service, result["source_packets"])
+    source_packets = transition_quest_packets(result.get("source_packets", ()))
+    if source_packets:
+        runtime.send_batch(state.connection, state.service, source_packets)
     app.queue_dungeon_entry_missions(result)
     if operation_ticket is not None:
         state.quest_source_ticket = None
@@ -174,6 +177,9 @@ def deliver_native_reward(app, result, object_id):
     state.character = result["character"]
     for packet in (*result["visual_packets"], *result["packets"]):
         runtime.send(state.connection, state.service, *packet)
+    if state.character.get("instance_id") and result["packets"]:
+        # A chest can unlock a completed-run audience after the victory scene.
+        app.refresh_quest_speakers(result["packets"])
     if result["notification_key"]:
         from wakfu_server.achievements.service import acknowledge_notifications
 
@@ -253,7 +259,9 @@ def poll(app):
             state.quest_source_ticket = None
             app.deliver_dungeon_transitions(before_action=True)
             if result and result.get("mission_packets"):
-                app.publish_settled_quest_packets(result["mission_packets"])
+                app.publish_settled_quest_packets(
+                    transition_quest_packets(result["mission_packets"])
+                )
             return True
         body = bytes.fromhex(ticket["body_hex"])
         object_id, requested_action, _ = struct.unpack(">qHH", body)

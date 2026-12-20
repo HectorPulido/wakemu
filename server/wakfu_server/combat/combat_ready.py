@@ -1,4 +1,5 @@
 """Prepare placement readiness and class initialization without partial commits."""
+
 from copy import deepcopy
 from .combat_runtime_messages import RuntimeMessages
 
@@ -43,6 +44,7 @@ def prepare_ready(
     # Capture the native baseline before innates modify characteristics. Empty
     # effect snapshots must precede initialization, otherwise they erase states.
     payloads = {}
+    controlled_scene = getattr(preview, "native_controlled_scene_state_receipt", None)
     for actor in preview.actors.values():
         # The preview owns the actor instances being serialized. Runtime
         # serializers receive the matching Fight explicitly so identity-bound
@@ -66,7 +68,16 @@ def prepare_ready(
                     raise ValueError("Order Ready requires its initialized checkpoint")
                 validate_fight(preview)
                 effects = active_actor_effects(preview, actor.id)
+        if (
+            controlled_scene is not None
+            and controlled_scene.get("actor_id") == actor.id
+        ):
+            # 13912 replaces the player's placement Qf before class initialization.
+            from .combat_remote_effects import initial_controlled_scene_effects
+
+            effects = initial_controlled_scene_effects(preview, actor.id)
         payloads[actor.id] = (stats, effects)
+    placement_order = tuple(preview.order)
     preview, initialization = initialize(preview, 1)
     if getattr(preview, "native_order_trial_constructor", None) is not None:
         from .native_order_trial_resources import project
@@ -110,5 +121,12 @@ def prepare_ready(
     )
     messages.action_id = 1  # reserve the transaction's native action identifier
     messages.native_action_id = previous_native_action_id
-    packets = messages.combat_started(payloads, initialization_packets=initialization)
+    # Compare only the original participants. Initial 307 births enter the
+    # client's timeline separately when their creation packets execute.
+    ready_order = tuple(identity for identity in preview.order if identity in payloads)
+    packets = messages.combat_started(
+        payloads,
+        initialization_packets=initialization,
+        setup_reordered=ready_order != placement_order,
+    )
     return preview, messages, tuple(packets)

@@ -78,7 +78,6 @@ class ObjectivesSessionMixin:
             from wakfu_server import (
                 neo_raid_dialogue,
                 npc_world,
-                quest_npc,
                 summit_wool_harvest,
             )
 
@@ -100,22 +99,42 @@ class ObjectivesSessionMixin:
                 self.runtime.send_batch(
                     self.state.connection, self.state.service, wool_packets
                 )
-            changed = quest_npc.changed_personal_offers(character, packets)
-            if changed:
-                from wakfu_server.combat_monster_world import remove_message
+            self.refresh_quest_speakers(packets)
 
-                with self.runtime.STORE.connection() as db:
-                    rows = npc_world.load_scene(
-                        db,
-                        character["map_id"],
-                        character["instance_id"],
-                        character=character,
-                        store=self.runtime.STORE,
-                    )
-                visible = [row for row in rows if row["actor_id"] in changed]
-                retired = changed - {row["actor_id"] for row in visible}
-                refresh = [remove_message(sorted(retired))] if retired else []
-                refresh.extend(npc_world.spawn(row) for row in visible)
+    def refresh_quest_speakers(self, packets):
+        """Re-evaluate only affected speakers against this owner's committed scene."""
+        from wakfu_server import npc_world, quest_npc
+
+        character = self.state.character
+        changed = quest_npc.changed_personal_offers(character, packets)
+        dialogue = getattr(self.state, "npc_dialogue_session", None)
+        held = getattr(dialogue, "quest_held_farewell", None)
+        if held and dialogue.node_id is None:
+            # The terminal reply was sent first. Recompute visibility
+            # because another offer can now need this same speaker.
+            changed.add(held[0])
+            dialogue.quest_held_farewell = None
+        if changed:
+            from wakfu_server.combat_monster_world import remove_message
+
+            with self.runtime.STORE.connection() as db:
+                rows = npc_world.load_scene(
+                    db,
+                    character["map_id"],
+                    character["instance_id"],
+                    character=character,
+                    store=self.runtime.STORE,
+                )
+            visible = [row for row in rows if row["actor_id"] in changed]
+            retired = changed - {row["actor_id"] for row in visible}
+            if getattr(dialogue, "speaker_id", None) in retired:
+                farewell = quest_npc.retiring_farewell(dialogue, character, packets)
+                if farewell:
+                    dialogue.quest_held_farewell = farewell
+                    retired.remove(farewell[0])
+            refresh = [remove_message(sorted(retired))] if retired else []
+            refresh.extend(npc_world.spawn(row) for row in visible)
+            if refresh:
                 self.runtime.send_batch(
                     self.state.connection, self.state.service, refresh
                 )
@@ -248,11 +267,42 @@ class ObjectivesSessionMixin:
             )
             result["character"] = saved
         private = self.active_private_session()
-        self.state.character = (
-            private.refresh(self.state.character, saved)
-            if private is not None and private.owns(self.state.character)
-            else saved
-        )
+        if private is not None and private.owns(self.state.character):
+            self.state.character = private.refresh(self.state.character, saved)
+        else:
+            if not bootstrap:
+                # Both the grant and the optional health reload read SQL. A walk
+                # already accepted by World can still be waiting for checkpoint.
+                current = self.state.character
+                if (saved["account_id"], saved["id"]) != (
+                    self.state.account_id,
+                    current["id"],
+                ):
+                    raise ValueError("Reward refresh belongs to another character")
+                saved = dict(saved)
+                for key in ("map_id", "instance_id", "x", "y", "z", "direction"):
+                    if key in current:
+                        saved[key] = current[key]
+                result["character"] = saved
+            self.state.character = saved
+        # The normal poll retries blocked grants every second. Only a committed
+        # pass without bag errors ends the warning, even after partial delivery.
+        if not result.get("objective_bag_pending"):
+            self.state.objective_bag_notice_owner = None
+        elif not bootstrap and self.state.loaded:
+            owner = (self.state.account_id, self.state.generation, saved["id"])
+            if getattr(self.state, "objective_bag_notice_owner", None) != owner:
+                from wakfu_server.ecology_feedback import information
+
+                self.runtime.send(
+                    self.state.connection,
+                    self.state.service,
+                    *information(
+                        "Inventory full. Make space in your bags to receive pending "
+                        "objective rewards automatically."
+                    ),
+                )
+                self.state.objective_bag_notice_owner = owner
         if bootstrap:
             # Only absolute account unlock snapshots are safe before bootstrap.
             # Suppress additive XP, item insertions and unlock notifications.
@@ -499,31 +549,22 @@ class ObjectivesSessionMixin:
             saved = self.state.environmental_events.claimed_character
             if saved is not None:
                 previous_level = self.state.character.get("level")
-                # Live movement belongs to the position registry; an earned
-                # inventory/XP refresh must not copy an older persisted tile.
-                saved = dict(
-                    saved,
-                    **{
-                        key: self.state.character[key]
-                        for key in ("map_id", "instance_id", "x", "y", "z")
-                    },
-                )
                 if saved.get("level") != previous_level:
-                    initialized = self.runtime.health_store.initialize(
+                    saved = self.runtime.health_store.initialize(
                         self.runtime.STORE,
                         self.state.account_id,
                         self.state.generation,
                         saved["id"],
                         exploration=True,
                     )
-                    saved = dict(
-                        initialized,
-                        **{
-                            key: saved[key]
-                            for key in ("map_id", "instance_id", "x", "y", "z")
-                        },
-                    )
-                self.state.character = saved
+                self.state.character = dict(
+                    saved,
+                    **{
+                        key: self.state.character[key]
+                        for key in ("map_id", "instance_id", "x", "y", "z", "direction")
+                        if key in self.state.character
+                    },
+                )
                 if self.state.character.get("level") != previous_level:
                     self.runtime.WORLD.update(
                         self.state.generation,
@@ -582,15 +623,44 @@ class ObjectivesSessionMixin:
                 return False
             else:
                 self.state.environmental_poll_pending = None
+                now = time.monotonic()
+                last = getattr(self.state, "environmental_prepared", None)
+                age = (
+                    now - last[2]
+                    if last is not None and last[:2] == (identity, scope)
+                    else None
+                )
                 try:
                     prepared = result.result()
                 except (DatabaseError, PositionOwnerBusy) as error:
+                    # Spread retries across owners instead of keeping all
+                    # contested refreshes on the same one-second boundary.
+                    self.state.environmental_poll_at = (
+                        now + 1.0 + (identity[0] % 11) / 10
+                    )
                     self.runtime.record(
                         event="environmental_poll_retry",
                         actor_id=identity[2],
                         reason=type(error).__name__,
+                        last_prepared_age_seconds=age,
                     )
                     return False
+                if prepared is not None:
+                    from wakfu_server.performance_profiler import PROFILER
+
+                    if age is not None:
+                        PROFILER.observe("environmental.prepared_interval", age)
+                    self.state.environmental_prepared = (identity, scope, now)
+                    if age is None or now >= self.state.environmental_report_at:
+                        self.runtime.record(
+                            event="environmental_poll_prepared",
+                            actor_id=identity[2],
+                            previous_age_seconds=age,
+                            requires_owner_delivery=bool(
+                                prepared.snapshot.get("requires_owner_delivery")
+                            ),
+                        )
+                        self.state.environmental_report_at = now + 30
                 if prepared is not None and prepared.snapshot.get(
                     "requires_owner_delivery"
                 ):
@@ -622,6 +692,7 @@ class ObjectivesSessionMixin:
             identity,
             location,
             events.needs_checkpoint(identity, location),
+            scope=scope[:2],
         )
         if result is not None:
             self.state.environmental_poll_pending = (identity, scope, result)
@@ -649,10 +720,41 @@ class ObjectivesSessionMixin:
         notified = updates is not None and updates.dirty.is_set()
         if now < self.state.objectives_poll_at and not notified:
             return
-        if updates is not None:
+        owner = (
+            self.state.account_id,
+            self.state.generation,
+            self.state.character["id"],
+        )
+        # A previous asynchronous refresh may still be using the same lease.
+        # Leave hints armed and the reader free until that transaction ends.
+        job = getattr(self.state, "environmental_poll_pending", None)
+        if job is not None and job[0] == owner and not job[2].done():
+            if not notified or not job[2].cancel():
+                return
+            self.state.environmental_poll_pending = None
+        if notified:
+            self.state.objectives_refresh_scope = None
             updates.dirty.clear()
         self.state.objectives_poll_at = now + 1.0
-        self.drain_objectives_player_actions()
+        with self.runtime.STORE.connection() as db:
+            hint = external.refresh_hint(db, *owner)
+        if hint is None:
+            return
+        scene, actions, rewards = hint
+        scope = (owner, scene)
+        if (
+            not notified
+            and not actions
+            and scope == getattr(self.state, "objectives_refresh_scope", None)
+            and now < self.state.objectives_refresh_at
+        ):
+            if rewards:
+                self.deliver_custom_task_rewards()
+            return
+        # Invalidate before doing work. A rollback or travel must not turn a
+        # consumed notification into a successful cached projection.
+        self.state.objectives_refresh_scope = None
+        self.drain_objectives_player_actions(queued=actions)
         if self.state.pending_travel_resume is not None:
             return
         from wakfu_server.custom_tasks import service as task_service
@@ -710,6 +812,10 @@ class ObjectivesSessionMixin:
             )
             self.publish_custom_task_cards()
             self.state.objectives_projection = identity
+        self.state.objectives_refresh_scope = scope
+        # LISTEN hints are advisory. Recover missed notices, changed rules and
+        # period boundaries even for a character who stands still.
+        self.state.objectives_refresh_at = time.monotonic() + 10.0
 
     def execute_objectives_command(self, text, *, browser_action=None):
         """Public objective navigation and fenced private weekly challenge entry."""
@@ -735,21 +841,18 @@ class ObjectivesSessionMixin:
             if command == "!adventures":
                 if len(arguments) != 1:
                     raise ValueError("Usage: !adventures")
-                from wakfu_server.custom_tasks.player_actions import launch_url
+                from wakfu_server.custom_tasks.player_actions import public_url
 
-                with self.runtime.STORE.connection() as db:
-                    url = launch_url(
-                        db,
-                        self.state.account_id,
-                        self.state.character["id"],
-                        self.state.generation,
-                    )
+                message = (
+                    f"Open {public_url()} in your browser and sign in "
+                    "with your Wakemu account."
+                )
                 self.runtime.send(
                     self.state.connection,
                     self.state.service,
-                    *information("Open your adventures: " + url),
+                    *information(message),
                 )
-                return {"success": True, "message": "Adventures link created."}
+                return {"success": True, "message": message}
             if command == "!tasks":
                 from wakfu_server.custom_tasks.sections import parse
 
@@ -893,12 +996,13 @@ class ObjectivesSessionMixin:
             )
             return {"success": False, "error": str(error)}
 
-    def drain_objectives_player_actions(self):
+    def drain_objectives_player_actions(self, *, queued=True):
         """Browser requests run on this socket's scene-owning dispatcher only."""
         from wakfu_server.custom_tasks import player_actions
 
         if not (
-            self.state.loaded
+            queued
+            and self.state.loaded
             and self.state.character is not None
             and self.state.fight is None
             and self.state.combat_session is None
@@ -962,6 +1066,11 @@ class ObjectivesSessionMixin:
         ):
             return
         packet = npc_dialogue.disabled_response(session)
+        if getattr(session, "quest_held_farewell", None):
+            # Also release a held actor when the owner moved out of range.
+            self.publish_settled_quest_packets([packet])
+            self.state.npc_dialogue_session = None
+            return
         self.state.npc_dialogue_session = None
         self.runtime.send(self.state.connection, self.state.service, *packet)
 
@@ -1446,6 +1555,11 @@ class ObjectivesSessionMixin:
                                     self.state.character["instance_id"],
                                     character=self.state.character,
                                     store=self.runtime.STORE,
+                                    continuing_actor=quest_npc.continuing_speaker(
+                                        self.state.npc_dialogue_session,
+                                        self.state.opcode,
+                                        self.state.body,
+                                    ),
                                 )
 
                         if self.state.opcode == 13222:
@@ -1488,6 +1602,17 @@ class ObjectivesSessionMixin:
                             character_provider=lambda: self.state.character,
                             rows_provider=quest_rows,
                         )
+                        if self.state.character["map_id"] in (1118, 1119):
+                            from wakfu_server.native_generic_reward_stages import (
+                                prepare_artifact_report,
+                            )
+
+                            prepare_artifact_report(
+                                self,
+                                self.state.actor_id,
+                                self.state.action_id,
+                                quest_packets,
+                            )
                         if self.state.character["map_id"] == 944:
                             from wakfu_server import crimson_portrait
 
@@ -1519,6 +1644,13 @@ class ObjectivesSessionMixin:
                                 self.state.outcome["nation_character"]
                             )
                         publish_quest_packets()
+                        if (
+                            self.state.opcode == 12058
+                            and self.state.character["map_id"] == 1134
+                        ):
+                            from . import source_quest_encounter_dispatch
+
+                            source_quest_encounter_dispatch.moogrr_contest(self)
                         if self.state.opcode == 12058 and self.state.character[
                             "map_id"
                         ] in (1081, 1136):
@@ -2226,6 +2358,15 @@ class ObjectivesSessionMixin:
                         self.state.actor_id,
                         self.state.action_id,
                     )
+                    if returning is not None:
+                        packets = rii_ecosystem_dialogue.recover_seed(
+                            self.runtime.STORE,
+                            self.state.account_id,
+                            self.state.generation,
+                            self.state.character,
+                        )
+                        if packets:
+                            self.publish_settled_quest_packets(packets)
                 if returning is None:
                     (
                         self.state.npc_dialogue_session,

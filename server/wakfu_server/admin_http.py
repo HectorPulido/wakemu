@@ -1,4 +1,5 @@
 """Local operator HTTP API with bounded sessions, CSRF and static assets."""
+
 from collections import deque
 from datetime import date, datetime
 from decimal import Decimal
@@ -49,6 +50,17 @@ def load_credentials(path):
     return credentials
 
 
+def _world_actions_configured():
+    token_file = os.environ.get("WAKFU_ADMIN_WORLD_TOKEN_FILE")
+    if not token_file:
+        return False
+    try:
+        token = Path(token_file)
+        return token.is_file() and bool(token.read_text().strip())
+    except (OSError, UnicodeError):
+        return False
+
+
 def _json(value):
     if isinstance(value, (datetime, date)):
         return value.isoformat()
@@ -58,7 +70,13 @@ def _json(value):
 
 
 def make_server(service, host="127.0.0.1", port=0, credentials=None, static_dir=None):
-    if credentials is None:
+    handler = make_handler(service, credentials=credentials, static_dir=static_dir)
+    return ThreadingHTTPServer((host, port), handler)
+
+
+def make_handler(service, *, credentials=None, static_dir=None, portal=False):
+    """Build the administrator routes for standalone or shared web hosting."""
+    if not portal and credentials is None:
         credentials = load_credentials(
             os.environ.get(
                 "WAKFU_ADMIN_CREDENTIALS_FILE", "/data/admin-credentials.json"
@@ -70,26 +88,27 @@ def make_server(service, host="127.0.0.1", port=0, credentials=None, static_dir=
         SessionCapacity,
     )
 
-    credential_revision = hashlib.sha256(
-        (credentials["username"] + "\0" + credentials["password"]).encode()
-    ).hexdigest()
-    session_store = (
-        PostgresAdminSessions(service.store, credential_revision)
-        if getattr(service, "store", None) is not None
-        else MemoryAdminSessions()
-    )
-    failures = {}
-    lock = threading.Lock()
-    # Keep only a password verifier in the long-lived HTTP closure.
-    username = credentials["username"]
-    salt = secrets.token_bytes(16)
-
-    def password_hash(password):
-        return hashlib.scrypt(
-            password.encode(), salt=salt, n=16384, r=8, p=1, maxmem=64 * 1024 * 1024
+    if not portal:
+        credential_revision = hashlib.sha256(
+            (credentials["username"] + "\0" + credentials["password"]).encode()
+        ).hexdigest()
+        session_store = (
+            PostgresAdminSessions(service.store, credential_revision)
+            if getattr(service, "store", None) is not None
+            else MemoryAdminSessions()
         )
+        failures = {}
+        lock = threading.Lock()
+        # Keep only a password verifier in the long-lived HTTP closure.
+        username = credentials["username"]
+        salt = secrets.token_bytes(16)
 
-    verifier = password_hash(credentials["password"])
+        def password_hash(password):
+            return hashlib.scrypt(
+                password.encode(), salt=salt, n=16384, r=8, p=1, maxmem=64 * 1024 * 1024
+            )
+
+        verifier = password_hash(credentials["password"])
     static_root = Path(
         static_dir or os.environ.get("WAKFU_ADMIN_STATIC_DIR", "/app/static")
     ).resolve()
@@ -126,13 +145,25 @@ def make_server(service, host="127.0.0.1", port=0, credentials=None, static_dir=
             return data
 
         def auth(self, mutation=False):
-            cookie = SimpleCookie()
-            try:
-                cookie.load(self.headers.get("Cookie", ""))
-                token = cookie["wakemu_admin"].value
-            except (KeyError, ValueError):
-                raise PermissionError("Authentication required")
-            result = session_store.get(token)
+            if portal:
+                from wakfu_server.admin_sessions import portal_session
+
+                authorization = self.headers.get("Authorization", "")
+                if not authorization.startswith("Bearer "):
+                    raise PermissionError("Sign in with your Wakemu account")
+                token = authorization[7:]
+                with service.store.connection() as db:
+                    result = portal_session(db, token)
+                if result is None:
+                    raise AdminAccessDenied("Administrator access required")
+            else:
+                cookie = SimpleCookie()
+                try:
+                    cookie.load(self.headers.get("Cookie", ""))
+                    token = cookie["wakemu_admin"].value
+                except (KeyError, ValueError):
+                    raise PermissionError("Authentication required")
+                result = session_store.get(token)
             if result is None:
                 raise PermissionError("Authentication required")
             if mutation and not hmac.compare_digest(
@@ -149,7 +180,9 @@ def make_server(service, host="127.0.0.1", port=0, credentials=None, static_dir=
                 if path == "/health" and not mutation:
                     self.respond(200, dict(ok=True, service="admin"))
                     return
-                if path == "/api/login" and self.command == "POST":
+                if portal and path == "/api/login":
+                    return self.respond(404, dict(error="Sign in on the main page"))
+                if not portal and path == "/api/login" and self.command == "POST":
                     data = self.body()
                     peer = self.client_address[0]
                     now = time.monotonic()
@@ -206,13 +239,25 @@ def make_server(service, host="127.0.0.1", port=0, credentials=None, static_dir=
                         dict(
                             username=session["username"],
                             csrf_token=session["csrf_token"],
+                            **(
+                                {"has_character": session["has_character"]}
+                                if portal
+                                else {}
+                            ),
                         ),
                     )
                     return
                 if path == "/api/logout" and self.command == "POST":
+                    if portal:
+                        from wakfu_server.objectives import player_auth
+
+                        with service.store.connection() as db:
+                            player_auth.logout(db, token)
+                        return self.respond(200, dict(ok=True))
                     session_store.revoke(token)
-                    self.respond(200, dict(ok=True), self.cookie("", expired=True))
-                    return
+                    return self.respond(
+                        200, dict(ok=True), self.cookie("", expired=True)
+                    )
                 query = parse_qs(parsed.query)
                 if path.startswith("/api/objectives/"):
                     from wakfu_server import admin_objectives
@@ -321,6 +366,7 @@ def make_server(service, host="127.0.0.1", port=0, credentials=None, static_dir=
                             if identity is not None
                             else service.characters(**options)
                         )
+                        result["world_actions_configured"] = _world_actions_configured()
                     elif resource == "actions" and identity is not None:
                         result = service.action(identity)
                     elif resource == "profiler":
@@ -430,7 +476,7 @@ def make_server(service, host="127.0.0.1", port=0, credentials=None, static_dir=
                 self.respond(200, result)
             except SettingsConflict as error:
                 self.respond(409, dict(error=str(error)))
-            except CSRFError as error:
+            except (CSRFError, AdminAccessDenied) as error:
                 self.respond(403, dict(error=str(error)))
             except PermissionError as error:
                 self.respond(401, dict(error=str(error)))
@@ -467,7 +513,7 @@ def make_server(service, host="127.0.0.1", port=0, credentials=None, static_dir=
             result = {}
             for name, default in (
                 ("world", "http://world:18081"),
-                ("shop", "http://shop:18083"),
+                ("shop", "http://127.0.0.1:18083"),
             ):
                 address = os.environ.get("WAKFU_" + name.upper() + "_URL", default)
                 try:
@@ -521,7 +567,11 @@ def make_server(service, host="127.0.0.1", port=0, credentials=None, static_dir=
         do_PUT = handle_request
         do_DELETE = handle_request
 
-    return ThreadingHTTPServer((host, port), Handler)
+    return Handler
+
+
+class AdminAccessDenied(Exception):
+    pass
 
 
 class CSRFError(Exception):

@@ -1,4 +1,5 @@
 """Real PersistentGroups ownership, no partial spawn, lease-safe cleanup/replay."""
+
 from pathlib import Path
 from unittest.mock import patch
 
@@ -96,11 +97,11 @@ class EnvironmentalOwnedGroupPopulationTests(PostgresCase):
             location=dict(map_id=1134, instance_id=17, region_id=79001),
             now_ms=self.now,
         )
+        self.assertEqual(result["instances"], [])
         with self.store.connection() as db:
             return dict(
                 db.execute(
-                    "SELECT * FROM environmental_event_instances WHERE instance_id=%s",
-                    (result["instances"][0]["instance_id"],),
+                    "SELECT * FROM environmental_event_instances WHERE profile_key='owned-group'"
                 ).fetchone()
             )
 
@@ -427,7 +428,7 @@ class EnvironmentalOwnedGroupPopulationTests(PostgresCase):
 
         event = (
             self.profile()
-        )  # Native profile admitted; groups=None creates no population.
+        )  # The slot exists, but no one is enrolled before placement.
         foreign = [
             owned_instance(
                 5008,

@@ -4,6 +4,7 @@ The bootstrap restores client objects. Retained carriers are installed without
 executing children; immediate public PI operands restore their recorded value.
 The server FSM, ACK barrier and resource ledger stay intact.
 """
+
 from .combat_environment_glyphs import environment_sections
 from .combat_live_area_snapshot import sections as live_area_sections
 import struct
@@ -38,7 +39,7 @@ def owned_snapshot(fight, shared, session, *, actor_payload):
     )
     from .combat_reconnect_grants import ReconnectGrantProjection
 
-    grant_projection = ReconnectGrantProjection(retained_packets)
+    grant_projection = ReconnectGrantProjection(retained_packets, fight=fight)
     deadline = runtime.turn_deadline
     # An ACK-paused turn has no running deadline. Preserve that pause, while
     # presenting its actual current member; no timer is armed by this snapshot.
@@ -46,26 +47,53 @@ def owned_snapshot(fight, shared, session, *, actor_payload):
     remaining = (
         paused
         if paused is not None
-        else 0
-        if deadline is None
-        else max(0, deadline - runtime.clock())
+        else 0 if deadline is None else max(0, deadline - runtime.clock())
     )
     deadline_ms = int(time.time() * 1000 + remaining * 1000)
-    current_timeline = timeline(fight, deadline_ms=deadline_ms)
+    pending = (
+        getattr(runtime, "pending", ()) if runtime.awaiting_ack is not None else ()
+    )
+    registrations = getattr(fight, "native_summon_registrations", {})
+    # The ACK releases the original preparation and begin exactly once. An
+    # unpublished START birth is owned by that batch, not the private resume.
+    successor = bool(registrations) and any(
+        opcode == 13482
+        and len(body) == 28
+        and struct.unpack_from(">q", body, 12)[0] == fight.current.id
+        for opcode, body in pending
+    )
+    unpublished = (
+        set(runtime._unpublished_start_births(pending)) if successor else set()
+    )
+    current_timeline = timeline(
+        fight,
+        deadline_ms=deadline_ms,
+        new_turn=successor,
+        excluded_actor_ids=unpublished,
+        pending_start_packets=pending,
+    )
+    if successor and any(opcode == 13477 for opcode, _ in pending):
+        # The queued native round action increments SU before preparation.
+        current_timeline = (
+            struct.pack(">h", fight.native_timeline_round - 1) + current_timeline[2:]
+        )
     from .combat_companions import bootstrap_actor_type
 
     participants = []
     payloads = {}
     bootstrap_effects_by_actor = {}
-    from .combat_snapshot_actor_visibility import hidden_snapshot_actor_ids
+    from .combat_snapshot_actor_visibility import snapshot_actor_visibility
 
-    departed = hidden_snapshot_actor_ids(fight)
-    registrations = getattr(fight, "native_summon_registrations", {})
+    departed, off_play = snapshot_actor_visibility(fight)
     births = getattr(fight, "native_summon_creation_deliveries", {})
     birth_packets = []
     birth_ids = set()
     for identity in registrations:
-        if identity not in fight.actors or identity in departed:
+        if (
+            identity not in fight.actors
+            or identity in departed
+            or identity in unpublished
+        ):
             continue
         birth = births.get(identity)
         if (
@@ -77,7 +105,7 @@ def owned_snapshot(fight, shared, session, *, actor_payload):
         birth_packets.append((birth["opcode"], bytes.fromhex(birth["payload_hex"])))
         birth_ids.add(identity)
     for actor in fight.actors.values():
-        if actor.id in departed:
+        if actor.id in departed or actor.id in unpublished:
             continue
         stats, effects = actor_payload(fight, actor, session)
         # Native Qf.p keeps the first object for a UID. Let the explicit
@@ -96,7 +124,7 @@ def owned_snapshot(fight, shared, session, *, actor_payload):
                 actor_id=actor.id,
                 myB=bootstrap_actor_type(fight, actor),
                 myn=actor.team,
-                myC=1,
+                myC=2 if actor.id in off_play else 1,
                 myE=stats,
                 myF=bootstrap_effects,
             )
@@ -127,6 +155,7 @@ def owned_snapshot(fight, shared, session, *, actor_payload):
                 if marker_ids and marker_ids <= initial_ids:
                     witness_counter, marker_packets = counter, original
     witness_actor = None
+    deferred_marker = ()
     if birth_ids and marker_packets:
         marker_actors = {
             struct.unpack_from(">q", body, 12)[0]
@@ -138,6 +167,52 @@ def owned_snapshot(fight, shared, session, *, actor_payload):
         initial_ids = {row["actor_id"] for row in participants} & set(base)
         if len(marker_actors) == 1 and marker_actors <= initial_ids:
             witness_actor = next(iter(marker_actors))
+        elif (
+            canonical_marker
+            and successor
+            and fight.turn_index > 0
+            and marker_actors == {fight.order[fight.turn_index - 1]}
+            and marker_actors <= birth_ids
+            and session.account_id not in shared.ack.received
+            and witness_counter == fight.turn_id - 1
+        ):
+            # The real ending summon does not exist in the bootstrap yet.
+            # Fence its creation with an earlier original base actor's end.
+            # Then resume ON the actual ending summon so its own 12502 can
+            # produce the canonical ACK and leave SU BETWEEN for its successor.
+            history = getattr(shared, "reconnect_end_turn_history", None)
+            if history and 0 < history[0] < witness_counter:
+                counter, original = history
+                actor = struct.unpack_from(">q", original[0][1], 12)[0]
+                if actor in initial_ids:
+                    witness_actor, witness_counter = actor, counter
+                    deferred_marker, marker_packets = marker_packets, original
+                    canonical_marker = False
+    if successor and (deferred_marker or not birth_ids):
+        # A private base witness was used, or all births still belong to
+        # START. The true end action still needs ON at its previous cursor.
+        endings = (
+            deferred_marker or getattr(shared, "reconnect_turn_end_packets", ()) or ()
+        )
+        predecessor = next(
+            (
+                value
+                for value in reversed(fight.order[: fight.turn_index])
+                if value not in unpublished
+            ),
+            None,
+        )
+        if (
+            session.account_id not in shared.ack.received
+            and runtime.awaiting_ack == fight.turn_id - 1
+            and any(
+                opcode == 12502
+                and len(body) == 28
+                and struct.unpack_from(">q", body, 12)[0] == predecessor
+                for opcode, body in endings
+            )
+        ):
+            current_timeline = current_timeline[:6] + b"\x01" + current_timeline[7:]
     value = dict(
         fight_id=fight.id,
         kind=getattr(fight, "native_fight_model", None),
@@ -150,7 +225,10 @@ def owned_snapshot(fight, shared, session, *, actor_payload):
         # Full recovery below restores real counters and even a summon turn.
         myG=(
             initial_summon_timeline(
-                fight, birth_ids, counter=witness_counter, witness_actor=witness_actor
+                fight,
+                birth_ids | unpublished,
+                counter=witness_counter,
+                witness_actor=witness_actor,
             )
             if birth_ids
             else current_timeline
@@ -202,7 +280,8 @@ def owned_snapshot(fight, shared, session, *, actor_payload):
         # may release the destructive SU/manager continuation below.
         packets.append((13420, struct.pack(">i", fight.id)))
     resume_start = len(packets)
-    packets.append(recovery_packet(current_timeline))
+    if not successor:
+        packets.append(recovery_packet(current_timeline))
     # ACTION must bind the controller before the deferred649 carriers.
     for identity, (stats, effects) in payloads.items():
         final_effects = grant_projection.effects(identity, effects, final=True)
@@ -226,12 +305,16 @@ def owned_snapshot(fight, shared, session, *, actor_payload):
     packets.extend(
         immediate_death_script_packets(
             fight,
-            (actor for actor in fight.actors.values() if actor.id not in departed),
+            (actor for actor in fight.actors.values() if actor.id in payloads),
             runtime.native_action_id,
         )
     )
     if grant_projection.grant_carriers or grant_projection.other_carriers:
         packets.append((13420, struct.pack(">i", fight.id)))
+    if successor:
+        # Initiative hydration may reorder the UI. Restore authoritative order
+        # after it, immediately before the real end or successor packets.
+        packets.append(recovery_packet(current_timeline))
     if birth_ids:
         from .combat_reconnect_birth_stage import (
             BirthPresentation,
@@ -245,6 +328,7 @@ def owned_snapshot(fight, shared, session, *, actor_payload):
             resume_packets=tuple(packets[resume_start:]),
             marker_packets=tuple(marker_packets),
             canonical_marker=canonical_marker,
+            deferred_marker=deferred_marker,
         )
         prefix = packets[:resume_start] + list(marker_packets)
         prefix.append(

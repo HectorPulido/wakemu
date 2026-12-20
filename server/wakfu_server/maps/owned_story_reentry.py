@@ -261,6 +261,42 @@ def paid_sanctuary_continuation(db, session, resolved):
     )
 
 
+def can_project_paid_return(db, character_id, resolved):
+    """Read-only menu eligibility. Actual use repeats the checks under lock."""
+    route = resolved["route"]
+    route_key = dungeon_instances.canonical_context_key(route)
+    owner = db.execute(
+        "SELECT a.snapshot, q.policy_version FROM character_achievement_authority a "
+        "JOIN characters c ON c.id=a.character_id "
+        "JOIN dungeon_runtime_active_configurations q ON q.route_key=%s "
+        "WHERE c.id=%s AND c.map_id=%s AND c.instance_id=0 AND c.deleted_at IS NULL",
+        (route_key, character_id, route.entry_map_id),
+    ).fetchone()
+    if owner is None:
+        return False
+    configuration = dungeon_runtime_config.pinned_configuration(
+        db, route_key, owner["policy_version"]
+    )
+    if not paid_narrative(configuration):
+        return False
+    selected = owned_story_controller.policy(configuration)
+    if selected is None:
+        return False
+    return (
+        _returned_visit(
+            db,
+            character_id,
+            resolved,
+            configuration,
+            selected,
+            owner["snapshot"],
+            finite_sample_run=False,
+            lock=False,
+        )
+        is not None
+    )
+
+
 def prepare(db, store, account_id, generation, character_id, resolved, configuration):
     """Restore only a genuinely entered, completed and returned owner's run."""
     selected = owned_story_controller.policy(configuration)
@@ -281,6 +317,52 @@ def prepare(db, store, account_id, generation, character_id, resolved, configura
     ):
         raise ValueError("Paid story resumption lost its actual source position")
     state = storage.load_locked(db, character_id)
+    visit = _returned_visit(
+        db,
+        character_id,
+        resolved,
+        configuration,
+        selected,
+        state,
+        finite_sample_run=finite_sample_run,
+        lock=True,
+    )
+    if visit is None:
+        return None
+    run, current_party = visit
+    revision = run["live_party_revision"]
+    if current_party is None:
+        revision += 1
+        db.execute(
+            "UPDATE player_parties SET leader_id=%s,revision=%s WHERE id=%s",
+            (character_id, revision, run["party_id"]),
+        )
+        db.execute(
+            "INSERT INTO player_party_members(character_id,party_id) VALUES(%s,%s)",
+            (character_id, run["party_id"]),
+        )
+    db.execute(
+        "UPDATE dungeon_instances SET status='active',ended_at=NULL,party_revision=%s,revision=revision+1 WHERE instance_id=%s",
+        (revision, run["instance_id"]),
+    )
+    db.execute(
+        "UPDATE dungeon_instance_members SET session_generation=%s,party_revision=%s WHERE instance_id=%s AND character_id=%s",
+        (generation, revision, run["instance_id"], character_id),
+    )
+    return run["instance_id"]
+
+
+def _returned_visit(
+    db,
+    character_id,
+    resolved,
+    configuration,
+    selected,
+    state,
+    *,
+    finite_sample_run,
+    lock,
+):
     if not _eligible(configuration, selected, state):
         return None
     route_key = dungeon_instances.canonical_context_key(resolved["route"])
@@ -304,8 +386,12 @@ def prepare(db, store, account_id, generation, character_id, resolved, configura
         "WHERE i.created_by_character_id=%s AND i.context_route_key=%s "
         "AND i.status IN ('closed','completed') "
         + room_guard
-        + "AND m.status='returned' ORDER BY i.instance_id DESC LIMIT 1 FOR UPDATE OF "
-        + ("i,m,p" if narrative else "i,r,m,p"),
+        + "AND m.status='returned' ORDER BY i.instance_id DESC LIMIT 1"
+        + (
+            (" FOR UPDATE OF i,m,p" if narrative else " FOR UPDATE OF i,r,m,p")
+            if lock
+            else ""
+        ),
         (character_id, character_id, route_key),
     ).fetchone()
     if run is None:
@@ -331,7 +417,8 @@ def prepare(db, store, account_id, generation, character_id, resolved, configura
     ):
         return None
     members = db.execute(
-        "SELECT character_id,status FROM dungeon_instance_members WHERE instance_id=%s ORDER BY character_id FOR UPDATE",
+        "SELECT character_id,status FROM dungeon_instance_members WHERE instance_id=%s ORDER BY character_id"
+        + (" FOR UPDATE" if lock else ""),
         (run["instance_id"],),
     ).fetchall()
     party_members = db.execute(
@@ -407,23 +494,4 @@ def prepare(db, store, account_id, generation, character_id, resolved, configura
     ).fetchone()
     if witness is None or busy is not None:
         return None
-    revision = run["live_party_revision"]
-    if current_party is None:
-        revision += 1
-        db.execute(
-            "UPDATE player_parties SET leader_id=%s,revision=%s WHERE id=%s",
-            (character_id, revision, run["party_id"]),
-        )
-        db.execute(
-            "INSERT INTO player_party_members(character_id,party_id) VALUES(%s,%s)",
-            (character_id, run["party_id"]),
-        )
-    db.execute(
-        "UPDATE dungeon_instances SET status='active',ended_at=NULL,party_revision=%s,revision=revision+1 WHERE instance_id=%s",
-        (revision, run["instance_id"]),
-    )
-    db.execute(
-        "UPDATE dungeon_instance_members SET session_generation=%s,party_revision=%s WHERE instance_id=%s AND character_id=%s",
-        (generation, revision, run["instance_id"], character_id),
-    )
-    return run["instance_id"]
+    return run, current_party

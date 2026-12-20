@@ -1,4 +1,5 @@
 """Durable account access sanctions, serialized against session/token creation."""
+
 from datetime import datetime, timezone
 
 
@@ -54,6 +55,9 @@ class AccountBans:
                 "banned_at=excluded.banned_at,expires_at=excluded.expires_at",
                 (account_id, reason, operator, now, expires),
             )
+            from wakfu_server.admin_sessions import revoke_account_web_sessions
+
+            revoke_account_web_sessions(db, account_id)
             db.execute("DELETE FROM tokens WHERE account_id=%s", (account_id,))
             db.execute("DELETE FROM sessions WHERE account_id=%s", (account_id,))
 

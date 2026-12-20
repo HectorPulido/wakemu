@@ -4,6 +4,9 @@ from wakfu_server.character_levels import MAX_CHARACTER_LEVEL
 from datetime import datetime, timezone
 from . import repository, rankings, player_auth, player_actions, assignments, points
 from .schedules import period_key
+from .adventure_dungeons import active_dungeons
+from .adventure_sources import annotate_cards
+from .player_travel import eligible_rules
 from wakfu_server.custom_tasks.sections import category
 
 
@@ -58,9 +61,15 @@ def snapshot(db, identity):
             "SELECT key,policy FROM objectives_reward_policies"
         ).fetchall()
     }
+    dungeons = active_dungeons(db)
+    # Eligibility is scoped to this view. Enqueue and World resolution still
+    # read their own actor, progress and active rules at the time of the action.
+    rules = eligible_rules(definitions, completed, actor["level"], now)
     actions = [
         player_actions.public_action(a)
-        for a in player_actions.allowed_actions(db, identity)
+        for a in player_actions.allowed_actions(
+            db, identity, routes=dungeons, rules=rules
+        )
     ]
     sections = {
         key: []
@@ -118,11 +127,15 @@ def snapshot(db, identity):
         state = (
             "completed"
             if saved and saved["completed_at"] is not None
-            else "locked"
-            if any(dep not in completed for dep in prerequisites)
-            else "in_progress"
-            if any(o["current"] for o in objectives)
-            else "available"
+            else (
+                "locked"
+                if any(dep not in completed for dep in prerequisites)
+                else (
+                    "in_progress"
+                    if any(o["current"] for o in objectives)
+                    else "available"
+                )
+            )
         )
         card_actions = [
             a
@@ -163,16 +176,19 @@ def snapshot(db, identity):
         if section == "tasks":
             section = "board"
         sections[section].append(card)
-    decorate_achievement_zones(db, sections["achievements"], definitions)
+    decorate_achievement_zones(db, sections["achievements"], definitions, dungeons)
     decorate_reward_names(db, sections)
+    annotate_cards(sections, definitions, dungeons)
     for name, cards in sections.items():
         cards.sort(
             key=lambda c: (
                 c["key"]
                 if name == "first_steps"
-                else achievement_sort_key(c)
-                if name == "achievements"
-                else (c["state"] == "completed", c["key"])
+                else (
+                    achievement_sort_key(c)
+                    if name == "achievements"
+                    else (c["state"] == "completed", c["key"])
+                )
             )
         )
     ranking_rows = points.list_rankings(db, limit=100)
@@ -220,9 +236,9 @@ def snapshot(db, identity):
     connection = dict(
         online=connected,
         actions_available=any(a["enabled"] for a in actions),
-        reason=None
-        if connected
-        else "Connect this character in World to use game actions",
+        reason=(
+            None if connected else "Connect this character in World to use game actions"
+        ),
     )
     recovery_actions = (
         [
@@ -283,34 +299,20 @@ def decorate_reward_names(db, sections):
             }
 
 
-def decorate_achievement_zones(db, cards, definitions):
+def decorate_achievement_zones(db, cards, definitions, dungeons):
     """Group dungeon achievements by their native public entry geography."""
     names_row = db.execute(
         "SELECT value FROM settings WHERE name='admin_map_names'"
     ).fetchone()
     names = names_row["value"] if names_row else {}
-    dungeon_rows = db.execute(
-        "SELECT c.configuration->'route'->>'definition_id' AS dungeon_id,"
-        "c.configuration->'route'->>'entry_map_id' AS map_id,"
-        "c.configuration->'compiled_plan' AS plan FROM dungeon_runtime_configurations c "
-        "JOIN dungeon_runtime_active_configurations a USING(route_key,policy_version)"
-    ).fetchall()
     dungeon_levels = {
-        int(row["dungeon_id"]): max(
-            (
-                member["native_max_level"]
-                for room in (row["plan"] or {}).get("rooms", [])
-                for member in room.get("monsters", [])
-                if type(member.get("native_max_level")) is int
-            ),
-            default=0,
-        )
-        for row in dungeon_rows
+        row["dungeon_id"]: row["level"]
+        for row in dungeons
         if row["dungeon_id"] is not None
     }
     dungeon_maps = {
-        int(row["dungeon_id"]): int(row["map_id"])
-        for row in dungeon_rows
+        row["dungeon_id"]: row["map_id"]
+        for row in dungeons
         if row["dungeon_id"] is not None and row["map_id"] is not None
     }
     definitions_by_key = {row["key"]: row["definition"] for row in definitions}

@@ -129,6 +129,196 @@ class MonsterRemovalEcologyTests(PostgresCase):
             locate=self._locate if locate is None else locate,
         )
 
+    def test_kelba_story_room_excludes_only_its_registered_roster(self):
+        import json
+        from pathlib import Path
+
+        path = Path(__file__).parents[1] / "wakfu_server/maps/owned_story_profiles"
+        config = json.loads((path / "kelba-convoy-947.configuration.json").read_text())
+        with self.store.connection() as db:
+            db.execute(
+                "INSERT INTO dungeon_runtime_configurations(route_key,policy_version,configuration) "
+                "VALUES(%s,%s,%s) ON CONFLICT DO NOTHING",
+                (config["route"]["key"], config["version"], Jsonb(config)),
+            )
+            policy = config["context_policy"]
+            db.execute(
+                "INSERT INTO dungeon_context_policy_versions(" + ",".join(policy) + ") "
+                "VALUES(" + ",".join(["%s"] * len(policy)) + ") ON CONFLICT DO NOTHING",
+                tuple(policy.values()),
+            )
+        self._check_registered_room(
+            config["route"], (3565, 3565, 3566, 3566, 3567, 3567, 3589), config=config
+        )
+
+    def test_kelba_cro_cave_room_leaves_same_instance_wildlife_in_ecology(self):
+        # D88 room one at map 153. A regular room's receipt remains sufficient
+        # even when its run predates the versioned story controller.
+        route = dict(
+            template_id=88,
+            definition_id=88,
+            entry_map_id=949,
+            entry_object_id=25129,
+            destination_id=2180,
+            start_map_id=153,
+        )
+        self._check_registered_room(route, (1152, 1152, 1153, 1153, 1155, 1155))
+
+    def _check_registered_room(self, route, roster, *, config=None):
+        from collections import Counter
+        from wakfu_server import (
+            dungeon_progression,
+            dungeon_runtime_config,
+            ecology_population,
+        )
+        from wakfu_server.npc_actor_identity import allocate_block
+
+        self.map_id = route["start_map_id"]
+        family = REFERENCES[roster[0]]["family_id"]
+        self._limit(family, 1, 1)
+        with self.store.connection() as db:
+            party = db.execute(
+                "INSERT INTO player_parties(leader_id,dungeon_solo) VALUES(%s,true) RETURNING id",
+                (self.character["id"],),
+            ).fetchone()["id"]
+            db.execute(
+                "INSERT INTO player_party_members(character_id,party_id) VALUES(%s,%s)",
+                (self.character["id"], party),
+            )
+            self.instance_id = db.execute(
+                "INSERT INTO dungeon_instances(party_id,party_revision,created_by_character_id,"
+                "template_id,definition_id,entry_map_id,entry_object_id,entry_destination_id,"
+                "start_map_id,context_route_key,context_policy_version) "
+                "VALUES(%s,1,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING instance_id",
+                (
+                    party,
+                    self.character["id"],
+                    route["template_id"],
+                    route["definition_id"],
+                    route["entry_map_id"],
+                    route["entry_object_id"],
+                    route["destination_id"],
+                    self.map_id,
+                    route.get("key"),
+                    config["version"] if config else None,
+                ),
+            ).fetchone()["instance_id"]
+            db.execute(
+                "INSERT INTO dungeon_instance_members(instance_id,party_id,character_id,"
+                "session_generation,party_revision,role) VALUES(%s,%s,%s,'removal-generation',1,'leader')",
+                (self.instance_id, party, self.character["id"]),
+            )
+            if config:
+                plan = dungeon_runtime_config.plan_from_configuration(config)
+                dungeon_progression.initialize_run(db, self.instance_id, party, plan)
+            else:
+                monsters = [
+                    dict(ref_id=ref, count=count)
+                    for ref, count in Counter(roster).items()
+                ]
+                db.execute(
+                    "INSERT INTO dungeon_room_runs(instance_id,party_id,catalog_hash,rooms) "
+                    "VALUES(%s,%s,%s,%s)",
+                    (
+                        self.instance_id,
+                        party,
+                        "0" * 64,
+                        Jsonb([dict(order=1, monsters=monsters)]),
+                    ),
+                )
+            first = allocate_block(db, len(roster))
+            members = [
+                self._member(ref, x=i, actor_id=-(first + i))
+                for i, ref in enumerate(roster)
+            ]
+            key = self.groups.register_transaction(
+                db, self.map_id, self.instance_id, 90301, members
+            )
+            db.execute(
+                "INSERT INTO dungeon_room_spawn_receipts(instance_id,room_order,asset_map_id,group_id) "
+                "VALUES(%s,1,%s,90301)",
+                (self.instance_id, self.map_id),
+            )
+        other = self._group(90302, [self._member(roster[0], x=8)])
+        before = self._state()
+        lease = self._lease(key)
+        with self.store.connection() as db:
+            result = ecology_population.snapshot(
+                db, *key[:2], kinds=("monster",), locate=self._locate
+            )
+        self.assertEqual(result["regions"][self.region_id]["monster"], {family: 1})
+        self.assertEqual(
+            self._finish(lease), dict(applied=True, receipts=[], packets=[])
+        )
+        self.assertFalse(self._finish(lease)["applied"])
+        self.assertEqual(self._status(key), "defeated")
+        self.assertEqual(self._state(), before)
+        self.assertFalse(self._receipts())
+        (receipt,) = self._finish(self._lease(other))["receipts"]
+        self.assertEqual(receipt["evidence"]["before_population"], 1)
+
+    def test_kelba_bait_owner_group_never_changes_wild_population_or_affinity(self):
+        from wakfu_server import ecology_population
+        from wakfu_server.achievements import source_quest_encounters as source, storage
+        from wakfu_server.npc_actor_identity import allocate_block
+
+        self.map_id, self.instance_id = 943, 0
+        family = REFERENCES[1152]["family_id"]
+        self._limit(family, 4, 4)
+        with self.store.connection() as db:
+            first = allocate_block(db, 6)
+            members = [
+                self._member(ref, x=i, actor_id=-(first + i))
+                for i, ref in enumerate((1152, 1153, 1152, 1152, 1152, 1152))
+            ]
+            key = (self.map_id, self.instance_id, 90123)
+            owner = self.character["id"]
+            payload = dict(
+                schema=source.SCHEMA,
+                owner=owner,
+                binding="kelba-mercenary-2558-5074",
+                group_key=list(key),
+                members=members[:2],
+            )
+            for member in members[:2]:
+                storage.record_event(
+                    db, owner, f"quest-source-actor:{-member['id']}", payload
+                )
+            self.groups.register_transaction(db, *key, members[:2])
+            wild = self.groups.register_transaction(db, *key[:2], 90124, members[2:])
+
+        def population():
+            with self.store.connection() as db:
+                result = ecology_population.snapshot(
+                    db, *key[:2], kinds=("monster",), locate=self._locate
+                )
+            return result["regions"][self.region_id]["monster"][family]
+
+        before = self._state()
+        self.assertEqual(population(), 4)
+        self.assertTrue(self._finish(self._lease(key), defeated=False)["applied"])
+        self.assertEqual(self._status(key), "available")
+        lease = self._lease(key)
+        self.assertEqual(population(), 4)
+        with patch.object(
+            monster_removal_ecology, "snapshot", side_effect=AssertionError
+        ):
+            self.assertEqual(
+                self._finish(lease), dict(applied=True, receipts=[], packets=[])
+            )
+            self.assertFalse(self._finish(lease)["applied"])
+        self.assertEqual(self._status(key), "defeated")
+        self.assertEqual(population(), 4)
+        self.assertEqual(self._state(), before)
+        self.assertFalse(self._receipts())
+        with self.store.connection() as db:
+            self.assertTrue(source.admit(db, self.character, members[:2], key))
+        result = self._finish(self._lease(wild))
+        (receipt,) = result["receipts"]
+        self.assertEqual(receipt["evidence"]["before_population"], 4)
+        self.assertEqual(receipt["evidence"]["after_population"], 0)
+        self.assertLess(receipt["requested_delta"], 0)
+
     def test_overpopulation_removal_awards_balance_with_owner_absolute_packet_and_info(
         self,
     ):
@@ -154,7 +344,7 @@ class MonsterRemovalEcologyTests(PostgresCase):
             self.character["id"], int.from_bytes(result["packets"][0][1][:8], "big")
         )
         self.assertIn(
-            "mejora el equilibrio",
+            "improved the balance",
             result["packets"][1][1].decode("utf-8", errors="ignore"),
         )
         self.assertEqual(

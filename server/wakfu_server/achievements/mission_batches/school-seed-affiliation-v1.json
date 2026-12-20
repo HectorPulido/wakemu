@@ -1,0 +1,13 @@
+{
+  "schema": "wakemu.mission-bundle-v1",
+  "id": "school-seed-affiliation-v1",
+  "native_metadata_revision": "3d1e48353eef085e9d2159340ea170ac51d6a878093e90f1214a60ab2eed4a06",
+  "minimum_schema": 388,
+  "entries": [
+    {
+      "kind": "encounter_roles",
+      "path": "wakfu_server/maps/owned_story_profiles/huppermage-seed-1018.roles.json",
+      "sha256": "b43182e3cc64538b34077b8a5ea58ea72f47894d66d641ea479443850c42225d"
+    }
+  ]
+}

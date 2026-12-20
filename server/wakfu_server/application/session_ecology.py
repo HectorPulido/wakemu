@@ -30,12 +30,12 @@ class EcologySessionMixin:
 
     def artifact_failure_message(self, error):
         messages = {
-            "hammer_unavailable": "El martillo todavía no puede despejar estas rocas.",
-            "position": "Acércate al punto de uso del artefacto.",
+            "hammer_unavailable": "The hammer cannot clear these rocks yet.",
+            "position": "Move closer to use the artifact.",
         }
         return messages.get(
             getattr(error, "public_code", None),
-            "No se pudo usar el artefacto. Inténtalo de nuevo.",
+            "Could not use the artifact. Please try again.",
         )
 
     def artifact_position_allowed(self, owner):
@@ -639,7 +639,7 @@ class EcologySessionMixin:
             return
         try:
             if self.state.fight is not None:
-                raise ValueError("La cosecha requiere estar fuera del combate")
+                raise ValueError("Finish combat before harvesting.")
 
             def resume_dungeon_resource_group(db, instance_id):
                 from wakfu_server import dungeon_runtime
@@ -744,7 +744,7 @@ class EcologySessionMixin:
 
         try:
             if self.state.fight is not None:
-                raise ValueError("Sal del combate para recolectar")
+                raise ValueError("Finish combat before harvesting.")
             self.cancel_flora()
 
             def reachable_flora(current, resource):
@@ -814,6 +814,7 @@ class EcologySessionMixin:
                     prepared["resource"],
                     dict(
                         prepared["rule"],
+                        action_id=self.state.flora_ticket["action_id"],
                         duration_ms=self.state.flora_ticket["duration_ms"],
                     ),
                 ),
@@ -872,7 +873,7 @@ class EcologySessionMixin:
                 self.state.bag_session is not None and self.state.ranch_session is None
             ):
                 raise ValueError(
-                    "La recolección requiere estar fuera del combate y del merkasaco"
+                    "Finish combat and leave your Haven Bag before harvesting."
                 )
             if self.state.ranch_session is not None:
                 self.state.ranch_session.validate_lease(self.state.generation)
@@ -949,7 +950,7 @@ class EcologySessionMixin:
                 self.state.service,
                 674,
                 self.runtime.wire.chat(
-                    dict(self.state.character, name="Consola local"), str(error)
+                    dict(self.state.character, name="Local console"), str(error)
                 ),
             )
         return DispatchResult.FALLTHROUGH
@@ -1111,7 +1112,7 @@ class EcologySessionMixin:
                 self.state.service,
                 674,
                 self.runtime.wire.chat(
-                    dict(self.state.character, name="Consola local"), str(error)
+                    dict(self.state.character, name="Local console"), str(error)
                 ),
             )
         return DispatchResult.FALLTHROUGH

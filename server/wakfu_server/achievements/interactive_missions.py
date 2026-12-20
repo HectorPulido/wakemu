@@ -2,6 +2,7 @@
 
 Bindings are reconstructed policy; importing client text alone never enables one.
 """
+
 import struct
 
 from . import mission_progress, storage
@@ -49,7 +50,9 @@ def _visual(character_id, object_id, script_id):
     return [_script_packet(character_id, object_id, script_id)]
 
 
-def interact(store, account_id, generation, location, body, *, loaded, blocked):
+def interact(
+    store, account_id, generation, location, body, *, loaded, blocked, crossed=()
+):
     """Apply one configured world action inside the normal authenticated session."""
     from wakfu_server.paid_containers import _leased_owner
     from wakfu_server.environment_interactions import _guard
@@ -107,6 +110,18 @@ def interact(store, account_id, generation, location, body, *, loaded, blocked):
             and abs(location["x"] - rule["x"]) + abs(location["y"] - rule["y"])
             <= rule["max_distance"]
         )
+        # The client sends WALKON during the animation, after the server has
+        # committed the endpoint. Require the exact trigger floor on that walk.
+        if (
+            not allowed_position
+            and action == 5
+            and rule["object_type"] == "PositionTrigger"
+        ):
+            allowed_position = (
+                location["x"],
+                location["y"],
+                location["z"],
+            ) in crossed and not native_approaches.isdisjoint(crossed)
         if (
             interaction["type"] != rule["object_type"]
             or any(interaction[k] != rule[k] for k in ("x", "y", "z"))
@@ -114,6 +129,20 @@ def interact(store, account_id, generation, location, body, *, loaded, blocked):
         ):
             raise ValueError("Mission object is unavailable or out of range")
         before = storage.load_locked(db, character["id"])
+        if (rule["quest_id"], rule["objective_id"]) == (1513, 2832):
+            from . import latatouille
+
+            # The descriptor checks the payment, not the journal's collection step.
+            if not latatouille.matches_payment(rule):
+                raise ValueError("Invalid Latatouille storeroom binding")
+            if 2831 not in before["objectives"]:
+                return dict(
+                    applied=False,
+                    handled=False,
+                    packets=[],
+                    character=character,
+                    completed=[],
+                )
         now_ms = int(store.now().timestamp() * 1000)
         native_criterion = rule.get("native_criterion", "")
         if native_criterion:
@@ -149,9 +178,11 @@ def interact(store, account_id, generation, location, body, *, loaded, blocked):
                 applied=bool(recovery),
                 handled=bool(visual or recovery),
                 packets=visual + recovery,
-                character=store.character(account_id, location["id"], db)
-                if recovery
-                else character,
+                character=(
+                    store.character(account_id, location["id"], db)
+                    if recovery
+                    else character
+                ),
                 completed=[],
             )
         try:
@@ -228,10 +259,38 @@ def interact(store, account_id, generation, location, body, *, loaded, blocked):
             (),
             now_ms=now_ms,
         )
+        packets = visual + payment_packets + outcome["packets"]
+        if (rule["map_id"], object_id, rule["quest_id"], rule["objective_id"]) == (
+            1146,
+            28509,
+            3692,
+            7652,
+        ):
+            from wakfu_server.native_generic_reward_stages import (
+                sleeping_dreggon_packet,
+            )
+
+            packets.append(sleeping_dreggon_packet())
+        # The Schnek entrance has a faint off-center hit area on the cliff.
+        if (rule["map_id"], object_id, rule["quest_id"], rule["objective_id"]) == (
+            1118,
+            27549,
+            3228,
+            6750,
+        ):
+            from wakfu_server.ecology_feedback import information
+
+            packets.append(
+                information(
+                    "Stand at (9, -160) on Wild Beach. Right-click the cliff just above "
+                    "and to the right of your feet. Choose the eye to inspect the holes, "
+                    "then return here later with the Rikiki Wand."
+                )
+            )
         return dict(
             applied=True,
             handled=True,
-            packets=visual + payment_packets + outcome["packets"],
+            packets=packets,
             completed=outcome["completed"],
             character=store.character(account_id, location["id"], db),
         )

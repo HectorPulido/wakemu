@@ -3,7 +3,7 @@
 import logging
 from wakfu_server.objectives import lenaldix_expedition
 
-from . import service
+from . import quest_source_waves, service
 
 
 def settle_participants(
@@ -73,6 +73,24 @@ def settle_participants(
         actor = fight.actors.get(identity)
         if actor is None:
             raise ValueError("Durable achievement participant is missing")
+        # Losses normally have no quest effects. A personal wave challenge
+        # must reset in the same transaction which releases its group.
+        if (
+            actor.team != fight.winner
+            and not is_rift
+            and quest_source_waves.candidate(original_monsters)
+        ):
+            from . import source_quest_encounters
+
+            packets = source_quest_encounters.settle(
+                db,
+                store,
+                store.character(owner, identity, db),
+                fight,
+                original_monsters,
+            )
+            if packets:
+                by_owner.setdefault(owner, []).extend(packets)
         if (
             member.get("withdrawn", False)
             or getattr(actor, "pve_withdrawn", False)
