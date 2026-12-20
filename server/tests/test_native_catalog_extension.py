@@ -1,8 +1,9 @@
-"""Append-only immutable catalog staging on small isolated PostgreSQL releases."""
+"""Immutable catalog staging on small isolated PostgreSQL releases."""
 import hashlib
 import json
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 from postgres_case import PostgresCase
 from tools.extend_native_catalogs import stage_extension
@@ -11,6 +12,19 @@ from tools.import_native_catalogs import (
     release_revision,
     source_manifest,
 )
+from wakfu_server.native_shared_storage import copy_records
+
+
+def fail_after_copy(target):
+    """Fail after a real write even when native_catalog_records is a view."""
+
+    def copy_then_fail(db, revision, path, records):
+        count = copy_records(db, revision, path, records)
+        if path == target and count:
+            raise RuntimeError("intentional catalog extension failure")
+        return count
+
+    return patch("tools.extend_native_catalogs.copy_records", new=copy_then_fail)
 
 
 class NativeCatalogExtensionPostgresTests(PostgresCase):
@@ -82,16 +96,11 @@ class NativeCatalogExtensionPostgresTests(PostgresCase):
         )
 
     def test_failed_append_rolls_back_entire_clone_without_touching_old_release(self):
-        with self.store.connection() as db:
-            db.execute(
-                """CREATE FUNCTION reject_extension() RETURNS trigger LANGUAGE plpgsql AS $$
-                BEGIN IF NEW.path='native-common-spell-casting-roots.json' THEN
-                RAISE EXCEPTION 'intentional extension failure'; END IF; RETURN NEW; END $$"""
-            )
-            db.execute(
-                "CREATE TRIGGER reject_extension BEFORE INSERT ON native_catalog_records FOR EACH ROW EXECUTE FUNCTION reject_extension()"
-            )
-        with self.assertRaisesRegex(Exception, "intentional extension failure"):
+        with fail_after_copy(
+            "native-common-spell-effect-trees.json"
+        ), self.assertRaisesRegex(
+            RuntimeError, "intentional catalog extension failure"
+        ):
             stage_extension(self.store.database, self.base, self.additions)
         self.assertEqual(
             1, self.query("SELECT count(*) AS n FROM native_catalog_releases")[0]["n"]
@@ -134,6 +143,32 @@ class NativeCatalogReplacementPostgresTests(PostgresCase):
     def query(self, sql, params=()):
         with self.store.connection() as db:
             return db.execute(sql, params).fetchall()
+
+    def test_combined_append_and_replacement_copy_only_each_documents_records(self):
+        result = stage_extension(
+            self.store.database,
+            self.base,
+            {"added.json": b'{"spells":{"21":{"id":21}}}'},
+            replacements={"base.json": self.new},
+        )
+        receipt = result["receipt"]
+        self.assertEqual(receipt["records"], 4)
+        self.assertEqual(receipt["added_paths"], ["added.json"])
+        self.assertEqual(receipt["replaced_paths"], ["base.json"])
+        rows = self.query(
+            "SELECT path,collection,record_key,payload FROM native_catalog_records "
+            "WHERE revision=%s ORDER BY path,record_key",
+            (receipt["revision"],),
+        )
+        self.assertEqual(
+            [(r["path"], r["collection"], r["record_key"], r["payload"]) for r in rows],
+            [
+                ("added.json", "spells", "21", {"id": 21}),
+                ("base.json", "items", "10", {"id": 10, "enabled": True}),
+                ("base.json", "items", "11", {"id": 11}),
+                ("kept.json", "spells", "7", {"id": 7, "unchanged": True}),
+            ],
+        )
 
     def test_explicit_replacement_reindexes_only_target_and_is_idempotent(self):
         result = stage_extension(
@@ -194,16 +229,9 @@ class NativeCatalogReplacementPostgresTests(PostgresCase):
         )
 
     def test_failed_replacement_rolls_back_complete_clone_and_keeps_activation(self):
-        with self.store.connection() as db:
-            db.execute(
-                """CREATE FUNCTION reject_replacement() RETURNS trigger LANGUAGE plpgsql AS $$
-                BEGIN IF NEW.path='base.json' AND NEW.record_key='11' THEN
-                RAISE EXCEPTION 'intentional replacement failure'; END IF; RETURN NEW; END $$"""
-            )
-            db.execute(
-                "CREATE TRIGGER reject_replacement BEFORE INSERT ON native_catalog_records FOR EACH ROW EXECUTE FUNCTION reject_replacement()"
-            )
-        with self.assertRaisesRegex(Exception, "intentional replacement failure"):
+        with fail_after_copy("base.json"), self.assertRaisesRegex(
+            RuntimeError, "intentional catalog extension failure"
+        ):
             stage_extension(
                 self.store.database, self.base, {}, replacements={"base.json": self.new}
             )

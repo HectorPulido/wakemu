@@ -136,7 +136,7 @@ def stage_extension(database, base_manifest, additions, *, replacements=None):
                         len(records[path]),
                     ),
                 )
-                copy_records(db, revision, path, records)
+                copy_records(db, revision, path, records[path])
         elif (
             present["document_count"] != len(full)
             or present["source_bytes"] != source_bytes
