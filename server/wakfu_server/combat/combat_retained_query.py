@@ -357,6 +357,36 @@ _SCALAR_GATEWAY_METHODS = tuple(
     )
     for name in names
 )
+_SCALAR_METHODS = _SCALAR_ROW_METHODS + _SCALAR_GATEWAY_METHODS
+_SCALAR_MAPS = ("native_retained_records", "state_wire_payloads", *SOURCE_MAPS)
+_SCALAR_READERS = (
+    "__getitem__",
+    "get",
+    "__iter__",
+    "__getattribute__",
+    "__getattr__",
+    "__contains__",
+    "keys",
+    "items",
+    "values",
+    "__len__",
+)
+
+
+def _native_scalar_maps(fields):
+    # Check fresh instance attributes on each read, including an override
+    # installed since the last query. Never iterate the record populations.
+    for name in _SCALAR_MAPS:
+        mapping = fields[name]
+        if type(mapping) is not OwnedMap:
+            return False
+        attributes = vars(mapping)
+        if type(attributes) is dict:
+            if not attributes.keys().isdisjoint(_SCALAR_READERS):
+                return False
+        elif any(reader in attributes for reader in _SCALAR_READERS):
+            return False
+    return True
 
 
 def _row_scalar_proof(row, *, source, native_methods):
@@ -390,10 +420,11 @@ def _row_scalar_proof(row, *, source, native_methods):
 def _selected_scalars(fight, routing, ids, manager_id=None):
     # No custom comparison/getter may mutate the locator while a selected
     # view is constructed. Inspect only values these validators will read.
-    native_methods = all(
-        getattr(kind, name) is method
-        for kind, name, method in _SCALAR_ROW_METHODS + _SCALAR_GATEWAY_METHODS
-    )
+    native_methods = True
+    for kind, name, method in _SCALAR_METHODS:
+        if getattr(kind, name) is not method:
+            native_methods = False
+            break
     from .combat_selected_scalar_proof import (
         SelectedScalarProofs,
         record_observed,
@@ -406,25 +437,7 @@ def _selected_scalars(fight, routing, ids, manager_id=None):
     native_maps = (
         native_methods
         and "__getattr__" not in OwnedMap.__dict__
-        and all(
-            type(routing.fields[name]) is OwnedMap
-            and not any(
-                reader in vars(routing.fields[name])
-                for reader in (
-                    "__getitem__",
-                    "get",
-                    "__iter__",
-                    "__getattribute__",
-                    "__getattr__",
-                    "__contains__",
-                    "keys",
-                    "items",
-                    "values",
-                    "__len__",
-                )
-            )
-            for name in ("native_retained_records", "state_wire_payloads", *SOURCE_MAPS)
-        )
+        and _native_scalar_maps(routing.fields)
     )
     if (
         type(routing) is IndexedRouting

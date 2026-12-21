@@ -73,9 +73,34 @@ internal static class AoeQualityCases
         Scene("empty-neighbor-center",circle1,new[]{F(2,1,0,0),F(3,1,2,0),F(4,1,1,1)},3);
         Scene("friendly-fire",circle1,new[]{F(2,1,0,0),F(3,1,1,0),F(4,1,0,1),F(5,0,0,-1)},2,true);
         Scene("large-body-counted-once",circle1,new[]{F(2,1,0,0,1),F(3,1,4,0),F(4,1,6,0)},2);
+        Scene("clipped-edge-body",circle1,new[]{F(2,1,-3,0,1)},1);
         Scene("circle-radius-two-gap",circle2,new[]{F(2,1,0,0),F(3,1,4,0)},2);
         Scene("cross-radius-two-gap",cross2,new[]{F(2,1,0,0),F(3,1,4,0)},2);
         Scene("diagonal-radius-two-gap",diagonal2,new[]{F(2,1,0,0),F(3,1,4,4)},2);
+        // Neither enemy anchor has an edge to the central column. Both floors
+        // cover two targets in XY, but only the upper floor is in sight.
+        var layered = JsonSerializer.SerializeToElement(new {
+            protocol=1, requestId="layered-fixed-area", source=new { actorId=1L, turnId=1 },
+            board=new {
+                cells=new[]{new[]{2,-3,1},new[]{0,0,0},new[]{4,0,0},new[]{2,0,-1},new[]{2,0,1}}
+                    .Select((xyz,id)=>new{id,xyz}).ToArray(),
+                edges=Array.Empty<int[]>(),
+                actors=Enumerable.Range(0,3).Select(i=>new {
+                    id=i+1, team=i==0?0:1, cell=i, hp=100, maxHp=100, ap=i==0?3:0, mp=0, physicalRadius=0
+                }).ToArray(),
+                lineOfSight=new[]{new object[]{0,1,true},new object[]{0,2,true},
+                    new object[]{0,3,false},new object[]{0,4,true}}
+            },
+            spells=new[]{new{id=7801,grade=1,cost=3,minRange=1,maxRange=12,damage=20,needsLineOfSight=true,
+                rows=new[]{new{kind="damage",amount=20,target="enemy",nativeInArea=true,
+                    nativeAreaCenterOnCaster=false,nativeAreaUseTargetRadius=true,
+                    fixedCells=cross2.Select(o=>new[]{o.Item1,o.Item2}).ToArray()}}}},
+            native=new{usage=Array.Empty<object>()},limits=new{budgetMs=1000}
+        });
+        var chosen = JsonSerializer.SerializeToElement(Planner.Decide(layered)).GetProperty("action");
+        Check(chosen.GetProperty("type").GetString()=="cast"
+            && chosen.GetProperty("target").EnumerateArray().Select(v=>v.GetInt32()).SequenceEqual(new[]{2,0,1}),
+            "native fixed areas invert XY offsets across elevations and retain per-floor sight");
         using(MapGeometry.BeginScope(new GeometryContext(cells,edges)))
         {
             var caster=F(1,0,2,-4);var foes=new[]{F(2,1,0,0),F(3,1,4,0)};

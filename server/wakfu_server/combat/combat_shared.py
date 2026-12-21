@@ -1102,6 +1102,37 @@ class Registry:
                     incident.result(sequence)
                 return sequence
 
+    @staticmethod
+    def _server_turn_authorized(shared, actor):
+        """Recheck current control on the live fight before adopting any proposal."""
+        from .combat_effective_control import effective_server_controlled
+
+        fight = shared.fight
+        if not effective_server_controlled(fight, actor):
+            from .combat_automatic_npc_turn import requires_automatic_npc_turn_end
+
+            return requires_automatic_npc_turn_end(fight, actor)
+        if not actor.controlled:
+            return True
+
+        # Transfer and AI effects preserve the player's original ownership.
+        # Friendly duel opt-in remains scoped to the authenticated bot and its
+        # registered summons, including after a shared fight is restored.
+        bot_id = (shared.join_context or {}).get("ai_bot_character_id")
+        native_bot = getattr(fight, "native_friendly_duel_ai_character_id", None)
+        if not getattr(shared, "is_duel", False):
+            return bot_id is None and native_bot is None
+        from .combat_npc_controller_policy import npc_controller_routes_ai
+
+        return (
+            type(bot_id) is int
+            and bot_id == native_bot
+            and (
+                actor.id == bot_id
+                or npc_controller_routes_ai(fight, actor, required_bot_id=bot_id)
+            )
+        )
+
     def execute_prepared_server(self, fight_id, actor_id, transition, **publication):
         """Publish an already-private native pair through the ordinary boundary.
 
@@ -1153,26 +1184,10 @@ class Registry:
                 if expected_sequence != shared.sequence:
                     raise ValueError("Stale server combat sequence")
                 actor = shared.fight.current
-                bot_id = (shared.join_context or {}).get("ai_bot_character_id")
-                is_friendly_bot = (
-                    actor is not None
-                    and getattr(shared, "is_duel", False)
-                    and type(bot_id) is int
-                )
-                if is_friendly_bot:
-                    from .combat_effective_control import effective_server_controlled
-                    from .combat_npc_controller_policy import npc_controller_routes_ai
-
-                    is_friendly_bot = (
-                        actor.id == bot_id
-                        or npc_controller_routes_ai(
-                            shared.fight, actor, required_bot_id=bot_id
-                        )
-                    ) and effective_server_controlled(shared.fight, actor)
                 if (
                     actor is None
                     or actor.id != actor_id
-                    or (actor.controlled and not is_friendly_bot)
+                    or not self._server_turn_authorized(shared, actor)
                 ):
                     raise ValueError("Not current server-controlled turn")
                 if _prepared_transition is not None:
@@ -1438,10 +1453,10 @@ class Registry:
 
             if actor is None or effective_input_owner(shared.fight, actor) is None:
                 return False, None
-            from .combat_background_work import NATIVE_WORK
+            from .combat_background_work import TURN_EXPIRY_WORK
             from .combat_turn_expiry import TurnExpiryWork
 
-            work = NATIVE_WORK if work is None else work
+            work = TURN_EXPIRY_WORK if work is None else work
             operation = TurnExpiryWork(self, shared, session, now_ms)
             shared.turn_expiry_work = operation
             try:
@@ -1822,9 +1837,9 @@ class Registry:
                 shared.reconnect_remaining_turn_seconds = None
             shared.participants[session.account_id] = session
             if fresh_world:
-                shared.pending_world_recoveries[session.account_id] = (
-                    PendingWorldRecovery(session, fight_id)
-                )
+                shared.pending_world_recoveries[
+                    session.account_id
+                ] = PendingWorldRecovery(session, fight_id)
             if recover_disconnected:
                 paused_at = getattr(shared, "reconnect_placement_paused_at", None)
                 if paused_at is not None:
@@ -1851,9 +1866,9 @@ class Registry:
             shared.reconnect_presentations.pop(session.account_id, None)
             shared.completed_reconnect_presentations.pop(session.account_id, None)
             if prepared.presentation is not None:
-                shared.reconnect_presentations[session.account_id] = (
-                    PendingBirthPresentation.bind(session, prepared.presentation)
-                )
+                shared.reconnect_presentations[
+                    session.account_id
+                ] = PendingBirthPresentation.bind(session, prepared.presentation)
             shared.outboxes[session.account_id] = deque(
                 [Batch(shared.sequence, packets, public_events=False)]
             )
@@ -1868,10 +1883,10 @@ class Registry:
                 shared.reconnect_presentations.pop(account, None)
                 shared.completed_reconnect_presentations.pop(account, None)
                 if account in staged_presentations:
-                    shared.reconnect_presentations[account] = (
-                        PendingBirthPresentation.bind(
-                            owner, staged_presentations[account]
-                        )
+                    shared.reconnect_presentations[
+                        account
+                    ] = PendingBirthPresentation.bind(
+                        owner, staged_presentations[account]
                     )
                 shared.outboxes[account] = deque(
                     [Batch(shared.sequence, owner_packets, public_events=False)]

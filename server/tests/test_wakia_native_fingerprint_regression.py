@@ -6,11 +6,20 @@ import unittest
 import hashlib
 import io
 import tracemalloc
+import weakref
 from unittest.mock import patch
 
+from wakfu_server.wakia_bridge.wakfu_ai.context.native_context import (
+    NativeGraph,
+    _instance_fields,
+    encode_bytes,
+)
 from wakfu_server.wakia_bridge.wakfu_ai.context.native_fingerprint import (
     fingerprint,
     _CompletePickler,
+    _terrain_prefix,
+    NativeLineages,
+    lineage_scope,
 )
 from wakfu_server.wakia_bridge.wakfu_ai.native.native_deadline import bounded
 
@@ -157,6 +166,152 @@ class NativeFingerprintTests(unittest.TestCase):
         before = fingerprint(value)
         value.bytes[0] = 0
         self.assertNotEqual(before, fingerprint(value))
+
+    def test_tracked_row_keeps_logical_owner_position_and_extra_fields(self):
+        from wakfu_server.combat_retained_collections import (
+            RetainedCollections,
+            TrackedRow,
+        )
+
+        owner = RetainedCollections()
+        row = TrackedRow(owner, 23, {"uid": 23})
+        row._owner_anchor = owner
+        row.future = {"revision": 1}
+        fields = _instance_fields(row)
+        self.assertEqual(list(fields), ["owner", "uid", "future"])
+        self.assertIs(fields["owner"], owner)
+        graph = NativeGraph(encode_bytes([row, owner]))
+        row_ref, owner_ref = graph.root["items"]
+        self.assertEqual(graph.resolve(row_ref)["fields"]["owner"], owner_ref)
+        before = fingerprint(row)
+        row.future["revision"] += 1
+        self.assertNotEqual(before, fingerprint(row))
+        before = fingerprint(row)
+        owner.valid = False
+        self.assertNotEqual(before, fingerprint(row))
+        before = fingerprint(row)
+        row.owner = None
+        self.assertNotEqual(before, fingerprint(row))
+        self.assertIs(_instance_fields(row)["_owner_anchor"], owner)
+
+    def test_source_row_ignores_only_exact_derived_scalar_eligibility(self):
+        from wakfu_server.combat_source_parent_index import OwnedStateSourceRow
+
+        row = OwnedStateSourceRow(state_uid=7)
+        before, wire = fingerprint(row), encode_bytes(row)
+        for proof in (True, False, None):
+            row._scalar_eligibility = proof
+            self.assertEqual(before, fingerprint(row))
+            self.assertEqual(wire, encode_bytes(row))
+        row._scalar_eligibility = 1
+        self.assertNotEqual(before, fingerprint(row))
+        self.assertNotEqual(wire, encode_bytes(row))
+        row["state_uid"] = 8
+        self.assertIsNone(row._scalar_eligibility)
+        self.assertNotEqual(before, fingerprint(row))
+        self.assertNotEqual(wire, encode_bytes(row))
+
+    def test_weak_reference_includes_referent_and_function_without_calling_it(self):
+        class Owner:
+            revision = 1
+
+        calls = []
+
+        def callback(reference):
+            calls.append(reference)
+
+        owner = Owner()
+        reference = weakref.ref(owner, callback)
+        before = fingerprint(reference)
+        self.assertEqual(before, fingerprint(reference))
+        self.assertNotEqual(before, fingerprint(weakref.ref(owner)))
+        owner.revision += 1
+        self.assertNotEqual(before, fingerprint(reference))
+        self.assertEqual(calls, [])
+
+
+class TerrainFingerprintTests(unittest.TestCase):
+    def setUp(self):
+        from wakfu_server.combat_geometry_snapshot import ImmutableTerrainSet
+        from wakfu_server.combat_runtime_messages import RuntimeMessages
+        from wakfu_server.combat_state import Fight
+
+        self.terrain = ImmutableTerrainSet
+        self.cells = [(x, 0, 0) for x in range(1024)]
+        self.fight = Fight.__new__(Fight)
+        self.fight.walkable = self.terrain(self.cells)
+        self.fight.edges = self.terrain(zip(self.cells, self.cells[1:]))
+        self.fight.position = self.cells[1]
+        self.fight.resources = [6, 4]
+        self.fight.alias = self.fight.resources
+        runtime = RuntimeMessages.__new__(RuntimeMessages)
+        runtime.fight = self.fight
+        self.graph = {"runtime": runtime, "callback_owner": runtime}
+        self.scope = NativeLineages()
+
+    def test_prefix_matches_two_full_dumps_and_preserves_cross_references(self):
+        with lineage_scope(self.scope):
+            prefix = _terrain_prefix(self.graph)
+            self.assertIsNotNone(prefix)
+            self.assertIs(_terrain_prefix(self.graph), prefix)
+            stream = io.BytesIO()
+            writer = _CompletePickler(stream, protocol=5)
+            writer.lineages = self.scope
+            writer.dump((self.fight.walkable, self.fight.edges))
+            writer.dump(self.graph)
+            original = fingerprint(self.graph)
+            self.assertEqual(original, hashlib.sha256(stream.getbuffer()).hexdigest())
+            self.fight.position = tuple(list(self.cells[1]))
+            self.assertNotEqual(original, fingerprint(self.graph))
+            self.fight.position = self.cells[1]
+            self.fight.resources[0] -= 1
+            self.assertNotEqual(original, fingerprint(self.graph))
+            self.fight.resources[0] += 1
+            self.assertEqual(original, fingerprint(self.graph))
+            self.fight.alias = list(self.fight.resources)
+            self.assertNotEqual(original, fingerprint(self.graph))
+
+    def test_replacement_eviction_and_concurrent_reads_are_isolated(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        with lineage_scope(self.scope):
+            original = fingerprint(self.graph)
+            edges = self.fight.edges
+            for length in (1, 2, 3):
+                self.fight.edges = self.terrain(
+                    zip(self.cells[:length], self.cells[1:])
+                )
+                self.assertNotEqual(original, fingerprint(self.graph))
+            self.fight.edges = edges
+            self.assertEqual(original, fingerprint(self.graph))
+
+        def read(index):
+            with lineage_scope(NativeLineages()):
+                return fingerprint(dict(self.graph, other=[index]))
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            self.assertEqual(
+                list(pool.map(read, range(12))), list(map(read, range(12)))
+            )
+
+    def test_mutable_and_custom_terrain_take_complete_path(self):
+        class CustomCell(tuple):
+            pass
+
+        self.assertIsNone(_terrain_prefix(self.graph))
+        with lineage_scope(self.scope):
+            self.fight.walkable = set(self.cells)
+            self.assertIsNone(_terrain_prefix(self.graph))
+            previous = fingerprint(self.graph)
+            self.fight.walkable.pop()
+            self.assertNotEqual(previous, fingerprint(self.graph))
+            cell = CustomCell((1025, 0, 0))
+            cell.metadata = []
+            self.fight.walkable = self.terrain([*self.cells, cell])
+            self.assertIsNone(_terrain_prefix(self.graph))
+            previous = fingerprint(self.graph)
+            cell.metadata.append(1)
+            self.assertNotEqual(previous, fingerprint(self.graph))
 
 
 if __name__ == "__main__":

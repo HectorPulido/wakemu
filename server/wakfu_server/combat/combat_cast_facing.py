@@ -13,6 +13,8 @@ import struct
 from functools import lru_cache
 from pathlib import Path
 from .combat_displacement_geometry import cardinal_vector
+from .combat_effective_control import effective_server_controlled
+from .combat_orientation import automatic_facing_locked
 
 DIRECTIONS = {(1, 0): 1, (0, 1): 3, (-1, 0): 5, (0, -1): 7}
 
@@ -34,6 +36,16 @@ def native_cast_facing():
     return result
 
 
+def _locked_npc(fight, caster):
+    # A server-generated 13494 can turn a fixed rig toward a missing idle
+    # clip. Keep voluntary casts and player-controlled summons independent.
+    return (
+        getattr(caster, "controlled", None) is False
+        and automatic_facing_locked(caster)
+        and effective_server_controlled(fight, caster)
+    )
+
+
 def mirror_cast_facing(caster, plan, *, fight=None, contracts=None):
     # Weapons have no casting-script contract; use the same requested default.
     record = (
@@ -53,6 +65,8 @@ def mirror_cast_facing(caster, plan, *, fight=None, contracts=None):
         return False  # aiL ignores the native NONE result.
     if fight is None or fight.actors.get(caster.id) is not caster:
         raise ValueError("Casting facing requires the actual registered preview actor")
+    if _locked_npc(fight, caster):
+        return False
     from .combat_carrying import set_registered_direction
 
     set_registered_direction(fight, caster, direction)
@@ -106,6 +120,8 @@ def finish_mirrored_cast_facing(
         return False
     if fight is None or fight.actors.get(caster.id) is not caster:
         raise ValueError("Casting finish facing requires the registered preview actor")
+    if _locked_npc(fight, caster):
+        return False
     dx, dy = _java_xy_delta(caster.position, plan["target"])
     direction = cast_direction(dx, dy, diagonals=False)
     if direction is None:

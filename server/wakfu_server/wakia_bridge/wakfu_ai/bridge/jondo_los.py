@@ -83,25 +83,7 @@ def casting_visible(
         endpoint = copy(targets[0])
         endpoint.position = tuple(target)
         height_view.actors[endpoint.id] = endpoint
-    excluded = getattr(fight, "native_qi_visibility_ignored_slots", None)
-    source_slot = getattr(sources[0], "native_obstacle_id", None)
-    if (
-        not isinstance(excluded, list)
-        or any(type(slot) is not int or not 0 <= slot <= 126 for slot in excluded)
-        or type(source_slot) is not int
-        or not 0 <= source_slot <= 126
-    ):
-        raise ValueError("Missing native cast LOS source-QK exclusions")
-    ignored_slots = frozenset((*excluded, source_slot))
-    projected = {
-        identity: (
-            ()
-            if getattr(fight.actors[identity], "native_obstacle_id", None)
-            in ignored_slots
-            else cells
-        )
-        for identity, cells in blocking_footprints.items()
-    }
+    ignored_slots, projected = _project_blockers(fight, sources[0], blocking_footprints)
     kwargs = dict(blocking_footprints=projected)
     if prepared_geometry is not None:
         kwargs["prepared_geometry"] = prepared_geometry
@@ -123,3 +105,26 @@ def casting_visible(
     if static_rays_observer is not None:
         kwargs["static_rays_observer"] = static_rays_observer
     return authoritative_visible(map_id, source, target, height_view, **kwargs)
+
+
+def _project_blockers(fight, source_actor, blocking_footprints):
+    excluded = getattr(fight, "native_qi_visibility_ignored_slots", None)
+    source_slot = getattr(source_actor, "native_obstacle_id", None)
+    if (
+        not isinstance(excluded, list)
+        or any(type(slot) is not int or not 0 <= slot <= 126 for slot in excluded)
+        or type(source_slot) is not int
+        or not 0 <= source_slot <= 126
+    ):
+        raise ValueError("Missing native cast LOS source-QK exclusions")
+    ignored_slots = frozenset((*excluded, source_slot))
+    projected = {
+        identity: (
+            ()
+            if getattr(fight.actors[identity], "native_obstacle_id", None)
+            in ignored_slots
+            else cells
+        )
+        for identity, cells in blocking_footprints.items()
+    }
+    return ignored_slots, projected

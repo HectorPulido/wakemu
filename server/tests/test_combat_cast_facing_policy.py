@@ -36,6 +36,62 @@ class CastFacingPolicyTests(unittest.TestCase):
             self.assertEqual(struct.unpack(">iiiqB", packets[0][1]), (10, 3, -1, 7, 1))
             self.assertEqual(packets[1][1], struct.pack(">i", 10))
 
+    def test_queen_casts_keep_native_orientation_from_installed_profile(self):
+        from wakfu_server.combat_npc_initialization import (
+            initial_property_counts,
+            install_initial_properties,
+        )
+        from wakfu_server.combat_state import Actor
+
+        # Fight 3890. Turning west asks rig 140001837 for a missing idle.
+        queen = Actor(-7, 1, (7, 20, 0), 100, 10, 0, 1, 98, direction=3)
+        fight = SimpleNamespace(id=3890, actors={queen.id: queen})
+        profile = initial_property_counts({queen.id: {"ref": 4251}})
+        install_initial_properties(queen, profile[queen.id])
+        self.assertEqual(queen.native_fight_property_counts[51], 1)
+        for spell in (6011, 6010):
+            plan = {"spell_id": spell, "target": (0, 22, 0)}
+            self.assertEqual(
+                begin_cast_facing(queen, plan, fight=fight, action_id=39), ()
+            )
+            self.assertFalse(finish_mirrored_cast_facing(queen, plan, fight=fight))
+            self.assertEqual(queen.direction, 3)
+
+    def test_ai_lock_is_rechecked_at_finish_and_preserves_voluntary_casts(self):
+        fight, actor = self.actor()
+        actor.controlled = False
+        plan = {"spell_id": 999, "target": (1, -1, 0)}
+        contracts = {"999": {"status": "verified", "template": 1040, "useDiags": True}}
+
+        def start():
+            return begin_cast_facing(
+                actor, plan, fight=fight, action_id=3, contracts=contracts
+            )
+
+        def finish():
+            return finish_mirrored_cast_facing(
+                actor, plan, fight=fight, contracts=contracts
+            )
+
+        actor.native_fight_property_counts = {51: 0}
+        self.assertTrue(start())
+        self.assertEqual(actor.direction, 0)
+        actor.native_fight_property_counts[51] = -1
+        self.assertFalse(finish())
+        self.assertEqual(actor.direction, 0)
+        actor.direction = 7
+        self.assertEqual(start(), ())
+        actor.controlled = True
+        self.assertTrue(start())
+        self.assertTrue(finish())
+        actor.controlled = False
+        with patch(
+            "wakfu_server.combat_cast_facing.effective_server_controlled",
+            return_value=False,
+        ):
+            self.assertTrue(start())
+            self.assertTrue(finish())
+
     def test_literal_no_turn_and_diagonal_are_honored_even_when_pending(self):
         fight, actor = self.actor()
         plan = {"spell_id": 999, "target": (1, -1, 0)}

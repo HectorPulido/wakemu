@@ -1,12 +1,12 @@
 import unittest
 from unittest.mock import patch
 
-from wakfu_server.combat.combat_arena_selection import (
+from wakfu_server.combat_arena_selection import (
     MAX_CELL_BUDGET,
     compact_encounter,
 )
-from wakfu_server.combat.combat_geometry import encounter_component
-from wakfu_server.combat.combat_wire import arena
+from wakfu_server.combat_geometry import encounter_component
+from wakfu_server.combat_wire import arena
 
 
 def crop_closure_topology():
@@ -52,7 +52,7 @@ def select_fallback(data):
     # Three remote original positions force the encounter's spread policy;
     # their old world positions are intentionally not part of this local map.
     with patch(
-        "wakfu_server.combat.combat_arena_selection._rectangular_encounter",
+        "wakfu_server.combat_arena_selection._rectangular_encounter",
         return_value=None,
     ):
         return compact_encounter(

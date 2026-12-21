@@ -12,11 +12,13 @@ SOURCE_SHA256 = "eb36ad4b882069928893bdd5d7a0a360adcef2e71ce23f65386f446393dc083
 
 class NativeWalkSurfacePolicyTests(unittest.TestCase):
     @staticmethod
-    def _columns(*, flags=None):
+    def _columns(*, flags=None, duplicates=()):
         from wakfu_server.combat_sn_path import NativeSnColumns
 
         flags = flags or {2: 2, 3: 3, 4: 8, 6: 1}
         rows = [[x, 56, [[0, 0, 0, flags.get(x, 0), 0, False]]] for x in range(8)]
+        for x, z, flag in duplicates:
+            rows[x][2].append([z, 0, 0, flag, 0, False])
         data = {
             "schema": "native-Sn-Vy-columns-v1",
             "map_id": MAP_ID,
@@ -195,6 +197,79 @@ class NativeWalkSurfacePolicyTests(unittest.TestCase):
                     native_npc_point_placement_allowed(columns, (3, 56, 0))
                 )
                 self.assertTrue(native_npc_point_placement_allowed(columns, (6, 56, 0)))
+
+    def test_npc_masks_share_only_physics_and_keep_dynamic_floor_exceptions(self):
+        from wakfu_server import combat_walk_surface_policy as policy
+        from wakfu_server import combat_ground_support as ground
+        from wakfu_server import combat_sn_path, combat_scripted_fixed_surfaces
+
+        columns = self._columns(duplicates=((2, 0, 1), (3, 0, 0), (4, 2, 0)))
+        actor = SimpleNamespace(
+            position=(1, 56, 0),
+            physical_radius=0,
+            native_death_status={"actor_kind": "bje"},
+        )
+        cells = {(x, 56, 0) for x in range(1, 7)} | {(4, 56, 2), (4, 56, 3)}
+        fight = SimpleNamespace(
+            walkable=cells,
+            edges=(),
+            native_qi_surface_provenance=dict(
+                map_id=MAP_ID, source_sha256=SOURCE_SHA256
+            ),
+        )
+        floor = frozenset(cells - {(5, 56, 0)})
+        observed = []
+        policy._walk_masks.cache_clear()
+        self.addCleanup(policy._walk_masks.cache_clear)
+
+        def blocked():
+            return policy.native_npc_walk_blocked_cells(
+                fight, actor, cells - {actor.position}, columns_observer=observed.append
+            )
+
+        with (
+            patch.object(
+                policy.native_catalog, "release", return_value="r1"
+            ) as release,
+            patch.object(
+                combat_sn_path, "_published_columns", return_value=columns
+            ) as source,
+            patch.object(ground, "_map", return_value=floor) as floors,
+            patch.object(policy, "_GROUND_MAP", floors),
+            patch.object(
+                ground, "escape_prefix_cells", return_value=frozenset()
+            ) as escape,
+            patch.object(
+                combat_scripted_fixed_surfaces, "npc_room_cells", return_value=set()
+            ) as room,
+        ):
+            first = blocked()
+            self.assertEqual(
+                first, {(2, 56, 0), (4, 56, 0), (4, 56, 3), (5, 56, 0), (6, 56, 0)}
+            )
+            floors.assert_called_once_with(MAP_ID, SOURCE_SHA256, "r1")
+            first.clear()
+            actor.position = (3, 56, 0)
+            escape.return_value = {(5, 56, 0)}
+            room.return_value = cells
+            self.assertEqual(blocked(), {(4, 56, 0), (4, 56, 3)})
+            self.assertEqual(policy._walk_masks.cache_info().hits, 1)
+            self.assertEqual(observed, [columns, columns])
+            cells.add((8, 56, 0))
+            floors.return_value = None
+            escape.return_value = set()
+            self.assertEqual(blocked(), {(4, 56, 0), (4, 56, 3), (8, 56, 0)})
+            release.return_value = "r2"
+            source.return_value = self._columns(flags={4: 0})
+            self.assertEqual(blocked(), {(4, 56, 2), (4, 56, 3), (8, 56, 0)})
+            with patch.object(
+                ground, "supported", side_effect=lambda _, cell, sha: cell[0] != 5
+            ):
+                self.assertIn((5, 56, 0), blocked())
+            cells.remove((1, 56, 0))
+            cells.add((True, 56, 0))
+            with self.assertRaisesRegex(ValueError, "coordinates"):
+                blocked()
 
     def fixture(
         self,

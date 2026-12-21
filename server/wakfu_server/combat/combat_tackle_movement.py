@@ -72,9 +72,11 @@ def movement_tackle_cost(fight, actor, path, *, capture=None):
     from .combat_runtime_adapter import NativeActorAuthority
     from .combat_native_actor_lookup import native_actor_population
     from .combat_ordinary_authority import native_facing
+    from .combat_summon import authority_without_summon_counts
 
     def facts(candidate):
-        metadata = provider(fight, candidate)
+        # Tackle reads carry, guards and the master's team, never GF counts.
+        metadata = authority_without_summon_counts(provider, fight, candidate)
         properties = provider.properties(fight, candidate)
         if (
             not isinstance(metadata, NativeActorAuthority)
@@ -169,3 +171,16 @@ def movement_tackle_cost(fight, actor, path, *, capture=None):
         used = {c.id for c in touching if c.physical_radius > 0}
         candidates = [c for c in candidates if c.id not in used]
     return ap, mp
+
+
+_NATIVE_TACKLE_COST = movement_tackle_cost
+
+
+def can_capture_departures(fight):
+    """Custom providers retain their existing per-prefix reads."""
+    provider = getattr(fight, "native_rail_movement_authority", None)
+    if provider is None or movement_tackle_cost is not _NATIVE_TACKLE_COST:
+        return False
+    from .combat_summon import pure_movement_authority
+
+    return pure_movement_authority(provider)

@@ -160,6 +160,73 @@ class EcologyMobsApplyTests(unittest.TestCase):
         self.assertEqual(groups.lock.entered, 0)
         self.assertEqual(harvests.lock.entered, 0)
 
+    def test_fixed_rig_wander_keeps_facing_and_regular_group_path(self):
+        # Native csR from the Queen's six-edge walk at 07:49:06 UTC.
+        queen = dict(id=-1125900197150592, ref=4251, team=1, x=-23, y=5, z=0)
+        path = "fffbffffeeb24080ffffffe900000005000006a0a0e020e0a0"
+        ordinary = self.proposal()
+        walk = ordinary["packets"][0]
+        move = dict(
+            group_id=17,
+            expected_members=[queen, *ordinary["expected_members"]],
+            moved_members=[dict(queen, x=-25, y=3), *ordinary["moved_members"]],
+            packets=[[13852, path], walk],
+        )
+        expected = (
+            (13259, struct.pack(">qiihBB", queen["id"], -25, 3, 0, 0, 0)),
+            (13852, bytes.fromhex(walk[1])),
+        )
+        for bulk in (False, True):
+            proposal = dict(
+                kind="wander_bulk" if bulk else "wander",
+                world_epoch="boot-a",
+                scope=list(self.scope),
+                configuration=self.configuration,
+                **({"moves": [move]} if bulk else move),
+            )
+            for accepted in (True, False):
+                groups = FakeGroups(
+                    [
+                        dict(
+                            group_id=17,
+                            status="available",
+                            members=move["expected_members"],
+                        )
+                    ],
+                    move_result=accepted,
+                )
+                result, _, _, world = self.apply(proposal, groups=groups)
+                self.assertEqual(
+                    result["status"], "applied" if accepted else "stale_group"
+                )
+                self.assertEqual(groups.move_calls[0][2], move["moved_members"])
+                if not accepted:
+                    self.assertEqual(world.emitted, [])
+                elif bulk:
+                    self.assertEqual(world.emitted, [(*self.scope, expected)])
+                else:
+                    self.assertEqual(
+                        world.emitted, [(*self.scope, *p) for p in expected]
+                    )
+        self.assertEqual(move["packets"][0], [13852, path])
+
+    def test_locked_world_group_spawn_preserves_valid_facing_and_identity(self):
+        from wakfu_server.combat_monster_world import spawn_group
+        from wakfu_server.monsters import owned_instance
+
+        actor = owned_instance(4251, 98, -7021, map_id=527, x=-23, y=5, z=0)
+
+        def appearance(direction):
+            return spawn_group([actor], group_id=17, direction=direction)
+
+        front = appearance(3)
+        self.assertEqual(struct.unpack_from(">q", front, 3)[0], actor["id"])
+        self.assertNotEqual(appearance(1), front)
+        for direction in (0, 2, 4, 5, 6, 7):
+            self.assertEqual(appearance(direction), front)
+        with self.assertRaises(ValueError):
+            appearance(8)
+
     def test_current_harvest_claim_blocks_stale_movement_plan(self):
         proposal = self.proposal()
         groups = FakeGroups(

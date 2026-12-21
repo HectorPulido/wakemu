@@ -207,25 +207,11 @@ def apply(runtime, actor, evidence=None):
     """Publish a voluntary cardinal turn after end effects, before turn ACK."""
     from .combat_displacement_geometry import cardinal_vector
     from .combat_carrying import set_registered_direction
-    from .combat_orientation import response
+    from .combat_orientation import automatic_facing_locked, response
 
     if not effective_server_controlled(runtime.fight, actor):
         return []
-    # ffe.sev (51) forbids changing facing during combat. Read the live
-    # post-END counters, including locks just applied by an owned callback.
-    counts = getattr(actor, "native_fight_property_counts", None)
-    if counts is not None:
-        from .combat_property_stack import property_present
-
-        try:
-            locked = property_present(counts, 51)
-        except ValueError:
-            # Defensive facing is optional; incomplete property evidence must
-            # neither rotate the actor nor prevent the normal turn ACK.
-            return []
-    else:
-        locked = 51 in (getattr(actor, "native_fight_properties", ()) or ())
-    if locked:
+    if automatic_facing_locked(actor):
         return []
     selected = choose(runtime.fight, actor, evidence)
     if selected is None:

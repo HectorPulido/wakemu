@@ -7,6 +7,7 @@ from collections import Counter
 from unittest.mock import patch
 
 from wakfu_server import ecology_admin_planner, native_catalog_compatibility
+from wakfu_server.combat_geometry import prepare_geometry
 import wakfu_server.native_catalog  # noqa: F401 - initializes the package attribute fixture patch
 
 
@@ -162,11 +163,10 @@ class EcologyAdminPlannerTests(unittest.TestCase):
                 owned_instance=owned_instance,
                 reference=lambda reference: {"name": names.get(reference)},
             ),
-            "wakfu_server.combat_terrain": types.SimpleNamespace(
-                map_geometry=lambda _map: {
-                    "cells": positions,
-                    "edges": edges,
-                }
+            "wakfu_server.combat_geometry": types.SimpleNamespace(
+                published_geometry=lambda map_id: prepare_geometry(
+                    dict(map_id=map_id, cells=positions, edges=edges)
+                )
             ),
             "wakfu_server.planting_cells": types.SimpleNamespace(
                 cells=lambda _map: cells
@@ -193,6 +193,47 @@ class EcologyAdminPlannerTests(unittest.TestCase):
         self.addCleanup(compatibility.stop)
         self.addCleanup(ecology_admin_planner._prepare.cache_clear)
         ecology_admin_planner._prepare.cache_clear()
+
+    def test_shared_habitat_keeps_only_mutual_neighbors_and_supported_heights(self):
+        from wakfu_server.objectives.environmental_random_rosters import _geometry
+
+        self.addCleanup(_geometry.cache_clear)
+        start, north, east = (1, 1, 0), (1, 2, 0), (2, 1, 0)
+        ledge, upper = (1, 0, 0), (0, 1, 1)
+        graph = prepare_geometry(
+            dict(
+                map_id=1000,
+                cells=[east, start, north, ledge, upper],
+                edges=[
+                    (start, east),
+                    (start, ledge),
+                    (north, start),
+                    (start, north),
+                    (east, start),
+                    (start, upper),
+                    (upper, start),
+                    (start, east),
+                ],
+            )
+        )
+        with patch(
+            "wakfu_server.combat_geometry.published_geometry", return_value=graph
+        ):
+            habitat = ecology_admin_planner.prepare(1000, 7)
+            cells, adjacency = _geometry("e" * 64, 1000, 7)
+        self.assertEqual(cells, (ledge, start, north, east))
+        self.assertEqual(
+            adjacency,
+            {
+                start: (north, east),
+                north: (start,),
+                east: (start,),
+                ledge: (),
+            },
+        )
+        self.assertEqual(habitat["cells"], cells)
+        self.assertEqual(habitat["adjacency"], adjacency)
+        self.assertEqual(habitat["anchors"], (start, north, east))
 
     def plan(self, **kwargs):
         return ecology_admin_planner.plan(

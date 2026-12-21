@@ -62,12 +62,18 @@ def planner_static_blocked_cells(fight, actor, cells, *, dynamic_actor_ids=None)
         row = registered_obstacle(registry, slot)
         if row is not None and row["identity"] == ["actor", candidate.id]:
             projected_ignored.append(slot)
-    return movement_blocked_cells_from_registry(
+    # The planner scans the entire arena. Snapshot the sparse QL entries
+    # once, including canonical pointer cells, before walking its anchors.
+    qi = registry.snapshot()
+    return _movement_blocked_cells(
         registry,
         actor,
         cells,
+        qi,
+        lambda x, y: qi.U(x, y) or (),
         override=getattr(fight, "native_qi_movement_override", None),
         ignored=tuple(sorted(set(projected_ignored))),
+        planner=True,
     )
 
 
@@ -93,7 +99,16 @@ def movement_blocked_cells_from_registry(registry, actor, cells, *, override, ig
 
 
 def _movement_blocked_cells(
-    registry, actor, cells, qi, population, *, override, ignored, first_block=None
+    registry,
+    actor,
+    cells,
+    qi,
+    population,
+    *,
+    override,
+    ignored,
+    first_block=None,
+    planner=False,
 ):
     from .combat_pointer_qi_registry import registered_obstacle
 
@@ -128,6 +143,8 @@ def _movement_blocked_cells(
     ):
         raise ValueError("Missing actual native QI movement footprint")
     radius = max(0, radius)
+    if planner and not radius:
+        return _point_planner_blocks(registry, qi, cells, override, ignored, own_slot)
     blocked = set()
     for cell in cells:
         x0, y0 = cell[:2]
@@ -172,6 +189,43 @@ def _movement_blocked_cells(
                     break
             if cell in blocked:
                 break
+    return blocked
+
+
+def _point_planner_blocks(registry, qi, cells, override, ignored, own_slot):
+    """One QI cell per point anchor. Bounds precede the movement override."""
+    from .combat_pointer_qi_registry import registered_obstacle
+
+    x_min, y_min, width = qi.x, qi.y, qi.width
+    x_end = qi._int32(x_min + width)
+    y_end = qi._int32(y_min + qi.height)
+    masks = qi.masks
+    blocked = set()
+    for cell in cells:
+        x, y = cell[:2]
+        if (
+            type(x) is not int
+            or type(y) is not int
+            or not -(1 << 31) <= x < (1 << 31) - 1
+            or not -(1 << 31) <= y < (1 << 31) - 1
+        ):
+            raise ValueError(
+                "Unsupported native movement footprint coordinate overflow"
+            )
+        # NativeQISnapshot verifies width * height <= 32767. After aK,
+        # this index cannot wrap or leave the validated mask array.
+        if (
+            not (x_min <= x < x_end and y_min <= y < y_end)
+            or masks[(y - y_min) * width + x - x_min] & 768
+        ):
+            blocked.add(cell)
+        elif not override:
+            for slot in qi.occupancy.get((x, y), ()):
+                if slot != own_slot and slot not in ignored:
+                    row = registered_obstacle(registry, slot)
+                    if row is not None and row["movement_blocking"]:
+                        blocked.add(cell)
+                        break
     return blocked
 
 

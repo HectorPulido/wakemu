@@ -334,6 +334,12 @@ pub fn call(op: u32, buffers: &[&[u8]], integers: &[i64]) -> Result<Vec<u8>, Nat
         4 => entity(buffers, integers),
         5 => roster(buffers, integers),
         10..=15 => crate::wire_scene::call(op, buffers, integers),
+        // Immutable World projections use the same borrowed, bounded ABI.
+        100..=109 => crate::los::call(op, buffers, integers),
+        110..=119 => crate::encounter::call(op, buffers, integers),
+        120..=129 => crate::combat_area::call(op, buffers, integers),
+        130..=139 => crate::npc_scene::call(op, buffers, integers),
+        140..=149 => crate::population::call(op, buffers, integers),
         _ => Err(invalid("Unknown native wire operation")),
     }?;
     if output.len() > MAX_BYTES {

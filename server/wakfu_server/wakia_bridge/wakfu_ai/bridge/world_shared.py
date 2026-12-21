@@ -24,10 +24,16 @@ class AdvisoryDecisionFailure(Exception):
     """A planner data error before entering native action execution."""
 
 
+class NativeActionMutationError(RuntimeError):
+    """A rejected action changed a candidate that must never be published."""
+
+
 _DECISION_FAILURE_LIMIT = 3
 
 
-def _publish_native_transition(registry, fight_id, actor_id, transition, **publication):
+def _publish_native_transition(
+    registry, fight_id, actor_id, transition, *, before=None, **publication
+):
     """Use transfer-of-private-ownership only for the native shared types."""
     from wakfu_server.combat_shared import Registry, Transition
     from wakfu_server.combat_state import Fight
@@ -39,9 +45,28 @@ def _publish_native_transition(registry, fight_id, actor_id, transition, **publi
         and type(transition.fight) is Fight
         and type(transition.runtime) is RuntimeMessages
     ):
-        return registry.execute_prepared_server(
+        if before is not None and os.environ.get("WAKFU_FAST_NPC_PLAYBACK") == "1":
+            from .npc_playback import project_packets
+
+            # Keep the unmodified runner packets for continuation and replay.
+            packets = project_packets(
+                transition.runtime, actor_id, transition.packets, before=before
+            )
+            transition = Transition(transition.fight, transition.runtime, packets)
+        result = registry.execute_prepared_server(
             fight_id, actor_id, transition, **publication
         )
+        if before is not None and len(transition.fight.actors) > len(
+            before.fight.actors
+        ):
+            try:
+                from wakfu_server.wakia_bridge.placement_records import schedule_births
+
+                schedule_births(before.fight, transition.fight)
+            except Exception:
+                # An optional catalog hint cannot invalidate a published action.
+                pass
+        return result
     return registry.execute_server(
         fight_id, actor_id, lambda candidate, runtime: transition, **publication
     )
@@ -58,6 +83,7 @@ def run_shared_turn(
     expected_sequence=None,
     started_at=None,
     native_runner_authority=None,
+    notify_progress=None,
 ):
     with turn_catalogue_scope(), turn_continuation.scope(publication_required=True):
         yield from _run_shared_turn(
@@ -70,6 +96,7 @@ def run_shared_turn(
             expected_sequence=expected_sequence,
             started_at=started_at,
             native_runner_authority=native_runner_authority,
+            notify_progress=notify_progress,
         )
 
 
@@ -84,8 +111,10 @@ def _run_shared_turn(
     expected_sequence=None,
     started_at=None,
     native_runner_authority=None,
+    notify_progress=None,
 ):
     from wakfu_server.combat_shared import Transition
+    from wakfu_server.combat_preview_copy import scalar_actor_memo
 
     registry = adapter.registry
     continuation = turn_continuation.current()
@@ -131,6 +160,7 @@ def _run_shared_turn(
             ),
         )
 
+    published = False
     try:
         for action_index in range(13):
             with shared.lock:
@@ -153,7 +183,13 @@ def _run_shared_turn(
                 # the streak. Never retain an exception or a private runtime.
                 previous_failure = vars(shared).pop("native_ai_decision_failure", None)
                 continuation.begin(shared.runtime, publication_revision=shared.sequence)
-                candidate, native = deepcopy((shared.fight, shared.runtime))
+                clone_started = time.monotonic()
+                # Use the same private scalar-map copies as Registry.execute_server.
+                # One memo preserves aliases between the fight and its runtime.
+                candidate, native = deepcopy(
+                    (shared.fight, shared.runtime), scalar_actor_memo(shared.fight)
+                )
+                binding_started = time.monotonic()
                 if native is None or native.fight is not candidate:
                     raise ValueError("Shared native encounter/runtime identity differs")
                 if prepare_candidate is not None:
@@ -191,6 +227,22 @@ def _run_shared_turn(
                 )
                 native.native_ai_preparation_started_at = preparation_started
                 shared_preparation_ms = (time.monotonic() - stage_started) * 1000
+            # The socket reader uses a nonblocking encounter lock. Wake it
+            # after the next clone releases that lock, before computing the
+            # next action. The final publication is covered by worker EOF.
+            if published and notify_progress is not None:
+                notify_progress()
+            published = False
+            if turn_id == 1 and action_index == 0:
+                try:
+                    from wakfu_server.wakia_bridge.placement_records import (
+                        schedule_opening,
+                    )
+
+                    schedule_opening(candidate)
+                except Exception:
+                    # Speculative reads on the detached copy never gate a decision.
+                    pass
             diagnostics = []
             transition = None
             failure = None
@@ -265,7 +317,13 @@ def _run_shared_turn(
                 # was never published. Discard this private result and run the
                 # same fresh native end boundary as any rejected continuation.
                 failure = ValueError("Native continuation produced no publication")
-            except (ValueError, OSError, TypeError, AdvisoryDecisionFailure) as error:
+            except (
+                ValueError,
+                OSError,
+                TypeError,
+                AdvisoryDecisionFailure,
+                NativeActionMutationError,
+            ) as error:
                 failure = error
             # Expensive queries and network I/O never hold the encounter lock.
             # A concurrent native transition invalidates this private result;
@@ -292,6 +350,7 @@ def _run_shared_turn(
                         shared.fight.id,
                         actor_id,
                         transition,
+                        before=shared.runtime,
                         expected_sequence=sequence,
                         incident_runtime=transition.runtime,
                         incident_packets=transition.packets,
@@ -353,9 +412,15 @@ def _run_shared_turn(
                         action=diagnostics[-1].get("action"),
                         publication_revision=shared.sequence,
                     )
+            published = True
             for diagnostic in diagnostics:
                 yield [], dict(
-                    diagnostic, shared=True, actorId=actor_id, turnId=turn_id
+                    diagnostic,
+                    shared=True,
+                    actorId=actor_id,
+                    turnId=turn_id,
+                    sharedCloneMs=(binding_started - clone_started) * 1000,
+                    sharedBindingMs=(stage_started - binding_started) * 1000,
                 )
     except GeneratorExit:
         # The consumer can disconnect after receiving a move. Preserve that

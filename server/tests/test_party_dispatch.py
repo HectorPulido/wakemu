@@ -1,9 +1,10 @@
 import struct
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
 import unittest
 import uuid
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from postgres_case import PostgresCase
 from psycopg.types.json import Jsonb
@@ -107,6 +108,71 @@ class PartyDispatchTests(PostgresCase):
     def _accept(self, inviter, invitee):
         self.request(inviter, 1156, self.invite_body(invitee["character"]["id"]))
         return self.request(invitee, 1031, self.answer_body(True, inviter))
+
+    def _check_main_reselection(self, *, active_hero):
+        from wakfu_server import heroes
+        from wakfu_server.application import session_bootstrap_1026 as bootstrap
+        from wakfu_server.application.social_publication import SocialPublication
+
+        leader = self.player("leader")
+        member = self.player("member", map_id=527)
+        account, generation = leader["account"], leader["generation"]
+        a, b = leader["character"]["id"], member["character"]["id"]
+        c = self.store.create_character(account, "Alternate")["id"]
+        if active_hero:
+            heroes.add(self.store, account, generation, a, c)
+        party = self._accept(leader, member)
+
+        def packets(player):
+            return [
+                (op, body)
+                for peer, op, body in self.sent
+                if peer == player["peer"].name and op in (1049, 1184)
+            ]
+
+        def check_roster(packet, main, identities):
+            opcode, body = packet
+            self.assertEqual(opcode, 1184)
+            self.assertEqual(
+                struct.unpack_from(">qBhqh", body), (party, 0, 8, main, len(identities))
+            )
+            self.assertEqual(
+                [row["id"] for row in self._decode_roster(body)], identities
+            )
+
+        check_roster(packets(member)[-1], a, [a, c, b] if active_hero else [a, b])
+        self.sent.clear()
+        self.assertTrue(self.world.leave(a, generation))
+        selected = self.store.select_character(account, generation, c)
+        self.assertEqual(self._members(party), [c, b])
+        # The same socket and generation now refer to a fresh character binding.
+        self.world.join(generation, leader["peer"], selected)
+        runtime = SimpleNamespace(PARTIES=self.parties, WORLD=self.world, record=Mock())
+        runtime.refresh_party = SocialPublication(runtime).refresh_party
+        state = SimpleNamespace(
+            account_id=account,
+            generation=generation,
+            character=selected,
+            connection=leader["peer"],
+            loaded=False,
+        )
+        session = SimpleNamespace(state=state, runtime=runtime)
+        bootstrap.handle(session, b"")
+        state.loaded = True
+        bootstrap.refresh_at_join(runtime, state.connection, generation, selected)
+        bootstrap.handle(session, b"")
+        self.assertEqual(runtime.record.call_args.kwargs["result"], "roster")
+        own, other = packets(leader), packets(member)
+        self.assertEqual([op for op, _ in own], [1184])
+        check_roster(own[0], c, [c, a, b] if active_hero else [c, b])
+        removals = [] if active_hero else [(1049, struct.pack(">qq", party, a))]
+        self.assertEqual(other, removals + own)
+
+    def test_main_reselection_removes_previous_main_before_peer_roster_only(self):
+        self._check_main_reselection(active_hero=False)
+
+    def test_main_reselection_keeps_previous_main_when_still_a_hero(self):
+        self._check_main_reselection(active_hero=True)
 
     def test_native_invite_accept_publishes_roster_only_to_members_across_maps(self):
         leader = self.player("leader", map_id=1134, instance_id=2)
@@ -431,11 +497,18 @@ class PartyDispatchTests(PostgresCase):
     def test_refresh_online_repairs_a_missed_roster_and_reloads_current_health(self):
         leader, member = self.player("leader"), self.player("member", map_id=527)
         party_id = self._accept(leader, member)
+        self.sent.clear()
+        self.parties.refresh_online()
+        self.assertEqual(self._roster_events(), [])
+        self.parties.refresh(
+            leader["account"], leader["generation"], leader["character"]["id"]
+        )
+        self.assertEqual(len(self._roster_events()), 2)
         old_peer = member["peer"]
         old_peer.fail = True
         with self.store.connection() as db:
             db.execute(
-                "UPDATE characters SET hp=hp-3 WHERE id=%s",
+                "UPDATE characters SET hp=hp-3,hp_damage=hp_damage+3 WHERE id=%s",
                 (member["character"]["id"],),
             )
         self.sent.clear()
@@ -510,6 +583,12 @@ class PartyDispatchTests(PostgresCase):
         )
         healthy_party = self._accept(healthy_leader, healthy_member)
         with self.store.connection() as db:
+            # Unlike an unchanged heartbeat, a missed leader change requires
+            # a repair even when another party lacks a usable checkpoint.
+            db.execute(
+                "UPDATE player_parties SET leader_id=%s,revision=revision+1 WHERE id=%s",
+                (healthy_member["character"]["id"], healthy_party),
+            )
             fight_id = db.execute(
                 "INSERT INTO combat_fights(status) VALUES('active') RETURNING id"
             ).fetchone()["id"]

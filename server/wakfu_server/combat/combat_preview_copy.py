@@ -1,4 +1,4 @@
-"""Private PA-map copies for the same ordinary deepcopy transaction memo.
+"""Private PA-map copies and immutable coordinates in a transaction memo.
 
 The mutable dictionaries are always duplicated. Only exact immutable scalar
 keys/values are reused, as ordinary deepcopy already does. Other structures
@@ -25,6 +25,33 @@ def _scalar(value):
     return kind is int or kind is float or kind is bool or kind is str or value is None
 
 
+def _remember_area_footprints(fight, memo):
+    """Reuse only exact immutable XY tuples. Area rows own mutable listeners."""
+    from .combat_area_membership import OwnedAreaRow
+    from .combat_retained_collections import AREA_SOURCE_NAMES
+
+    for name in AREA_SOURCE_NAMES:
+        areas = vars(fight).get(name)
+        if type(areas) is not OwnedMap and type(areas) is not dict:
+            continue
+        for row in dict.values(areas):
+            if type(row) is not OwnedAreaRow:
+                continue
+            # A direct lookup could invoke a caller-supplied key's __eq__.
+            for key, cells in dict.items(row):
+                if type(key) is not str or key != "native_cells_xy":
+                    continue
+                if type(cells) is tuple and all(
+                    type(cell) is tuple
+                    and len(cell) == 2
+                    and type(cell[0]) is int
+                    and type(cell[1]) is int
+                    for cell in cells
+                ):
+                    memo[id(cells)] = cells
+                break
+
+
 def scalar_actor_memo(fight):
     """Prime one memo without sharing mutable maps or changing actor identity."""
     memo = {}
@@ -32,6 +59,22 @@ def scalar_actor_memo(fight):
         type(fight.actors) is not dict and type(fight.actors) is not OwnedMap
     ):
         return memo
+    # The installed perimeter and the constructor often use the same XYZ
+    # tuples. Ordinary deepcopy returns these immutable tuples unchanged but
+    # does not memoize them, so it walks both copies on every preview.
+    cells = vars(fight).get("native_border_cells")
+    if type(cells) is tuple and all(
+        type(cell) is tuple
+        and len(cell) == 3
+        and type(cell[0]) is int
+        and type(cell[1]) is int
+        and type(cell[2]) is int
+        for cell in cells
+    ):
+        memo[id(cells)] = cells
+        for cell in cells:
+            memo[id(cell)] = cell
+    _remember_area_footprints(fight, memo)
     for actor in fight.actors.values():
         if type(actor) is not Actor:
             continue

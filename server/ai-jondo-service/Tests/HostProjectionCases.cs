@@ -133,22 +133,22 @@ internal static class HostProjectionCases
             Rows=new[]{SemanticRows.Create("gain_ap",4,"self")}};
         using(var sim=MonsterTactics.Simulation.Replay(board,caster,new[]{
             new MonsterTactics.Action(new[]{0},setup,caster,0,4,4,6,0)}))
-            if(caster.CurrentAP!=8)throw new Exception("Native self AP preparation did not reach caster inside area");
+            if(caster.CurrentAP!=6)throw new Exception("Current AP gain exceeded the caster maximum");
         if(caster.CurrentAP!=6 || caster.CurrentHP!=20)throw new Exception("Self support simulation failed to rewind");
         Console.WriteLine("PASS: actual Host reach preserves self heal and AP preparation inside the caster area");
         return 3;
     }
 
     private static object ResourceSpell(int id,int damage,int ap,int mp=0,int wp=0,int range=1,
-                                       bool preparation=false)
+                                       bool preparation=false,int interval=0)
     {
-        return new {id,grade=1,cost=ap,nativeCosts=new{ap,mp,wp},minRange=preparation?0:1,
+        return new {id,grade=1,cost=ap,interval,nativeCosts=new{ap,mp,wp},minRange=preparation?0:1,
             maxRange=preparation?0:range,damage,element="neutral",buff=preparation?4:0,
             rows=new[]{new{kind=preparation?"gain_ap":"damage",amount=preparation?4:damage,
                           target=preparation?"self":"enemy",fixedCells=new[]{new[]{0,0}}}}};
     }
     private static JsonElement ResourceRequest(string encounter,int ap,int mp,int wp,int target,
-                                              object[] spells,int actorCell=0,object[]? tackle=null)
+                                              object[] spells,int actorCell=0,object[]? tackle=null,bool frozen=false)
     {
         return JsonSerializer.SerializeToElement(new
         {
@@ -159,7 +159,7 @@ internal static class HostProjectionCases
                 cells=Enumerable.Range(0,4).Select(id=>new{id,xyz=new[]{id,0,0}}).ToArray(),
                 edges=Enumerable.Range(0,3).SelectMany(x=>new[]{new[]{x,x+1},new[]{x+1,x}}).ToArray(),
                 tackle=tackle??Array.Empty<object>(),
-                actors=new[]{new{id=1L,team=1,cell=actorCell,hp=66,maxHp=66,ap,mp,wp,maxAp=6,maxMp=3,level=10},
+                actors=new object[]{new{id=1L,team=1,cell=actorCell,hp=66,maxHp=66,ap,mp,wp,maxAp=6,maxMp=3,level=10,nativeApFrozen=frozen},
                              new{id=2L,team=0,cell=target,hp=100,maxHp=100,ap=6,mp=0,wp=0,maxAp=6,maxMp=3,level=10}},
             },spells,native=new{usage=Array.Empty<object>()},excludedActions=Array.Empty<string>(),limits=new{budgetMs=1000},
         });
@@ -201,8 +201,20 @@ internal static class HostProjectionCases
               "large tackler charges once on the two-step walk, preserving five AP and one MP to cast");
         var preparation=Decide(ResourceRequest("ap-preparation-preserved",6,0,0,1,
             new[]{ResourceSpell(2,30,4),ResourceSpell(3,0,2,preparation:true)}));
-        Check(IsSpell(preparation.GetProperty("action"),3) && preparation.GetProperty("plannedCasts").GetInt32()>=3,
-              "native affordability preserves AP preparation for two subsequent attacks");
+        Check(IsSpell(preparation.GetProperty("action"),2) && preparation.GetProperty("plannedCasts").GetInt32()==3,
+              "a full AP pool attacks before refilling, then attacks again");
+        var refill=Decide(ResourceRequest("ap-partial",2,0,0,1,
+            new[]{ResourceSpell(2,30,4),ResourceSpell(3,0,2,preparation:true)}));
+        Check(IsSpell(refill.GetProperty("action"),3) && refill.GetProperty("plannedCasts").GetInt32()==2,
+              "two AP can pay for a four-point refill and then one attack");
+        var frozen=Decide(ResourceRequest("ap-frozen",2,0,0,1,
+            new[]{ResourceSpell(2,30,4),ResourceSpell(3,0,2,preparation:true)},frozen:true));
+        Check(frozen.GetProperty("action").GetProperty("type").GetString()=="end_turn",
+              "frozen current AP cannot fund preparation");
+        var single=Decide(ResourceRequest("once-per-fight",6,0,0,1,
+            new[]{ResourceSpell(9,20,2,interval:-1)}));
+        Check(IsSpell(single.GetProperty("action"),9) && single.GetProperty("plannedCasts").GetInt32()==1,
+              "negative interval permits one paid cast per fight");
         foreach(bool wpCost in new[]{false,true})
         {
             var constrained=Decide(ResourceRequest(wpCost?"wp-prefix":"mp-prefix",6,1,1,1,

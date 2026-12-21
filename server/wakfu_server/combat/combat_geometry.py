@@ -1,14 +1,18 @@
 """Immutable validated native geometry shared across encounter selections."""
 
-from collections import OrderedDict, defaultdict, deque
-from dataclasses import dataclass
+from collections import OrderedDict, deque
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
+import json
 from types import MappingProxyType
 from threading import RLock
 
 from wakfu_server import native_catalog as protocol_catalog
 from wakfu_server.native_source_singleflight import NativeSourceFlights
 from wakfu_server.paths import DATA_ROOT
+
+_PUBLISHED_ROOT = DATA_ROOT
+_PUBLISHED_READ = protocol_catalog.read_bytes
 
 
 def coordinate(value):
@@ -36,6 +40,11 @@ class PreparedGeometry:
     edges: frozenset
     outgoing: object
     incoming: object
+    # In particular, dataclasses.replace must not propagate publication
+    # authority to a derived graph with different vertices or edges.
+    _encounter_source: object = field(
+        default=None, init=False, repr=False, compare=False
+    )
 
 
 def prepare_geometry(data):
@@ -135,43 +144,62 @@ def _compute_encounter_component(geometry, origin):
     selected = reachable(origin, geometry.cells, geometry.outgoing) & reachable(
         origin, geometry.cells, geometry.incoming
     )
-    columns = defaultdict(list)
+    columns = set()
+    ambiguous = set()
     for cell in selected:
-        columns[cell[:2]].append(cell)
-    ambiguous = {xy for xy, values in columns.items() if len(values) > 1}
+        xy = cell[:2]
+        if xy in columns:
+            ambiguous.add(xy)
+        else:
+            columns.add(xy)
     if origin[:2] in ambiguous:
         raise ValueError("Player occupies ambiguous native encounter surface")
-    selected = {cell for cell in selected if cell[:2] not in ambiguous}
-    selected = reachable(origin, selected, geometry.outgoing) & reachable(
-        origin, selected, geometry.incoming
-    )
+    if ambiguous:
+        selected = {cell for cell in selected if cell[:2] not in ambiguous}
+        selected = reachable(origin, selected, geometry.outgoing) & reachable(
+            origin, selected, geometry.incoming
+        )
     return frozenset(selected), frozenset(ambiguous)
 
 
 def encounter_component(data, origin, *, memoize=True):
-    """Return fresh sets for the native mutual component after column pruning.
+    """Return independent, mutable sets for callers that modify the component."""
+    cells, ambiguous = frozen_encounter_component(data, origin, memoize=memoize)
+    return set(cells), set(ambiguous)
 
-    Only explicit immutable prepared snapshots are memoized. Mutable dictionary
-    callers are snapshotted and traversed anew, even when their map ID matches.
-    Formation, budgets and local induced-subgraph traversal remain per encounter.
-    """
+
+def frozen_encounter_component(data, origin, *, memoize=True):
+    """Reuse a mutually reachable component only after pruning stacked floors."""
     prepared = memoize and isinstance(data, PreparedGeometry)
     geometry = prepare_geometry(data)
     key = (id(geometry), origin)
     if prepared:
         with _encounter_components_lock:
-            cached = _encounter_components.get(key)
-            if cached is not None and cached[0] is geometry:
-                _encounter_components.move_to_end(key)
-                return set(cached[1]), set(cached[2])
-    selected, ambiguous = _compute_encounter_component(geometry, origin)
+            # Each surviving origin has the same original strong component,
+            # ambiguous XYs and post-pruning strong component. A one-way
+            # neighbor or a cell across a removed bridge cannot hit this entry.
+            for old_key in reversed(_encounter_components):
+                if old_key[0] != id(geometry):
+                    continue
+                owner, cells, ambiguous = _encounter_components[old_key]
+                if owner is geometry and origin in cells:
+                    _encounter_components.move_to_end(old_key)
+                    return cells, ambiguous
+    result = None
+    if type(geometry) is PreparedGeometry and geometry._encounter_source is not None:
+        from .combat_encounter_native import component
+
+        result = component(geometry, origin)
+    selected, ambiguous = (
+        _compute_encounter_component(geometry, origin) if result is None else result
+    )
     if prepared:
         with _encounter_components_lock:
             _encounter_components[key] = (geometry, selected, ambiguous)
             _encounter_components.move_to_end(key)
             while len(_encounter_components) > _ENCOUNTER_COMPONENT_LIMIT:
                 _encounter_components.popitem(last=False)
-    return set(selected), set(ambiguous)
+    return selected, ambiguous
 
 
 def edges_within(cells, adjacency):
@@ -194,7 +222,7 @@ def _published_geometry(revision, map_id):
 def _load_geometry(map_id):
     # The revision is pinned by native_catalog. Mutable dictionaries from
     # map_geometry callers are never keys or sources of this reusable cache.
-    from wakfu_server.prepared_geometry import published_artifact
+    from wakfu_server.prepared_geometry import PreparedArtifact, published_artifact
     from wakfu_server.haven_world_terrain import TEMPLATE_MAP_ID, geometry
 
     if map_id == TEMPLATE_MAP_ID:
@@ -203,14 +231,35 @@ def _load_geometry(map_id):
         return prepare_geometry(geometry())
     artifact = published_artifact(map_id)
     if artifact is not None:
+        if (
+            type(artifact) is PreparedArtifact
+            and type(artifact.geometry) is PreparedGeometry
+        ):
+            from .combat_encounter_native import bind
+
+            return bind(
+                replace(artifact.geometry),
+                bytes.fromhex(artifact.scope[3]),
+                sidecar=artifact.encounter,
+            )
         return artifact.geometry
     path = DATA_ROOT / "combat-maps" / f"{map_id}.json"
     if not protocol_catalog.exists(path):
         raise ValueError("No installed-client geometry export for this map")
-    data = protocol_catalog.load(path)
+    # This loader already deduplicates vertices and caches the finished graph
+    # by revision. Keep its temporary JSON lists out of the shared document LRU.
+    raw = protocol_catalog.read_bytes(path)
+    data = json.loads(raw)
     if data.get("map_id") != map_id:
         raise ValueError("Combat map export identity mismatch")
-    return prepare_geometry(data)
+    prepared = prepare_geometry(data)
+    if DATA_ROOT is _PUBLISHED_ROOT and protocol_catalog.read_bytes is _PUBLISHED_READ:
+        from hashlib import sha256
+        from .combat_encounter_native import bind
+
+        del data
+        return bind(prepared, sha256(raw).digest(), raw=raw)
+    return prepared
 
 
 def published_geometry(map_id):

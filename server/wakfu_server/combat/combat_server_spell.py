@@ -51,8 +51,45 @@ def compile_runtime_catalog_eager():
     )
 
 
+def _shared_innate_reactions(breeds, state_rows, root_rows, child_rows):
+    """Find fixed state grants one group below an innate shared by all breeds."""
+    if not breeds:
+        return set(), set()
+    common = set.intersection(
+        *(
+            {row["reference"] for row in definition["innate_states"]}
+            for definition in breeds.values()
+        )
+    )
+    grants, targets = set(), set()
+    for state in common:
+        if str(state) not in state_rows:
+            continue
+        for root in json.loads(state_rows[str(state)])["effect_ids"]:
+            raw = root_rows.get(str(root))
+            if raw is None:
+                continue
+            for child in json.loads(raw)["children"]:
+                encoded = child_rows.get(str(child))
+                if encoded is None:
+                    continue
+                effect = json.loads(encoded)
+                params = effect.get("parameters", ())
+                if (
+                    effect.get("effect_class") != 304
+                    or len(params) < 2
+                    or params[1] != 0
+                ):
+                    continue
+                ref = params[0]
+                if type(ref) in (int, float) and 0 < ref <= 32767 and ref == int(ref):
+                    grants.add(child)
+                    targets.add(int(ref))
+    return grants, targets
+
+
 def _prewarm_start_records(
-    compiled, *, casting, retained, direct_targets, zone_triggers
+    compiled, *, npc_effects, casting, retained, direct_targets, zone_triggers
 ):
     """Pull verified startup rows into the ordinary bounded byte cache."""
     from .combat_class_initialization import BREEDS
@@ -94,9 +131,10 @@ def _prewarm_start_records(
             for row in definition["innate_states"]
         }
         states = states_catalog()
+        innate_rows = rows(states["states"], state_refs)
         roots = {
             reference
-            for raw in rows(states["states"], state_refs).values()
+            for raw in innate_rows.values()
             for reference in json.loads(raw)["effect_ids"]
         }
         for key in rows(states["effects"], roots):
@@ -111,7 +149,7 @@ def _prewarm_start_records(
         }
         # Only the next native runner layer belongs to the common Ready path.
         # Traversing every reactive descendant would evict these same rows.
-        rows(compiled.effects, immediate - roots)
+        child_rows = rows(compiled.effects, immediate - roots)
         primed = roots | immediate
         rows(direct_targets, primed)
         rows(zone_triggers, primed)
@@ -130,6 +168,55 @@ def _prewarm_start_records(
         rows(casting, spell_refs)
         rows(costs_catalog(), spell_refs)
         rows(catalog()["spells"], spell_refs)
+
+        # A border can fire while the first NPC hands off the turn. Warm
+        # only verified prototypes and fixed state dependencies. Selection,
+        # qualification and the actual resource loss remain encounter-local.
+        # The larger player batches above would evict these rows if read first.
+        if static_catalog_descriptor(npc_effects) is not None:
+            from .combat_border_policy import VERIFIED
+            from .combat_operation_registry import dependency_specs
+
+            border_refs = {
+                ref
+                for root, loss, marker, _ in VERIFIED.values()
+                for ref in (root, loss, marker)
+            }
+            border_states = {
+                spec.fixed_reference
+                for _, _, _, family in VERIFIED.values()
+                for spec in dependency_specs(family)
+                if spec.kind == "state" and spec.fixed_reference is not None
+            }
+            # A hit may trigger a player innate inside the NPC executor.
+            # Read its own published rows, never substitute player effects.
+            grants, reactions = _shared_innate_reactions(
+                BREEDS, innate_rows, source_rows, source_rows | child_rows
+            )
+            warm_states = border_states | reactions
+            children = {
+                ref
+                for raw in rows(states["states"], warm_states).values()
+                for ref in json.loads(raw)["effect_ids"]
+            }
+            rows(states["effects"], children)
+            warm_refs = border_refs | grants | children
+            fetched = rows(npc_effects, warm_refs)
+            # Warm only the first group layer. Native dispatch still chooses
+            # the actual grade, recipients, conditions and triggered actions.
+            nested = {
+                child
+                for key, raw in fetched.items()
+                if int(key) in children
+                for child in json.loads(raw)["children"]
+            } - warm_refs
+            if nested:
+                rows(npc_effects, nested)
+                warm_refs.update(nested)
+            rows(direct_targets, warm_refs)
+            rows(zone_triggers, warm_refs)
+            rows(retained["effects"], warm_refs)
+            rows(retained["states"], warm_states)
     return len(primed)
 
 
@@ -139,9 +226,11 @@ def prewarm_runtime_catalogs():
     from .combat_direct_target import native_direct_target_policies
     from .combat_trigger_identifiers import zone_trigger_policies
     from .combat_actor_snapshot import native_actor_catalog
+    from .combat_summon_initial_states import native_initial_states
     from .combat_fight_property import property_registry
     from .combat_life_steal import native_spell_elements
     from .combat_effect_area import native_effect_areas
+    from .combat_effect_area_catalog import area_effect_catalog
     from .combat_ordinary_authority import native_property_catalog
     from .combat_retained_runtime import native_retained_metadata
     from .combat_delivery_owners import owner_catalog
@@ -153,13 +242,16 @@ def prewarm_runtime_catalogs():
     from .combat_native_spell_casting import catalog as native_casting_catalog
     from .combat_spell_resource_costs import catalog as native_resource_cost_catalog
     from .combat_casting_context import casting_root_catalog
+    from .combat_cast_facing import native_cast_facing
 
     from .combat_native_los_ray import ray_program, topology_columns
 
     compiled = compiled_runtime_catalog()
     from .combat_npc_attack import npc_runtime_catalog
 
-    npc_runtime_catalog()  # Immutable NPC definitions, before the first AI attack.
+    npc = (
+        npc_runtime_catalog()
+    )  # Immutable NPC definitions, before the first AI attack.
     # Observation and forecast construction use the preserved baseline even
     # when imported NPC spells are enabled. It has a separate compiled cache.
     npc_runtime_catalog(imported=False)
@@ -173,7 +265,13 @@ def prewarm_runtime_catalogs():
         zone_trigger_policies,
         characteristic_registry,
         native_actor_catalog,
+        # Placement can follow fixed summon profiles without opening a
+        # document in the optional per-encounter worker.
+        native_initial_states,
         native_effect_areas,
+        # The first movement danger query needs this shared publication even
+        # if the placement worker ran out of time loading the map topology.
+        area_effect_catalog,
         property_registry,
         native_spell_elements,
         native_property_catalog,
@@ -187,6 +285,8 @@ def prewarm_runtime_catalogs():
         null_exclusion_references,
         native_casting_catalog,
         casting_root_catalog,
+        # The first admitted cast would otherwise decode all script exceptions.
+        native_cast_facing,
     ):
         loader()
     ray_program()
@@ -195,6 +295,7 @@ def prewarm_runtime_catalogs():
         "effect_definitions": len(compiled.effects),
         "combat_start_records": _prewarm_start_records(
             compiled,
+            npc_effects=npc.effects,
             casting=native_casting_catalog(),
             retained=native_retained_metadata(),
             direct_targets=native_direct_target_policies(),

@@ -96,14 +96,23 @@ def freeze_startup_heap(prewarm, cleanup):
 
 
 def _prewarm():
+    from wakfu_server import native_catalog
+    from wakfu_server.compact_catalog import monster_fields
     from wakfu_server.combat_module_loading import preload_combat_modules
     from wakfu_server.combat_server_spell import prewarm_runtime_catalogs
+    from wakfu_server.combat_ground_support import _catalog as ground_catalog
     from wakfu_server.rii_lesson_spell_catalog import catalog as lesson_catalog
 
     details = dict(**preload_combat_modules(), **prewarm_runtime_catalogs())
     # Rii formation reads these effects inside group and character locks.
     # Resolve the small verified closure before accepting any session.
     lesson_catalog()
+    # The shared floor publication retains all maps' coordinate lists. Keep
+    # them in the static heap. Per-map revision checks still run on demand.
+    ground_catalog()
+    # The first map transition always reads territories. Freeze the shared
+    # projection, including drop rows, while the heap contains no sessions.
+    monster_fields(native_catalog.load)
     return details
 
 

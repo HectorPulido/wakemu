@@ -25,6 +25,12 @@ internal static class MixedHealthRegression
         var hit=SemanticRows.Create("damage",10,"enemy",nativeCoefficientMask:0);
         var heal=SemanticRows.Create("heal",10,"enemy",nativeCoefficientMask:0);
         NativeEffectAmounts.Bind(hit,0,10);NativeEffectAmounts.Bind(heal,0,10,1);
+        enemy.NativeProperty75=true;
+        if(NativeEffectAmounts.Estimate(hit,caster,enemy)?.Mean!=0
+            ||NativeEffectAmounts.Estimate(heal,caster,enemy)?.Mean!=0
+            ||NativeEffectAmounts.Estimate(hit,enemy,caster)?.Mean!=10)
+            throw new Exception("PB75 applies to the native health recipient only");
+        enemy.NativeProperty75=false;
         var spell=new MonsterTactics.Spell{Id=9190,Grade=1,Cost=3,MinRange=0,MaxRange=3,
             Damage=10,Heal=10,NativeDirectHealthSequence=true,Rows=new[]{hit,heal}};
         var step=new MonsterTactics.Action(new[]{0},spell,enemy,1,1,ActionPoints:6,MovementPoints:0);
@@ -62,10 +68,69 @@ internal static class MixedHealthRegression
             throw new Exception("Sequential scoring must not mutate fighters");
         if (HostChoice(true,false)!=2 || HostChoice(true,true)!=1 || HostChoice(false,false)!=1)
             throw new Exception("Host must use certified root order and preserve fallback without the certificate");
+        if (HostChoice(true,false,classic:true)!=2)
+            throw new Exception("An unwrapped fixed damage root must participate in certified health order");
+        FixedDamage();
         Console.WriteLine("Sequential health valuation regression passed");
     }
 
-    private static long HostChoice(bool certified, bool reverse)
+    private static void FixedDamage()
+    {
+        using var sdk = JsonDocument.Parse(File.ReadAllText(Path.Combine(
+            AppContext.BaseDirectory, "Fixtures", "NativeAmountSdkGoldens.json")));
+        var hit = sdk.RootElement.GetProperty("bookProjections").GetProperty("1533")
+            .GetProperty("semantic").EnumerateArray().Single(r => r.GetProperty("nativeReference").GetInt32()==166936);
+        if (hit.TryGetProperty("nativeHealthGeometry",out _) || NativeEffectAmounts.ReadDescriptor(hit)!=null)
+            throw new Exception("The original fixed damage area must remain available to legacy snapshots");
+        var descriptor = NativeEffectAmounts.ReadDescriptor(hit, forecastFixedDamage:true)
+            ?? throw new Exception("Expected a source-bound damage row");
+        object Actor(int id,int team,int cell,int hp,int armor) => new {
+            id,team,cell,hp,maxHp=100,ap=3,mp=0,armor,
+            stats=new Dictionary<string,int>{{"87",0},{"97",armor},{"100",0},{"92",0}},
+            nativeHp=new{version=1,minimum=0,frozen=false,rawCurrentMode="bounded",rawCurrent=(int?)null},
+            nativeArmor=new{version=1,minimum=0,maximum=100,frozen=false},
+        };
+        long Choice(int armor)
+        {
+            var request=JsonSerializer.SerializeToElement(new {
+                protocol=1,requestId="sdk-damage",source=new{actorId=1L},
+                board=new{
+                    cells=new[]{new{id=0,xyz=new[]{0,0,0}},new{id=1,xyz=new[]{1,0,0}},new{id=2,xyz=new[]{0,1,0}}},
+                    edges=Array.Empty<int[]>(),
+                    actors=new[]{Actor(1,0,0,100,0),Actor(2,1,1,23,armor),Actor(3,1,2,35,0)}},
+                spells=new[]{new{id=1533,grade=83,cost=3,minRange=1,maxRange=1,damage=23,rows=new[]{hit}}},
+                native=new{usage=Array.Empty<object>()},excludedActions=Array.Empty<string>(),limits=new{budgetMs=1000}});
+            return JsonSerializer.SerializeToElement(Planner.Decide(request))
+                .GetProperty("action").GetProperty("targetId").GetInt64();
+        }
+        if (Choice(0)!=2 || Choice(23)!=3)
+            throw new Exception("A fully absorbed SDK hit must lose its kill bonus");
+
+        using var geometry=MapGeometry.BeginScope(new GeometryContext(
+            new[]{new CellXYZ(0,0,0),new CellXYZ(3,0,0),new CellXYZ(4,0,0)},Array.Empty<(int,int)>()));
+        var caster=new Fighter{Id=1,TeamId=0,CellId=0,CurrentHP=100,MaxHP=100,
+            NativeStats=new Dictionary<int,int>{{103,100}}};
+        var enemy=new Fighter{Id=2,TeamId=1,CellId=1,CurrentHP=100,MaxHP=100,
+            NativeHpMinimum=0,NativeHpFrozen=false,NativeHpRawMode="bounded",NativeDirection=5,
+            NativeStats=new Dictionary<int,int>{{87,0},{97,0},{92,0}}};
+        var board=new MonsterTactics.Board{Fighters=new[]{caster,enemy},
+            Reach=(_,_,_,_)=>new[]{enemy}};
+        var row=SemanticRows.Create("damage",descriptor.Value,"enemy",ElementType.Water,nativeLocalization:true);
+        var spell=new MonsterTactics.Spell{Id=1533,Grade=83,Cost=3,Damage=23,Rows=new[]{row}};
+        double Value(int from)=>MonsterTactics.ValueOfRows(board,spell,caster,from,1,new(){enemy});
+        void VerifyOrigins(double expectedRearHit)
+        {
+            if(Math.Abs(Value(0)-23)>1e-6 || Math.Abs(Value(2)-expectedRearHit)>1e-6
+                || caster.CellId!=0 || enemy.CurrentHP!=100)
+                throw new Exception("Score from the candidate cell for both melee and rear-hit bonuses, then restore source");
+        }
+        VerifyOrigins(57); // Scalar HP application rounds down.
+        NativeEffectAmounts.Bind(row,descriptor.Kind,descriptor.Value);
+        VerifyOrigins(57.5); // The typed forecast retains both rounding outcomes.
+        Console.WriteLine("SDK fixed damage, armor, candidate mastery and facing passed");
+    }
+
+    private static long HostChoice(bool certified, bool reverse, bool classic=false)
     {
         Dictionary<string,object> Health(string kind)
         {
@@ -79,6 +144,13 @@ internal static class MixedHealthRegression
             return row;
         }
         var hit=Health("damage");var heal=Health("heal");
+        if(classic)
+        {
+            hit.Remove("nativeHealthGeometry");
+            hit["fixedCells"]=new[]{new[]{0,0}};
+            hit["nativeAreaCenterOnCaster"]=false;
+            hit["nativeAreaUseTargetRadius"]=true;
+        }
         var mixed=new Dictionary<string,object>{["id"]=1,["grade"]=1,["cost"]=3,["minRange"]=1,
             ["maxRange"]=1,["damage"]=10,["heal"]=10,["element"]="physical",
             ["rows"]=reverse?new[]{heal,hit}:new[]{hit,heal}};

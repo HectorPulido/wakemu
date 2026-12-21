@@ -26,6 +26,63 @@ class CustomPA(dict):
 
 
 class RuntimePACopyTests(unittest.TestCase):
+    def test_expiration_and_delivery_keep_private_maps_and_rejection_observer(self):
+        from wakfu_server.combat_preview_copy import scalar_actor_memo
+        from wakfu_server.combat_timed_expiration import prepare_timed_expiration
+
+        a = Actor(7, 0, (0, 0, 0), 60, 6, 3, 10, 1, 3, True)
+        b = Actor(-7, 1, (1, 0, 0), 20, 6, 3, 5, 1)
+        fight = Fight(
+            505, [a, b], {a.position, b.position}, {0: {a.position}, 1: {b.position}}
+        )
+        fight.ready(3)
+        runtime = RuntimeMessages(fight)
+        fight.alias = a.effect_minima = b.effect_base_minima = {1: 0, 2: 0}
+        a.effect_maxima = CustomPA({1: 60})
+        copies = CustomPA.copies
+
+        def reject(candidate, owner, *, operation):
+            self.assertIs(owner.fight, candidate)
+            self.assertIsNot(candidate, preview)
+            self.assertIs(candidate.alias, candidate.actors[7].effect_minima)
+            self.assertIs(candidate.alias, candidate.actors[-7].effect_base_minima)
+            candidate.alias[2] = 10
+            candidate.actors[7].effect_maxima[1] = 1
+            raise Stopped
+
+        with patch(
+            "wakfu_server.combat_preview_copy.scalar_actor_memo",
+            wraps=scalar_actor_memo,
+        ) as prime:
+            preview, _ = prepare_timed_expiration(
+                fight,
+                actor_id=7,
+                round_number=1,
+                phase="start",
+                action_id=1,
+                registry={"effects": {}},
+            )
+            self.assertIs(preview.alias, preview.actors[7].effect_minima)
+            self.assertIsNot(preview.alias, fight.alias)
+            preview.alias[2] = 3
+            with patch(
+                "wakfu_server.combat_invariant_observation.observe_prepared_boundary",
+                side_effect=reject,
+            ), self.assertRaises(Stopped):
+                runtime.prepare_fight_delivery(
+                    [runtime._flush()],
+                    preview,
+                    action_id=2,
+                    operation="commit_spell_transaction",
+                )
+            self.assertEqual(
+                [call.args[0] for call in prime.call_args_list], [fight, preview]
+            )
+        self.assertIs(runtime.fight, fight)
+        self.assertEqual((fight.alias[2], preview.alias[2]), (0, 3))
+        self.assertEqual(preview.actors[7].effect_maxima[1], 60)
+        self.assertEqual(CustomPA.copies, copies + 2)
+
     def test_three_native_boundaries_preserve_aliases_and_rollback_with_custom_fallback(
         self,
     ):

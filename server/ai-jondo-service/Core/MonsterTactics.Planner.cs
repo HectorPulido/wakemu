@@ -505,18 +505,23 @@ namespace Jondo.Unity.Server.Managers
         {
             double best = 0, bestRaw = 0;
             int nextMp = Math.Max(bot.MaxMP, 0);
+            // Unlike AP/MP, the host has no evidence of a full WP refill.
+            // Keep the old unconstrained estimate for legacy callers without WP data.
+            int nextWp = Math.Max(0, bot.NativeCurrentWp ?? 0);
             int currentEscapeMp = Math.Max(0, remainingMp ?? bot.CurrentMP);
             foreach (var enemy in Foes(sim.Board, bot))
             {
                 if (!SearchAvailable(sim.Board)) break;
                 int distance = NextBlowTargetDistance(bot, enemy);
                 bool pinned = sim.MovementNextTurn(enemy) == 0;
-                var castable = new List<(Spell Spell, double Blow, int Limit, double Stays, int MpCost, int Approach)>();
+                var castable = new List<(Spell Spell, double Blow, int Limit, double Stays, int MpCost, int WpCost, int Approach)>();
                 foreach (var spell in spells)
                 {
                     if (!SearchAvailable(sim.Board)) break;
                     if (spell.Cost < 0 || spell.Cost > Math.Max(bot.MaxAP, 0)) continue;
                     if (bot.Recarga.TryGetValue(spell.Id, out int wait) && wait > 1) continue;
+                    int wpCost = bot.NativeCurrentWp.HasValue ? Math.Max(0, sim.Board.SpellWakfuCost(spell)) : 0;
+                    if (wpCost > nextWp) continue;
                     int movementCost = Math.Max(0, sim.Board.SpellMovementCost(spell));
                     long approach = Math.Max(0L, (long)distance - spell.ReachFor(bot) - currentEscapeMp);
                     if (approach + movementCost > nextMp) continue;
@@ -526,13 +531,14 @@ namespace Jondo.Unity.Server.Managers
                     // most one rather than extrapolating without evidence.
                     int limit = spell.Cost == 0 ? 1 : bot.MaxAP / spell.Cost;
                     if (movementCost > 0) limit = Math.Min(limit, (int)((nextMp - approach) / movementCost));
+                    if (wpCost > 0) limit = Math.Min(limit, nextWp / wpCost);
                     if (spell.PerTurn > 0) limit = Math.Min(limit, spell.PerTurn);
                     if (spell.PerTarget > 0) limit = Math.Min(limit, spell.PerTarget);
                     // A cast starts its interval immediately in the simulation.
-                    if (spell.Interval > 0) limit = Math.Min(limit, 1);
+                    if (spell.Interval != 0) limit = Math.Min(limit, 1);
                     double stays = pinned ? PinnedEnemyStays
                                  : spell.ReachFor(bot) <= 2 ? FreeEnemyStaysMelee : FreeEnemyStaysRanged;
-                    if (limit > 0) castable.Add((spell, blow, limit, stays, movementCost, (int)approach));
+                    if (limit > 0) castable.Add((spell, blow, limit, stays, movementCost, wpCost, (int)approach));
                 }
                 if (castable.Count == 0) continue;
                 // Rank remaining casts by expected damage per AP, but do not invent
@@ -541,12 +547,13 @@ namespace Jondo.Unity.Server.Managers
                 var ranked = castable.OrderByDescending(c => c.Spell.Cost == 0
                     ? double.PositiveInfinity : c.Blow * c.Stays / c.Spell.Cost).ToArray();
                 var used = new Dictionary<int, int>();
-                foreach (var (spell, blow, _, stays, movementCost, approach) in castable)
+                foreach (var (spell, blow, _, stays, movementCost, wpCost, approach) in castable)
                 {
                     if (!SearchAvailable(sim.Board)) break;
                     double turn = blow * stays;
                     double maxStays = stays;
                     int remaining = bot.MaxAP - spell.Cost;
+                    int remainingWp = nextWp - wpCost;
                     int movementSpent = movementCost, approachNeeded = approach;
                     used.Clear();
                     used[spell.Id] = 1;
@@ -560,10 +567,12 @@ namespace Jondo.Unity.Server.Managers
                         int movementLeft = nextMp - needed - movementSpent;
                         if (movementLeft < 0) continue;
                         if (option.MpCost > 0) casts = Math.Min(casts, movementLeft / option.MpCost);
+                        if (option.WpCost > 0) casts = Math.Min(casts, remainingWp / option.WpCost);
                         if (casts == 0) continue;
                         turn += option.Blow * option.Stays * casts;
                         maxStays = Math.Max(maxStays, option.Stays);
                         remaining -= option.Spell.Cost * casts;
+                        remainingWp -= option.WpCost * casts;
                         movementSpent += option.MpCost * casts;
                         approachNeeded = needed;
                         used[option.Spell.Id] = previous + casts;
@@ -578,7 +587,7 @@ namespace Jondo.Unity.Server.Managers
                 // retain the original estimate; the cooperative deadline can
                 // stop this optional refinement without discarding that result.
                 int apBudget = bot.MaxAP;
-                if (apBudget >= 0 && apBudget <= 32 && castable.Count <= 32 && ranked.All(option => option.MpCost == 0)
+                if (apBudget >= 0 && apBudget <= 32 && castable.Count <= 32 && ranked.All(option => option.MpCost == 0 && option.WpCost == 0)
                     && SearchAvailable(sim.Board)
                     && castable.Select(c => c.Spell.Cost).Distinct().Skip(1).Any()
                     && castable.Select(c => c.Spell.Id).Distinct().Count() == castable.Count)
@@ -909,9 +918,19 @@ namespace Jondo.Unity.Server.Managers
             if (planned.Spell.PerTurn > 0 && thisTurn >= planned.Spell.PerTurn) return null;
             if (!RepeatAvailable(board, monster, planned.Spell, thisTurn)) return null;
 
-            var routes = Routes(board, monster);
-            if (!routes.TryGetValue(planned.From, out var route) || route.ActionPoints < planned.Spell.Cost
-                || route.MovementPoints < board.SpellMovementCost(planned.Spell)) return null;
+            int mpCost = board.SpellMovementCost(planned.Spell);
+            if (monster.CurrentMP < mpCost) return null;
+            // The usual continuation has already arrived. Otherwise choose
+            // among paths that leave enough resources for this particular cast.
+            var route = planned.From == monster.CellId
+                ? new Route(new List<int> { monster.CellId }, monster.CurrentAP, monster.CurrentMP)
+                : CastingRoutes(board, monster)
+                    .Where(pair => pair.Key == planned.From && pair.Value.ActionPoints >= planned.Spell.Cost
+                        && pair.Value.MovementPoints >= mpCost)
+                    .Select(pair => pair.Value)
+                    .OrderBy(r => RouteCost(r, monster)).ThenByDescending(r => r.MovementPoints)
+                    .ThenByDescending(r => r.ActionPoints).ThenBy(r => r.Path.Count).FirstOrDefault();
+            if (route == null) return null;
 
             var target = board.Fighters.FirstOrDefault(f => f.IsAlive && f != monster && FootprintAt(f, f.CellId).Contains(planned.TargetCell)) ?? monster;
             // Whoever it was aimed at has gone, or someone else stands there now.
@@ -920,14 +939,25 @@ namespace Jondo.Unity.Server.Managers
 
             var enemies = Foes(board, monster);
             var allies = board.Fighters.Where(f => f.IsAlive && f.TeamId == monster.TeamId).ToList();
-            double value = ValueOfCast(board, planned.Spell, monster, planned.From, planned.TargetCell, enemies, allies, target);
+            // Compare a continuation with fresh support on the same scale as
+            // Options, including the facing and costs of the current route.
+            int previousDirection = monster.NativeDirection;
+            double value;
+            try
+            {
+                monster.NativeDirection = NativeDirectionalArea.DirectionAfterPath(board, route.Path, previousDirection);
+                value = ValueOfCast(board, planned.Spell, monster, planned.From, planned.TargetCell, enemies, allies, target,
+                    route.ActionPoints, route.MovementPoints);
+            }
+            finally { monster.NativeDirection = previousDirection; }
             // A step worth nothing on its own was planned for where it leaves things (a leap, a
             // way back, a state of its own): still castable, it still is what the plan counted on.
             if (value <= 0 && (planned.Value > 0 || !(planned.Spell.Moves || planned.Spell.Switches || planned.Spell.Tends
                                                       || planned.Spell.LaysPortals))) return null;
+            var (score, weightedValue) = ScoreCast(planned.Spell, value, RouteWeight(monster, route));
             return planned with
             {
-                Path = route.Path, Target = target, Value = value,
+                Path = route.Path, Target = target, Score = score, Value = weightedValue,
                 ActionPoints = route.ActionPoints, MovementPoints = route.MovementPoints,
                 MovementDanger = route.Danger,
             };
@@ -1220,10 +1250,11 @@ namespace Jondo.Unity.Server.Managers
                     _undo.Push(() => bot.NativeCurrentWp = previousWp);
                 }
                 Count(bot.LanzadosEsteTurno, step.Spell.Id);
-                if (step.Spell.Interval > 0)
+                if (step.Spell.Interval != 0)
                 {
                     bool had = bot.Recarga.TryGetValue(step.Spell.Id, out int was);
-                    bot.Recarga[step.Spell.Id] = step.Spell.Interval;
+                    // World reserves negative intervals for once-per-fight spells.
+                    bot.Recarga[step.Spell.Id] = step.Spell.Interval < 0 ? int.MaxValue : step.Spell.Interval;
                     _undo.Push(() => { if (had) bot.Recarga[step.Spell.Id] = was; else bot.Recarga.Remove(step.Spell.Id); });
                 }
                 var target = Board.Fighters.FirstOrDefault(f => f.IsAlive && FootprintAt(f, f.CellId).Contains(step.TargetCell));
@@ -1845,7 +1876,7 @@ namespace Jondo.Unity.Server.Managers
                                 if(!Shielded(caster,from,who))NativeDamage(row,caster,who,from,BaseBonus(_real,caster,spellId));
                                 continue;
                             }
-                            double blow = Shielded(caster, from, who) ? 0 : Blow(dice, element, caster, who, row) * _boost;
+                            double blow = Shielded(caster, from, who) ? 0 : BlowAt(dice, element, caster, who, from, row) * _boost;
                             if (who.TeamId != _monster.TeamId) Hurt(who, blow);
                             else
                             {
@@ -1912,10 +1943,10 @@ namespace Jondo.Unity.Server.Managers
                     int amount = (int)Math.Round(Average(row)) * sign;
                     foreach (var who in reached)
                     {
+                        int mp = who.CurrentMP;
                         Stat(who, characteristic, amount);
-                        // MP taken for a turn or more: the enemy starts his own turn without them.
-                        if (characteristic == 23 && amount < 0 && row.Duration >= 1 && who.TeamId != _monster.TeamId)
-                            Lock(who, -amount);
+                        if (characteristic == 23 && who.CurrentMP < mp && row.Duration >= 1 && who.TeamId != _monster.TeamId)
+                            Lock(who, mp - who.CurrentMP);
                     }
                 }
             }
@@ -2210,10 +2241,10 @@ namespace Jondo.Unity.Server.Managers
                 switch (characteristic)
                 {
                     case 1:
-                        Set(who, f => f.CurrentAP, (f, v) => f.CurrentAP = v, Math.Max(0, who.CurrentAP + amount));
+                        Set(who, f => f.CurrentAP, (f, v) => f.CurrentAP = v, who.ResourceAfter(true, who.CurrentAP, amount));
                         break;
                     case 23:
-                        Set(who, f => f.CurrentMP, (f, v) => f.CurrentMP = v, Math.Max(0, who.CurrentMP + amount));
+                        Set(who, f => f.CurrentMP, (f, v) => f.CurrentMP = v, who.ResourceAfter(false, who.CurrentMP, amount));
                         break;
                     case 25:
                         Set(who, f => f.Power, (f, v) => f.Power = v, who.Power + amount);

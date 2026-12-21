@@ -106,6 +106,25 @@ def _plain_state(state):
     )
 
 
+def _plain_iteration_state(state, captured):
+    # Revalidate on every next(), including in-place edits from the previous
+    # callback. The just-checked exact dict covers the iterator's references
+    # only while both the parent and all three captured maps are identical.
+    if not _plain_state(state):
+        return False
+    if not captured or (
+        len(captured) == 4
+        and captured[0] is state
+        and captured[1] is state["fighters"]
+        and captured[2] is state["areas"]
+        and captured[3] is state["extras"]
+    ):
+        return True
+    return _plain_state(captured[0]) and all(
+        _plain_topology(topology) for topology in captured[1:]
+    )
+
+
 def _plain_iteration(fight, captured=()):
     from .combat_state import Fight
 
@@ -158,13 +177,8 @@ def _plain_iteration(fight, captured=()):
         and all(type(key) is int for key in actors)
         and (type(areas) is dict or native_areas)
         and all(type(key) is int for key in areas)
-        and _plain_state(storage.get("native_global_pv_collections"))
-        and (
-            not captured
-            or (
-                _plain_state(captured[0])
-                and all(_plain_topology(topology) for topology in captured[1:])
-            )
+        and _plain_iteration_state(
+            storage.get("native_global_pv_collections"), captured
         )
         and _collections.global_pv_iterator is _collections._SOURCE_GLOBAL_PV_ITERATOR
         and _collections.native_global_event_iterator

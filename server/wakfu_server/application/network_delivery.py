@@ -15,7 +15,7 @@ class PendingSessionWork(Exception):
 
 
 class CombatWakeup:
-    """Only the reader touches World. A worker closes its private signal socket."""
+    """A worker hints at progress with bytes and signals completion with EOF."""
 
     def __init__(self, deliver):
         self.deliver = deliver
@@ -23,17 +23,33 @@ class CombatWakeup:
 
     def arm(self, owner, shared):
         self.close()
+        writer = None
         try:
             self.reader, writer = socket.socketpair()
+            self.reader.setblocking(False)
+            writer.setblocking(False)
         except OSError:
             # Ordinary idle delivery remains available under descriptor pressure.
+            self.close()
+            if writer is not None:
+                writer.close()
             return None
         self.owner, self.shared = owner, shared
         return writer
 
     def consume(self):
         owner, shared = self.owner, self.shared
-        self.close()
+        # One drain handles all currently queued batches. Keep listening for
+        # later publications until the worker closes this particular writer.
+        try:
+            while self.reader.recv(256):
+                pass
+        except BlockingIOError:
+            pass
+        except OSError:
+            self.close()
+        else:
+            self.close()
         self.deliver(owner, shared)
 
     def close(self):

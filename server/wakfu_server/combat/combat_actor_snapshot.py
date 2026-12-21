@@ -535,6 +535,11 @@ def native_npc_creation_values(reference, level, *, catalog=None):
     return values
 
 
+# Only the original provider derives its resources from the two sealed
+# collections alone. Custom providers can have per-actor state.
+_NATIVE_NPC_CREATION_VALUES = native_npc_creation_values
+
+
 def build_npc_snapshot(
     monster, actor, *, wp_current, wp_maximum, running_effects, catalog=None, fight=None
 ):

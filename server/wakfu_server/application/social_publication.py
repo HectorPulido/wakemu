@@ -73,14 +73,17 @@ class SocialPublication:
                 reason=str(error),
             )
 
-    def refresh_party(self, generation, character):
+    def refresh_party(self, generation, character, *, recipient_only=False):
         """Social publication failures must not disconnect a playable character."""
         from psycopg import Error as DatabaseError
         from psycopg_pool import PoolTimeout
 
         try:
-            self.runtime.PARTIES.refresh(
-                character["account_id"], generation, character["id"]
+            return self.runtime.PARTIES.refresh(
+                character["account_id"],
+                generation,
+                character["id"],
+                recipient_only=recipient_only,
             )
         except (ValueError, DatabaseError, PoolTimeout) as error:
             self.runtime.record(

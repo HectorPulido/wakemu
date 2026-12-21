@@ -8,6 +8,119 @@ from wakfu_server import native_catalog_index as indexed
 
 
 class CompiledByteProofTests(unittest.TestCase):
+    def test_batch_timing_is_scoped_and_counts_only_misses_even_on_failure(self):
+        backend = compiled.CompiledCatalogBackend(
+            None, None, cache=indexed.BoundedByteCache()
+        )
+        descriptor = dict(revision="a" * 64, collection="fixture", count=3)
+        hot = ({"1": b"10"}, [])
+        cold = ({}, ["2"])
+        with patch.object(
+            backend, "_cached_bytes", side_effect=[hot, cold, cold, cold]
+        ), patch.object(
+            backend, "_many_bytes", side_effect=[{"2": b"20"}, OSError("failed"), {}]
+        ), patch.object(
+            compiled.time, "perf_counter", side_effect=[1, 1.5, 2, 2.25, 3, 4]
+        ):
+            with compiled.compiled_read_timing() as outer:
+                self.assertEqual(backend.many_bytes(descriptor, [1]), {1: b"10"})
+                self.assertEqual(backend.many_bytes(descriptor, [2]), {2: b"20"})
+                with self.assertRaisesRegex(OSError, "failed"):
+                    with compiled.compiled_read_timing() as inner:
+                        backend.many_bytes(descriptor, [2])
+                self.assertEqual(inner, {"batches": 1, "seconds": 0.25})
+                self.assertEqual(backend.many_bytes(descriptor, [2]), {})
+            self.assertEqual(outer, {"batches": 2, "seconds": 1.5})
+            self.assertIsNone(compiled._READ_TIMING.get())
+
+    def test_detailed_timing_keeps_only_positive_canonical_miss_references(self):
+        backend = compiled.CompiledCatalogBackend(
+            None, None, cache=indexed.BoundedByteCache()
+        )
+        descriptor = dict(revision="a" * 64, collection="effects", count=32)
+        # A real cache hit appears alone, then alongside a partial miss.
+        raw = b"42"
+        checksum = hashlib.sha256(raw).hexdigest()
+        backend.cache.put(
+            backend._authority_key(descriptor, "42"),
+            compiled.canonical_bytes([0, checksum, len(raw)]),
+        )
+        backend.cache.put(backend._raw_key(descriptor, "42", checksum), raw)
+        with patch.object(
+            backend, "_many_bytes", side_effect=[{"42": raw}, OSError("retry"), {}]
+        ), patch.object(
+            compiled.time, "perf_counter", side_effect=[1, 1.5, 2, 2.25, 3, 4]
+        ):
+            with compiled.compiled_read_timing(details=True) as outer:
+                self.assertEqual(backend.many_bytes(descriptor, [42]), {42: raw})
+                self.assertEqual(outer["collections"], {})
+                backend.many_bytes(
+                    descriptor,
+                    [
+                        42,
+                        7,
+                        "7",
+                        "15",
+                        "text",
+                        -1,
+                        "0",
+                        0,
+                        "+6",
+                        "03",
+                        " 2",
+                        "4.0",
+                        "５",
+                    ],
+                )
+                with self.assertRaisesRegex(OSError, "retry"):
+                    with compiled.compiled_read_timing(details=True) as inner:
+                        backend.many_bytes(descriptor, [99])
+                self.assertEqual(
+                    inner["collections"]["effects"],
+                    {
+                        "batches": 1,
+                        "seconds": 0.25,
+                        "refs": [99],
+                    },
+                )
+                backend.many_bytes(descriptor, [15, "9", "text"])
+        self.assertEqual(
+            outer,
+            {
+                "batches": 2,
+                "seconds": 1.5,
+                "collections": {
+                    "effects": {"batches": 2, "seconds": 1.5, "refs": [7, 15, 9]},
+                },
+            },
+        )
+        self.assertIsNone(compiled._READ_TIMING.get())
+
+    def test_detailed_timing_bounds_each_collection_without_losing_global_totals(self):
+        backend = compiled.CompiledCatalogBackend(
+            None, None, cache=indexed.BoundedByteCache()
+        )
+        descriptor = dict(revision="a" * 64, collection="effects", count=32)
+        with (
+            patch.object(backend, "_many_bytes", return_value={}),
+            compiled.compiled_read_timing(details=True) as sample,
+        ):
+            backend.many_bytes(descriptor, range(1, 12))
+            for index in range(12):
+                backend.many_bytes(
+                    dict(descriptor, collection=f"other-{index}"), ["17"]
+                )
+            backend.many_bytes(descriptor, [33])
+        self.assertEqual(sample["batches"], 14)
+        self.assertEqual(len(sample["collections"]), 12)
+        effects = sample["collections"]["effects"]
+        self.assertEqual(effects["batches"], 2)
+        self.assertEqual(effects["refs"], list(range(1, 9)))
+        for name, timing in sample["collections"].items():
+            self.assertGreaterEqual(timing["seconds"], 0)
+            if name != "effects":
+                self.assertEqual(timing["refs"], [17])
+
     def test_first_validation_reuse_replacement_eviction_budget_and_custom_cache(self):
         raw = b'{"payload":"' + b"x" * 65536 + b'"}'
         sha = hashlib.sha256

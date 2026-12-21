@@ -69,6 +69,44 @@ internal static class HazardRouteCases
                       "a paid contact suppresses only its own part of a mixed native tackle");
             }
         }
+        // Both paths meet at cell 3. The arrival via 2 has fewer resources
+        // but has already paid the large tackler at its cheaper side.
+        using (MapGeometry.BeginScope(new GeometryContext(
+            new[]{new CellXYZ(-1,-3,0),new CellXYZ(0,-3,0),new CellXYZ(-1,-2,0),
+                new CellXYZ(0,-2,0),new CellXYZ(1,-2,0),new CellXYZ(2,-2,0)},
+            new[]{(0,1),(0,2),(1,3),(2,3),(3,4)})))
+        {
+            var actor = Actor(5);
+            actor.CurrentAP = actor.MaxAP = 2;
+            var enemy = new Fighter { Id=2,TeamId=1,CellId=5,CurrentHP=100,MaxHP=100 };
+            var hit = new MonsterTactics.Spell { Id=904,Grade=1,Cost=1,MinRange=1,MaxRange=1,Damage=20,
+                Rows=new[]{SemanticRows.Create("damage",20,"enemy")} };
+            var contacts = new Dictionary<int, (int, Dictionary<int,Tackle.Loss>)> {
+                [2] = (1, new() { [0]=new(1,2), [1]=Tackle.Loss.None }),
+                [3] = (1, new() { [0]=new(2,2), [1]=Tackle.Loss.None }),
+            };
+            var ordinary = new MonsterTactics.Board { Fighters=new[]{actor,enemy},
+                NativeTackle=contacts, TrackResourceRoutes=true };
+            var path = new[]{0,2,3,4};
+            var routes = MonsterTactics.Routes(ordinary,actor);
+            Check(routes[3].Path.SequenceEqual(new[]{0,1,3}) && routes[4].Path.SequenceEqual(path)
+                  && routes[4].ActionPoints == 1 && routes[4].MovementPoints == 0,
+                  "preferred movement at a merge does not erase the better paid-contact continuation");
+            foreach (var board in new[] { ordinary, ordinary with { MovementDanger = c => c == 2 ? 2 : 0 } })
+            {
+                var options = MonsterTactics.Options(board,actor,new[]{hit});
+                var attack = options.FirstOrDefault(o => o.From == 4 && o.Path.SequenceEqual(path));
+                Check(attack is { ActionPoints: 1, MovementPoints: 0 }
+                      && MonsterTactics.Revalidate(board,actor,attack)?.Path.SequenceEqual(path) == true,
+                      "the only affordable attack after a merge survives planning and revalidation");
+                Check(MonsterTactics.CastingRoutes(board,actor).Count(pair => pair.Key == 3) == 1,
+                      "paid history expires before scoring spells at the merge");
+            }
+            contacts[2] = (1, new() { [0]=Tackle.Loss.None, [1]=Tackle.Loss.None });
+            var free = MonsterTactics.Routes(ordinary,actor)[4];
+            Check(free.Path.SequenceEqual(path) && free.ActionPoints == 2 && free.MovementPoints == 2,
+                  "an equal-cost arrival with a free first contact retains its exemption");
+        }
         // Equal XY at different heights remain separate native cells.
         using (MapGeometry.BeginScope(new GeometryContext(
             new[]{new CellXYZ(0,0,0),new CellXYZ(1,0,0),new CellXYZ(1,0,2),new CellXYZ(7,0,2)},
@@ -102,6 +140,49 @@ internal static class HazardRouteCases
             var withDanger = MonsterTactics.Reposition(isolatedDanger,actor,new[]{hit});
             Check(baseline.SequenceEqual(new[]{0,1,2}) && withDanger.SequenceEqual(baseline),
                 "remote hazard and unreachable weaker rival do not divert the viable approach");
+        }
+        // Reduced map 527, turn 4 of fight 3860. Cell 1 is closer in XY
+        // but its only exit immediately undoes the walk from cell 0.
+        var fork = new[]{new CellXYZ(-23,118,0),new CellXYZ(-24,118,0),
+            new CellXYZ(-23,117,0),new CellXYZ(-23,116,0),new CellXYZ(-24,116,0),
+            new CellXYZ(-24,115,0),new CellXYZ(-25,115,0),new CellXYZ(-26,115,0),
+            new CellXYZ(-27,115,0),new CellXYZ(-27,116,0),new CellXYZ(-27,117,0),
+            new CellXYZ(-27,118,0),new CellXYZ(-28,118,0),new CellXYZ(-22,118,0),
+            new CellXYZ(-21,118,0)};
+        var branches = new[]{(0,1),(0,2),(0,13),(13,14)}
+            .Concat(Enumerable.Range(2,10).Select(i => (i,i+1)))
+            .SelectMany(e => new[]{e,(e.Item2,e.Item1)});
+        using (MapGeometry.BeginScope(new GeometryContext(fork,branches)))
+        {
+            var actor = Actor(4);
+            var enemy = new Fighter { Id=2,TeamId=1,CellId=12,CurrentHP=100,MaxHP=100 };
+            var board = new MonsterTactics.Board { Fighters=new[]{actor,enemy} };
+            var hit = new MonsterTactics.Spell { Id=905,Grade=1,Cost=3,MinRange=1,MaxRange=3,Damage=20,
+                Rows=new[]{SemanticRows.Create("damage",20,"enemy")} };
+            var spells = new[]{hit};
+            Check(MonsterTactics.Reposition(board,actor,spells).SequenceEqual(new[]{0,2,3,4,5}),
+                "melee approach starts the available detour before stepping into a blind alley");
+            var blocked = board with { Walkable = cell => cell != 6 };
+            Check(MonsterTactics.Reposition(blocked,actor,spells).SequenceEqual(new[]{0,1}),
+                "no complete detour preserves the ordinary fallback");
+            var risky = board with { MovementDanger = cell => cell == 2 ? 5 : 0 };
+            Check(MonsterTactics.Reposition(risky,actor,spells).SequenceEqual(new[]{0,1}),
+                "avoiding a blind alley does not force a dangerous route");
+            var portal = board with { IsPortalTravel = (from,to) => from == 0 && to == 1 };
+            Check(MonsterTactics.Reposition(portal,actor,spells).SequenceEqual(new[]{0,1}),
+                "an explicit portal step keeps its normal policy");
+            enemy.CellId = 11;
+            Check(MonsterTactics.Reposition(board,actor,spells).SequenceEqual(new[]{0,1}),
+                "a short-range firing position remains a useful approach");
+            enemy.CellId = 12;
+            var ranged = new MonsterTactics.Spell { Id=906,Grade=1,Cost=3,MinRange=1,MaxRange=4,Damage=20,
+                Rows=hit.Rows };
+            Check(MonsterTactics.Reposition(board,actor,new[]{ranged}).SequenceEqual(new[]{0,1}),
+                "a firing position at a ranged spell's ideal distance is still useful");
+            actor.CurrentHP = 10;
+            var cover = board with { Sees = (_,to) => to != 1 };
+            Check(MonsterTactics.Reposition(cover,actor,spells).SequenceEqual(new[]{0,1}),
+                "escape can still take cover in a blind alley");
         }
         var uCells = new[]{new CellXYZ(0,0,0),new CellXYZ(0,1,0),new CellXYZ(-1,1,0),
             new CellXYZ(-1,2,0),new CellXYZ(0,2,0),new CellXYZ(1,2,0),new CellXYZ(2,2,0),

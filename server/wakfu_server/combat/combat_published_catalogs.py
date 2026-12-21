@@ -182,7 +182,10 @@ def static_row_scalar(catalog, key, field, *, default=None):
                 present, value = _SCALAR_ROWS[cache_key]
                 _SCALAR_ROWS.move_to_end(cache_key)
                 return value if present else default
-    definition = catalog.get(key)
+    return _project_scalar(catalog.get(key), cache_key, field, default)
+
+
+def _project_scalar(definition, cache_key, field, default):
     present = definition is not None
     value = definition.get(field) if present else None
     cacheable = (
@@ -200,12 +203,93 @@ def static_row_scalar(catalog, key, field, *, default=None):
     return value if present else default
 
 
+def prefetch_static_scalars(catalog, keys, field):
+    """Use a single verified batch for optional rows, including absent aliases."""
+    if (
+        type(catalog) is not PublishedStaticMapping
+        or getattr(catalog, "_seal", None) is not _SEAL
+        or catalog.representation != "native_json"
+        or type(field) is not str
+        or len(field) > 128
+    ):
+        return
+    prefix = catalog._descriptor["revision"], catalog._descriptor["collection"]
+    candidates = {
+        key: (*prefix, key, field)
+        for key in islice(keys, 64)
+        if type(key) is str and len(key) <= 256
+    }
+    with _LOCK:
+        pending = [k for k, pin in candidates.items() if pin not in _SCALAR_ROWS]
+    if not pending:
+        return
+    # A failed read must never be confused with a successful sparse result.
+    rows = catalog._reader.get_many_bytes(pending)
+    for key in pending:
+        definition = (
+            catalog._from_verified_bytes(key, rows[key]) if key in rows else None
+        )
+        _project_scalar(definition, candidates[key], field, None)
+
+
 def _clear_static_scalars():
     with _LOCK:
         _SCALAR_ROWS.clear()
 
 
 static_row_scalar.cache_clear = _clear_static_scalars
+
+
+def _cached_frozen_effect(identity):
+    with _LOCK:
+        hot = _HOT_ROWS.get(identity)
+        if hot is not None:
+            _HOT_ROWS.move_to_end(identity)
+            return hot[0]
+        live = _LIVE_ROWS.get(identity)
+        if live is not None and (row := live()) is not None:
+            return row
+    return ...  # Not a possible decoded JSON value.
+
+
+def pending_effect(source, key, pending, remaining):
+    """Warm nearby immutable spell effects without changing the caller's DFS."""
+    if (
+        not pending
+        or remaining <= 0
+        or type(source) is not PublishedStaticMapping
+        or source._seal is not _SEAL
+        or source.representation != "frozen_effect"
+    ):
+        return source.get(key)
+    descriptor = source._descriptor
+    prefix = (descriptor["revision"], descriptor["collection"])
+    identity = (*prefix, key)
+    cached = _cached_frozen_effect(identity)
+    if cached is not ...:
+        return cached
+    with _LOCK:
+        keys = [key]
+        for ref in islice(reversed(pending), min(remaining, 31)):
+            if type(ref) is not int or not 0 < ref < 2**31:
+                continue
+            following = str(ref)
+            entry = (*prefix, following)
+            if (
+                following not in keys
+                and entry not in _HOT_ROWS
+                and entry not in _LIVE_ROWS
+            ):
+                keys.append(following)
+    if len(keys) > 1:
+        try:
+            rows = dict(source._batch_items(keys))
+            return rows[key]
+        except (AttributeError, KeyError, TypeError, ValueError):
+            # A missing or unsupported sibling must not veto this effect.
+            # Retry the current record alone with its normal error semantics.
+            pass
+    return source.get(key)
 
 
 def _remember(key, value, raw_size):
@@ -272,15 +356,9 @@ class PublishedStaticMapping(Mapping):
             # private derivative. Never share their mutable decoded objects.
             return self._from_verified_bytes(key, self._reader.record_bytes(key))
         identity = (self._descriptor["revision"], self._descriptor["collection"], key)
-        with _LOCK:
-            hot = _HOT_ROWS.get(identity)
-            if hot is not None:
-                _HOT_ROWS.move_to_end(identity)
-                return hot[0]
-            reference = _LIVE_ROWS.get(identity)
-            existing = None if reference is None else reference()
-            if existing is not None:
-                return existing
+        cached = _cached_frozen_effect(identity)
+        if cached is not ...:
+            return cached
         raw = self._reader.record_bytes(key)
         return self._from_verified_bytes(key, raw)
 
@@ -311,6 +389,16 @@ class PublishedStaticMapping(Mapping):
                 return hot[0]
             _remember(identity, value, len(raw))
         return value
+
+    def _cold_prefetch_keys(self, keys):
+        """Filter a bounded speculative batch without touching the read order."""
+        if self._reader.representation != "frozen_effect":
+            return keys
+        prefix = self._descriptor["revision"], self._descriptor["collection"]
+        # A concurrent eviction is harmless. The real lookup still obtains
+        # and verifies the bytes on a miss. Never hold the lock across I/O.
+        with _LOCK:
+            return [key for key in keys if (*prefix, key) not in _HOT_ROWS]
 
     def _batch_items(self, keys):
         from wakfu_server.native_compiled_catalog import CompiledBatchLimit

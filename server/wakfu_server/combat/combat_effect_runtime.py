@@ -61,6 +61,19 @@ def _spirit_damage_recipient(fight, invocation, ancestry):
     return replace(invocation, target_id=carrier.native_carried_actor_id)
 
 
+def _bind_handler_events(handlers, healing, bind):
+    """Bind each shared lifecycle once, preserving first occurrence order."""
+    seen = set()
+    for handler in handlers.values():
+        events = vars(handler).get("event_lifecycle")
+        if events is not None and id(events) not in seen:
+            seen.add(id(events))
+            bind(events)
+    events = healing.event_lifecycle
+    if events is not None and id(events) not in seen:
+        bind(events)
+
+
 @dataclass(frozen=True)
 class NativeRuntimeContexts:
     """Explicit authoritative callbacks; every callback receives preview/plan.
@@ -1805,6 +1818,7 @@ class NativeEffectRuntimeFactory:
         dispatcher = EffectDispatcher(
             self.effects,
             handlers,
+            _building_native_runtime=True,
             resolve=None,
             condition_context=NativeConditionContextSource(
                 provider.condition, preview, plan, self.effects
@@ -2566,9 +2580,7 @@ class NativeEffectRuntimeFactory:
             order_hooks.event_lifecycle = healing.event_lifecycle
             for family in (327, 328, 342):
                 handlers[family] = order_hooks
-            for handler in handlers.values():
-                bind_factory_event_authority(vars(handler).get("event_lifecycle"))
-            bind_factory_event_authority(healing.event_lifecycle)
+            _bind_handler_events(handlers, healing, bind_factory_event_authority)
             for kind, handler in tuple(handlers.items()):
                 handlers[kind] = retention.wrap(handler, state=kind in (304, 321))
         from .combat_effect_area_events import NativeAreaEventRuntime
@@ -2676,6 +2688,7 @@ class NativeEffectRuntimeFactory:
             characteristic_registry=self.characteristic_registry,
             set_current_families=SET_CURRENT_FAMILIES,
         )
+        vars(dispatcher).pop("_initial_handlers", None)
         dispatcher.operation_support_for_family = dispatcher.operation_contracts.get
         if (
             getattr(preview, "native_spirit_scene_admission", None) is not None

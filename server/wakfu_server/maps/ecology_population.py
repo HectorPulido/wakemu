@@ -3,7 +3,7 @@
 Unknown native surfaces remain explicit; incomplete reads never certify
 equilibrium or grant ecological rewards."""
 
-from collections import Counter
+from .ecology_population_kernel import MAX_ROWS, accumulate
 from .planting_cells import surface
 from .planting import RESOURCES
 from .monsters import reference
@@ -67,7 +67,7 @@ def snapshot(
         raise ValueError("Invalid ecology population kinds")
     if type(exclude_unassigned) is not bool:
         raise ValueError("Invalid unassigned ecology population policy")
-    regions, unresolved = {}, []
+    regions, unresolved, resolved = {}, [], []
 
     def add(kind, identity, family, position):
         try:
@@ -80,10 +80,10 @@ def snapshot(
         if type(region_id) is not int or region_id <= 0:
             unresolved.append((kind, identity))
             return
-        counts = regions.setdefault(
-            region_id, {"plant": Counter(), "monster": Counter()}
-        )
-        counts[kind][family] += 1
+        resolved.extend((region_id, kind == "monster", family))
+        if len(resolved) == MAX_ROWS * 3:
+            accumulate(regions, resolved)
+            resolved.clear()
 
     plants = (
         db.execute(
@@ -131,6 +131,7 @@ def snapshot(
                 reference(member["ref"])["family_id"],
                 tuple(member[key] for key in ("x", "y", "z")),
             )
+    accumulate(regions, resolved)
     return {"regions": regions, "unresolved": unresolved, "complete": not unresolved}
 
 

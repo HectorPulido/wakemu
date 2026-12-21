@@ -1,8 +1,9 @@
 """World dispatch must preserve ownership and handle invalid routing safely."""
 import unittest
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from threading import RLock
 from unittest.mock import patch
+import sys
 
 from wakfu_server.wakia_bridge.wakfu_ai.bridge import (
     backend_selection,
@@ -12,6 +13,13 @@ from wakfu_server.wakia_bridge.wakfu_ai.bridge import (
 
 
 class WakIADispatchSafetyTests(unittest.TestCase):
+    def setUp(self):
+        # Isolate the local import from the combat catalog and real TCP.
+        name = world_entry.__package__ + ".jondo_entry"
+        self.entry = ModuleType(name)
+        self.entry.run_npc_turn = None
+        self.enterContext(patch.dict(sys.modules, {name: self.entry}))
+
     def runtime(self):
         actor = SimpleNamespace(id=-1)
         fight = SimpleNamespace(id=7, phase="active", current=actor, turn_id=3)
@@ -92,10 +100,10 @@ class WakIADispatchSafetyTests(unittest.TestCase):
         ), patch.object(
             backend_selection,
             "pin_backend",
-            side_effect=[ValueError("bad config"), {"backend": "current"}],
+            side_effect=ValueError("bad config"),
         ) as pin, patch.object(
-            world_entry, "_legacy_runner"
-        ) as legacy, patch.object(
+            self.entry, "run_npc_turn"
+        ) as runner, patch.object(
             world_host, "execute", side_effect=execute
         ), patch.object(
             world_shared, "run_shared_turn", side_effect=coordinated
@@ -105,10 +113,11 @@ class WakIADispatchSafetyTests(unittest.TestCase):
         ):
             outcomes = list(world_entry.run_npc_turn(runtime, world_context=context))
         self.assertEqual(pin.call_count, 1)
-        legacy.assert_not_called()
+        runner.assert_not_called()
+        self.assertEqual(outcomes[-1][0], [(-1, 3)])
         self.assertEqual(outcomes[-1][1]["reason"], "complete_native_bridge_rejected")
 
-    def test_missing_selected_legacy_sdk_fails_at_safe_turn_boundary(self):
+    def test_unavailable_selected_runner_ends_the_pinned_turn_once(self):
         runtime = self.runtime()
 
         def execute(runtime, context, runner, **_kwargs):
@@ -117,12 +126,14 @@ class WakIADispatchSafetyTests(unittest.TestCase):
         with patch.object(
             world_entry, "effective_server_controlled", return_value=True
         ), patch.object(
-            backend_selection, "pin_backend", return_value={"backend": "current"}
-        ) as pin, patch.object(
-            world_entry,
-            "_legacy_runner",
-            side_effect=FileNotFoundError("legacy missing"),
-        ), patch.object(
+            backend_selection,
+            "read_config",
+            return_value={"version": 1, "backend": "jondo"},
+        ) as read, patch.object(
+            self.entry,
+            "run_npc_turn",
+            side_effect=OSError("planner unavailable"),
+        ) as runner, patch.object(
             world_host, "execute", side_effect=execute
         ), patch(
             "wakfu_server.combat_automatic_npc_turn.requires_automatic_npc_turn_end",
@@ -133,9 +144,11 @@ class WakIADispatchSafetyTests(unittest.TestCase):
                     runtime, world_context={"globals": {}, "scopes": []}
                 )
             )
-        self.assertEqual(pin.call_count, 1)
+        read.assert_called_once()
+        runner.assert_called_once()
+        self.assertEqual([packets for packets, _ in outcomes if packets], [[(-1, 3)]])
         self.assertEqual(outcomes[-1][1]["reason"], "complete_native_bridge_rejected")
-        self.assertEqual(outcomes[-1][1]["detail"], "legacy missing")
+        self.assertEqual(outcomes[-1][1]["detail"], "planner unavailable")
 
 
 if __name__ == "__main__":

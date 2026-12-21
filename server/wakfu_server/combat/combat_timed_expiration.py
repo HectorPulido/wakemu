@@ -194,11 +194,12 @@ def _prepare_timed_expiration_shared(
         raise ValueError("Explicit native clock phase/round required")
     if actor_id not in fight.actors or fight.phase != "active":
         raise ValueError("Invalid native expiration actor/fight")
-    preview = (
-        fight
-        if _owns_expiration_preview(fight, _owned_runtime, runtime_factory)
-        else deepcopy(fight)
-    )
+    if _owns_expiration_preview(fight, _owned_runtime, runtime_factory):
+        preview = fight
+    else:
+        from .combat_preview_copy import scalar_actor_memo
+
+        preview = deepcopy(fight, scalar_actor_memo(fight))
     packets = []
     if registry is None:
         registry = protocol_catalog.load(

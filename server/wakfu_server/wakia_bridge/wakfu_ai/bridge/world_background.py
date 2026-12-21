@@ -87,13 +87,36 @@ class BackgroundTurn:
         self.claim = getattr(self.shared, "native_ai_turn_claim", None)
         bind_private_sources(runtime, session)
 
+    def notify_progress(self):
+        # Older World readers expect only EOF on a blocking socket pair.
+        if self.cancelled.is_set() or self.signal is None:
+            return
+        try:
+            if not self.signal.getblocking():
+                self.signal.send(b"\x01")
+        except OSError:
+            # A full socket already has a pending wakeup. Disconnects or
+            # cancellation may also have closed either end of the pair.
+            pass
+
     def __call__(self):
         from wakfu_server.performance_profiler import PROFILER
+
+        try:
+            from wakfu_server.combat_gc_window import AI_TURN_COLLECTION
+        except ModuleNotFoundError as error:
+            # The bridge also runs against older World images.
+            if error.name != "wakfu_server.combat_gc_window":
+                raise
+            from contextlib import nullcontext
+
+            AI_TURN_COLLECTION = nullcontext()
 
         wall, cpu = time.perf_counter(), time.thread_time()
         failed = True
         try:
-            failed = self._execute()
+            with AI_TURN_COLLECTION:
+                failed = self._execute()
         finally:
             if self.signal is not None:
                 self.signal.close()
@@ -129,6 +152,7 @@ class BackgroundTurn:
                 expected_sequence=self.sequence,
                 started_at=started_at,
                 native_runner_authority=self.native_runner_authority,
+                notify_progress=self.notify_progress,
             ):
                 self.diagnostics.put(
                     self.owner,

@@ -1,6 +1,17 @@
 """Choose fresh NPC facing with the same cardinal sectors as ordinary casts."""
 
 
+def fresh_npc_facing(monster, position, targets, *, actor=None):
+    """Keep the ordinary constructor facing on rigs that forbid auto-turns."""
+    from .combat_property_wire import ordinary_monster_property_counts
+
+    # The first wave precedes snapshot installation. Reinforcements already
+    # have live counters, so read those instead of reloading breed defaults.
+    if ordinary_monster_property_counts(monster, actor).get(51):
+        return 3
+    return toward_nearest(position, targets)
+
+
 def toward_nearest(position, targets, *, default=3):
     from .combat_cast_facing import cast_direction
 

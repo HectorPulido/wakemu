@@ -169,11 +169,11 @@ internal static class BasicMechanicAis
             c.SuppressSpell(spell, "Brizlon trap requires an unprepared player and an unused native cast");
             if (!c.Self.Has(4710) || c.TurnCastCount(spell) > 0) yield break;
 
-            var ownTraps = OwnTrapCells(c).ToHashSet();
+            var covered = CoveredPlayers(c).ToHashSet();
             var targets = c.Enemies.Where(a => !a.Has(4713) && !a.Has(4712)
                 && a.Raw.TryGetProperty("isCarrying", out var carrying)
                 && carrying.ValueKind == System.Text.Json.JsonValueKind.False
-                && !ownTraps.Contains(a.Cell));
+                && !covered.Contains(a.Id));
             // Both original spells permit an occupied aim: their point315
             // creates1173, then the real area-entry/turn-start chain transforms
             // the player. The AI does not grant6007 or remove protection itself.
@@ -182,7 +182,7 @@ internal static class BasicMechanicAis
                 yield return action;
         }
 
-        private static IEnumerable<int> OwnTrapCells(SpecificContext c)
+        private static IEnumerable<long> CoveredPlayers(SpecificContext c)
         {
             var board = c.Request.GetProperty("board");
             if (!board.TryGetProperty("mechanicAreas", out var areas)
@@ -193,13 +193,25 @@ internal static class BasicMechanicAis
                     || !area.TryGetProperty("ownerId", out var owner)
                     || owner.ValueKind != System.Text.Json.JsonValueKind.Number
                     || owner.GetInt64() != c.Self.Id) continue;
+                if (area.TryGetProperty("coveredPlayerIds", out var players)
+                    && players.ValueKind == System.Text.Json.JsonValueKind.Array)
+                {
+                    foreach (var player in players.EnumerateArray())
+                        if (player.ValueKind == System.Text.Json.JsonValueKind.Number && player.TryGetInt64(out long id))
+                            yield return id;
+                    continue;
+                }
+                // Historical snapshots supplied only the occupied cells.
+                var overlap = new HashSet<int>();
                 if (area.TryGetProperty("cells", out var cells)
                     && cells.ValueKind == System.Text.Json.JsonValueKind.Array)
                     foreach (var cell in cells.EnumerateArray())
                         if (cell.ValueKind == System.Text.Json.JsonValueKind.Number)
-                            yield return cell.GetInt32();
+                            overlap.Add(cell.GetInt32());
                 int anchor = SpecificContext.Int(area, "cell", -1);
-                if (anchor >= 0) yield return anchor;
+                if (anchor >= 0) overlap.Add(anchor);
+                foreach (var player in c.Enemies)
+                    if (overlap.Contains(player.Cell)) yield return player.Id;
             }
         }
     }

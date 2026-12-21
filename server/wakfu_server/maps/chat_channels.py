@@ -1,6 +1,23 @@
 """Native public/party chat with authoritative identities and recipients."""
 import struct
+from threading import Lock
+
 from wakfu_server.characters.nation_state import load as load_nation
+
+
+# NN carries eEY.d(), distinct from the UI's aOd ordinal. ALL (1) is its
+# own pipe and never a wildcard. ML language order is FR, EN, ES, PT.
+_ADMIN, _ALL, _TRADE = 0, 1, 3
+_COMMUNITY, _RECRUITMENT = 4, 8
+_PIPES = frozenset((_ADMIN, _ALL, _TRADE, *range(4, 12)))
+
+
+def _pipe(opcode, language):
+    if opcode == 13831:
+        return _COMMUNITY + language
+    if opcode == 13188:
+        return _RECRUITMENT + language
+    return {12116: _ADMIN, 13074: _TRADE}.get(opcode)
 
 
 def payload(account_id, character, text, *, language_mask, community):
@@ -29,6 +46,63 @@ class Channels:
     def __init__(self, store, world):
         self.store = store
         self.world = world
+        self._subscriptions = {}
+        self._lock = Lock()
+
+    def clear_subscriptions(self, account_id, generation):
+        with self._lock:
+            self._subscriptions.pop((account_id, generation), None)
+
+    def set_subscription(self, account_id, generation, character_id, pipe, *, enabled):
+        if type(pipe) is not int or pipe not in _PIPES:
+            raise ValueError("Unknown chat subscription")
+        # The client configures its filters before World.join. Resolve the
+        # selected lease and its current rights together, without row locks.
+        with self.store.connection() as db:
+            lease = db.execute(
+                "SELECT a.is_admin,p.language_mask,t.value AS policy "
+                "FROM sessions s JOIN accounts a ON a.id=s.account_id "
+                "LEFT JOIN account_chat_preferences p ON p.account_id=s.account_id "
+                "LEFT JOIN settings t ON t.name='chat_channel_policy' "
+                "WHERE s.account_id=%s AND s.generation=%s AND s.character_id=%s "
+                "AND s.expires_at>%s",
+                (account_id, generation, character_id, self.store.now()),
+            ).fetchone()
+        if lease is None:
+            raise ValueError("Chat subscription session is stale")
+        if enabled and pipe in (_ADMIN, _ALL) and lease["is_admin"] is not True:
+            raise ValueError("Restricted chat subscription")
+        if enabled and pipe >= _COMMUNITY:
+            mask = lease["language_mask"]
+            if mask is None and type(lease["policy"]) is dict:
+                mask = lease["policy"].get("language_mask")
+            if (
+                type(mask) is not int
+                or not 1 <= mask <= 15
+                or not mask & (1 << (pipe % 4))
+            ):
+                raise ValueError("Chat language is not enabled")
+        key = (account_id, generation)
+        with self._lock:
+            # aNT.evO only sends filter changes. A hero handoff keeps this
+            # selection and its filters. Returning to selection clears them.
+            # SQL above still checks the current main for every request.
+            pipes = self._subscriptions.get(key)
+            if pipes is None:
+                # The admin default is always subject to the live SQL role.
+                pipes = self._subscriptions[key] = {_ADMIN}
+            if enabled:
+                pipes.add(pipe)
+            else:
+                pipes.discard(pipe)
+
+    def _receives(self, row, pipe):
+        if pipe is None:
+            return True
+        with self._lock:
+            pipes = self._subscriptions.get((row["account_id"], row["generation"]))
+            # Sessions that never advertised filters retain legacy delivery.
+            return pipes is None or pipe in pipes
 
     def minimum_interval(self):
         with self.store.connection() as db:
@@ -89,6 +163,12 @@ class Channels:
                     or not mask & (1 << language)
                 ):
                     raise ValueError("El idioma no está habilitado para esta cuenta.")
+            # Capture current leases and rights in one round trip. send_to
+            # still requires the exact generation to be present in World.
+            pipe = _pipe(opcode, language)
+            query = "SELECT s.account_id,s.character_id,s.generation FROM sessions s "
+            condition = "WHERE s.character_id IS NOT NULL AND s.expires_at>%s"
+            params = [self.store.now()]
             if opcode == 12116:
                 admin = db.execute(
                     "SELECT is_admin FROM accounts WHERE id=%s", (account_id,)
@@ -97,13 +177,7 @@ class Channels:
                     raise ValueError(
                         "El canal administrativo requiere una cuenta administradora."
                     )
-                identities = {
-                    row["id"]
-                    for row in db.execute(
-                        "SELECT c.id FROM characters c JOIN accounts a ON a.id=c.account_id "
-                        "WHERE a.is_admin"
-                    )
-                }
+                query += "JOIN accounts a ON a.id=s.account_id AND a.is_admin "
             elif opcode in (13702, 12387):
                 nation_id = load_nation(db, character_id)
                 from wakfu_server.chat_sender_eligibility import require
@@ -114,15 +188,9 @@ class Channels:
                     else live[1]
                 )
                 require(opcode, character=sender, nation_id=nation_id)
-                identities = {
-                    row["character_id"]
-                    for row in db.execute(
-                        "SELECT c.id AS character_id FROM characters c "
-                        "LEFT JOIN character_chat_nations n ON n.character_id=c.id "
-                        "WHERE COALESCE(n.nation_id,0)=%s",
-                        (nation_id,),
-                    )
-                }
+                query += "LEFT JOIN character_chat_nations n ON n.character_id=s.character_id "
+                condition += " AND COALESCE(n.nation_id,0)=%s"
+                params.append(nation_id)
             elif opcode == 13224:
                 membership = db.execute(
                     "SELECT party_id FROM player_party_members WHERE character_id=%s",
@@ -130,44 +198,16 @@ class Channels:
                 ).fetchone()
                 if membership is None or request["group_id"] != membership["party_id"]:
                     raise ValueError("No perteneces a ese grupo.")
-                identities = {
-                    row["character_id"]
-                    for row in db.execute(
-                        "SELECT character_id FROM player_party_members WHERE party_id=%s",
-                        (membership["party_id"],),
-                    )
-                }
-            else:
-                identities = None
-            # Capture recipient leases before leaving the transaction. A
-            # reconnect cannot redirect a packet to the replacement session.
-            recipients = []
-            for other in self.world.snapshot():
-                if identities is not None and other["id"] not in identities:
-                    continue
-                if language is not None:
-                    preference = db.execute(
-                        "SELECT language_mask FROM account_chat_preferences WHERE account_id=%s",
-                        (other["account_id"],),
-                    ).fetchone()
-                    recipient_mask = (
-                        policy["language_mask"]
-                        if preference is None
-                        else preference["language_mask"]
-                    )
-                    if not recipient_mask & (1 << language):
-                        continue
-                peer = self.world.live_identity(character_id=other["id"])
-                if peer is None:
-                    continue
-                if (
-                    db.execute(
-                        "SELECT 1 FROM sessions WHERE character_id=%s AND generation=%s AND expires_at>%s",
-                        (other["id"], peer[0], self.store.now()),
-                    ).fetchone()
-                    is not None
-                ):
-                    recipients.append((other["id"], peer[0]))
+                query += "JOIN player_party_members m ON m.character_id=s.character_id "
+                condition += " AND m.party_id=%s"
+                params.append(membership["party_id"])
+            elif language is not None:
+                query += (
+                    "LEFT JOIN account_chat_preferences p ON p.account_id=s.account_id "
+                )
+                condition += " AND (COALESCE(p.language_mask,%s) & %s)<>0"
+                params.extend((policy["language_mask"], 1 << language))
+            recipients = db.execute(query + condition, params).fetchall()
             packet = payload(
                 account_id, live[1], text, language_mask=mask, community=community
             )
@@ -186,6 +226,7 @@ class Channels:
             12387: 758,
         }[opcode]
         return sum(
-            self.world.send_to(identity, lease, response, packet)
-            for identity, lease in recipients
+            self.world.send_to(row["character_id"], row["generation"], response, packet)
+            for row in recipients
+            if self._receives(row, pipe)
         )

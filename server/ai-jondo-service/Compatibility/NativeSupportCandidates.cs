@@ -18,7 +18,8 @@ internal static class NativeSupportCandidates
 
     internal static IReadOnlyList<Candidate> Propose(JsonElement request, MonsterTactics.Board board, Fighter actor,
         IReadOnlyList<MonsterTactics.Spell> spells, CellXYZ[] cells,
-        Func<MonsterTactics.Spell, (int Ap, int Mp, int Wp)> costs, HashSet<(int, int)> gates, Func<bool>? canExplore = null)
+        Func<MonsterTactics.Spell, (int Ap, int Mp, int Wp)> costs, HashSet<(int, int)> gates, Func<bool>? canExplore = null,
+        HashSet<CellXYZ>? visited = null)
     {
         var rawActors = request.GetProperty("board").GetProperty("actors").EnumerateArray()
             .ToDictionary(a => a.GetProperty("id").GetInt64());
@@ -48,33 +49,55 @@ internal static class NativeSupportCandidates
             bool unboundedFree = cost.Ap == 0 && cost.Mp == 0 && cost.Wp == 0
                 && spell.PerTurn <= 0;
             if (cost.Ap > actor.CurrentAP || cost.Mp > actor.CurrentMP || cost.Wp > wp
-                || spell.PerTurn > 0 && count >= spell.PerTurn || unboundedFree && count > 0) continue;
+                || spell.PerTurn > 0 && count >= spell.PerTurn || (unboundedFree || spell.Interval < 0) && count > 0) continue;
             // This provider supplies missing support semantics; ordinary numeric
             // rows retain their existing multi-action planner and healing logic.
             var projected = Array(rawSpell, "rows").Select(r => Int(r, "nativeReference", -1)).Where(r => r >= 0).ToHashSet();
             var effects = Array(support, "effects").Where(e => !projected.Contains(Int(e, "nativeReference", -2))).Take(32).ToArray();
             var summons = Array(support, "summons").Take(8).ToArray();
+            int replacementBreed = summons.Length == 1 ? Int(support, "replacementTargetBreed") : 0;
             var traps = NativeTrapForecast.Read(request, rawSpell, support, board, actor)
                 .GroupBy(t => t.Aim).ToDictionary(g => g.Key, g => g.OrderBy(t => t.Value).First());
-            bool anchorOnly = Flag(support, "castAnchorRequired") && (spell.HasRows || spell.Utility > 0);
+            bool needsAnchor = Flag(support, "castAnchorRequired");
+            bool anchorOnly = needsAnchor && (spell.HasRows || spell.Utility > 0);
             if (effects.Length == 0 && summons.Length == 0 && traps.Count == 0 && !anchorOnly) continue;
             origins ??= MonsterTactics.CastingRoutes(board, actor).OrderBy(p => p.Value.Steps).ThenBy(p => p.Value.Danger).Take(128).ToArray();
             var aims = new HashSet<int>();
             foreach (var target in visibleFighters.Where(f => f.IsAlive))
             {
                 string relation = target.Id == actor.Id ? "self" : target.TeamId == actor.TeamId ? "ally" : "enemy";
-                if (Names(support, "aimKinds", relation) || Flag(support, "castAnchorRequired") && !spell.NeedsFreeCell)
+                if (Names(support, "aimKinds", relation) || needsAnchor && !spell.NeedsFreeCell
+                    || replacementBreed > 0 && Int(rawActors[target.Id], "monsterRef") == replacementBreed)
                     foreach (int cell in MonsterTactics.FootprintAt(target, target.CellId).Where(MapGeometry.IsValid)) aims.Add(cell);
             }
+            // A global self effect needs an anchor, but a fighter on that cell
+            // can trigger a separate native selector check. World may have only
+            // partial rejection evidence. Break ties in favor of vacant cells
+            // without dropping occupied alternatives or changing cast scores.
+            bool pureSelfUtilityAnchor = anchorOnly && !spell.HasRows && !spell.Offensive
+                && spell.Heal <= 0 && spell.Buff <= 0 && !spell.UtilityOnEnemies;
+            var vacantAnchors = pureSelfUtilityAnchor && !spell.NeedsFreeCell && !Flag(support, "requiresNativeRecipient")
+                && summons.Length == 0 && !Flag(rawSpell, "summons") && effects.Length > 0
+                && effects.All(e => e.TryGetProperty("inArea", out var area) && area.ValueKind == JsonValueKind.False
+                    && e.TryGetProperty("targets", out var targets) && targets.ValueKind == JsonValueKind.Array
+                    && targets.GetArrayLength() == 1 && targets[0].ValueKind == JsonValueKind.String && targets[0].ValueEquals("self"))
+                && !Names(support, "aimKinds", "ally") && !Names(support, "aimKinds", "enemy")
+                ? new HashSet<int>() : null;
             if (Names(support, "aimKinds", "emptyCell"))
                 foreach (var c in Array(support, "candidateCells").Take(32))
-                    if (c.TryGetInt32(out int cell) && MapGeometry.IsValid(cell)) aims.Add(cell);
+                    if (c.TryGetInt32(out int cell) && MapGeometry.IsValid(cell) && aims.Add(cell))
+                        vacantAnchors?.Add(cell);
             foreach (int cell in traps.Keys) aims.Add(cell);
+            var rejected = Array(support, "rejectedCurrentCells")
+                .Where(c => c.ValueKind == JsonValueKind.Number && c.TryGetInt32(out _))
+                .Take(12).Select(c => c.GetInt32()).ToHashSet();
             var bestByAim = new Dictionary<int, Candidate>();
             // The caster's current cell is a fixed aim. Keep it while adding
             // a distinct self anchor for each hypothetical movement route.
             // -1 is internal only and never reaches geometry or the response.
             var fixedAims = aims.OrderBy(c => MapGeometry.Distance(actor.CellId, c)).Take(48);
+            if (vacantAnchors is { Count: > 0 })
+                fixedAims = fixedAims.OrderByDescending(vacantAnchors.Contains);
             bool movedSelfAim = spell.NativeAllowSelf == true && spell.MinRange > 0
                 && Names(support, "aimKinds", "self");
             foreach (int fixedAim in movedSelfAim ? new[] { -1 }.Concat(fixedAims) : fixedAims)
@@ -89,6 +112,9 @@ internal static class NativeSupportCandidates
                 // A zero-range aura is aimed at the hypothetical source anchor,
                 // regardless of its effect recipient relations.
                 int aim = fixedAim == -1 || spell.MaxRange == 0 && Names(support, "aimKinds", "self") ? from : fixedAim;
+                // The cell criterion belongs to this snapshot. Movement can
+                // change occupants and areas before a later cast is proposed.
+                if (from == actor.CellId && rejected.Contains(aim)) continue;
                 int distance = MapGeometry.Distance(from, aim);
                 int maximum = spell.MaxRange + (spell.RangeBoostable ? actor.Range : 0);
                 if (!MonsterTactics.RangeAccepts(spell, distance, maximum)) continue;
@@ -105,11 +131,15 @@ internal static class NativeSupportCandidates
                 actor.NativeDirection=NativeDirectionalArea.DirectionAfterPath(board,route.Path,previousDirection);
                 try
                 {
-                    double supportValue = Value(support, effects, summons, target, actor, rawActors, visibleFighters, from, aim, count);
+                    double supportValue = Value(support, effects, summons, target, actor, rawActors,
+                        visibleFighters, from, aim, count, replacementBreed);
                     NativeTrapForecast.Candidate trap = default;
                     bool forecastUsed = from == actor.CellId && target == null && traps.TryGetValue(aim, out trap);
                     if (forecastUsed) supportValue += trap.Value;
-                    if ((!anchorOnly && !(supportValue > 0)) || !double.IsFinite(supportValue)) continue;
+                    // A self cleanse can still be useful without a matching
+                    // transformation. Require its own positive contribution.
+                    if (!double.IsFinite(supportValue)
+                        || (supportValue <= 0 && (!anchorOnly || replacementBreed > 0))) continue;
                     // Existing pure-mechanic utility is exploration, not proof of a
                     // repeatable benefit. Do not spend paid AP on that same unknown
                     // effect again this turn; fresh typed benefit can still qualify.
@@ -117,18 +147,18 @@ internal static class NativeSupportCandidates
                     // Existing damage/heal rows retain their normal native-aware
                     // estimate, including harm to allies; never score a mixed cast
                     // as though only its beneficial support component existed.
-                    bool pureSelfUtilityAnchor = anchorOnly && !spell.HasRows && !spell.Offensive
-                        && spell.Heal <= 0 && spell.Buff <= 0 && !spell.UtilityOnEnemies;
                     // A global self effect still benefits its caster when its legal
                     // cast anchor is occupied by somebody else. Preserve that
                     // existing utility valuation, but keep the real action target.
                     var valueTarget = pureSelfUtilityAnchor ? actor : target ?? actor;
-                    double value = supportValue + MonsterTactics.ValueOfCast(board, spell, actor, from, aim, enemies, allies, valueTarget);
+                    double value = supportValue + MonsterTactics.ValueOfCast(board, spell, actor, from, aim, enemies, allies, valueTarget,
+                        route.ActionPoints, route.MovementPoints);
                     if (!(value > 0) || !double.IsFinite(value)) continue;
                     double score = value / Math.Max(1, cost.Ap)
                         * Math.Max(0.1, 1 - 0.06 * (route.Steps + route.LostToTackles(actor))) / (1 + 0.06 * route.Danger);
-                    object action = route.Path.Count > 1 ? Movement(route.Path, cells, gates)
+                    object action = route.Path.Count > 1 ? MovementOffer.Create(route.Path, cells, gates)
                         : new { type = "cast", spellId = id, level = spell.Grade, target = new[] { q.X, q.Y, q.Z }, targetId = target?.Id };
+                    if (!MovementOffer.CanVisit(action, visited)) continue;
                     string reason = forecastUsed
                         ? trap.Partial ? "Partial native trap counterfactual; existing confidence discount applies"
                             : "Native trap counterfactual; future movement remains uncertain"
@@ -153,7 +183,8 @@ internal static class NativeSupportCandidates
     }
 
     private static double Value(JsonElement support, JsonElement[] effects, JsonElement[] summons, Fighter? target,
-        Fighter actor, IReadOnlyDictionary<long, JsonElement> rawActors, IReadOnlyList<Fighter> fighters, int from, int aim, int castCount)
+        Fighter actor, IReadOnlyDictionary<long, JsonElement> rawActors, IReadOnlyList<Fighter> fighters,
+        int from, int aim, int castCount, int replacementBreed)
     {
         double value = 0;
         // Multiple native support rows can heal the same recipient. Track
@@ -163,8 +194,11 @@ internal static class NativeSupportCandidates
         string relation = target == null ? "emptyCell" : target.Id == actor.Id ? "self" : target.TeamId == actor.TeamId ? "ally" : "enemy";
         // A role bonus ranks only real authored summon capabilities; it is not
         // a prediction of an invented creature's HP, spells or future damage.
-        if (target == null || target.Id == actor.Id && Names(support, "aimKinds", "self")
-            || target != null && Flag(support, "requiresNativeRecipient") && Names(support, "aimKinds", relation))
+        bool summonAim = replacementBreed > 0
+            ? target != null && Int(rawActors[target.Id], "monsterRef") == replacementBreed
+            : target == null || target.Id == actor.Id && Names(support, "aimKinds", "self")
+                || target != null && Flag(support, "requiresNativeRecipient") && Names(support, "aimKinds", relation);
+        if (summonAim)
             foreach (var summon in summons.Where(s => Int(s, "reference") > 0
                 && Text(s, "benefit") is "beneficial" or "harmful"))
             {
@@ -270,18 +304,5 @@ internal static class NativeSupportCandidates
             }
         }
         return value;
-    }
-
-    private static object Movement(IReadOnlyList<int> path, CellXYZ[] cells, HashSet<(int, int)> gates)
-    {
-        int[] Xyz(int cell) => new[] { cells[cell].X, cells[cell].Y, cells[cell].Z };
-        if (gates.Contains((path[0], path[1]))) return new { type = "portal_travel", destination = Xyz(path[1]) };
-        var walked = new List<int[]>();
-        for (int i = 1; i < path.Count; i++)
-        {
-            if (gates.Contains((path[i - 1], path[i]))) break;
-            walked.Add(Xyz(path[i]));
-        }
-        return new { type = "move", path = walked };
     }
 }

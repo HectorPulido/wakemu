@@ -32,7 +32,8 @@ class GeometryProjectionCache:
 
     Actor positions, occupancy, portals, hazards, LOS, tackle and source identity
     are deliberately absent from the value. A live in-place topology mutation
-    changes the next content key; object identity and sequence are not trusted.
+    changes the next content key. Only exact, validated immutable terrain can
+    skip resnapshotting while it remains the most recent entry.
     The XY index contains each existing dense cell exactly once, including
     every floor, and its retained size is bounded by the same cell population.
     """
@@ -48,6 +49,7 @@ class GeometryProjectionCache:
         self.max_entries, self.max_units = max_entries, max_units
         self._entries = OrderedDict()
         self._units = 0
+        self._latest = None
         self._lock = RLock()
 
     @property
@@ -59,6 +61,33 @@ class GeometryProjectionCache:
         check()
         if not isinstance(catalog_revision, str) or not catalog_revision:
             raise ValueError("Exact catalog scope required for geometry reuse")
+        from wakfu_server.combat_geometry_snapshot import ImmutableTerrainSet
+
+        proof = None
+        if (
+            type(walkable) is ImmutableTerrainSet
+            and type(edges) is ImmutableTerrainSet
+            and type(catalog_revision) is str
+            and ImmutableTerrainSet.__iter__ is frozenset.__iter__
+            and ImmutableTerrainSet.__len__ is frozenset.__len__
+            and "__bool__" not in vars(ImmutableTerrainSet)
+        ):
+            # World shares these frozensets across a turn's private forks.
+            # Only the MRU projection can have a shortcut. Keep weak terrain
+            # references and avoid hashing all edges again to read the MRU.
+            from weakref import ref
+
+            with self._lock:
+                last = self._latest
+                if last is not None:
+                    revision, cells_ref, edges_ref = last[1]
+                    if (
+                        revision == catalog_revision
+                        and cells_ref() is walkable
+                        and edges_ref() is edges
+                    ):
+                        return last[0]
+            proof = (catalog_revision, ref(walkable), ref(edges))
         # The actual World constructor stores sets of immutable XYZ/edge
         # tuples. Snapshot content, not these mutable set containers, is keyed.
         cells_key = frozenset(walkable)
@@ -68,6 +97,7 @@ class GeometryProjectionCache:
             existing = self._entries.get(key)
             if existing is not None:
                 self._entries.move_to_end(key)
+                self._latest = None
                 projection, _, original_edges, verified_cells = existing
                 # Identity is only a fast validation proof for these already
                 # validated immutable tuples, never the topology cache key.
@@ -77,6 +107,8 @@ class GeometryProjectionCache:
                     current is original
                     for current, original in zip(edges_key, original_edges)
                 ):
+                    if proof is not None:
+                        self._latest = (projection, proof)
                     return projection
         if any(not _integer_cell(cell) for cell in cells_key):
             raise ValueError("Native geometry requires exact integer XYZ cells")
@@ -102,6 +134,7 @@ class GeometryProjectionCache:
                         edges_key,
                         {cell: cell for cell in cells_key},
                     )
+                    self._latest = (current[0], proof) if proof else None
                     self._entries.move_to_end(key)
             return existing[0]
         cells = tuple(sorted(tuple(cell) for cell in cells_key))
@@ -137,6 +170,7 @@ class GeometryProjectionCache:
             existing = self._entries.get(key)
             if existing is not None:
                 self._entries.move_to_end(key)
+                self._latest = (existing[0], proof) if proof else None
                 return existing[0]
             self._entries[key] = (
                 projection,
@@ -144,6 +178,7 @@ class GeometryProjectionCache:
                 edges_key,
                 {cell: cell for cell in cells_key},
             )
+            self._latest = (projection, proof) if proof else None
             self._units += units
             while len(self._entries) > self.max_entries or self._units > self.max_units:
                 _, (_, retired_units, _, _) = self._entries.popitem(last=False)

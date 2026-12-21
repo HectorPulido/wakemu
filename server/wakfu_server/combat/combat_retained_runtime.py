@@ -366,6 +366,21 @@ def _retained_definition_sequence(value):
     return list(value)
 
 
+def _spell_container_row(rows, key):
+    """Reuse only the published protection flag or proven absence of this spell."""
+    from .combat_published_catalogs import PublishedStaticMapping, static_row_scalar
+
+    if type(rows) is PublishedStaticMapping and rows.representation == "native_json":
+        # Ellipsis cannot be a JSON value. An absent row permits the casting
+        # fallback, whereas a present row without a valid flag must still fail.
+        protected = static_row_scalar(rows, key, "protected", default=...)
+        if protected is ...:
+            return None
+        if type(protected) is bool:
+            return {"protected": protected}
+    return rows.get(key)
+
+
 class NativeRetainedRuntime:
     @property
     def stat_handler(self):
@@ -560,13 +575,13 @@ class NativeRetainedRuntime:
             )
         spell = self.plan.get("spell_id")
         level = self.plan.get("evaluation_level")
-        row = self.metadata.get("spells", {}).get(str(spell))
+        row = _spell_container_row(self.metadata.get("spells", {}), str(spell))
         if row is None:
             # Same installed fyF.elO used by the class inventory; granted aliases
             # are native spells too, with the same fyG/QF container semantics.
             from .combat_native_spell_casting import catalog as casting_catalog
 
-            row = casting_catalog().get(str(spell))
+            row = _spell_container_row(casting_catalog(), str(spell))
         if row is None or type(level) is not int or not 0 <= level <= 32767:
             raise ValueError("Missing native spell container metadata")
         protected = row["protected"]

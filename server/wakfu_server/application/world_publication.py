@@ -8,7 +8,6 @@ import struct
 def available_group_packets(runtime, connection, character, groups):
     """Use the same owner-filtered snapshot on immediate and deferred entry."""
     from wakfu_server.achievements import source_quest_encounters
-    from wakfu_server.owned_story_attack_menu import group_packets
 
     owner = character["id"]
     if character["map_id"] == 1295 and character.get("instance_id") and groups:
@@ -35,12 +34,46 @@ def available_group_packets(runtime, connection, character, groups):
 
             hints = moon_archmonster_hunts.return_guidance(owner, groups, receipts)
         connection.moon_hunt_visit_owner = owner
-    actors = (
-        packet
-        for group in groups
-        for packet in group_packets(runtime, group["members"], group_id=group["key"][2])
+
+    def actors():
+        yield from _scene_packets(runtime, groups)
+
+    return chain(actors(), hints)
+
+
+def _scene_packets(runtime, groups):
+    from wakfu_server.monsters import scene_resource_templates
+    from wakfu_server.owned_story_attack_menu import (
+        group_packets,
+        _NATIVE_GROUP_PACKETS,
     )
-    return chain(actors, hints)
+
+    # Complete the batch inside the scope. A suspended generator must never
+    # expose its templates to another publication or ordinary actor creation.
+    with scene_resource_templates():
+        if (
+            group_packets is _NATIVE_GROUP_PACKETS
+            and isinstance(groups, (tuple, list))
+            and len(groups) >= 8
+        ):
+            spawn = runtime.owned_scene_spawn_group
+            if (
+                getattr(spawn, "__func__", None)
+                is WorldPublication.owned_scene_spawn_group
+                and spawn.__self__.runtime is runtime
+            ):
+                from wakfu_server.combat_monster_world import public_scene_batch
+
+                packets = public_scene_batch(runtime.STORE, groups)
+                if packets is not None:
+                    return packets
+        return tuple(
+            packet
+            for group in groups
+            for packet in group_packets(
+                runtime, group["members"], group_id=group["key"][2]
+            )
+        )
 
 
 class WorldPublication:
@@ -247,9 +280,11 @@ class WorldPublication:
             character,
             reuse_actor_spawns=scene_replay_in_request,
         )
+        from .session_bootstrap_1026 import refresh_at_join
+
         if not self.runtime.COMBAT_TEST:
             self.runtime.refresh_guild(generation, character)
-            self.runtime.refresh_party(generation, character)
+            refresh_at_join(self.runtime, connection, generation, character)
             return
         # The initial ready dispatch applies the full group scene after joining.
         # A standalone join still owns removals and corpse reconciliation here.
@@ -273,7 +308,7 @@ class WorldPublication:
                     exclude_character_id=character["id"],
                 ),
             )
-        self.runtime.refresh_party(generation, character)
+        refresh_at_join(self.runtime, connection, generation, character)
 
         self.runtime.refresh_guild(generation, character)
 
@@ -718,8 +753,9 @@ class WorldPublication:
                     # Account chest compartments and updates belong exclusively
                     # to PostgreSQL-owned custody, never the reference account.
                     continue
-                if frame["opcode"] == 13369:
-                    # Authoritative owned task/gift publication replaces fixture state.
+                if frame["opcode"] in (12317, 13369):
+                    # The 12225 query and owned task/gift publication supply
+                    # these independent views. Never replay reference awards.
                     continue
                 if frame["opcode"] in (12789, 13948):
                     # Ecology comes from the current native region and our own

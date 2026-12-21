@@ -8,6 +8,9 @@ import uuid
 import logging
 from contextlib import contextmanager
 
+from wakfu_server.gc_pause_monitor import MONITOR as _GC_MONITOR
+from wakfu_server.native_compiled_catalog import compiled_read_timing
+
 from ..native.native_oracle import NativeOracle
 from ..native.native_stats import NativeStats
 from ..native.native_store import load_authorities
@@ -18,6 +21,8 @@ from ..transport.endpoint import tcp_address
 from .jondo_snapshot import build_snapshot
 
 _LOG = logging.getLogger(__name__)
+_NATIVE_SNAPSHOT = build_snapshot
+_NATIVE_FRAMED_CLIENT = FramedClient
 
 
 @contextmanager
@@ -34,7 +39,7 @@ def _advisory_stage(continuation, stage):
 
 
 @contextmanager
-def _slow_native_stage(stage, actor_id, turn_id, spell_id=None):
+def _slow_native_stage(stage, actor_id, turn_id, spell_id=None, *, threshold=1.0):
     """Observe atomic work without retaining native state or an ACK interval."""
     wall, cpu = time.monotonic(), time.process_time()
     try:
@@ -42,7 +47,7 @@ def _slow_native_stage(stage, actor_id, turn_id, spell_id=None):
     finally:
         elapsed = time.monotonic() - wall
         cpu_elapsed = time.process_time() - cpu
-        if elapsed >= 1.0:
+        if elapsed >= threshold:
             try:
                 _LOG.warning(
                     "Slow native AI stage=%s actor=%s turn=%s spell=%s wall_ms=%.3f cpu_ms=%.3f",
@@ -63,7 +68,7 @@ def action_key(action):
 
 
 def _service_timing(reply):
-    timing = reply.get("serviceTiming")
+    timing = reply.get("serviceTiming") if isinstance(reply, dict) else None
     if (
         not isinstance(timing, dict)
         or timing.get("scope") != "received_frame_to_completed_decision"
@@ -84,6 +89,57 @@ def _service_timing(reply):
     return dict(result, scope="received_frame_to_completed_decision")
 
 
+def _service_failure(status, reply):
+    """Emit stable categories without forwarding remote exception text."""
+    if status == 400:
+        return "invalid_snapshot"
+    if status != 503:
+        return "unexpected_status"
+    if isinstance(reply, dict):
+        kind = reply.get("errorType")
+        if kind == "TimeoutException":
+            return "deadline"
+        if kind in ("OperationCanceledException", "TaskCanceledException"):
+            return "cancelled"
+        if kind == "Capacity" or (
+            kind is None
+            and reply.get("error") in ("WakIA decision capacity reached", "busy")
+        ):
+            return "capacity"
+    return "unavailable"
+
+
+def _valid_action(action):
+    """Validate wire shape before indexing fields or staging a native action."""
+    if not isinstance(action, dict):
+        return False
+    from ..planning.turn_continuation import _cell
+
+    kind = action.get("type")
+    if kind == "end_turn":
+        return set(action) == {"type"}
+    if kind == "move":
+        path = action.get("path")
+        return (
+            set(action) == {"type", "path"}
+            and isinstance(path, list)
+            and bool(path)
+            and all(_cell(cell) for cell in path)
+        )
+    if kind == "portal_travel":
+        return set(action) == {"type", "destination"} and _cell(
+            action.get("destination")
+        )
+    return (
+        kind == "cast"
+        and not set(action) - {"type", "spellId", "level", "targetId", "target"}
+        and type(action.get("spellId")) is int
+        and type(action.get("level")) is int
+        and _cell(action.get("target"))
+        and (action.get("targetId") is None or type(action["targetId"]) is int)
+    )
+
+
 def checked_actions(reply, request):
     if (
         not isinstance(reply, dict)
@@ -100,7 +156,7 @@ def checked_actions(reply, request):
     actions.extend(alternatives)
     seen = set()
     for action in actions:
-        if not isinstance(action, dict):
+        if not _valid_action(action):
             raise ValueError("Invalid WakIA chosen action")
         key = action_key(action)
         if key not in seen:
@@ -140,6 +196,67 @@ def _exact_json_tree(value, *, max_depth=64):
     return visit(value, 0)
 
 
+class _DecisionTrace:
+    """Per-decision metrics survive bridge fallback without retaining the request."""
+
+    def __init__(self):
+        self.begin("preparation")
+
+    def begin(self, stage):
+        self.started = time.monotonic()
+        self.gc_started = _GC_MONITOR.wall_clock()
+        self.commit_gc_ms = 0.0
+        self.commit_thread_ms = self.commit_process_ms = self.commit_fetch_ms = 0.0
+        self.commit_fetches = 0
+        self.slow_reads = None
+        self.slow_rpc = None
+        self.stage = stage
+        self.phases = dict(snapshot=0.0, plannerRpc=0.0, nativeCommit=0.0)
+        self.attempts = self.retries = 0
+        self.status = self.timing = self.service_error = None
+
+    def fields(self):
+        phases = self.phases.copy()
+        now = time.monotonic()
+        if self.stage == "snapshot":
+            phases["snapshot"] += (now - self.snapshot_started) * 1000
+        return dict(
+            decisionPhaseElapsedMs=phases,
+            decisionAttempts=self.attempts,
+            busyRetries=self.retries,
+            decisionElapsedMs=(now - self.started) * 1000,
+            decisionLongGcOverlapMs=_GC_MONITOR.long_pause_overlap_ms(
+                self.gc_started, _GC_MONITOR.wall_clock()
+            ),
+            nativeCommitLongGcOverlapMs=self.commit_gc_ms,
+            nativeCommitThreadCpuMs=self.commit_thread_ms,
+            nativeCommitProcessCpuMs=self.commit_process_ms,
+            nativeCommitCatalogFetchMs=self.commit_fetch_ms,
+            nativeCommitCatalogBatches=self.commit_fetches,
+            **({"slowCatalogRead": self.slow_reads} if self.slow_reads else {}),
+            **({"slowPlannerRequest": self.slow_rpc} if self.slow_rpc else {}),
+            jondoServiceTiming=self.timing,
+            jondoStatus=self.status,
+            jondoServiceError=self.service_error,
+        )
+
+
+def _finish_turn(runtime, actor_id, turn_id, trace, reason, **details):
+    fields = trace.fields()
+    started = time.monotonic()
+    with _slow_native_stage("native_turn_barrier", actor_id, turn_id):
+        packets = runtime.end_server_turn(actor_id, turn_id)
+    return packets, dict(
+        action={"type": "end_turn"},
+        planner="jondo",
+        reason=reason,
+        stage=trace.stage,
+        fallbackElapsedMs=(time.monotonic() - started) * 1000,
+        **fields,
+        **details,
+    )
+
+
 def run_prepared_turn(
     runtime,
     oracle,
@@ -149,10 +266,12 @@ def run_prepared_turn(
     deadline,
     max_actions=12,
     max_rejections=8,
+    _trace=None,
 ):
     """Certify only chosen actions; a rejected choice never spends resources."""
     fight = runtime.fight
     actor_id, turn_id = fight.current.id, fight.turn_id
+    trace = _trace or _DecisionTrace()
 
     def current_position():
         current = runtime.fight.current
@@ -192,9 +311,8 @@ def run_prepared_turn(
         rejected, failures = [], []
         committed = False
         prepared = None
-        decision_started = time.monotonic()
-        decision_phases = dict(snapshot=0.0, plannerRpc=0.0, nativeCommit=0.0)
-        decision_attempts, busy_retries = 0, 0
+        geometry = []
+        trace.begin("decision")
         # Re-query the same unchanged source with rejection feedback before
         # giving up. A legal alternative must not disappear behind one invalid
         # Jondo suggestion caused by advisory Dofus/Wakfu differences.
@@ -211,7 +329,8 @@ def run_prepared_turn(
                 return
             with bounded(deadline):
                 check()
-                snapshot_started = time.monotonic()
+                trace.snapshot_started = time.monotonic()
+                trace.stage = "snapshot"
                 budget_ms = max(
                     1, min(2000, int((deadline - time.monotonic()) * 1000) - 100)
                 )
@@ -226,8 +345,16 @@ def run_prepared_turn(
                     rejected, failures = [], []
                 if prepared is None:
                     with _advisory_stage(continuation, "snapshot"):
+                        geometry.clear()
+                        separate = (
+                            type(transport) is _NATIVE_FRAMED_CLIENT
+                            and build_snapshot is _NATIVE_SNAPSHOT
+                        )
                         prepared = build_snapshot(
-                            oracle, excluded_actions=rejected, budget_ms=budget_ms
+                            oracle,
+                            excluded_actions=rejected,
+                            budget_ms=budget_ms,
+                            **({"geometry_sink": geometry} if separate else {}),
                         )
                 check()
                 budget_ms = max(
@@ -239,27 +366,54 @@ def run_prepared_turn(
                     prepared,
                     requestId=uuid.uuid4().hex,
                     source=dict(prepared["source"]),
-                    excludedActions=list(rejected),
+                    excludedActions=[*prepared.get("excludedActions", ()), *rejected],
                     limits=dict(prepared.get("limits", {}), budgetMs=budget_ms),
                     native=dict(
                         prepared.get("native", {}),
                         turnActions=[dict(row) for row in turn_actions],
+                        visitedDestinations=[
+                            list(cell) for cell in sorted(movement_destinations)
+                        ],
                     ),
                 )
-                snapshot_ms = (time.monotonic() - snapshot_started) * 1000
-                decision_phases["snapshot"] += snapshot_ms
+                snapshot_ms = (time.monotonic() - trace.snapshot_started) * 1000
+                trace.phases["snapshot"] += snapshot_ms
+                trace.stage = "plannerRpc"
                 rpc_started = time.monotonic()
-                decision_attempts += 1
+                trace.attempts += 1
+                trace.status = trace.timing = trace.service_error = None
                 try:
                     with _advisory_stage(continuation, "request"):
                         status, reply = transport.request(
-                            "/jondo/decide", request, deadline=deadline
+                            "/jondo/decide",
+                            request,
+                            deadline=deadline,
+                            **({"geometry": geometry[0]} if geometry else {}),
                         )
+                except RecursionError as error:
+                    raise ValueError("WakIA response exceeds JSON depth") from error
                 finally:
                     rpc_ms = (time.monotonic() - rpc_started) * 1000
-                    decision_phases["plannerRpc"] += rpc_ms
+                    trace.phases["plannerRpc"] += rpc_ms
+            trace.status = status
+            trace.timing = _service_timing(reply)
+            if (
+                rpc_ms >= 50
+                and type(transport) is _NATIVE_FRAMED_CLIENT
+                and transport.last_timing is not None
+                and (trace.slow_rpc is None or rpc_ms > trace.slow_rpc["elapsedMs"])
+            ):
+                # The service interval overlaps the wait for the reply header.
+                # Keep it paired with this attempt even if the planner retries.
+                trace.slow_rpc = dict(
+                    attempt=trace.attempts,
+                    elapsedMs=rpc_ms,
+                    service=trace.timing,
+                    **transport.last_timing,
+                )
             if status != 200:
-                if status == 503 and retry < 2:
+                trace.service_error = _service_failure(status, reply)
+                if trace.service_error == "capacity" and retry < 2:
                     with _slow_native_stage(
                         "identity_busy_reply", actor_id, turn_id
                     ), bounded(deadline):
@@ -286,7 +440,7 @@ def run_prepared_turn(
                     # Capacity errors can clear while another owner finishes.
                     # Keep the same source and existing attempt/deadline budget;
                     # no rejected native effect or payment is replayed here.
-                    busy_retries += 1
+                    trace.retries += 1
                     time.sleep(min(0.025, remaining))
                     if time.monotonic() >= deadline:
                         raise TimeoutError("Native AI turn deadline reached")
@@ -299,7 +453,12 @@ def run_prepared_turn(
                                 "Native source changed during WakIA capacity retry"
                             )
                     continue
-                raise ValueError("WakIA service rejected compact snapshot")
+                if trace.service_error == "deadline":
+                    raise TimeoutError("WakIA planning deadline reached")
+                raise ValueError(
+                    f"WakIA service rejected decision ({status}, {trace.service_error})"
+                )
+            trace.stage = "reply"
             with _slow_native_stage("identity_reply", actor_id, turn_id), bounded(
                 deadline
             ):
@@ -313,6 +472,7 @@ def run_prepared_turn(
             )
             with _advisory_stage(continuation, "reply"):
                 candidates = list(checked_actions(reply, request))
+            trace.stage = "validation"
             # An end-turn suggestion is used after this reply's concrete
             # alternatives have had their own native validation opportunity.
             if rejected:
@@ -358,35 +518,90 @@ def run_prepared_turn(
                     # transaction, validates it and stages all packets before
                     # adoption. No advisory forecast is ever adopted here.
                     commit_started = time.monotonic()
+                    gc_started = _GC_MONITOR.wall_clock()
+                    thread_started = time.thread_time()
+                    process_started = time.process_time()
+                    trace.stage = "nativeCommit"
                     try:
-                        with _slow_native_stage(
+                        with compiled_read_timing(
+                            details=True
+                        ) as reads, _slow_native_stage(
                             "native_commit", actor_id, turn_id, action.get("spellId")
-                        ), bounded(deadline):
+                        ), bounded(
+                            deadline
+                        ):
                             commit_kwargs = dict(stats_serializer=serializer)
+                            if (
+                                action.get("type") == "cast"
+                                and type(oracle) is NativeOracle
+                                and build_snapshot is _NATIVE_SNAPSHOT
+                            ):
+                                from .jondo_commit_records import prime_cast_records
+
+                                prime_cast_records(action, request["spells"], deadline)
                             if action.get("type") == "end_turn":
                                 from .jondo_facing import defensive_facing
 
-                                evidence = defensive_facing(request)
+                                evidence = defensive_facing(
+                                    request, geometry=geometry[0] if geometry else None
+                                )
                                 if evidence is not None:
                                     commit_kwargs["defensive_facing"] = evidence
                             packets = oracle.commit(action, **commit_kwargs)
                     finally:
                         commit_ms = (time.monotonic() - commit_started) * 1000
-                        decision_phases["nativeCommit"] += commit_ms
+                        trace.phases["nativeCommit"] += commit_ms
+                        trace.commit_thread_ms += (
+                            time.thread_time() - thread_started
+                        ) * 1000
+                        trace.commit_process_ms += (
+                            time.process_time() - process_started
+                        ) * 1000
+                        trace.commit_fetch_ms += reads["seconds"] * 1000
+                        trace.commit_fetches += reads["batches"]
+                        if reads["seconds"] >= 0.01 and (
+                            trace.slow_reads is None
+                            or reads["seconds"] > trace.slow_reads["seconds"]
+                        ):
+                            # Numeric references would exceed the background
+                            # diagnostic depth limit as individual list items.
+                            trace.slow_reads = dict(
+                                reads,
+                                attempt=trace.attempts,
+                                collections={
+                                    name: dict(
+                                        row, refs=",".join(map(str, row["refs"]))
+                                    )
+                                    for name, row in reads["collections"].items()
+                                },
+                            )
+                        trace.commit_gc_ms += _GC_MONITOR.long_pause_overlap_ms(
+                            gc_started, _GC_MONITOR.wall_clock()
+                        )
                 except (ValueError, TypeError) as error:
                     with _slow_native_stage(
                         "identity_rejection", actor_id, turn_id, action.get("spellId")
                     ), bounded(deadline):
                         if oracle.state_identity(runtime) != before:
-                            raise ValueError(
+                            from .world_shared import NativeActionMutationError
+
+                            raise NativeActionMutationError(
                                 "Rejected WakIA action mutated native state"
                             ) from error
                     rejected.append(key)
-                    failures.append(
-                        dict(
-                            action=action, error=type(error).__name__, detail=str(error)
-                        )
+                    failure = dict(
+                        action=action, error=type(error).__name__, detail=str(error)
                     )
+                    if action.get("type") == "cast" and turn_continuation._cell(
+                        action.get("target")
+                    ):
+                        # Nested cell arrays exceed the World log metadata depth.
+                        (
+                            failure["targetX"],
+                            failure["targetY"],
+                            failure["targetZ"],
+                        ) = action["target"]
+                    failures.append(failure)
                     if len(rejected) >= max_rejections:
                         break
                     continue
@@ -405,7 +620,7 @@ def run_prepared_turn(
                     movement_destinations = (
                         {position} if position is not None else set()
                     )
-                elif position is not None:
+                elif destination is not None and position is not None:
                     movement_destinations.update(
                         turn_continuation.published_movement_cells(
                             fight.id, actor_id, packets
@@ -424,12 +639,8 @@ def run_prepared_turn(
                     phaseElapsedMs=dict(
                         snapshot=snapshot_ms, plannerRpc=rpc_ms, nativeCommit=commit_ms
                     ),
-                    decisionPhaseElapsedMs=dict(decision_phases),
-                    decisionAttempts=decision_attempts,
-                    busyRetries=busy_retries,
-                    decisionElapsedMs=(time.monotonic() - decision_started) * 1000,
+                    **trace.fields(),
                     jondoElapsedMs=reply.get("elapsedMs"),
-                    jondoServiceTiming=_service_timing(reply),
                     plannerDiagnostics=(
                         [
                             item[:320]
@@ -440,6 +651,14 @@ def run_prepared_turn(
                         else []
                     ),
                     jondoPlanReused=reply.get("planReused", False),
+                    **(
+                        dict(
+                            jondoGeometryReused=transport.last_geometry_reused,
+                            jondoPayloadBytes=transport.last_payload_bytes,
+                        )
+                        if type(transport) is _NATIVE_FRAMED_CLIENT
+                        else {}
+                    ),
                     strategyId=reply.get("strategyId", "normal-jondo"),
                     strategyMode=reply.get("strategyMode", "normal"),
                     strategyReason=reply.get("strategyReason"),
@@ -447,6 +666,7 @@ def run_prepared_turn(
                 committed = True
                 if action.get("type") == "end_turn":
                     return
+                trace.begin("turn_barrier")
                 break
             if committed or len(rejected) >= max_rejections:
                 break
@@ -462,12 +682,8 @@ def run_prepared_turn(
     ):
         # The native turn barrier remains available after a network/decision
         # allowance. It preserves existing client ACK and FIFO publication.
-        with _slow_native_stage("native_turn_barrier", actor_id, turn_id):
-            barrier_packets = runtime.end_server_turn(actor_id, turn_id)
-        yield barrier_packets, dict(
-            action={"type": "end_turn"},
-            planner="jondo",
-            reason="jondo_native_turn_barrier",
+        yield _finish_turn(
+            runtime, actor_id, turn_id, trace, "jondo_native_turn_barrier"
         )
 
 
@@ -530,7 +746,12 @@ def run_npc_turn(
         return
     from psycopg import Error as DatabaseError
 
+    from ..planning.turn_continuation import current
+
+    owner = current()
+    shared_transport = owner is not None and owner.publication_required
     transport = None
+    trace = _DecisionTrace()
     try:
         entered = time.monotonic()
         preparation = getattr(runtime, "native_ai_preparation_started_at", entered)
@@ -539,9 +760,12 @@ def run_npc_turn(
         started = min(entered, preparation)
         deadline = started + (20 if runtime.fight.current.turn_count == 1 else 10)
         with bounded(deadline):
-            authorities = load_authorities(
-                runtime, store, monsters, viewer_id=viewer_character["id"]
-            )
+            # This fresh read precedes the decision clock. A stalled pool or
+            # transaction must be distinguishable from planner or cast time.
+            with _slow_native_stage("authorities", actor_id, turn_id, threshold=0.1):
+                authorities = load_authorities(
+                    runtime, store, monsters, viewer_id=viewer_character["id"]
+                )
             if not hasattr(runtime, "tactical_encounter_id"):
                 runtime.tactical_encounter_id = (
                     getattr(runtime.fight, "native_ai_fight_uuid", None)
@@ -580,12 +804,20 @@ def run_npc_turn(
             if not endpoint.startswith("tcp://"):
                 raise ValueError("WakIA requires explicit TCP framing")
             host, port = tcp_address(endpoint)
-            transport = FramedClient(host, port, timeout=20)
+            if shared_transport:
+                transport = owner.planner_channel
+                if transport is not None and transport.address != (host, port):
+                    transport.close()
+                    transport = owner.planner_channel = None
+            if transport is None:
+                transport = FramedClient(host, port, timeout=20)
+                if shared_transport:
+                    owner.planner_channel = transport
         # Candidate work uses short bounded scopes inside the driver. Do not
         # retain an AI deadline across yielded FIFO delivery or the final native
         # turn barrier, matching the existing World action driver's contract.
         yield from run_prepared_turn(
-            runtime, oracle, serializer, transport, deadline=deadline
+            runtime, oracle, serializer, transport, deadline=deadline, _trace=trace
         )
     except (ValueError, TypeError, OSError, DatabaseError) as error:
         fight = runtime.fight
@@ -596,13 +828,15 @@ def run_npc_turn(
             and runtime.awaiting_ack is None
             and not runtime.pending
         ):
-            yield runtime.end_server_turn(actor_id, turn_id), dict(
-                action={"type": "end_turn"},
-                planner="jondo",
-                reason="jondo_native_bridge_rejected",
+            yield _finish_turn(
+                runtime,
+                actor_id,
+                turn_id,
+                trace,
+                "jondo_native_bridge_rejected",
                 error=type(error).__name__,
-                detail=str(error),
+                detail=str(error)[:320],
             )
     finally:
-        if transport is not None:
+        if transport is not None and not shared_transport:
             transport.close()

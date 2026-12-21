@@ -1,3 +1,4 @@
+import json
 import unittest
 
 from wakfu_server.combat_qi_snapshot import NativeQISnapshot
@@ -8,14 +9,19 @@ class NativeQISurfacesTests(unittest.TestCase):
     MAP_ID = 1134
     SOURCE = "a" * 64
 
-    def provider(self, chunks):
+    def provider(self, chunks, *, encoded=False):
         data = {
             "schema": "native-QI-Vy-columns-v1",
             "map_id": self.MAP_ID,
             "source_sha256": self.SOURCE,
             "chunks": chunks,
         }
-        return NativeQISurfaces(data, map_id=self.MAP_ID, source_sha256=self.SOURCE)
+        return NativeQISurfaces(
+            json.dumps(data).encode() if encoded else data,
+            map_id=self.MAP_ID,
+            source_sha256=self.SOURCE,
+            _encoded=encoded,
+        )
 
     def chunk(self, columns, *, x=10, y=20, width=1, height=1):
         return {
@@ -129,6 +135,65 @@ class NativeQISurfacesTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "signed native"):
                     self.provider([self.chunk([[10, 20, [[1, 2], invalid]]])])
 
+    def test_equal_ordered_columns_share_tuples_only_within_one_provider(self):
+        chunks = [
+            self.chunk(
+                [
+                    [10, 20, [[1, 2]]],
+                    [11, 20, [[1, 2], [1, 2], [3, -1]]],
+                    [12, 20, [[3, -1], [1, 2], [1, 2]]],
+                ],
+                width=3,
+            ),
+            self.chunk(
+                [
+                    [13, 20, [[1, 2]]],
+                    [14, 20, [[1, 2], [1, 2], [3, -1]]],
+                ],
+                x=13,
+                width=2,
+            ),
+        ]
+        provider = self.provider(chunks)
+        left, right = (columns for bounds, columns in provider.chunks)
+        self.assertIs(left[10, 20], right[13, 20])
+        self.assertIs(left[11, 20], right[14, 20])
+        self.assertIs(left[10, 20][0], left[11, 20][1])
+        self.assertIsNot(left[11, 20], left[12, 20])
+        encoded = self.provider(chunks, encoded=True)
+        self.assertEqual(provider.chunks, encoded.chunks)
+        other = encoded.chunks[0][1]
+        self.assertIs(other[11, 20], encoded.chunks[1][1][14, 20])
+        self.assertIsNot(left[10, 20], other[10, 20])
+        self.assertIsNot(left[11, 20], other[11, 20])
+        qi = self.qi([0, 2, 2, 0, 1])
+        for current in (provider, encoded):
+            self.assertEqual(
+                [current.X(qi, x, 20) for x in range(10, 15)], [1, 3, 1, 1, 1]
+            )
+        # A boolean would compare equal to the previously interned altitude.
+        chunks[1]["columns"][1][2][1][0] = True
+        for encoded_input in (False, True):
+            with self.assertRaisesRegex(ValueError, "signed native"):
+                self.provider(chunks, encoded=encoded_input)
+
+    def test_chunk_decoder_preserves_overlap_priority_and_rejects_malformed_rows(self):
+        valid = self.chunk([[10, 20, [[0, 1]]]])
+        for encoded in (False, True):
+            provider = self.provider([self.chunk([]), valid], encoded=encoded)
+            self.assertIsNone(provider.i(self.qi([0]), 10, 20, 0))
+            for malformed in (
+                None,
+                [[10, 20, 1, 1], {}],
+                {"x": 10, "y": 20, "width": 1, "height": 1},
+                self.chunk([[10, 20, []], [10, 20, []]]),
+                self.chunk([[11, 20, []]]),
+                self.chunk([[10, 20, [[0, 1.0]]]]),
+            ):
+                with self.subTest(encoded=encoded, malformed=malformed):
+                    with self.assertRaises(ValueError):
+                        self.provider([valid, malformed], encoded=encoded)
+
     def test_signed_boundaries_remain_exact(self):
         values = [[-32768, -128], [32767, 127], [0, -1]]
         provider = self.provider([self.chunk([[10, 20, values]])])
@@ -137,10 +202,6 @@ class NativeQISurfacesTests(unittest.TestCase):
                 self.assertEqual(
                     provider.i(self.qi([index]), 10, 20, z), NativeSurface(z, bld)
                 )
-
-
-if __name__ == "__main__":
-    unittest.main()
 
     def test_X_returns_selected_height_and_native_short_sentinel(self):
         surfaces = self.provider(
@@ -154,3 +215,7 @@ if __name__ == "__main__":
         self.assertEqual(surfaces.X(self.qi([0]), 10, 20), -2)
         with self.assertRaises(ValueError):
             surfaces.X(self.qi([0]), 9, 20)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -349,7 +349,7 @@ def create_placement(
     npc_direction = 3 if scene is None else scene.get("boss_direction", 3)
     if type(npc_direction) is not int or not 0 <= npc_direction <= 7:
         raise ValueError("Invalid declared encounter boss facing")
-    from .combat_spawn_facing import toward_nearest
+    from .combat_spawn_facing import fresh_npc_facing
     from .rift_encounter_roles import RiftEncounterRoles
 
     npcs = [
@@ -364,7 +364,7 @@ def create_placement(
             member["level"],
             max_hp=member["max_hp"],
             direction=(
-                toward_nearest(position, ((pc.id, pc.position),))
+                fresh_npc_facing(member, position, ((pc.id, pc.position),))
                 if isinstance(roles, RiftEncounterRoles)
                 else npc_direction
             ),
@@ -439,9 +439,9 @@ def create_placement(
         context = getattr(fight, "native_haven_world_combat_context", None)
         if context is not None:
             for row in helper_manifest["source"]["helpers"]:
-                fight.actors[row["actor_id"]].native_haven_world_combat_context = (
-                    context
-                )
+                fight.actors[
+                    row["actor_id"]
+                ].native_haven_world_combat_context = context
     from .combat_cosmetic_conditions import initialize_fresh_player_cosmetics
 
     initialize_fresh_player_cosmetics(pc, character)

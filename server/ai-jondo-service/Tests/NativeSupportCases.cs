@@ -14,15 +14,15 @@ internal static class NativeSupportCases
             ["intents"]=new[]{"summon"},["effects"]=System.Array.Empty<object>(),
             ["summons"]=new object[]{new{reference=2975,level=1,friendly=true,benefit="beneficial",probability=100,conditional=false,confidence="known"}},
             ["candidateCells"]=new[]{1,3},["facts"]=new{leadership=(int?)null,summonCount=(int?)null,summonCountsComplete=false}};
-        public Fixture(){Self["mp"]=0;Spells.Add(SupportSpell());}
+        public Fixture(){Self["mp"]=0;CurrentSpell=SupportSpell();Spells.Add(CurrentSpell);}
         public Dictionary<string,object> SupportSpell()=>new(){["id"]=7001,["grade"]=1,["cost"]=3,
             ["nativeCosts"]=new{ap=3,mp=0,wp=0},["minRange"]=1,["maxRange"]=3,["utility"]=1,
             ["needsFreeCell"]=true,["rows"]=System.Array.Empty<object>(),["nativeSupport"]=Support};
-        public JsonElement Request()
+        public JsonElement Request(string? encounter = null)
         {
             var cells=Enumerable.Range(0,5).Select(i=>new{id=i,xyz=new[]{i,0,0}}).ToArray();
             var body=new{protocol=1,requestId=Guid.NewGuid().ToString(),
-                source=new{actorId=1L,fightInstanceId=Guid.NewGuid().ToString(),turnId=1,catalogRevision="qa-support-v1"},
+                source=new{actorId=1L,fightInstanceId=encounter??Guid.NewGuid().ToString(),turnId=1,catalogRevision="qa-support-v1"},
                 board=new{cells,edges=Enumerable.Range(0,4).SelectMany(i=>new[]{new[]{i,i+1},new[]{i+1,i}}).ToArray(),
                     actors=new[]{Self,Enemy,Ally},round=1,lineOfSight=Enumerable.Range(0,5).SelectMany(a=>Enumerable.Range(0,5).Select(b=>new object[]{a,b,true})).ToArray()},
                 spells=Spells,native=new{usage=System.Array.Empty<object>(),turnActions=History},excludedActions=Excluded,limits=new{budgetMs=200}};
@@ -50,9 +50,51 @@ internal static class NativeSupportCases
     public static int Run()
     {
         int count=0;void Check(bool ok,string reason){if(!ok)throw new Exception("NativeSupport: "+reason);count++;}
+        foreach (bool healed in new[] { false, true })
+        {
+            var scenario = new Fixture();
+            scenario.StateSupport(probability: healed ? 100 : 25);
+            scenario.CurrentSpell["maxRange"] = 2;
+            scenario.Self["ap"] = scenario.Self["maxAp"] = 3;
+            scenario.Self["mp"] = scenario.Self["maxMp"] = 1;
+            scenario.Ally["cell"] = 3;
+            scenario.Enemy["cell"] = 2;
+            int damage = healed ? 5 : 100;
+            scenario.Enemy["hp"] = healed ? 5 : 20;
+            scenario.Spells.Add(new { id=7002, grade=1, cost=3, minRange=1, maxRange=1, damage,
+                rows=new[]{new{kind="damage",amount=damage,target="enemy",nativeReference=9100}} });
+            string encounter = Guid.NewGuid().ToString();
+            JsonElement DecideFrame() => JsonSerializer.SerializeToElement(Planner.Decide(scenario.Request(encounter)));
+            // Evaluate the second frame cold, then after planning the approach.
+            void At(int cell, int hp)
+            {
+                scenario.Self["cell"] = cell;
+                scenario.Self["mp"] = 1 - cell;
+                scenario.Enemy["hp"] = hp;
+            }
+            At(1, healed ? 100 : 20);
+            var cold = scenario.Decide();
+            At(0, healed ? 5 : 20);
+            var move = DecideFrame();
+            Check(Action(move).GetProperty("type").GetString()=="move" && !IsSupport(move),
+                "plan approach for the lethal attack");
+            At(1, healed ? 100 : 20);
+            var warm = DecideFrame();
+            int expected = healed ? 7001 : 7002;
+            Check(Action(cold).GetProperty("spellId").GetInt32()==expected
+                && Action(warm).GetProperty("spellId").GetInt32()==expected
+                && warm.GetProperty("planReused").GetBoolean()==!healed,
+                "fresh support competes with the recomputed continuation score after movement");
+            Check(warm.GetProperty("alternatives").EnumerateArray().Any(a =>
+                a.TryGetProperty("spellId", out var id) && id.GetInt32()==(healed ? 7002 : 7001)),
+                "the other affordable cast remains an alternative");
+        }
         var f=new Fixture();var r=f.Decide();
         Check(IsSupport(r)&&Action(r).GetProperty("type").GetString()=="cast","generic non-self native invocation chosen without summon simulator");
         Check(Action(r).GetProperty("target")[0].GetInt32()==1,"summon uses an actually empty aim");
+        f.Support["rejectedCurrentCells"]=new[]{1};r=f.Decide();
+        Check(IsSupport(r)&&Action(r).GetProperty("target")[0].GetInt32()==3,"native cell rejection preserves an independent legal support aim");
+        f.Support.Remove("rejectedCurrentCells");
         Check(r.GetProperty("source").GetProperty("actorId").GetInt64()==1,"support response preserves source identity");
         f=new();f.Ally["cell"]=1;f.Enemy["cell"]=3;r=f.Decide();Check(!IsSupport(r),"occupied summon cells not offered");
         f=new();f.Self["ap"]=2;r=f.Decide();Check(!IsSupport(r),"unaffordable summon absent");
@@ -160,7 +202,7 @@ internal static class NativeSupportCases
         f.CurrentSpell["rows"]=new[]{new{kind="heal",amount=20,target="self",nativeReference=9001,nativeInArea=false,fixedCells=new[]{new[]{0,0}}}};
         f.Support["aimKinds"]=new[]{"self","emptyCell"};f.Support["candidateCells"]=new[]{1};f.Support["castAnchorRequired"]=true;f.Support["effects"]=System.Array.Empty<object>();
         r=f.Decide();Check(IsSupport(r)&&Action(r).GetProperty("target")[0].GetInt32()==1,"already projected global self heal retains legal anchor candidate without duplicate support value");
-        f.CurrentSpell["rows"]=new[]{new{kind="gain_ap",amount=2,target="self",nativeReference=9001,nativeInArea=false,fixedCells=new[]{new[]{0,0}}}};
+        f.CurrentSpell["rows"]=new[]{new{kind="gain_ap",amount=4,target="self",nativeReference=9001,nativeInArea=false,fixedCells=new[]{new[]{0,0}}}};
         f.Self["ap"]=3;r=f.Decide();Check(IsSupport(r)&&Action(r).GetProperty("target")[0].GetInt32()==1,"global AP preparation keeps exact native range and numeric row valuation");
         f=new();f.StateSupport("self");f.Ally["cell"]=1;f.Enemy["cell"]=2;
         f.CurrentSpell["minRange"]=1;f.CurrentSpell["maxRange"]=1;f.CurrentSpell["needsFreeCell"]=false;
@@ -178,6 +220,40 @@ internal static class NativeSupportCases
         f.Support["aimKinds"]=new[]{"self","emptyCell"};f.Support["candidateCells"]=System.Array.Empty<int>();f.Support["castAnchorRequired"]=true;
         f.Support["effects"]=new object[]{new{kind="remove_state",stateId=8800,targets=new[]{"self"},benefit="unknown",probability=100,confidence="known",conditional=false,nativeReference=9001,inArea=false}};
         r=f.Decide();Check(IsSupport(r)&&Action(r).GetProperty("target")[0].GetInt32()==1&&Action(r).GetProperty("targetId").GetInt64()==3,"boxed global self mechanic retains existing caster utility with actual occupied anchor identity");
+        // World can omit per-cell evidence after fighters retire. An adjacent
+        // fighter is a riskier anchor than an equally useful vacant cell.
+        f.CurrentSpell["maxRange"]=3;f.Support["aimKinds"]=new[]{"emptyCell"};
+        f.Support["candidateCells"]=new[]{3};r=f.Decide();
+        Check(IsSupport(r)&&Action(r).GetProperty("target")[0].GetInt32()==3
+            &&Action(r).GetProperty("targetId").ValueKind==JsonValueKind.Null,
+            "pure global self utility prefers a vacant cast anchor without requiring rejection evidence");
+        var occupiedAlternatives=r.GetProperty("alternatives").EnumerateArray()
+            .Where(a=>a.TryGetProperty("targetId",out var target)&&target.ValueKind==JsonValueKind.Number)
+            .Select(a=>a.GetProperty("targetId").GetInt64()).ToHashSet();
+        Check(occupiedAlternatives.SetEquals(new long[]{2,3}),
+            "the anchor tie break preserves unproven occupied alternatives and their recipient identities");
+        f.Support["rejectedCurrentCells"]=new[]{3,1};r=f.Decide();
+        Check(IsSupport(r)&&Action(r).GetProperty("targetId").GetInt64()==2,
+            "proven current cell rejections take precedence over the vacant anchor preference");
+        f.Support.Remove("rejectedCurrentCells");f.Support["aimKinds"]=new[]{"ally","emptyCell"};
+        r=f.Decide();Check(IsSupport(r)&&Action(r).GetProperty("targetId").GetInt64()==3,
+            "a mechanic with other intended recipients keeps its ordinary anchor ordering");
+        f=new();f.CurrentSpell["needsFreeCell"]=false;
+        f.Support["castAnchorRequired"]=true;
+        f.Support["replacementTargetBreed"]=1001;
+        f.Ally["monsterRef"]=1002;
+        r=f.Decide();Check(Action(r).GetProperty("type").GetString()=="end_turn",
+            "a conditional replacement gets no credit for an empty cell or the wrong creature");
+        f.Ally["monsterRef"]=1001;
+        r=f.Decide();Check(IsSupport(r)&&Action(r).GetProperty("targetId").GetInt64()==3,
+            "a conditional replacement targets the matching creature");
+        f.Ally["hp"]=0;
+        r=f.Decide();Check(Action(r).GetProperty("type").GetString()=="end_turn",
+            "a dead creature cannot earn replacement credit");
+        f.Self["states"]=new[]{new{reference=98,level=1}};
+        f.Support["effects"]=new[]{new{kind="remove_state",stateId=98,targets=new[]{"self"},
+            inArea=false,benefit="beneficial",confidence="known",probability=100,removableOn=new[]{1}}};
+        r=f.Decide();Check(IsSupport(r),"a separate beneficial cleanse can still earn its own credit");
         return count;
     }
 }

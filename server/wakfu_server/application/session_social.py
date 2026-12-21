@@ -413,14 +413,19 @@ class SocialSessionMixin:
                     )
                     owned_hero_removal = True
             if not owned_hero_removal:
-                self.runtime.PARTIES.handle(
+                change = self.runtime.PARTIES.handle(
                     self.state.opcode,
                     self.state.body,
                     self.state.account_id,
                     self.state.generation,
                     self.state.character["id"],
                 )
-                if self.state.opcode == 1074:
+                # Remaining members already received the updated roster.
+                # Only a departing actor may need to rebuild a company.
+                if (
+                    self.state.opcode == 1074
+                    and self.state.character["id"] in change["removed"]
+                ):
                     self.runtime.refresh_party(
                         self.state.generation, self.state.character
                     )

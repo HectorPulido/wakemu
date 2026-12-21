@@ -5,7 +5,12 @@ percentage modifier. Server snapshots use effective maxima; fresh initialization
 preserves percentage/raw-maximum metadata for the owned HP percentage source.
 """
 import struct
-from .combat_actor_snapshot import native_actor_catalog, _int32
+from .combat_actor_snapshot import (
+    _int32,
+    native_actor_catalog,
+    native_characteristic_definitions,
+)
+from .combat_published_catalogs import static_catalog_descriptor
 
 
 def snapshot_characteristics(actor):
@@ -22,7 +27,8 @@ def snapshot_characteristics(actor):
     if any(not isinstance(v, dict) for v in mappings):
         raise ValueError("Missing native wire characteristic metadata")
     stats, minima, maxima, percentages, bases = mappings
-    if not stats or any(set(v) != set(stats) for v in mappings) or len(stats) > 65535:
+    keys = set(stats)
+    if not stats or len(stats) > 65535 or any(set(v) != keys for v in mappings[1:]):
         raise ValueError("Incomplete native wire characteristic metadata")
     for identity, live in (
         (1, actor.hp),
@@ -35,7 +41,16 @@ def snapshot_characteristics(actor):
     for identity, live in ((1, actor.max_hp), (2, actor.max_ap), (3, actor.max_mp)):
         if maxima.get(identity) != live:
             raise ValueError("Characteristic maximum disagrees with live actor")
-    definitions = native_actor_catalog()["characteristics"]
+    catalog = native_actor_catalog()
+    definitions = catalog["characteristics"]
+    # Reuse the generation-pinned index from actor creation. Custom catalogs
+    # can be sparse and mutable, and retain their original string keys.
+    indexed = (
+        static_catalog_descriptor(definitions) is not None
+        and definitions.representation == "native_json"
+    )
+    if indexed:
+        definitions = native_characteristic_definitions(catalog)
     out = []
     for identity, current in sorted(stats.items()):
         pct = percentages[identity]
@@ -46,21 +61,29 @@ def snapshot_characteristics(actor):
         if not isinstance(raw_minima, dict) or identity not in raw_minima:
             raise ValueError("Missing native raw minimum snapshot")
         minimum = raw_minima[identity]
+        if type(identity) is not int:
+            raise ValueError("Invalid native wire characteristic")
+        key = identity if indexed else str(identity)
         if (
-            type(identity) is not int
-            or str(identity) not in definitions
-            or any(
-                type(v) is not int or not -(1 << 31) <= v < (1 << 31)
-                for v in (current, minimum, maximum, pct)
-            )
+            key not in definitions
+            or type(current) is not int
+            or not -(1 << 31) <= current < (1 << 31)
+            or type(minimum) is not int
+            or not -(1 << 31) <= minimum < (1 << 31)
+            or type(maximum) is not int
+            or not -(1 << 31) <= maximum < (1 << 31)
+            or type(pct) is not int
+            or not -(1 << 31) <= pct < (1 << 31)
         ):
             raise ValueError("Invalid native wire characteristic")
-        product = _int32(maximum * pct)
-        adjustment = abs(product) // 100 * (1 if product >= 0 else -1)
-        row = definitions[str(identity)]
-        effective = min(
-            row["hard_maximum"], max(row["hard_minimum"], _int32(maximum + adjustment))
-        )
+        # The common unmodified maximum already fits a signed native int.
+        adjusted = maximum
+        if pct:
+            product = _int32(maximum * pct)
+            adjustment = abs(product) // 100 * (1 if product >= 0 else -1)
+            adjusted = _int32(maximum + adjustment)
+        row = definitions[key]
+        effective = min(row["hard_maximum"], max(row["hard_minimum"], adjusted))
         effective_minimum = max(row["hard_minimum"], min(row["hard_maximum"], minimum))
         if (
             effective != maxima[identity]

@@ -10,29 +10,14 @@ class NativeSurface:
 
 
 class NativeQISurfaces:
-    def __init__(self, data, *, map_id, source_sha256):
-        if (
-            type(map_id) is not int
-            or map_id <= 0
-            or not isinstance(source_sha256, str)
-            or len(source_sha256) != 64
-            or any(char not in "0123456789abcdef" for char in source_sha256)
-            or not isinstance(data, dict)
-            or data.get("schema") != "native-QI-Vy-columns-v1"
-            or data.get("map_id") != map_id
-            or type(data.get("map_id")) is not int
-            or data.get("source_sha256") != source_sha256
-        ):
-            raise ValueError("Missing matching native QI surface provenance")
-        chunks = data.get("chunks")
-        if not isinstance(chunks, list):
-            raise ValueError("Missing complete ordered native QI chunks")
-        self.chunks = []
-        self.map_id, self.source_sha256 = map_id, source_sha256
-        # Surface values are immutable and heavily repeated across a map. Keep
-        # interning local to this provider, without retaining a global catalog.
-        interned = {}
-        for chunk in chunks:
+    def __init__(self, data, *, map_id, source_sha256, _encoded=False):
+        # Store a column with a single surface in its final
+        # tuple and allocate a list only when a second value is encountered.
+        # Both indexes are local to this map and discarded after construction.
+        singletons = {}
+        sequences = {}
+
+        def parse_chunk(chunk):
             if not isinstance(chunk, dict):
                 raise ValueError("Invalid native QI surface chunk")
             bounds = tuple(chunk.get(key) for key in ("x", "y", "width", "height"))
@@ -64,7 +49,8 @@ class NativeQISurfaces:
                     or not isinstance(surfaces, list)
                 ):
                     raise ValueError("Invalid native Vy column coordinates")
-                ordered = []
+                first = ()
+                ordered = None
                 for surface in surfaces:
                     if (
                         not isinstance(surface, list)
@@ -76,12 +62,55 @@ class NativeQISurfaces:
                     ):
                         raise ValueError("Invalid signed native Vy surface")
                     key = (surface[0], surface[1])
-                    value = interned.get(key)
-                    if value is None:
-                        value = interned[key] = NativeSurface(*surface)
-                    ordered.append(value)
-                parsed[(cx, cy)] = tuple(ordered)
-            self.chunks.append((bounds, parsed))
+                    single = singletons.get(key)
+                    if single is None:
+                        single = singletons[key] = (NativeSurface(*key),)
+                    if not first:
+                        first = single
+                    elif ordered is None:
+                        ordered = [first[0], single[0]]
+                    else:
+                        ordered.append(single[0])
+                if ordered is None:
+                    parsed[(cx, cy)] = first
+                else:
+                    sequence = tuple(ordered)
+                    parsed[(cx, cy)] = sequences.setdefault(sequence, sequence)
+            return bounds, parsed
+
+        if _encoded:
+            import json
+
+            def freeze_chunk(obj):
+                # Drop temporary column lists before decoding the next block.
+                if "columns" in obj and "chunks" not in obj:
+                    return parse_chunk(obj)
+                return obj
+
+            data = json.loads(data, object_hook=freeze_chunk)
+        if (
+            type(map_id) is not int
+            or map_id <= 0
+            or not isinstance(source_sha256, str)
+            or len(source_sha256) != 64
+            or any(char not in "0123456789abcdef" for char in source_sha256)
+            or not isinstance(data, dict)
+            or data.get("schema") != "native-QI-Vy-columns-v1"
+            or data.get("map_id") != map_id
+            or type(data.get("map_id")) is not int
+            or data.get("source_sha256") != source_sha256
+        ):
+            raise ValueError("Missing matching native QI surface provenance")
+        chunks = data.get("chunks")
+        if not isinstance(chunks, list):
+            raise ValueError("Missing complete ordered native QI chunks")
+        self.map_id, self.source_sha256 = map_id, source_sha256
+        # Only the hook can produce tuples from a JSON document. Direct
+        # callers and any unconverted entries still require full validation.
+        self.chunks = [
+            chunk if _encoded and type(chunk) is tuple else parse_chunk(chunk)
+            for chunk in chunks
+        ]
 
     def X(self, qi, x, y):
         """QI.X: mask-selected Vy.bbl in the first matching VD chunk."""

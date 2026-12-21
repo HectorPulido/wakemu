@@ -1,10 +1,276 @@
 """Bounded native support intents for advisory candidate generation only."""
 from collections.abc import Mapping
+from heapq import nsmallest
 
 from ..native.native_deadline import check
 
 MAX_NODES = 128
 MAX_EMPTY_AIMS = 12
+
+
+def rejected_self_cast(adapter, fight, actor, entry, rule, request_cache):
+    """Prove a current zero-range selector mismatch without judging area victims."""
+    if not rule or rule.get("maximum") != 0 or not rule.get("roots"):
+        return None
+    from types import SimpleNamespace
+    from wakfu_server.combat_casting_context import NativeOwnedCastingContext
+    from wakfu_server.combat_effect_targets import native_selector_policy
+
+    try:
+        scene = getattr(fight, "native_encounter_scene", None) or {}
+        if scene.get("descriptor", {}).get("reviewed_cellless_casts"):
+            return None
+        cast = NativeOwnedCastingContext(
+            adapter,
+            fight,
+            {"spell_id": entry["id"]},
+            SimpleNamespace(caster_id=actor.id, cell=actor.position),
+            None,
+            rule,
+        )
+        # fcj accepts the first null selector or matching root. Never infer
+        # casting eligibility from child effects or their recipients.
+        for root in rule["roots"]:
+            if not cast.root_has_selector(root):
+                return None
+            if "self" in native_selector_policy(cast.root_record(root))["relations"]:
+                return None
+        if "caster_is_first_target" not in request_cache:
+            if not cast.cell_and_qi_present():
+                return None
+            cast.resolve_target_fighter()
+            request_cache["caster_is_first_target"] = cast.target is actor
+        if request_cache["caster_is_first_target"]:
+            return dict(
+                type="cast",
+                spellId=entry["id"],
+                level=entry["grade"],
+                target=list(actor.position),
+                targetId=actor.id,
+            )
+    except (AttributeError, LookupError, TypeError, ValueError):
+        pass
+    return None
+
+
+def _occupied_anchor_candidates(actor, actors, support):
+    for row in actors:
+        if row["id"] == actor.id:
+            continue
+        if row["hp"] > 0:
+            yield row["cell"], row["id"]
+        else:
+            # The planner treats these cells as empty. A visible OFF_PLAY
+            # fighter can still be the first native QI target there. Check
+            # only the actual empty aims offered by this support projection.
+            for index in support.get("candidateCells", ())[:MAX_EMPTY_AIMS]:
+                if index == row["cell"] or index in row.get("extraCells", ()):
+                    yield index, row["id"]
+
+
+def rejected_occupied_anchors(
+    adapter, fight, actor, entry, rule, actors, cells, request_cache
+):
+    """A self-only root rejects a different QI fighter at the current aim."""
+    if (
+        not rule
+        or not rule.get("roots")
+        or entry.get("needsFreeCell")
+        or not entry["nativeSupport"].get("castAnchorRequired")
+    ):
+        return []
+    from types import SimpleNamespace
+    from wakfu_server.combat_casting_context import NativeOwnedCastingContext
+    from wakfu_server.combat_effect_targets import native_selector_policy
+    from ..native.native_deadline import clock_now
+
+    remaining = request_cache.get("criterion_seconds", 0.006)
+    if remaining <= 0:
+        return []
+    started = clock_now()
+    rejected = []
+    try:
+        scene = getattr(fight, "native_encounter_scene", None) or {}
+        if scene.get("descriptor", {}).get("reviewed_cellless_casts"):
+            return []
+        cast = NativeOwnedCastingContext(
+            adapter,
+            fight,
+            {"spell_id": entry["id"]},
+            SimpleNamespace(caster_id=actor.id, cell=actor.position),
+            None,
+            rule,
+        )
+        if not cast.cell_and_qi_present():
+            return []
+        for root in rule["roots"]:
+            if not cast.root_has_selector(root):
+                return []
+            if native_selector_policy(cast.root_record(root))["relations"] != {"self"}:
+                return []
+
+        # QI, including stacked fighters, decides which PV the cell selects.
+        # Reuse its read-only registry for this spell and cache only identities
+        # for other anchor checks against the same private snapshot.
+        targets = request_cache.setdefault("first_anchor_fighters", {})
+        inspected = 0
+        for index, identity in _occupied_anchor_candidates(
+            actor, actors, entry["nativeSupport"]
+        ):
+            if inspected >= MAX_EMPTY_AIMS or clock_now() - started >= remaining:
+                break
+            cell = cells[index]
+            distance = abs(cell[0] - actor.position[0]) + abs(
+                cell[1] - actor.position[1]
+            )
+            if not rule["minimum"] <= distance <= rule["maximum"]:
+                continue
+            check()
+            inspected += 1
+            if index not in targets:
+                cast.cell = cell
+                cast.resolve_target_fighter()
+                targets[index] = None if cast.target is None else cast.target.id
+            if targets[index] == identity:
+                rejected.append(index)
+    except (AttributeError, LookupError, TypeError, ValueError):
+        pass
+    finally:
+        request_cache["criterion_seconds"] = remaining - (clock_now() - started)
+    return rejected
+
+
+def rejected_support_cells(
+    adapter,
+    fight,
+    actor,
+    entry,
+    rule,
+    actors,
+    cells,
+    request_cache,
+    *,
+    caster_context=None,
+):
+    """Bounded negative evidence from fcj's current-cell criterion only."""
+    if not rule or rule.get("cast_criterion_native_present") is not True:
+        return []
+    support = entry["nativeSupport"]
+    if not (support["effects"] or support["summons"] or support["castAnchorRequired"]):
+        return []
+    raw = rule.get("cast_criterion_raw")
+    if not isinstance(raw, str) or not raw or len(raw) > 2048:
+        return []
+    import ast
+    from wakfu_server.combat_conditions import _condition_root, evaluate_condition
+    from wakfu_server.combat_casting_context import cast_cell_condition
+    from wakfu_server.combat_condition_selection_scope import (
+        condition_actor_selection_scope,
+    )
+    from ..native.native_deadline import clock_now
+
+    # Limit all support criterion work together. Unsupported predicates and
+    # unmeasured cells retain their original native validation opportunity.
+    remaining = request_cache.get("criterion_seconds", 0.006)
+    if remaining <= 0:
+        return []
+    started = clock_now()
+    try:
+        root = _condition_root(raw.strip())
+        caster_only = True
+        for node in ast.walk(root):
+            if not isinstance(node, ast.Call):
+                continue
+            if not isinstance(node.func, ast.Name):
+                return []
+            if node.func.id == "HasState":
+                # Only the acting fighter's own explicitly selected state.
+                # Other selectors may depend on unseen fighters or owners.
+                if (
+                    len(node.args) != 2
+                    or node.keywords
+                    or not isinstance(node.args[0], ast.Constant)
+                    or type(node.args[0].value) is not int
+                    or not isinstance(node.args[1], ast.Constant)
+                    or node.args[1].value != "caster"
+                ):
+                    return []
+            elif node.func.id not in {
+                "IsChallenger",
+                "IsBreedId",
+                "IsSummon",
+                "IsEnemy",
+                "IsEnnemy",
+                "CellContainsEffectAreaType",
+            }:
+                return []
+            elif not (
+                node.func.id == "IsSummon"
+                and len(node.args) == 1
+                and not node.keywords
+                and isinstance(node.args[0], ast.Constant)
+                and node.args[0].value == "caster"
+            ):
+                caster_only = False
+        # Area lookups refresh anchored auras in place. Never refresh live
+        # geometry here or disclose hidden trap presence through a rejection.
+        if any(
+            area.get("native_area_contract") == "faN"
+            or area.get("native_trap_constructor")
+            or area.get("hidden")
+            or area.get("native_hidden")
+            for area in getattr(fight, "native_effect_areas", {}).values()
+        ):
+            return []
+        if caster_only and caster_context is not None:
+            # The cost projection already resolved this caster. A positive
+            # actor-only predicate provides no evidence against any cell.
+            try:
+                if evaluate_condition(raw, caster_context) is True:
+                    return []
+            except (AttributeError, LookupError, TypeError, ValueError):
+                pass
+        candidates = dict.fromkeys(support["candidateCells"])
+        for row in actors:
+            if row["hp"] > 0:
+                candidates[row["cell"]] = None
+        rejected = []
+        checked = 0
+        with condition_actor_selection_scope():
+            for index in candidates:
+                check()
+                if checked >= 12 or clock_now() - started >= remaining:
+                    break
+                cell = cells[index]
+                distance = abs(cell[0] - actor.position[0]) + abs(
+                    cell[1] - actor.position[1]
+                )
+                if not rule["minimum"] <= distance <= rule["maximum"]:
+                    continue
+                checked += 1
+                plan = dict(
+                    actor_id=actor.id,
+                    spell_uid=entry["id"],
+                    spell_id=entry["id"],
+                    evaluation_level=entry["grade"],
+                    target=cell,
+                )
+                try:
+                    context = cast_cell_condition(adapter, fight, plan, actor.id, cell)
+                    accepted = evaluate_condition(raw, context)
+                    if accepted is False:
+                        rejected.append(index)
+                    elif accepted is True and caster_only:
+                        # A positive caster-only check cannot exclude other
+                        # aims. Never extend a negative result to unseen cells.
+                        break
+                except (AttributeError, KeyError, IndexError, TypeError, ValueError):
+                    continue
+        return rejected
+    except (AttributeError, KeyError, IndexError, TypeError, ValueError, SyntaxError):
+        return []
+    finally:
+        request_cache["criterion_seconds"] = remaining - (clock_now() - started)
 
 
 def _benefit(tags):
@@ -171,18 +437,13 @@ def removable_state_levels(fight, actors, catalog, reference, amount=None):
     return result
 
 
-def empty_aim_cells(fight, actor, indices, actors):
+def empty_aim_cells(fight, actor, indices, actors, *, geometry=None):
     """Bounded empty aims; a sole exit for an ally receives a soft penalty."""
     occupied = {row["cell"] for row in actors if row.get("hp", 0) > 0}
     for row in actors:
         if row.get("hp", 0) > 0:
             occupied.update(row.get("extraCells", ()))
-    cells = tuple(indices)
-    adjacency = {}
-    for start, end in getattr(fight, "edges", ()) or ():
-        a, b = indices.get(tuple(start)), indices.get(tuple(end))
-        if a is not None and b is not None:
-            adjacency.setdefault(a, set()).add(b)
+    cells = geometry.cells if geometry is not None else tuple(indices)
     origin = indices[tuple(actor.position)]
     own = next((row for row in actors if row["id"] == actor.id), None)
     if own is None:
@@ -191,40 +452,109 @@ def empty_aim_cells(fight, actor, indices, actors):
     enemies = [
         row["cell"] for row in actors if row.get("hp", 0) > 0 and row["team"] != team
     ]
+    exits = {
+        row["cell"]: set()
+        for row in actors
+        if row.get("hp", 0) > 0 and row["team"] == team and row["id"] != actor.id
+    }
+    if geometry is not None:
+        for index, destinations in exits.items():
+            destinations.update(
+                indices[end] for end in geometry.adjacency.get(cells[index], ())
+            )
+    elif exits:
+        for start, end in getattr(fight, "edges", ()) or ():
+            index = indices.get(tuple(start))
+            if index in exits and tuple(end) in indices:
+                exits[index].add(indices[tuple(end)])
     reserved = set()
-    for row in actors:
-        if row.get("hp", 0) <= 0 or row["team"] != team or row["id"] == actor.id:
-            continue
-        free = adjacency.get(row["cell"], set()) - occupied
+    for destinations in exits.values():
+        free = destinations - occupied
         if len(free) == 1:
             reserved.update(free)
 
     def distance(a, b):
         return abs(cells[a][0] - cells[b][0]) + abs(cells[a][1] - cells[b][1])
 
-    available = [index for index in indices.values() if index not in occupied]
-    near = sorted(
-        available, key=lambda cell: (cell in reserved, distance(origin, cell), cell)
+    # The final tie breaker is the cell index. Only the first twelve forward
+    # cells can survive the stable union, even when every near cell overlaps.
+    ranked = [
+        (index in reserved, distance(origin, index), index)
+        for index in indices.values()
+        if index not in occupied
+    ]
+    if not enemies:
+        return [cell for _, _, cell in nsmallest(MAX_EMPTY_AIMS, ranked)]
+    near = nsmallest(MAX_EMPTY_AIMS // 2, ranked)
+
+    def forward_key(item):
+        penalty, steps, cell = item
+        closest = (
+            distance(cell, enemies[0])
+            if len(enemies) == 1
+            else min(distance(cell, enemy) for enemy in enemies)
+        )
+        return penalty, closest, steps, cell
+
+    forward = nsmallest(MAX_EMPTY_AIMS, ranked, key=forward_key)
+    return list(dict.fromkeys(cell for _, _, cell in near + forward))[:MAX_EMPTY_AIMS]
+
+
+def _replacement_breed(roots, catalog, effects, summons):
+    """Recognize one targeted kill/birth group with optional self cleanses.
+
+    The condition scopes only the group's value. It is never a cast rule.
+    Leave unrelated siblings and ambiguous target bindings unclassified.
+    """
+    if len(summons) != 1 or len(roots) != len(effects) + 1:
+        return None
+    import re
+
+    cleanses = {
+        row["nativeReference"]
+        for row in effects
+        if row["kind"] == "remove_state"
+        and row["targets"] == ["self"]
+        and row.get("inArea") is False
+    }
+    if (
+        len(cleanses) != len(effects)
+        or not cleanses.issubset(roots)
+        or len(set(roots)) != len(roots)
+    ):
+        return None
+    group = catalog.get(str(next(root for root in roots if root not in cleanses)))
+    if (
+        not group
+        or group.get("effect_class") != 330
+        or group.get("parameter_count") != 1
+    ):
+        return None
+    children = group.get("children") or ()
+    if len(children) != 2 or children[1] != summons[0]["nativeReference"]:
+        return None
+    kill, birth = (catalog.get(str(child)) for child in children)
+    if (
+        not kill
+        or kill.get("effect_class") != 28
+        or not birth
+        or birth.get("effect_class") != 307
+    ):
+        return None
+    for row in (group, kill, birth):
+        if (
+            (row.get("area_class"), row.get("area_native")) != ("anD", "point")
+            or row.get("native_target_selector") != {"class": "fcE", "mask": 1}
+            or row.get("native_execution_mode") != 2
+            or any(row.get("target_masks", ()))
+        ):
+            return None
+    match = re.fullmatch(
+        r'IsBreedId\("target",\s*([0-9]{1,5})\)', group.get("criteria") or ""
     )
-    forward = sorted(
-        available,
-        key=lambda cell: (
-            cell in reserved,
-            min((distance(cell, enemy) for enemy in enemies), default=0),
-            distance(origin, cell),
-            cell,
-        ),
-    )
-    result = []
-    # Keep both near-caster and useful forward candidates rather than filling
-    # the limit with distant cells that no current casting origin can reach.
-    for group in (near[: MAX_EMPTY_AIMS // 2], forward, near):
-        for cell in group:
-            if cell not in result:
-                result.append(cell)
-                if len(result) >= MAX_EMPTY_AIMS:
-                    return result
-    return result
+    if match and 0 < (breed := int(match[1])) <= 32767:
+        return breed
+    return None
 
 
 def project_support(
@@ -237,6 +567,7 @@ def project_support(
     rule=None,
     context=None,
     indices=None,
+    geometry=None,
     actors=(),
     request_cache=None,
     trap_candidate_roots=None,
@@ -251,10 +582,11 @@ def project_support(
     from wakfu_server.combat_definitions import effect_profile
     from wakfu_server.combat_effect_resolver import variant_accepts
     from wakfu_server.combat_effect_targets import native_selector_policy
-    from wakfu_server.combat_effect_groups import decode_group_mode, native_group_route
+    from wakfu_server.combat_effect_groups import native_group_route
     from .jondo_area import area_projection
     from .jondo_native_amount import (
         project_native_amount,
+        project_group_children,
         protect_health_geometry,
         source_binding_proof,
         health_eligibility_proof,
@@ -363,26 +695,26 @@ def project_support(
         ):
             recipient_effect = compiled.effects[str(recipient_parent)]
         child_recipient_parent = None
-        if family == 330 and profile is not None:
+        children = effect.get("children", ())
+        if family == 330:
+            if profile is None:
+                continue
             try:
-                raw = effect["parameters"]
-                mode = decode_group_mode(
-                    profile["parameters"],
-                    raw_target_parameter=raw[4] if len(raw) >= 6 else None,
+                mode, children, uncertainty = project_group_children(
+                    effect, profile, compiled.effects, root=reference in roots
                 )
-                if (
-                    mode.on_target
-                    and mode.transmit_target
-                    and mode.actor_rebind == 0
-                    and native_group_route(effect) == "actors"
-                ):
+                if uncertainty:
+                    unknown.add(f"{uncertainty}:{reference}")
+                if mode.on_target and mode.transmit_target and mode.actor_rebind == 0:
                     child_recipient_parent = (
                         recipient_parent
                         if recipient_effect is not effect
                         else reference
                     )
             except (ValueError, TypeError, KeyError, IndexError):
-                pass  # Unproved group modes retain their existing uncertainty.
+                unknown.add("unknown_group_mode:" + str(reference))
+                continue
+            children = reversed(children)
         pending.extend(
             (
                 child,
@@ -395,7 +727,7 @@ def project_support(
                 else value_basis,
                 child_recipient_parent,
             )
-            for index, child in enumerate(effect.get("children", ()))
+            for index, child in enumerate(children)
         )
         selection_effect = effect
         try:
@@ -419,6 +751,9 @@ def project_support(
             area = area_projection(selection_effect)
         except (ValueError, KeyError, TypeError):
             # Unknown shape never falls through to a guessed point recipient.
+            if family in HEAL_ELEMENTS:
+                unknown.add("unknown_healing_area:" + str(reference))
+                continue
             area, conditional = dict(fixedCells=[]), True
         common = dict(
             nativeReference=reference,
@@ -627,6 +962,9 @@ def project_support(
             unknown.add(str(error))
     if pending:
         unknown.add("support_projection_node_limit")
+    replacement = None
+    if summons and not unknown and rule and not rule.get("free_cell"):
+        replacement = _replacement_breed(roots, compiled.effects, effects, summons)
     anchor_required = bool(
         global_self_effect and rule is not None and rule.get("minimum", 0) > 0
     )
@@ -674,11 +1012,13 @@ def project_support(
         if request_cache is not None:
             if "empty_aim_cells" not in request_cache:
                 request_cache["empty_aim_cells"] = tuple(
-                    empty_aim_cells(fight, actor, indices, actors)
+                    empty_aim_cells(fight, actor, indices, actors, geometry=geometry)
                 )
             candidates = list(request_cache["empty_aim_cells"])
         else:
-            candidates = empty_aim_cells(fight, actor, indices, actors)
+            candidates = empty_aim_cells(
+                fight, actor, indices, actors, geometry=geometry
+            )
     return dict(
         version=1,
         aimKinds=sorted(aims),
@@ -690,4 +1030,5 @@ def project_support(
         unknown=sorted(unknown),
         facts=_facts(fight, actor, context, actors),
         candidateCells=candidates,
+        **({"replacementTargetBreed": replacement} if replacement is not None else {}),
     )

@@ -53,6 +53,21 @@ def _copy_source_payload(payload, memo):
             cloned_value = memo.get(id(value), value)
         elif value_type is dict:
             cloned_value = _copy_source_payload(value, memo)
+        elif value_type is tuple and type(memo) is dict and id(value) not in memo:
+            # deepcopy returns a flat tuple of unchanged atoms as-is. Defer
+            # substitutions, nested values and custom types to its normal
+            # traversal, including callbacks that can mutate the memo.
+            for item in value:
+                kind = type(item)
+                if (
+                    type(kind) is not type
+                    or kind not in _SOURCE_ATOMIC_TYPES
+                    or id(item) in memo
+                ):
+                    cloned_value = deepcopy(value, memo)
+                    break
+            else:
+                cloned_value = value
         else:
             cloned_value = deepcopy(value, memo)
         cloned_key = (

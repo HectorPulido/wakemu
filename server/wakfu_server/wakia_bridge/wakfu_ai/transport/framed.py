@@ -62,15 +62,25 @@ def _read(peer, size, deadline):
     return b"".join(chunks)
 
 
-def read_frame(peer, deadline, *, maximum=MAX_FRAME):
+def read_frame(peer, deadline, *, maximum=MAX_FRAME, timing=None):
+    if timing is not None:
+        started = time.perf_counter()
     size = struct.unpack("!I", _read(peer, 4, deadline))[0]
     if not 0 < size <= maximum:
         raise ValueError("Invalid AI frame size")
-    return json.loads(
-        _read(peer, size, deadline),
-        parse_constant=_constant,
-        object_pairs_hook=_object,
-    )
+    if timing is not None:
+        header = time.perf_counter()
+    raw = _read(peer, size, deadline)
+    if timing is not None:
+        body = time.perf_counter()
+    result = json.loads(raw, parse_constant=_constant, object_pairs_hook=_object)
+    if timing is not None:
+        timing.update(
+            headerMs=(header - started) * 1000,
+            bodyMs=(body - header) * 1000,
+            decodeMs=(time.perf_counter() - body) * 1000,
+        )
+    return result
 
 
 def write_frame(peer, value, deadline, *, maximum=MAX_FRAME):
@@ -101,13 +111,59 @@ class FramedClient:
         self._lock = threading.Lock()
         self.tcp_opens = 0
         self.sent_payload_bytes = 0
+        self.last_payload_bytes = 0
+        self.last_geometry_reused = False
+        self.last_timing = None
+        self._geometry = None
+        self._last_reply = 0.0
 
     def close(self):
+        self._geometry = None
+        self.last_timing = None
         peer, self._peer = self._peer, None
         if peer is not None:
             peer.close()
 
-    def request(self, endpoint, payload, *, deadline=None):
+    def _with_geometry(self, payload, geometry):
+        """Bind immutable topology to one acknowledged frame on this socket."""
+        board, source = payload["board"], payload["source"]
+        if board.get("portalEdges") or any(
+            k in board for k in ("cells", "edges", "geometryRef", "rememberGeometry")
+        ):
+            raise ValueError("Ambiguous AI board geometry")
+        matches = [
+            row["cell"] for row in board["actors"] if row["id"] == source["actorId"]
+        ]
+        if (
+            len(matches) != 1
+            or type(matches[0]) is not int
+            or not 0 <= matches[0] < len(geometry.cells)
+        ):
+            raise ValueError("Missing AI geometry origin")
+        origin_z = geometry.cells[matches[0]][2]
+        scope = (
+            source["fightInstanceId"],
+            source["fightId"],
+            source["turnId"],
+            source["actorId"],
+            source["catalogRevision"],
+            origin_z,
+        )
+        # The projection cache compares full terrain contents and directed
+        # edges. A strong identity match never relies on a map ID or a hash.
+        prior = self._geometry
+        if prior is not None and prior[0] is geometry and prior[1] == scope:
+            return dict(payload, board=dict(board, geometryRef=prior[2])), None
+        self._geometry = None
+        full = dict(
+            board,
+            cells=[dict(id=i, xyz=cell) for i, cell in enumerate(geometry.cells)],
+            edges=geometry.encoded_edges,
+            rememberGeometry=True,
+        )
+        return dict(payload, board=full), scope
+
+    def request(self, endpoint, payload, *, deadline=None, geometry=None):
         if deadline is not None and (
             type(deadline) not in (int, float) or not math.isfinite(deadline)
         ):
@@ -116,11 +172,16 @@ class FramedClient:
             float("inf") if deadline is None else deadline,
             time.monotonic() + self.timeout,
         )
+        started = time.perf_counter()
         available = deadline - time.monotonic()
         if available <= 0 or not self._lock.acquire(timeout=available):
             raise TimeoutError("AI channel deadline reached")
         try:
             try:
+                acquired = time.perf_counter()
+                # The host expires an idle stream after fifteen seconds.
+                if self._peer is not None and time.monotonic() - self._last_reply > 12:
+                    self.close()
                 if self._peer is None:
                     available = deadline - time.monotonic()
                     if available <= 0:
@@ -129,17 +190,35 @@ class FramedClient:
                     peer.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
                     self._peer = peer
                     self.tcp_opens += 1
+                connected = time.perf_counter()
                 self._sequence += 1
                 identity = self._sequence
+                scope = None
+                if geometry is not None:
+                    payload, scope = self._with_geometry(payload, geometry)
+                else:
+                    self._geometry = None
                 frame, payload_size = _request_frame(
                     identity, endpoint, payload, maximum=self.maximum
                 )
+                self.last_geometry_reused = geometry is not None and scope is None
+                self.last_payload_bytes = payload_size
                 self.sent_payload_bytes += payload_size
+                encoded = time.perf_counter()
                 _timeout(self._peer, deadline)
                 self._peer.sendall(frame)
+                sent = time.perf_counter()
                 if time.monotonic() >= deadline:
                     raise TimeoutError("AI frame deadline reached")
-                reply = read_frame(self._peer, deadline, maximum=self.maximum)
+                timing = dict(
+                    lockMs=(acquired - started) * 1000,
+                    connectMs=(connected - acquired) * 1000,
+                    encodeMs=(encoded - connected) * 1000,
+                    sendMs=(sent - encoded) * 1000,
+                )
+                reply = read_frame(
+                    self._peer, deadline, maximum=self.maximum, timing=timing
+                )
                 if time.monotonic() >= deadline:
                     raise TimeoutError("AI channel deadline reached")
                 if (
@@ -151,6 +230,13 @@ class FramedClient:
                     or not 100 <= reply["status"] <= 599
                 ):
                     raise ValueError("Foreign or malformed AI channel response")
+                self._last_reply = time.monotonic()
+                if reply["status"] == 200 and scope is not None:
+                    body = reply["payload"]
+                    receipt = body.get("geometryId") if isinstance(body, dict) else None
+                    if type(receipt) is int and receipt == identity:
+                        self._geometry = (geometry, scope, receipt)
+                self.last_timing = timing
                 return reply["status"], reply["payload"]
             except BaseException:
                 self.close()

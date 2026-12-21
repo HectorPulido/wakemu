@@ -20,11 +20,19 @@ class LocationBatchTests(unittest.TestCase):
         )
 
     def world(self, writer, *, failure=None):
+        bootstrap = b"join-spawn"
+
+        def deliver(peer, packets):
+            # Join and replacement now also publish their rosters in batches.
+            if packets and all(packet == (12608, bootstrap) for packet in packets):
+                return
+            return writer(peer, packets)
+
         return World(
-            lambda character: b"",
+            lambda character: bootstrap,
             lambda identity: b"",
             lambda *args: None,
-            deliver_batch=writer,
+            deliver_batch=deliver,
             delivery_failure=failure,
         )
 

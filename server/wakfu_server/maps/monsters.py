@@ -3,6 +3,9 @@
 from wakfu_server import native_catalog as protocol_catalog
 from .paths import DATA_ROOT
 from wakfu_server.compact_catalog import ReferenceIndex
+from contextlib import contextmanager
+from contextvars import ContextVar
+from importlib import import_module
 import json
 import math
 import struct
@@ -11,6 +14,64 @@ from pathlib import Path
 REFERENCES = ReferenceIndex(
     protocol_catalog.load, DATA_ROOT / "monsters.json", "monsters", "ref"
 )
+_SCENE_TEMPLATES = ContextVar("scene_resource_templates", default=None)
+_MAX_SCENE_TEMPLATES = 512
+
+
+@contextmanager
+def scene_resource_templates():
+    """Share only initial scalar values while verifying one scene batch."""
+    token = _SCENE_TEMPLATES.set({})
+    try:
+        yield
+    finally:
+        _SCENE_TEMPLATES.reset(token)
+
+
+def _scene_key(catalog, ref, level):
+    from wakfu_server.combat_published_catalogs import static_catalog_descriptor
+
+    if type(catalog) is not dict or type(ref) is not int or type(level) is not int:
+        return None
+    descriptors = []
+    for name in ("characteristics", "npc_profiles"):
+        source = catalog.get(name)
+        descriptor = static_catalog_descriptor(source)
+        if descriptor is None or source.representation != "native_json":
+            return None
+        descriptors.append(tuple(sorted(descriptor.items())))
+    return (*descriptors, ref, level)
+
+
+def _initial_resources(ref, level):
+    snapshot = import_module("wakfu_server.combat_actor_snapshot")
+    provider = snapshot.native_npc_creation_values
+    templates = _SCENE_TEMPLATES.get()
+    key = None
+    if templates is not None and provider is getattr(
+        snapshot, "_NATIVE_NPC_CREATION_VALUES", None
+    ):
+        catalog = snapshot.native_actor_catalog()
+        key = _scene_key(catalog, ref, level)
+        if key is not None and key in templates:
+            return templates[key]
+        resources = provider(ref, level, catalog=catalog)
+    else:
+        resources = provider(ref, level)
+    values = (
+        resources[1]["current"],
+        resources[1]["maximum"],
+        resources[2]["current"],
+        resources[3]["current"],
+        resources[4]["current"],
+    )
+    if (
+        key is not None
+        and len(templates) < _MAX_SCENE_TEMPLATES
+        and all(type(value) is int for value in values)
+    ):
+        templates[key] = values
+    return values
 
 
 def reference(ref):
@@ -50,7 +111,11 @@ def owned_instance(ref, level, actor_id, *, map_id, x, y, z, team=1, instance_id
     """
     monster = reference(ref)
     stats = statistics(ref, level)
-    if type(actor_id) is not int or actor_id == 0 or not -(2**63) <= actor_id < 2**63:
+    if (
+        type(actor_id) is not int
+        or actor_id == 0
+        or not -(2**63) <= actor_id < 2**63
+    ):
         raise ValueError("Invalid owned actor ID")
     if (
         type(map_id) is not int
@@ -70,12 +135,10 @@ def owned_instance(ref, level, actor_id, *, map_id, x, y, z, team=1, instance_id
         raise ValueError("Invalid local monster position")
     if stats["HP"] <= 0 or any(stats[name] < 0 for name in ("AP", "MP", "WP")):
         raise ValueError("Reference cannot initialize a living local fighter")
-    from wakfu_server.combat_actor_snapshot import native_npc_creation_values
-
     # Native ffC curves feed ffx characteristic bounds before entering combat.
     # Keep statistics() as raw source data, but never publish an unbounded WP
     # value (for example the native Ogrest curve is 25 and the WP ceiling is 20).
-    resources = native_npc_creation_values(ref, level)
+    hp, max_hp, ap, mp, wp = _initial_resources(ref, level)
     return dict(
         id=actor_id,
         ref=ref,
@@ -88,11 +151,11 @@ def owned_instance(ref, level, actor_id, *, map_id, x, y, z, team=1, instance_id
         y=y,
         z=z,
         team=team,
-        hp=resources[1]["current"],
-        max_hp=resources[1]["maximum"],
-        ap=resources[2]["current"],
-        mp=resources[3]["current"],
-        wp=resources[4]["current"],
+        hp=hp,
+        max_hp=max_hp,
+        ap=ap,
+        mp=mp,
+        wp=wp,
         initiative=stats["INIT"],
         sprite_id=monster["sprite_id"],
     )

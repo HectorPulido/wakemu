@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Jondo.Unity.Server.Managers;
 using Jondo.Unity.World.Fights;
 using Jondo.Unity.World.Maps;
@@ -85,6 +86,48 @@ internal static class GeometryContextCases
         var noisyAction = JsonSerializer.SerializeToElement(Wakfu.Jondo.Planner.Decide(noisy)).GetProperty("action");
         Check(cleanAction.GetRawText() == noisyAction.GetRawText(),
             "real Host action is identical for sorted edges and shuffled duplicates");
+
+        var session = new Wakfu.Jondo.Planner.GeometrySession();
+        var next = JsonNode.Parse(clean.GetRawText())!.AsObject();
+        next["source"]!["fightId"] = 41;
+        var board = next["board"]!.AsObject();
+        board["rememberGeometry"] = true;
+        var full = JsonSerializer.SerializeToElement(next);
+        Wakfu.Jondo.Planner.Decide(full, session: session, frameId: 7);
+        board.Remove("cells");
+        board.Remove("edges");
+        board.Remove("rememberGeometry");
+        board["geometryRef"] = 7;
+        var compact = JsonSerializer.SerializeToElement(next);
+        Check(Wakfu.Jondo.TurnPlans.Key(compact, session.Key) == Wakfu.Jondo.TurnPlans.Key(full),
+            "compact terrain keeps the full request plan identity");
+        var repeated = JsonSerializer.SerializeToElement(
+            Wakfu.Jondo.Planner.Decide(compact, session: session, frameId: 8));
+        Check(repeated.GetProperty("action").GetRawText() == cleanAction.GetRawText(),
+            "acknowledged topology produces the same legal move");
+        board["actors"]![1]!["cell"] = 1;
+        var changed = JsonSerializer.SerializeToElement(Wakfu.Jondo.Planner.Decide(
+            JsonSerializer.SerializeToElement(next), session: session, frameId: 9));
+        Check(changed.GetProperty("action").GetProperty("type").GetString() == "cast",
+            "fresh target positions override the previous action on reused terrain");
+        bool Rejected(Wakfu.Jondo.Planner.GeometrySession channel)
+        {
+            try { Wakfu.Jondo.Planner.Decide(JsonSerializer.SerializeToElement(next), session: channel, frameId: 10); }
+            catch (ArgumentException) { return true; }
+            return false;
+        }
+        Check(Rejected(new()), "another connection cannot resolve a terrain reference");
+        board["geometryRef"] = 6;
+        Check(Rejected(session), "wrong acknowledged frame is rejected");
+        board["geometryRef"] = 7;
+        board["edges"] = new JsonArray();
+        Check(Rejected(session), "mixed full and cached edges are rejected");
+        board.Remove("edges");
+        board["portalEdges"] = JsonNode.Parse("[{\"fromCell\":0,\"toCell\":3}]");
+        Check(Rejected(session), "a new portal requires a full request");
+        board.Remove("portalEdges");
+        next["source"]!["turnId"] = 2;
+        Check(Rejected(session), "another turn cannot use the previous turn's terrain");
         return checks;
     }
 }

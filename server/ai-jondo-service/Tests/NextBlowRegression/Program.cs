@@ -111,6 +111,20 @@ Check(15, Forecast(Hit(1, 30)), "unlimited next-turn casts fit the AP budget");
 Check(7.5, Forecast(Hit(1, 30, perTurn:1)), "per-turn limit applies to next-turn forecast");
 Check(7.5, Forecast(Hit(1, 30, perTarget:1)), "per-target limit applies to next-turn forecast");
 Check(7.5, Forecast(Hit(1, 30, interval:1)), "cast-triggered cooldown limits subsequent casts");
+Check(7.5, Forecast(Hit(1, 30, interval:-1)), "once-per-fight attacks are never multiplied");
+{
+    var ordinaryBoard = board;
+    board = new MonsterTactics.Board { Fighters = new[] { actor, enemy }, SpellWakfuCost = s => s.Id <= 2 ? 1 : 0 };
+    actor.NativeCurrentWp = 1;
+    var secondCost = new MonsterTactics.Spell { Id=2, Grade=1, Cost=2, MinRange=1, MaxRange=1, Damage=20 };
+    Check(7.5, Forecast(Hit(1, 30), secondCost), "different spell costs share one WP budget");
+    Check(10, Forecast(Hit(1, 30), Hit(3, 10)), "remaining AP may fund an attack without a WP cost");
+    actor.NativeCurrentWp = 0;
+    Check(0, Forecast(Hit(1, 30)), "spent WP is unavailable without a projected refill");
+    actor.NativeCurrentWp = null;
+    Check(15, Forecast(Hit(1, 30)), "missing legacy WP data preserves the AP-only estimate");
+    board = ordinaryBoard;
+}
 Check(10, Forecast(Hit(1, 30, perTurn:1), Hit(2, 10)), "remaining AP may pay for another legal spell");
 actor.LanzadosEsteTurno[1] = 1;
 actor.LanzadosPorObjetivo[(1, enemy.Id)] = 1;

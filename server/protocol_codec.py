@@ -326,14 +326,16 @@ def decode_body(direction, opcode, body):
             }
         elif opcode == 23481:
             fields = {}
-        elif opcode == 649:
-            fields = {"request_type": r.number("i"), "meaning": "unresolved"}
-        elif opcode in (12225, 12851):
+        elif opcode in (649, 677):
+            fields = {"channel_id": r.number("i")}
+        elif opcode in (12225, 12851, 14161):
             fields = {"character_id": r.number("q")}
         elif opcode == 13003:
-            fields = {"language": r.take(len(body)).decode("utf-8")}
+            fields = {"language": r.take(2).decode("utf-8")}
         elif opcode == 12010:
-            fields = {"language_mask": r.number("B"), "language_id": r.number("B")}
+            # cqp serializes the ML selection and the UH community, whose
+            # UNKNOWN_COMMUNITY is -1. Chat send requests use a language ID.
+            fields = {"language_mask": r.number("B"), "community_id": r.number("b")}
         elif opcode == 13331:
             mode = r.number("i")
             x, y, z, n = r.number("i"), r.number("i"), r.number("h"), r.number("B")
@@ -434,6 +436,13 @@ def decode_body(direction, opcode, body):
                 fields.update(mzI=r.number("i"), huT=r.number("B") == 1)
         elif opcode == 13420:
             fields = {"fight_id": r.number("i")}
+        elif opcode == 14159 and not body:
+            # Only the native absent-entry form is implemented.
+            fields = {"profile_present": False}
+        elif opcode == 12317:
+            # cAB.dp reads a signed byte count followed by the Rewards proto.
+            rewards = r.take(r.number("i"))
+            fields = {"rewards_base64": base64.b64encode(rewards).decode("ascii")}
         elif opcode == 13684:
             fields = {"fight_id": r.number("i"), "placement_duration": r.number("i")}
         elif opcode == 13887:

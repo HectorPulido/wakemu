@@ -11,6 +11,22 @@ from wakfu_server.performance_monitor import write_report
 
 
 class GCPauseMonitorTests(unittest.TestCase):
+    def test_overlap_clips_each_long_collection_on_the_monotonic_clock(self):
+        now = [0.0]
+        monitor = GCPauseMonitor(
+            callbacks=[], wall_clock=lambda: now[0], utc_clock=lambda: -now[0]
+        )
+        self.assertEqual(monitor.long_pause_overlap_ms(0, 1), 0.0)
+        for start, stop in ((1, 1.5), (1.7, 1.701), (2, 2.5)):
+            now[0] = start
+            monitor.callback("start", {"generation": 2})
+            now[0] = stop
+            monitor.callback("stop", {"generation": 2})
+        self.assertEqual(monitor.long_pause_overlap_ms(1.25, 2.125), 375.0)
+        self.assertEqual(monitor.long_pause_overlap_ms(1.5, 2), 0.0)
+        self.assertEqual(monitor.long_pause_overlap_ms(2.5, 3), 0.0)
+        self.assertEqual(monitor.long_pause_overlap_ms(3, 2), 0.0)
+
     def test_callback_records_timing_but_observes_only_during_drain(self):
         wall, cpu = iter((10.0, 10.25)), iter((5.0, 5.1))
         callbacks = []

@@ -111,9 +111,12 @@ class ChatCombatCheckpointDispatchTests(PostgresCase):
             )
         checkpoints = Checkpoints(self.store)
         checkpoint_calls = []
+        turn_tails = []
         status = [None]
 
-        def checkpoint_fight():
+        def checkpoint_fight(*, dispatch_tail=False):
+            if dispatch_tail:
+                turn_tails.append(len(checkpoint_calls))
             checkpoint_calls.append(status[0])
             return checkpoints.save_shared(
                 shared, account, generation, status=status[0]
@@ -129,6 +132,7 @@ class ChatCombatCheckpointDispatchTests(PostgresCase):
             generation=generation,
             decode_body=decode_body,
             SOCIAL_CONTACTS=SimpleNamespace(private_chat_block_reason=lambda *_: None),
+            publish_bot_chat=lambda sender, text, *, recipient=None: None,
             time=time,
             wire=wire,
             record=lambda **_: None,
@@ -178,6 +182,13 @@ class ChatCombatCheckpointDispatchTests(PostgresCase):
             release.set()
             owner.join(3)
             reader.join(3)
+        # Party bootstrap and the rewards dialog can reach the same tail
+        # during an active fight. Neither should acquire the combat lock.
+        for opcode in (1026, 12225):
+            finished.clear()
+            dispatch(opcode, b"")
+            self.assertTrue(finished.is_set())
+            self.assertEqual(checkpoint_calls, [])
         # The same production request tail still persists accepted actions,
         # unknown requests, and explicit terminal barriers against real SQL.
         dispatch(13260, b"")
@@ -187,15 +198,22 @@ class ChatCombatCheckpointDispatchTests(PostgresCase):
         saved = checkpoints.read(account, 77)
         self.assertEqual(saved["snapshot"]["actors"][str(pc.id)]["hp"], 55)
         self.assertEqual(saved["revision"], 2)
+        # Without a prior publication receipt, Ready and ACK still reach
+        # the checkpoint path. Only these requests may reuse a prior save.
+        self.assertEqual(turn_tails, [])
+        for revision, opcode in enumerate((12523, 13510), start=3):
+            dispatch(opcode, b"")
+            self.assertEqual(checkpoints.read(account, 77)["revision"], revision)
+        self.assertEqual(turn_tails, [2, 3])
         status[0] = "aborted"
         dispatch(13952, b"")
         self.assertTrue(shared.checkpoint_terminal)
         self.assertEqual(checkpoints.read(account, 77)["status"], "aborted")
-        self.assertEqual(checkpoint_calls, [None, None, "aborted"])
+        self.assertEqual(checkpoint_calls, [None, None, None, None, "aborted"])
         commands = []
         namespace["os"] = SimpleNamespace(environ={"WAKFU_TEST_CONSOLE": "1"})
         namespace["execute_test_command"] = commands.append
         command = b"!astrub"
         dispatch(12366, struct.pack(">H", len(command)) + command)
         self.assertEqual(commands, ["!astrub"])
-        self.assertEqual(checkpoint_calls, [None, None, "aborted"])
+        self.assertEqual(checkpoint_calls, [None, None, None, None, "aborted"])

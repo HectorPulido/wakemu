@@ -2,6 +2,12 @@ using Jondo.Unity.Server.Managers;
 using Jondo.Unity.World.Fights;
 using Jondo.Unity.World.Maps;
 
+if (args.SequenceEqual(new[]{"--specific-only"}))
+{
+    Console.WriteLine($"{SpecificAiCases.Run()} specific AI checks passed");
+    return;
+}
+
 if (args.SequenceEqual(new[]{"--mixed-health-regression"}))
 {
     MixedHealthRegression.Run();
@@ -119,8 +125,8 @@ var heavy=new MonsterTactics.Spell
 };
 plan=MonsterTactics.PlanTurn(board,bot,new[]{heavy,setup},budgetMs:1000);
 Console.WriteLine("Preparation plan: "+string.Join(',',plan.Select(a=>a.Spell.Id)));
-Check(plan.Count>=3 && plan[0].Spell.Id==2 && plan.Count(a=>a.Spell.Id==3)==2,
-      "literal beam retains AP preparation for two subsequent attacks");
+Check(plan.Select(a=>a.Spell.Id).SequenceEqual(new[]{3,2,3}),
+      "at full AP, attack before refilling to fund the second attack");
 
 var ally=Fighter(3,0,1,20);bot=Fighter(1,0,0,100,6,0);enemy=Fighter(2,1,4,100);
 board=new MonsterTactics.Board{Fighters=new[]{bot,ally,enemy},Walkable=_=>true,Sees=(_,_)=>true};

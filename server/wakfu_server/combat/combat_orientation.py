@@ -12,6 +12,20 @@ CARDINAL_DIRECTIONS = frozenset((1, 3, 5, 7))
 INITIAL_PLAYER_DIRECTION = 1
 
 
+def automatic_facing_locked(actor):
+    """Read ffe.sev from current PB counters, including changes during a turn."""
+    counts = getattr(actor, "native_fight_property_counts", None)
+    if counts is None:
+        return 51 in (getattr(actor, "native_fight_properties", ()) or ())
+    from .combat_property_stack import property_present
+
+    try:
+        return property_present(counts, 51)
+    except ValueError:
+        # Skip optional rotations if the live property snapshot is incomplete.
+        return True
+
+
 def decode_request(body):
     if not isinstance(body, bytes) or len(body) != 9:
         raise ValueError("Invalid combat orientation request")

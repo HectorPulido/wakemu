@@ -528,9 +528,9 @@ class CombatAdmissionMixin:
                 auto_lock,
             ) = struct.unpack(">qiihB", self.state.body)
         else:
-            self.state.target = self.state.x = self.state.y = self.state.z = (
-                auto_lock
-            ) = None
+            self.state.target = (
+                self.state.x
+            ) = self.state.y = self.state.z = auto_lock = None
         if (
             self.state.fight is not None
             or (self.state.bag_session is not None and self.state.ranch_session is None)
@@ -1210,9 +1210,9 @@ class CombatAdmissionMixin:
                     adapt_helper_placement,
                 )
 
-                self.state.arena["native_encounter_scene_helpers"] = (
-                    scene_helper_manifest
-                )
+                self.state.arena[
+                    "native_encounter_scene_helpers"
+                ] = scene_helper_manifest
                 self.state.arena = adapt_helper_placement(
                     self.state.character, self.state.TEST_MONSTERS, self.state.arena
                 )
@@ -1332,44 +1332,44 @@ class CombatAdmissionMixin:
                 ):
                     from wakfu_server import percedal_whistle
 
-                    self.state.entry_boundary["percedal_training_admission"] = (
-                        percedal_whistle.bind(
-                            db,
-                            self.runtime.STORE,
-                            whistle,
-                            self.state.generation,
-                            identity,
-                            self.state.TEST_GROUP_KEY,
-                            self.state.arena.get("native_fight_model", 2),
-                            self.state.TEST_MONSTERS,
-                        )
+                    self.state.entry_boundary[
+                        "percedal_training_admission"
+                    ] = percedal_whistle.bind(
+                        db,
+                        self.runtime.STORE,
+                        whistle,
+                        self.state.generation,
+                        identity,
+                        self.state.TEST_GROUP_KEY,
+                        self.state.arena.get("native_fight_model", 2),
+                        self.state.TEST_MONSTERS,
                     )
 
                 if self.state.TEST_GROUP_KEY[:2] == (1409, 0):
                     from wakfu_server import misty_sanctuary_controller
 
-                    self.state.entry_boundary["sanctuary_alignment"] = (
-                        misty_sanctuary_controller.bind_fight(
-                            db,
-                            self.runtime.STORE,
-                            self.state.character,
-                            identity,
-                            self.state.TEST_MONSTERS,
-                            self.state.TEST_GROUP_KEY,
-                        )
+                    self.state.entry_boundary[
+                        "sanctuary_alignment"
+                    ] = misty_sanctuary_controller.bind_fight(
+                        db,
+                        self.runtime.STORE,
+                        self.state.character,
+                        identity,
+                        self.state.TEST_MONSTERS,
+                        self.state.TEST_GROUP_KEY,
                     )
 
                 if source_quest_encounters.candidate_monsters(self.state.TEST_MONSTERS):
-                    self.state.entry_boundary["quest_source_admission"] = (
-                        source_quest_encounters.bind_fight(
-                            db,
-                            self.runtime.STORE,
-                            self.state.character,
-                            identity,
-                            self.state.TEST_MONSTERS,
-                            self.state.TEST_GROUP_KEY,
-                            generation=self.state.generation,
-                        )
+                    self.state.entry_boundary[
+                        "quest_source_admission"
+                    ] = source_quest_encounters.bind_fight(
+                        db,
+                        self.runtime.STORE,
+                        self.state.character,
+                        identity,
+                        self.state.TEST_MONSTERS,
+                        self.state.TEST_GROUP_KEY,
+                        generation=self.state.generation,
                     )
                 if self.state.TEST_GROUP_KEY[0] == 747:
                     from wakfu_server.achievements import spring_temple
@@ -1392,9 +1392,9 @@ class CombatAdmissionMixin:
                     )
 
                     if scene_enabled(self.state.character["map_id"]):
-                        self.state.entry_boundary["optional_ballot_challenge"] = (
-                            freeze_challenge(db, identity)
-                        )
+                        self.state.entry_boundary[
+                            "optional_ballot_challenge"
+                        ] = freeze_challenge(db, identity)
                 self.state.entry_boundary["health"] = db.execute(
                     "SELECT id,account_id,hp,max_hp,hp_damage,health_dead,hp_zero_valid "
                     "FROM characters WHERE id=%s AND account_id=%s",
@@ -1412,16 +1412,16 @@ class CombatAdmissionMixin:
                         identity,
                     ),
                 )
-                self.state.entry_boundary["configuration"] = (
-                    configuration.native_system_configuration
-                )
+                self.state.entry_boundary[
+                    "configuration"
+                ] = configuration.native_system_configuration
                 from wakfu_server.combat_protector_fight_condition import (
                     capture_world_registry_record,
                 )
 
-                self.state.entry_boundary["protector_registry"] = (
-                    capture_world_registry_record(db, self.state.character, identity)
-                )
+                self.state.entry_boundary[
+                    "protector_registry"
+                ] = capture_world_registry_record(db, self.state.character, identity)
 
             from wakfu_server.combat_encounter_roles import (
                 assigned_roles,
@@ -2482,6 +2482,14 @@ class CombatAdmissionMixin:
                 actor_id=self.state.character["id"],
                 fight_id=self.state.fight.id,
             )
+            try:
+                from wakfu_server.wakia_bridge.placement_records import schedule
+
+                schedule(self.state.fight, self.state.TEST_MONSTERS_BY_ID)
+            except Exception:
+                # Placement already succeeded. Ready never waits on optional
+                # catalogue warming or depends on worker availability.
+                pass
         except ValueError as error:
             if self.state.fight is None:
                 self.state.combat_session = None

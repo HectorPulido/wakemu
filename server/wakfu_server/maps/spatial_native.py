@@ -8,6 +8,7 @@ Loading occurs when an engine is constructed, not while catalogues are imported.
 import ctypes
 from functools import lru_cache
 import json
+import logging
 import os
 from pathlib import Path
 import sys
@@ -39,6 +40,7 @@ _SPATIAL_FIELDS = frozenset(
 )
 _default_engine = None
 _default_lock = threading.Lock()
+KERNELS_ENABLED = os.environ.get("WAKFU_WORLD_KERNELS", "1") != "0"
 
 
 def configure_spatial(native):
@@ -59,6 +61,24 @@ def get_spatial():
         if _default_engine is None:
             _default_engine = NativeSpatial()
         return _default_engine
+
+
+@lru_cache(maxsize=64)
+def _report_fallback(op, error_type):
+    logging.getLogger(__name__).warning(
+        "World kernel %d unavailable (%s), using Python", op, error_type
+    )
+
+
+def kernel_call(op, *, buffers=(), integers=()):
+    """Optional pure operations only. The caller retains its authoritative inputs."""
+    if not KERNELS_ENABLED:
+        return None
+    try:
+        return get_spatial().call_binary(op, buffers=buffers, integers=integers)
+    except (RuntimeError, ValueError, OverflowError, OSError) as error:
+        _report_fallback(op, getattr(error, "native_code", type(error).__name__))
+        return None
 
 
 # These names expose the same owner to the native navigation adapters.

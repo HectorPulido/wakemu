@@ -80,7 +80,6 @@ def native_qi_surfaces(map_id):
         raise ValueError("Published native QI map data is missing") from error
     if hashlib.sha256(raw).hexdigest() != provenance["output_sha256"]:
         raise ValueError("Published native QI map checksum mismatch")
-    data = json.loads(raw)
     return NativeQISurfaces(
-        data, map_id=map_id, source_sha256=provenance["source_sha256"]
+        raw, map_id=map_id, source_sha256=provenance["source_sha256"], _encoded=True
     )

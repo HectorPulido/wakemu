@@ -189,9 +189,10 @@ def timeline(
         raise ValueError("Missing authoritative native removal statuses")
     # aTS stage 0 moves the member to fem.sbE. Stage 2 consumes that
     # marker asynchronously, even after the turn ACK. Preserve it only
-    # through this live handoff, never in either roster or fresh snapshots.
+    # through the first live handoff (including a mid-turn coX), never in
+    # either roster or fresh snapshots, which supply no callback identities.
     absent = excluded | hidden
-    if new_turn and pending_summon_animations:
+    if pending_summon_animations:
         callbacks = (
             set(pending_summon_animations)
             & hidden

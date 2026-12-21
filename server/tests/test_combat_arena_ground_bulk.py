@@ -68,8 +68,10 @@ class ArenaGroundBulkTests(unittest.TestCase):
 
         return geometry, allowed, columns, publication, captured, select
 
-    def _run(self, *, fallback):
+    def _run(self, *, fallback, prepared=False):
         geometry, allowed, columns, publication, captured, select = self.fixture()
+        if prepared:
+            geometry = combat_terrain.prepare_geometry(geometry)
         patches = [
             patch.object(combat_terrain, "published_geometry", return_value=geometry),
             patch.object(
@@ -109,11 +111,30 @@ class ArenaGroundBulkTests(unittest.TestCase):
                     (5, 5, 0),
                     compact=True,
                     ordinary_npc_placement=True,
+                    ordinary_generated_placement=prepared,
                     size_range=(7, 7),
                     automatic_cell_budget=49,
                 )
         self.assertEqual(len(captured), 1)
         return captured[0]
+
+    def test_only_check_requested_crops_and_reuse_overlap_on_retry(self):
+        options = self._run(fallback=False, prepared=True)
+        project = options["_placement_for_cells"]
+        a, b, gap = (1, 1, 0), (2, 2, 0), (3, 3, 0)
+        queries = []
+        original = NativeSnColumns.column
+
+        def read(columns, x, y):
+            queries.append((x, y))
+            return original(columns, x, y)
+
+        with patch.object(NativeSnColumns, "column", read):
+            npc, players, ground = project({a, gap})
+            self.assertEqual((npc, players, ground), ({a}, {a}, {a}))
+            npc, players, ground = project({a, b})
+            self.assertEqual((npc, players, ground), ({a, b}, {a, b}, {a, b}))
+        self.assertEqual(queries, [a[:2], a[:2], b[:2], b[:2]])
 
     def test_bulk_and_original_provider_build_identical_native_ground_sets(self):
         bulk = self._run(fallback=False)

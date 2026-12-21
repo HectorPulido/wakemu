@@ -6,13 +6,51 @@ from wakfu_server.combat_recovery import recovery_packet, timeline
 
 class RecoveryTests(unittest.TestCase):
     def test_summon_start_deaths_keep_only_the_live_ack_removal_markers(self):
+        # Fight 3354 had three successively lethal summon START callbacks.
+        self._check_summon_death_handoff(cast_count=0)
+
+    def test_summon_cast_deaths_survive_until_the_first_live_handoff(self):
+        # Fight 3898 had multiple 12727/2 deliveries before the ACK barrier.
+        # A lethal successor START must extend the same set of callbacks.
+        for count in (2, 3):
+            with self.subTest(cast_count=count):
+                self._check_summon_death_handoff(cast_count=count)
+
+    def test_mid_turn_recovery_preserves_cast_removal_once_without_advancing(self):
+        from test_combat_shared_timeline_recovery import decoded_timeline
+        from test_combat_summon_retirement import SummonRetirementTests
+        from wakfu_server.combat_death import newly_registered_death_messages
+        from wakfu_server.combat_timeline_snapshot import insert
+
+        fight, caster, player, summon = SummonRetirementTests().fight()
+        caster.controlled, caster.owner_id = False, None
+        summon.controlled, summon.owner_id = False, None
+        player.controlled, player.owner_id = True, 1
+        fight.native_summon_registrations[summon.id]["fight_properties"] = []
+        insert(fight, summon.id, 1)
+        runtime = RuntimeMessages(fight)
+        sequence = fight.sequence
+        fight.apply_effect_damage(caster.id, summon.id, summon.hp)
+        newly_registered_death_messages(runtime, after_sequence=sequence)
+        for expected in ([summon.id], []):
+            packets = runtime.recover(1, struct.pack(">i", fight.id), now_ms=10)
+            self.assertFalse(
+                {12727, 13337, 13482}.intersection(op for op, _ in packets)
+            )
+            state = decoded_timeline(next(body for op, body in packets if op == 12053))
+            self.assertEqual([row[0] for row in state["removed"]], expected)
+            self.assertEqual((state["phase"], state["current"]), (1, caster.id))
+            self.assertNotIn(summon.id, state["order"])
+            self.assertNotIn(summon.id, state["following"])
+
+    def _check_summon_death_handoff(self, *, cast_count):
         from copy import deepcopy
         from test_combat_summon_retirement import SummonRetirementTests
+        from wakfu_server.combat_death import newly_registered_death_messages
         from wakfu_server.combat_global_pv_collections import register_global_fighter
         from wakfu_server.combat_summon_creation import register_fresh_summon_obstacle
         from wakfu_server.combat_timeline_snapshot import insert
 
-        # Fight 3354 had three successively lethal summon START callbacks.
         # The native animation timers can finish on either side of 13510.
         fight, caster, player, summon = SummonRetirementTests().fight()
         caster.controlled, caster.owner_id = False, None
@@ -42,7 +80,15 @@ class RecoveryTests(unittest.TestCase):
             return candidate, []
 
         runtime = RuntimeMessages(fight, turn_start_provider=start)
-        closing = runtime.end_server_turn(caster.id, 1)
+        closing = []
+        for identity in retired[:cast_count]:
+            sequence = fight.sequence
+            fight.apply_effect_damage(caster.id, identity, fight.actors[identity].hp)
+            closing.extend(
+                newly_registered_death_messages(runtime, after_sequence=sequence)
+            )
+            self.assertIsNone(runtime.awaiting_ack)
+        closing.extend(runtime.end_server_turn(caster.id, 1))
         self.assertEqual(
             [
                 struct.unpack_from(">qB", body, 12)
@@ -51,7 +97,7 @@ class RecoveryTests(unittest.TestCase):
             ],
             [(identity, stage) for identity in retired for stage in (0, 2)],
         )
-        self.assertEqual((fight.turn_id, fight.current.id), (5, player.id))
+        self.assertEqual((fight.turn_id, fight.current.id), (5 - cast_count, player.id))
         fresh = timeline(fight, deadline_ms=10, new_turn=True)
         for identity in retired:
             self.assertNotIn(struct.pack(">q", identity), fresh)
@@ -65,10 +111,19 @@ class RecoveryTests(unittest.TestCase):
                 else live.acknowledge_turn(struct.pack(">i", 1))
             )
             self.assertNotIn(12727, [op for op, _ in packets])
+            self.assertEqual(live.fight.order, [caster.id, player.id])
+            self.assertTrue(all(live.fight.actors[i].hp == 0 for i in retired))
             wire = next(body[15:] for op, body in packets if op == 12053)
             offset = 15
             for width in (8, 8, 10):
                 self.assertEqual(wire[offset], 2)
+                self.assertEqual(
+                    {
+                        struct.unpack_from(">q", wire, offset + 1 + width * i)[0]
+                        for i in range(2)
+                    },
+                    {caster.id, player.id},
+                )
                 offset += 1 + wire[offset] * width
             offset += 1  # Current timeline cursor.
             self.assertEqual(wire[offset], 3)

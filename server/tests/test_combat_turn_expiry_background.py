@@ -1,4 +1,5 @@
 """Bounded, asynchronous shared turn expiry through the session adapter."""
+from contextlib import nullcontext
 import unittest
 import sys
 from types import ModuleType
@@ -72,7 +73,11 @@ class CombatTurnExpiryBackgroundTests(unittest.TestCase):
         shared = registry.register_duel(
             fight, (first, second), initial_packets={1: (), 2: ()}
         )
-        with patch.object(
+        # Placement does not invoke a native spell. Keep the optional
+        # spell-entry fast path from bootstrapping the full effect catalog.
+        entry = ModuleType("wakfu_server.combat_owned_native_spell_entry")
+        entry.registry_private_spell_pair = lambda *_: nullcontext()
+        with patch.dict(sys.modules, {entry.__name__: entry}), patch.object(
             _native_catalog,
             "load",
             side_effect=lambda path: (
@@ -102,6 +107,25 @@ class CombatTurnExpiryBackgroundTests(unittest.TestCase):
         adapter.registry = registry
         return registry, shared, (first, second), live, adapter
 
+    def test_ai_saturation_does_not_consume_human_expiry_capacity(self):
+        from wakfu_server import combat_background_work as background
+
+        registry, shared, sessions, _, adapter = self.setup_fight()
+        shared.runtime.turn_deadline = -1
+        expiry = DeferredWork()
+        self.assertIsNot(background.NATIVE_WORK, background.TURN_EXPIRY_WORK)
+        with patch.object(background, "TURN_EXPIRY_WORK", expiry), patch.object(
+            background.NATIVE_WORK, "submit", return_value="capacity"
+        ) as busy:
+            adapter.expire_current_turn(901, sessions[0], now_ms=2)
+            busy.assert_not_called()
+            self.assertEqual(len(expiry.jobs), 1)
+            expiry.jobs[0][1]()
+            self.assertEqual(
+                adapter.expire_current_turn(901, sessions[0], now_ms=3), (True, None)
+            )
+        self.assertEqual(shared.fight.turn_id, 2)
+
     def test_due_turn_is_claimed_once_and_published_after_background_completion(self):
         registry, shared, sessions, _, adapter = self.setup_fight()
         work = DeferredWork()
@@ -109,14 +133,14 @@ class CombatTurnExpiryBackgroundTests(unittest.TestCase):
         # existing (expired, error) boolean contract.
         from wakfu_server import combat_background_work
 
-        with patch.object(combat_background_work, "NATIVE_WORK", work):
+        with patch.object(combat_background_work, "TURN_EXPIRY_WORK", work):
             self.assertEqual(
                 adapter.expire_current_turn(901, sessions[0], now_ms=1), (False, None)
             )
         self.assertEqual(work.jobs, [])
 
         shared.runtime.turn_deadline = -1
-        with patch.object(combat_background_work, "NATIVE_WORK", work):
+        with patch.object(combat_background_work, "TURN_EXPIRY_WORK", work):
             self.assertEqual(
                 adapter.expire_current_turn(901, sessions[0], now_ms=2), (False, None)
             )
@@ -134,13 +158,13 @@ class CombatTurnExpiryBackgroundTests(unittest.TestCase):
         self.assertEqual(shared.fight.turn_id, 1)
 
         operation()
-        with patch.object(combat_background_work, "NATIVE_WORK", work):
+        with patch.object(combat_background_work, "TURN_EXPIRY_WORK", work):
             result = adapter.expire_current_turn(901, sessions[0], now_ms=3)
         self.assertEqual(result, (True, None))
         self.assertEqual(shared.fight.turn_id, 2)
         self.assertEqual(shared.ack.turn, 1)
         self.assertEqual(shared.runtime.awaiting_ack, 1)
-        with patch.object(combat_background_work, "NATIVE_WORK", work):
+        with patch.object(combat_background_work, "TURN_EXPIRY_WORK", work):
             self.assertEqual(
                 adapter.expire_current_turn(901, sessions[0], now_ms=4), (False, None)
             )

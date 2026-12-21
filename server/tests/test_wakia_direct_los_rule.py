@@ -1,4 +1,4 @@
-"""Direct LOS inference is limited to exact, unconditional spell rules."""
+"""Direct LOS inference requires an invariant native visibility rule."""
 import unittest
 from types import SimpleNamespace
 
@@ -21,16 +21,58 @@ class DirectLosRuleTests(unittest.TestCase):
             )
         )
 
-    def test_conditional_rule_is_not_certified(self):
-        self.assertFalse(
-            direct_los_rule(
-                {
-                    "line_of_sight": True,
-                    "conditional": ["target_state"],
-                    "categories": [],
-                }
-            )
-        )
+    def test_conditional_rules_can_change_other_flags_but_keep_los(self):
+        rules = [
+            {"line_of_sight": True, "linear": False},
+            {"line_of_sight": True, "linear": True},
+        ]
+        for conditions in (rules, tuple(rules)):
+            with self.subTest(conditions=conditions):
+                self.assertIs(
+                    direct_los_rule(
+                        {
+                            "line_of_sight": True,
+                            "conditional": conditions,
+                            "categories": [],
+                        }
+                    ),
+                    True,
+                )
+
+    def test_every_conditional_rule_needs_an_explicit_true_los_flag(self):
+        valid = {"line_of_sight": True}
+        for invalid in (
+            {"line_of_sight": False},
+            {"linear": True},
+            {"line_of_sight": 1},
+            {"line_of_sight": "true"},
+            {"line_of_sight": None},
+            "target_state",
+            None,
+        ):
+            with self.subTest(invalid=invalid):
+                self.assertIs(
+                    direct_los_rule(
+                        {
+                            "line_of_sight": True,
+                            "conditional": [valid, invalid, valid],
+                            "categories": [],
+                        }
+                    ),
+                    False,
+                )
+
+    def test_conditional_los_does_not_override_baseline_or_categories(self):
+        table = {"conditional": [{"line_of_sight": True}], "categories": []}
+        for override in (
+            {},
+            {"line_of_sight": False},
+            {"line_of_sight": 1},
+            {"line_of_sight": True, "categories": ["ignores_line_of_sight"]},
+            {"line_of_sight": True, "conditional": {}},
+        ):
+            with self.subTest(override=override):
+                self.assertIs(direct_los_rule({**table, **override}), False)
 
     def test_missing_condition_or_category_evidence_is_not_certified(self):
         self.assertFalse(direct_los_rule({"line_of_sight": True, "categories": []}))

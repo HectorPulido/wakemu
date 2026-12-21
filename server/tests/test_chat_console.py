@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import MagicMock, patch
+from types import SimpleNamespace
 from postgres_case import PostgresCase
 from wakfu_server.combat_groups import Groups
 from wakfu_server.test_console import execute, parse_target
@@ -67,8 +68,8 @@ class TeleportPreflightTests(unittest.TestCase):
         from wakfu_server.test_console import teleport_destination
 
         with patch(
-            "wakfu_server.test_console.map_geometry",
-            return_value={"cells": [(0, 32, 0), (1, 2, 3)]},
+            "wakfu_server.test_console.published_geometry",
+            return_value=SimpleNamespace(cells=frozenset({(0, 32, 0), (1, 2, 3)})),
         ), patch.object(NativeSnColumns, "from_published") as load:
             self.assertEqual(teleport_destination("!astrub", ())["map_id"], 527)
             load.assert_not_called()
@@ -190,8 +191,8 @@ class ConsoleTests(PostgresCase):
 
     def test_tp_persists_and_invalid_surface_does_not_move(self):
         with patch(
-            "wakfu_server.test_console.map_geometry",
-            return_value={"cells": [(1, 2, 3)], "edges": []},
+            "wakfu_server.test_console.published_geometry",
+            return_value=SimpleNamespace(cells=frozenset({(1, 2, 3)})),
         ):
             self.run_command("!tp 1385 1 2 3")
             with self.assertRaises(ValueError):

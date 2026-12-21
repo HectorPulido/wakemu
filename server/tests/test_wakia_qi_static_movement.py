@@ -76,6 +76,77 @@ class WakiaQIStaticMovementTests(unittest.TestCase):
         self.assertEqual(reachable[(2, 0, 0)], 3)
         self.assertNotIn((3, 1, 0), reachable)  # Native detour needs five MP.
 
+    def test_off_play_fighter_is_still_a_qi_cast_target_at_an_apparently_empty_aim(
+        self,
+    ):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from wakfu_server.wakia_bridge.wakfu_ai.bridge.jondo_capabilities import (
+            empty_aim_cells,
+            rejected_occupied_anchors,
+        )
+
+        fight, (mover, corpse, target) = self.fight()
+        cells = sorted(fight.walkable)
+        indices = {cell: i for i, cell in enumerate(cells)}
+        rows = [
+            dict(id=a.id, cell=indices[a.position], hp=a.hp, team=a.team)
+            for a in (mover, corpse, target)
+        ]
+        candidates = empty_aim_cells(fight, mover, indices, rows)
+        self.assertIn(indices[corpse.position], candidates)
+        entry = dict(
+            id=3049,
+            nativeSupport=dict(
+                castAnchorRequired=True,
+                candidateCells=candidates,
+            ),
+        )
+        rule = dict(roots=[71804, 72649, 71805], minimum=1, maximum=3)
+        roots = {
+            str(root): dict(
+                native_selector_present=True,
+                native_target_selector={"class": "fcE", "mask": 2},
+            )
+            for root in rule["roots"]
+        }
+        adapter = SimpleNamespace(
+            _actor=lambda *_: SimpleNamespace(targeting={"is_eGj": True})
+        )
+        with patch(
+            "wakfu_server.combat_casting_context.casting_root_catalog",
+            return_value=dict(roots=roots),
+        ), patch(
+            "wakfu_server.wakia_bridge.wakfu_ai.native.native_deadline.clock_now",
+            return_value=0.0,
+        ):
+            self.assertEqual(
+                rejected_occupied_anchors(
+                    adapter, fight, mover, entry, rule, rows, cells, {}
+                ),
+                [indices[corpse.position]],
+            )
+
+    def test_point_projection_matches_native_mask_and_exclusion_order(self):
+        fight, (mover, corpse, target) = self.fight()
+        cells = {(x, y, z) for x in range(-1, 7) for y in range(-1, 5) for z in (0, 1)}
+        fight.native_qi_snapshot["cell_masks"][0:3] = [256, 512, 768]
+        for override in (False, True):
+            fight.native_qi_movement_override = override
+            for ignored in (
+                [],
+                [corpse.native_obstacle_id],
+                [target.native_obstacle_id],
+            ):
+                fight.native_qi_ignored_slots = ignored
+                expected = movement_blocked_cells(fight, mover, cells)
+                projected = planner_static_blocked_cells(
+                    fight, mover, cells, dynamic_actor_ids=()
+                )
+                self.assertEqual(projected, expected)
+        with self.assertRaisesRegex(ValueError, "coordinate overflow"):
+            planner_static_blocked_cells(fight, mover, [(2**31 - 1, 0, 0)])
+
     def test_rejected_route_reports_only_its_first_failed_step_without_mutation(self):
         from wakfu_server.combat_movement_rejection import MovementDenied
 

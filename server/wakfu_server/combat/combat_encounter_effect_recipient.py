@@ -165,7 +165,11 @@ def freeze_effect_recipient_policy(fight, *, roles):
 
 def rebind_original_boss_recipient(dispatcher, effect, invocation, ancestors):
     """Reconstruct only an attested descendant of this owned boundary clone."""
-    fight = dispatcher.native_retention.fight
+    # A runtime without retained effects still owns the state's combat preview.
+    retention = dispatcher.native_retention
+    fight = (
+        dispatcher.native_state_handler.fight if retention is None else retention.fight
+    )
     frozen = _frozen(fight)
     if frozen is None:
         return invocation

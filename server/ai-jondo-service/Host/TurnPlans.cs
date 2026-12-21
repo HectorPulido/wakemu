@@ -101,7 +101,16 @@ internal static class TurnPlans
         if (key != null) Entries.Remove(key);
     }
 
-    internal static string? Key(JsonElement request)
+    internal static string TerrainKey(JsonElement board)
+    {
+        // Hash the two raw arrays separately from dynamic state. The separator
+        // cannot occur literally inside JSON and preserves the field boundary.
+        string Raw(string name) => board.TryGetProperty(name, out var field) ? field.GetRawText() : "null";
+        return Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
+            Raw("cells") + "\0" + Raw("edges"))));
+    }
+
+    internal static string? Key(JsonElement request, string? terrainKey = null)
     {
         if (!request.TryGetProperty("source", out var source)
             || !request.TryGetProperty("board", out var board)
@@ -113,8 +122,8 @@ internal static class TurnPlans
                 or JsonValueKind.Object or JsonValueKind.Array or JsonValueKind.Undefined) return null;
             identity.Add(field.GetRawText());
         }
-        foreach (string name in new[] { "cells", "edges", "portalEdges" })
-            identity.Add(board.TryGetProperty(name, out var field) ? field.GetRawText() : "null");
+        identity.Add(terrainKey ?? TerrainKey(board));
+        identity.Add(board.TryGetProperty("portalEdges", out var portals) ? portals.GetRawText() : "null");
         // Hazard changes can alter the preferred cast origin, not merely its
         // route. Replan on a changed field while retaining reuse for equivalent
         // sparse entries received in a different serialization order.

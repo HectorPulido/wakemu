@@ -1,12 +1,37 @@
 """Combat operations for one lease-bound World session."""
 
 from contextlib import contextmanager, nullcontext
+from dataclasses import dataclass
 import struct
 import threading
 import os
 import time
 from wakfu_server.performance_profiler import PROFILER
 from .dispatch_result import DispatchResult
+
+
+@dataclass(frozen=True, eq=False)
+class _QueuedTurn:
+    """One ordinary copy-on-write publication queued by this Ready or ACK."""
+
+    owner: object
+    account_id: int
+    generation: object
+    fight: object
+    runtime: object
+    sequence: int
+    turn_id: int
+
+    def matches(self, shared, state):
+        return (
+            self.owner is state.combat_session
+            and self.account_id == state.account_id
+            and self.generation == state.generation
+            and self.fight is shared.fight
+            and self.runtime is shared.runtime
+            and self.sequence == shared.sequence
+            and self.turn_id == shared.fight.turn_id
+        )
 
 
 class CombatSessionMixin:
@@ -72,9 +97,9 @@ class CombatSessionMixin:
             self.state.fight is not None and self.state.fight.id != old_fight_id
         ):
             return False
-        self.state.fight = self.state.fight_messages = self.state.combat_session = (
-            self.state.group_lease
-        ) = None
+        self.state.fight = (
+            self.state.fight_messages
+        ) = self.state.combat_session = self.state.group_lease = None
         if self.state.checkpoint_id == old_fight_id:
             self.state.checkpoint_id = self.state.checkpoint_revision = None
             self.state.checkpoint_terminal = True
@@ -365,7 +390,12 @@ class CombatSessionMixin:
 
     @PROFILER.profile("combat.checkpoint")
     def checkpoint_fight(
-        self, status=None, *, deliver=True, accepted_publication=False
+        self,
+        status=None,
+        *,
+        deliver=True,
+        accepted_publication=False,
+        dispatch_tail=False,
     ):
         if self.state.fight is None:
             return
@@ -418,8 +448,9 @@ class CombatSessionMixin:
                 # checkpoints the canonical state independently of a dead socket;
                 # other owners' outboxes and the native ACK remain untouched.
                 self.drain_shared_combat()
+            queued_turn = None
             if (
-                accepted_publication
+                (accepted_publication or (dispatch_tail and deliver))
                 and status is None
                 and self.state.combat_session is not None
             ):
@@ -430,8 +461,44 @@ class CombatSessionMixin:
                 # Only explicitly audited Registry callers opt into this.
                 # In-place mutations and terminal/logout saves never do.
                 with shared_checkpoint.lock:
-                    if is_checkpointed_publication(shared_checkpoint):
+                    if accepted_publication and is_checkpointed_publication(
+                        shared_checkpoint
+                    ):
                         return
+                    # Ready and a released ACK checkpoint before scheduling AI.
+                    # The reader still drains after scheduling. Only collapse its
+                    # second ordinary write if the worker hasn't published yet.
+                    published_fight = shared_checkpoint.fight
+                    published_runtime = shared_checkpoint.runtime
+                    if (
+                        deliver
+                        and getattr(published_fight, "rift_wave_state", None) is None
+                        and published_fight.phase == "active"
+                        and published_runtime is not None
+                        and getattr(published_runtime, "awaiting_ack", True) is None
+                        and not getattr(published_runtime, "pending", True)
+                        and getattr(
+                            getattr(self.state, "active_request", None), "opcode", None
+                        )
+                        in (12523, 13510)
+                    ):
+                        request = self.state.active_request
+                        if dispatch_tail:
+                            receipt = vars(request).pop("_queued_turn", None)
+                            if isinstance(receipt, _QueuedTurn) and receipt.matches(
+                                shared_checkpoint, self.state
+                            ):
+                                return
+                        elif accepted_publication:
+                            queued_turn = _QueuedTurn(
+                                self.state.combat_session,
+                                self.state.account_id,
+                                self.state.generation,
+                                published_fight,
+                                published_runtime,
+                                shared_checkpoint.sequence,
+                                published_fight.turn_id,
+                            )
             self.runtime.record(
                 event="persistence_stage",
                 domain="fight_checkpoint",
@@ -470,6 +537,12 @@ class CombatSessionMixin:
                 status=status,
                 trace=checkpoint_trace,
             )
+            if (
+                queued_turn is not None
+                and not queued["terminal"]
+                and not queued.get("replay")
+            ):
+                request._queued_turn = queued_turn
             self.runtime.record(
                 event="combat_checkpoint_queued",
                 fight_id=self.state.fight.id,
@@ -1471,22 +1544,10 @@ class CombatSessionMixin:
 
     @PROFILER.profile("combat.ai_turn")
     def run_test_monster_turn(self):
-        import hashlib
-        import pathlib
-        import sys
-        import types
+        from wakfu_server.wakia_bridge.sdk import load_entry
 
         directory = self.runtime.ROOT / "wakfu_server" / "wakia_bridge"
-        path = directory / "world_loader.py"
-        source = path.read_bytes()
-        name = "_wakfu_world_ai_loader_" + hashlib.sha256(source).hexdigest()
-        loader = sys.modules.get(name)
-        if loader is None:
-            candidate = types.ModuleType(name)
-            candidate.__file__ = str(path)
-            exec(compile(source, str(path), "exec"), candidate.__dict__)
-            loader = sys.modules.setdefault(name, candidate)
-        entry = loader.load_entry(directory)
+        entry = load_entry(directory)
         for _ in entry(
             self.state.fight_messages, world_context=self.ai_world_context()
         ):
@@ -2788,9 +2849,9 @@ class CombatSessionMixin:
             native_fight_attached=False,
         )
         self.state.pending_terminal_world_recovery = None
-        self.state.combat_session = self.state.fight = self.state.fight_messages = (
-            self.state.group_lease
-        ) = None
+        self.state.combat_session = (
+            self.state.fight
+        ) = self.state.fight_messages = self.state.group_lease = None
         self.state.checkpoint_id = self.state.checkpoint_revision = None
         self.state.checkpoint_terminal = False
         return True
@@ -3077,9 +3138,9 @@ class CombatSessionMixin:
             key: self.state.character[key] for key in ("x", "y", "z")
         }
         self.state.movement_state = self.runtime.Movement(self.state.position)
-        self.state.fight = self.state.fight_messages = self.state.combat_session = (
-            self.state.group_lease
-        ) = None
+        self.state.fight = (
+            self.state.fight_messages
+        ) = self.state.combat_session = self.state.group_lease = None
         self.state.checkpoint_id = self.state.checkpoint_revision = None
         self.state.checkpoint_terminal = False
         self.state.pending_terminal_world_recovery = None
@@ -3644,21 +3705,23 @@ class CombatSessionMixin:
 
     def release_completed_combat_action_results(self):
         """Drop synchronous action receipts after request diagnostics finish."""
-        self.state.transaction = self.state.action_results = self.state.delivery = (
-            self.state.shared_cast
-        ) = self.state.shared_weapon = None
+        self.state.transaction = (
+            self.state.action_results
+        ) = (
+            self.state.delivery
+        ) = self.state.shared_cast = self.state.shared_weapon = None
 
     def release_completed_combat_return_aliases(self):
         """Release socket-frame battle aliases after successful world delivery."""
-        self.state.shared_state = self.state.shared = self.state.shared_selection = (
-            self.state.shared_rift
-        ) = None
-        self.state.candidate = self.state.hero_admission = (
-            self.state.companion_admission
-        ) = None
-        self.state.selection_runtime = self.state.orientation_runtime = (
-            self.state.checkpoint_local_shared
-        ) = None
+        self.state.shared_state = (
+            self.state.shared
+        ) = self.state.shared_selection = self.state.shared_rift = None
+        self.state.candidate = (
+            self.state.hero_admission
+        ) = self.state.companion_admission = None
+        self.state.selection_runtime = (
+            self.state.orientation_runtime
+        ) = self.state.checkpoint_local_shared = None
         self.state.pending = self.state.returned = None
         self.state.finish_return = self.state.abandon_messages = None
 

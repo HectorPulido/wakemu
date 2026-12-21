@@ -7,7 +7,6 @@ bootstrap/broadcast. Commands are development privileges, not ordinary chat.
 import secrets
 import os
 import shlex
-from .combat_terrain import map_geometry
 from .combat_geometry import published_geometry
 from .inventory_items import grant, insertion, equipment_inventory, _lease
 from .inventory_move import STACKS
@@ -59,7 +58,7 @@ def teleport_destination(command, values):
     """Validate the requested floor before an admin exit can retire the source."""
     # The emergency Astrub return uses the native central zaap 19249 arrival.
     map_id, x, y, z = (527, 0, 32, 0) if command == "!astrub" else values
-    if not any(tuple(cell) == (x, y, z) for cell in map_geometry(map_id)["cells"]):
+    if (x, y, z) not in published_geometry(map_id).cells:
         raise ValueError(
             "La casilla de destino no es transitable en la geometría nativa"
         )
@@ -232,9 +231,9 @@ def execute(
     elif command == "!ayuda":
         result["message"] = HELP
     elif command == "!pos":
-        result["message"] = (
-            "mapa={map_id} instancia={instance_id} x={x} y={y} z={z}".format(**current)
-        )
+        result[
+            "message"
+        ] = "mapa={map_id} instancia={instance_id} x={x} y={y} z={z}".format(**current)
     elif command == "!nivel":
         from .progression import level_xp
         from . import health_store

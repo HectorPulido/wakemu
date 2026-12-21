@@ -4,10 +4,25 @@ import os
 import unittest
 from unittest.mock import patch
 
-from wakfu_server.combat_spawn_facing import toward_nearest
+from wakfu_server.combat_spawn_facing import fresh_npc_facing, toward_nearest
 
 
 class SpawnFacingTests(unittest.TestCase):
+    def test_locked_rift_profile_and_reinforcement_keep_constructor_facing(self):
+        from wakfu_server.combat_state import Actor
+
+        monster = {"ref": 4251}
+        actor = Actor(-7, 1, (0, 0, 0), 100, 10, 0, 1, 98, direction=3)
+        for target, facing in (((-2, 0, 0), 5), ((0, -2, 0), 7)):
+            targets = ((7, target),)
+            self.assertEqual(fresh_npc_facing(monster, actor.position, targets), 3)
+            for count, expected in ((1, 3), (0, facing)):
+                actor.native_fight_property_counts = {51: count}
+                self.assertEqual(
+                    fresh_npc_facing(monster, actor.position, targets, actor=actor),
+                    expected,
+                )
+
     def test_cardinal_sectors_nearest_height_tie_identity_and_empty_targets(self):
         position = (0, 0, 0)
         sectors = {

@@ -79,6 +79,7 @@ class GCPauseMonitor:
                                 *record,
                                 info.get("collected", 0),
                                 info.get("uncollectable", 0),
+                                started[0],
                             )
                         )
                     previous = self.longest.get(generation)
@@ -117,6 +118,22 @@ class GCPauseMonitor:
     def history_snapshot(self):
         """Return the bounded timestamped pause history as JSON-safe scalars."""
         return self._snapshot(self.history.copy())
+
+    def long_pause_overlap_ms(self, start, end):
+        """Intersect a monotonic interval with retained pauses of at least 10 ms."""
+        if end <= start or not self.long_history:
+            return 0.0
+        latest = self.long_history[-1]
+        if latest[8] + latest[1] <= start:
+            return 0.0
+        total = 0.0
+        for record in reversed(self.long_history.copy()):
+            began = record[8]
+            finished = began + record[1]
+            if finished <= start:
+                break
+            total += max(0.0, min(end, finished) - max(start, began))
+        return total * 1000
 
     def long_pause_history_snapshot(self):
         """Keep pauses of at least 10 ms despite later short-collection churn."""

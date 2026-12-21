@@ -7,10 +7,13 @@ from wakfu_server.astrub_house_exit import (
 )
 
 from .dispatch_result import DispatchResult
+from . import session_announcements
 
 
 class SessionDispatchMixin:
     def dispatch_request(self):
+        if self.state.opcode in session_announcements.ROUTES:
+            return session_announcements.dispatch(self)
         interrupted_attack = None
         if self.state.opcode not in (33, 13932, 12239):
             if self.state.opcode == 12870:

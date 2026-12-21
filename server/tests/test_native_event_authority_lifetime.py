@@ -19,6 +19,28 @@ from wakfu_server.combat_ordinary_events import (
 )
 
 
+class SharedHandlerEventsTests(unittest.TestCase):
+    def test_distinct_equal_lifecycles_are_bound_in_order_once_per_factory(self):
+        from wakfu_server.combat_effect_runtime import _bind_handler_events
+
+        first, second, other = [], [], []
+        healing = SimpleNamespace(event_lifecycle=first)
+        handlers = {
+            1: healing,
+            2: SimpleNamespace(event_lifecycle=second),
+            3: SimpleNamespace(),
+            4: SimpleNamespace(event_lifecycle=second),
+            5: SimpleNamespace(event_lifecycle=None),
+        }
+        calls = []
+        _bind_handler_events(handlers, healing, calls.append)
+        _bind_handler_events(
+            handlers, SimpleNamespace(event_lifecycle=other), calls.append
+        )
+        expected = [first, second, first, second, other]
+        self.assertEqual(list(map(id, calls)), list(map(id, expected)))
+
+
 class Preview:
     pass
 

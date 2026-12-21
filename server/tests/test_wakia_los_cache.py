@@ -26,6 +26,16 @@ REVISION = "a" * 64
 )
 class AdvisoryLosCacheTests(unittest.TestCase):
     def setUp(self):
+        if (
+            self._testMethodName
+            == "test_real_snapshot_cache_hits_still_reject_a_changed_native_source"
+        ):
+            # The real snapshot imports combat packet and entity definitions.
+            # Load those before installing the LOS-only catalog below.
+            from server.tests import test_wakia_bridge
+            from wakfu_server import combat_ordinary_authority
+
+            self.bridge_tests = test_wakia_bridge
         ray.topology_columns.cache_clear()
         ray.ray_program.cache_clear()
         ray.static_ray.cache_clear()
@@ -288,6 +298,45 @@ class AdvisoryLosCacheTests(unittest.TestCase):
         self.fight.walkable.update({(1, 0, 0), (1, 0, 1)})
         self.assertTrue(self.read())  # Failed HIT did not overwrite the old true fact.
 
+    def test_distinct_oracles_share_verified_cache_only_in_one_shared_turn(self):
+        from wakfu_server.wakia_bridge.wakfu_ai.planning.turn_continuation import scope
+
+        source = dict(
+            fightInstanceId="abc",
+            fightId=1,
+            actorId=7,
+            turnId=3,
+            catalogRevision=REVISION,
+        )
+        with scope(publication_required=True):
+            first = cache_for_oracle(object(), source)
+            self.assertIsNotNone(first)
+            self.assertIs(first, cache_for_oracle(object(), source))
+            self.assertIsNot(first, cache_for_oracle(object(), dict(source, actorId=8)))
+        with scope(publication_required=True):
+            self.assertIsNot(first, cache_for_oracle(object(), source))
+        self.assertIsNone(cache_for_oracle(object(), source))
+
+    def test_static_evidence_is_requested_even_after_a_boolean_hit(self):
+        self.read()
+        self.read()
+        observed = []
+        bodies = {
+            actor.id: footprint(actor.position, actor.physical_radius)
+            for actor in self.fight.actors.values()
+        }
+        casting_visible(
+            17,
+            self.fight.actors[1].position,
+            self.fight.actors[2].position,
+            self.fight,
+            blocking_footprints=bodies,
+            prepared_geometry=prepare_los_geometry(17, self.fight.walkable),
+            advisory_cache=self.cache,
+            static_rays_observer=observed.append,
+        )
+        self.assertTrue(observed)
+
     def test_private_weak_owner_turn_scope_and_ray_context_memory_bounds(self):
         class Owner:
             pass
@@ -322,8 +371,202 @@ class AdvisoryLosCacheTests(unittest.TestCase):
         self.assertEqual(self.cache.metrics()["rays"], 3)
         self.assertLessEqual(self.cache.metrics()["contexts"], 2)
 
+    def _point_scene(self):
+        from wakfu_server.combat_state import Actor, Fight
+
+        # Consume both synthetic probe results so the VM can validate the
+        # program's stack before comparing native batches with scalar rays.
+        instructions = []
+        for row in self.program["instructions"]:
+            instructions.append(row)
+            if row == ["invokevirtual", "m"]:
+                instructions.append(["istore", 7])
+        self.program["instructions"] = instructions
+
+        fight = Fight.__new__(Fight)
+        fight.__dict__.update(vars(self.fight))
+        fight.walkable = frozenset(fight.walkable)
+        fight.actors = {}
+        for identity, item in self.fight.actors.items():
+            actor = Actor.__new__(Actor)
+            actor.__dict__.update(vars(item))
+            fight.actors[identity] = actor
+        return fight, prepare_los_geometry(17, fight.walkable)
+
+    def test_forward_batch_matches_scalar_and_rechecks_each_new_origin(self):
+        from wakfu_server.wakia_bridge.wakfu_ai.bridge.jondo_los_cache import (
+            forward_visibility,
+        )
+
+        fight, token = self._point_scene()
+        targets = [(x, 0, 0) for x in range(-1, 7)]
+        origin = fight.actors[1].position
+
+        def batch():
+            session = self.cache.snapshot_session()
+            bodies = {
+                i: footprint(a.position, a.physical_radius)
+                for i, a in fight.actors.items()
+                if a.hp > 0
+            }
+            actual = forward_visibility(
+                session, 17, origin, targets, fight, bodies, token
+            )
+            for target, value in actual.items():
+                self.assertIs(
+                    value,
+                    casting_visible(
+                        17,
+                        origin,
+                        target,
+                        fight,
+                        blocking_footprints=bodies,
+                        prepared_geometry=token,
+                    ),
+                )
+            session.publish()
+            return actual
+
+        from wakfu_server import combat_los_kernel
+
+        with patch.object(combat_los_kernel, "forward", return_value=None):
+            self.assertEqual(len(batch()), len(targets))
+        with patch.object(combat_los_kernel, "forward") as skipped:
+            self.assertEqual(len(batch()), len(targets))
+            skipped.assert_not_called()
+        self.assertEqual(self.cache.metrics()["hits"], len(targets))
+        fight.actors[3].position = (1, 0, 0)
+        self.assertEqual(len(batch()), len(targets))
+        self.assertEqual(self.cache.metrics()["hits"], len(targets))
+        fight.native_qi_visibility_ignored_slots.append(2)
+        self.assertEqual(len(batch()), len(targets))
+        self.assertEqual(self.cache.metrics()["hits"], len(targets))
+        fight.actors[2].position = (3, 0, 1)
+        self.assertNotIn((3, 0, 0), batch())
+        fight.actors[3].position = (3, 0, 0)
+        self.assertEqual(batch(), {})
+        fight.actors[3].position = (2, 1, 0)
+        fight.actors[3].physical_radius = 1
+        self.assertEqual(batch(), {})
+        fight.actors[3].physical_radius = 0
+        with patch("wakfu_server.combat_los.authoritative_visible") as custom:
+            self.assertEqual(batch(), {})
+            custom.assert_not_called()
+        fight.walkable = set(fight.walkable)
+        self.assertEqual(batch(), {})
+
+    def test_reverse_batch_moves_only_the_endpoint_and_rechecks_blockers(self):
+        from wakfu_server.wakia_bridge.wakfu_ai.bridge.jondo_los_cache import (
+            forward_visibility,
+        )
+
+        fight, token = self._point_scene()
+        traveler, attacker, other = fight.actors.values()
+        reachable = [(x, 0, 0) for x in range(-1, 7)]
+        session = self.cache.snapshot_session()
+
+        def batch(origin, *, compare=True):
+            traveler.position = origin
+            bodies = {
+                a.id: footprint(a.position, a.physical_radius)
+                for a in fight.actors.values()
+            }
+            reverse = {}
+            forward_visibility(
+                session,
+                17,
+                origin,
+                reachable[:4],
+                fight,
+                bodies,
+                token,
+                threats={attacker.position},
+                reachable=reachable,
+                reverse=reverse,
+            )
+            if compare:
+                self.assertEqual(
+                    reverse,
+                    {
+                        attacker.position: casting_visible(
+                            17,
+                            attacker.position,
+                            origin,
+                            fight,
+                            blocking_footprints=bodies,
+                            prepared_geometry=token,
+                        )
+                    },
+                )
+            return reverse.get(attacker.position)
+
+        # The program probes (0,0) and (1,0) unless they are endpoints.
+        # Neither the initial nor any hypothetical point remains behind.
+        with patch.object(ray, "forward_points", wraps=ray.forward_points) as grouped:
+            self.assertTrue(batch((0, 0, 0)))
+            self.assertTrue(batch((1, 0, 0)))
+            self.assertTrue(batch((4, 0, 0)))
+            self.assertEqual(grouped.call_count, 1)
+            self.assertNotIn(attacker.position, grouped.call_args.args[4])
+            self.assertNotIn((0, 0), grouped.call_args.args[6])
+            other.position = (1, 0, 0)
+            self.assertFalse(batch((4, 0, 0)))
+            fight.native_los_ignored_affiliations = frozenset(
+                {other.native_obstacle_id}
+            )
+            self.assertTrue(batch((4, 0, 0)))
+            fight.native_los_ignored_affiliations = frozenset()
+            fight.native_qi_visibility_ignored_slots = [other.native_obstacle_id]
+            self.assertTrue(batch((5, 0, 0)))
+            self.assertEqual(grouped.call_count, 4)
+            attacker.native_los_height = 9
+            self.assertTrue(batch((5, 0, 0)))
+            self.assertEqual(grouped.call_count, 5)
+            self.assertIsNone(batch((1, 0, 0), compare=False))
+            other.physical_radius = 1
+            self.assertIsNone(batch((5, 0, 0), compare=False))
+            self.assertEqual(grouped.call_count, 5)
+
+        other.physical_radius = 0
+        session.publish()
+        session = self.cache.snapshot_session()
+        with patch.object(ray, "forward_points", return_value=None) as unavailable:
+            self.assertTrue(batch((5, 0, 0)))
+            unavailable.assert_not_called()
+            self.assertTrue(batch((6, 0, 0)))
+            unavailable.assert_called_once()
+
+    def test_paired_forward_visibility_validates_handles_heights_and_results(self):
+        from wakfu_server import combat_los_kernel as kernel, spatial_native
+
+        token = ray.sealed_generation(17)
+        origin, target = (0, 0, 32767), (4, 0, 32767)
+        with patch.object(spatial_native, "KERNELS_ENABLED", True), patch.object(
+            kernel, "_lookup", return_value=42
+        ), patch.object(spatial_native, "kernel_call") as call:
+
+            def run(height=6, target_height=9, generation=token):
+                return ray.forward_points(
+                    17, generation, origin, height, {target: target_height}, b"", []
+                )
+
+            for height, other in ((None, 6), (-3, 6), (6, 128), (6, True)):
+                self.assertIsNone(run(height, other))
+            self.assertIsNone(run(generation=object()))
+            call.assert_not_called()
+            for malformed in (None, b"", b"\x02", b"\x00\x01"):
+                call.return_value = malformed
+                self.assertIsNone(run())
+            call.return_value = b"\x01"
+            self.assertEqual(run(), {target: True})
+            self.assertEqual(call.call_args.args, (102,))
+            self.assertEqual(call.call_args.kwargs["integers"], (42, 0, 0, -32765))
+            self.assertEqual(
+                kernel._ENDPOINT.unpack(call.call_args.kwargs["buffers"][0]),
+                (4, 0, 32767, -32762),
+            )
+
     def test_real_snapshot_cache_hits_still_reject_a_changed_native_source(self):
-        from server.tests import test_wakia_bridge as bridge_tests
         from wakfu_server.wakia_bridge.wakfu_ai.bridge.jondo_snapshot import (
             build_snapshot,
         )
@@ -331,7 +574,7 @@ class AdvisoryLosCacheTests(unittest.TestCase):
         class Owner:
             pass
 
-        original, _, _ = bridge_tests.JondoSnapshotLosTests().fixture()
+        original, _, _ = self.bridge_tests.JondoSnapshotLosTests().fixture()
         owner = Owner()
         owner.__dict__.update(vars(original))
         owner.state_identity = lambda runtime: owner.identity

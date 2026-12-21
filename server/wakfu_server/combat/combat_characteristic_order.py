@@ -15,10 +15,15 @@ def health_dependency_order(payload):
     count = struct.unpack_from(">H", payload)[0]
     if len(payload) != 2 + count * 17:
         raise ValueError("Invalid native characteristic table length")
-    rows = [payload[2 + index * 17 : 2 + (index + 1) * 17] for index in range(count)]
-    identities = [row[0] for row in rows]
-    if 1 not in identities or 92 not in identities:
+    identities = payload[2::17]
+    hp = identities.find(b"\x01")
+    if hp < 0 or 92 not in identities or hp == count - 1:
         return payload
+    if identities.rfind(b"\x01") == hp:
+        start = 2 + hp * 17
+        return payload[:start] + payload[start + 17 :] + payload[start : start + 17]
+    # Preserve the relative order of duplicate rows in externally built tables.
+    rows = [payload[start : start + 17] for start in range(2, len(payload), 17)]
     # Other native row ordering and all raw values remain untouched.
     return (
         payload[:2]

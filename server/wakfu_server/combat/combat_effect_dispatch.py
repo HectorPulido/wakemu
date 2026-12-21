@@ -11,6 +11,7 @@ from copy import deepcopy
 from contextvars import ContextVar
 from contextlib import nullcontext
 from dataclasses import dataclass, replace
+from functools import cached_property
 from time import perf_counter
 from .combat_diagnostics import diagnostics_enabled, effect_step
 from .combat_native_criterion_failure import (
@@ -20,6 +21,7 @@ from .combat_definitions import effect_profile
 from .combat_damage_contracts import DAMAGE_FAMILIES
 from .combat_effect_groups import decode_group_mode, execute_ordered_group
 from .combat_operation_registry import bind_runtime_contracts, RuntimeOperationBinding
+from .combat_versioned_handlers import NativeVersionedHandlers
 
 _TRIGGER_DEPTH = ContextVar("native_trigger_clone_depth", default=0)
 
@@ -135,10 +137,16 @@ class EffectDispatcher:
         resolved_population_scope=None,
         team_repeat_count=None,
         invocation_reconstruction=None,
+        _building_native_runtime=False,
     ):
         self.effects = effects
         self.handlers = handlers
-        self.operation_contracts = bind_runtime_contracts(handlers)
+        if _building_native_runtime and type(handlers) is NativeVersionedHandlers:
+            # The factory adds and wraps routes before publishing the dispatcher.
+            # Preserve the original handlers for any reads during construction.
+            self._initial_handlers = handlers.copy()
+        else:
+            self.operation_contracts = bind_runtime_contracts(handlers)
         self.resolve = resolve
         self.condition_context = condition_context
         self.probability_accepts = probability_accepts
@@ -167,6 +175,11 @@ class EffectDispatcher:
         self._active_activation = None
         self._prepared_scopes = []
         self._scene_observer_depth = 0
+
+    @cached_property
+    def operation_contracts(self):
+        """Bind the temporary routes only if a factory callback requests them."""
+        return bind_runtime_contracts(self._initial_handlers)
 
     def _operation_handler(self, family):
         """Resolve the actual route through its shared operation binding.
@@ -1135,7 +1148,8 @@ class EffectDispatcher:
                                 and not selected.wakemu_rebound_child_selection
                                 and effect["native_target_selector"].get("mask") == 5
                                 and _cell_centered_displacement(
-                                    self.effects.get(str(child.child_id), {}), child_level
+                                    self.effects.get(str(child.child_id), {}),
+                                    child_level,
                                 )
                             ),
                             wakemu_transmitted_point_self=(
@@ -1207,7 +1221,9 @@ class EffectDispatcher:
                             and not ancestors
                             and effect["effect_class"] == 330
                             and children
-                            and self.effects.get(str(children[0]), {}).get("effect_class")
+                            and self.effects.get(str(children[0]), {}).get(
+                                "effect_class"
+                            )
                             == 341
                             else None
                         ),

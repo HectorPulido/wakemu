@@ -698,6 +698,37 @@ from .combat_controller_registry import current_native_controller as _EVENT_CONT
 from .combat_native_actor_lookup import detached_authority as _EVENT_DETACHED_AUTHORITY
 
 
+_MOVEMENT_READERS = {
+    cls: {
+        name: vars(cls)[name] for name in ("properties", "_condition_fight_properties")
+    }
+    for cls in (_OrdinaryActorAuthority, RegisteredSummonAuthority)
+}
+
+
+def pure_movement_authority(provider):
+    """Only skip repeated property queries for the built-in read-only route."""
+    from .combat_ordinary_authority import pure_ordinary_callback
+
+    def unchanged(reader, cls):
+        return all(
+            name not in vars(reader) and vars(cls).get(name) is implementation
+            for name, implementation in _MOVEMENT_READERS[cls].items()
+        )
+
+    if type(provider) is RegisteredSummonAuthority:
+        if (
+            RegisteredSummonAuthority.__call__ is not _EVENT_RECIPIENT_CALL
+            or "__call__" in vars(provider)
+            or not unchanged(provider, RegisteredSummonAuthority)
+        ):
+            return False
+        provider = provider.ordinary
+    return pure_ordinary_callback(provider, provider) and unchanged(
+        provider, _OrdinaryActorAuthority
+    )
+
+
 def _project_event_recipient(authority, preview, actor):
     """Validate only lifecycle recipient facts for exact native providers."""
     from .combat_state import Fight

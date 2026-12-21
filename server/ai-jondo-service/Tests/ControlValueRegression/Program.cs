@@ -28,8 +28,8 @@ foreach (var (kind, held, weight) in new[] { ("remove_ap", 6, 55), ("remove_mp",
         throw new Exception($"{kind}: low withdrawal must keep summon discount");
     if (Value(held, true) != held * weight / 2.0)
         throw new Exception($"{kind}: exact withdrawal must keep summon discount");
-    if (kind == "remove_ap") target.CurrentAP = target.MaxAP = 0;
-    else target.CurrentMP = target.MaxMP = 0;
+    if (kind == "remove_ap") target.CurrentAP = 0;
+    else target.CurrentMP = 0;
     if (Value(100, false) != 0 || Value(100, true) != 0)
         throw new Exception($"{kind}: zero-resource actors must not earn withdrawal utility");
     Console.WriteLine("PASS: " + kind);
@@ -86,3 +86,31 @@ double interruptedValue = MonsterTactics.ValueOfRows(board, interrupted, caster,
 if (interruptedValue != 330)
     throw new Exception($"An intervening gain must stop shared removal budgeting: {interruptedValue}");
 Console.WriteLine("PASS: per-target budgets and intervening resource gains");
+
+foreach (bool ap in new[] { true, false })
+{
+    caster.CurrentAP = caster.MaxAP = 6;
+    caster.CurrentMP = caster.MaxMP = 3;
+    int max = ap ? caster.MaxAP : caster.MaxMP;
+    int weight = ap ? 55 : 30;
+    var gain = SemanticRows.Create(ap ? "gain_ap" : "gain_mp", 4, "self");
+    var setup = new MonsterTactics.Spell { Id=6, Grade=1, Cost=0, MinRange=0, MaxRange=0,
+        Rows = new[] { gain, gain } };
+    double Benefit() => MonsterTactics.ValueOfRows(board, setup, caster, 0, 0, new List<Fighter> { target });
+    if (Benefit() != 0) throw new Exception("A full pool cannot benefit from an immediate gain");
+    if (ap) caster.CurrentAP -= 2;
+    else caster.CurrentMP -= 2;
+    if (Benefit() != 2 * weight) throw new Exception("Gains must share the remaining capacity");
+    var cast = new MonsterTactics.Action(new[]{0},setup,caster,0,1,1,caster.CurrentAP,caster.CurrentMP);
+    int Pool() => ap ? caster.CurrentAP : caster.CurrentMP;
+    using (MonsterTactics.Simulation.Replay(board, caster, new[] { cast }))
+        if (Pool() != max) throw new Exception("Gain replay exceeded maximum");
+    if (Pool() != max - 2) throw new Exception("Gain replay failed to rewind");
+    if (ap) caster.NativeApFrozen = true;
+    else caster.NativeMpFrozen = true;
+    if (Benefit() != 0) throw new Exception("Frozen pool gained value");
+    using (MonsterTactics.Simulation.Replay(board, caster, new[] { cast }))
+        if (Pool() != max - 2) throw new Exception("Frozen pool changed during replay");
+    caster.NativeApFrozen = caster.NativeMpFrozen = false;
+}
+Console.WriteLine("PASS: current AP and MP gains respect available capacity, frozen state and rewind");

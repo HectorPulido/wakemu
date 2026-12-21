@@ -360,6 +360,9 @@ class InventorySessionMixin:
         )
         self.runtime.STORE.clear_character(self.state.account_id, self.state.generation)
         self.runtime.WORLD.leave(self.state.character["id"], self.state.generation)
+        from .session_announcements import clear_chat_pipes
+
+        clear_chat_pipes(self)
         self.state.selected = self.state.loaded = False
         self.state.hero_switch_pending = self.state.movement_state = None
         for packet in transition_packets(outcome["character"]):
@@ -910,7 +913,9 @@ class InventorySessionMixin:
                     7
                     if "reachable" in self.state.message
                     or "current map" in self.state.message
-                    else 10 if "ingredient" in self.state.message else 1
+                    else 10
+                    if "ingredient" in self.state.message
+                    else 1
                 )
             )
             try:
@@ -3133,10 +3138,10 @@ class InventorySessionMixin:
                 # are the only sources for this side-effect-free
                 # factory preflight. The active Ready path repeats
                 # it against the actual companion Actor and pin.
-                handler_options["native_admission"] = (
-                    lambda companion, owner, entries, level: self.state.preflight_custody(
-                        owner, companion, entries, level
-                    )
+                handler_options[
+                    "native_admission"
+                ] = lambda companion, owner, entries, level: self.state.preflight_custody(
+                    owner, companion, entries, level
                 )
             self.state.result = handler(
                 self.runtime.STORE,
@@ -3255,7 +3260,9 @@ class InventorySessionMixin:
                 else (
                     11
                     if "full" in self.state.text
-                    else 13 if "Dead" in self.state.text else 15
+                    else 13
+                    if "Dead" in self.state.text
+                    else 15
                 )
             )
             self.runtime.send(
@@ -3325,7 +3332,9 @@ class InventorySessionMixin:
                 else (
                     11
                     if "full" in self.state.text
-                    else 13 if "Dead" in self.state.text else 15
+                    else 13
+                    if "Dead" in self.state.text
+                    else 15
                 )
             )
             self.runtime.send(

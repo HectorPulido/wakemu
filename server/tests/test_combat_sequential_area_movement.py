@@ -391,6 +391,82 @@ class SequentialAreaMovementTests(unittest.TestCase):
         started_markers = native_retained_condition_effects(started, actor.id)
         self.assertEqual([row[0] for row in started_markers].count(177620), 1)
 
+    def test_pull_onto_next_step_interrupts_before_payment_unless_qi_allows_it(self):
+        from types import SimpleNamespace
+        from wakfu_server.combat_casting_context import NativeOwnedCastingContext
+        from wakfu_server.combat_qi_fight import (
+            install_fresh_actor_slots,
+            move_registered_actor,
+            prepare_fresh_actor_slots,
+        )
+        from wakfu_server.combat_qi_movement import movement_blocked_cells
+
+        # A movement-triggered pull can invalidate the rest of a legal route.
+        # The next cast must still find exactly the displaced fighter there.
+        path = [(1, 0, 0), (2, 0, 0)]
+        for mode in ("registered", "legacy", "ignored", "override", "terrain"):
+            with self.subTest(mode=mode):
+                actor = Actor(7, 0, (0, 0, 0), 100, 6, 4, 20, 60, 3, True)
+                enemy = Actor(8, 1, (3, 0, 0), 100, 6, 4, 10, 60)
+                actor.physical_radius = enemy.physical_radius = 0
+                fight = Fight(
+                    2,
+                    [actor, enemy],
+                    {(x, 0, 0) for x in range(4)},
+                    {0: {actor.position}, 1: {enemy.position}},
+                )
+                if mode != "legacy":
+                    fight.native_qi_snapshot = dict(
+                        x=0, y=0, width=4, height=1, cell_masks=[0] * 4
+                    )
+                    install_fresh_actor_slots(
+                        fight,
+                        prepare_fresh_actor_slots(
+                            fight, physical_radii={actor.id: 0, enemy.id: 0}
+                        ),
+                    )
+                fight.ready(3)
+                actor.controlled = False
+                observed = []
+
+                def pull(current, mover, before, cell):
+                    observed.append(cell)
+                    if cell == path[0]:
+                        move_registered_actor(current, enemy, path[1])
+                        if mode == "ignored":
+                            current.native_qi_ignored_slots = [enemy.native_obstacle_id]
+                        if mode in ("override", "terrain"):
+                            current.native_qi_movement_override = True
+                        if mode == "terrain":
+                            current.native_qi_snapshot["cell_masks"][2] |= 256
+
+                event = fight.server_move(actor.id, path, step_callback=pull)
+                expected = path if mode in ("ignored", "override") else path[:1]
+                self.assertEqual(event["path"], expected)
+                self.assertEqual(observed, expected)
+                self.assertEqual(event["cost"], len(expected))
+                self.assertEqual(
+                    (actor.mp, actor.position), (4 - len(expected), expected[-1])
+                )
+                self.assertEqual(enemy.position, path[1])
+                if mode == "registered":
+                    self.assertEqual(
+                        movement_blocked_cells(fight, actor, path), {path[1]}
+                    )
+                    adapter = SimpleNamespace(
+                        _actor=lambda *_: SimpleNamespace(targeting={"is_eGj": True})
+                    )
+                    cast = NativeOwnedCastingContext(
+                        adapter,
+                        fight,
+                        {"spell_id": 3027},
+                        SimpleNamespace(caster_id=actor.id, cell=path[1]),
+                        None,
+                        {},
+                    )
+                    cast.resolve_target_fighter()
+                    self.assertIs(cast.target, enemy)
+
     def test_callback_keeps_ordinary_route_cost_and_path(self):
         actor = Actor(7, 0, (0, 0, 0), 100, 6, 4, 20, 60, 3, True)
         enemy = Actor(8, 1, (4, 0, 0), 100, 6, 4, 10, 60)

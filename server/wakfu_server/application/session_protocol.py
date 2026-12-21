@@ -6,6 +6,11 @@ import struct
 import subprocess
 import time
 from .dispatch_result import DispatchResult
+from . import session_announcements
+
+# cYi polls the realm list every ten seconds. A poll already in flight can
+# cross the successful 466 handoff. A late 453 reopens the server chooser.
+_REALM_POLL_CROSSING_SECONDS = 0.25
 
 # These actions consume a pending snapshot before dispatch. Use the
 # same set when deciding whether a first action already owns replay.
@@ -96,13 +101,12 @@ class ProtocolSessionMixin:
             # The return ACK handler owns its position checkpoint and retry.
             return True
         if (
-            opcode in (13003, 12010)
+            opcode in session_announcements.ROUTES
             and pending is None
             and self.state.service == "world"
         ):
-            # After map load the client advertises locale and chat languages.
-            # Neither consumes a position. Keep normal dispatch diagnostics
-            # and the separate checkpoint for a pending inventory correction.
+            # Session announcements consume no position. A pending inventory
+            # correction still requires the ordinary checkpoint below.
             return True
         if self.state.fight is not None and opcode in (
             12161,
@@ -209,6 +213,9 @@ class ProtocolSessionMixin:
         return DispatchResult.FALLTHROUGH
 
     def handle_dispatcher(self):
+        # Only the next dispatcher request can be a crossing poll.
+        handoff = getattr(self.state, "realm_handoff", None)
+        self.state.realm_handoff = None
         if self.state.opcode == 584:
             r = self.runtime.Reader(self.state.body)
             encrypted = r.take(r.number("I"))
@@ -279,6 +286,16 @@ class ProtocolSessionMixin:
         elif self.state.opcode == 402:
             if self.state.account_id is None:
                 raise ValueError("Authentication required")
+            owner = (self.state.account_id, self.state.generation)
+            native_poll = self.state.route == 8 and self.state.body == b""
+            if (
+                native_poll
+                and handoff is not None
+                and handoff[0] == owner
+                and time.monotonic() < handoff[1]
+            ):
+                self.runtime.record(event="dispatcher_stale_realm_poll", opcode=402)
+                return DispatchResult.FALLTHROUGH
             from wakfu_server.server_identity import (
                 configured_server_name,
                 rename_realm,
@@ -292,6 +309,8 @@ class ProtocolSessionMixin:
                     self.runtime.REALMS, configured_server_name(self.runtime.STORE)
                 ),
             )
+            if native_poll:
+                self.state.realm_list_owner = owner
         elif self.state.opcode == 575:
             self.state.request = self.runtime.decode_body(
                 "out", self.state.opcode, self.state.body
@@ -312,6 +331,15 @@ class ProtocolSessionMixin:
                 466,
                 b"\x00" + self.runtime.pack_text(self.state.ticket),
             )
+            owner = (self.state.account_id, self.state.generation)
+            if (
+                self.state.route == 8
+                and getattr(self.state, "realm_list_owner", None) == owner
+            ):
+                self.state.realm_handoff = (
+                    owner,
+                    time.monotonic() + _REALM_POLL_CROSSING_SECONDS,
+                )
         return DispatchResult.FALLTHROUGH
 
     def handle_realm_ticket(self):
@@ -372,6 +400,16 @@ class ProtocolSessionMixin:
             self.state.active_request.finish()
             self.state.active_request = None
             return DispatchResult.CONTINUE
+        if (
+            self.state.opcode in session_announcements.ROUTES
+            and self.state.service == "world"
+            and getattr(self.state, "pending_inventory_refresh", None) is None
+        ):
+            # The client can advertise its settings only once during a scene
+            # change. Gameplay holds consume the frame without replaying it.
+            # Let the dispatcher check the route, selected lease and socket
+            # without advancing a transition or waiting on the encounter.
+            return DispatchResult.FALLTHROUGH
         if self.committed_travel_holds_request(self.state.opcode):
             return DispatchResult.CONTINUE
         if self.state.pending_combat_return is not None and self.state.opcode not in (

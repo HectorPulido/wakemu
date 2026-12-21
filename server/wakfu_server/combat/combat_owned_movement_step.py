@@ -68,6 +68,41 @@ def movement_child_preview(runtime, candidate, provider):
 
 
 @contextmanager
+def npc_step_preview(runtime, candidate, payment, *, enabled):
+    """Bind one consumed NPC step to the oracle's unpublished movement fork."""
+    from .combat_runtime_messages import RuntimeMessages
+    from .combat_state import Fight
+
+    if (
+        enabled is not True
+        or _ENTRY.get() is not None
+        or _CHILD.get() is not None
+        or type(runtime) is not RuntimeMessages
+        or type(candidate) is not RuntimeMessages
+        or type(runtime.fight) is not Fight
+        or type(candidate.fight) is not Fight
+        or candidate is runtime
+        or candidate.fight is runtime.fight
+        or candidate.fight.actors is runtime.fight.actors
+        or candidate.fight.current is runtime.fight.current
+        or getattr(candidate.fight, "native_order_trial", None) is not None
+        or getattr(candidate.fight, "native_dj_dance", None) is not None
+        or hasattr(candidate.fight, "native_pointer_checkpoint")
+    ):
+        yield False
+        return
+    entry = (runtime, candidate)
+    parent = _ENTRY.set(entry)
+    child = _CHILD.set((candidate.fight, entry))
+    try:
+        with owned_step_preview(candidate.fight, payment) as owned:
+            yield owned
+    finally:
+        _CHILD.reset(child)
+        _ENTRY.reset(parent)
+
+
+@contextmanager
 def owned_step_preview(fight, payment):
     from .combat_movement_payment_events import WakemuMovementPolicy
 

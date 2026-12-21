@@ -19,6 +19,7 @@ def inverse_aoe_pairs(
     *,
     actor_id,
     deadline,
+    xy_indices=None,
     max_work=MAX_INVERSE_WORK,
     max_centers=MAX_CENTERS,
     max_pairs=MAX_EXTRA_RAYS
@@ -26,7 +27,8 @@ def inverse_aoe_pairs(
     """Rank exact exported area centers by distinct visible enemy recipients.
 
     This is an optional bounded extension, not an exhaustive area search.
-    Body XYZ is inverted by native XY offsets without guessing another floor.
+    Native XY areas request independent observations for available floors.
+    Legacy fixed offsets retain the target's height.
     Existing occupied/support/mechanic aims have already been observed.
     """
     caster = next(actor for actor in actors if actor["id"] == actor_id)
@@ -96,15 +98,24 @@ def inverse_aoe_pairs(
                 if directional is not None
                 else ((1, 0),)
             )
+            native_xy = (
+                xy_indices is not None
+                and row.get("nativeAreaCenterOnCaster") is False
+                and row.get("nativeAreaUseTargetRadius") is True
+            )
             for enemy in enemies:
                 extras = (
                     enemy.get("extraCells", ())
                     if directional is None or directional[1]
                     else ()
                 )
-                body = dict.fromkeys((enemy["cell"], *extras))
-                for body_cell in body:
-                    x, y, z = cells[body_cell]
+                body = (enemy["cell"], *extras)
+                # The same native body column can have multiple exported floors.
+                # Invert each XY only once, without rebuilding the topology index.
+                if native_xy and extras:
+                    body = dict((cells[i][:2], i) for i in body).values()
+                for i in body:
+                    x, y, z = cells[i]
                     rotated = (
                         (rx * dx - ry * dy, ry * dx + rx * dy)
                         for rx, ry in rotations
@@ -117,16 +128,34 @@ def inverse_aoe_pairs(
                         work += 1
                         if work % 64 == 0:
                             check()
-                        center = x - dx, y - dy, z
-                        if center not in indices or center in known_targets:
-                            continue
-                        recipients, books = centers.setdefault(center, (set(), set()))
-                        recipients.add(enemy["id"])
-                        books.add(spell_index)
-                        if directional is None:
-                            fixed_hits.setdefault((center, spell_index), set()).add(
-                                enemy["id"]
+                        if native_xy:
+                            column = xy_indices.get((x - dx, y - dy), ())
+                        else:
+                            index = indices.get((x - dx, y - dy, z))
+                            column = () if index is None else (index,)
+                        for floor, index in enumerate(column):
+                            if floor:
+                                # The offset already paid for the first floor.
+                                if work >= max_work or clock_now() >= deadline:
+                                    exhausted = True
+                                    break
+                                work += 1
+                                if work % 64 == 0:
+                                    check()
+                            center = cells[index]
+                            if center in known_targets:
+                                continue
+                            recipients, books = centers.setdefault(
+                                center, (set(), set())
                             )
+                            recipients.add(enemy["id"])
+                            books.add(spell_index)
+                            if directional is None:
+                                fixed_hits.setdefault((center, spell_index), set()).add(
+                                    enemy["id"]
+                                )
+                        if exhausted:
+                            break
                     if exhausted:
                         break
                 if exhausted:

@@ -12,6 +12,7 @@ import json
 from datetime import date, datetime
 from decimal import Decimal
 from collections import deque
+from types import FunctionType
 from weakref import ReferenceType
 from threading import RLock
 from contextlib import contextmanager
@@ -77,6 +78,12 @@ class _CompletePickler(pickle.Pickler):
         if value is _record:
             return NotImplemented
         kind = type(value)
+        # State indexes contain many weak keys and callback functions.
+        # Both exact builtins have a fixed representation in this stream.
+        if kind is ReferenceType:
+            return _record, ("weakref", value(), value.__callback__)
+        if kind is FunctionType:
+            return _record, ("callable", value.__module__, value.__qualname__)
         static_descriptor = _static_catalog_descriptor(value)
         if static_descriptor is not None:
             return _record, (
@@ -108,11 +115,6 @@ class _CompletePickler(pickle.Pickler):
             return _record, ("decimal", str(value))
         if isinstance(value, memoryview):
             return _record, ("memoryview", bytes(value))
-        if kind is ReferenceType:
-            # Exact builtin dereference only reads its current referent. It does
-            # not invoke the finalization callback. Keep both graph edges in
-            # the pickler memo rather than omitting derived native owners.
-            return _record, ("weakref", value(), value.__callback__)
         if isinstance(value, ReferenceType):
             raise ValueError(
                 "Unsupported complete fingerprint type: " + kind.__qualname__
@@ -181,11 +183,89 @@ class _HashWriter:
         return len(view)
 
 
+# Each entry owns only an immutable board, the pickle memo for that board
+# (including its coordinate aliases) and the digest of its serialized prefix.
+# Never append a runtime to the cached pickler or retain a lineage scope here.
+_TERRAIN_PREFIXES = deque(maxlen=2)
+_TERRAIN_LOCK = RLock()
+
+
+def _coordinate(value):
+    return (
+        type(value) is tuple
+        and len(value) == 3
+        and type(value[0]) is int
+        and type(value[1]) is int
+        and type(value[2]) is int
+        and -2147483648 <= value[0] <= 2147483647
+        and -2147483648 <= value[1] <= 2147483647
+        and -2147483648 <= value[2] <= 2147483647
+    )
+
+
+def _terrain_prefix(value):
+    if type(value) is not dict or _LINEAGE_SCOPE.get() is None:
+        return None
+    from wakfu_server.combat_geometry_snapshot import ImmutableTerrainSet
+    from wakfu_server.combat_runtime_messages import RuntimeMessages
+    from wakfu_server.combat_state import Fight
+
+    runtime = value.get("runtime")
+    if type(runtime) is not RuntimeMessages:
+        return None
+    fight = vars(runtime).get("fight")
+    if type(fight) is not Fight:
+        return None
+    cells, edges = vars(fight).get("walkable"), vars(fight).get("edges")
+    if (
+        type(cells) is not ImmutableTerrainSet
+        or type(edges) is not ImmutableTerrainSet
+        or not 1024 <= len(cells) <= 16384
+        or len(edges) > 65536
+    ):
+        return None
+    with _TERRAIN_LOCK:
+        for board, routes, prefix in _TERRAIN_PREFIXES:
+            if board is cells and routes is edges:
+                return prefix
+    # ImmutableTerrainSet also accepts tuple subclasses with mutable fields.
+    # Those need ordinary traversal on every call.
+    for index, cell in enumerate(cells):
+        if index % 512 == 0:
+            check()
+        if not _coordinate(cell):
+            return None
+    for index, edge in enumerate(edges):
+        if index % 512 == 0:
+            check()
+        if (
+            type(edge) is not tuple
+            or len(edge) != 2
+            or not _coordinate(edge[0])
+            or not _coordinate(edge[1])
+        ):
+            return None
+    stream = _HashWriter()
+    seed = _CompletePickler(stream, protocol=5)
+    seed.lineages = None
+    seed.dump((cells, edges))
+    prefix = stream.digest, seed.memo
+    with _TERRAIN_LOCK:
+        _TERRAIN_PREFIXES.append((cells, edges, prefix))
+    return prefix
+
+
 def fingerprint(value):
     check()
+    prefix = _terrain_prefix(value)
     stream = _HashWriter()
     pickler = _CompletePickler(stream, protocol=5)
     pickler.lineages = _LINEAGE_SCOPE.get()
+    if prefix is not None:
+        # Same stream as two consecutive dumps. The fresh pickler copies
+        # the memo so all dynamic entries and backreferences remain private.
+        stream.digest = prefix[0].copy()
+        pickler.memo = prefix[1]
     pickler.dump(value)
     check()
     return stream.digest.hexdigest()

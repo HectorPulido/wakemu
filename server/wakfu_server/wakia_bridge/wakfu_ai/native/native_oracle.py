@@ -14,6 +14,7 @@ from copy import deepcopy
 import hashlib
 import inspect
 import json
+import os
 import random
 import struct
 from wakfu_server.combat_input_observation import observe_rng
@@ -37,7 +38,7 @@ class NativeOracle:
         excluded_decks,
         viewer_id,
         flags,
-        outcome_features=None
+        outcome_features=None,
     ):
         self.runtime = runtime
         self.characters = deepcopy(characters)
@@ -918,13 +919,16 @@ class NativeOracle:
         return private, packets, transaction, samples
 
     def preview(self, runtime, action, *, forecast=True):
+        return self._preview(runtime, action, forecast=forecast, candidate=None)
+
+    def _preview(self, runtime, action, *, forecast, candidate):
         check()
         from wakfu_server.combat_cast_facing import DIRECTIONS
         from wakfu_server.combat_movement import movement
 
         if runtime.awaiting_ack is not None or runtime.pending:
             raise ValueError("Native preview source has pending presentation")
-        private = self.fork(runtime=runtime)
+        private = self.fork(runtime=runtime) if candidate is None else candidate
         if not isinstance(action, dict):
             raise ValueError("Invalid native oracle action")
         kind = action.get("type")
@@ -977,11 +981,29 @@ class NativeOracle:
             step_callback = None
             # Player movement retains its established transaction path. NPC
             # previews and real commits share this stepwise resource delivery.
-            if effective_server_controlled(private.fight, actor) and self.flags.get(
-                "native_area_callbacks", False
-            ):
+            # Step effects can return control or replace the actor. Pick the
+            # callback path once so the same walk cannot replay as player input.
+            server_move = effective_server_controlled(private.fight, actor)
+            if server_move and self.flags.get("native_area_callbacks", False):
                 if forecast:
                     movement_rng.setstate(self._rng(private.fight, action).getstate())
+
+                from wakfu_server.combat_owned_movement_step import npc_step_preview
+                from wakfu_server.performance_profiler import PROFILER
+
+                # A real NPC walk already runs inside an isolated fork. Keep
+                # the per-step copy for forecasts and custom providers.
+                owned_walk = (
+                    forecast is False
+                    and type(self) is _GC_ORACLE_TYPE
+                    and self.runtime is runtime
+                    and type(self).preview is _OWNED_NPC_PREVIEW
+                    and type(self).fork is _OWNED_NPC_FORK
+                    and type(self).factory is _GC_ORACLE_FACTORY
+                    and not any(
+                        name in vars(self) for name in ("preview", "fork", "factory")
+                    )
+                )
 
                 def step_callback(fight, moving_actor, before, cell):
                     moving_actor.direction = DIRECTIONS[
@@ -998,41 +1020,52 @@ class NativeOracle:
                         tackle_departure_preview,
                     )
                     from wakfu_server.combat_area_boundary import adopt_fight
+                    from wakfu_server.combat_preview_copy import scalar_actor_memo
 
                     payment = consume_step_payment(
                         fight, actor_id=moving_actor.id, origin=before, path=[cell]
                     )
-                    # Use the same cross-preview payment guard as ordinary
-                    # movement, retaining this oracle's complete actor authority.
-                    preview = deepcopy(fight)
-                    factory, _ = self.factory(
-                        preview, private.action_id + 2, movement_rng
-                    )
-                    dispatcher, packets = factory(
-                        preview, {"native_retained_container": {"present": False}}
-                    )
-                    with tackle_departure_preview(
-                        fight, preview, payment
-                    ), preview.effect_resolution():
-                        replay_movement_payment(dispatcher, payment)
-                        if (
-                            preview.phase == "active"
-                            and preview.actors[moving_actor.id].hp > 0
-                        ):
-                            deliver_voluntary_movement(
-                                dispatcher,
-                                actor_id=moving_actor.id,
-                                from_cell=before,
-                                to_cell=cell,
-                                action_id=private.action_id + 1,
-                            )
-                            dispatcher.native_area_events.movement(
-                                moving_actor.id, from_cell=before, to_cell=cell
-                            )
-                    adopt_fight(fight, preview)
+                    with npc_step_preview(
+                        runtime,
+                        private,
+                        payment,
+                        enabled=owned_walk and fight is private.fight,
+                    ) as owned, PROFILER.span("combat.ai_turn.step.effects"):
+                        preview = (
+                            fight
+                            if owned
+                            else deepcopy(fight, scalar_actor_memo(fight))
+                        )
+                        factory, _ = self.factory(
+                            preview, private.action_id + 2, movement_rng
+                        )
+                        dispatcher, packets = factory(
+                            preview, {"native_retained_container": {"present": False}}
+                        )
+                        with tackle_departure_preview(
+                            fight, preview, payment
+                        ), preview.effect_resolution():
+                            with PROFILER.span("combat.ai_turn.step.payment"):
+                                replay_movement_payment(dispatcher, payment)
+                            if (
+                                preview.phase == "active"
+                                and preview.actors[moving_actor.id].hp > 0
+                            ):
+                                deliver_voluntary_movement(
+                                    dispatcher,
+                                    actor_id=moving_actor.id,
+                                    from_cell=before,
+                                    to_cell=cell,
+                                    action_id=private.action_id + 1,
+                                )
+                                dispatcher.native_area_events.movement(
+                                    moving_actor.id, from_cell=before, to_cell=cell
+                                )
+                        if not owned:
+                            adopt_fight(fight, preview)
                     callbacks.extend(packets)
 
-            if not effective_server_controlled(private.fight, actor):
+            if not server_move:
                 event = private.fight.move(
                     effective_input_owner(private.fight, actor), actor.id, path
                 )
@@ -1041,9 +1074,7 @@ class NativeOracle:
                     event = private.fight.server_move(
                         actor.id, path, step_callback=step_callback
                     )
-            if not effective_server_controlled(private.fight, actor) and self.flags.get(
-                "native_area_callbacks", False
-            ):
+            if not server_move and self.flags.get("native_area_callbacks", False):
                 previous = origin if len(path) == 1 else path[-2]
                 actor.direction = DIRECTIONS[
                     (path[-1][0] - previous[0], path[-1][1] - previous[1])
@@ -1143,6 +1174,7 @@ class NativeOracle:
         This runs only on the encounter owner thread. End-turn ACKs remain
         real client barriers; private forecast ACKs never enter this path.
         """
+        from wakfu_server.performance_profiler import PROFILER
         from wakfu_server.combat_area_boundary import adopt_runtime
         from wakfu_server.combat_spell_commit import commit_spell_transaction
         from wakfu_server.combat_wire import actor_state
@@ -1212,7 +1244,22 @@ class NativeOracle:
         shared_native_action_owned = (
             type(action) is dict
             and type(kind) is str
-            and kind in {"end_turn", "cast"}
+            and kind in {"end_turn", "cast", "move"}
+            and (
+                kind != "move"
+                or (
+                    self.runtime is runtime
+                    and runtime.fight.current is not None
+                    and effective_server_controlled(
+                        runtime.fight, runtime.fight.current
+                    )
+                    and type(action.get("path")) is list
+                    and all(
+                        type(point) is list and all(type(x) is int for x in point)
+                        for point in action["path"]
+                    )
+                )
+            )
             and owns_shared_native_action(runtime, kind)
             and type(self) is _GC_ORACLE_TYPE
             and getattr(self.commit, "__func__", None) is _GC_ORACLE_COMMIT
@@ -1234,11 +1281,13 @@ class NativeOracle:
         # these exact native action paths, providers are certified and the
         # candidate is private, so serializing both complete object graphs is
         # redundant. Direct/custom commits retain the original source guard.
-        source = None if shared_native_action_owned else fingerprint()
+        with PROFILER.span("combat.ai_turn.commit.identity"):
+            source = None if shared_native_action_owned else fingerprint()
 
         from wakfu_server.combat_preview_copy import scalar_actor_memo
 
-        candidate = deepcopy(runtime, scalar_actor_memo(runtime.fight))
+        with PROFILER.span("combat.ai_turn.commit.clone"):
+            candidate = deepcopy(runtime, scalar_actor_memo(runtime.fight))
         candidate.turn_start_provider = (
             lifecycle.live_start_boundary
             if candidate.turn_start_provider is not None
@@ -1300,7 +1349,10 @@ class NativeOracle:
                 check()
                 pending_facing = PendingFacing(defensive_facing, expired)
                 defensive_facing = pending_facing
-            with owned_native_delivery(candidate, original) if owned else nullcontext():
+            with (
+                PROFILER.span("combat.ai_turn.commit.end"),
+                owned_native_delivery(candidate, original) if owned else nullcontext(),
+            ):
                 packets = (
                     boundary(
                         effective_input_owner(candidate.fight, actor),
@@ -1315,10 +1367,13 @@ class NativeOracle:
                     )
                 )
         elif kind == "cast":
-            transaction = self.cast(candidate, action, forecast=False)
+            with PROFILER.span("combat.ai_turn.commit.cast"):
+                transaction = self.cast(candidate, action, forecast=False)
             from wakfu_server.combat_owned_spell_delivery import owned_spell_delivery
 
-            with owned_spell_delivery(
+            with PROFILER.span(
+                "combat.ai_turn.commit.spell_delivery"
+            ), owned_spell_delivery(
                 candidate, transaction, enabled=shared_native_action_owned
             ):
                 packets = commit_spell_transaction(
@@ -1338,13 +1393,34 @@ class NativeOracle:
         elif kind == "move":
             from wakfu_server.combat_movement_runtime import movement_stats_snapshots
 
-            private, effects, _ = self.preview(runtime, action, forecast=False)
+            with PROFILER.span("combat.ai_turn.commit.move"):
+                if shared_native_action_owned:
+                    # The commit already cloned the runtime and its fight.
+                    # Movement only changes the fork's fight and action ID.
+                    # Keep the source for differential stats and rollback.
+                    private, effects, _ = self._preview(
+                        runtime, action, forecast=False, candidate=candidate
+                    )
+                else:
+                    private, effects, _ = self.preview(runtime, action, forecast=False)
             packets = list(effects) + [candidate._flush()]
             from wakfu_server.combat_snapshot_actor_visibility import (
                 hidden_snapshot_actor_ids,
             )
 
             hidden = hidden_snapshot_actor_ids(private.fight)
+            fast_walk = os.environ.get("WAKFU_FAST_NPC_PLAYBACK") == "1"
+            compare_bystanders = False
+            if fast_walk and shared_native_action_owned:
+                from ..bridge.npc_playback import (
+                    can_compare_walk_bystanders,
+                    unchanged_bystander,
+                )
+
+                compare_bystanders = can_compare_walk_bystanders(
+                    private, runtime.fight.current.id, packets
+                )
+            redundant = set()
             for actor in private.fight.actors.values():
                 if actor.id in hidden:
                     continue
@@ -1355,12 +1431,18 @@ class NativeOracle:
                     actor.id == runtime.fight.current.id
                     or actor.position == previous.position
                 ):
+                    old_stats = stats_serializer(previous, runtime.fight)
                     snapshots = movement_stats_snapshots(
                         stats,
-                        stats_serializer(previous, runtime.fight),
+                        old_stats,
                         actor=actor,
                         position_owned=actor.id == runtime.fight.current.id,
                     )
+                    if compare_bystanders and actor.id != runtime.fight.current.id:
+                        if unchanged_bystander(
+                            actor, previous, stats, old_stats, snapshots
+                        ):
+                            redundant.update((len(packets), len(packets) + 1))
                 packets.extend(
                     (
                         12873,
@@ -1375,6 +1457,12 @@ class NativeOracle:
                 )
             packets.append(candidate._flush())
             candidate.fight, candidate.action_id = private.fight, private.action_id
+            if fast_walk:
+                from ..bridge.npc_playback import project_walk
+
+                packets = project_walk(
+                    candidate, runtime.fight.current.id, packets, redundant=redundant
+                )
             packets = candidate.prepare_delivery(packets)
         else:
             raise ValueError("Unsupported native commit action")
@@ -1397,7 +1485,8 @@ class NativeOracle:
         # Shared publication still checks the claim, actor and sequence.
         if pending_facing is None or not pending_facing.fallback:
             check()
-        adopt_runtime(runtime, candidate)
+        with PROFILER.span("combat.ai_turn.commit.adopt"):
+            adopt_runtime(runtime, candidate)
         return packets
 
     def _complete_fingerprint(self, value):
@@ -1482,6 +1571,9 @@ _OWNED_FIGHT_METHODS = {
     name: getattr(_OWNED_FIGHT_TYPE, name)
     for name in (
         "_current_owned",
+        "_in_play",
+        "server_move",
+        "_move_actor",
         "_event",
         "effect_resolution",
         "end_server_turn",
@@ -1495,6 +1587,9 @@ _GC_ORACLE_END = NativeOracle.live_end_boundary
 _GC_ORACLE_START_IMPL = NativeOracle.start_boundary
 _GC_ORACLE_END_IMPL = NativeOracle.end_boundary
 _GC_ORACLE_FACTORY = NativeOracle.factory
+_OWNED_NPC_FORK = NativeOracle.fork
+_OWNED_NPC_PREVIEW = NativeOracle.preview
+_OWNED_PRIVATE_PREVIEW = NativeOracle._preview
 _GC_ORACLE_COMMIT = NativeOracle.commit
 _GC_ORACLE_CAST = NativeOracle.cast
 _GC_ORACLE_RNG = NativeOracle._rng
@@ -1502,6 +1597,13 @@ _GC_ORACLE_OWNED_SPELLS = NativeOracle.owned_spells
 _GC_ORACLE_VISIBLE = NativeOracle.visible
 
 _GC_ORACLE_ACTION_METHODS = {
+    "move": (
+        ("preview", _OWNED_NPC_PREVIEW),
+        ("_preview", _OWNED_PRIVATE_PREVIEW),
+        ("fork", _OWNED_NPC_FORK),
+        ("factory", _GC_ORACLE_FACTORY),
+        ("_rng", _GC_ORACLE_RNG),
+    ),
     "end_turn": (),
     "cast": (
         ("cast", _GC_ORACLE_CAST),
@@ -1513,6 +1615,10 @@ _GC_ORACLE_ACTION_METHODS = {
 }
 
 _RUNTIME_ACTION_METHODS = {
+    "move": (
+        ("prepare_delivery", _OWNED_PREPARE_DELIVERY),
+        ("_flush", _OWNED_FLUSH),
+    ),
     "end_turn": (),
     "cast": (
         ("prepare_fight_delivery", _OWNED_PREPARE_FIGHT_DELIVERY),
@@ -1522,6 +1628,7 @@ _RUNTIME_ACTION_METHODS = {
 }
 
 _FIGHT_ACTION_METHODS = {
+    "move": ("_event", "effect_resolution", "server_move", "_move_actor", "_in_play"),
     "end_turn": ("_current_owned", "end_server_turn", "end_turn"),
     "cast": ("_event", "effect_resolution"),
 }
@@ -1543,7 +1650,21 @@ def _native_fight_action_methods_owned(fight, kind):
     )
 
 
+from wakfu_server.combat_movement import movement as _OWNED_MOVEMENT
+from wakfu_server.combat_movement_runtime import (
+    movement_stats_snapshots as _OWNED_MOVEMENT_STATS,
+)
+
+
 def _native_action_helper_owned(kind, commit_spell_transaction):
+    if kind == "move":
+        from wakfu_server import combat_movement, combat_movement_runtime
+
+        return (
+            combat_movement.movement is _OWNED_MOVEMENT
+            and combat_movement_runtime.movement_stats_snapshots
+            is _OWNED_MOVEMENT_STATS
+        )
     if kind == "cast":
         from wakfu_server import combat_spell_commit
 

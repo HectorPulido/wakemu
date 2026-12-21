@@ -95,6 +95,53 @@ def immediate_transfer_damage(group, effects, level):
     )
 
 
+def project_group_children(group, profile, effects, *, root):
+    """Return the ordered class330 prefix that can be scored independently.
+
+    World counts calls before child eligibility checks. In success mode the
+    suffix depends on the live PT.bas() results, so keep only the guaranteed
+    prefix and report the unresolved alternatives. A point group can also
+    offer separate mutually exclusive ally and enemy outcomes.
+    """
+    from wakfu_server.combat_effect_groups import decode_group_mode, native_group_route
+
+    parameters = profile["parameters"]
+    mode = decode_group_mode(
+        parameters,
+        raw_target_parameter=group["parameters"][4] if len(parameters) >= 3 else None,
+    )
+    children = group.get("children", ())
+    if native_group_route(group) == "none":
+        return mode, (), "unknown_group_route"
+    if mode.relative_probability:
+        # World filters and samples live candidates before applying limits.
+        return mode, (), "relative_group_selection"
+    if mode.limit <= 0:
+        return mode, children, None
+    point = (group.get("area_class"), group.get("area_native")) == ("anD", "point")
+    if not mode.on_target and not point:
+        # In cell mode each valid cell consumes a separate slot per child.
+        return mode, (), "limited_group_cell_population"
+    if len(children) <= mode.limit:
+        return mode, children, None
+    if not mode.count_successes:
+        return mode, children[: mode.limit], None
+    if (
+        root
+        and point
+        and mode.limit == 1
+        and mode.on_target
+        and mode.transmit_target
+        and mode.actor_rebind == 0
+        and group.get("native_target_selector") == {"class": "fcE", "mask": 1}
+    ):
+        from wakfu_server.combat_effect_dispatch import _opposed_point_leaves
+
+        if _opposed_point_leaves(effects, children):
+            return mode, children, None
+    return mode, children[: mode.limit], "group_success_dependent_suffix"
+
+
 def immediate_group_damage_area(group, effects, level):
     """The default eYg passes each selected actor to its first point child."""
     from wakfu_server.combat_damage_contracts import DAMAGE_FAMILIES

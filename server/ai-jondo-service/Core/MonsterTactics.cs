@@ -236,7 +236,10 @@ namespace Jondo.Unity.Server.Managers
             // target identity are stronger than advisory visibility.
             public long? NativeStaticLosActorId { get; init; }
             public int? NativeStaticLosOrigin { get; init; }
+            public long NativeObservedCastCount { get; init; }
             public IReadOnlySet<(int From,int To,long Target)> NativeStaticLosBlocked { get; init; }
+                = new HashSet<(int,int,long)>();
+            public IReadOnlySet<(int From,int To,long Target)> NativeApproachLosBlocked { get; init; }
                 = new HashSet<(int,int,long)>();
             public IReadOnlySet<(int From,int To,long Target)> NativeLinearPathBlocked { get; init; }
                 = new HashSet<(int,int,long)>();
@@ -444,6 +447,7 @@ namespace Jondo.Unity.Server.Managers
         private static bool RepeatAvailable(Board board, Fighter actor, Spell spell, int thisTurn)
         {
             if (thisTurn == 0) return true;
+            if (spell.Interval < 0) return false;
             if (spell.Cost == 0)
             {
                 if (spell.PerTurn > 0 || spell.PerTarget > 0 || spell.Interval > 0) return true;
@@ -461,11 +465,24 @@ namespace Jondo.Unity.Server.Managers
         /// <summary>Walking a cell costs a little of what an action is worth: it spends the MP that places the monster afterwards.</summary>
         private const double WalkPenalty = 0.06;
 
+        private static double RouteWeight(Fighter monster, Route route)
+        {
+            // The resource delta already includes every step and tackle.
+            int spent = (monster.CurrentAP - route.ActionPoints) + (monster.CurrentMP - route.MovementPoints);
+            return (1.0 - WalkPenalty * spent) / (1.0 + WalkPenalty * route.Danger);
+        }
+
+        private static (double Score, double Value) ScoreCast(Spell spell, double value, double walk)
+            => (value / Math.Max(1, spell.Cost) * walk, value * walk);
+
         /// <summary>The next thing worth doing, or null when there is none.</summary>
         public static Action? Next(Board board, Fighter monster, IReadOnlyList<Spell> spells)
+            => NextFromOptions(board, monster, spells, Options(board, monster, spells));
+
+        internal static Action? NextFromOptions(Board board, Fighter monster, IReadOnlyList<Spell> spells, List<Action> options)
         {
             Action? best = null;
-            foreach (var option in Options(board, monster, spells))
+            foreach (var option in options)
                 if (best == null || option.Score > best.Score) best = option;
 
             // Power before the blow: a buff that raises its damage goes first when both can be
@@ -561,8 +578,7 @@ namespace Jondo.Unity.Server.Managers
                     // point they take weighs like a cell walked.
                     if (spell.Cost > route.ActionPoints || board.SpellMovementCost(spell) > route.MovementPoints) continue;
                     var path = route.Path;
-                    double walk = (1.0 - WalkPenalty * (route.Steps + route.LostToTackles(monster)))
-                        / (1.0 + WalkPenalty * route.Danger);
+                    double walk = RouteWeight(monster, route);
                     int previousDirection=monster.NativeDirection;
                     monster.NativeDirection=NativeDirectionalArea.DirectionAfterPath(board,path,previousDirection);
                     try
@@ -598,13 +614,14 @@ namespace Jondo.Unity.Server.Managers
                             if (aim != cell) tries[aim] = tries.GetValueOrDefault(aim) + 1;
                             if (lonely) lonelyDone = true;
                             else if (aim == cell) selfAims++;
-                            double value = ValueOfCast(board, spell, monster, cell, aim, enemies, allies, target);
+                            double value = ValueOfCast(board, spell, monster, cell, aim, enemies, allies, target,
+                                route.ActionPoints, route.MovementPoints);
                             bool leaves = movers && spell.Moves;
                             // A creature of its own tended: only one of its own, the turret it evolves.
                             bool tends = movers && spell.Tends && target != monster && target.TeamId == monster.TeamId && target.EsInvocado;
                             if (value <= 0 && !leaves && !(movers && (spell.Switches || spell.LaysPortals)) && !tends) continue;
 
-                            double score = value / Math.Max(1, spell.Cost) * walk;
+                            var (score, weightedValue) = ScoreCast(spell, value, walk);
                             // A spell that moves somebody does it otherwise from every cell: each of them
                             // is its own option for the plan to play.
                             var key = (spell.Id, aim, leaves || landing || throughPortal || resourceOrigins ? cell : -1,
@@ -613,7 +630,7 @@ namespace Jondo.Unity.Server.Managers
                                 resourceOrigins ? route.Danger : 0);
                             if (!options.TryGetValue(key, out var known) || score > known.Score)
                             {
-                                var candidate = new Action(path, spell, target, aim, score, value * walk,
+                                var candidate = new Action(path, spell, target, aim, score, weightedValue,
                                     route.ActionPoints, route.MovementPoints) {
                                     MovementDanger = route.Danger,
                                 };
@@ -767,13 +784,35 @@ namespace Jondo.Unity.Server.Managers
                         .ThenBy(kv => kv.Value.Count).FirstOrDefault();
                     if (progress.Value != null) chosen = progress;
                 }
-                // A legal route can initially move away from a target around
-                // a wall. Search beyond this turn only when the ordinary
-                // policy would otherwise wait; execute only a current route.
-                if (chosen.Key == monster.CellId && !enemies.Any(e => MapGeometry.Distance(monster.CellId, e.CellId) == 1))
+                // A closer square with only the incoming edge back out wastes
+                // two steps unless it gives us a firing position. Check before
+                // entering it; an actor already inside must still be able to exit.
+                bool UsesPortal(List<int> path)
+                {
+                    for (int i = 1; i < path.Count; i++)
+                        if (board.IsPortalTravel(path[i-1], path[i])
+                            || MapGeometry.TryPortalRoute(path[i-1], out var gate) && gate.To == path[i])
+                            return true;
+                    return false;
+                }
+                bool BlindAlley()
+                {
+                    if (approachedEnemy != null || chosen.Value.Count < 2
+                        || MapGeometry.Context.Neighbors[chosen.Key] is not [var back]
+                        || back != chosen.Value[^2] || UsesPortal(chosen.Value)) return false;
+                    int distance = enemies.SelectMany(e => FootprintAt(e, e.CellId)).Where(MapGeometry.IsValid)
+                        .Select(cell => MapGeometry.Distance(chosen.Key, cell)).DefaultIfEmpty(0).Min();
+                    return distance > 1 && !spells.Any(s => s.Damage > 0 && s.ReachFor(monster)
+                        + (s.Rows.Count == 0 ? s.Zone : s.Rows.Max(r => r.Forma == 'P' ? 0 : r.Tamano)) >= distance);
+                }
+                // Search beyond this turn only for a stall or dead end.
+                // Keep the ordinary approach if the detour adds danger.
+                bool stalled = chosen.Key == monster.CellId;
+                if ((stalled || BlindAlley()) && !Stuck(monster.CellId))
                 {
                     var detour = LongApproach(board, monster, enemies, reach);
-                    if (detour.Value != null) { chosen = detour; detouring = true; }
+                    if (detour.Value != null && (stalled || Danger(detour.Value) <= Danger(chosen.Value)))
+                    { chosen = detour; detouring = true; }
                 }
             }
             // A terminal step with no cast should not casually close a nearby
@@ -1032,6 +1071,12 @@ namespace Jondo.Unity.Server.Managers
         public static Dictionary<int, Route> Routes(Board board, Fighter monster)
         {
             if (board.MovementDanger != null) return PreferredRoutes(DangerRoutes(board, monster), monster);
+            // A single best arrival can lose a cheaper departure after a large
+            // tackler has already charged this walk. Select the ordinary route
+            // by MP, AP and steps only after all arrivals have been expanded.
+            if (board.NativeTackle is { Count: > 0 })
+                return DangerRoutes(board, monster).ToDictionary(pair => pair.Key,
+                    pair => pair.Value.Aggregate((best, route) => Better(route, best) ? route : best));
             var blocked = OtherBodies(board, monster);
             var routes = new Dictionary<int, Route>
             {
@@ -1084,7 +1129,7 @@ namespace Jondo.Unity.Server.Managers
         // ordinary movement still uses Routes' single preferred destination.
         internal static IEnumerable<KeyValuePair<int, Route>> CastingRoutes(Board board, Fighter monster)
         {
-            if (board.MovementDanger == null && !board.TrackResourceRoutes)
+            if (board.MovementDanger == null && !board.TrackResourceRoutes && board.NativeTackle is not { Count: > 0 })
                 return Routes(board, monster);
             return DangerRoutes(board, monster).SelectMany(pair => pair.Value.Select(
                 route => new KeyValuePair<int, Route>(pair.Key, route)));
@@ -1095,6 +1140,16 @@ namespace Jondo.Unity.Server.Managers
         // for a farther cell or a spell, while the shorter risky route remains legal.
         private static Dictionary<int, List<Route>> DangerRoutes(Board board, Fighter monster)
         {
+            static bool Dominates(Route a, Route b) => a.ActionPoints >= b.ActionPoints
+                && a.MovementPoints >= b.MovementPoints && a.Danger <= b.Danger
+                && (a.ActionPoints > b.ActionPoints || a.MovementPoints > b.MovementPoints
+                    || a.Danger < b.Danger || a.Path.Count <= b.Path.Count);
+            // The paid mask affects future departure costs, even when the
+            // first contact charged zero. No further departure is possible
+            // with zero MP, so those arrivals can be pruned immediately.
+            static bool Supersedes(Route a, Route b) =>
+                (a.PaidContacts == b.PaidContacts || b.MovementPoints == 0) && Dominates(a, b);
+
             var blocked = OtherBodies(board, monster);
             var labels = new Dictionary<int, List<(Route Route, bool PortalUsed)>>();
             var queue = new PriorityQueue<(int Cell, Route Route, bool PortalUsed), double>();
@@ -1127,18 +1182,32 @@ namespace Jondo.Unity.Server.Managers
                     }
                     var candidate = new Route(path, ap, mp - 1) { Danger = danger, PaidContacts = paid };
                     if (!labels.TryGetValue(destination, out var known)) labels[destination] = known = new();
-                    bool Dominates(Route a, Route b) => a.ActionPoints >= b.ActionPoints
-                        && a.MovementPoints >= b.MovementPoints && a.Danger <= b.Danger
-                        && (a.ActionPoints > b.ActionPoints || a.MovementPoints > b.MovementPoints
-                            || a.Danger < b.Danger || a.Path.Count <= b.Path.Count);
-                    if (known.Any(v => v.PortalUsed == portalUsed && Dominates(v.Route, candidate))) continue;
-                    known.RemoveAll(v => v.PortalUsed == portalUsed && Dominates(candidate, v.Route));
+                    if (known.Any(v => v.PortalUsed == portalUsed && Supersedes(v.Route, candidate))) continue;
+                    known.RemoveAll(v => v.PortalUsed == portalUsed && Supersedes(candidate, v.Route));
                     known.Add((candidate, portalUsed));
-                    queue.Enqueue((destination, candidate, portalUsed), RouteCost(candidate, monster));
+                    if (candidate.MovementPoints > 0)
+                        queue.Enqueue((destination, candidate, portalUsed), RouteCost(candidate, monster));
                 }
             }
+            // Contact history expires at the end of the walk. Collapse
+            // equivalent or dominated arrivals before scoring every spell.
+            List<Route> Arrivals(List<(Route Route, bool PortalUsed)> paths)
+            {
+                if (paths.Count > 1 && board.NativeTackle is { Count: > 0 })
+                {
+                    var kept = new List<(Route Route, bool PortalUsed)>();
+                    foreach (var path in paths)
+                    {
+                        if (kept.Any(p => p.PortalUsed == path.PortalUsed && Dominates(p.Route, path.Route))) continue;
+                        kept.RemoveAll(p => p.PortalUsed == path.PortalUsed && Dominates(path.Route, p.Route));
+                        kept.Add(path);
+                    }
+                    paths = kept;
+                }
+                return paths.Select(v => v.Route).ToList();
+            }
             return labels.Where(kv => kv.Key == monster.CellId || board.MovementGoalAllowed(monster, kv.Key))
-                .ToDictionary(kv => kv.Key, kv => kv.Value.Select(v => v.Route).ToList());
+                .ToDictionary(kv => kv.Key, kv => Arrivals(kv.Value));
         }
 
         private static double RouteCost(Route route, Fighter monster)
@@ -1259,11 +1328,16 @@ namespace Jondo.Unity.Server.Managers
             int distance = MapGeometry.Distance(from, aim);
             if (!RangeAccepts(spell, distance, spell.ReachFor(monster))) return false;
             if (!AlignmentAccepts(spell, from, aim)) return false;
-            if (spell.NeedsLineOfSight && (distance > 1 && !board.Sees(from, aim)
-                || distance == 1 && spell.NativeDirectLosRule
-                    && board.NativeStaticLosActorId == monster.Id && board.NativeStaticLosOrigin == from
-                    && monster.CellId == from && !monster.LanzadosEsteTurno.Any(row => row.Value > 0)
-                    && board.NativeStaticLosBlocked.Contains((from,aim,target.Id)))) return false;
+            if (spell.NeedsLineOfSight && distance > 1 && !board.Sees(from, aim)) return false;
+            if (spell.NeedsLineOfSight && distance == 1 && spell.NativeDirectLosRule
+                && NativeEvidenceApplies(board, monster, monster.CellId))
+            {
+                // A route forecast only ranks the first move. The next snapshot
+                // must independently establish any block at the new position.
+                var blocked = from == monster.CellId ? board.NativeStaticLosBlocked
+                    : board.NativeApproachLosBlocked;
+                if (blocked.Contains((from, aim, target.Id))) return false;
+            }
 
             return true;
         }
@@ -1282,10 +1356,10 @@ namespace Jondo.Unity.Server.Managers
             if (spell.Damage > 0 && (onEnemy || spell.OnSelf))
             {
                 foreach (var hit in enemies.Where(e => Hit(spell, aim, e)))
-                    value += Worth(spell, monster, hit);
+                    value += WorthOfBlow(BlowAt(spell.Damage, spell.Element, monster, hit, from), hit);
                 if (spell.HurtsAllies)
                     foreach (var own in allies.Where(a => Hit(spell, aim, a)))
-                        value -= Blow(spell, monster, own);
+                        value -= BlowAt(spell.Damage, spell.Element, monster, own, from);
             }
 
             if (spell.Removal > 0 && onEnemy && (target.CurrentAP > 0 || target.CurrentMP > 0))
@@ -1321,9 +1395,6 @@ namespace Jondo.Unity.Server.Managers
         /// What hitting an enemy is worth: the blow, a kill on top, and more the weaker he is --
         /// which is what makes the whole group go for the same one.
         /// </summary>
-        private static double Worth(Spell spell, Fighter monster, Fighter enemy)
-            => WorthOfBlow(Blow(spell, monster, enemy), enemy);
-
         private const double HostileSummonValue = 0.6;
 
         private static double WorthOfBlow(double blow, Fighter enemy,double? killProbability=null)
@@ -1372,6 +1443,20 @@ namespace Jondo.Unity.Server.Managers
             return Math.Max(0, raw * (100 - resistance) / 100.0 * (100 + combo) / 100.0);
         }
 
+        // Legacy and summary damage still use native position-sensitive
+        // mastery and facing when the board carries fighter statistics.
+        private static double BlowAt(double basis, ElementType element, Fighter caster, Fighter target,
+                                     int from, SpellEffect? row = null)
+        {
+            int previous = caster.CellId;
+            try
+            {
+                caster.CellId = from;
+                return Blow(basis, element, caster, target, row);
+            }
+            finally { caster.CellId = previous; }
+        }
+
         private static NativeAmountForecast? NativeForecast(SpellEffect row,Fighter source,Fighter target,int from,double bonus=0)
             => NativeForecast(row,source,target,from,out _,bonus);
         private static NativeAmountForecast? NativeForecast(SpellEffect row,Fighter source,Fighter target,int from,out NativeAmountForecast? amount,double bonus=0)
@@ -1391,8 +1476,8 @@ namespace Jondo.Unity.Server.Managers
         {
             if (NativeEffectAmounts.Has(row)) return NativeForecast(row,caster,target,from,bonus)?.Mean ?? 0;
             if (SemanticRows.TryApplicationEvidence(row, out double probability, out bool conditional))
-                return conditional ? 0 : probability * Blow(Average(row)+bonus,SemanticRows.NativeElementOf(row,ElementOf(row.EffectId,caster)),caster,target,row);
-            return Blow(Average(row)+bonus,SemanticRows.NativeElementOf(row,ElementOf(row.EffectId,caster)),caster,target,row);
+                return conditional ? 0 : probability * BlowAt(Average(row)+bonus,SemanticRows.NativeElementOf(row,ElementOf(row.EffectId,caster)),caster,target,from,row);
+            return BlowAt(Average(row)+bonus,SemanticRows.NativeElementOf(row,ElementOf(row.EffectId,caster)),caster,target,from,row);
         }
 
         // ─── A class spell, weighed row by row ─────────────────────────────────────────────
@@ -1498,17 +1583,25 @@ namespace Jondo.Unity.Server.Managers
                     }
                     var offsets = SemanticRows.NativeOffsets(row);
                     if (offsets == null || offsets.Count <= 1 || !Wakfu.Jondo.NativeAreaPolicy.InArea(row)) continue;
+                    bool nativeXY = SemanticRows.HasNativeAreaPolicy(row);
                     foreach (var enemy in _enemies)
                     {
                         if (!enemy.IsAlive || _board.Hidden(enemy)) continue;
                         foreach (int body in FootprintAt(enemy, enemy.CellId))
                         {
+                            // A missing column forbids walking here but is not an aim cell.
+                            if (!MapGeometry.IsValid(body)) continue;
                             var point = MapGeometry.Context.Cells[body];
                             foreach (var (dx, dy) in offsets)
                             {
                                 if (!SearchAvailable(_board))yield break;
-                                int center = MapGeometry.PointToCell(point.X - dx, point.Y - dy, point.Z);
-                                if (center >= 0&&centers.Add(center))yield return center;
+                                long x = (long)point.X - dx, y = (long)point.Y - dy;
+                                if (x is < int.MinValue or > int.MaxValue || y is < int.MinValue or > int.MaxValue) continue;
+                                if (!MapGeometry.Context.AtXY.TryGetValue(((int)x, (int)y), out var column)) continue;
+                                // Native fixed areas test XY. Legacy offsets require the same Z.
+                                foreach (int center in column)
+                                    if ((nativeXY || MapGeometry.Context.Cells[center].Z == point.Z)
+                                        && centers.Add(center)) yield return center;
                             }
                         }
                     }
@@ -1820,15 +1913,16 @@ namespace Jondo.Unity.Server.Managers
         }
 
         internal static double ValueOfRows(Board board, Spell spell, Fighter monster, int from, int aim, List<Fighter> enemies,
-                                           bool allowHealthSequence = true, int? actorPhysicalOrigin = null)
+                                           bool allowHealthSequence = true, int? actorPhysicalOrigin = null,
+                                           int? arrivalAp = null, int? arrivalMp = null)
         {
             int physicalOrigin = actorPhysicalOrigin ?? from;
             var blows = new Dictionary<Fighter, double>();
             var heals = new Dictionary<Fighter, double>();
             var enemyHeals = new Dictionary<Fighter, double>();
-            // Only adjacent, certain immediate control rows share this budget.
-            // Other effects may replenish resources or trigger unknown behavior.
-            var immediateControl = new Dictionary<(Fighter Who, int Characteristic), double>();
+            // Guaranteed current-stat rows share each recipient's running balance.
+            // A hypothetical gain never updates that balance.
+            Dictionary<(Fighter Who, int Characteristic), int>? balances = null;
             var nativeKillOdds=new Dictionary<Fighter,double>();
             var nativeHealed=new HashSet<Fighter>();
             double value = 0;
@@ -1861,19 +1955,18 @@ namespace Jondo.Unity.Server.Managers
                     double chance = row.Probabilidad > 0 && row.Probabilidad < 100 ? row.Probabilidad / 100.0 : 1.0;
                     double p = weight * timing * chance;
                     int id = row.EffectId;
-                    bool certainImmediateControl = depth == 0 && id is 101 or 127
+                    bool certainResource = depth == 0 && id is 101 or 127 or 111 or 128
                         && p == 1 && row.Duration < 2 && row.Delay == 0 && row.Sorteo == 0
                         && string.Equals(row.Triggers?.Trim(), "I", StringComparison.OrdinalIgnoreCase);
                     if (SemanticRows.TryApplicationEvidence(row, out double controlChance, out bool controlConditional))
                     {
                         // An unknown native condition is not a confirmed gain
                         // or removal. A known row retains its native chance.
-                        if (controlConditional) { immediateControl.Clear(); continue; }
+                        if (controlConditional) continue;
                         p *= controlChance;
-                        certainImmediateControl &= controlChance == 1;
-                        if (p <= 0) { immediateControl.Clear(); continue; }
+                        certainResource &= controlChance == 1;
+                        if (p <= 0) continue;
                     }
-                    if (!certainImmediateControl) immediateControl.Clear();
 
                     if (id is KillsAndReplaces or KillsAndReplacesBySummon)
                     {
@@ -1967,21 +2060,23 @@ namespace Jondo.Unity.Server.Managers
                     {
                         double dice = Average(row) + BaseBonus(board, caster, spellId);
                         var element = SemanticRows.NativeElementOf(row, ElementOf(id, caster));
+                        bool typedDamage = NativeEffectAmounts.Has(row);
                         foreach (var who in reached)
                         {
                             sequence?.Apply(board,row,who,castFrom,p,BaseBonus(board,caster,spellId));
+                            bool shielded = Shielded(caster, castFrom, who);
                             NativeAmountForecast? rawAmount = null;
-                            var native=NativeEffectAmounts.Has(row)?NativeForecast(row,caster,who,castFrom,out rawAmount,BaseBonus(board,caster,spellId)):null;
-                            double blow = Shielded(caster, castFrom, who) ? 0
-                                :(NativeEffectAmounts.Has(row)?native?.Mean??0:Blow(dice, element, caster, who, row))*p;
+                            var native=typedDamage&&!shielded?NativeForecast(row,caster,who,castFrom,out rawAmount,BaseBonus(board,caster,spellId)):null;
+                            double blow = shielded ? 0
+                                :(typedDamage?native?.Mean??0:BlowAt(dice, element, caster, who, castFrom, row))*p;
                             double preparation=0;
-                            if(NativeEffectAmounts.Has(row)&&!Shielded(caster,castFrom,who))
+                            if(rawAmount!=null)
                             {
                                 int previous=caster.CellId;
                                 try
                                 {
                                     caster.CellId=castFrom;
-                                    if(rawAmount!=null)preparation=NativeHpForecast.DamagePreparation(rawAmount,caster,who,row)*p;
+                                    preparation=NativeHpForecast.DamagePreparation(rawAmount,caster,who,row)*p;
                                 }
                                 finally {caster.CellId=previous;}
                             }
@@ -1990,12 +2085,12 @@ namespace Jondo.Unity.Server.Managers
                                 value+=preparation*(who.EsInvocado?HostileSummonValue:1.0);
                                 blows.TryGetValue(who, out double had);
                                 blows[who] = had + blow;
-                                if(NativeEffectAmounts.Has(row))
+                                if(typedDamage)
                                 {
                                     // No ceil-to-kill or optimistic sum of target-current
                                     // percentages. A single-row native kill probability is
                                     // a conservative lower bound for a multi-row spell.
-                                    double odds=NativeHpForecast.CanDie(who)&&native!=null&&!Shielded(caster,castFrom,who)
+                                    double odds=NativeHpForecast.CanDie(who)&&native!=null
                                         ?native.ProbabilityAtLeast(who.CurrentHP)*Math.Clamp(p,0,1):0;
                                     nativeKillOdds[who]=Math.Max(nativeKillOdds.GetValueOrDefault(who),odds);
                                 }
@@ -2250,21 +2345,28 @@ namespace Jondo.Unity.Server.Managers
                             // Holding out is worth twice as much to one of its side under half its life.
                             if (mine && amount > 0 && Defensive.Contains(characteristic) && who.CurrentHP * 2 < who.MaxHP)
                                 onHim *= 2;
-                            // Points taken are only ever the ones he has: Influencia's "-100 MP"
-                            // is all of them, six, not a hundred.
-                            if (onHim < 0 && (characteristic == 1 || characteristic == 23))
+                            if (characteristic is 1 or 23)
                             {
-                                int held = characteristic == 1 ? Math.Max(who.MaxAP, who.CurrentAP) : Math.Max(who.MaxMP, who.CurrentMP);
-                                onHim = Math.Max(onHim, -held * StatWeight(characteristic) * p
-                                    * (who.EsInvocado ? 0.5 : 1.0));
-                                if (certainImmediateControl)
+                                bool ap = characteristic == 1;
+                                int arrival = ap ? who.CurrentAP : who.CurrentMP;
+                                if (who == monster) arrival = (ap ? arrivalAp : arrivalMp) ?? arrival;
+                                int held = arrival;
+                                if (who == monster)
+                                    held = Math.Max(0, held - (ap ? spell.Cost : board.SpellMovementCost(spell)));
+                                var key = (who, characteristic);
+                                if (balances != null && balances.TryGetValue(key, out int prior)) held = prior;
+                                int after = who.ResourceAfter(ap, held, (int)Math.Round(Average(row)) * sign);
+                                if (certainResource)
                                 {
-                                    var key = (who, characteristic);
-                                    double cap = held * StatWeight(characteristic) * (who.EsInvocado ? 0.5 : 1.0);
-                                    double remaining = Math.Max(0, cap - immediateControl.GetValueOrDefault(key));
-                                    onHim = Math.Max(onHim, -remaining);
-                                    immediateControl[key] = cap - remaining - onHim;
+                                    balances ??= new();
+                                    balances[key] = after;
                                 }
+                                // A refund that merely pays for its own cast cannot
+                                // enable an extra action. Score only the surplus.
+                                int change = who == monster && sign > 0
+                                    ? Math.Max(0, after - arrival) - Math.Max(0, held - arrival)
+                                    : after - held;
+                                onHim = change * StatWeight(characteristic) * p * (who.EsInvocado ? 0.5 : 1.0);
                             }
                             value += mine ? onHim : -onHim;
                         }
@@ -2617,7 +2719,8 @@ namespace Jondo.Unity.Server.Managers
         /// healing grown by the network's bonus, the masks' «R» told so --, or by its summary.
         /// </summary>
         internal static double ValueOfCast(Board board, Spell spell, Fighter monster, int from, int aim,
-                                           List<Fighter> enemies, List<Fighter> allies, Fighter target)
+                                           List<Fighter> enemies, List<Fighter> allies, Fighter target,
+                                           int? arrivalAp = null, int? arrivalMp = null)
         {
             if (!spell.HasRows) return Value(spell, monster, target, aim, from, enemies, allies, board);
             if (ThroughPortals(board, spell, monster, from, aim) is { } through)
@@ -2625,14 +2728,15 @@ namespace Jondo.Unity.Server.Managers
                 board.ThroughPortal?.Invoke(true);
                 try
                 {
-                    return ValueOfRows(board, spell, monster, through.Exit, through.Landing, enemies, allowHealthSequence:false, actorPhysicalOrigin:from) * (100 + through.Bonus) / 100.0;
+                    return ValueOfRows(board, spell, monster, through.Exit, through.Landing, enemies, allowHealthSequence:false,
+                        actorPhysicalOrigin:from, arrivalAp:arrivalAp, arrivalMp:arrivalMp) * (100 + through.Bonus) / 100.0;
                 }
                 finally
                 {
                     board.ThroughPortal?.Invoke(false);
                 }
             }
-            return ValueOfRows(board, spell, monster, from, aim, enemies);
+            return ValueOfRows(board, spell, monster, from, aim, enemies, arrivalAp:arrivalAp, arrivalMp:arrivalMp);
         }
 
         /// <summary>«Mata al objetivo y lo sustituye por la invocación» (405), and its twin (2796).</summary>
@@ -2831,13 +2935,25 @@ namespace Jondo.Unity.Server.Managers
         private static bool Hit(Spell spell, int aim, Fighter who)
             => FootprintAt(who, who.CellId).Any(cell => MapGeometry.IsValid(cell) && MapGeometry.Distance(aim, cell) <= spell.Zone);
 
+        // A fresh observation includes casts already committed by World. Replay
+        // increments usage after each simulated cast and restores it on rewind.
+        internal static long CastCount(Fighter caster)
+        {
+            long total = 0;
+            foreach (int count in caster.LanzadosEsteTurno.Values) total += count;
+            return total;
+        }
+
+        private static bool NativeEvidenceApplies(Board board, Fighter caster, int from)
+            => board.NativeStaticLosActorId == caster.Id && board.NativeStaticLosOrigin == from
+                && caster.CellId == from && CastCount(caster) == board.NativeObservedCastCount;
+
         // A static Sn failure applies only to the original caster and target.
         internal static bool NativeLinearPathAllows(Board board, Spell spell, Fighter caster,
                                                     int from, int aim, Fighter? target)
             => !spell.NativeLinearPathRule || target == null
-                || board.NativeStaticLosActorId != caster.Id || board.NativeStaticLosOrigin != from
-                || caster.CellId != from || caster.LanzadosEsteTurno.Any(row => row.Value > 0)
-                || !board.NativeLinearPathBlocked.Contains((from, aim, target.Id));
+                || !board.NativeLinearPathBlocked.Contains((from, aim, target.Id))
+                || !NativeEvidenceApplies(board, caster, from);
 
         // Native fcj allows an XY-zero aim outside minimum range when explicitly enabled.
         internal static bool RangeAccepts(Spell spell, int distance, int maximum)

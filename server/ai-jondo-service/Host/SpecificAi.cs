@@ -60,6 +60,7 @@ internal sealed class SpecificContext
     public int Round => Int(Request.GetProperty("board"), "round");
     private readonly Func<MonsterTactics.Spell, (int Ap, int Mp, int Wp)> costs;
     private readonly HashSet<(int, int)> gates;
+    private readonly HashSet<CellXYZ>? visited;
     private readonly Dictionary<int, string> suppressed = new();
     private Dictionary<int, MonsterTactics.Route>? routes;
     private KeyValuePair<int, MonsterTactics.Route>[]? castingRoutes;
@@ -77,10 +78,11 @@ internal sealed class SpecificContext
 
     public SpecificContext(JsonElement request, MonsterTactics.Board board, Fighter actor,
         IReadOnlyList<MonsterTactics.Spell> spells, CellXYZ[] cells,
-        Func<MonsterTactics.Spell, (int Ap, int Mp, int Wp)> nativeCosts, HashSet<(int, int)> portalEdges)
+        Func<MonsterTactics.Spell, (int Ap, int Mp, int Wp)> nativeCosts, HashSet<(int, int)> portalEdges,
+        HashSet<CellXYZ>? visited = null)
     {
         Request = request; Board = board; Actor = actor; Spells = spells; Cells = cells;
-        costs = nativeCosts; gates = portalEdges;
+        costs = nativeCosts; gates = portalEdges; this.visited = visited;
         Actors = request.GetProperty("board").GetProperty("actors").EnumerateArray().Select(a => new SpecificActor(a)).ToArray();
         Self = Actors.Single(a => a.Id == actor.Id);
     }
@@ -119,17 +121,20 @@ internal sealed class SpecificContext
     {
         var spell = Spells.FirstOrDefault(s => s.Id == spellId);
         if (spell == null || Actor.Recarga.GetValueOrDefault(spellId) > 0
+            || spell.Interval < 0 && TurnCastCount(spellId) > 0
             || spell.PerTurn > 0 && TurnCastCount(spellId) >= spell.PerTurn) yield break;
         var cost = costs(spell);
         if (cost.Ap > Actor.CurrentAP || cost.Mp > Actor.CurrentMP || cost.Wp > Self.Wp) yield break;
         foreach (int aim in aimCells.Where(Valid).Distinct().Take(32))
         {
+            if (Board.SearchContinues?.Invoke() == false) yield break;
             var target = Board.Fighters.FirstOrDefault(f => f.IsAlive && f.Occupies(aim));
             if (target != null && spell.PerTarget > 0
                 && Actor.LanzadosPorObjetivo.GetValueOrDefault((spellId, target.Id)) >= spell.PerTarget) continue;
             SpecificAction? best = null;
             foreach (var (from, route) in castingRoutes ??= MonsterTactics.CastingRoutes(Board, Actor).ToArray())
             {
+                if (Board.SearchContinues?.Invoke() == false) break;
                 if (cost.Ap > route.ActionPoints || cost.Mp > route.MovementPoints) continue;
                 int distance = Distance(from, aim);
                 int maximum = spell.MaxRange + (spell.RangeBoostable ? Actor.Range : 0);
@@ -141,10 +146,11 @@ internal sealed class SpecificContext
                 double value = quality?.Invoke(from, aim) ?? 0;
                 if (!double.IsFinite(value)) continue;
                 double score = priority + value - route.Steps * 0.02 - route.Danger * 0.05 - route.LostToTackles(Actor) * 0.1;
-                object action = route.Path.Count > 1 ? Movement(route.Path)
+                if (best != null && best.Score >= score) continue;
+                object action = route.Path.Count > 1 ? MovementOffer.Create(route.Path, Cells, gates)
                     : new { type = "cast", spellId, level = spell.Grade, target = XYZ(aim), targetId = target?.Id };
-                var proposal = new SpecificAction(action, score, reason);
-                if (best == null || best.Score < score) best = proposal;
+                if (!MovementOffer.CanVisit(action, visited)) continue;
+                best = new SpecificAction(action, score, reason);
             }
             if (best != null) yield return best;
         }
@@ -152,13 +158,14 @@ internal sealed class SpecificContext
 
     public IEnumerable<SpecificAction> Moves(Func<int, double> value, string reason, double priority, bool oncePerTurn = true)
     {
-        if (oncePerTurn && TurnHasMoved) yield break;
+        if (oncePerTurn && TurnHasMoved || Board.SearchContinues?.Invoke() == false) yield break;
         foreach (var (cell, route) in Routes)
         {
+            if (Board.SearchContinues?.Invoke() == false) yield break;
             if (route.Path.Count < 2) continue;
             double rank = value(cell);
             if (!double.IsFinite(rank)) continue;
-            yield return new SpecificAction(Movement(route.Path), priority + rank
+            yield return new SpecificAction(MovementOffer.Create(route.Path, Cells, gates), priority + rank
                 - route.Steps * 0.02 - route.Danger * 0.05 - route.LostToTackles(Actor) * 0.1, reason);
         }
     }
@@ -170,17 +177,6 @@ internal sealed class SpecificContext
         var origin = Cells[sourceOrigin]; var own = Cells[Self.Cell]; var aim = Cells[cell];
         return Actor.ExtraCells.Any(other => Cells[other].X - own.X + origin.X == aim.X
             && Cells[other].Y - own.Y + origin.Y == aim.Y);
-    }
-    private object Movement(IReadOnlyList<int> path)
-    {
-        if (gates.Contains((path[0], path[1]))) return new { type = "portal_travel", destination = XYZ(path[1]) };
-        var walked = new List<int[]>();
-        for (int i = 1; i < path.Count; i++)
-        {
-            if (gates.Contains((path[i - 1], path[i]))) break;
-            walked.Add(XYZ(path[i]));
-        }
-        return new { type = "move", path = walked };
     }
     private int[] XYZ(int cell) => new[] { Cells[cell].X, Cells[cell].Y, Cells[cell].Z };
     internal static int Int(JsonElement v, string key, int fallback = 0) => v.TryGetProperty(key, out var p) && p.ValueKind == JsonValueKind.Number ? p.GetInt32() : fallback;

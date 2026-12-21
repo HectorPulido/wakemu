@@ -8,8 +8,11 @@ by the actual causing execution branch. This is server policy, not a recovered
 original fyW.ox caller. Unique subscribed pairs inside mixed states use the
 causing branch too; unrelated roots and group descendants preserve native ALL.
 """
-from .combat_state_decurse import RULES
+from collections import OrderedDict
 from collections.abc import Mapping
+from threading import Lock
+
+from .combat_state_decurse import RULES
 from .combat_native_container import resolve_state_container, resolve_state_wire_payload
 from .combat_effect_removal import _identity_fields
 
@@ -140,6 +143,53 @@ def paired_state_callback(state, definitions, effect_reference):
     )
 
 
+_PUBLISHED_PAIRS = OrderedDict()
+_PAIR_LOCK = Lock()
+
+
+def _published_pair_membership(state, definitions, reference):
+    """Reuse structural pairing only. The causing branch belongs to each cast."""
+    from .combat_published_catalogs import static_catalog_descriptor
+
+    roots = getattr(state, "effect_ids", None)
+    if (
+        type(reference) is not int
+        or type(roots) not in (list, tuple)
+        or not 1 <= len(roots) <= 64
+        or any(type(root) is not int or not 0 < root < 2**31 for root in roots)
+        or len(set(roots)) != len(roots)
+    ):
+        return None
+    descriptor = static_catalog_descriptor(definitions)
+    if descriptor is None or definitions.representation != "native_json":
+        return None
+    roots = tuple(roots)
+    key = (tuple(sorted(descriptor.items())), roots)
+    with _PAIR_LOCK:
+        members = _PUBLISHED_PAIRS.get(key)
+        if members is not None:
+            _PUBLISHED_PAIRS.move_to_end(key)
+            return reference in members
+
+    # Published JSON reads return fresh, private rows. Resolve the population
+    # once, outside the lock. Never keep a decoded row or a live state.
+    rows = {str(root): definitions.get(str(root)) for root in roots}
+    if any(row is None for row in rows.values()):
+        return False
+    if paired_state_variants(state, rows):
+        members = frozenset(roots)
+    else:
+        members = frozenset(
+            root for root in roots if paired_state_callback(state, rows, root)
+        )
+    with _PAIR_LOCK:
+        _PUBLISHED_PAIRS[key] = members
+        _PUBLISHED_PAIRS.move_to_end(key)
+        if len(_PUBLISHED_PAIRS) > 512:
+            _PUBLISHED_PAIRS.popitem(last=False)
+    return reference in members
+
+
 def state_child_variant_mode(
     fight,
     state_uid,
@@ -153,10 +203,12 @@ def state_child_variant_mode(
     if effect_reference is not None and effect_reference not in state.effect_ids:
         return "ALL"
     if state.reference not in RULES["selective_child_states"]:
-        if not (
-            paired_state_variants(state, effect_definitions)
-            or paired_state_callback(state, effect_definitions, effect_reference)
-        ):
+        paired = _published_pair_membership(state, effect_definitions, effect_reference)
+        if paired is None:
+            paired = paired_state_variants(
+                state, effect_definitions
+            ) or paired_state_callback(state, effect_definitions, effect_reference)
+        if not paired:
             return "ALL"
         if type(causing_critical) is not bool:
             raise ValueError("Missing actual causing branch for paired state variants")

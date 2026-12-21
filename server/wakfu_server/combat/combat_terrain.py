@@ -19,7 +19,12 @@ from .combat_arena_selection import (
 )
 from .combat_placement_cells import generate
 from .combat_arena_interior import safe_interior
-from .combat_geometry import published_geometry, prepare_geometry, coordinate
+from .combat_geometry import (
+    PreparedGeometry,
+    published_geometry,
+    prepare_geometry,
+    coordinate,
+)
 from .combat_qi_surface_catalog import native_qi_surfaces, native_qi_surface_provenance
 from .combat_qi_surface_selection import native_surface_indices
 from .combat_arena_empty_gaps import POLICY as EMPTY_GAP_POLICY, selected_gap_indices
@@ -226,6 +231,7 @@ def local_arena(
             )
     member_point_cells = None
     player_point_cells = None
+    placement_for_cells = None
     if ordinary_npc_placement:
         from .combat_sn_path import NativeSnColumns
         from .combat_walk_surface_policy import native_npc_point_placement_allowed
@@ -234,11 +240,44 @@ def local_arena(
         physical_provenance = provenance or native_qi_surface_provenance(map_id)
         if columns.source_sha256 != physical_provenance.get("source_sha256"):
             raise ValueError("Native placement physical source differs from arena")
-        if (
+        native_bulk = (
             bulk_ground
             and native_npc_point_placement_allowed
             is _walk_policy._NATIVE_POINT_PLACEMENT
+        )
+        if (
+            native_bulk
+            and compact
+            and type(geometry) is PreparedGeometry
+            and type(columns) is NativeSnColumns
+            and _walk_policy.native_player_point_placement_allowed
+            is _walk_policy._NATIVE_PLAYER_POINT_PLACEMENT
         ):
+            # Formation is the first consumer of point eligibility. Evaluate
+            # only the final crop, reusing overlap across optional party retries.
+            checked = set()
+            member_point_cells = set()
+            if ordinary_generated_placement and player_radius == 0:
+                player_point_cells = set()
+
+            def placement_for_cells(cells):
+                ground = cells.intersection(placement_ground_cells)
+                for cell in ground - checked:
+                    if native_npc_point_placement_allowed(
+                        columns, cell, _ground_supported=True
+                    ):
+                        member_point_cells.add(cell)
+                    if (
+                        player_point_cells is not None
+                        and _walk_policy.native_player_point_placement_allowed(
+                            columns, cell, _ground_supported=True
+                        )
+                    ):
+                        player_point_cells.add(cell)
+                    checked.add(cell)
+                return member_point_cells, player_point_cells, ground
+
+        elif native_bulk:
             member_point_cells = frozenset(
                 cell
                 for cell in prepare_geometry(geometry).cells
@@ -252,7 +291,11 @@ def local_arena(
                 for cell in prepare_geometry(geometry).cells
                 if native_npc_point_placement_allowed(columns, cell)
             )
-        if ordinary_generated_placement and player_radius == 0:
+        if (
+            placement_for_cells is None
+            and ordinary_generated_placement
+            and player_radius == 0
+        ):
             from .combat_walk_surface_policy import (
                 native_player_point_placement_allowed,
             )
@@ -327,9 +370,15 @@ def local_arena(
                 automatic_cell_budget=automatic_cell_budget,
                 allow_border_footprints=allow_border_footprints,
                 player_slots=player_slots,
-                member_point_cells=member_point_cells,
-                player_point_cells=player_point_cells,
-                placement_ground_cells=placement_ground_cells,
+                **(
+                    dict(_placement_for_cells=placement_for_cells)
+                    if placement_for_cells is not None
+                    else dict(
+                        member_point_cells=member_point_cells,
+                        player_point_cells=player_point_cells,
+                        placement_ground_cells=placement_ground_cells,
+                    )
+                ),
             )
 
         selected_dimensions = minimum_width, minimum_height
@@ -554,6 +603,8 @@ def local_arena(
                 if len(candidate_placement[0]) > len(placement[0]):
                     selected = candidate
                     borders, placement = candidate_borders, candidate_placement
+    if placement_for_cells is not None and protocol_catalog.release() != revision:
+        raise ValueError("Native ground catalog changed during arena selection")
     if surfaces is None:
         surfaces = native_qi_surfaces(map_id)
     stage("surface_catalog")

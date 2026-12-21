@@ -12,6 +12,7 @@ from wakfu_server.combat_qi_surface_catalog import (
     native_qi_surfaces,
 )
 from wakfu_server.combat_geometry import _published_geometry
+from wakfu_server.combat_native_los_ray import topology_columns
 from wakfu_server.combat_terrain import local_arena, map_geometry
 
 
@@ -21,12 +22,17 @@ class TerrainSurfaceIntegrationTests(unittest.TestCase):
         native_qi_surfaces.cache_clear()
         map_geometry.cache_clear()
         _published_geometry.cache_clear()
+        topology_columns.cache_clear()
 
     def fixture_catalog(self, root):
         """Patch the read-only published-catalog boundary to fixture files."""
         stack = ExitStack()
         stack.enter_context(patch("wakfu_server.combat_geometry.DATA_ROOT", root))
         stack.enter_context(patch("wakfu_server.combat_terrain.DATA_ROOT", root))
+        stack.enter_context(patch("wakfu_server.combat_native_los_ray.DATA_ROOT", root))
+        stack.enter_context(
+            patch("wakfu_server.prepared_los.published_columns", return_value=None)
+        )
         stack.enter_context(
             patch("wakfu_server.combat_qi_surface_catalog.DATA_ROOT", root)
         )
@@ -61,6 +67,8 @@ class TerrainSurfaceIntegrationTests(unittest.TestCase):
         directory.mkdir()
         geometry_directory = root / "combat-maps"
         geometry_directory.mkdir()
+        topology_directory = root / "native-los-topology"
+        topology_directory.mkdir()
         rows = []
         for identity, z in ((9001, 19), (9002, -3)):
             cells = [[0, 0, z], [1, 0, z]]
@@ -70,6 +78,13 @@ class TerrainSurfaceIntegrationTests(unittest.TestCase):
                 "edges": [[cells[0], cells[1]], [cells[1], cells[0]]],
             }
             (geometry_directory / f"{identity}.json").write_text(json.dumps(geometry))
+            # The arena also checks empty gaps against the map's LOS columns.
+            topology = {
+                "map_id": identity,
+                "schema": "native-Sf-Vz-columns-v1",
+                "columns": [[x, 0, [[z, 0, True]]] for x in (0, 1)],
+            }
+            (topology_directory / f"{identity}.json").write_text(json.dumps(topology))
             source_hash = hashlib.sha256(str(identity).encode()).hexdigest()
             data = {
                 "schema": "native-QI-Vy-columns-v1",

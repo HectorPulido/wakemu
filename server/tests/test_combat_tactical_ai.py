@@ -437,6 +437,40 @@ class TacticalBridgeTests(unittest.TestCase):
         self.assertNotEqual(base.context_key, changed.context_key)
 
 
+class InnateReactionPrewarmTests(unittest.TestCase):
+    def test_only_fixed_grants_under_innates_shared_by_all_breeds_are_selected(self):
+        from wakfu_server.combat_server_spell import _shared_innate_reactions
+
+        def encoded(**row):
+            return json.dumps(row).encode()
+
+        breeds = {
+            1: {
+                "innate_states": [
+                    {"reference": 10},
+                    {"reference": 20},
+                    {"reference": 30},
+                ]
+            },
+            2: {"innate_states": [{"reference": 30}, {"reference": 10}]},
+        }
+        # State 30, root 101 and child 1004 have no published rows.
+        states = {"10": encoded(effect_ids=[100, 101]), "20": encoded(effect_ids=[200])}
+        roots = {
+            "100": encoded(children=[1001, 1002, 1003, 1004]),
+            "200": encoded(children=[2001]),
+        }
+        children = {
+            "1001": encoded(effect_class=304, parameters=[41.0, 0]),
+            "1002": encoded(effect_class=304, parameters=[42, 1]),
+            "1003": encoded(effect_class=330, parameters=[43, 0]),
+            "2001": encoded(effect_class=304, parameters=[44, 0]),
+        }
+        self.assertEqual(
+            _shared_innate_reactions(breeds, states, roots, children), ({1001}, {41})
+        )
+
+
 class NativeTacticalPreviewTests(unittest.TestCase):
     class _MovementAuthority:
         """Explicit ordinary actor facts for synthetic AI movement previews."""
@@ -469,11 +503,52 @@ class NativeTacticalPreviewTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         # The native compiled catalog is process cached and costly to build.
+        from wakfu_server.combat_cast_facing import native_cast_facing
         from wakfu_server.combat_npc_attack import npc_runtime_catalog
         from wakfu_server.combat_server_spell import prewarm_runtime_catalogs
 
         npc_runtime_catalog()
+        native_cast_facing.cache_clear()
         prewarm_runtime_catalogs()
+
+    def test_area_catalog_is_ready_before_placement_or_first_snapshot(self):
+        from wakfu_server.combat_effect_area_catalog import area_effect_catalog
+
+        before = area_effect_catalog.cache_info()
+        self.assertEqual(before.currsize, 1)
+        self.assertIn("effects", area_effect_catalog())
+        self.assertEqual(area_effect_catalog.cache_info().misses, before.misses)
+
+    def test_first_npc_border_events_have_no_cold_catalog_batches(self):
+        from wakfu_server.combat_border_policy import VERIFIED
+        from wakfu_server.combat_cast_facing import native_cast_facing
+        from wakfu_server.combat_direct_target import native_direct_target_policies
+        from wakfu_server.combat_npc_attack import npc_runtime_catalog
+        from wakfu_server.combat_retained_runtime import native_retained_metadata
+        from wakfu_server.combat_trigger_identifiers import zone_trigger_policies
+        from wakfu_server.native_compiled_catalog import compiled_read_timing
+
+        npc = npc_runtime_catalog()
+        retained = native_retained_metadata()
+        self.assertEqual(native_cast_facing.cache_info().currsize, 1)
+        with compiled_read_timing() as sample:
+            self.assertTrue(native_cast_facing())
+            self.assertEqual(native_cast_facing.cache_info().misses, 1)
+            # Both verified resource losses can install the secondary state.
+            children = npc.source_states["states"]["5227"]["effect_ids"]
+            self.assertTrue(children)
+            self.assertIsNotNone(retained["states"]["5227"])
+            for child in children:
+                self.assertIsNotNone(npc.source_states["effects"][str(child)])
+            for root, loss, marker, family in VERIFIED.values():
+                self.assertEqual(npc.effects[str(loss)]["effect_class"], family)
+                for ref in (root, loss, marker, *children):
+                    key = str(ref)
+                    self.assertIsNotNone(npc.effects[key])
+                    self.assertIsNotNone(retained["effects"][key])
+                    native_direct_target_policies().get(key)
+                    zone_trigger_policies().get(key)
+        self.assertEqual(sample["batches"], 0)
 
     def test_real_native_los_known_map_1134_adjacent_edge(self):
         from tests.test_combat_npc_attack import NativeNpcAttackTests

@@ -6,14 +6,16 @@ movement connection is invented to accommodate a fight participant.
 """
 
 from collections import OrderedDict, defaultdict, deque
+from functools import lru_cache
 from threading import RLock
+from types import MappingProxyType
 from .combat_geometry import (
     coordinate as _cell,
     PreparedGeometry,
     prepare_geometry,
     reachable,
     edges_within,
-    encounter_component,
+    frozen_encounter_component,
 )
 
 
@@ -110,9 +112,30 @@ def _preferred_originals(origin, originals, cells, budget):
     return preferred
 
 
-def _rectangular_encounter(origin, preferred, cells, geometry, minimum, target, budget):
+def _build_component_grid(cells):
+    # Only the exact, unambiguous XYZ set determines this index. Adjacency
+    # and the actual crop are evaluated against the requesting geometry.
+    return _bounds(cells), MappingProxyType({cell[:2]: cell for cell in cells})
+
+
+_component_grid = lru_cache(maxsize=2)(_build_component_grid)
+
+
+def _crop(by_xy, bounds):
+    xmin, ymin, xmax, ymax = bounds
+    return {
+        cell
+        for x in range(xmin, xmax + 1)
+        for y in range(ymin, ymax + 1)
+        if (cell := by_xy.get((x, y))) is not None
+    }
+
+
+def _rectangular_encounter(
+    origin, preferred, cells, geometry, minimum, target, budget, grid
+):
     """Prefer native rectangular crops, never inventing cells in their holes."""
-    limits = _bounds(cells)
+    limits, by_xy = grid
     xmin, ymin, xmax, ymax = _bounds(preferred)
     bounds = (
         max(limits[0], xmin - 1),
@@ -122,7 +145,6 @@ def _rectangular_encounter(origin, preferred, cells, geometry, minimum, target, 
     )
     if _rectangle_area(bounds) > budget:
         bounds = (xmin, ymin, xmax, ymax)
-    by_xy = {(x, y): (x, y, z) for x, y, z in cells}
     # Native walls may make padding impossible. Never move the player or
     # invent a floor to turn such a wall into a fight perimeter.
     padded_preferred = {
@@ -139,12 +161,7 @@ def _rectangular_encounter(origin, preferred, cells, geometry, minimum, target, 
         width, height = xmax - xmin + 1, ymax - ymin + 1
         needs_width, needs_height = width < minimum[0], height < minimum[1]
         if not needs_width and not needs_height:
-            cropped = {
-                by_xy[(x, y)]
-                for x in range(xmin, xmax + 1)
-                for y in range(ymin, ymax + 1)
-                if (x, y) in by_xy
-            }
+            cropped = _crop(by_xy, bounds)
             connected = reachable(origin, cropped, geometry.outgoing) & reachable(
                 origin, cropped, geometry.incoming
             )
@@ -203,6 +220,7 @@ def compact_encounter(
     member_point_cells=None,
     player_point_cells=None,
     placement_ground_cells=None,
+    _placement_for_cells=None,
 ):
     """Local encounter formation on one mutually reachable native component.
 
@@ -249,6 +267,11 @@ def compact_encounter(
 
     radii = radii_for(originals, member_radii, player_radius)
     geometry = prepare_geometry(data)
+    if _placement_for_cells is not None and any(
+        value is not None
+        for value in (member_point_cells, player_point_cells, placement_ground_cells)
+    ):
+        raise ValueError("Ambiguous compact placement sources")
     if member_point_cells is not None:
         member_point_cells = frozenset(_cell(cell) for cell in member_point_cells)
     if player_point_cells is not None:
@@ -257,7 +280,10 @@ def compact_encounter(
         placement_ground_cells = frozenset(
             _cell(cell) for cell in placement_ground_cells
         )
-    memoize = isinstance(data, PreparedGeometry)
+    # A request-local surface filter must never be reused by a different
+    # fight. The immutable connected component can still be shared.
+    memoize_component = isinstance(data, PreparedGeometry)
+    memoize = memoize_component and _placement_for_cells is None
     key = (
         id(geometry),
         origin,
@@ -291,7 +317,7 @@ def compact_encounter(
         minimum_cells,
         minimum_dimensions,
         spread_opponents,
-        memoize,
+        memoize_component,
         dimensions_include_border,
         radii,
         player_radius,
@@ -300,6 +326,7 @@ def compact_encounter(
         member_point_cells,
         player_point_cells,
         placement_ground_cells,
+        _placement_for_cells,
     )
     if memoize:
         frozen = _freeze_compact_encounter(result)
@@ -410,9 +437,14 @@ def _select_compact_encounter(
     member_point_cells,
     player_point_cells,
     placement_ground_cells,
+    placement_for_cells=None,
 ):
-    selected, ambiguous = encounter_component(geometry, origin, memoize=memoize)
-    component = selected
+    selected, ambiguous = frozen_encounter_component(geometry, origin, memoize=memoize)
+    grid = (
+        _component_grid(selected)
+        if memoize and len(selected) <= 200_000
+        else _build_component_grid(selected)
+    )
     # Relocated opponents belong to the local encounter, not their former
     # world positions. Keeping those positions can force a long native detour
     # around walls or bridges and split the visible fight into distant wings.
@@ -445,6 +477,7 @@ def _select_compact_encounter(
             minimum_dimensions,
             target_cells,
             cell_budget,
+            grid,
         )
     # A narrow native walkway may only offer interior capacity after a long
     # detour into another region. Prefer the local connected fallback rather
@@ -496,12 +529,7 @@ def _select_compact_encounter(
     # A budgeted BFS can stop halfway through a frontier, leaving native floor
     # cells blocked inside the published rectangle. Close the crop over the
     # original unambiguous component without expanding its bounds or budget.
-    xmin, ymin, xmax, ymax = _bounds(selected)
-    cropped = {
-        cell
-        for cell in component
-        if xmin <= cell[0] <= xmax and ymin <= cell[1] <= ymax
-    }
+    cropped = _crop(grid[1], _bounds(selected))
     selected = reachable(origin, cropped, geometry.outgoing) & reachable(
         origin, cropped, geometry.incoming
     )
@@ -511,12 +539,18 @@ def _select_compact_encounter(
         raise ValueError(
             "Native reachable encounter component lacks participant capacity"
         )
+    if placement_for_cells is not None:
+        (
+            member_point_cells,
+            player_point_cells,
+            placement_ground_cells,
+        ) = placement_for_cells(selected)
     return _formation_on_selected(
         geometry,
         origin,
         originals,
         selected,
-        ambiguous,
+        set(ambiguous),
         spread_opponents=spread_opponents,
         member_radii=member_radii,
         player_radius=player_radius,

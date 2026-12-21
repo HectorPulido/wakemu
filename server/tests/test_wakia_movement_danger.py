@@ -9,6 +9,46 @@ from wakfu_server.combat_battleground_border import POLICY, SOURCE
 
 
 class MovementDangerTests(unittest.TestCase):
+    def test_only_sealed_area_gaps_are_reused_and_live_state_keeps_priority_order(self):
+        from uuid import uuid4
+        from wakfu_server.combat_published_catalogs import PublishedStaticMapping, _SEAL
+        from wakfu_server.wakia_bridge.wakfu_ai.bridge.jondo_snapshot import (
+            _area_or_state_effect,
+        )
+
+        calls = []
+        revision = uuid4().hex * 2
+
+        def source(generation, value=None):
+            def read(key):
+                calls.append(key)
+                if value is None:
+                    raise KeyError(key)
+                return value
+
+            return PublishedStaticMapping(
+                dict(revision=generation, collection="area", count=1),
+                SimpleNamespace(representation="native_json", record_bytes=read),
+                _seal=_SEAL,
+            )
+
+        states = {"effects": {"8": "first"}}
+        missing = source(revision)
+        self.assertEqual(_area_or_state_effect(missing, states, "8"), "first")
+        states["effects"]["8"] = "second"
+        self.assertEqual(_area_or_state_effect(missing, states, "8"), "second")
+        self.assertEqual(calls, ["8"])
+        changed = source(uuid4().hex * 2, b'"area"')
+        self.assertEqual(_area_or_state_effect(changed, states, "8"), "area")
+        zero = source("0" * 64)
+        for _ in range(2):
+            self.assertEqual(_area_or_state_effect(zero, states, "8"), "second")
+        self.assertEqual(len(calls), 4)
+        mutable = {}
+        self.assertEqual(_area_or_state_effect(mutable, states, "8"), "second")
+        mutable["8"] = "mutable"
+        self.assertEqual(_area_or_state_effect(mutable, states, "8"), "mutable")
+
     def fixture(self):
         row = dict(
             native_area_contract="faP",

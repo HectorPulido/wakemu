@@ -87,6 +87,10 @@ internal static class SpecificAiCases
             check(!Specific(r)&&!Cast(r,spell),"Brizlon requires measured native line of sight "+reference);
             f=Brizlon(reference);f.Area(1173,4);r=f.Decide();
             check(!Specific(r)&&!Cast(r,spell),"Brizlon does not duplicate its own trap covering the player "+reference);
+            f=Brizlon(reference);f.Areas.Add(new{reference=1173,cell=8,cells=new[]{4},ownerId=-1L,coveredPlayerIds=Array.Empty<long>()});r=f.Decide();
+            check(Specific(r)&&Cast(r,spell,10),"Brizlon honors explicit uncovered player despite legacy caster overlap "+reference);
+            f=Brizlon(reference);f.Areas.Add(new{reference=1173,cell=8,cells=new[]{8},ownerId=-1L,coveredPlayerIds=new[]{10L}});r=f.Decide();
+            check(!Specific(r)&&!Cast(r,spell),"Brizlon respects a covered body beyond the glyph center "+reference);
             f=Brizlon(reference);f.Areas.Add(new{reference=1173,cell=4,cells=new[]{4},ownerId=-2L});r=f.Decide();
             check(Specific(r)&&Cast(r,spell,10),"Brizlon does not confuse another owner's trap with its own "+reference);
             f=Brizlon(reference);f.History.Add(new{type="cast",spellId=spell});r=f.Decide();

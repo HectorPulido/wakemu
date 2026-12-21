@@ -5,7 +5,17 @@ surfaces as a server floor policy; mob-sterile alone remains usable. Special
 jumps and ordinary encounter placement retain their separate restrictions.
 """
 
+from functools import lru_cache
 from types import SimpleNamespace
+
+from wakfu_server import native_catalog
+from . import combat_ground_support as _ground
+from .combat_sn_path import NativeSnColumns as _PublishedColumns
+
+_COLUMN = _PublishedColumns.column
+_PUBLISHED = getattr(_PublishedColumns.from_published, "__func__", None)
+_SUPPORTED = _ground.supported
+_GROUND_MAP = _ground._map
 
 # Original Vy.bmd/bmg/bmj over exported native-sn-columns.bLF.
 _MOB_STERILE = 1 << 1
@@ -149,6 +159,9 @@ def native_player_point_placement_allowed(columns, cell, *, _ground_supported=No
     )
 
 
+_NATIVE_PLAYER_POINT_PLACEMENT = native_player_point_placement_allowed
+
+
 def ordinary_owned_attack_goal_filter(db, character, group_key, members, player_radius):
     """Use the same ordinary birth surfaces for automatic owned attack goals.
 
@@ -200,6 +213,27 @@ def ordinary_owned_attack_goal_filter(db, character, group_key, members, player_
     )
 
 
+@lru_cache(maxsize=4)
+def _walk_masks(map_id, source, revision, cells):
+    """Retain only immutable physical masks for an exact published cell set."""
+    columns = _PublishedColumns.from_published(map_id)
+    if columns.source_sha256 != source or native_catalog.release() != revision:
+        raise ValueError("Native walking publication changed during projection")
+    blocked, sterile = set(), set()
+    for cell in cells:
+        # Duplicate heights use the last exact match in native column order.
+        for row in reversed(columns.column(*cell[:2]) or ()):
+            if row.z == cell[2]:
+                if row.blf & _SPECIAL_JUMP:
+                    blocked.add(cell)
+                elif row.blf & _FIGHT_STERILE:
+                    sterile.add(cell)
+                break
+        else:
+            blocked.add(cell)
+    return frozenset(blocked), frozenset(sterile)
+
+
 def native_npc_walk_blocked_cells(fight, actor, cells, *, columns_observer=None):
     """Filter ordinary NPC planner anchors without changing displacement QI."""
     provenance = getattr(fight, "native_qi_surface_provenance", None)
@@ -227,6 +261,49 @@ def native_npc_walk_blocked_cells(fight, actor, cells, *, columns_observer=None)
     from .combat_scripted_fixed_surfaces import npc_room_cells
 
     scripted_cells = npc_room_cells(fight, actor)
+    if (
+        type(columns) is _PublishedColumns
+        and _PublishedColumns.column is _COLUMN
+        and _PUBLISHED is not None
+        and getattr(_PublishedColumns.from_published, "__func__", None) is _PUBLISHED
+        and supported is _SUPPORTED
+        and _ground._map is _GROUND_MAP
+        and type(cells) in (set, frozenset)
+        and 1 <= len(cells) <= 16384
+        and all(
+            type(cell) is tuple
+            and len(cell) == 3
+            and type(cell[0]) is int
+            and type(cell[1]) is int
+            and type(cell[2]) is int
+            for cell in cells
+        )
+    ):
+        revision = native_catalog.release()
+        # The usual input omits the mover's current cell. Normalize that hole
+        # so consecutive turns on the same board share the physical masks.
+        position = actor.position
+        scope = frozenset(cells)
+        if (
+            type(position) is tuple
+            and len(position) == 3
+            and all(type(n) is int and -(1 << 31) <= n < (1 << 31) for n in position)
+            and position not in scope
+        ):
+            scope = scope.union((position,))
+        impassable, sterile = _walk_masks(
+            columns.map_id, columns.source_sha256, revision, scope
+        )
+        blocked = set(impassable)
+        blocked.update(sterile.difference(scripted_cells))
+        blocked.intersection_update(cells)
+        floors = _GROUND_MAP(columns.map_id, columns.source_sha256, revision)
+        if floors is not None:
+            blocked.update(cells.difference(floors, escape))
+        if native_catalog.release() != revision:
+            raise ValueError("Native walking publication changed during projection")
+        return blocked
+
     blocked = set()
     for cell in cells:
         matches = [row for row in columns.column(*cell[:2]) or () if row.z == cell[2]]

@@ -10,6 +10,7 @@ from .native_database import connection
 def load_authorities(runtime, store, monsters, *, viewer_id):
     from wakfu_server.spells import default_deck
     from wakfu_server.builds import catalog_indices
+    from wakfu_server.performance_profiler import PROFILER
 
     fight = runtime.fight
     registrations = getattr(fight, "native_summon_registrations", {})
@@ -21,7 +22,9 @@ def load_authorities(runtime, store, monsters, *, viewer_id):
     companion_ids = registered_companion_ids(fight)
     companions = {}
     characters, descriptors, decks, excluded = {}, {}, {}, {}
-    with connection(store) as db:
+    # Reopen the snapshot for each action. Timed effects and pet state can
+    # change even when the selected build and encounter sequence do not.
+    with PROFILER.span("combat.ai_turn.authorities"), connection(store) as db:
         db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         for identity, actor in sorted(fight.actors.items()):
             if identity in registrations:

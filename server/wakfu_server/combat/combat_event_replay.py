@@ -118,6 +118,9 @@ def _prefetch_replay_bytes(catalog, keys):
     limit = min(128, reader.backend.batch_size)
 
     def warm(batch):
+        batch = catalog._cold_prefetch_keys(batch)
+        if not batch:
+            return
         try:
             reader.get_many_bytes(batch)
         except CompiledBatchLimit:

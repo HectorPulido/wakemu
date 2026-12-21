@@ -368,6 +368,9 @@ class CharacterSessionMixin:
                     *self.state.packet,
                 )
             self.runtime.WORLD.leave(self.state.character["id"], self.state.generation)
+        from .session_announcements import clear_chat_pipes
+
+        clear_chat_pipes(self)
         self.state.selected = self.state.loaded = False
         self.state.hero_switch_pending = None
         self.state.character = None

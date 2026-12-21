@@ -13,17 +13,36 @@ internal sealed class NativeAmountForecast
     internal NativeAmountForecast(IEnumerable<Outcome> outcomes)
         => Outcomes=outcomes.Where(x=>x.Probability>0).GroupBy(x=>x.Amount)
             .Select(g=>new Outcome(g.Key,g.Sum(x=>x.Probability))).ToArray();
-    internal double Mean=>Outcomes.Sum(x=>x.Amount*x.Probability);
-    internal double Minimum=>Outcomes.Count==0?0:Outcomes.Min(x=>x.Amount);
-    internal double ProbabilityAtLeast(double amount)=>Outcomes.Where(x=>x.Amount>=amount).Sum(x=>x.Probability);
+    // Most fixed hits have just one or two distinct outcomes. Keep the
+    // normalized form without grouping or enumerating on every comparison.
+    private NativeAmountForecast(Outcome[] normalized) => Outcomes=normalized;
+    internal double Mean=>Outcomes.Count==1?Outcomes[0].Amount*Outcomes[0].Probability:Outcomes.Sum(x=>x.Amount*x.Probability);
+    internal double Minimum=>Outcomes.Count switch {0=>0,1=>Outcomes[0].Amount,_=>Outcomes.Min(x=>x.Amount)};
+    internal double ProbabilityAtLeast(double amount)
+    {
+        double total=0;
+        for(int i=0;i<Outcomes.Count;i++)
+            if(Outcomes[i].Amount>=amount)total+=Outcomes[i].Probability;
+        return total;
+    }
     internal NativeAmountForecast Map(Func<double,double> value)
-        => new(Outcomes.Select(x=>new Outcome(value(x.Amount),x.Probability)));
+    {
+        if(Outcomes.Count==1 && Outcomes[0].Probability==1)return Exact(value(Outcomes[0].Amount));
+        if(Outcomes.Count==2)
+        {
+            double first=value(Outcomes[0].Amount),second=value(Outcomes[1].Amount);
+            return first==second?new(new[]{new Outcome(first,Outcomes[0].Probability+Outcomes[1].Probability)})
+                :new(new[]{new Outcome(first,Outcomes[0].Probability),new Outcome(second,Outcomes[1].Probability)});
+        }
+        return new(Outcomes.Select(x=>new Outcome(value(x.Amount),x.Probability)));
+    }
     internal static NativeAmountForecast Exact(double value)=>new(new[]{new Outcome(value,1)});
     internal static NativeAmountForecast Rounded(float value,bool minimumOne)
     {
         if(!float.IsFinite(value))throw new ArgumentException("Nonfinite native amount");
         double lower=Math.Floor(value),fraction=value-lower;
         double Clamp(double number)=>minimumOne?Math.Max(1,number):number;
+        if(fraction==0||Clamp(lower)==Clamp(lower+1))return Exact(Clamp(lower));
         return new(new[]{new Outcome(Clamp(lower),1-fraction),new Outcome(Clamp(lower+1),fraction)});
     }
 }
@@ -33,7 +52,7 @@ internal static class NativeEffectAmounts
 {
     internal sealed record Descriptor(int Kind,int Value,int? HealingElement,double Probability,bool EligibilityKnown,bool SourceBindingKnown,bool TargetNotCarried);
     private static readonly ConditionalWeakTable<SpellEffect,Descriptor> Metadata=new();
-    internal static Descriptor? ReadDescriptor(JsonElement row)
+    internal static Descriptor? ReadDescriptor(JsonElement row,bool forecastFixedDamage=false)
     {
         bool hasBase=row.TryGetProperty("nativeBase",out var basis),hasHeal=row.TryGetProperty("nativeHealing",out var healing);
         if(!hasBase&&!hasHeal)return null;
@@ -42,12 +61,18 @@ internal static class NativeEffectAmounts
             ||!basis.GetProperty("kind").TryGetInt32(out int mode)||mode is <0 or >6
             ||!basis.GetProperty("value").TryGetInt32(out int value)||hasHeal!=(kind=="heal"))
             throw new ArgumentException("Invalid native amount descriptor");
-        // An unchanged classic damage row may carry an audited base hint.
-        // Its existing numeric value and geometry remain the legacy contract;
-        // it is not upgraded into a new typed health forecast implicitly.
+        // The bridge sends fixed damage with its original geometry. Use
+        // the native arithmetic only with matching, source-bound evidence.
+        // Geometry() deliberately keeps the original area in both modes.
         if(kind=="damage"&&mode==0&&!row.TryGetProperty("nativeHealthGeometry",out _)
             &&row.TryGetProperty("amount",out var oldAmount)&&oldAmount.TryGetInt32(out int constant)
-            &&constant==value&&constant>=0)return null;
+            &&constant==value&&constant>=0)
+        {
+            if(!forecastFixedDamage || !basis.TryGetProperty("sourceBindingKnown",out var sourceKnown)
+                ||sourceKnown.ValueKind!=JsonValueKind.True || !row.TryGetProperty("probability",out _)
+                ||!row.TryGetProperty("conditional",out var condition)
+                ||condition.ValueKind is not (JsonValueKind.True or JsonValueKind.False))return null;
+        }
         int? element=null;
         if(hasHeal)
         {
@@ -124,8 +149,35 @@ internal static class NativeEffectAmounts
         if(!Metadata.TryGetValue(row,out var descriptor)||!descriptor.EligibilityKnown&&!descriptor.TargetNotCarried)return null;
         if(descriptor.TargetNotCarried&&target.NativeIsCarried!=false)return null;
         if(!descriptor.SourceBindingKnown)return null;
+        // PB75 blocks spell-bound health effects on this recipient. State
+        // callbacks and non-health siblings have separate native execution.
+        if(target.NativeProperty75)return NativeAmountForecast.Exact(0);
         try
         {
+            NativeAmountForecast? Damage(double basis)
+            {
+                var element=SemanticRows.NativeElementOf(row,(ElementType)row.Element);
+                if(!NativeDamageCalculator.TryEstimate(basis+bonus,element,source,target,row,out double raw))return null;
+                var damage=NativeAmountForecast.Rounded((float)raw,true);
+                if(row.NativeDamageFlags.Contains(2))return damage;
+                if(target.NativeStats==null||!target.NativeStats.TryGetValue(87,out int block))return null;
+                if(block<=0)return damage;
+                static double Blocked(double amount)=>Math.Ceiling((float)((float)amount*0.8f));
+                if(block>=100)return damage.Map(Blocked);
+                double probability=block/100.0;
+                return new NativeAmountForecast(damage.Outcomes.SelectMany(x=>new[]{
+                    new NativeAmountForecast.Outcome(x.Amount,x.Probability*(1-probability)),
+                    new NativeAmountForecast.Outcome(Blocked(x.Amount),x.Probability*probability)}));
+            }
+            if(descriptor.Kind==0&&descriptor.HealingElement==null&&descriptor.Probability==1)
+            {
+                if(descriptor.Value<0)return null;
+                var damage=Damage(descriptor.Value);
+                if(damage==null)return null;
+                for(int i=0;i<damage.Outcomes.Count;i++)
+                    if(damage.Outcomes[i].Amount>int.MaxValue)return null;
+                return damage;
+            }
             var bases=Base(descriptor.Kind,descriptor.Value,source,target,descriptor.HealingElement!=null);
             var outcomes=new List<NativeAmountForecast.Outcome>();
             foreach(var item in bases.Outcomes)
@@ -139,17 +191,9 @@ internal static class NativeEffectAmounts
                 }
                 else
                 {
-                    var damageElement=SemanticRows.NativeElementOf(row,(ElementType)row.Element);
-                    if(!NativeDamageCalculator.TryEstimate(item.Amount+bonus,damageElement,source,target,row,out double raw))return null;
-                    next=NativeAmountForecast.Rounded((float)raw,true);
-                    if(!row.NativeDamageFlags.Contains(2))
-                    {
-                        if(target.NativeStats==null||!target.NativeStats.TryGetValue(87,out int block))return null;
-                        double probability=Math.Clamp(block,0,100)/100.0;
-                        next=new NativeAmountForecast(next.Outcomes.SelectMany(x=>new[]{
-                            new NativeAmountForecast.Outcome(x.Amount,x.Probability*(1-probability)),
-                            new NativeAmountForecast.Outcome(Math.Ceiling((float)((float)x.Amount*0.8f)),x.Probability*probability)}));
-                    }
+                    var damage=Damage(item.Amount);
+                    if(damage==null)return null;
+                    next=damage;
                 }
                 outcomes.AddRange(next.Outcomes.Select(x=>new NativeAmountForecast.Outcome(x.Amount,x.Probability*item.Probability)));
             }

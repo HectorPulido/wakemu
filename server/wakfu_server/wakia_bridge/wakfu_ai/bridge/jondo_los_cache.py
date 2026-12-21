@@ -1,6 +1,7 @@
 """Bounded content reuse of advisory LOS, never a native casting certificate."""
 from collections import OrderedDict
 from threading import RLock
+from struct import Struct, error as StructError
 from time import perf_counter
 from weakref import WeakKeyDictionary
 from types import FunctionType
@@ -13,6 +14,8 @@ from wakfu_server import native_catalog as _catalog
 _OWNERS = WeakKeyDictionary()
 _OWNERS_LOCK = RLock()
 _MISSING = object()
+_POINT = Struct("<ii")
+_HAS_TOPOLOGY = _world_los._has_native_topology
 
 
 def cache_for_oracle(oracle, source):
@@ -37,6 +40,13 @@ def cache_for_oracle(oracle, source):
             "catalogRevision",
         )
     )
+    # A shared turn creates a fresh oracle for each publication. One scoped
+    # owner keeps verified scalar facts reusable until that turn exits.
+    from ..planning.turn_continuation import current
+
+    holder = current()
+    if holder is not None and holder.publication_required:
+        oracle = holder
     try:
         with _OWNERS_LOCK:
             existing = _OWNERS.get(oracle)
@@ -201,6 +211,8 @@ class _AdvisoryLosSession(AdvisoryLosCache):
         self._readers_known = parent._readers_known
         self._published = False
         self._prepared_keys = []
+        self._forward_domain = None
+        self._threat_domain = None
 
     def _key_permitted(self, map_id, walkable, prepared):
         """Key construction only: MISS uses the original fresh World reader.
@@ -255,8 +267,11 @@ def _xyz(value):
     return (
         type(value) is tuple
         and len(value) == 3
-        and all(type(number) is int for number in value)
-        and all(-(1 << 31) <= number < (1 << 31) for number in value[:2])
+        and type(value[0]) is int
+        and type(value[1]) is int
+        and type(value[2]) is int
+        and -(1 << 31) <= value[0] < (1 << 31)
+        and -(1 << 31) <= value[1] < (1 << 31)
         and -32768 <= value[2] < 32768
     )
 
@@ -321,14 +336,19 @@ def _world_scene(
         count += len(cells)
         if count > 4096:
             return None
-        if any(
-            type(cell) not in (tuple, list)
-            or len(cell) != 2
-            or any(type(value) is not int for value in cell)
-            for cell in cells
-        ):
-            return None
-        bodies.append((identity, frozenset(tuple(cell) for cell in cells)))
+        # Usually a single native XY tuple. Validate each fresh body without
+        # building nested iterators per actor per ray. Freeze mutable inputs.
+        tuples_only = True
+        for cell in cells:
+            if type(cell) is not tuple:
+                if type(cell) is not list:
+                    return None
+                tuples_only = False
+            if len(cell) != 2 or type(cell[0]) is not int or type(cell[1]) is not int:
+                return None
+        bodies.append(
+            (identity, frozenset(cells if tuples_only else map(tuple, cells)))
+        )
     # Source exclusions/projected footprints vary by directed ray. Keep those
     # in its query key so reverse rays share one immutable per-origin scene.
     return (
@@ -357,7 +377,9 @@ def read_advisory(
     if prepared_geometry is not None:
         kwargs["prepared_geometry"] = prepared_geometry
     if static_rays_observer is not None:
+        # A boolean hit cannot testify that both static rays were blocked.
         kwargs["static_rays_observer"] = static_rays_observer
+        return reader(map_id, source, target, fight, **kwargs)
     if type(cache) not in (AdvisoryLosCache, _AdvisoryLosSession):
         return reader(map_id, source, target, fight, **kwargs)
     started = perf_counter()
@@ -408,6 +430,34 @@ def read_advisory(
         except (ValueError, TypeError, KeyError, AttributeError):
             # Unknown/custom inputs keep the unchanged strict reader path.
             candidate = None
+    return _read_ray(
+        cache,
+        map_id,
+        source,
+        target,
+        fight,
+        prepared_geometry,
+        reader,
+        kwargs,
+        candidate,
+        prepared_value if candidate is not None else None,
+        started,
+    )
+
+
+def _read_ray(
+    cache,
+    map_id,
+    source,
+    target,
+    fight,
+    prepared_geometry,
+    reader,
+    kwargs,
+    candidate,
+    prepared_value,
+    started,
+):
     if candidate is not None:
         scene, query, units, query_units = candidate
         known = cache._find(scene, query)
@@ -439,3 +489,330 @@ def read_advisory(
     if candidate is not None:
         cache._store(scene, query, value, units, query_units)
     return value
+
+
+def _point_domain(cache, map_id, permitted, centers):
+    from .jondo_los import _KNOWN_RAY, _KNOWN_STATIC_RAY, _KNOWN_CATALOG_EXISTS
+
+    if (
+        len(permitted) > 4096
+        or len(centers) > 512
+        or _native_ray.cast_rays is not _KNOWN_RAY
+        or _native_ray.static_ray is not _KNOWN_STATIC_RAY
+        or _catalog.exists is not _KNOWN_CATALOG_EXISTS
+        or _world_los._has_native_topology is not _HAS_TOPOLOGY
+        or not _HAS_TOPOLOGY(map_id)
+    ):
+        return None
+    domain = cache._forward_domain
+    if domain is None or domain[0] is not permitted:
+        domain = permitted, b"".join(_POINT.pack(*xy) for xy in permitted)
+        cache._forward_domain = domain
+    return domain[1]
+
+
+def _point_batch(
+    cache, map_id, generation, permitted, centers, targets, source, projected, ignored
+):
+    """The caller checked exact actor centers, source exclusions and terrain."""
+    if not 8 <= len(targets) <= 64:
+        return None
+    domain = _point_domain(cache, map_id, permitted, centers)
+    if domain is None:
+        return None
+    endpoints = {}
+    for target in targets:
+        if not _xyz(target):
+            continue
+        actor = centers.get(target[:2])
+        if actor is None:
+            endpoints[target] = 0
+        elif actor.position == target:
+            endpoints[target] = actor.native_los_height
+    blocked = [
+        xy
+        for xy, actor in centers.items()
+        if projected[actor.id] and actor.native_obstacle_id not in ignored
+    ]
+    return _native_ray.forward_points(
+        map_id,
+        generation,
+        source.position,
+        source.native_los_height,
+        endpoints,
+        domain,
+        blocked,
+    )
+
+
+def _threat_visibility(
+    cache,
+    map_id,
+    fight,
+    bodies,
+    prepared,
+    permitted,
+    scene,
+    units,
+    centers,
+    traveler,
+    reachable,
+    threats,
+    reverse,
+):
+    """Group enemy rays only across views that move the same point target."""
+    from wakfu_server.combat_los_geometry import prepared_permitted_xy
+    from .jondo_los import _KNOWN_READER, _project_blockers
+    from ..native.native_deadline import check
+
+    if (
+        not 8 <= len(reachable) <= 64
+        or not 1 <= len(threats) <= 64
+        or traveler.position not in reachable
+        or getattr(traveler, "native_carried_actor_id", None) is not None
+        or getattr(traveler, "native_carrier_id", None) is not None
+    ):
+        return
+    domain = _point_domain(cache, map_id, permitted, centers)
+    if domain is None:
+        return
+    generation, terrain, actors, ignored = scene
+    fixed = tuple(row for row in actors if row[0] != traveler.id)
+    # Validate all stationary occupants, affiliations and QK exclusions anew
+    # after each private view. Only the traveler's position may differ.
+    key = (
+        generation,
+        terrain,
+        fixed,
+        ignored,
+        tuple(fight.native_qi_visibility_ignored_slots),
+        traveler.id,
+        traveler.native_los_height,
+        traveler.native_obstacle_id,
+    )
+    group = cache._threat_domain
+    if group is None or group[0] != key:
+        occupied = {row[1][:2] for row in fixed}
+        endpoints = {
+            cell: traveler.native_los_height
+            for cell in reachable
+            if _xyz(cell) and cell[:2] not in occupied
+        }
+        group = key, endpoints, {}
+        cache._threat_domain = group
+    _, endpoints, batches = group
+    target = traveler.position
+    if target not in endpoints:
+        return
+
+    def read(map_id, enemy, target, view, **options):
+        if (
+            prepared_permitted_xy(prepared, map_id=map_id, walkable=view.walkable)
+            is permitted
+        ):
+            if enemy not in batches:
+                # Raster.check and the scalar Sf reader both exclude endpoint
+                # XYs from dynamic probes. A point traveler cannot occlude its
+                # own endpoint, and its former location is now vacant.
+                blocked = [
+                    xy
+                    for xy, who in centers.items()
+                    if who is not traveler
+                    and projected[who.id]
+                    and who.native_obstacle_id not in ignored
+                ]
+                batches[enemy] = _native_ray.forward_points(
+                    map_id,
+                    generation,
+                    enemy,
+                    attacker.native_los_height,
+                    endpoints,
+                    domain,
+                    blocked,
+                )
+            values = batches[enemy]
+            if values is not None and target in values:
+                return values[target]
+        return _KNOWN_READER(map_id, enemy, target, view, **options)
+
+    for enemy in threats:
+        check()
+        attacker = centers.get(enemy[:2])
+        if attacker is None or attacker is traveler or attacker.position != enemy:
+            continue
+        started = perf_counter()
+        exclusions, projected = _project_blockers(fight, attacker, bodies)
+        # Match the original directed query key, including the actual target
+        # body for this origin. Full cache hits require no native work.
+        footprints = frozenset((i, frozenset(cells)) for i, cells in projected.items())
+        count = sum(map(len, projected.values()))
+        if units + count > cache.max_units:
+            continue
+        query = (enemy, target, footprints, exclusions)
+        reverse[enemy] = _read_ray(
+            cache,
+            map_id,
+            enemy,
+            target,
+            fight,
+            prepared,
+            read,
+            dict(blocking_footprints=projected, prepared_geometry=prepared),
+            (scene, query, units, count),
+            permitted,
+            started,
+        )
+
+
+def forward_visibility(
+    cache,
+    map_id,
+    origin,
+    targets,
+    fight,
+    bodies,
+    prepared,
+    *,
+    threats=(),
+    reachable=(),
+    reverse=None,
+):
+    """Share one point-actor scene across forward rays of a private origin.
+
+    Only the snapshot builder calls this, before tackle or any other callback.
+    Reverse rays can share that scene. Side cells and receipts stay scalar.
+    """
+    from wakfu_server.combat_state import Actor, Fight
+    from .jondo_los import _KNOWN_READER, _project_blockers
+    from ..native.native_deadline import check
+
+    if (
+        type(cache) is not _AdvisoryLosSession
+        or not cache._readers_known
+        or cache._reader is not _KNOWN_READER
+        or _world_los.authoritative_visible is not _KNOWN_READER
+        or cache._reader_functions
+        != (_native_ray.cast_rays, _native_ray.static_ray, _catalog.exists)
+        or type(fight) is not Fight
+        or type(fight.actors) is not dict
+        or type(fight.walkable) is not frozenset
+        or not _xyz(origin)
+        or type(map_id) is not int
+        or len(targets) < 4
+    ):
+        return {}
+    started = perf_counter()
+    try:
+        generation = _native_ray.sealed_generation(map_id)
+        if generation is None or generation.release != cache.catalog_revision:
+            return {}
+        # Ambiguous XY, stacked elevations or side targets need the individual
+        # endpoint height lookup. Never infer a missing actor's height.
+        centers = {}
+        for identity, actor in fight.actors.items():
+            if type(actor) is not Actor or type(actor.hp) is not int:
+                return {}
+            if actor.hp <= 0:
+                continue
+            position = actor.position
+            if not _xyz(position) or bodies.get(identity) != (position[:2],):
+                return {}
+            if position[:2] in centers:
+                return {}
+            centers[position[:2]] = actor
+        source = centers.get(origin[:2])
+        if source is None or source.position != origin:
+            return {}
+        ignored, projected = _project_blockers(fight, source, bodies)
+        permitted = cache._key_permitted(map_id, fight.walkable, prepared)
+        context = _world_scene(
+            map_id, fight, projected, prepared, ignored, permitted=permitted
+        )
+        if context is None:
+            return {}
+        scene, dynamic, units, query_units = context
+        if units + query_units > cache.max_units:
+            return {}
+        scene = (generation, cache._canonical_terrain(scene[0]), *scene[1:])
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return {}
+    kwargs = dict(blocking_footprints=projected, prepared_geometry=prepared)
+    batch = _MISSING
+
+    def read(map_id, source_cell, target, view, **options):
+        nonlocal batch
+        from wakfu_server.combat_los_geometry import prepared_permitted_xy
+
+        # A fully cached origin does no speculative work. Each miss still
+        # verifies the exact terrain before consuming any grouped evidence.
+        if (
+            prepared_permitted_xy(prepared, map_id=map_id, walkable=view.walkable)
+            is permitted
+        ):
+            if batch is _MISSING:
+                try:
+                    batch = _point_batch(
+                        cache,
+                        map_id,
+                        generation,
+                        permitted,
+                        centers,
+                        targets,
+                        source,
+                        projected,
+                        scene[-1],
+                    )
+                except (ValueError, TypeError, KeyError, AttributeError, StructError):
+                    batch = None
+            if batch is not None and target in batch:
+                return batch[target]
+        return _KNOWN_READER(map_id, source_cell, target, view, **options)
+
+    values = {}
+    cache.key_ms += (perf_counter() - started) * 1000
+    for target in targets:
+        check()
+        if not _xyz(target):
+            continue
+        endpoint = centers.get(target[:2])
+        if endpoint is not None and endpoint.position != target:
+            continue
+        candidate = scene, (origin, target, *dynamic), units, query_units
+        try:
+            values[target] = _read_ray(
+                cache,
+                map_id,
+                origin,
+                target,
+                fight,
+                prepared,
+                read,
+                kwargs,
+                candidate,
+                permitted,
+                perf_counter(),
+            )
+        except (ValueError, TypeError, KeyError):
+            # Same unknown outcome as the original per-ray snapshot loop.
+            values[target] = None
+    if reverse is not None:
+        try:
+            _threat_visibility(
+                cache,
+                map_id,
+                fight,
+                bodies,
+                prepared,
+                permitted,
+                scene,
+                units,
+                centers,
+                source,
+                reachable,
+                threats,
+                reverse,
+            )
+        except (ValueError, TypeError, KeyError, AttributeError, StructError):
+            # Missing observations retain the snapshot's scalar fallback.
+            pass
+    return values

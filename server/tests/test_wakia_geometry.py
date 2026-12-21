@@ -12,6 +12,7 @@ from wakfu_server.wakia_bridge.wakfu_ai.bridge.jondo_geometry import (
     body_extra_cells,
 )
 from wakfu_server.wakia_bridge.wakfu_ai.bridge.jondo_snapshot import _reachable
+from wakfu_server.wakia_bridge.wakfu_ai.bridge.jondo_aoe_los import inverse_aoe_pairs
 
 
 class GeometryProjectionTests(unittest.TestCase):
@@ -23,6 +24,33 @@ class GeometryProjectionTests(unittest.TestCase):
 
     def project(self, *, revision="catalog-a"):
         return self.cache.get(self.walkable, self.edges, catalog_revision=revision)
+
+    def test_frozen_repeat_skips_snapshot_without_pinning_terrain_or_ignoring_eviction(
+        self,
+    ):
+        from wakfu_server.combat_geometry_snapshot import ImmutableTerrainSet
+        from wakfu_server.wakia_bridge.wakfu_ai.bridge import jondo_geometry
+
+        cache = GeometryProjectionCache(max_entries=1)
+        cells = ImmutableTerrainSet(self.walkable)
+        edges = ImmutableTerrainSet(self.edges)
+        original = cache.get(cells, edges, catalog_revision="one")
+
+        class NoSnapshot(frozenset):
+            def __new__(cls, *args):
+                raise AssertionError("Repeated immutable terrain was copied")
+
+        with patch.object(jondo_geometry, "frozenset", NoSnapshot, create=True):
+            self.assertIs(cache.get(cells, edges, catalog_revision="one"), original)
+        other = cache.get(cells, edges, catalog_revision="two")
+        self.assertIsNot(other, original)
+        self.assertIsNot(cache.get(cells, edges, catalog_revision="one"), original)
+        shorter = ImmutableTerrainSet([self.edges[0]])
+        changed = cache.get(cells, shorter, catalog_revision="one")
+        self.assertEqual(changed.edges, (self.edges[0],))
+        references = weakref.ref(cells), weakref.ref(shorter)
+        del cells, shorter
+        self.assertTrue(all(reference() is None for reference in references))
 
     def test_same_exact_topology_reuses_dense_ordered_directed_projection(self):
         projection = self.project()
@@ -36,6 +64,48 @@ class GeometryProjectionTests(unittest.TestCase):
         for value in (projection.indices, projection.adjacency):
             with self.assertRaises(TypeError):
                 value[self.a] = ()
+
+    def test_native_aoe_inverts_each_column_once_and_measures_floors_separately(self):
+        lower, upper = (1, 0, -1), (1, 0, 2)
+        high_target = (2, 0, 1)
+        self.walkable.update((lower, upper, high_target))
+        geometry = self.project()
+        actors = [
+            dict(id=1, team=0, hp=10, cell=geometry.indices[self.a]),
+            dict(
+                id=2,
+                team=1,
+                hp=10,
+                cell=geometry.indices[self.c],
+                extraCells=[geometry.indices[high_target]],
+            ),
+        ]
+        row = dict(target="enemy", nativeInArea=True, fixedCells=[(1, 0), (0, 0)])
+        spell = dict(needsLineOfSight=True, maxRange=5, rows=[row])
+
+        def aims(known=(), **limits):
+            pairs = inverse_aoe_pairs(
+                [spell],
+                actors,
+                geometry.cells,
+                geometry.indices,
+                [self.a],
+                {self.c, high_target, *known},
+                actor_id=1,
+                deadline=float("inf"),
+                xy_indices=geometry.xy_indices,
+                **limits
+            )
+            return [center for origin, center in pairs if origin == self.a]
+
+        self.assertEqual(aims(), [self.b])
+        row.update(nativeAreaCenterOnCaster=False, nativeAreaUseTargetRadius=True)
+        self.assertEqual(aims(), [lower, self.b, upper])
+        self.assertEqual(aims(known=[self.b]), [lower, upper])
+        self.assertEqual(aims(max_work=1), [lower])
+        self.assertEqual(aims(max_pairs=2), [lower, self.b])
+        spell["needsLineOfSight"] = False
+        self.assertEqual(aims(), [])
 
     def test_in_place_walkable_and_edge_mutation_never_reuses_stale_projection(self):
         original = self.project()
@@ -80,6 +150,31 @@ class GeometryProjectionTests(unittest.TestCase):
                 self.cache.get(
                     self.walkable, invalid_edges, catalog_revision="catalog-a"
                 )
+
+    def test_carrier_position_view_keeps_private_pair_and_rejects_stale_inputs(self):
+        from wakfu_server.combat_carrying import NativeCarryPair, carrying_relations
+        from wakfu_server.wakia_bridge.wakfu_ai.bridge.jondo_snapshot import (
+            _position_view,
+        )
+
+        carrier = SimpleNamespace(
+            id=1, position=self.a, direction=2, native_carried_actor_id=2
+        )
+        rider = SimpleNamespace(id=2, position=self.a, direction=3, native_carrier_id=1)
+        pair = NativeCarryPair(1, 2, self.a, 3, 2, 88)
+        fight = SimpleNamespace(
+            actors={1: carrier, 2: rider}, native_carry_pairs={1: pair}
+        )
+        private, moved = _position_view(fight, carrier, self.b)
+        self.assertTrue(carrying_relations(private, moved)["is_carrying"])
+        self.assertTrue(carrying_relations(private, private.actors[2])["is_carried"])
+        self.assertEqual(private.actors[2].position, self.b)
+        self.assertEqual(
+            (rider.position, carrier.position, pair.position), (self.a,) * 3
+        )
+        rider.direction = 4
+        with self.assertRaisesRegex(ValueError, "Stale native reciprocal"):
+            _position_view(fight, carrier, self.c)
 
     def test_dynamic_portals_and_actor_occupancy_do_not_modify_or_enter_the_static_cache(
         self,

@@ -295,7 +295,8 @@ def frozen_birth_count(db, event, entity_kind):
 def _geometry(revision, map_id, region_id):
     """Use ordinary planner's exact region/walkmesh and bidirectional edges."""
     from wakfu_server.planting_cells import cells
-    from wakfu_server.combat_terrain import map_geometry
+    from wakfu_server.combat_geometry import published_geometry
+    from wakfu_server.ecology_admin_planner import habitat_adjacency
 
     surfaces = {
         (x, y, row["z"])
@@ -303,14 +304,9 @@ def _geometry(revision, map_id, region_id):
         for row in rows
         if row["region_id"] == region_id
     }
-    geometry = map_geometry(map_id)
-    positions = surfaces.intersection(tuple(p) for p in geometry["cells"])
-    edges = {(tuple(a), tuple(b)) for a, b in geometry.get("edges", ())}
-    adjacency = {point: [] for point in positions}
-    for start, end in edges:
-        if start in positions and end in positions and (end, start) in edges:
-            adjacency[start].append(end)
-    return tuple(sorted(positions)), {p: tuple(sorted(v)) for p, v in adjacency.items()}
+    geometry = published_geometry(map_id)
+    positions = tuple(sorted(surfaces.intersection(geometry.cells)))
+    return positions, habitat_adjacency(geometry, positions)
 
 
 def _scene_cells(db, map_id, instance_id):
@@ -365,7 +361,9 @@ def plan(db, event, profile, policy, *, taken):
     expected_family = (
         "monster_destroy"
         if policy["native_type"] == 5
-        else "group_defeat" if policy["native_type"] == 7 else "monster_defeat"
+        else "group_defeat"
+        if policy["native_type"] == 7
+        else "monster_defeat"
     )
     if (
         policy["policy_contract"] != CONTRACT

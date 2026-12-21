@@ -228,7 +228,9 @@ def prepare_retirements(fight):
         return None
     if getattr(fight, "_resolution_depth", 0) != 0:
         raise ValueError("Summon retirement cannot run inside a nested effect chain")
-    preview = deepcopy(fight)
+    from .combat_preview_copy import scalar_actor_memo
+
+    preview = deepcopy(fight, scalar_actor_memo(fight))
     retired = tuple(
         actor_id for actor_id in candidates if _retire_one(preview, actor_id)
     )

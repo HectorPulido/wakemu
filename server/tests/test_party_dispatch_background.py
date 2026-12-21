@@ -39,7 +39,8 @@ class PartyRefreshBackgroundTests(unittest.TestCase):
         parties = self.parties()
         rows = [dict(party_id=11, anchor=101), dict(party_id=22, anchor=202)]
 
-        def publish(party_id):
+        def publish(party_id, *, periodic):
+            self.assertTrue(periodic)
             if party_id == 11:
                 raise party_dispatch.PartySnapshotUnavailable(11, 303, 404)
             return True

@@ -50,7 +50,7 @@ def prepare_los_geometry(map_id, walkable):
 
 
 def prepared_permitted_xy(token, *, map_id, walkable):
-    """Check object ownership and current C-level set equality on every use."""
+    """Recheck ownership and mutable terrain contents on every use."""
     if type(token) is not PreparedLosGeometry:
         return None
     with _LOCK:
@@ -61,7 +61,9 @@ def prepared_permitted_xy(token, *, map_id, walkable):
         or map_id != facts.map_id
         or walkable is not facts.walkable
         or type(walkable) not in (set, frozenset)
-        or walkable != facts.cells
+        # The same frozen set cannot have changed. Comparing thousands of
+        # cells per ray is only necessary for a separate mutable source.
+        or (walkable is not facts.cells and walkable != facts.cells)
     ):
         return None
     return facts.permitted_xy

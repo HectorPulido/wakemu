@@ -6,9 +6,11 @@ caller: neither eVn.aZR (catalogue 'variant') nor seven target_masks are
 translated here. The latter also contain event/state filters.
 """
 import re
+import struct
 from functools import lru_cache
 from .combat_area_geometry import (
     native_area_shape,
+    native_area_rotation,
     oriented_area_offsets,
     oriented_area_offset_set,
     native_area_contains,
@@ -106,7 +108,7 @@ def _isotropic_offsets(kind, description):
     )
 
 
-from .combat_effect_area_targets import target_available
+from .combat_effect_area_targets import NativeAreaTarget, target_available
 
 
 def target_relation(caster, target):
@@ -114,6 +116,133 @@ def target_relation(caster, target):
     if target.id == caster.id:
         return "self"
     return "ally" if target.team == caster.team else "enemy"
+
+
+def _all_native_targets(_actor):
+    return True
+
+
+_AVAILABLE = target_available
+_RELATION = target_relation
+_CONTAINS = native_area_contains
+_OFFSET = struct.Struct(">ii")
+_FOOTPRINT = struct.Struct(">iib")
+_MAX_BATCH = 4096
+
+
+@lru_cache(maxsize=64)
+def _packed_offsets(offsets):
+    # Cache only immutable raw coordinates, never actors, positions or decisions.
+    return b"".join(_OFFSET.pack(x, y) for x, y in offsets)
+
+
+def _plain_xy(point):
+    return (
+        type(point) is tuple
+        and len(point) >= 2
+        and type(point[0]) is int
+        and type(point[1]) is int
+        and -(1 << 31) <= point[0] < 1 << 31
+        and -(1 << 31) <= point[1] < 1 << 31
+    )
+
+
+def _batch_membership(
+    effect,
+    caster,
+    center,
+    actors,
+    shape,
+    offsets,
+    orientation,
+    native_radius,
+    available,
+):
+    """Only batch callback-free reads. The normal selector owns every policy."""
+    from wakfu_server.spatial_native import KERNELS_ENABLED, kernel_call
+
+    if not KERNELS_ENABLED:
+        return None
+    from .combat_state import Actor
+    from .combat_static_catalogs import ImmutableCatalog
+
+    if (
+        (available is not _all_native_targets and available is not _AVAILABLE)
+        or target_relation is not _RELATION
+        or native_area_contains is not _CONTAINS
+        or type(native_radius) is not bool
+        or (type(caster) is not Actor and type(caster) is not NativeAreaTarget)
+        or Actor.__getattribute__ is not object.__getattribute__
+        or NativeAreaTarget.__getattribute__ is not object.__getattribute__
+        or type(caster.id) is not int
+        or type(caster.team) is not int
+        or not _plain_xy(center)
+    ):
+        return None
+    rotation = (1, 0)
+    if shape is not None:
+        # A custom reader can change its geometry on every membership query.
+        if type(effect) is not dict and type(effect) is not ImmutableCatalog:
+            return None
+        if (
+            type(effect.get("area_class")) is not str
+            or type(effect.get("area_native")) is not str
+        ):
+            return None
+        if effect["area_class"] in ("anE", "anJ") and "native_area_points" in effect:
+            points = effect["native_area_points"]
+            if (type(points) is not list and type(points) is not tuple) or any(
+                type(point) is not tuple and type(point) is not list for point in points
+            ):
+                return None
+        offsets, isotropic = shape
+        if not isotropic:
+            reference = caster.position if orientation is None else orientation
+            if (
+                not _plain_xy(reference)
+                or type(caster.direction) is not int
+                or not 0 <= caster.direction < 8
+            ):
+                return None
+            rotation = native_area_rotation(center, reference, caster.direction)
+    if len(offsets) > _MAX_BATCH:
+        return None
+    footprints = bytearray(len(actors) * _FOOTPRINT.size)
+    try:
+        for index, actor in enumerate(actors):
+            if type(actor) is not Actor and type(actor) is not NativeAreaTarget:
+                return None
+            position = actor.position
+            radius = actor.physical_radius if native_radius else 0
+            if (
+                type(actor.id) is not int
+                or type(actor.team) is not int
+                or (
+                    available is _AVAILABLE
+                    and type(actor) is Actor
+                    and type(actor.hp) is not int
+                )
+                or not _plain_xy(position)
+                or type(radius) is not int
+            ):
+                return None
+            _FOOTPRINT.pack_into(
+                footprints, index * _FOOTPRINT.size, position[0], position[1], radius
+            )
+        raw = _packed_offsets(offsets)
+    except struct.error:
+        # Preserve Python's error order, including unavailable actors.
+        return None
+    result = kernel_call(
+        120, buffers=(raw, bytes(footprints)), integers=(*center[:2], *rotation)
+    )
+    if (
+        type(result) is not bytes
+        or len(result) != len(actors)
+        or result.strip(b"\x00\x01")
+    ):
+        return None
+    return result
 
 
 def select_effect_targets(
@@ -138,6 +267,31 @@ def select_effect_targets(
     available = target_available if available is None else available
     shape = native_area_shape(effect)
     offsets = None if shape is not None else area_offsets(effect)
+    # Small populations and simple point queries are cheaper without packing.
+    if (
+        type(actors) is tuple
+        and (16 if shape is not None else 64) <= len(actors) <= _MAX_BATCH
+        and (shape is not None or native_radius is True)
+    ):
+        membership = _batch_membership(
+            effect,
+            caster,
+            center,
+            actors,
+            shape,
+            offsets,
+            orientation,
+            native_radius,
+            available,
+        )
+        if membership is not None:
+            return tuple(
+                actor
+                for actor, inside in zip(actors, membership)
+                if available(actor)
+                and inside
+                and target_relation(caster, actor) in relations
+            )
 
     def inside(actor):
         if shape is not None:
@@ -372,7 +526,7 @@ def select_native_effect_targets(
             native_radius=selector is not None,
             # faH enumerates the supplied PV collection and applies fcE;
             # eZR.i owns the later corpse gate. HP is not that collection.
-            available=lambda _actor: True,
+            available=_all_native_targets,
         )
     else:
         candidates = tuple(

@@ -1,6 +1,6 @@
 """The World-owned selector remains usable without the legacy AI service."""
 
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import importlib.util
 import io
 import json
@@ -17,6 +17,22 @@ SPEC.loader.exec_module(CLI)
 
 
 class WakIASelectorCliTests(unittest.TestCase):
+    def test_wrapper_accepts_only_supported_backend_names(self):
+        spec = importlib.util.spec_from_file_location(
+            "wakia_wrapper", SOURCE.parents[2] / "tools/ai_backend.py"
+        )
+        wrapper = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wrapper)
+        with patch.object(wrapper.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            for backend in ("jondo", "wakia"):
+                self.assertEqual(wrapper.main(["--use", backend]), 0)
+                command = run.call_args.args[0]
+                self.assertEqual(command[command.index("--health-host") + 1], "wakia")
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                wrapper.main(["--use", "current"])
+            self.assertEqual(run.call_count, 2)
+
     def test_alias_persists_compatible_identity_and_status(self):
         with tempfile.TemporaryDirectory() as directory:
             config = Path(directory) / "ai-backend.json"

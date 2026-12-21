@@ -167,7 +167,9 @@ class RuntimeMessages:
             adopt_fight(fight, self.fight)
             self.fight = fight
             return delivery
-        candidate_fight = deepcopy(fight)
+        from .combat_preview_copy import scalar_actor_memo
+
+        candidate_fight = deepcopy(fight, scalar_actor_memo(fight))
         candidate = deepcopy(self, {id(self.fight): candidate_fight})
         candidate.fight = candidate_fight
         candidate.action_id = action_id
@@ -194,17 +196,16 @@ class RuntimeMessages:
                 opcode == 12727
                 and len(payload) == 21
                 and payload[-1] == 2
-                and self.awaiting_ack is not None
-                and getattr(self, "native_timeline_restore_pending_turn", None)
-                == self.fight.turn_id
+                and self.fight.phase == "active"
             ):
-                # aTS can finish after the previous turn's ACK. Only this
-                # handoff may carry the pending fem.eu animation callbacks.
+                # aTS can finish after the turn ACK even for a death delivered
+                # by an earlier cast, before the ACK barrier exists. Accumulate
+                # these markers until the first live timeline handoff.
                 identity = struct.unpack_from(">q", payload, 12)[0]
                 if identity in getattr(self.fight, "native_summon_retirements", {}):
-                    self.__dict__.setdefault("_pending_summon_animations", set()).add(
-                        identity
-                    )
+                    self._pending_summon_animations = getattr(
+                        self, "_pending_summon_animations", frozenset()
+                    ) | {identity}
 
     def _arm_turn(self):
         from .combat_turn_duration import current_turn_duration
@@ -1073,6 +1074,15 @@ class RuntimeMessages:
         )
         if automatic:
             self.fight.end_automatic_npc_turn(actor_id, global_turn)
+        elif (
+            actor.controlled
+            and (owner := effective_input_owner(self.fight, self.fight.current))
+            is not None
+        ):
+            # A transfer can expire during END. The server already owned this
+            # boundary and the actor/turn check above ruled out advancement.
+            # Finish through the restored owner without replaying END effects.
+            self.fight.end_turn(owner, actor_id, actor.turn_count)
         else:
             self.fight.end_server_turn(actor_id, global_turn)
         packets = (

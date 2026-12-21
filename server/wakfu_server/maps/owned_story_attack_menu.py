@@ -44,11 +44,16 @@ def manual_attack_updates(members):
     )
 
 
+def can_batch_public_spawn(first):
+    """Only these public groups have no post-spawn menu or ownership queries."""
+    return first.get("instance_id") == 0 and first.get("map_id") != 943
+
+
 def group_packets(runtime, members, *, group_id):
     """Keep the spawn first. The client reapplies breed defaults during spawn."""
     members = tuple(members)
     spawn = ((12608, runtime.owned_scene_spawn_group(members, group_id=group_id)),)
-    if not members:
+    if not members or can_batch_public_spawn(members[0]):
         return spawn
     if not members[0].get("instance_id"):
         if members[0].get("map_id") == 943:
@@ -80,3 +85,6 @@ def group_packets(runtime, members, *, group_id):
         return spawn
 
     return spawn + updates
+
+
+_NATIVE_GROUP_PACKETS = group_packets

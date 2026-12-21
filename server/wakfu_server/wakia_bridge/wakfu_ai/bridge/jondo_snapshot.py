@@ -17,7 +17,7 @@ _MECHANIC_MONSTERS = frozenset(
 _MECHANIC_AREAS = frozenset((655, 1085, 1086, 1173))
 
 
-def mechanic_areas(fight, actor, indices, *, hidden=()):
+def mechanic_areas(fight, actor, indices, *, hidden=(), visible=()):
     """Project installed, visible mechanic areas without refreshing live rows."""
     from wakfu_server.combat_area_authority import area_guards
     from wakfu_server.combat_effect_area_geometry import (
@@ -47,11 +47,27 @@ def mechanic_areas(fight, actor, indices, *, hidden=()):
             anchor = indices.get(tuple(private["cell"]))
             if anchor is None:
                 continue
+            prisoner = row["reference"] == 1173
+            radius = 0 if prisoner else actor.physical_radius
             overlap = [
                 index
                 for cell, index in indices.items()
-                if contains_area_actor(private, cell, actor.physical_radius)
+                if contains_area_actor(private, cell, radius)
             ]
+            coverage = {}
+            if prisoner:
+                # The entrant's body determines whether the transformation
+                # fires. A large caster does not expand its own glyph.
+                coverage["coveredPlayerIds"] = [
+                    target.id
+                    for target in visible
+                    if target.hp > 0
+                    and target.controlled
+                    and target.id not in hidden
+                    and contains_area_actor(
+                        private, target.position, target.physical_radius
+                    )
+                ]
         except (ValueError, TypeError, KeyError):
             # Missing constructor/geometry authority is not a guessed area.
             continue
@@ -61,6 +77,7 @@ def mechanic_areas(fight, actor, indices, *, hidden=()):
                 cell=anchor,
                 cells=overlap,
                 ownerId=row.get("owner_id"),
+                **coverage,
             )
         )
     return result
@@ -182,6 +199,22 @@ def _position_view(fight, actor, position):
     traveler = copy(actor)
     traveler.position = tuple(position)
     private.actors[actor.id] = traveler
+    if (
+        actor.position != traveler.position
+        and getattr(actor, "native_carried_actor_id", None) is not None
+    ):
+        from dataclasses import replace
+        from wakfu_server.combat_carrying import carrying_relations
+
+        # Validate the original relation first. A hypothetical move relocates
+        # both members and the private pair, never the live QI registration.
+        carrying_relations(fight, actor)
+        pair = fight.native_carry_pairs[actor.id]
+        passenger = copy(fight.actors[pair.carried_id])
+        passenger.position = traveler.position
+        private.actors[passenger.id] = passenger
+        private.native_carry_pairs = dict(fight.native_carry_pairs)
+        private.native_carry_pairs[actor.id] = replace(pair, position=traveler.position)
     return private, traveler
 
 
@@ -218,25 +251,29 @@ def _reachable(
         and "columns_observer"
         in code.co_varnames[: code.co_argcount + code.co_kwonlyargcount]
     )
+    candidates = fight.walkable - {actor.position}
     if columns_observer is not None and supports_observer:
         movement_blocked = native_npc_walk_blocked_cells(
             fight,
             actor,
-            fight.walkable - {actor.position},
+            candidates,
             columns_observer=columns_observer,
         )
     else:
-        movement_blocked = native_npc_walk_blocked_cells(
-            fight, actor, fight.walkable - {actor.position}
-        )
+        movement_blocked = native_npc_walk_blocked_cells(fight, actor, candidates)
     from wakfu_server.combat_qi_movement import planner_static_blocked_cells
 
     movement_blocked = set(movement_blocked) | planner_static_blocked_cells(
         fight,
         actor,
-        fight.walkable - {actor.position},
+        candidates,
         dynamic_actor_ids=dynamic_actor_ids,
     )
+    if getattr(actor, "native_carrier_id", None) is not None:
+        from wakfu_server.combat_carrying import carrying_relations
+
+        if carrying_relations(fight, actor)["is_carried"]:
+            movement_blocked.update(candidates)
     occupied = {
         tuple(a.position)
         for a in fight.actors.values()
@@ -267,6 +304,35 @@ def _reachable(
     return reachable, adjacency
 
 
+def _area_or_state_effect(effects, states, key):
+    """Remember only verified gaps when a glyph follows a state effect tree."""
+    from wakfu_server import combat_input_observation as observation
+    from wakfu_server.combat_ai_capability_projection import (
+        forest_prepared,
+        mark_forest_prepared,
+    )
+    from wakfu_server.combat_published_catalogs import static_catalog_descriptor
+
+    # A state child can also exist in the area publication, which has priority.
+    # Repeated misses there otherwise open a DB query for every visited child.
+    marker = None
+    source = static_catalog_descriptor(effects)
+    if (
+        source is not None
+        and source["revision"] != "0" * 64
+        and observation._active.get() is None
+        and observation._replaying.get() is None
+    ):
+        marker = ("absent_area_effect", source["revision"], source["collection"], key)
+    if marker is None or not forest_prepared(marker):
+        effect = effects.get(key)
+        if effect is not None:
+            return effect
+        if marker is not None:
+            mark_forest_prepared(marker)
+    return states.get("effects", {}).get(key)
+
+
 def _area_harmful(fight, actor, row, definition, effects, registry):
     """Bounded semantic classification, preserving native recipient relations.
 
@@ -289,7 +355,9 @@ def _area_harmful(fight, actor, row, definition, effects, registry):
     relation = (
         "self"
         if actor.id == caster_id
-        else "ally" if effective_affiliation(fight, actor) == team else "enemy"
+        else "ally"
+        if effective_affiliation(fight, actor) == team
+        else "enemy"
     )
     state_catalog = None
 
@@ -314,9 +382,11 @@ def _area_harmful(fight, actor, row, definition, effects, registry):
     class RecipientEffects:
         def get(self, key, default=None):
             check()
-            effect = effects.get(key)
-            if effect is None and state_catalog is not None:
-                effect = state_catalog.get("effects", {}).get(key)
+            effect = (
+                effects.get(key)
+                if state_catalog is None
+                else _area_or_state_effect(effects, state_catalog, key)
+            )
             if effect is None:
                 return default
             level = row.get("level", 0)
@@ -504,6 +574,7 @@ def semantic_rows(compiled, roots, level):
     from wakfu_server.combat_definitions import effect_profile
     from .jondo_native_amount import (
         project_native_amount,
+        project_group_children,
         immediate_transfer_damage,
         immediate_group_damage_area,
         self_group_damage,
@@ -556,10 +627,26 @@ def semantic_rows(compiled, roots, level):
                 or effect["effect_class"] == 349
             )
             children = effect.get("children", ())
-            if reference in roots and effect["effect_class"] == 330:
-                inherited = immediate_group_damage_area(effect, compiled.effects, level)
-                if inherited:
-                    inherited_damage_areas[inherited[0]] = inherited[1]
+            if effect["effect_class"] == 330:
+                root = reference in roots
+                # A call prefix does not certify the parent's entire target
+                # population or establish the absence of a possible self-heal.
+                unknown.append("unsupported_semantic_family:330")
+                _, children, uncertainty = project_group_children(
+                    effect, effect_profile(effect, level), compiled.effects, root=root
+                )
+                if uncertainty:
+                    unknown.append(f"{uncertainty}:{reference}")
+                if root and children:
+                    inherited = immediate_group_damage_area(
+                        effect, compiled.effects, level
+                    )
+                    if inherited:
+                        inherited_damage_areas[inherited[0]] = inherited[1]
+                # Select the prefix before filtering any child. The stack
+                # then visits it in the same order as native dispatch.
+                pending.extend((child, conditional) for child in reversed(children))
+                continue
             transfer = (
                 immediate_transfer_damage(effect, compiled.effects, level)
                 if effect["effect_class"] == 865 and reference in roots
@@ -698,13 +785,16 @@ def semantic_rows(compiled, roots, level):
 
 
 def direct_los_rule(table):
-    """Certify a LOS rule without target-dependent or category overrides."""
+    """Certify direct LOS only when every selectable branch requires it."""
     return (
         table.get("line_of_sight") is True
         and isinstance(table.get("conditional"), (list, tuple))
-        and not table["conditional"]
         and isinstance(table.get("categories"), (list, tuple))
         and not table["categories"]
+        and all(
+            isinstance(branch, dict) and branch.get("line_of_sight") is True
+            for branch in table["conditional"]
+        )
     )
 
 
@@ -999,6 +1089,7 @@ def utility_targets(compiled, roots, level, *, rule=None):
     """
     from wakfu_server.combat_effect_resolver import variant_accepts
     from wakfu_server.combat_effect_targets import native_selector_policy
+    from wakfu_server.combat_published_catalogs import pending_effect
 
     relations, seen, pending, unknown = set(), set(), list(roots), False
     while pending and len(seen) < 128:
@@ -1007,7 +1098,9 @@ def utility_targets(compiled, roots, level, *, rule=None):
         if reference in seen:
             continue
         seen.add(reference)
-        effect = compiled.effects.get(str(reference))
+        effect = pending_effect(
+            compiled.effects, str(reference), pending, 128 - len(seen)
+        )
         if not isinstance(effect, Mapping):
             unknown = True
             continue
@@ -1047,6 +1140,29 @@ def utility_targets(compiled, roots, level, *, rule=None):
     )
 
 
+def _remaining_cooldown(fight, state, spell):
+    last = state.get("last", {}).get(str(spell["id"]))
+    interval = spell.get("interval", 0)
+    if last is None or interval == 0:
+        return 0
+    if interval < 0:
+        return 2**30
+    return max(0, interval - (fight.native_table_turn - last))
+
+
+def _support_spent(fight, actor, spell):
+    """Only prune support work the host skips before looking at any aim."""
+    state = getattr(fight, "native_spell_usage", {}).get(str(actor.id), {})
+    if _remaining_cooldown(fight, state, spell):
+        return True
+    limit = spell.get("perTurn", 0)
+    return (
+        limit > 0
+        and state.get("turn") == actor.turn_count
+        and state.get("casts", {}).get(str(spell["id"]), 0) >= limit
+    )
+
+
 def usage_rows(fight, actor, spells):
     state = getattr(fight, "native_spell_usage", {}).get(str(actor.id), {})
     current = state.get("turn") == actor.turn_count
@@ -1065,24 +1181,13 @@ def usage_rows(fight, actor, spells):
             observed[key] = observed.get(key, 0) + 1
     for spell in spells:
         reference = str(spell["id"])
-        last = state.get("last", {}).get(reference)
-        interval = spell.get("interval", 0)
-        cooldown = (
-            0
-            if last is None or interval == 0
-            else (
-                2**30
-                if interval < 0
-                else max(0, interval - (fight.native_table_turn - last))
-            )
-        )
         record = dict(
             spellId=spell["id"],
             count=max(
                 observed.get(reference, 0),
                 state.get("casts", {}).get(reference, 0) if current else 0,
             ),
-            remainingCooldown=cooldown,
+            remainingCooldown=_remaining_cooldown(fight, state, spell),
         )
         result.append(record)
         if not current:
@@ -1151,6 +1256,83 @@ def _coordination_projection(runtime, actor, visible_ids, indices):
     return empty
 
 
+def _potential_tacklers(fight, actor, actor_contexts, authority):
+    """Narrow the contact scan using the same master team as native tackle."""
+    from wakfu_server.combat_ordinary_authority import pure_ordinary_callback
+    from wakfu_server.combat_summon import RegisteredSummonAuthority
+
+    others = [other for other in fight.actors.values() if other.id != actor.id]
+    if (
+        type(authority) is not RegisteredSummonAuthority
+        or "condition_projection" in vars(authority)
+        or not pure_ordinary_callback(authority.ordinary, authority.ordinary)
+    ):
+        return others
+
+    def team(candidate):
+        # The projected actors belong to this one snapshot. Changing an origin
+        # changes contact and facing, but does not change the native master.
+        context = actor_contexts.get(candidate.id)
+        if context is None:
+            return None
+        targeting = context[0].targeting
+        if "dpu_id" not in targeting:
+            return None
+        master = targeting["dpu_id"]
+        owner = fight.actors.get(candidate.id if master is None else master)
+        return owner.team if owner is not None and type(owner.team) is int else None
+
+    own = team(actor)
+    if own is None:
+        return others
+    return [other for other in others if team(other) != own]
+
+
+def _point_tackle_costs(fight, actor, reachable, adjacency, others, provider):
+    """Read independent point departures in one native capture per snapshot."""
+    from wakfu_server.combat_tackle_movement import (
+        _contact,
+        can_capture_departures,
+        movement_tackle_cost,
+    )
+
+    # Only positive radii consume a tackler for later departures. Carrying
+    # relocates a second actor, so it still needs each private origin view.
+    if (
+        not 2 <= len(reachable) <= 256
+        or any(a.physical_radius != 0 for a in fight.actors.values())
+        or getattr(actor, "native_carried_actor_id", None) is not None
+        or getattr(actor, "native_carrier_id", None) is not None
+    ):
+        return {}
+    private = copy(fight)
+    private.native_rail_movement_authority = provider
+    if not can_capture_departures(private):
+        return {}
+    origins = [
+        cell
+        for cell in reachable
+        if adjacency.get(cell)
+        and any(_contact(other.position, cell, 0, 0) for other in others)
+    ]
+    if len(origins) < 2:
+        return {}
+    private.actors = dict(fight.actors)
+    traveler = copy(actor)
+    traveler.position = origins[0]
+    private.actors[actor.id] = traveler
+    # fei evaluates the starting cell and each subsequent departure. Only
+    # the independent from-cell costs are used, never the aggregate or path.
+    departures = []
+    movement_tackle_cost(
+        private,
+        traveler,
+        [*origins[1:], adjacency[origins[-1]][0]],
+        capture=departures,
+    )
+    return {row["from_cell"]: (row["ap"], row["mp"]) for row in departures}
+
+
 def _tackle_departure(fight, traveler, neighbor, cell, contact_bits, remaining):
     """Project native loss after prior large-body contacts on the same walk."""
     from wakfu_server.combat_tackle_movement import (
@@ -1208,16 +1390,61 @@ def _tackle_departure(fight, traveler, neighbor, cell, contact_bits, remaining):
     return dict(row, once=mask, after=after)
 
 
-def build_snapshot(oracle, *, excluded_actions=(), budget_ms=500):
+def _self_cost_context(adapter, fight, actor, spell, level, table, cache):
+    """Share only caster facts for unconditional tables within one snapshot."""
+    from wakfu_server.combat_runtime_adapter import NativeServerRuntimeAdapter
+
+    key = ("self_cost_caster", actor.id, tuple(actor.position))
+    if key in cache and level > 0 and table.get("conditional") == []:
+        from wakfu_server.combat_spell_usage import native_limits
+
+        usage = native_limits().get(str(spell))
+        if isinstance(usage, Mapping) and usage.get("conditional") == []:
+            return cache[key]
+    context = adapter.cast_condition(
+        fight, dict(actor_id=actor.id, spell_uid=spell, target=tuple(actor.position))
+    )
+    if key in cache or type(adapter) is not NativeServerRuntimeAdapter:
+        return context
+    from wakfu_server import combat_input_observation as observation
+    from wakfu_server.combat_conditions import ConditionContext
+    from wakfu_server.combat_ordinary_authority import (
+        OrdinaryConditionCellQuery,
+        ordinary_cast_authority,
+    )
+    from wakfu_server.combat_summon import pure_movement_authority
+
+    query = getattr(adapter.cast, "condition_cell_query", None)
+    if (
+        type(query) is OrdinaryConditionCellQuery
+        and query.admitted(adapter)
+        and query.created_by is ordinary_cast_authority
+        and not {"cast_condition", "condition", "_actor"}.intersection(vars(adapter))
+        and pure_movement_authority(adapter.actor_authority)
+        and observation._active.get() is None
+        and observation._replaying.get() is None
+        and type(context) is ConditionContext
+        and getattr(context.actors.get("caster"), "is_native_ehg", None) is True
+    ):
+        # Never share a target or a callback bound to the previous spell.
+        # This projection only supplies range, summon and caster facts.
+        cache[key] = ConditionContext(actors={"caster": context.actors["caster"]})
+    return context
+
+
+def build_snapshot(oracle, *, excluded_actions=(), budget_ms=500, geometry_sink=None):
     from wakfu_server.combat_source_parent_index import read_only_source_parents
 
     with read_only_source_parents(oracle.runtime.fight):
         return _build_snapshot(
-            oracle, excluded_actions=excluded_actions, budget_ms=budget_ms
+            oracle,
+            excluded_actions=excluded_actions,
+            budget_ms=budget_ms,
+            geometry_sink=geometry_sink,
         )
 
 
-def _build_snapshot(oracle, *, excluded_actions, budget_ms):
+def _build_snapshot(oracle, *, excluded_actions, budget_ms, geometry_sink=None):
     from .jondo_native_hp import readonly_hp_projection, readonly_healing_projection
     from wakfu_server.combat_spell_usage import limits
     from wakfu_server.combat_native_spell_casting import (
@@ -1234,7 +1461,7 @@ def _build_snapshot(oracle, *, excluded_actions, budget_ms):
     runtime, fight = oracle.runtime, oracle.runtime.fight
     actor = fight.current
     baseline = source(oracle)
-    from .jondo_los_cache import cache_for_oracle
+    from .jondo_los_cache import cache_for_oracle, forward_visibility
 
     advisory_cache = cache_for_oracle(oracle, baseline)
     if advisory_cache is not None:
@@ -1309,6 +1536,16 @@ def _build_snapshot(oracle, *, excluded_actions, budget_ms):
             footprint(candidate.position, candidate.physical_radius)
         )
         extra_cells = body_extra_cells(geometry, candidate.position, native_footprint)
+        # Omit ordinary defaults to keep legacy snapshots compact.
+        resource_bounds = {}
+        minima = getattr(candidate, "effect_minima", None)
+        frozen = getattr(candidate, "effect_frozen", None)
+        for stat, name in ((2, "Ap"), (3, "Mp")):
+            minimum = minima.get(stat) if isinstance(minima, dict) else None
+            if type(minimum) is int and minimum > 0:
+                resource_bounds[f"native{name}Minimum"] = minimum
+            if isinstance(frozen, (set, frozenset, list, tuple)) and stat in frozen:
+                resource_bounds[f"native{name}Frozen"] = True
         actors.append(
             dict(
                 id=candidate.id,
@@ -1320,6 +1557,7 @@ def _build_snapshot(oracle, *, excluded_actions, budget_ms):
                 mp=candidate.mp,
                 maxAp=candidate.max_ap,
                 maxMp=candidate.max_mp,
+                **resource_bounds,
                 wp=candidate.effect_stats[4],
                 maxWp=candidate.effect_maxima[4],
                 virtualHpMax=candidate.effect_maxima[92],
@@ -1361,6 +1599,8 @@ def _build_snapshot(oracle, *, excluded_actions, budget_ms):
             actors[-1]["nativeHp"] = native_hp
         if isinstance(properties.get(candidate.id), (set, frozenset)):
             actors[-1]["nativeUndead"] = 20 in properties[candidate.id]
+            if 75 in properties[candidate.id]:
+                actors[-1]["nativeProperty75"] = True
         metadata, world = actor_contexts.get(candidate.id, (None, None))
         actors[-1].update(
             readonly_healing_projection(
@@ -1376,6 +1616,7 @@ def _build_snapshot(oracle, *, excluded_actions, budget_ms):
     trap_experiment = os.environ.get("WAKIA_EXPERIMENTAL_TRAP_FORECAST") == "1"
     # Dynamic support work is shared only inside this guarded snapshot.
     support_request_cache = {}
+    exclusions = list(excluded_actions)
     # Resolve only the current actor's owned book. No opponent book export,
     # all-catalog publication, runtime graph or remote native query session.
     for spell, level in sorted(owned.items()):
@@ -1430,9 +1671,8 @@ def _build_snapshot(oracle, *, excluded_actions, budget_ms):
             allow_self = direct_allow_self(table)
             if allow_self is True:
                 entry["nativeAllowSelf"] = True
-            context = adapter.cast_condition(
-                fight,
-                dict(actor_id=actor.id, spell_uid=spell, target=tuple(actor.position)),
+            context = _self_cost_context(
+                adapter, fight, actor, spell, level, table, support_request_cache
             )
             rule = definition(spell, level, context, actor.spell_ap_cost_modifiers)
             rule = resolve_range(rule, actor, context)
@@ -1478,8 +1718,30 @@ def _build_snapshot(oracle, *, excluded_actions, budget_ms):
             entry.update(unknownProjection=[str(error)], **summarize([], [str(error)]))
             errors.append(dict(spellId=spell, detail=str(error)))
         if compiled is not None and support_roots:
-            from .jondo_capabilities import project_support
+            from .jondo_capabilities import (
+                project_support,
+                rejected_self_cast,
+                rejected_support_cells,
+            )
 
+            if not hidden and not retired:
+                rejected_cast = rejected_self_cast(
+                    adapter, fight, actor, entry, support_rule, support_request_cache
+                )
+                if rejected_cast is not None:
+                    exclusions.append(rejected_cast)
+                    # A zero-range root selector that rejects the caster still
+                    # rejects it after walking. Do not score a global ally buff
+                    # as a reason to walk toward an impossible self cast. Keep
+                    # the spell, numeric rows and native usage for other readers.
+                    if not any(carrying_relations(fight, actor).values()):
+                        spells.append(entry)
+                        continue
+            if _support_spent(fight, actor, entry):
+                # Keep all regular rows and usage. A future action gets a new
+                # snapshot, so a cooldown reset immediately restores support.
+                spells.append(entry)
+                continue
             trap_roots = [] if trap_experiment else None
             entry["nativeSupport"] = project_support(
                 compiled,
@@ -1495,10 +1757,42 @@ def _build_snapshot(oracle, *, excluded_actions, budget_ms):
                 ),
                 context=context,
                 indices=indices,
+                geometry=geometry,
                 actors=actors,
                 request_cache=support_request_cache,
                 trap_candidate_roots=trap_roots,
             )
+            if not hidden:
+                rejected_cells = rejected_support_cells(
+                    adapter,
+                    fight,
+                    actor,
+                    entry,
+                    support_rule,
+                    actors,
+                    cells,
+                    support_request_cache,
+                    caster_context=context,
+                )
+                if not retired and entry["nativeSupport"].get("castAnchorRequired"):
+                    from .jondo_capabilities import rejected_occupied_anchors
+
+                    occupied = rejected_occupied_anchors(
+                        adapter,
+                        fight,
+                        actor,
+                        entry,
+                        support_rule,
+                        actors,
+                        cells,
+                        support_request_cache,
+                    )
+                    if occupied:
+                        rejected_cells = list(
+                            dict.fromkeys((*rejected_cells, *occupied))
+                        )[:12]
+                if rejected_cells:
+                    entry["nativeSupport"]["rejectedCurrentCells"] = rejected_cells
             if trap_experiment and trap_job is None:
                 # Both workers are started by the canonical World startup;
                 # never start a thread or load a catalogue from an actor turn.
@@ -1546,12 +1840,21 @@ def _build_snapshot(oracle, *, excluded_actions, budget_ms):
         dynamic_actor_ids=(candidate.id for candidate in visible if candidate.hp > 0),
     )
     descriptor = oracle.descriptor(fight, actor)
-    prepared_visibility = prepare_los_geometry(descriptor["map_id"], fight.walkable)
+    # All origin views share this immutable terrain snapshot. The full source
+    # identity guard still runs before any advisory observations are published.
+    terrain = frozenset(fight.walkable)
+    prepared_visibility = prepare_los_geometry(descriptor["map_id"], terrain)
     actor_reference = descriptor.get("ref", 0)
     special = actor_reference in _MECHANIC_MONSTERS
     aim_cells = special_aim_cells(actor, indices, visible, spells) if special else []
-    areas = mechanic_areas(fight, actor, indices, hidden=hidden) if special else []
+    areas = (
+        mechanic_areas(fight, actor, indices, hidden=hidden, visible=visible)
+        if special
+        else []
+    )
     los, tackle, static_los_blocked = [], [], []
+    approach_los_blocked = []
+    approach_budget = 8
     # Mask bits are opaque within one decision. Legacy planners read ap/mp.
     large = [
         a.id for a in visible if a.id != actor.id and a.hp > 0 and a.physical_radius > 0
@@ -1585,25 +1888,80 @@ def _build_snapshot(oracle, *, excluded_actions, budget_ms):
         if a.hp > 0
         and effective_affiliation(fight, a) != effective_affiliation(fight, actor)
     }
+    from wakfu_server.combat_tackle_movement import _contact
+
+    bodies = {
+        a.id: footprint(a.position, a.physical_radius)
+        for a in fight.actors.values()
+        if a.hp > 0
+    }
+    passenger_id = getattr(actor, "native_carried_actor_id", None)
+
+    def origin_view(origin):
+        private, traveler = _position_view(fight, actor, origin)
+        private.walkable = terrain
+        private.native_rail_movement_authority = factory.native_rail_movement_authority
+        footprints = bodies.copy()
+        footprints[actor.id] = footprint(origin, actor.physical_radius)
+        if passenger_id in bodies:
+            passenger = private.actors[passenger_id]
+            footprints[passenger_id] = footprint(
+                passenger.position, passenger.physical_radius
+            )
+        return private, traveler, footprints
+
+    # Keep hidden opponents and unknown affiliations. Any possible tackle
+    # still uses the native authority, including all large-body payments.
+    provider = factory.native_rail_movement_authority
+    others = _potential_tacklers(
+        fight,
+        actor,
+        actor_contexts,
+        provider if provider is adapter.actor_authority else None,
+    )
+    departure_costs = _point_tackle_costs(
+        fight, actor, reachable, adjacency, others, provider
+    )
     for origin in reachable:
         check()
-        private, traveler = _position_view(fight, actor, origin)
-        private.native_rail_movement_authority = factory.native_rail_movement_authority
-        footprints = {
-            a.id: footprint(a.position, a.physical_radius)
-            for a in private.actors.values()
-            if a.hp > 0
-        }
+        private, traveler, footprints = origin_view(origin)
         # Cast selection asks candidate->occupied rays; repositioning also
         # asks enemy->candidate. Native heights and endpoint probes can differ
         # by direction, so measure both against this same relocated actor view.
         rays = [(origin, target) for target in targets]
         rays.extend((enemy, origin) for enemy in threats)
+        first_ray = len(los)
+        forward, reverse = {}, {}
+        if origin != actual_origin and advisory_cache is not None:
+            forward = forward_visibility(
+                advisory_cache,
+                descriptor["map_id"],
+                origin,
+                targets,
+                private,
+                footprints,
+                prepared_visibility,
+                threats=threats,
+                reachable=reachable,
+                reverse=reverse,
+            )
         measured = set()
         for ray_origin, ray_target in rays:
             check()
             pair = ray_origin, ray_target
             if pair in measured:
+                continue
+            if ray_target == origin and ray_origin in reverse:
+                los.append(
+                    [indices[ray_origin], indices[ray_target], reverse[ray_origin]]
+                )
+                measured.add(pair)
+                continue
+            if ray_origin == origin and ray_target in forward:
+                value = forward[ray_target]
+                if value is not None:
+                    los.append([indices[ray_origin], indices[ray_target], value])
+                    measured.add(pair)
                 continue
             try:
                 candidate = visible_at.get(ray_target)
@@ -1644,9 +2002,71 @@ def _build_snapshot(oracle, *, excluded_actions, budget_ms):
             except (ValueError, TypeError, KeyError):
                 # An unmeasured ray is never represented as a measured false.
                 continue
+        # A false cached ray alone cannot rule out a melee approach. Verify
+        # only adjacent false readings in the relocated view. These forecasts
+        # are separate from the actual caster's eligibility evidence.
+        if (
+            approach_budget
+            and has_direct_los
+            and origin != actual_origin
+            and not portals
+            and passenger_id is None
+            and actor.physical_radius == 0
+        ):
+            source_index = indices[origin]
+            for i in range(first_ray, len(los)):
+                start, end, visible_ray = los[i]
+                if start != source_index or visible_ray is not False:
+                    continue
+                target = cells[end]
+                identity = native_static_los_target(
+                    has_direct_los,
+                    native_instance,
+                    descriptor.get("map_id"),
+                    actor.id,
+                    traveler.position,
+                    origin,
+                    origin,
+                    target,
+                    visible_at.get(target),
+                )
+                if identity is None:
+                    continue
+                check()
+                approach_budget -= 1
+                evidence = []
+                try:
+                    confirmed = casting_visible(
+                        descriptor["map_id"],
+                        origin,
+                        target,
+                        private,
+                        blocking_footprints=footprints,
+                        prepared_geometry=prepared_visibility,
+                        static_rays_observer=evidence.append,
+                    )
+                except (ValueError, TypeError, KeyError):
+                    confirmed = None
+                receipt = native_static_los_receipt(
+                    indices, origin, target, identity, confirmed, evidence
+                )
+                if receipt is not None:
+                    approach_los_blocked.append(receipt)
+                if not approach_budget:
+                    break
         neighbors = adjacency.get(origin, ())
         if neighbors:
-            if contact_bits and remaining_costs:
+            if origin in departure_costs:
+                ap, mp = departure_costs[origin]
+                tackle.append(dict(cell=indices[origin], ap=ap, mp=mp))
+            elif not any(
+                _contact(
+                    other.position, origin, other.physical_radius, actor.physical_radius
+                )
+                for other in others
+            ):
+                tackle.append(dict(cell=indices[origin], ap=0, mp=0))
+            elif contact_bits and remaining_costs:
                 departure = _tackle_departure(
                     private,
                     traveler,
@@ -1674,6 +2094,7 @@ def _build_snapshot(oracle, *, excluded_actions, budget_ms):
         targets,
         actor_id=actor.id,
         deadline=supplemental_deadline,
+        xy_indices=geometry.xy_indices,
     )
     last_origin = None
     for origin, target in supplemental:
@@ -1681,15 +2102,7 @@ def _build_snapshot(oracle, *, excluded_actions, budget_ms):
         if clock_now() >= supplemental_deadline:
             break
         if origin != last_origin:
-            private, traveler = _position_view(fight, actor, origin)
-            private.native_rail_movement_authority = (
-                factory.native_rail_movement_authority
-            )
-            footprints = {
-                a.id: footprint(a.position, a.physical_radius)
-                for a in private.actors.values()
-                if a.hp > 0
-            }
+            private, traveler, footprints = origin_view(origin)
             last_origin = origin
         try:
             value = casting_visible(
@@ -1751,17 +2164,27 @@ def _build_snapshot(oracle, *, excluded_actions, budget_ms):
         pass
     if advisory_cache is not None:
         advisory_cache.publish()
+    # Only the framed transport can separate immutable topology from live
+    # state. Custom transports and tools keep the complete JSON snapshot.
+    if geometry_sink is not None and not portals:
+        geometry_sink.append(geometry)
+        topology = {}
+    else:
+        topology = dict(
+            cells=[dict(id=index, xyz=list(cell)) for index, cell in enumerate(cells)],
+            edges=[list(edge) for edge in geometry.encoded_edges],
+        )
     return dict(
         protocol=1,
         requestId=uuid.uuid4().hex,
         source=baseline,
         board=dict(
-            cells=[dict(id=index, xyz=list(cell)) for index, cell in enumerate(cells)],
-            edges=[list(edge) for edge in geometry.encoded_edges],
+            **topology,
             actors=actors,
             round=getattr(fight, "native_table_turn", 0),
             lineOfSight=los,
             nativeStaticLosBlocked=static_los_blocked,
+            nativeApproachLosBlocked=approach_los_blocked,
             nativeLinearPathBlocked=native_linear_path_blocked,
             tackle=tackle,
             portalEdges=portals,
@@ -1785,6 +2208,6 @@ def _build_snapshot(oracle, *, excluded_actions, budget_ms):
                 actor_reference == 5664 and nox_calendar_managed(fight)
             ),
         ),
-        excludedActions=list(excluded_actions),
+        excludedActions=exclusions,
         limits=dict(budgetMs=budget_ms, maxActions=1),
     )

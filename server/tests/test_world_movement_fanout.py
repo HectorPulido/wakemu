@@ -1,8 +1,9 @@
 import unittest
 from threading import Lock
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
+from wakfu_server.spatial_native import NativeSpatialError
 from wakfu_server.world import World
 
 
@@ -39,12 +40,13 @@ class WorldMovementFanoutTests(unittest.TestCase):
             self.assertTrue(self.world.lock.locked())
             self.events.append(("update",))
             return {"account_id": 1, "character_id": 9, "generation": "lease"}
-        if operation == "world.capture":
+        if operation == "world.capture_bindings":
+            self.assertTrue(self.world.lock.locked())
             self.assertEqual(
                 parameters, dict(map_id=527, instance_id=0, exclude_character_id=9)
             )
             self.events.append(("capture",))
-            return self.rows
+            return [row["binding_id"] for row in self.rows]
         if operation == "world.delivery_state":
             return {"pending": True}
         self.fail(f"Unexpected native operation {operation}")
@@ -141,5 +143,31 @@ class WorldMovementFanoutTests(unittest.TestCase):
                 ("capture",),
                 ("release",),
                 *(("send", peer, 12847, self.body) for peer in self.peers),
+            ],
+        )
+
+    def test_only_missing_operation_on_older_native_engines_uses_rows(self):
+        query = self.world.native.call
+        query.side_effect = [
+            NativeSpatialError("invalid", "Invalid spatial scope"),
+            NativeSpatialError(
+                "invalid", "Unknown native world operation: world.capture_bindings"
+            ),
+            self.rows,
+            self.rows[::-1],
+        ]
+        params = dict(map_id=527, instance_id=0, exclude_sessions=[[7, "lease"]])
+        with self.world.lock:
+            with self.assertRaisesRegex(NativeSpatialError, "Invalid spatial scope"):
+                self.world._capture_peers(**params)
+            self.assertEqual(self.world._capture_peers(**params), self.peers)
+            self.assertEqual(self.world._capture_peers(**params), self.peers[::-1])
+        self.assertEqual(
+            query.call_args_list,
+            [
+                call("world.capture_bindings", **params),
+                call("world.capture_bindings", **params),
+                call("world.capture", **params),
+                call("world.capture", **params),
             ],
         )

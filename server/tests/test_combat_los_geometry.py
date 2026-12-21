@@ -35,6 +35,13 @@ class PreparedLosGeometryTests(unittest.TestCase):
         self.assertIsNone(self.read(map_id=1135))
         self.assertIsNone(self.read(map_id=1134.0))
 
+    def test_frozen_terrain_proof_requires_its_exact_owner_and_map(self):
+        terrain = frozenset(self.cells)
+        token = prepare_los_geometry(1134, terrain)
+        self.assertEqual(self.read(token, cells=terrain), self.read())
+        self.assertIsNone(self.read(token, cells=frozenset(self.cells)))
+        self.assertIsNone(self.read(token, cells=terrain, map_id=1135))
+
     def test_changed_terrain_falls_back_and_initial_invalid_dtypes_never_mint_proof(
         self,
     ):

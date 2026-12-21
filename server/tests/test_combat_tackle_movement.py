@@ -90,6 +90,77 @@ class NativeTackleMovementTests(unittest.TestCase):
             movement_tackle_cost(fight, actor, [(-1, 0, 0), (0, 0, 0)]), (0, 0)
         )
 
+    def test_custom_property_readers_keep_prefix_queries(self):
+        from unittest.mock import patch
+        from wakfu_server.combat_ordinary_authority import OrdinaryActorAuthority
+        from wakfu_server.combat_summon import RegisteredSummonAuthority
+        from wakfu_server.combat_tackle_movement import can_capture_departures
+
+        ordinary = object.__new__(OrdinaryActorAuthority)
+        wrapper = RegisteredSummonAuthority(ordinary)
+        fight = SimpleNamespace(native_rail_movement_authority=wrapper)
+        self.assertTrue(can_capture_departures(fight))
+        for reader in (ordinary, wrapper):
+            for owner in (reader, type(reader)):
+                with patch.object(owner, "properties", return_value=frozenset()):
+                    self.assertFalse(can_capture_departures(fight))
+
+    def test_single_pass_matches_prefix_tax_receipts_and_interrupted_walk(self):
+        from unittest.mock import patch
+        from wakfu_server import combat_tackle_movement as tackle
+        from wakfu_server.combat_equipment_tackle_events import _ACTIVE
+        from wakfu_server.combat_movement_payment_events import consume_step_payment
+
+        def walk(capture, radius, exempt, interrupt):
+            fight, actor, enemy = self.fixture()
+            self.assertFalse(tackle.can_capture_departures(fight))
+            actor.position = (-1, 0, 0)
+            actor.mp = actor.effect_stats[3] = 12
+            enemy.physical_radius = radius
+            if radius:
+                enemy.position = (2, 0, 0)
+                fight.walkable.update((3, y, 0) for y in (-1, 0, 1))
+            if exempt:
+                actor.pb = frozenset({69})
+            path = [(-1, 1, 0), (0, 1, 0), (0, 0, 0), (-1, 0, 0)]
+            steps = []
+
+            def record(current, mover, origin, cell):
+                policy = consume_step_payment(
+                    current, actor_id=mover.id, origin=origin, path=[cell]
+                )
+                scope = _ACTIVE.get()
+                steps.append(
+                    (
+                        cell,
+                        mover.ap,
+                        mover.mp,
+                        policy.receipt,
+                        None if scope is None else scope["receipt"],
+                    )
+                )
+                if interrupt and len(steps) == 2:
+                    mover.mp = 0
+
+            with patch.object(
+                tackle, "can_capture_departures", return_value=capture
+            ), patch.object(
+                tackle, "movement_tackle_cost", wraps=movement_tackle_cost
+            ) as cost:
+                event = fight.move(3, actor.id, path, step_callback=record)
+            self.assertEqual(cost.call_count, 1 if capture else len(path) + 1)
+            self.assertEqual(len(steps), 2 if interrupt else 4)
+            return event, steps, actor.ap, actor.mp, actor.position
+
+        for case in (
+            (0, False, False),
+            (1, False, False),
+            (0, True, False),
+            (1, False, True),
+        ):
+            with self.subTest(case=case):
+                self.assertEqual(walk(True, *case), walk(False, *case))
+
     def test_rejected_cost_preserves_resources_geometry_and_events(self):
         fight, actor, _ = self.fixture()
         actor.mp = 2

@@ -1,12 +1,15 @@
 import struct
 import unittest
 import uuid
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from postgres_case import PostgresCase
 from psycopg.types.json import Jsonb
 from protocol_codec import decode_body
 from wakfu_server import chat_channels, player_parties
+from wakfu_server.application import session_chat_pipes
+from wakfu_server.application.dispatch_result import DispatchResult
 from wakfu_server.world import World
 
 
@@ -103,6 +106,143 @@ class ChatChannelTests(PostgresCase):
             player["generation"],
             player["character"]["id"],
         )
+
+    def filter_request(self, player, opcode, pipe, *, reject=False):
+        rejected = []
+        session = SimpleNamespace(
+            state=SimpleNamespace(
+                opcode=opcode,
+                loaded=False,
+                account_id=player["account"],
+                generation=player["generation"],
+                character=player["character"],
+            ),
+            runtime=SimpleNamespace(
+                CHANNELS=self.channels,
+                record=lambda **event: rejected.append(event),
+            ),
+        )
+        body = struct.pack(">i", pipe) if isinstance(pipe, int) else pipe
+        self.assertIs(session_chat_pipes.handle(session, body), DispatchResult.CONTINUE)
+        self.assertEqual(len(rejected), int(reject), rejected)
+        if reject:
+            self.assertEqual(rejected[0]["event"], "request_rejected")
+            self.assertEqual(rejected[0]["opcode"], opcode)
+
+    def test_native_filters_before_join_subscribe_unsubscribe_and_reset(self):
+        sender, receiver = self.player("sender"), self.player("receiver")
+        self.world.leave(receiver["character"]["id"], receiver["generation"])
+        self.preference(receiver, mask=4, community=2)
+        self.sent.clear()
+        for pipe in (3, 6, 10, 10):
+            self.filter_request(receiver, 649, pipe)
+        for invalid in (-1, 2, 12, 5, 9, b"", bytes(3), bytes(5)):
+            self.filter_request(receiver, 649, invalid, reject=True)
+        self.assertEqual(self.sent, [])
+        self.world.join(receiver["generation"], receiver["peer"], receiver["character"])
+        request = {"text": "chat", "language_id": 2}
+        for opcode in (13074, 13831, 13188):
+            self.assertEqual(self.send(sender, opcode, request), 2)
+        self.filter_request(receiver, 677, 6)
+        self.filter_request(receiver, 677, 6)
+        self.sent.clear()
+        self.assertEqual(self.send(sender, 13831, request), 1)
+        self.assertEqual(self.sent[0][0], sender["peer"].name)
+        self.assertEqual(self.send(sender, 13188, request), 2)
+        self.filter_request(receiver, 649, 6)
+        self.assertEqual(self.send(sender, 13831, request), 2)
+        # A language grant can be revoked while the client keeps its filter.
+        self.preference(receiver, mask=2, community=2)
+        self.assertEqual(self.send(sender, 13831, request), 1)
+        self.assertEqual(self.send(sender, 13831, dict(request, language_id=1)), 1)
+        self.filter_request(receiver, 677, 3)
+        self.channels.clear_subscriptions(receiver["account"], "old-generation")
+        self.assertEqual(self.send(sender, 13074, request), 1)
+        self.channels.clear_subscriptions(receiver["account"], receiver["generation"])
+        self.assertEqual(self.send(sender, 13074, request), 2)
+        self.store.begin_session(receiver["account"], ttl=10_000)
+        self.filter_request(receiver, 649, 3, reject=True)
+        self.assertEqual(self.send(sender, 13074, request), 1)
+
+    def test_pipe_filters_follow_the_session_across_active_hero_switches(self):
+        from wakfu_server import heroes
+
+        sender, receiver = self.player("sender"), self.player("receiver")
+        account, generation = receiver["account"], receiver["generation"]
+        main = receiver["character"]["id"]
+        hero = self.store.create_character(account, "Alternate")["id"]
+        heroes.add(self.store, account, generation, main, hero)
+        self.preference(receiver, mask=4, community=2)
+
+        def switch(player, new_id):
+            old_id = player["character"]["id"]
+            roster = heroes.switch_main(self.store, account, generation, old_id, new_id)
+            self.assertTrue(roster["applied"])
+            self.assertEqual(roster["leader"]["id"], new_id)
+            self.assertEqual([h["id"] for h in roster["heroes"]], [old_id])
+            self.assertTrue(self.world.leave(old_id, generation))
+            self.world.join(generation, player["peer"], roster["leader"])
+            return dict(player, character=roster["leader"])
+
+        def check_filters(stage, enabled):
+            for pipe, opcode in ((6, 13831), (3, 13074), (10, 13188)):
+                with self.subTest(stage=stage, pipe=pipe):
+                    self.sent.clear()
+                    expected = [sender["peer"].name]
+                    if pipe in enabled:
+                        expected.append(receiver["peer"].name)
+                    request = {"text": "chat", "language_id": 2}
+                    self.assertEqual(self.send(sender, opcode, request), len(expected))
+                    self.assertCountEqual([peer for peer, _, _ in self.sent], expected)
+
+        self.filter_request(receiver, 649, 3)
+        self.filter_request(receiver, 649, 6)
+        self.filter_request(receiver, 677, 6)
+        check_filters("main", {3})
+        # The same connection switches characters without resending its filters.
+        alternate = switch(receiver, hero)
+        check_filters("hero", {3})
+        self.filter_request(receiver, 649, 6, reject=True)
+        self.filter_request(alternate, 649, 10)
+        check_filters("recruitment enabled", {3, 10})
+        self.filter_request(alternate, 677, 10)
+        check_filters("recruitment disabled", {3})
+        self.filter_request(alternate, 649, 10)
+        switch(alternate, main)
+        check_filters("main again", {3, 10})
+        self.assertTrue(self.world.leave(main, generation))
+        self.channels.clear_subscriptions(account, generation)
+        self.world.join(generation, receiver["peer"], receiver["character"])
+        check_filters("cleared", {3, 6, 10})
+
+    def test_pipe_permissions_are_independent_of_client_role_and_sender_rights(self):
+        sender, receiver = self.player("sender"), self.player("receiver")
+        receiver["character"]["is_admin"] = True
+        for pipe in (0, 1):
+            self.filter_request(receiver, 649, pipe, reject=True)
+        self.filter_request(
+            dict(receiver, character=sender["character"]), 649, 3, reject=True
+        )
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE accounts SET is_admin=true WHERE id=ANY(%s)",
+                ([sender["account"], receiver["account"]],),
+            )
+        request = {"text": "admin"}
+        self.filter_request(receiver, 649, 3)
+        self.assertEqual(self.send(sender, 12116, request), 2)
+        self.filter_request(receiver, 677, 0)
+        self.filter_request(receiver, 649, 1)
+        self.assertEqual(self.send(sender, 12116, request), 1)
+        self.filter_request(receiver, 649, 0)
+        self.assertEqual(self.send(sender, 12116, request), 2)
+        with self.store.connection() as db:
+            db.execute(
+                "UPDATE accounts SET is_admin=false WHERE id=%s", (receiver["account"],)
+            )
+        self.assertEqual(self.send(sender, 12116, request), 1)
+        with self.assertRaisesRegex(ValueError, "administradora"):
+            self.send(receiver, 12116, request)
 
     @staticmethod
     def native_request(opcode, text, *, language=1, group_id=0):
@@ -223,11 +363,14 @@ class ChatChannelTests(PostgresCase):
         self.assertEqual(self.sent[0][0], sender["peer"].name)
 
     def test_pvp_channel_uses_database_nation_across_maps_and_isolates_neutral(self):
+        from wakfu_server.native_world_context import battleground_worlds
+
+        arena = min(battleground_worlds())
         sender, same, other, neutral, second_neutral = (
-            self.player("sender"),
+            self.player("sender", map_id=arena),
             self.player("same", map_id=527, instance_id=8),
             self.player("other"),
-            self.player("neutral"),
+            self.player("neutral", map_id=arena),
             self.player("neutral", map_id=777),
         )
         with self.store.connection() as db:
@@ -258,15 +401,16 @@ class ChatChannelTests(PostgresCase):
             )
         self.assertEqual(self.send(sender, 13702, request), 1)
 
-    def test_political_channel_uses_database_nation_across_maps_and_isolates_neutral(
+    def test_political_channel_uses_database_nation_across_maps_and_rejects_neutral(
         self,
     ):
-        sender, same, other, neutral, second_neutral = (
+        from wakfu_server.characters import nation_state
+
+        sender, same, other, neutral = (
             self.player("sender"),
             self.player("same", map_id=527, instance_id=8),
             self.player("other"),
             self.player("neutral"),
-            self.player("neutral", map_id=777),
         )
         with self.store.connection() as db:
             for player, nation in ((sender, 30), (same, 30), (other, 31)):
@@ -278,23 +422,27 @@ class ChatChannelTests(PostgresCase):
         request = {"text": "nation chat", "nation_id": 31, "public": False}
         sender["character"]["nation_id"] = 31
         self.sent.clear()
-        self.assertEqual(self.send(sender, 12387, request), 2)
+        # The government office comes from the native actor's authoritative
+        # synchronization. Citizenship on its own does not grant this right.
+        office = struct.pack(">q", 1) + bytes(19)
+        with patch.object(nation_state, "synchro", return_value=office):
+            self.assertEqual(self.send(sender, 12387, request), 2)
         self.assertEqual(
             {(peer, opcode) for peer, opcode, _ in self.sent},
             {(p["peer"].name, 758) for p in (sender, same)},
         )
         self.sent.clear()
-        self.assertEqual(self.send(neutral, 12387, request), 2)
-        self.assertEqual(
-            {peer for peer, _, _ in self.sent},
-            {p["peer"].name for p in (neutral, second_neutral)},
-        )
+        with patch.object(nation_state, "synchro", return_value=office):
+            with self.assertRaisesRegex(ValueError, "cargo"):
+                self.send(neutral, 12387, request)
+        self.assertEqual(self.sent, [])
         with self.store.connection() as db:
             db.execute(
                 "UPDATE character_chat_nations SET nation_id=31 WHERE character_id=%s",
                 (same["character"]["id"],),
             )
-        self.assertEqual(self.send(sender, 12387, request), 1)
+        with patch.object(nation_state, "synchro", return_value=office):
+            self.assertEqual(self.send(sender, 12387, request), 1)
 
     def test_party_channel_is_private_to_members_even_across_maps(self):
         leader = self.player("leader", map_id=1134)

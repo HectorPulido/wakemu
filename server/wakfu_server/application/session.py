@@ -397,6 +397,9 @@ class Session(
                     if self.dispatch_request() is DispatchResult.CONTINUE:
                         continue
                     if self.state.opcode not in (
+                        1026,
+                        12225,
+                        14161,
                         13917,
                         12366,
                         13074,
@@ -407,10 +410,13 @@ class Session(
                         13702,
                         12387,
                     ):
-                        # Chat does not mutate the fight. Its reader must not wait
-                        # for a combat outbox drain or serialize a Rift checkpoint.
+                        # Chat, party bootstrap and read-only queries do not mutate
+                        # combat. Avoid a second drain or a synchronous Rift save.
                         # Gameplay and terminal paths retain their durable barriers.
-                        self.checkpoint_fight()
+                        if self.state.opcode in (12523, 13510):
+                            self.checkpoint_fight(dispatch_tail=True)
+                        else:
+                            self.checkpoint_fight()
                     self.state.active_request.finish()
                     self.state.active_request = None
                     self.release_completed_combat_action_results()
@@ -474,6 +480,14 @@ class Session(
             self.close()
 
     def close(self):
+        from .session_announcements import clear_chat_pipes
+
+        try:
+            self._close_session()
+        finally:
+            clear_chat_pipes(self)
+
+    def _close_session(self):
         environmental_poll = getattr(self.state, "environmental_poll_pending", None)
         if environmental_poll is not None:
             environmental_poll[2].cancel()
@@ -596,9 +610,9 @@ class Session(
             if self.state.character is not None and self.state.character["id"] in exits:
                 # The health/abort transaction already committed. Never let
                 # this socket's older active FSM write another checkpoint.
-                self.state.fight = self.state.fight_messages = (
-                    self.state.combat_session
-                ) = self.state.group_lease = None
+                self.state.fight = (
+                    self.state.fight_messages
+                ) = self.state.combat_session = self.state.group_lease = None
                 self.state.checkpoint_id = self.state.checkpoint_revision = None
                 self.state.checkpoint_terminal = True
         if self.state.service == "world":

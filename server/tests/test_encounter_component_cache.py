@@ -2,8 +2,8 @@
 import unittest
 from unittest.mock import patch
 
-from wakfu_server.combat import combat_geometry as geometry
-from wakfu_server.combat import combat_arena_selection as arena
+from wakfu_server import combat_geometry as geometry
+from wakfu_server import combat_arena_selection as arena
 
 
 def topology(cells, edges):
@@ -19,15 +19,15 @@ class EncounterComponentCacheTests(unittest.TestCase):
         with geometry._encounter_components_lock:
             geometry._encounter_components.clear()
 
-    def test_same_snapshot_and_origin_traverse_only_once(self):
+    def test_mutually_reachable_origins_share_one_pair_of_traversals(self):
         a, b = (0, 0, 0), (1, 0, 2)
         prepared = geometry.prepare_geometry(topology([a, b], bidirectional([(a, b)])))
         with patch.object(geometry, "reachable", wraps=geometry.reachable) as walk:
-            for _ in range(245):
+            for origin in (a, b, a):
                 self.assertEqual(
-                    geometry.encounter_component(prepared, a), ({a, b}, set())
+                    geometry.encounter_component(prepared, origin), ({a, b}, set())
                 )
-            self.assertEqual(walk.call_count, 4)
+            self.assertEqual(walk.call_count, 2)
 
     def test_same_map_id_distinct_snapshot_and_origins_are_isolated(self):
         a, b, c = (0, 0, 0), (1, 0, 0), (2, 0, 0)
@@ -54,6 +54,7 @@ class EncounterComponentCacheTests(unittest.TestCase):
         )
         for _ in range(2):
             self.assertEqual(geometry.encounter_component(prepared, a), ({a}, {(1, 0)}))
+        self.assertEqual(geometry.encounter_component(prepared, far), ({far}, {(1, 0)}))
         with self.assertRaisesRegex(ValueError, "ambiguous"):
             geometry.encounter_component(prepared, low)
 
@@ -105,13 +106,13 @@ class EncounterComponentCacheTests(unittest.TestCase):
             selected, ambiguous = geometry._compute_encounter_component(
                 geometry.prepare_geometry(data), source
             )
-            return set(selected), set(ambiguous)
+            return selected, ambiguous
 
         for budget in (None, 25, 49):
             for spread in (False, True):
                 options = {"cell_budget": budget, "spread_opponents": spread}
                 with patch.object(
-                    arena, "encounter_component", side_effect=uncached
+                    arena, "frozen_encounter_component", side_effect=uncached
                 ), patch.object(arena, "_COMPACT_ENCOUNTER_LIMIT", 0):
                     expected = arena.compact_encounter(
                         prepared, origin, opponents, **options

@@ -110,6 +110,45 @@ def removed(group_id, member_ids, *, allow_companions=False):
     )
 
 
+_ROSTER_HEADER = struct.Struct(">qBhqh")
+_MEMBER_HEADER = struct.Struct(">qh")
+
+
+def roster_members(body):
+    """Read the outer IDs of an emitted OE without unpacking member sections."""
+    if not isinstance(body, bytes) or len(body) < _ROSTER_HEADER.size:
+        return None
+    group, flag, size, leader, count = _ROSTER_HEADER.unpack_from(body)
+    if group >> 56 != 1 or flag or size != 8 or not 1 <= count <= 6:
+        return None
+    offset = _ROSTER_HEADER.size
+    members = []
+    for _ in range(count):
+        if offset + _MEMBER_HEADER.size > len(body):
+            return None
+        identity, length = _MEMBER_HEADER.unpack_from(body, offset)
+        if identity in (0, -(2**63)) or identity in members or length <= 0:
+            return None
+        members.append(identity)
+        offset += _MEMBER_HEADER.size + length
+    if offset != len(body) or leader <= 0 or leader not in members:
+        return None
+    return group, tuple(members)
+
+
+def after_removal(previous, recipient, body):
+    """Subtract only the IDs explicitly removed by a delivered OH."""
+    if not previous or len(body) < 16 or len(body) % 8:
+        return None
+    group, members = previous
+    if struct.unpack_from(">q", body)[0] != group:
+        return previous
+    departed = {identity for identity, in struct.iter_unpack(">q", body[8:])}
+    if recipient in departed:
+        return None
+    return group, tuple(identity for identity in members if identity not in departed)
+
+
 def roster(group_id, leader_id, members):
     """OE1184 identity, fight/death state, effective/real level and HP.
 
@@ -200,8 +239,8 @@ def roster(group_id, leader_id, members):
             payload.append(bytes((tag,)) + section)
             offset += 1 + len(section)
         record = bytes((len(sections),)) + b"".join(directory) + b"".join(payload)
-        records.append(struct.pack(">qh", identity, len(record)) + record)
+        records.append(_MEMBER_HEADER.pack(identity, len(record)) + record)
     if leader_id not in identities:
         raise ValueError("Party leader is absent from roster")
-    body = struct.pack(">qBhqh", group_id, 0, 8, leader_id, len(records))
+    body = _ROSTER_HEADER.pack(group_id, 0, 8, leader_id, len(records))
     return 1184, body + b"".join(records)

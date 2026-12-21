@@ -10,6 +10,37 @@ from test_retained_indexed_query import fixture
 
 
 class SelectedScalarDirtyTests(unittest.TestCase):
+    def test_each_reader_override_is_checked_on_the_next_query(self):
+        fight, _ = fixture()
+        routing = query.prepare_routing(fight)
+        fields = routing.fields
+        self.assertTrue(query._native_scalar_maps(fields))
+        for field in (
+            "native_retained_records",
+            "state_wire_payloads",
+            *query.SOURCE_MAPS,
+        ):
+            for reader in (
+                "__getitem__",
+                "get",
+                "__iter__",
+                "__getattribute__",
+                "__getattr__",
+                "__contains__",
+                "keys",
+                "items",
+                "values",
+                "__len__",
+            ):
+                with self.subTest(field=field, reader=reader):
+                    attributes = vars(fields[field])
+                    attributes[reader] = object()
+                    try:
+                        self.assertFalse(query._native_scalar_maps(fields))
+                    finally:
+                        del attributes[reader]
+                    self.assertTrue(query._native_scalar_maps(fields))
+
     def test_local_mutation_parent_wire_custom_and_cold_clone_codec(self):
         fight, _ = fixture()
         for uid, row in tuple(fight.native_owned_group_effects.items()):

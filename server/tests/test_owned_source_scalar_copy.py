@@ -7,6 +7,39 @@ from wakfu_server import combat_source_parent_index as source
 
 
 class OwnedSourceScalarCopyTests(unittest.TestCase):
+    def test_plain_tuple_reuse_preserves_substitutions_aliases_and_callbacks(self):
+        number = 100012345
+        values = (number, "state", None, False, 0.5, b"raw")
+        row = source.OwnedStateSourceRow(first=values, second=values)
+        with patch.object(source, "deepcopy", side_effect=AssertionError("redispatch")):
+            copied = deepcopy(row)
+        self.assertIs(copied["first"], values)
+        self.assertIs(copied["second"], values)
+        copied = deepcopy(row, {id(number): None})
+        self.assertIsNone(copied["first"][0])
+        self.assertIs(copied["first"], copied["second"])
+        self.assertIsNone(deepcopy(row, {id(values): None})["first"])
+
+        events = []
+
+        class Observer(int):
+            def __deepcopy__(self, memo):
+                events.append("observer")
+                memo[id(number)] = -1
+                return 7
+
+        child = []
+        mixed = (Observer(3), number, child)
+        child.append(mixed)
+        row = source.OwnedStateSourceRow(mixed=mixed, child=child, after=values)
+        clone = deepcopy(row)
+        self.assertEqual(events, ["observer"])
+        self.assertEqual(clone["mixed"][:2], (7, -1))
+        self.assertIs(clone["mixed"][2], clone["child"])
+        self.assertIs(clone["child"][0], clone["mixed"])
+        self.assertIsNot(clone["child"], child)
+        self.assertEqual(clone["after"][0], -1)
+
     def test_atomic_memo_cycles_callbacks_subclasses_and_parent_isolation(self):
         def copied(row, enabled, memo=None):
             with (

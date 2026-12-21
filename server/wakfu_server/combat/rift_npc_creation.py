@@ -201,15 +201,17 @@ def install_native_wave(
     actors = prepare_wave_npcs(
         monsters, catalog=catalog, team=assigned_roles(fight).npc_team
     )
-    from .combat_spawn_facing import toward_nearest
+    from .combat_spawn_facing import fresh_npc_facing
 
     targets = tuple(
         (member.id, member.position)
         for member in fight.actors.values()
         if member.team != actors[0].team and member.hp > 0 and fight._in_play(member)
     )
-    for actor in actors:
-        actor.direction = toward_nearest(actor.position, targets)
+    for monster, actor in zip(monsters, actors):
+        actor.direction = fresh_npc_facing(
+            monster, actor.position, targets, actor=actor
+        )
     from wakfu_server.combat_snapshot_actor_visibility import hidden_snapshot_actor_ids
 
     visible_count = len(fight.actors) - len(hidden_snapshot_actor_ids(fight))

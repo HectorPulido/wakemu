@@ -7,7 +7,7 @@ from copy import deepcopy
 import threading
 from weakref import WeakValueDictionary
 
-from wakfu_server.spatial_native import NativeSpatial
+from wakfu_server.spatial_native import NativeSpatial, NativeSpatialError
 
 _SPATIAL_FIELDS = ("map_id", "instance_id", "x", "y", "z", "direction")
 MAX_BOOTSTRAP_SPAWNS = 128
@@ -75,8 +75,10 @@ class World:
         self.lock = threading.RLock()
         self.players = _Players(self)
         self._peers = {}
+        self._capture_bindings_supported = True
         self._peer_bindings = {}
         self._pending_output = {}
+        self._party_rosters = {}
         self._bootstrap_spawns = OrderedDict()
         self._write_gates = WeakValueDictionary()
         self._draining = set()
@@ -117,9 +119,6 @@ class World:
 
     def _entries(self, rows):
         return tuple(self._entry(row) for row in rows)
-
-    def _bound_peers(self, rows):
-        return tuple(self._peers[row["binding_id"]] for row in rows)
 
     def _actor_lock(self, character_id):
         with self.lock:
@@ -233,7 +232,26 @@ class World:
         )
 
     def _capture_peers(self, map_id, instance_id, **filters):
-        return self._bound_peers(self._capture_rows(map_id, instance_id, **filters))
+        """Resolve the ordered audience while the caller still holds World.lock."""
+        if self._capture_bindings_supported:
+            try:
+                bindings = self.native.call(
+                    "world.capture_bindings",
+                    map_id=map_id,
+                    instance_id=instance_id,
+                    **filters,
+                )
+            except NativeSpatialError as error:
+                # Older ABI v1 libraries can still project full audience rows.
+                if error.code != "invalid" or str(error) != (
+                    "Unknown native world operation: world.capture_bindings"
+                ):
+                    raise
+                self._capture_bindings_supported = False
+            else:
+                return tuple(map(self._peers.__getitem__, bindings))
+        rows = self._capture_rows(map_id, instance_id, **filters)
+        return tuple(self._peers[row["binding_id"]] for row in rows)
 
     def _get(self, character_id, generation=None, peer=None):
         request = dict(id=character_id, generation=generation)
@@ -272,6 +290,7 @@ class World:
         binding = row["binding_id"]
         peer = self._peers.pop(binding, None)
         self._pending_output.pop(binding, None)
+        self._party_rosters.pop(binding, None)
         self._bootstrap_spawns.pop(binding, None)
         if peer is not None:
             bindings = self._peer_bindings[id(peer)]
@@ -334,10 +353,13 @@ class World:
         queued_is_success=False,
         single=False,
         expected_binding=None,
+        periodic_party=False,
+        party_version=None,
+        party_recipient=None,
     ):
         # The native phase is checked inside the same socket gate used by
         # commit/drain. A capture made before commit cannot overtake its replay.
-        with self._write_gate(peer, routing=True):
+        with self._write_gate(peer, routing=party_recipient is None):
             # With no pending join, committed peers already have their own
             # ordered write gate. Avoid serializing every send in a movement
             # fanout on the process-wide World lock.
@@ -356,6 +378,8 @@ class World:
                     row = self.native.call("world.delivery_state", binding_id=binding)
                     if row is None or not row["pending"]:
                         continue
+                    if party_recipient is not None and binding != expected_binding:
+                        return False
                     size = sum(len(body) for _, body in packets)
                     if queue[2] or len(queue[0]) >= 4096 or queue[1] + size > 4194304:
                         queue[0].clear()
@@ -366,7 +390,61 @@ class World:
                     queue[1] += size
                     # Durable publishers must not acknowledge queued packets.
                     return queued_is_success
+            if party_recipient is not None:
+                return self._write_party(
+                    peer,
+                    expected_binding,
+                    party_recipient,
+                    packets[0],
+                    periodic=periodic_party,
+                    version=party_version,
+                )
             return self._write_batch(peer, packets, single=single)
+
+    def _write_party(
+        self, peer, binding, recipient, packet, *, periodic=False, version=None
+    ):
+        """Keep the native client's member list in sync under the socket gate."""
+        from . import party_wire
+
+        opcode, body = packet
+        with self.lock:
+            if self._peers.get(binding) is not peer:
+                return False
+            previous, _, members = self._party_rosters.get(binding, (None, None, None))
+            if opcode == 1184 and periodic and previous == body:
+                self._party_rosters[binding] = (body, version, members)
+                return True
+            # Invalidate the receipt before I/O, but remember which portraits
+            # still need removing if this write has to be retried.
+            self._party_rosters[binding] = (None, None, members)
+
+        updated = party_wire.roster_members(body) if opcode == 1184 else None
+        if updated and members and updated[0] == members[0]:
+            # OE updates existing entries in place. Reselecting a main outside
+            # the company can replace an ID without an explicit kick request.
+            missing = tuple(i for i in members[1] if i not in updated[1])
+            if missing:
+                removal = party_wire.removed(updated[0], missing, allow_companions=True)
+                if not self._write_batch(peer, (removal,), single=True):
+                    return False
+                members = party_wire.after_removal(members, recipient, removal[1])
+                with self.lock:
+                    if self._peers.get(binding) is not peer:
+                        return False
+                    self._party_rosters[binding] = (None, None, members)
+        if not self._write_batch(peer, (packet,), single=True):
+            return False
+        if opcode == 1049:
+            members = party_wire.after_removal(members, recipient, body)
+        with self.lock:
+            if self._peers.get(binding) is not peer:
+                return False
+            if opcode == 1184:
+                self._party_rosters[binding] = (body, version, updated)
+            else:
+                self._party_rosters[binding] = (None, None, members)
+        return True
 
     def _send(self, peer, opcode, body):
         return self._route_batch(
@@ -492,11 +570,47 @@ class World:
                 if key in found[1][2]
             }
 
-    def send_to(self, character_id, generation, opcode, body):
+    def party_roster_delivered(self, character_id, generation, version):
+        """Only a successful 1184 on the current binding can satisfy a late OA."""
         with self.lock:
             found = self._get(character_id, generation)
-            peer = None if found is None else found[1][1]
-        return False if found is None else self._send(peer, opcode, body)
+            if (
+                found is None
+                or getattr(found[1][1], "world_disconnected", False) is True
+            ):
+                return False
+            roster = self._party_rosters.get(found[0]["binding_id"])
+            return roster is not None and roster[0] is not None and roster[1] == version
+
+    def send_to(
+        self,
+        character_id,
+        generation,
+        opcode,
+        body,
+        *,
+        periodic_party=False,
+        party_version=None,
+    ):
+        with self.lock:
+            found = self._get(character_id, generation)
+            if found is None:
+                return False
+            peer = found[1][1]
+        if opcode in (1049, 1057, 1184):
+            # A reselect may reuse both the socket and the session generation.
+            # Only a successful write on this exact binding can satisfy repair.
+            return self._route_batch(
+                peer,
+                ((opcode, body),),
+                queued_is_success=opcode != 1184,
+                single=True,
+                expected_binding=found[0]["binding_id"],
+                periodic_party=periodic_party,
+                party_version=party_version,
+                party_recipient=character_id,
+            )
+        return self._send(peer, opcode, body)
 
     def send_batch_to(self, character_id, generation, packets):
         with self.lock:
@@ -691,7 +805,15 @@ class World:
                         batches = self._pending_output.pop(row["binding_id"])[0]
                     try:
                         for packets, single in batches:
-                            if not self._write_batch(peer, packets, single=single):
+                            if single and packets[0][0] in (1049, 1057, 1184):
+                                written = self._write_party(
+                                    peer, row["binding_id"], identity, packets[0]
+                                )
+                            else:
+                                written = self._write_batch(
+                                    peer, packets, single=single
+                                )
+                            if not written:
                                 raise OSError("World bootstrap replay delivery failed")
                         own_state = tuple(self.own_state_packets(character))
                         if own_state and not self._write_batch(peer, own_state):

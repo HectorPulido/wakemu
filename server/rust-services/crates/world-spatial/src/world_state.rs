@@ -177,14 +177,45 @@ impl WorldState {
 
     fn audience_rows(&self, location: Scope) -> Vec<&Actor> {
         let mut rows = self.rows(Some(location));
+        let committed = rows.len();
         rows.extend(
             self.pending
                 .values()
                 .map(|p| &p.actor)
                 .filter(|a| a.ready && a.scope() == location),
         );
-        rows.sort_by_key(|a| a.order);
+        // The committed scope is already indexed by registration order.
+        if rows.len() != committed {
+            rows.sort_by_key(|a| a.order);
+        }
         rows
+    }
+
+    fn capture(&self, a: &Value, bindings_only: bool) -> Result<Value> {
+        let location = scope(a)?;
+        let generation = a.get("exclude_generation").and_then(Value::as_str);
+        let excluded = a.get("exclude_character_id").and_then(Value::as_i64);
+        let only = a.get("only_character_id").filter(|id| !id.is_null());
+        let sessions = a.get("exclude_sessions").and_then(Value::as_array);
+        let rows = self.audience_rows(location).into_iter().filter(|actor| {
+            generation != Some(actor.generation.as_str())
+                && excluded != Some(actor.id)
+                && only.is_none_or(|id| id.as_i64() == Some(actor.id))
+                && !sessions.is_some_and(|pairs| {
+                    pairs.iter().any(|pair| {
+                        pair.as_array().is_some_and(|v| {
+                            v.len() == 2
+                                && v[0].as_i64() == Some(actor.id)
+                                && v[1] == actor.generation
+                        })
+                    })
+                })
+        });
+        Ok(Value::Array(if bindings_only {
+            rows.map(|actor| Value::from(actor.binding)).collect()
+        } else {
+            rows.map(Actor::value).collect()
+        }))
     }
 
     pub(crate) fn adopt_public_position(
@@ -390,15 +421,8 @@ impl WorldState {
                 if existing.position!=position {existing.revision=existing.revision.checked_add(1).ok_or_else(||NativeError::new("capacity","Spatial actor revision exhausted"))?;existing.position=position;}
                 Ok(existing.value())
             },
-            "world.capture"=>{
-                let location=scope(a)?;let excluded=a.get("exclude_sessions").and_then(Value::as_array);
-                let rows=self.audience_rows(location).into_iter().filter(|r|{
-                    !a.get("exclude_generation").is_some_and(|v|v==&json!(r.generation))
-                    && !a.get("exclude_character_id").is_some_and(|v|v.as_i64()==Some(r.id))
-                    && a.get("only_character_id").is_none_or(|v|v.is_null() || v.as_i64()==Some(r.id))
-                    && !excluded.is_some_and(|xs|xs.iter().any(|s|s.as_array().is_some_and(|v|v.len()==2 && v[0].as_i64()==Some(r.id) && v[1]==r.generation)))
-                }).map(Actor::value).collect::<Vec<_>>();Ok(json!(rows))
-            },
+            "world.capture" => self.capture(a, false),
+            "world.capture_bindings" => self.capture(a, true),
             "world.deactivate_ecology"=>{
                 let id=identity(a)?;let generation=generation(a)?;
                 let Some(actor)=self.actors.get_mut(&id).filter(|r|r.generation==generation) else{return Ok(json!(false))};
@@ -538,6 +562,64 @@ mod tests {
                 json!({"map_id":527,"instance_id":0,"exclude_generation":"same"})
             )),
             vec![5]
+        );
+    }
+    #[test]
+    fn capture_bindings_matches_full_rows_across_replacement_and_pending_joins() {
+        let mut s = WorldState::new(10);
+        let scope = json!({"map_id":527,"instance_id":0});
+        let old = join(&mut s, 9, "old", 527, 0);
+        join(&mut s, 8, "private", 527, 1);
+        join(&mut s, 7, "elsewhere", 528, 0);
+        let replacement = call(&mut s, "world.join_prepare", actor(9, "new", 527, 0));
+        assert_eq!(replacement["previous"]["binding_id"], old["binding_id"]);
+        let first = join(&mut s, 2, "new", 527, 0);
+        assert_eq!(
+            call(&mut s, "world.capture_bindings", scope.clone()),
+            json!([first["binding_id"]])
+        );
+        let token = json!({"token":replacement["token"]});
+        call(&mut s, "world.join_ready", token.clone());
+        let other = join(&mut s, 5, "other", 527, 0);
+        let expected = json!([
+            replacement["row"]["binding_id"],
+            first["binding_id"],
+            other["binding_id"]
+        ]);
+        for committed in [false, true] {
+            if committed {
+                call(&mut s, "world.join_commit", token.clone());
+            }
+            assert_eq!(
+                call(&mut s, "world.capture_bindings", scope.clone()),
+                expected
+            );
+            for (filters, ids) in [
+                (json!({"exclude_sessions":[[9,"old"],[2,"new"]]}), vec![9, 5]),
+                (json!({"exclude_generation":"new"}), vec![5]),
+                (json!({"exclude_character_id":5,"only_character_id":null}), vec![9, 2]),
+                (json!({"only_character_id":9}), vec![9]),
+                (json!({"only_character_id":9,"exclude_generation":"new"}), vec![]),
+                (json!({"only_character_id":"9"}), vec![]),
+            ] {
+                let mut args = scope.clone();
+                args.as_object_mut().unwrap().extend(filters.as_object().unwrap().clone());
+                let rows = call(&mut s, "world.capture", args.clone());
+                let rows = rows.as_array().unwrap();
+                assert_eq!(
+                    Value::Array(rows.iter().map(|r| r["character_id"].clone()).collect()),
+                    json!(ids)
+                );
+                assert_eq!(
+                    call(&mut s, "world.capture_bindings", args),
+                    Value::Array(rows.iter().map(|r| r["binding_id"].clone()).collect())
+                );
+            }
+        }
+        call(&mut s, "world.leave", json!({"id":9, "generation":"new"}));
+        assert_eq!(
+            call(&mut s, "world.capture_bindings", scope),
+            json!([first["binding_id"], other["binding_id"]])
         );
     }
     #[test]

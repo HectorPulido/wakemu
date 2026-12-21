@@ -8,7 +8,7 @@ World owns the actual orientation, packet and post-callback reevaluation.
 from collections.abc import Mapping
 
 
-def defensive_facing(request):
+def defensive_facing(request, *, geometry=None):
     """Return observed current-snapshot evidence, or no claim for partial DTOs."""
     if not isinstance(request, Mapping):
         return None
@@ -26,6 +26,18 @@ def defensive_facing(request):
     ):
         return None
     cells, actors = board.get("cells"), board.get("actors")
+    if geometry is not None and cells is None and isinstance(actors, list):
+        # Dense XYZ values were already validated by geometry_projection.
+        # Only actor coordinates are consumed by the final facing evidence.
+        occupied = set()
+        for actor in actors:
+            if not isinstance(actor, Mapping):
+                return None
+            index = actor.get("cell")
+            if type(index) is not int or not 0 <= index < len(geometry.cells):
+                return None
+            occupied.add(index)
+        cells = [dict(id=i, xyz=geometry.cells[i]) for i in occupied]
     if not isinstance(cells, list) or not isinstance(actors, list):
         return None
     coordinates = {}

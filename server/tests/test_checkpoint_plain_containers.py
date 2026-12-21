@@ -13,6 +13,31 @@ from wakfu_server.combat_state_ledger import StateLedger, RunningState
 
 
 class CheckpointPlainContainerTests(unittest.TestCase):
+    def test_integer_maps_and_cells_stay_independent_in_spell_source_checks(self):
+        from wakfu_server.combat_geometry_snapshot import source_snapshot
+
+        stats = {key: key - 50 for key in range(100)}
+        actor = SimpleNamespace(effect_stats=stats, effect_maxima=stats)
+        cells = [(1, 2, -3), [4, 5, 6]]
+        fight = SimpleNamespace(actors={7: actor}, cells=cells)
+        saved = source_snapshot(fight)
+        self.assertEqual(saved, checkpoints.snapshot(fight))
+        maps = saved["actors"]["7"]
+        self.assertIsNot(maps["effect_stats"], maps["effect_maxima"])
+        self.assertEqual(maps["effect_stats"]["2"], -48)
+        stats[2] += 1
+        cells[1][0] += 1
+        self.assertEqual(saved["cells"], [[1, 2, -3], [4, 5, 6]])
+        self.assertEqual(maps["effect_stats"]["2"], -48)
+        self.assertNotEqual(source_snapshot(fight), saved)
+
+        class CustomInt(int):
+            pass
+
+        stats[2] = CustomInt(1)
+        with self.assertRaisesRegex(ValueError, "nonserializable"):
+            source_snapshot(fight)
+
     def test_typed_snapshot_has_exact_fields_and_roundtrips(self):
         ledger = StateLedger(7)
         state = RunningState(

@@ -817,9 +817,13 @@ def main():
         # Import the World-owned bridge at startup so optional WakIA workers
         # initialize outside an actor turn.
         from wakfu_server.wakia_bridge.wakfu_ai.bridge import backend_selection
+        from wakfu_server.wakia_bridge.sdk import try_warm_initial_entry
 
+        # Keep the first placement window available for the map and spell book.
+        sdk_ready = try_warm_initial_entry()
         record(
             event="combat_catalogs_ready",
+            initial_sdk_ready=sdk_ready,
             elapsed_ms=round(
                 (time.monotonic() - started) * 1000 + prewarm_elapsed_ms, 3
             ),

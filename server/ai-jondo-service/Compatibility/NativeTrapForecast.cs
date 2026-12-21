@@ -29,8 +29,10 @@ internal static class NativeTrapForecast
 
     private static bool DirectedStep(JsonElement request, int from, int to)
     {
-        if (!request.TryGetProperty("board", out var board) || board.ValueKind != JsonValueKind.Object
-            || !board.TryGetProperty("edges", out var edges) || edges.ValueKind != JsonValueKind.Array) return false;
+        if (!request.TryGetProperty("board", out var board) || board.ValueKind != JsonValueKind.Object) return false;
+        // The host admits compact requests only for geometry without portals.
+        if (board.TryGetProperty("geometryRef", out _)) return MapGeometry.HasDirectedEdge(from, to);
+        if (!board.TryGetProperty("edges", out var edges) || edges.ValueKind != JsonValueKind.Array) return false;
         foreach (var edge in edges.EnumerateArray())
             if (edge.ValueKind == JsonValueKind.Array && edge.GetArrayLength() == 2
                 && edge[0].ValueKind == JsonValueKind.Number && edge[0].TryGetInt32(out int a)

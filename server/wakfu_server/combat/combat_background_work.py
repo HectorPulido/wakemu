@@ -136,3 +136,6 @@ class BackgroundWork:
 # This module belongs to the stable engine, not a hashed SDK package. A live
 # SDK reload therefore cannot create an additional pool or bypass its bound.
 NATIVE_WORK = BackgroundWork(max_jobs=16, max_workers=2)
+# Human turn expiry must still run while both planners wait for WakIA.
+# The executor is lazy and each fight still owns a single expiry claim.
+TURN_EXPIRY_WORK = BackgroundWork(max_jobs=16, max_workers=1)

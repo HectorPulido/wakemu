@@ -78,9 +78,13 @@ class ExternalReadPassTests(unittest.TestCase):
             def get(self, key, default=None):
                 if not mutations:
                     mutations.append(key)
-                    # An opaque native-eligibility read corrupts an existing
-                    # owned record after the preceding callback has returned.
-                    case.fight.native_owned_group_effects[900]["target_id"] = 999999
+                    # Replay validates the selected manager. Corrupt the
+                    # recipient now being visited regardless of native order.
+                    groups = case.fight.native_owned_group_effects
+                    selected = next(
+                        row for row in groups.values() if row["target_id"] == int(key)
+                    )
+                    selected["target_id"] = 999999
                 return super().get(key, default)
 
         def activation(invocation, **kwargs):
@@ -127,6 +131,27 @@ class ExternalReadPassTests(unittest.TestCase):
                 baseline = self.mutation_run(kind, False)
                 candidate = self.mutation_run(kind, True)
                 self.assertEqual(candidate, baseline)
+
+    def test_captured_maps_checked_once_per_read_and_again_after_replacement(self):
+        fight = self.fixture().fight
+        state = fight.native_global_pv_collections
+        captured = (state, state["fighters"], state["areas"], state["extras"])
+        with patch.object(
+            external, "_plain_topology", wraps=external._plain_topology
+        ) as check:
+            self.assertTrue(external._plain_iteration(fight, captured))
+            self.assertEqual(check.call_count, 3)
+        original = captured[1]["keys"]
+        captured[1]["keys"] = [None]
+        self.assertFalse(external._plain_iteration(fight, captured))
+        state["fighters"] = dict(captured[1], keys=original)
+        self.assertTrue(external._plain_iteration(fight))
+        self.assertFalse(external._plain_iteration(fight, captured))
+        captured[1]["keys"] = original
+        self.assertTrue(external._plain_iteration(fight, captured))
+        fight.native_global_pv_collections = dict(state)
+        state["fighter_status"] = None
+        self.assertFalse(external._plain_iteration(fight, captured))
 
 
 if __name__ == "__main__":

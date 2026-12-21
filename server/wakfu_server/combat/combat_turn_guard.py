@@ -9,7 +9,8 @@ import uuid
 def run_shared_npc_attempt(shared, operation, failed, *, clock=time.monotonic):
     # Check the stable executor before loading and hashing the AI SDK. A job
     # remains registered while queued as well as while its turn claim is live.
-    if NATIVE_WORK.status(("native-ai", id(shared))) == "duplicate":
+    status = NATIVE_WORK.status(("native-ai", id(shared)))
+    if status == "duplicate":
         return False
     if not shared.lock.acquire(blocking=False):
         return False
@@ -35,6 +36,15 @@ def run_shared_npc_attempt(shared, operation, failed, *, clock=time.monotonic):
             return False
         if getattr(shared, "native_npc_retry_claim", None) is not None:
             return False
+        if status == "capacity" and not requires_automatic_npc_turn_end(
+            shared.fight, actor
+        ):
+            # Do not load a fresh SDK snapshot just to reject a background
+            # submission. Foreground-only encounters still need the reader.
+            from .wakia_bridge.wakfu_ai.bridge.world_background import admission
+
+            if admission(shared) in (None, "defer_shared_native_work"):
+                return False
         # The AI bridge freezes SharedFight metadata with its lossless graph
         # codec. A primitive token preserves identity without an opaque object.
         claim = uuid.uuid4().hex
@@ -42,7 +52,13 @@ def run_shared_npc_attempt(shared, operation, failed, *, clock=time.monotonic):
     finally:
         shared.lock.release()
     try:
-        operation()
+        # The client is already timing this turn. SDK validation and the
+        # detached job copy can trigger a full collection before the worker
+        # enters its window. Share the same bounded allowance for both.
+        from .combat_gc_window import AI_TURN_COLLECTION
+
+        with AI_TURN_COLLECTION:
+            operation()
     except (EOFError, OSError, MemoryError):
         raise  # Transport/resource failures keep their existing cleanup path.
     except Exception as error:

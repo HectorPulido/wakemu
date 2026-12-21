@@ -71,6 +71,8 @@ class SharedNativeAiTests(unittest.TestCase):
         self.assertIs(self.shared.runtime.fight, self.shared.fight)
         self.assertEqual(diagnostics[0][0], [])
         self.assertTrue(diagnostics[0][1]["shared"])
+        for phase in ("sharedCloneMs", "sharedBindingMs", "sharedPreparationMs"):
+            self.assertGreaterEqual(diagnostics[0][1][phase], 0)
         self.assertIsInstance(self.shared.runtime.native_ai_shared_context, bytes)
         self.assertTrue(
             self.shared.runtime.native_ai_shared_context.startswith(b"\x1f\x8b")
@@ -108,14 +110,20 @@ class SharedNativeAiTests(unittest.TestCase):
         self.assertIsNone(self.shared.runtime.awaiting_ack)
 
     def test_failed_native_turn_keeps_live_source_and_outboxes_unchanged(self):
+        stats = self.fight.actors[10].effect_stats = {1: 60}
+        self.runtime.linked_stats = stats
+
         def rejected(native):
             native.fight.actors[10].hp -= 5
+            self.assertIs(native.linked_stats, native.fight.actors[10].effect_stats)
+            native.linked_stats[1] -= 5
             raise RuntimeError("unexpected native continuation failure")
             yield [], {}
 
         with self.assertRaisesRegex(RuntimeError, "unexpected native"):
             list(run_shared_turn(self.runtime, self.adapter, self.one, rejected))
         self.assertIs(self.shared.runtime, self.runtime)
+        self.assertEqual(stats[1], 60)
         self.assertEqual(self.fight.actors[10].hp, 60)
         self.assertEqual(self.shared.sequence, 0)
         self.assertTrue(all(not queue for queue in self.shared.outboxes.values()))
@@ -187,7 +195,12 @@ class SharedNativeAiTests(unittest.TestCase):
                 protocol=1,
                 requestId=data["requestId"],
                 source=data["source"],
-                action={"type": "cast", "spellId": 7962},
+                action={
+                    "type": "cast",
+                    "spellId": 7962,
+                    "level": 1,
+                    "target": [0, 0, 0],
+                },
             )
 
         def runner(native):
@@ -210,6 +223,50 @@ class SharedNativeAiTests(unittest.TestCase):
                 list(run_shared_turn(self.runtime, self.adapter, self.one, runner))
         self.assertEqual(self.shared.sequence, 0)
         self.assertTrue(all(not queue for queue in self.shared.outboxes.values()))
+
+    def test_rejected_mutating_action_ends_from_clean_shared_state(self):
+        from wakfu_server.combat_runtime_messages import RuntimeMessages
+        from wakfu_server.wakia_bridge.wakfu_ai.bridge import jondo_entry
+
+        self.shared.runtime = RuntimeMessages(self.fight)
+
+        def runner(native):
+            def commit(action, **kwargs):
+                native.fight.actors[10].hp -= 5
+                raise ValueError("invalid cast")
+
+            def request(path, data, **kwargs):
+                return 200, dict(
+                    protocol=1,
+                    requestId=data["requestId"],
+                    source=data["source"],
+                    action=dict(type="cast", spellId=7962, level=1, target=[0, 0, 0]),
+                )
+
+            oracle = SimpleNamespace(
+                state_identity=lambda runtime: str(runtime.fight.actors[10].hp),
+                commit=commit,
+            )
+            with patch.object(
+                jondo_entry,
+                "build_snapshot",
+                return_value={"source": {"nativeIdentity": "60"}},
+            ):
+                yield from jondo_entry.run_prepared_turn(
+                    native,
+                    oracle,
+                    None,
+                    SimpleNamespace(request=request),
+                    deadline=time.monotonic() + 10,
+                )
+
+        result = list(
+            run_shared_turn(self.shared.runtime, self.adapter, self.one, runner)
+        )
+        self.assertEqual(result[0][1]["error"], "NativeActionMutationError")
+        self.assertEqual(self.shared.runtime.awaiting_ack, 9)
+        self.assertEqual(self.shared.fight.actors[10].hp, 60)
+        self.assertEqual(self.shared.sequence, 1)
 
     def test_repeated_checkpoint_receipts_do_not_embed_previous_shared_context(self):
         from wakfu_server.combat_checkpoint_publication import CheckpointPublication
@@ -476,7 +533,12 @@ class SharedNativeAiTests(unittest.TestCase):
         calls = []
         deliveries = []
         errors = []
+        progress = []
         original_position = self.shared.fight.actors[-200].position
+
+        def notify_progress():
+            self.assertFalse(self.shared.lock._is_owned())
+            progress.append((len(calls), self.shared.sequence))
 
         def runner(native):
             self.assertFalse(self.shared.lock._is_owned())
@@ -499,7 +561,13 @@ class SharedNativeAiTests(unittest.TestCase):
         def consume():
             try:
                 deliveries.extend(
-                    run_shared_turn(self.runtime, self.adapter, self.one, runner)
+                    run_shared_turn(
+                        self.runtime,
+                        self.adapter,
+                        self.one,
+                        runner,
+                        notify_progress=notify_progress,
+                    )
                 )
             except Exception as error:
                 errors.append(error)
@@ -515,6 +583,7 @@ class SharedNativeAiTests(unittest.TestCase):
         self.assertFalse(thread.is_alive())
         self.assertEqual(errors, [])
         self.assertEqual(len(calls), 3)
+        self.assertEqual(progress, [(2, 2)])
         self.assertEqual(self.shared.fight.actors[-200].position, (1, 0, 0))
         self.assertEqual(self.shared.runtime.awaiting_ack, 9)
         batches = self.registry.drain(99, self.one)

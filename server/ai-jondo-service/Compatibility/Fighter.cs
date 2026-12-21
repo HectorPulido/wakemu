@@ -71,6 +71,22 @@ namespace Jondo.Unity.World.Fights
         public int CurrentAP { get; set; }
         public int MaxMP { get; set; }
         public int CurrentMP { get; set; }
+        internal int NativeApMinimum { get; set; }
+        internal int NativeMpMinimum { get; set; }
+        internal bool NativeApFrozen { get; set; }
+        internal bool NativeMpFrozen { get; set; }
+
+        // The bridge only projects gain_current / lose_current. These rows cannot
+        // raise the maximum or make an unobserved over-cap balance spendable.
+        internal int ResourceAfter(bool ap, int current, int delta)
+        {
+            if (ap ? NativeApFrozen : NativeMpFrozen) return current;
+            int low = Math.Max(0, ap ? NativeApMinimum : NativeMpMinimum);
+            int high = ap ? MaxAP : MaxMP;
+            if (delta > 0) return (int)Math.Min(Math.Max(current, high), (long)current + delta);
+            return Math.Max(Math.Min(current, low), current + delta);
+        }
+
         // Null means the caller did not provide authoritative WP evidence.
         public int? NativeCurrentWp { get; set; }
         public int Initiative { get; set; }
@@ -88,6 +104,7 @@ namespace Jondo.Unity.World.Fights
         public string? NativeHpRawMode { get; set; }
         public int? NativeHpRawCurrent { get; set; }
         public bool? NativeUndead { get; set; }
+        public bool NativeProperty75 { get; set; }
         public bool? NativeIsCarried { get; set; }
         public bool? NativeHealingResistanceEnabled { get; set; }
         public int? NativeHealingResistanceMinimum { get; set; }

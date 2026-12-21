@@ -22,8 +22,9 @@ def movement_cost(fight, actor, path):
     if not callable(provider) or not callable(getattr(provider, "properties", None)):
         raise ValueError("Missing actual rail movement actor authority")
     from .combat_runtime_adapter import NativeActorAuthority
+    from .combat_summon import authority_without_summon_counts
 
-    facts = provider(fight, actor)
+    facts = authority_without_summon_counts(provider, fight, actor)
     properties = provider.properties(fight, actor)
     if (
         not isinstance(facts, NativeActorAuthority)

@@ -40,7 +40,7 @@ def owns_shared_native_action(runtime, action_type):
     ownership = _CURRENT.get()
     return (
         type(action_type) is str
-        and action_type in {"end_turn", "cast"}
+        and action_type in {"end_turn", "cast", "move"}
         and type(ownership) is _Ownership
         and ownership.runtime is runtime
         and type(ownership.claim) is tuple

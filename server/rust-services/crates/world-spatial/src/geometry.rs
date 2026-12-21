@@ -54,9 +54,9 @@ pub struct Geometry {
 
 #[derive(Deserialize)]
 pub struct GeometryDocument {
-    map_id: i32,
-    cells: Vec<[i32; 3]>,
-    edges: Vec<[[i32; 3]; 2]>,
+    pub(crate) map_id: i32,
+    pub(crate) cells: Vec<[i32; 3]>,
+    pub(crate) edges: Vec<[[i32; 3]; 2]>,
 }
 
 pub fn native_point(point: [i32; 3]) -> Result<Point> {
@@ -1728,8 +1728,29 @@ fn register_parsed_graph(graph: Geometry) -> Result<String> {
     }
     retain_index(key, IndexData::Graph(Arc::new(graph)), bytes)
 }
+// Only an original, decoded map document can bind its digest to a graph.
+// Keys never pin the native index after eviction or trust an arbitrary graph
+// registered by a navigation caller with the same map or authority string.
+type PublishedKey = (i32, [u8; 32], String);
+static PUBLISHED: Mutex<VecDeque<PublishedKey>> = Mutex::new(VecDeque::new());
+
+pub(crate) fn published_graph(map: i32, digest: &[u8; 32]) -> Option<Arc<Geometry>> {
+    let key = PUBLISHED.lock().ok()?.iter().rev()
+        .find(|(id, hash, _)| *id == map && hash == digest)?.2.clone();
+    lookup_graph(&key).ok()
+}
+
 pub fn register_geometry(raw: &[u8], map: i32, _authority: &str) -> Result<String> {
-    register_parsed_graph(geometry_bytes(raw, map)?)
+    let key = register_parsed_graph(geometry_bytes(raw, map)?)?;
+    let digest = Sha256::digest(raw).into();
+    if let Ok(mut sources) = PUBLISHED.lock() {
+        sources.retain(|(id, hash, _)| *id != map || *hash != digest);
+        if sources.len() == 32 {
+            sources.pop_front();
+        }
+        sources.push_back((map, digest, key.clone()));
+    }
+    Ok(key)
 }
 pub fn register_graph(source: &Value, _authority: &str) -> Result<String> {
     register_parsed_graph(geometry(source)?)

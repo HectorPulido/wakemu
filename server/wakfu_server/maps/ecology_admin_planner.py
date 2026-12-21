@@ -43,10 +43,24 @@ def prepare(map_id, region_id, *, point_npcs=False):
     from wakfu_server import native_catalog
 
     if any(
-        type(value) is not int or not 0 < value < 2**31 for value in (map_id, region_id)
+        type(value) is not int or not 0 < value < 2**31
+        for value in (map_id, region_id)
     ):
         raise ValueError("Invalid administrative population scope")
     return _prepare(native_catalog.release(), map_id, region_id, point_npcs)
+
+
+def habitat_adjacency(geometry, positions):
+    """Keep the published neighbor order and only reversible in-region steps."""
+    native_cells = set(positions)
+    return {
+        start: tuple(
+            end
+            for end in geometry.outgoing.get(start, ())
+            if end in native_cells and (end, start) in geometry.edges
+        )
+        for start in positions
+    }
 
 
 @lru_cache(maxsize=64)
@@ -55,7 +69,7 @@ def _prepare(revision, map_id, region_id, point_npcs):
     from .monster_minigame_policy import effective_ordinary_summon_only_references
     from .monster_maturation import CATALOG
     from .monsters import owned_instance, reference
-    from .combat_terrain import map_geometry
+    from .combat_geometry import published_geometry
     from .planting_cells import cells
 
     region = REGIONS.get((map_id, region_id))
@@ -121,11 +135,9 @@ def _prepare(revision, map_id, region_id, point_npcs):
         if candidates
         else set()
     )
-    geometry = map_geometry(map_id) if candidates else {}
+    geometry = published_geometry(map_id) if candidates else None
     positions = (
-        tuple(sorted(surfaces.intersection(tuple(row) for row in geometry["cells"])))
-        if candidates
-        else ()
+        tuple(sorted(surfaces.intersection(geometry.cells))) if candidates else ()
     )
     if point_npcs and positions:
         # Planting and movement also cover bridges where ordinary point NPCs
@@ -148,18 +160,7 @@ def _prepare(revision, map_id, region_id, point_npcs):
                 columns, cell, _ground_supported=ground is None or cell in ground
             )
         )
-    native_cells = set(positions)
-    edges = {(tuple(start), tuple(end)) for start, end in geometry.get("edges", ())}
-    adjacency = {position: [] for position in positions}
-    for start, end in edges:
-        if start in native_cells and end in native_cells and (end, start) in edges:
-            adjacency[start].append(end)
-    adjacency = MappingProxyType(
-        {
-            position: tuple(sorted(neighbors))
-            for position, neighbors in adjacency.items()
-        }
-    )
+    adjacency = MappingProxyType(habitat_adjacency(geometry, positions))
     # A bounded spatial sample keeps live planning independent of map size.
     connected = [position for position in positions if adjacency[position]]
     step = max(1, (len(connected) + 255) // 256)

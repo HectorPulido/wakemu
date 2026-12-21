@@ -6,6 +6,7 @@ no decoded record, ordered-key inventory or database client is retained here.
 """
 
 from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import lru_cache
 import hashlib
 import json
@@ -21,6 +22,46 @@ from .native_source_singleflight import NativeSourceFlights
 
 _NATIVE_BYTE_GET = BoundedByteCache.get
 _NATIVE_BYTE_VERIFIED_GET = BoundedByteCache.get_verified_sha256
+_READ_TIMING = ContextVar("compiled_catalog_read_timing", default=None)
+
+
+@contextmanager
+def compiled_read_timing(*, details=False):
+    """Measure batch misses in one caller, including waits for another reader."""
+    sample = {"batches": 0, "seconds": 0.0}
+    if details:
+        sample["collections"] = {}
+    token = _READ_TIMING.set(sample)
+    try:
+        yield sample
+    finally:
+        _READ_TIMING.reset(token)
+
+
+def _note_catalog_miss(collections, name, pending, seconds):
+    """Keep a bounded sample of numeric catalog references, never record bodies."""
+    if type(name) is not str or len(name) > 128:
+        return
+    row = collections.get(name)
+    if row is None:
+        if len(collections) >= 12:
+            return
+        row = collections[name] = dict(batches=0, seconds=0.0, refs=[])
+    row["batches"] += 1
+    row["seconds"] += seconds
+    refs = row["refs"]
+    for key in pending:
+        if len(refs) >= 8:
+            break
+        # Keys are canonical JSON strings or integers from _encoded_key.
+        if len(key) > 12:
+            continue
+        text = key[1:-1] if key.startswith('"') else key
+        if text.isascii() and text.isdecimal() and not text.startswith("0"):
+            reference = int(text)
+            if reference < 2**31 and reference not in refs:
+                refs.append(reference)
+
 
 LOG = logging.getLogger(__name__)
 PUBLICATION_POLICY = "wakemu.compiled-combat-catalog.v1"
@@ -407,14 +448,30 @@ class CompiledCatalogBackend:
         if pending:
             # Completed immutable cache hits do not need a Future or a flight
             # registry entry. Concurrent misses still use the existing gate.
-            rows = self._flights.run(
-                (
-                    descriptor["revision"],
-                    descriptor["collection"],
-                    tuple(sorted(encoded)),
-                ),
-                lambda: self._many_bytes(descriptor, encoded),
-            )
+            timing = _READ_TIMING.get()
+            if timing is not None:
+                started = time.perf_counter()
+            try:
+                rows = self._flights.run(
+                    (
+                        descriptor["revision"],
+                        descriptor["collection"],
+                        tuple(sorted(encoded)),
+                    ),
+                    lambda: self._many_bytes(descriptor, encoded),
+                )
+            finally:
+                if timing is not None:
+                    elapsed = time.perf_counter() - started
+                    timing["seconds"] += elapsed
+                    timing["batches"] += 1
+                    if "collections" in timing:
+                        _note_catalog_miss(
+                            timing["collections"],
+                            descriptor["collection"],
+                            pending,
+                            elapsed,
+                        )
         return {json.loads(key): rows[key] for key in encoded if key in rows}
 
     def _cached_authority(self, descriptor, key):
@@ -643,7 +700,9 @@ class PublishedCollectionReader:
             collection = (
                 value
                 if type(value) is str
-                else value.get("collection") if type(value) is dict else None
+                else value.get("collection")
+                if type(value) is dict
+                else None
             )
             if collection == self._descriptor["collection"]:
                 matching.append(name)

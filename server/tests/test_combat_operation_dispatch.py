@@ -1,12 +1,15 @@
 """Shared bindings preserve native branch eligibility and actual handler routes."""
 import unittest
+from unittest.mock import patch
 
+from wakfu_server import combat_effect_dispatch
 from wakfu_server.combat_effect_dispatch import (
     EffectDispatcher,
     EffectInvocation,
     UnsupportedEffectExecution,
 )
 from wakfu_server.combat_conditions import ConditionContext
+from wakfu_server.combat_versioned_handlers import NativeVersionedHandlers
 
 
 def definition(family, *, criterion="", minimum=1):
@@ -23,7 +26,7 @@ def definition(family, *, criterion="", minimum=1):
     )
 
 
-def dispatcher(definitions, handlers, *, targets=True):
+def dispatcher(definitions, handlers, *, targets=True, building_native=False):
     return EffectDispatcher(
         definitions,
         handlers,
@@ -32,10 +35,31 @@ def dispatcher(definitions, handlers, *, targets=True):
         probability_accepts=lambda *args: True,
         group_cells=lambda *args: (),
         actor_position=lambda identity: (0, 0, 0),
+        _building_native_runtime=building_native,
     )
 
 
 class OperationDispatchTests(unittest.TestCase):
+    def test_factory_defers_binding_but_an_early_read_keeps_the_original_handler(self):
+        def initial(*args):
+            self.fail("A replaced handler must not execute")
+
+        def replacement(*args):
+            return True
+
+        routes = NativeVersionedHandlers({304: initial})
+        with patch.object(
+            combat_effect_dispatch,
+            "bind_runtime_contracts",
+            wraps=combat_effect_dispatch.bind_runtime_contracts,
+        ) as bind:
+            runtime = dispatcher({"1": definition(304)}, routes, building_native=True)
+            routes[304] = replacement
+            bind.assert_not_called()
+            self.assertIs(runtime.operation_contracts[304].handler, initial)
+            self.assertIs(runtime._operation_handler(304), replacement)
+            bind.assert_called_once()
+
     def test_missing_operation_on_ineligible_branches_is_not_rejected(self):
         invocation = EffectInvocation(1, 20, 7, 8, (0, 0, 0))
         for row, targets in (

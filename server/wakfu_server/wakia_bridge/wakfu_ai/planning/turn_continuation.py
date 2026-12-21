@@ -206,6 +206,7 @@ def published_movement_cells(fight_id, actor_id, packets):
 class TurnContinuation:
     def __init__(self, *, publication_required=False):
         self.publication_required = publication_required
+        self.planner_channel = None
         self.pending = None
         self.published = None
         self.publication_revision = None
@@ -351,6 +352,9 @@ def scope(*, publication_required=False, reuse=False):
     finally:
         holder.discard()
         _HOLDER.reset(token)
+        if holder.planner_channel is not None:
+            holder.planner_channel.close()
+            holder.planner_channel = None
 
 
 def turn_scope(function):

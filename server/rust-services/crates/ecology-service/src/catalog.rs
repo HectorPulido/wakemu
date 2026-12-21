@@ -11,6 +11,7 @@ use std::mem::size_of;
 use std::sync::{Arc, Mutex};
 use tokio::sync::Mutex as AsyncMutex;
 use tokio_postgres::Transaction;
+use wakemu_world_spatial::population::{Kind as PopulationKind, Population};
 
 const CACHE_BYTES: usize = 8 * 1024 * 1024;
 const CACHE_ENTRIES: usize = 2048;
@@ -985,7 +986,7 @@ impl Catalog {
                     });
                 if !monster && !fixed {
                     entries.push(PopulationEntry {
-                        kind: "plant",
+                        kind: PopulationKind::Plant,
                         identity: row.get::<_, i64>("resource_uid"),
                         family: integer_i64(&definition["family_id"])?,
                         x: row.get("x"),
@@ -1017,7 +1018,7 @@ impl Catalog {
                     let reference = integer_i64(&member["ref"])?;
                     let definition = self.monster_definition(reference).await?;
                     entries.push(PopulationEntry {
-                        kind: "monster",
+                        kind: PopulationKind::Monster,
                         identity: integer_i64(&member["id"])?,
                         family: integer_i64(&definition["family_id"])?,
                         x: integer_i32(&member["x"])?,
@@ -1027,7 +1028,7 @@ impl Catalog {
                 }
             }
         }
-        let mut regions = Map::new();
+        let mut population = Population::default();
         let mut unresolved = Vec::new();
         for entry in entries {
             let region = if regional {
@@ -1047,23 +1048,20 @@ impl Catalog {
             };
             match region {
                 Ok(-1) if exclude_unassigned => continue,
-                Ok(region) if region > 0 => {
-                    let counts = regions
-                        .entry(region.to_string())
-                        .or_insert_with(|| json!({"plant":{},"monster":{}}));
-                    let family = entry.family.to_string();
-                    let previous = counts[entry.kind]
-                        .get(&family)
-                        .and_then(Value::as_u64)
-                        .unwrap_or(0);
-                    counts[entry.kind][&family] = json!(previous + 1);
-                }
-                Ok(_) => unresolved.push(json!([entry.kind, entry.identity])),
+                Ok(region) if region > 0 => population.add(i64::from(region), entry.kind, entry.family),
+                Ok(_) => unresolved.push(json!([entry.kind.name(), entry.identity])),
                 Err(error) if error.is::<MissingLocation>() => {
-                    unresolved.push(json!([entry.kind, entry.identity]))
+                    unresolved.push(json!([entry.kind.name(), entry.identity]))
                 }
                 Err(error) => return Err(error),
             }
+        }
+        let mut regions = Map::new();
+        for row in population.into_counts() {
+            let counts = regions
+                .entry(row.region.to_string())
+                .or_insert_with(|| json!({"plant":{},"monster":{}}));
+            counts[row.kind.name()][row.family.to_string()] = json!(row.count);
         }
         Ok(json!({"regions":regions,"complete":unresolved.is_empty(),"unresolved":unresolved}))
     }
@@ -1142,7 +1140,7 @@ fn haven_world_geometry() -> Result<Value> {
 }
 
 struct PopulationEntry {
-    kind: &'static str,
+    kind: PopulationKind,
     identity: i64,
     family: i64,
     x: i32,

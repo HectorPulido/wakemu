@@ -105,6 +105,69 @@ class CombatTurnWakeupTests(unittest.TestCase):
         self.wakeup.deliver.assert_not_called()
         self.assertLess(job.signal.fileno(), 0)
 
+    def test_progress_wakes_reader_before_completion_and_coalesces_pending_hints(self):
+        job = self.submit("submitted")
+        self.assertFalse(job.signal.getblocking())
+        sock, peer = socket.socketpair()
+        self.addCleanup(sock.close)
+        self.addCleanup(peer.close)
+        conn = SimpleNamespace(
+            fileno=sock.fileno,
+            pending=lambda: False,
+            combat_wakeup=self.wakeup,
+            recv=sock.recv,
+        )
+        first = threading.Event()
+        delivered = []
+
+        def publish(*args, notify_progress, **kwargs):
+            yield [], {"action": {"type": "move"}}
+            notify_progress()
+            if not first.wait(3):
+                return
+            yield [], {"action": {"type": "cast"}}
+            notify_progress()
+            notify_progress()
+            yield [], {"action": {"type": "end_turn"}}
+
+        def drain(owner, shared):
+            self.assertIs(owner, self.owner)
+            self.assertIs(shared, self.shared)
+            delivered.append(self.wakeup.reader is None)
+            if len(delivered) == 1:
+                first.set()
+                worker.join(3)  # Let both hints and EOF arrive before reading.
+                self.assertFalse(worker.is_alive())
+            else:
+                peer.sendall(b"ok")
+
+        self.wakeup.deliver.side_effect = drain
+        worker = threading.Thread(target=job)
+        with patch.object(world_background, "run_shared_turn", side_effect=publish):
+            worker.start()
+            try:
+                idle = Mock(side_effect=AssertionError("unexpected idle"))
+                self.assertEqual(self.delivery.receive(conn, 2, idle), b"ok")
+            finally:
+                first.set()
+                worker.join(3)
+        self.assertEqual(delivered, [False, True])
+        self.assertLess(job.signal.fileno(), 0)
+
+    def test_rearmed_reader_ignores_late_worker_without_losing_new_signal(self):
+        old = self.submit("submitted")
+        self.addCleanup(old.signal.close)
+        current = self.submit("submitted")
+        self.addCleanup(current.signal.close)
+        old.notify_progress()
+        old.signal.close()
+        with self.assertRaises(BlockingIOError):
+            self.wakeup.reader.recv(1)
+        current.notify_progress()
+        self.wakeup.consume()
+        self.wakeup.deliver.assert_called_once_with(self.owner, self.shared)
+        self.assertIsNotNone(self.wakeup.reader)
+
     def test_only_current_owner_can_drain_and_never_advance_a_turn(self):
         session = SessionSchedulerMixin()
         session.runtime = SimpleNamespace(

@@ -7,6 +7,7 @@ behind the world's oracle, never through eval/import of received code.
 from dataclasses import fields, is_dataclass
 from datetime import date, datetime
 from decimal import Decimal
+from functools import cache
 from collections import deque
 from collections.abc import Sequence
 import base64
@@ -39,6 +40,15 @@ def _lock_fields(item):
     )
 
 
+@cache
+def _retained_types():
+    # Keep the standalone SDK independent of World until the first owned row.
+    from wakfu_server import combat_retained_collections
+    from wakfu_server.combat_source_parent_index import OwnedStateSourceRow
+
+    return combat_retained_collections, OwnedStateSourceRow
+
+
 def _instance_fields(item, *, advisory=False):
     values = dict(vars(item)) if hasattr(item, "__dict__") else {}
     if is_dataclass(item):
@@ -54,7 +64,6 @@ def _instance_fields(item, *, advisory=False):
                 values[name] = getattr(item, name)
     # Factory backreferences expose their logical target, not weakref internals.
     if "_reference" in values or "_dispatcher_owner" in values:
-        from weakref import ReferenceType
         from wakfu_server.combat_runtime_backrefs import FactoryOwnerReference
 
         if type(item) is FactoryOwnerReference and set(values) == {
@@ -109,19 +118,14 @@ def _instance_fields(item, *, advisory=False):
             }
     # Owned storage projects its historical logical owner edge. Weak indexes
     # and the Fight's lifetime anchor are derived implementation details.
-    if any(name in values for name in ("_owner_ref", "_native_retained_owner")):
-        from weakref import ReferenceType
-        from wakfu_server.combat_retained_collections import (
-            OwnedMap,
-            OwnedOrder,
-            TrackedRow,
-            RetainedCollections,
-            bound_collections,
-        )
-        from wakfu_server.combat_state import Fight
-
+    if "_owner_ref" in values or "_native_retained_owner" in values:
+        storage, _ = _retained_types()
         kind = type(item)
-        if kind is OwnedMap or kind is OwnedOrder or kind is TrackedRow:
+        if (
+            kind is storage.OwnedMap
+            or kind is storage.OwnedOrder
+            or kind is storage.TrackedRow
+        ):
             reference = values.get("_owner_ref")
             if (
                 "owner" not in values
@@ -133,7 +137,7 @@ def _instance_fields(item, *, advisory=False):
                 )
             ):
                 owner = None if reference is None else reference()
-                if owner is None or type(owner) is RetainedCollections:
+                if owner is None or type(owner) is storage.RetainedCollections:
                     # Replace at the same ordinal; appending owner would change
                     # the complete native fingerprint's ordered field stream.
                     values = {
@@ -143,19 +147,21 @@ def _instance_fields(item, *, advisory=False):
                         for name, value in values.items()
                     }
                     if (
-                        type(owner) is RetainedCollections
+                        type(owner) is storage.RetainedCollections
                         and values.get("_owner_anchor") is owner
                     ):
                         values.pop("_owner_anchor")
-        elif kind is Fight:
+        elif "_native_retained_owner" in values:
+            from wakfu_server.combat_state import Fight
+
             owner = values.get("_native_retained_owner")
             if (
-                type(owner) is RetainedCollections
-                and bound_collections(values) is owner
+                kind is Fight
+                and type(owner) is storage.RetainedCollections
+                and storage.bound_collections(values) is owner
             ):
                 values.pop("_native_retained_owner")
     if "_fight_ref" in values:
-        from weakref import ReferenceType
         from wakfu_server.combat_characteristic_link import (
             ObservableCharacteristicStats,
         )
@@ -192,7 +198,6 @@ def _instance_fields(item, *, advisory=False):
         ):
             values.pop("_parent_watchers")
     if advisory and "owner" in values:
-        from weakref import ReferenceType
         from wakfu_server.combat_retired_area_tracking import RetiredAreaTracking
         from wakfu_server.combat_retained_collections import RetainedCollections
 
@@ -209,7 +214,6 @@ def _instance_fields(item, *, advisory=False):
             ):
                 values["owner"] = owner
     if advisory and "_facts_ref" in values:
-        from weakref import ReferenceType
         from wakfu_server.combat_source_parent_index import SourceParentIndex
         from wakfu_server.combat_retained_collections import (
             OwnedMap,
@@ -248,18 +252,18 @@ def _instance_fields(item, *, advisory=False):
         ):
             values.pop("_selected_scalar_proofs")
     if "_scalar_eligibility" in values:
-        from wakfu_server.combat_retained_collections import TrackedRow
-        from wakfu_server.combat_source_parent_index import OwnedStateSourceRow
+        storage, OwnedStateSourceRow = _retained_types()
 
-        if type(item) is TrackedRow or type(item) is OwnedStateSourceRow:
+        if type(item) is storage.TrackedRow or type(item) is OwnedStateSourceRow:
             proof = values["_scalar_eligibility"]
             if proof is None or type(proof) is bool:
                 values.pop("_scalar_eligibility")
     if "_retained_value" in values:
-        from wakfu_server.combat_retained_collections import TrackedRow
-        from wakfu_server.combat_retained_effects import RetainedEffect
+        storage, _ = _retained_types()
 
-        if type(item) is TrackedRow:
+        if type(item) is storage.TrackedRow:
+            from wakfu_server.combat_retained_effects import RetainedEffect
+
             cached = values["_retained_value"]
             if cached is None or type(cached) is RetainedEffect:
                 values.pop("_retained_value")
@@ -389,6 +393,20 @@ def _encode(value, *, serialize_nodes=False, _geometry_cache=True, _parts=None):
             and type(item) is tuple
             and _CONTAINER_KINDS.get(tuple) == "tuple"
         ):
+            # Directed edges are pairs of tuple nodes. Visit both endpoints
+            # in order so repeated and equal-but-distinct cells retain their
+            # original graph IDs. Only the two reference wrappers are fixed.
+            if len(item) == 2 and type(item[0]) is tuple and type(item[1]) is tuple:
+                first = visit(item[0])["ref"]
+                second = visit(item[1])["ref"]
+                nodes[index] = (
+                    '{"type":"tuple","items":[{"ref":'
+                    + str(first)
+                    + '},{"ref":'
+                    + str(second)
+                    + "}]}"
+                )
+                return {"ref": index}
             serialized_tuple = tuple_value_bytes(item)
             if serialized_tuple is not None:
                 nodes[index] = serialized_tuple

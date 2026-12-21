@@ -72,7 +72,9 @@ class Parties:
             raise ValueError("La sesión del grupo ya no está activa.")
         return live[1]
 
-    def _publish(self, party_id):
+    def _publish(
+        self, party_id, *, requester=None, recipient_only=False, periodic=False
+    ):
         """Read the latest roster, including effective levels and checkpoint HP."""
         with self.store.connection() as db:
             party = db.execute(
@@ -132,8 +134,14 @@ class Parties:
                         )
                         levels[member["id"]] = actor["effective_level"]
                 members.append(member)
+                if recipient_only and member["id"] != requester[0]:
+                    continue
                 live = self.world.live_identity(character_id=member["id"])
-                if live is not None:
+                if live is not None and (
+                    requester is None
+                    or member["id"] != requester[0]
+                    or live[0] == requester[1]
+                ):
                     lease = db.execute(
                         "SELECT 1 FROM sessions WHERE character_id=%s AND generation=%s AND expires_at>%s",
                         (member["id"], live[0], self.store.now()),
@@ -201,16 +209,37 @@ class Parties:
                 effective_levels=levels,
                 fighting_ids=fighting,
             )
-        for identity, generation in recipients:
-            self.world.send_to(identity, generation, *packet)
-        return True
+        # A successful fanout to other members cannot satisfy the joiner's OA.
+        delivered = requester is None
+        for recipient in recipients:
+            written = self.world.send_to(
+                *recipient,
+                *packet,
+                periodic_party=periodic,
+                party_version=(party_id, party["revision"]),
+            )
+            if recipient == requester:
+                delivered = written
+        return True if delivered else None
 
-    def refresh(self, account_id, generation, character_id):
+    def refresh(self, account_id, generation, character_id, *, recipient_only=False):
         with self._guard(character_id):
             self._authorize(account_id, generation, character_id)
             snapshot = player_parties.snapshot(
                 self.store, account_id, generation, character_id
             )
+            if recipient_only:
+                # A bootstrap retry cannot create a party or notify other peers.
+                if snapshot is None:
+                    return False
+                version = (snapshot["party_id"], snapshot["revision"])
+                if self.world.party_roster_delivered(character_id, generation, version):
+                    return True
+                return self._publish(
+                    snapshot["party_id"],
+                    requester=(character_id, generation),
+                    recipient_only=True,
+                )
             if snapshot is None:
                 from wakfu_server.characters.heroes import ensure_company_party
 
@@ -218,7 +247,13 @@ class Parties:
                 snapshot = player_parties.snapshot(
                     self.store, account_id, generation, character_id
                 )
-            return False if snapshot is None else self._publish(snapshot["party_id"])
+            return (
+                False
+                if snapshot is None
+                else self._publish(
+                    snapshot["party_id"], requester=(character_id, generation)
+                )
+            )
 
     def handle(self, opcode, body, account_id, generation, character_id):
         request = party_wire.invitation_answer(body) if opcode == 1031 else None
@@ -249,7 +284,7 @@ class Parties:
                     if not self.world.send_to(
                         target[1]["id"],
                         target[0],
-                        *party_wire.invitation(character_id, sender["name"])
+                        *party_wire.invitation(character_id, sender["name"]),
                     ):
                         raise ValueError("No se pudo entregar la invitación.")
                 except ValueError:
@@ -327,7 +362,7 @@ class Parties:
         for row in rows:
             try:
                 with self._guard(row["anchor"]):
-                    if self._publish(row["party_id"]):
+                    if self._publish(row["party_id"], periodic=True):
                         refreshed.add(row["party_id"])
                         deferred.pop(row["party_id"], None)
             except PartySnapshotUnavailable as error:

@@ -75,6 +75,27 @@ class SharedNpcGuardTests(unittest.TestCase):
             work.executor.shutdown(wait=True)
             work.shutdown()
 
+    def test_capacity_skips_background_load_but_preserves_foreground_and_auto_end(self):
+        from wakfu_server import combat_turn_guard as guard
+        from wakfu_server.combat_expiration_provider import OwnedExpirationFactory
+
+        calls = []
+        with patch.object(
+            guard.NATIVE_WORK, "status", return_value="capacity"
+        ), patch.object(
+            guard, "requires_automatic_npc_turn_end", return_value=False
+        ) as automatic:
+            self.assertTrue(self.run_attempt(lambda: calls.append("foreground")))
+            self.shared.runtime.expiration_runtime_factory = OwnedExpirationFactory(
+                characters={1: {"id": 1}}, monsters={}, decks={1: b""}, actor_id=1
+            )
+            self.assertFalse(self.run_attempt(lambda: calls.append("background")))
+            automatic.return_value = True
+            self.assertTrue(self.run_attempt(lambda: calls.append("auto")))
+        self.assertEqual(calls, ["foreground", "auto"])
+        self.assertTrue(self.run_attempt(lambda: calls.append("resumed")))
+        self.assertEqual(calls[-1], "resumed")
+
     def test_active_claim_skips_loader_and_retries_after_claim_cleanup(self):
         self.shared.native_ai_turn_claim = (-7, 3, "actual-worker")
         self.assertFalse(self.run_attempt(lambda: self.fail("Duplicate SDK load")))

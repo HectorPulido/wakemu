@@ -63,6 +63,33 @@ def sealed(reader, *, collection="test.replay"):
 
 
 class ReplaySourceBatchTests(unittest.TestCase):
+    def test_prefetch_skips_only_hot_effects_from_the_exact_publication(self):
+        from uuid import uuid4
+
+        collection = "test.effects." + uuid4().hex
+        rows = {"1": {"value": 1}, "2": {"value": 2}}
+        reader = Reader(rows)
+        reader.representation = "frozen_effect"
+        catalog = sealed(reader, collection=collection)
+        loaded = catalog["1"]
+        reader.cache.clear()
+        reader.batches.clear()
+        _prefetch_replay_bytes(catalog, iter(("1", "2", "1")))
+        self.assertEqual(reader.batches, [("2",)])
+        self.assertIs(catalog["1"], loaded)
+        self.assertEqual(catalog["2"]["value"], 2)
+        _prefetch_replay_bytes(catalog, iter(rows))
+        self.assertEqual(reader.batches, [("2",)])
+
+        for kind, name in (
+            ("native_json", collection),
+            ("frozen_effect", collection + ".other"),
+        ):
+            other = Reader(rows)
+            other.representation = kind
+            _prefetch_replay_bytes(sealed(other, collection=name), iter(rows))
+            self.assertEqual(other.batches, [("1", "2")])
+
     def test_real_replay_batches_groups_without_changing_scope_or_fresh_decodes(self):
         rows = {
             str(i): dict(

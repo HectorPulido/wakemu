@@ -28,6 +28,7 @@ class PreparedArtifact:
     geometry: object
     forced_index: object
     scope: tuple
+    encounter: tuple | None = None
 
 
 def _scope(map_id, revision, geometry_sha256, forced_sha256):
@@ -68,6 +69,7 @@ def _atomic_write(path, raw):
 
 def build_artifact(directory, *, map_id, revision, geometry_raw, forced_raw=None):
     from wakfu_server.combat_geometry import prepare_geometry
+    from wakfu_server.combat_encounter_native import pack
 
     geometry_hash = hashlib.sha256(geometry_raw).hexdigest()
     forced_hash = None if forced_raw is None else hashlib.sha256(forced_raw).hexdigest()
@@ -80,6 +82,15 @@ def build_artifact(directory, *, map_id, revision, geometry_raw, forced_raw=None
         from wakfu_server.combat_forced_terrain import prepare_compact_index
 
         forced = dict(prepare_compact_index(json.loads(forced_raw), map_id, 0, 4))
+    binary, manifest = _paths(directory, scope)
+    # A separate optional derivative keeps older terrain artifacts readable.
+    # It is loaded on the first component miss, never for ordinary map entry.
+    extra = {}
+    projection = pack(geometry, bytes.fromhex(geometry_hash), geometry_raw)
+    if projection is not None:
+        _atomic_write(binary.with_suffix(".encounter"), projection)
+        extra["encounter_sha256"] = hashlib.sha256(projection).hexdigest()
+        del projection
     payload = (
         scope,
         geometry.cells,
@@ -89,7 +100,6 @@ def build_artifact(directory, *, map_id, revision, geometry_raw, forced_raw=None
         forced,
     )
     raw = marshal.dumps(payload, 4)
-    binary, manifest = _paths(directory, scope)
     _atomic_write(binary, raw)
     _atomic_write(
         manifest,
@@ -101,6 +111,7 @@ def build_artifact(directory, *, map_id, revision, geometry_raw, forced_raw=None
                 "cells": len(geometry.cells),
                 "edges": len(geometry.edges),
                 "forced_rows": 0 if forced is None else len(forced),
+                **extra,
             },
             sort_keys=True,
         ).encode(),
@@ -149,8 +160,14 @@ def load_artifact(directory, *, map_id, revision, geometry_sha256, forced_sha256
         geometry = PreparedGeometry(
             map_id, cells, edges, MappingProxyType(outgoing), MappingProxyType(incoming)
         )
+        encounter_hash = metadata.get("encounter_sha256")
         return PreparedArtifact(
-            geometry, None if forced is None else MappingProxyType(forced), scope
+            geometry,
+            None if forced is None else MappingProxyType(forced),
+            scope,
+            (binary.with_suffix(".encounter"), encounter_hash)
+            if type(encounter_hash) is str and len(encounter_hash) == 64
+            else None,
         )
     except (OSError, ValueError, TypeError, KeyError, EOFError) as exc:
         raise ArtifactUnavailable(str(exc)) from exc

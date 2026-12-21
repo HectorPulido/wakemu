@@ -1,5 +1,6 @@
 """Validated geometry reuse must not change directed native topology."""
 
+import json
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
@@ -148,7 +149,15 @@ class PreparedGeometryTests(unittest.TestCase):
                 return_value=True,
             ),
             patch(
-                "wakfu_server.combat_geometry.protocol_catalog.load", return_value=raw
+                "wakfu_server.prepared_geometry.published_artifact", return_value=None
+            ),
+            patch(
+                "wakfu_server.combat_geometry.protocol_catalog.load",
+                side_effect=AssertionError("Geometry populated the general JSON cache"),
+            ),
+            patch(
+                "wakfu_server.combat_geometry.protocol_catalog.read_bytes",
+                side_effect=lambda path: json.dumps(raw).encode(),
             ) as load,
         ):
             first = published_geometry(777)

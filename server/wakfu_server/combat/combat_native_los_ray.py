@@ -5,12 +5,14 @@ Only its integer/local/field/control operations and m/bfX hooks are supported.
 Static results are cached; live actor blockers are evaluated by the caller.
 """
 from wakfu_server import native_catalog as protocol_catalog
+from wakfu_server import spatial_native
 from functools import lru_cache
 import json
 import hashlib
 from wakfu_server.paths import DATA_ROOT
 from .combat_parameters import _float32
 from .combat_los_runtime_seal import (
+    _SealedColumns,
     _publish_owned_columns,
     _publish_owned_program,
     _generation,
@@ -32,23 +34,38 @@ def _verified_source(name):
     return json.loads(raw), release, hashlib.sha256(raw).hexdigest()
 
 
+def _sealed_inputs(map_id):
+    from . import combat_input_observation as observation
+
+    if (
+        observation._active.get() is not None
+        or observation._replaying.get() is not None
+        or type(map_id) is not int
+        or map_id <= 0
+    ):
+        return None, None, None
+    columns, program = topology_columns(map_id), ray_program()
+    token = _generation(map_id, protocol_catalog.release(), columns, program)
+    return token, columns, program
+
+
 def sealed_generation(map_id):
     """Opaque static-advisory proof, or None for custom/captured inputs.
 
     Hot admission checks identities and pinned release only. Complete topology
     and program validation belongs to their once-per-publication loaders.
     """
-    from . import combat_input_observation as observation
+    return _sealed_inputs(map_id)[0]
 
-    if (
-        observation._active.get() is not None
-        or observation._replaying.get() is not None
-    ):
-        return None
-    if type(map_id) is not int or map_id <= 0:
-        return None
-    columns, program = topology_columns(map_id), ray_program()
-    return _generation(map_id, protocol_catalog.release(), columns, program)
+
+def prewarm_topology(map_id):
+    """Register the exact sealed inputs without casting a ray or reading actors."""
+    if spatial_native.KERNELS_ENABLED:
+        from .combat_los_kernel import prewarm
+
+        token, columns, program = _sealed_inputs(map_id)
+        if token is not None:
+            prewarm(token, columns, program)
 
 
 def _i32(value):
@@ -159,6 +176,28 @@ def static_ray(map_id, source, target):
     _coordinate(source)
     _coordinate(target)
     columns = topology_columns(map_id)
+    program = ray_program()
+    if spatial_native.KERNELS_ENABLED and type(columns) is _SealedColumns:
+        from . import combat_input_observation as observation
+        from .combat_los_kernel import query
+
+        if (
+            observation._active.get() is None
+            and observation._replaying.get() is None
+            and type(map_id) is int
+            and map_id > 0
+            and type(source) is tuple
+            and type(target) is tuple
+        ):
+            token = _generation(map_id, protocol_catalog.release(), columns, program)
+            if token is not None:
+                result = query(token, columns, program, source, target)
+                if result is not None:
+                    return result
+    return _python_ray(columns, program, source, target)
+
+
+def _python_ray(columns, program, source, target):
     fields = dict(zip(("bnO", "bnP", "bnQ", "bnR", "bnS", "bnT"), source + target))
     probes = set()
 
@@ -193,7 +232,6 @@ def static_ray(map_id, source, target):
         fields.update(bnU=x, bnV=y, bnW=z, bnX=z)
         return True
 
-    program = ray_program()
     local = [0] * 21
     local[0] = fields
     stack = []
@@ -263,6 +301,36 @@ def static_ray(map_id, source, target):
         else:
             raise ValueError("Unaudited native LOS arithmetic opcode")
     raise ValueError("Native LOS ray exceeds bounded runtime work")
+
+
+def forward_points(map_id, generation, origin, height, targets, terrain, blocked):
+    """Use the same fcr endpoint elevations for a sealed point-actor view."""
+    if (
+        not spatial_native.KERNELS_ENABLED
+        or not 1 <= len(targets) <= 64
+        or type(height) is not int
+        or not -128 <= height < 128
+    ):
+        return None
+    token, columns, program = _sealed_inputs(map_id)
+    if token is None or token is not generation:
+        return None
+    from .combat_los_kernel import forward
+
+    offset = _short(int(_float32(_float32(height) * _float32(0.8))))
+    if offset < 0:
+        return None
+    source = (*origin[:2], _short(origin[2] + offset))
+    endpoints = []
+    for (x, y, z), target_height in targets.items():
+        if type(target_height) is not int or not -128 <= target_height < 128:
+            return None
+        offset = max(6, int(_float32(_float32(target_height) * _float32(0.8))))
+        endpoints.append((x, y, z, _short(z + offset)))
+    result = forward(token, columns, program, source, endpoints, terrain, blocked)
+    if result is not None:
+        return dict(zip(targets, map(bool, result)))
+    return None
 
 
 def cast_rays(map_id, source, target, *, source_height, target_height):

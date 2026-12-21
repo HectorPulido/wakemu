@@ -700,12 +700,21 @@ class Fight:
 
         require_native_walk_surfaces(self, actor, path)
         from .combat_rail_movement import movement_cost
-        from .combat_tackle_movement import movement_tackle_cost
+        from .combat_tackle_movement import can_capture_departures, movement_tackle_cost
 
         cost, on_rails = movement_cost(self, actor, path)
-        tackle_ap, tackle_mp = (
-            movement_tackle_cost(self, actor, path) if path else (0, 0)
-        )
+        departures = None
+        if path and step_callback is not None and can_capture_departures(self):
+            # The full route already visits each departure in order. Keep
+            # those exact witnesses only until this synchronous walk ends.
+            departures = []
+            tackle_ap, tackle_mp = movement_tackle_cost(
+                self, actor, path, capture=departures
+            )
+        else:
+            tackle_ap, tackle_mp = (
+                movement_tackle_cost(self, actor, path) if path else (0, 0)
+            )
         cost += tackle_mp
         if not path or cost > actor.mp or tackle_ap > actor.ap:
             raise MovementDenied(
@@ -726,7 +735,12 @@ class Fight:
 
                 step_callback = slope_callback(step_callback, slopes)
             return execute_steps(
-                self, actor, path, on_rails=on_rails, callback=step_callback
+                self,
+                actor,
+                path,
+                on_rails=on_rails,
+                callback=step_callback,
+                departures=departures,
             )
         if getattr(actor, "effect_resource_raw_currents", None) is not None:
             from .combat_resource_pa_notifications import (

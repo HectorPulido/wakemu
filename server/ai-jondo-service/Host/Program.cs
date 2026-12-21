@@ -63,6 +63,7 @@ internal static class Program
         client.NoDelay = true;
         using var stream = client.GetStream();
         long previous = 0;
+        var geometry = new Planner.GeometrySession();
         while (true)
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
@@ -95,7 +96,7 @@ internal static class Program
             }
             else if (!Decisions.Wait(0))
             {
-                status = 503; response = new { error = "WakIA decision capacity reached" };
+                status = 503; response = new { error = "WakIA decision capacity reached", errorType = "Capacity" };
                 double elapsed = Stopwatch.GetElapsedTime(receivedTimestamp).TotalMilliseconds;
                 serviceTiming = new PlanningTiming(elapsed, 0, 0, elapsed);
             }
@@ -104,7 +105,7 @@ internal static class Program
                 try
                 {
                     var result = await Planning.RunAsync(request, receivedTimestamp,
-                        (payload, deadline) => Planner.Decide(payload, deadlineTimestamp: deadline), timeout.Token);
+                        (payload, deadline) => Planner.Decide(payload, deadline, geometry, id), timeout.Token);
                     response = result.Response;
                     status = result.Status;
                     serviceTiming = result.Timing;
@@ -114,6 +115,8 @@ internal static class Program
             if (serviceTiming != null)
             {
                 var measured = JsonSerializer.SerializeToNode(response)!.AsObject();
+                if (status == 200 && geometry.FrameId == id)
+                    measured["geometryId"] = id;
                 measured["serviceTiming"] = JsonSerializer.SerializeToNode(new
                 {
                     parseMs = serviceTiming.ParseMs,

@@ -102,7 +102,7 @@ class CatalogGCBootstrapTests(unittest.TestCase):
                     init_globals={},
                 )
 
-    def test_world_consumes_receipt_or_warms_direct_entry_and_still_seals_ai(self):
+    def test_world_consumes_receipt_or_warms_direct_entry_and_loads_ai_bridge(self):
         # Execute only the actual startup wiring block: importing World itself
         # would create serving stores/registries. Actual prewarm is covered by
         # the isolated native bootstrap proof, not these mocked I/O providers.
@@ -114,7 +114,8 @@ class CatalogGCBootstrapTests(unittest.TestCase):
         path = Path(
             os.environ.get(
                 "WAKFU_TEST_WORLD_SOURCE",
-                Path(__file__).resolve().parents[1] / "local_game_server.py",
+                Path(__file__).resolve().parents[1]
+                / "wakfu_server/application/bootstrap.py",
             )
         )
         tree = ast.parse(path.read_text())
@@ -147,7 +148,11 @@ class CatalogGCBootstrapTests(unittest.TestCase):
             )
             if prewarmed is not None:
                 namespace["_COMBAT_STARTUP_PREWARM"] = prewarmed
+            selector = object()
             modules = {
+                "wakfu_server.wakia_bridge.wakfu_ai.bridge": SimpleNamespace(
+                    backend_selection=selector
+                ),
                 "wakfu_server.combat_module_loading": SimpleNamespace(
                     preload_combat_modules=preload
                 ),
@@ -155,13 +160,11 @@ class CatalogGCBootstrapTests(unittest.TestCase):
                     prewarm_runtime_catalogs=warm
                 ),
             }
-            with patch.dict(sys.modules, modules), patch("subprocess.run") as seal:
+            with patch.dict(sys.modules, modules):
                 exec(code, namespace)
             self.assertEqual(preload.call_count, 1 if prewarmed is None else 0)
             self.assertEqual(warm.call_count, 1 if prewarmed is None else 0)
-            seal.assert_called_once()
-            self.assertEqual(seal.call_args.args[0][-1], "--seal")
-            self.assertTrue(seal.call_args.kwargs["check"])
+            self.assertIs(namespace["backend_selection"], selector)
             self.assertEqual(record.call_args.kwargs["combat_modules"], 7)
             self.assertEqual(record.call_args.kwargs["effect_definitions"], 11)
             self.assertNotIn("_COMBAT_STARTUP_PREWARM", namespace)

@@ -133,10 +133,13 @@ def _plain(value):
     # Exact built-in containers cannot be typed native records. Recurse before
     # domain imports; subclasses retain the original dispatch and error order.
     exact = type(value)
+    # Characteristic maps and cell lists contain thousands of integer leaves.
+    # Keep allocating each container in order, including stringifying keys,
+    # without calling this converter again for an exact immutable integer.
     if exact is dict:
-        return {str(k): _plain(v) for k, v in value.items()}
+        return {str(k): v if type(v) is int else _plain(v) for k, v in value.items()}
     if exact is list or exact is tuple:
-        return [_plain(v) for v in value]
+        return [v if type(v) is int else _plain(v) for v in value]
     if exact is set or exact is frozenset:
         return [_plain(v) for v in sorted(value)]
     from wakfu_server.characters.owned_social_context import OwnedSocialContext

@@ -189,11 +189,14 @@ class EcologyUnassignedPopulationTests(unittest.TestCase):
             def execute(self, sql, parameters):
                 if "planted_resources" in sql:
                     return []
+                if "character_achievement_events" in sql:
+                    return SimpleNamespace(fetchall=lambda: [])
                 return [
                     {
+                        "group_id": 1,
                         "members": [
                             dict(id=-1125899907399040, ref=6, x=-163, y=-125, z=-4)
-                        ]
+                        ],
                     }
                 ]
 

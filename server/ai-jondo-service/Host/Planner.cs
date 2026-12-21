@@ -48,7 +48,29 @@ internal static class Planner
         }
     }
 
-    public static object Decide(JsonElement request, long? deadlineTimestamp = null)
+    // Owned by one serial TCP connection. Only immutable terrain survives
+    // between decisions. A fresh actor view and all dynamic fields are required.
+    internal sealed class GeometrySession
+    {
+        internal long FrameId;
+        internal string? Scope;
+        internal GeometryContext? Context;
+        internal CellXYZ[]? Cells;
+        internal string? Key;
+
+        internal static string ScopeOf(JsonElement source)
+        {
+            var fight = source.GetProperty("fightInstanceId").GetString();
+            var revision = source.GetProperty("catalogRevision").GetString();
+            if (string.IsNullOrEmpty(fight) || string.IsNullOrEmpty(revision))
+                throw new ArgumentException("Missing turn geometry identity");
+            return JsonSerializer.Serialize(new { fight, revision, fightId = Long(source, "fightId"),
+                actor = Long(source, "actorId"), turn = Long(source, "turnId") });
+        }
+    }
+
+    public static object Decide(JsonElement request, long? deadlineTimestamp = null,
+        GeometrySession? session = null, long frameId = 0)
     {
         int RemainingBudget()
         {
@@ -64,26 +86,42 @@ internal static class Planner
         var source = request.GetProperty("source");
         long actorId = Long(source, "actorId");
         var boardData = request.GetProperty("board");
-        var cells = boardData.GetProperty("cells").EnumerateArray().Select((v, i) =>
+        CellXYZ[] cells;
+        (int, int)[] edges;
+        bool reuse = boardData.TryGetProperty("geometryRef", out var reference);
+        if (reuse)
         {
-            if (Int(v, "id", -1) != i) throw new ArgumentException("Native cell IDs must be dense and ordered");
-            int x = 0, y = 0, z = 0, count = 0;
-            foreach (var n in v.GetProperty("xyz").EnumerateArray())
+            if (session?.Context == null || reference.GetInt64() != session.FrameId
+                || session.Scope != GeometrySession.ScopeOf(source)
+                || boardData.TryGetProperty("cells", out _) || boardData.TryGetProperty("edges", out _)
+                || boardData.TryGetProperty("rememberGeometry", out _))
+                throw new ArgumentException("Missing or mismatched turn geometry");
+            cells = session.Cells!;
+            edges = Array.Empty<(int, int)>();
+        }
+        else
+        {
+            cells = boardData.GetProperty("cells").EnumerateArray().Select((v, i) =>
             {
-                int value = n.GetInt32();
-                if (count == 0) x = value;
-                else if (count == 1) y = value;
-                else if (count == 2) z = value;
-                count++;
-            }
-            if (count != 3) throw new ArgumentException("A native cell requires XYZ");
-            return new CellXYZ(x, y, z);
-        }).ToArray();
-        var edges = boardData.GetProperty("edges").EnumerateArray().Select(v =>
-        {
-            if (v.GetArrayLength() != 2) throw new ArgumentException("Invalid directed edge");
-            return (v[0].GetInt32(), v[1].GetInt32());
-        }).ToArray();
+                if (Int(v, "id", -1) != i) throw new ArgumentException("Native cell IDs must be dense and ordered");
+                int x = 0, y = 0, z = 0, count = 0;
+                foreach (var n in v.GetProperty("xyz").EnumerateArray())
+                {
+                    int value = n.GetInt32();
+                    if (count == 0) x = value;
+                    else if (count == 1) y = value;
+                    else if (count == 2) z = value;
+                    count++;
+                }
+                if (count != 3) throw new ArgumentException("A native cell requires XYZ");
+                return new CellXYZ(x, y, z);
+            }).ToArray();
+            edges = boardData.GetProperty("edges").EnumerateArray().Select(v =>
+            {
+                if (v.GetArrayLength() != 2) throw new ArgumentException("Invalid directed edge");
+                return (v[0].GetInt32(), v[1].GetInt32());
+            }).ToArray();
+        }
         var fighters = new List<Fighter>();
         var hidden = new HashSet<long>();
         var nativeBodyActors = new HashSet<long>();
@@ -95,6 +133,8 @@ internal static class Planner
                 CurrentHP = Int(data, "hp"), MaxHP = Int(data, "maxHp"), CurrentAP = Int(data, "ap"),
                 MaxAP = Int(data, "maxAp", Int(data, "ap")), CurrentMP = Int(data, "mp"),
                 MaxMP = Int(data, "maxMp", Int(data, "mp")), Level = Int(data, "level", 1),
+                NativeApMinimum = Int(data, "nativeApMinimum"), NativeMpMinimum = Int(data, "nativeMpMinimum"),
+                NativeApFrozen = Bool(data, "nativeApFrozen"), NativeMpFrozen = Bool(data, "nativeMpFrozen"),
                 IsMonster = Bool(data, "isMonster", true), MonsterId = Int(data, "monsterRef"), Range = Int(data, "rangeBonus"),
                 NativeDirection = Int(data, "direction", -1), NativePhysicalRadius = Int(data, "physicalRadius"),
                 NativeVirtualHpMax = Int(data, "virtualHpMax") };
@@ -128,6 +168,7 @@ internal static class Planner
                 f.NativeHpRawCurrent=mode=="bounded"?null:raw.GetInt32();
                 if(!NativeHpForecast.Known(f))throw new ArgumentException("Native HP1 raw/effective mismatch");
             }
+            f.NativeProperty75 = Bool(data, "nativeProperty75");
             if(data.TryGetProperty("nativeUndead",out var undead))
             {
                 if(undead.ValueKind is not (JsonValueKind.True or JsonValueKind.False))throw new ArgumentException("Unknown native undead flag");
@@ -208,7 +249,29 @@ internal static class Planner
         var portalEdges = boardData.TryGetProperty("portalEdges", out var gateData)
             ? gateData.EnumerateArray().Select(p => (Int(p, "fromCell", -1), Int(p, "toCell", -1))).ToHashSet()
             : new HashSet<(int, int)>();
-        var context = new GeometryContext(cells, edges.Concat(portalEdges), cells[actor.CellId].Z);
+        int originZ = cells[actor.CellId].Z;
+        GeometryContext context;
+        string? terrainKey = null;
+        if (reuse)
+        {
+            if (portalEdges.Count != 0 || session!.Context!.OriginZ != originZ)
+                throw new ArgumentException("Turn geometry requires a full topology update");
+            context = session.Context;
+            terrainKey = session.Key;
+        }
+        else
+        {
+            context = new GeometryContext(cells, edges.Concat(portalEdges), originZ);
+            if (session != null && frameId > 0 && Bool(boardData, "rememberGeometry")
+                && portalEdges.Count == 0 && cells.Length <= 16384 && edges.Length <= 65536)
+            {
+                session.Scope = GeometrySession.ScopeOf(source);
+                session.Context = context;
+                session.Cells = cells;
+                session.FrameId = frameId;
+                session.Key = terrainKey = TurnPlans.TerrainKey(boardData);
+            }
+        }
         lock (CoreLock)
         {
             _ = RemainingBudget();
@@ -221,6 +284,10 @@ internal static class Planner
             bool projectionDiagnosticsTruncated = false;
             var spells = new List<MonsterTactics.Spell>();
             var nativeCosts = new Dictionary<(int Spell, int Grade), (int Ap, int Mp, int Wp)>();
+            // Unwrapped fixed damage also appears in legacy snapshots without
+            // HP or block evidence. Keep their scalar fallback intact.
+            bool forecastFixedDamage = fighters.All(f => !f.IsAlive
+                || NativeHpForecast.Known(f) && f.NativeStats?.ContainsKey(87) == true);
             foreach (var data in request.GetProperty("spells").EnumerateArray())
             {
                 RecordProjectionUnknowns(data, diagnostics, ref projectionDiagnosticRemaining, ref projectionDiagnosticsTruncated);
@@ -239,7 +306,7 @@ internal static class Planner
                 {
                     try
                     {
-                        var health=NativeEffectAmounts.ReadDescriptor(row);
+                        var health=NativeEffectAmounts.ReadDescriptor(row, forecastFixedDamage);
                         var geometry=NativeEffectAmounts.Geometry(row);
                         var footprint = geometry.TryGetProperty("fixedCells", out var offsets)
                             ? offsets.EnumerateArray().Select(v => (Dx: v[0].GetInt32(), Dy: v[1].GetInt32())).ToArray() : null;
@@ -368,6 +435,25 @@ internal static class Planner
                     else sightEvidence[key] = visible;
                     if (visible) los.Add(key);
                 }
+            var approachLosBlocked = new HashSet<(int From,int To,long Target)>();
+            if (boardData.TryGetProperty("nativeApproachLosBlocked", out var approaches))
+            {
+                if (approaches.ValueKind != JsonValueKind.Array || approaches.GetArrayLength() > 8)
+                    throw new ArgumentException("Invalid native approach LOS evidence");
+                foreach (var row in approaches.EnumerateArray())
+                {
+                    if (row.ValueKind != JsonValueKind.Array || row.GetArrayLength() != 3)
+                        throw new ArgumentException("Invalid native approach LOS evidence");
+                    int from = row[0].GetInt32(), to = row[1].GetInt32();
+                    long target = row[2].GetInt64();
+                    if (from == actor.CellId || !MapGeometry.IsValid(from) || !MapGeometry.IsValid(to)
+                        || target == actorId || !fighters.Any(f => f.Id == target && f.IsAlive && f.CellId == to)
+                        || MapGeometry.Distance(from, to) != 1
+                        || !sightEvidence.TryGetValue((from, to), out var seen) || seen != false
+                        || !approachLosBlocked.Add((from, to, target)))
+                        throw new ArgumentException("Unbound native approach LOS evidence");
+                }
+            }
             var tackle = new Dictionary<int, Tackle.Loss>();
             Dictionary<int, (int Once, Dictionary<int, Tackle.Loss> Costs)>? nativeTackle = null;
             int remainingCosts = 256;
@@ -498,7 +584,9 @@ internal static class Planner
                 Walkable = MapGeometry.IsValid, Sees = (from, to) => hasLos && los.Contains((from, to)),
                 SightEvidence = (from, to) => sightEvidence.TryGetValue((from, to), out bool? visible) ? visible : null,
                 NativeStaticLosActorId = actorId, NativeStaticLosOrigin = actor.CellId,
+                NativeObservedCastCount = MonsterTactics.CastCount(actor),
                 NativeStaticLosBlocked = staticLosBlocked,
+                NativeApproachLosBlocked = approachLosBlocked,
                 NativeLinearPathBlocked = linearPathBlocked,
                 Reach = (row, caster, from, aim) => NativeReach(fighters, row, caster, from, aim),
                 NativeHealthReachStable = true,
@@ -511,6 +599,9 @@ internal static class Planner
             var excluded = request.TryGetProperty("excludedActions", out var rejected)
                 ? rejected.EnumerateArray().Select(v => v.ValueKind == JsonValueKind.String ? v.GetString()! : Canonical(v)).ToHashSet()
                 : new HashSet<string>();
+            var visited = MovementOffer.Visited(native);
+            bool CanVisit(object action) => MovementOffer.CanVisit(action, visited);
+            bool CanOffer(object action) => CanVisit(action) && (excluded.Count == 0 || !excluded.Contains(Canonical(action)));
             (int Ap, int Mp, int Wp) Costs(MonsterTactics.Spell spell) => nativeCosts[(spell.Id, spell.Grade)];
             bool Allowed(MonsterTactics.Spell spell)
             {
@@ -541,15 +632,15 @@ internal static class Planner
             }
             // The request is immutable throughout this decision. Reuse its
             // continuation key only within this call, never across snapshots.
-            var requestKey = new Lazy<string?>(() => TurnPlans.Key(request));
+            var requestKey = new Lazy<string?>(() => TurnPlans.Key(request, terrainKey));
             var started = Stopwatch.StartNew();
             var strategy = SpecificAis.Resolve(actor.MonsterId);
             if (strategy != null)
             {
                 _ = RemainingBudget();
-                var special = new SpecificContext(request, board, actor, spells, cells, Costs, portalEdges);
+                var special = new SpecificContext(request, board, actor, spells, cells, Costs, portalEdges, visited);
                 var candidates = strategy.Propose(special)
-                    .Where(p => double.IsFinite(p.Score) && !excluded.Contains(Canonical(p.Action)))
+                    .Where(p => double.IsFinite(p.Score) && CanOffer(p.Action))
                     .OrderByDescending(p => p.Score).GroupBy(p => Canonical(p.Action)).Select(g => g.First()).ToList();
                 if (special.SuppressedSpells.Count > 0)
                 {
@@ -571,7 +662,7 @@ internal static class Planner
                     if (ordinary != null && Affordable(ordinary))
                     {
                         var backup = Step(ordinary, actor, cells, portalEdges, fighters);
-                        if (keys.Add(Canonical(backup))) secondary.Add(backup);
+                        if (CanVisit(backup) && keys.Add(Canonical(backup))) secondary.Add(backup);
                     }
                     var chosenJson = JsonSerializer.SerializeToElement(chosen.Action);
                     TurnPlans.CaptureOffer(request, actor, Text(chosenJson, "type"),
@@ -587,8 +678,8 @@ internal static class Planner
             long supportDeadline = Stopwatch.GetTimestamp()
                 + (long)(supportAllowance * (Stopwatch.Frequency / 1000.0));
             var supportCandidates = NativeSupportCandidates.Propose(request, board, actor, spells, cells, Costs, portalEdges,
-                    () => deadlineTimestamp == null || CanFinish() && Stopwatch.GetTimestamp() < supportDeadline)
-                .Where(p => double.IsFinite(p.Score) && !excluded.Contains(Canonical(p.Action)))
+                    () => deadlineTimestamp == null || CanFinish() && Stopwatch.GetTimestamp() < supportDeadline, visited)
+                .Where(p => double.IsFinite(p.Score) && CanOffer(p.Action))
                 .GroupBy(p => Canonical(p.Action)).Select(g => g.First()).OrderByDescending(p => p.Score).ToList();
             NativeSupportCandidates.Candidate? selectedSupport = null;
             bool reused = TurnPlans.TryGet(request, board, actor, spells, out var continuation, requestKey);
@@ -612,7 +703,13 @@ internal static class Planner
             if (plan.Count > 0)
             {
                 var proposal = Step(plan[0], actor, cells, portalEdges, fighters);
-                if (!excluded.Contains(Canonical(proposal))) action = proposal;
+                if (CanOffer(proposal)) action = proposal;
+                else
+                {
+                    TurnPlans.Invalidate(request, requestKey);
+                    reused = false;
+                    plan.Clear();
+                }
             }
             if (supportCandidates.Count > 0 && (action == null || supportCandidates[0].Score > plan[0].Score))
             {
@@ -624,28 +721,35 @@ internal static class Planner
                 TurnPlans.Invalidate(request, requestKey);
                 reused = false;
             }
+            // The root is unchanged after the simulation rewinds. Share only
+            // these ordinary options between fallback and alternative offers.
+            List<MonsterTactics.Action>? rootOptions = null, ranked = null;
+            List<MonsterTactics.Action> RootOptions() => rootOptions ??= MonsterTactics.Options(board, actor, spells);
+            List<MonsterTactics.Action> Ranked() => ranked ??= DiverseOptions(RootOptions());
             if (action == null && CanFinish())
             {
-                var immediate = MonsterTactics.Next(board, actor, spells);
+                var immediate = MonsterTactics.NextFromOptions(board, actor, spells, RootOptions());
                 if (immediate != null && Affordable(immediate))
                 {
                     var proposal = Step(immediate, actor, cells, portalEdges, fighters);
-                    if (!excluded.Contains(Canonical(proposal))) action = proposal;
+                    if (CanOffer(proposal)) action = proposal;
                 }
             }
             if (action == null && CanFinish())
-                foreach (var option in DiverseOptions(board, actor, spells).Where(option => Affordable(option)))
+                foreach (var option in Ranked())
                 {
+                    if (!CanFinish()) break;
+                    if (!Affordable(option)) continue;
                     var proposal = Step(option, actor, cells, portalEdges, fighters);
-                    if (!excluded.Contains(Canonical(proposal))) { action = proposal; break; }
+                    if (CanOffer(proposal)) { action = proposal; break; }
                 }
             if (action == null && CanFinish())
             {
                 var path = MonsterTactics.Reposition(board, actor, spells);
                 if (path.Count > 1)
                 {
-                    object proposal = Movement(path, cells, portalEdges);
-                    if (!excluded.Contains(Canonical(proposal))) action = proposal;
+                    object proposal = MovementOffer.Create(path, cells, portalEdges);
+                    if (CanOffer(proposal)) action = proposal;
                 }
             }
             action ??= new { type = "end_turn" };
@@ -657,15 +761,18 @@ internal static class Planner
             var offered = new HashSet<string>(excluded) { Canonical(action) };
             foreach (var existing in alternatives) offered.Add(Canonical(existing));
             foreach (var candidate in supportCandidates)
-                if (alternatives.Count < 16 && offered.Add(Canonical(candidate.Action))) alternatives.Add(candidate.Action);
-            foreach (var option in (CanFinish() ? DiverseOptions(board, actor, spells)
-                    : Enumerable.Empty<MonsterTactics.Action>()).Where(option => Affordable(option)))
             {
-                if (alternatives.Count >= 16) break;
-                var proposal = Step(option, actor, cells, portalEdges, fighters);
-                if (offered.Add(Canonical(proposal))) alternatives.Add(proposal);
-                if (alternatives.Count >= 16) break;
+                if (alternatives.Count >= 16 || !CanFinish()) break;
+                if (offered.Add(Canonical(candidate.Action))) alternatives.Add(candidate.Action);
             }
+            if (alternatives.Count < 16 && CanFinish() && Text(selected, "type") != "end_turn")
+                foreach (var option in Ranked())
+                {
+                    if (alternatives.Count >= 16 || !CanFinish()) break;
+                    if (!Affordable(option)) continue;
+                    var proposal = Step(option, actor, cells, portalEdges, fighters);
+                    if (CanVisit(proposal) && offered.Add(Canonical(proposal))) alternatives.Add(proposal);
+                }
             return new { protocol = 1, requestId = Text(request, "requestId"), source = source.Clone(), action,
                 alternatives,
                 upstream = Upstream, elapsedMs = started.Elapsed.TotalMilliseconds, plannedCasts = selectedSupport == null ? plan.Count : 0,
@@ -701,30 +808,22 @@ internal static class Planner
                 : MonsterTactics.FootprintAt(f, f == caster ? from : f.CellId).Any(area!.Contains)))).ToList();
     }
 
-    private static IEnumerable<MonsterTactics.Action> DiverseOptions(MonsterTactics.Board board, Fighter actor, IReadOnlyList<MonsterTactics.Spell> spells)
+    private static List<MonsterTactics.Action> DiverseOptions(List<MonsterTactics.Action> options)
     {
-        var ranked = MonsterTactics.Options(board, actor, spells).OrderByDescending(o => o.Score).ToList();
-        var first = ranked.GroupBy(o => o.Spell.Id).Select(g => g.First()).ToList();
-        return first.Concat(ranked.Where(o => !first.Contains(o)));
+        var spells = new HashSet<int>();
+        var first = new List<MonsterTactics.Action>(options.Count);
+        var remaining = new List<MonsterTactics.Action>();
+        foreach (var option in options.OrderByDescending(o => o.Score))
+            (spells.Add(option.Spell.Id) ? first : remaining).Add(option);
+        first.AddRange(remaining);
+        return first;
     }
 
     private static object Step(MonsterTactics.Action step, Fighter actor, CellXYZ[] cells, HashSet<(int, int)> gates, IReadOnlyList<Fighter> fighters)
     {
-        if (step.Path.Count > 1) return Movement(step.Path, cells, gates);
+        if (step.Path.Count > 1) return MovementOffer.Create(step.Path, cells, gates);
         return new { type = "cast", spellId = step.Spell.Id, level = step.Spell.Grade,
             target = XYZ(cells[step.TargetCell]), targetId = fighters.FirstOrDefault(f => f.IsAlive && MonsterTactics.FootprintAt(f, f.CellId).Contains(step.TargetCell))?.Id };
-    }
-    private static object Movement(IReadOnlyList<int> path, CellXYZ[] cells, HashSet<(int, int)> gates)
-    {
-        if (gates.Contains((path[0], path[1])))
-            return new { type = "portal_travel", destination = XYZ(cells[path[1]]) };
-        var walked = new List<int[]>();
-        for (int i = 1; i < path.Count; i++)
-        {
-            if (gates.Contains((path[i - 1], path[i]))) break;
-            walked.Add(XYZ(cells[path[i]]));
-        }
-        return new { type = "move", path = walked };
     }
     private static int[] XYZ(CellXYZ p) => new[] { p.X, p.Y, p.Z };
     private static ElementType Element(JsonElement value)
